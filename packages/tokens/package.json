@@ -1,0 +1,17 @@
+{
+  "name": "@atlas-gourmand/tokens",
+  "version": "0.1.0",
+  "description": "Design tokens CSS d'Atlas Gourmand — papiers, encres, visas, typographie, espacement, effets.",
+  "files": ["src"],
+  "exports": {
+    ".": "./src/index.css",
+    "./index.css": "./src/index.css",
+    "./fonts.css": "./src/fonts.css",
+    "./colors.css": "./src/colors.css",
+    "./typography.css": "./src/typography.css",
+    "./spacing.css": "./src/spacing.css",
+    "./effects.css": "./src/effects.css",
+    "./base.css": "./src/base.css"
+  },
+  "sideEffects": true
+}

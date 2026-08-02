@@ -1,0 +1,32 @@
+import type { Preview } from "@storybook/react-vite";
+import "@atlas-gourmand/tokens/index.css";
+import "./preview.css";
+
+const preview: Preview = {
+  parameters: {
+    controls: {
+      matchers: {
+        color: /(background|color)$/i,
+        date: /Date$/i,
+      },
+    },
+    backgrounds: { disable: true },
+    docs: { toc: true },
+    options: {
+      storySort: {
+        order: [
+          "Introduction",
+          "Tokens",
+          ["Couleurs", "Typographie", "Espacement & rayons", "Effets & mouvement"],
+          "Core",
+          "Tampons",
+          "Recette",
+          "Explorer",
+          "Site",
+        ],
+      },
+    },
+  },
+};
+
+export default preview;

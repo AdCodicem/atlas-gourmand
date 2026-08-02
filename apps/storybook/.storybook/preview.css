@@ -1,0 +1,7 @@
+body {
+  background: var(--surface-page);
+  background-image: var(--texture-paper);
+}
+.docs-story {
+  background: var(--surface-page);
+}

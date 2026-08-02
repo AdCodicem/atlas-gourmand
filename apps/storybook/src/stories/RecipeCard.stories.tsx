@@ -1,0 +1,62 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { RecipeCard } from "@atlas-gourmand/ui";
+import { Clock } from "lucide-react";
+import { Icon } from "../icons";
+
+const meta: Meta<typeof RecipeCard> = {
+  title: "Recette/RecipeCard",
+  component: RecipeCard,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          "Carte recette (grilles de listing) : croquis en tête, tampon visa qui déborde sur le corps, " +
+          "**titre en langue d'origine** (diacritiques respectés), description française en dessous.",
+      },
+    },
+  },
+  decorators: [
+    (Story) => (
+      <div style={{ width: 340 }}>
+        <Story />
+      </div>
+    ),
+  ],
+  args: {
+    title: "Phở bò",
+    subtitle: "Soupe de bœuf, bouillon d'épices du petit matin",
+    country: "Việt Nam",
+    region: "Hanoï",
+    time: "3 h 30",
+    timeIcon: <Icon icon={Clock} size={14} />,
+    tags: [{ label: "Réconfort" }],
+  },
+};
+export default meta;
+type Story = StoryObj<typeof RecipeCard>;
+
+export const Ronde: Story = {};
+export const TamponRectangle: Story = {
+  name: "Tampon rectangle",
+  args: {
+    title: "Bún chả",
+    subtitle: "Porc grillé au charbon, vermicelles, herbes fraîches",
+    ink: "blue",
+    stampShape: "rect",
+    time: "40 min",
+    tags: [{ label: "Facile", ink: "green" }],
+  },
+};
+export const TamponEcusson: Story = {
+  name: "Tampon écusson",
+  args: {
+    title: "Mole poblano",
+    subtitle: "Dinde mijotée, sauce cacao et piments séchés",
+    country: "Mexique",
+    region: "Puebla",
+    ink: "purple",
+    stampShape: "hex",
+    time: "2 h",
+    tags: [{ label: "Épicé", ink: "red" }],
+  },
+};

@@ -1,0 +1,60 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Tokens/Espacement & rayons" />
+
+# Espacement & rayons
+
+Base 4px. Conteneur max 1160px, padding 24px, cibles tactiles ≥ 44px (`--hit-target`).
+
+## Échelle d'espacement
+
+<div style={{ display: "grid", gap: 8, padding: "16px 0" }}>
+  {[
+    ["--space-1", 4],
+    ["--space-2", 8],
+    ["--space-3", 12],
+    ["--space-4", 16],
+    ["--space-5", 20],
+    ["--space-6", 24],
+    ["--space-8", 32],
+    ["--space-10", 40],
+    ["--space-12", 48],
+    ["--space-16", 64],
+  ].map(([name, px]) => (
+    <div key={name} style={{ display: "flex", alignItems: "center", gap: 16 }}>
+      <code style={{ width: 110, flex: "none" }}>{name}</code>
+      <span style={{ width: 40, flex: "none", font: "13px var(--font-body)", color: "var(--ink-500)" }}>
+        {px}px
+      </span>
+      <span style={{ width: px, height: 16, background: "var(--visa-red)", opacity: 0.75, borderRadius: 2 }} />
+    </div>
+  ))}
+</div>
+
+## Rayons
+
+<div style={{ display: "flex", gap: 24, padding: "16px 0", flexWrap: "wrap" }}>
+  {[
+    ["--radius-sm", "6px", "inputs, chips carrés"],
+    ["--radius-md", "10px", "boutons, petites cartes"],
+    ["--radius-lg", "14px", "cartes recette"],
+    ["--radius-pill", "999px", "chips pilule"],
+  ].map(([name, val, usage]) => (
+    <div key={name} style={{ textAlign: "center" }}>
+      <div
+        style={{
+          width: 96,
+          height: 64,
+          borderRadius: `var(${name})`,
+          background: "var(--paper-0)",
+          border: "1.5px solid var(--ink-700)",
+          margin: "0 auto 8px",
+        }}
+      />
+      <code>{name}</code>
+      <div style={{ font: "12.5px var(--font-body)", color: "var(--ink-500)" }}>
+        {val} — {usage}
+      </div>
+    </div>
+  ))}
+</div>

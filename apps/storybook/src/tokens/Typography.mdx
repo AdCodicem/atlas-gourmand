@@ -1,0 +1,53 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Tokens/Typographie" />
+
+# Typographie
+
+Trois familles, toutes couvrant le sous-ensemble vietnamien (diacritiques ậ ế ữ ơ đ…) :
+
+- **Lora** (`--font-display`) — titres et récits ; l'italique porte la voix « carnet ».
+- **Be Vietnam Pro** (`--font-body`) — UI et corps de texte.
+- **Patrick Hand** (`--font-hand`) — annotations manuscrites, **toujours ≥ 17px**.
+
+<div style={{ display: "grid", gap: 20, padding: "24px 0" }}>
+  <div style={{ font: "600 46px/1.15 var(--font-display)" }}>Embarque pour Hanoï — hero 46</div>
+  <div style={{ font: "600 34px/1.15 var(--font-display)" }}>Phở bò, la soupe du matin — h1 34</div>
+  <div style={{ font: "600 26px/1.15 var(--font-display)" }}>Dernières escales — h2 26</div>
+  <div style={{ font: "600 20px/1.15 var(--font-display)" }}>La route à suivre — h3 20</div>
+  <div style={{ font: "italic 500 17px/1.6 var(--font-display)", color: "var(--ink-700)" }}>
+    Récit : J'ai goûté ce phở un matin de brume, rue Bát Đàn… — body-lg 17 italique
+  </div>
+  <div style={{ font: "15px/1.6 var(--font-body)" }}>
+    UI par défaut : des recettes récoltées sur la route, racontées comme elles ont été goûtées. — body-md 15
+  </div>
+  <div style={{ font: "13.5px var(--font-body)", color: "var(--ink-500)" }}>
+    Méta et légendes : 45 min · plutôt facile · pour 4 à 6 — body-sm 13,5
+  </div>
+  <div style={{ font: "19px var(--font-hand)", color: "var(--ink-700)", transform: "rotate(-1deg)", width: "fit-content" }}>
+    annotation manuscrite — hand-md 19, jamais sous 17px
+  </div>
+  <div
+    style={{
+      font: "700 15px var(--font-body)",
+      letterSpacing: "var(--tracking-stamp)",
+      textTransform: "uppercase",
+      color: "var(--visa-red)",
+    }}
+  >
+    Capitales de tampon — tracking 0.09em
+  </div>
+</div>
+
+## Échelle
+
+| Token | Taille | Usage |
+| --- | --- | --- |
+| `--text-hero` | 46px | héros (Lora 600) |
+| `--text-h1` / `--text-h2` / `--text-h3` | 34 / 26 / 20px | titres |
+| `--text-body-lg` | 17px | récits, paragraphes longs |
+| `--text-body-md` | 15px | UI par défaut |
+| `--text-body-sm` | 13.5px | méta, légendes |
+| `--text-caption` | 12px | mentions |
+| `--text-hand-md` / `--text-hand-lg` | 19 / 24px | manuscrit (minimum 17px) |
+| `--tracking-stamp` / `--tracking-label` | 0.09em / 0.05em | capitales tampon / labels |

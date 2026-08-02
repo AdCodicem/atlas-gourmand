@@ -1,0 +1,31 @@
+.xbadge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 132px;
+  text-align: center;
+}
+.lockedCircle {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  border: 2px dashed var(--ink-300);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 600 26px var(--font-display);
+  color: var(--ink-300);
+}
+.name {
+  font: 600 14px var(--font-body);
+  color: var(--text-body);
+}
+.locked .name {
+  color: var(--text-muted);
+}
+.count {
+  font: var(--text-hand-md) var(--font-hand);
+  color: var(--text-muted);
+  line-height: 1.1;
+}

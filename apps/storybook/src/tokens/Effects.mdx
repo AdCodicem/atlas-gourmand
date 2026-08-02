@@ -1,0 +1,51 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Tokens/Effets & mouvement" />
+
+# Effets & mouvement
+
+Le papier est posé, jamais éclairé : ombres neutres uniquement, aucune ombre colorée,
+aucune transparence/blur.
+
+## Ombres
+
+<div style={{ display: "flex", gap: 32, padding: "24px 8px", flexWrap: "wrap" }}>
+  {[
+    ["--shadow-card", "papier posé (cartes)"],
+    ["--shadow-lift", "hover / modales"],
+    ["--shadow-inset", "champs de saisie"],
+  ].map(([name, usage]) => (
+    <div key={name} style={{ textAlign: "center" }}>
+      <div
+        style={{
+          width: 140,
+          height: 90,
+          borderRadius: "var(--radius-lg)",
+          background: "var(--paper-0)",
+          border: "1px solid var(--line-soft)",
+          boxShadow: `var(${name})`,
+          margin: "0 auto 10px",
+        }}
+      />
+      <code>{name}</code>
+      <div style={{ font: "12.5px var(--font-body)", color: "var(--ink-500)" }}>{usage}</div>
+    </div>
+  ))}
+</div>
+
+## Motifs de bordure
+
+- `--border-dashed` — pointillés « itinéraire » (encadrés, séparateurs, liaisons carte).
+- `--border-frame` — cadre encre (inputs, tampons rectangulaires).
+- `--texture-paper` — texture papier très subtile, sur `--surface-page` uniquement.
+
+## Mouvement
+
+Sobre, aucun rebond : `--ease-out` (cubic-bezier 0.22, 1, 0.36, 1), `--duration-fast` 120ms,
+`--duration-base` 200ms. Fondus et translations ≤ 4px. Le tampon « s'applique »
+(scale 1.3 → 1 + opacité) à l'apparition.
+
+## Rotations « à la main »
+
+`--tilt-1` −3°, `--tilt-2` 2°, `--tilt-3` −1.5°. **Réservées** aux objets collés dans le
+carnet (tampons, polaroïds, post-its) — jamais à l'UI fonctionnelle.

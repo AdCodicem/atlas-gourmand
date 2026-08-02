@@ -1,0 +1,58 @@
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font: 15px var(--font-body);
+  color: var(--text-body);
+  min-height: 28px;
+  user-select: none;
+}
+.check input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.box {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 5px;
+  border: 1.5px solid var(--ink-500);
+  background: var(--surface-card);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+.box svg {
+  width: 13px;
+  height: 13px;
+  stroke: var(--text-on-accent);
+  stroke-width: 3;
+  fill: none;
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+.check input:checked + .box {
+  background: var(--positive);
+  border-color: var(--positive);
+}
+.check input:checked + .box svg {
+  opacity: 1;
+  transform: scale(1);
+}
+.check input:focus-visible + .box {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.struck input:checked ~ .text {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}

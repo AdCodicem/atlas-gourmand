@@ -1,0 +1,69 @@
+import { Meta, ColorPalette, ColorItem } from "@storybook/addon-docs/blocks";
+
+<Meta title="Tokens/Couleurs" />
+
+# Couleurs
+
+Fonds papier chauds et textes encre sépia. Jamais de blanc pur ni de noir pur.
+Les composants consomment les **alias sémantiques** (`--surface-*`, `--text-*`, `--accent*`,
+`--border-*`), pas les valeurs brutes.
+
+## Papiers (fonds)
+
+<ColorPalette>
+  <ColorItem title="--paper-0" subtitle="crème claire — cartes" colors={{ "paper-0": "#FCF9F1" }} />
+  <ColorItem title="--paper-1" subtitle="page — fond principal" colors={{ "paper-1": "#F5EEDD" }} />
+  <ColorItem title="--paper-2" subtitle="kraft clair — insets" colors={{ "paper-2": "#ECE0C6" }} />
+  <ColorItem title="--paper-3" subtitle="kraft — bandeaux" colors={{ "paper-3": "#DFCFA9" }} />
+</ColorPalette>
+
+## Encres (textes)
+
+<ColorPalette>
+  <ColorItem title="--ink-900" subtitle="encre principale" colors={{ "ink-900": "#2B2620" }} />
+  <ColorItem title="--ink-700" subtitle="encre secondaire" colors={{ "ink-700": "#4C4335" }} />
+  <ColorItem title="--ink-500" subtitle="sépia atténué" colors={{ "ink-500": "#7C6F5A" }} />
+  <ColorItem title="--ink-300" subtitle="estompé, filigranes" colors={{ "ink-300": "#B3A78C" }} />
+</ColorPalette>
+
+## Encres de tampon (visas)
+
+Quatre encres de même luminosité/chroma (OKLCH). `--visa-red` est **le seul accent primaire**
+(`--accent`) — un CTA vermillon max par vue.
+
+<ColorPalette>
+  <ColorItem
+    title="--visa-red"
+    subtitle="vermillon — accent principal"
+    colors={{ ink: "oklch(52% 0.13 33)", soft: "oklch(94% 0.025 33)" }}
+  />
+  <ColorItem
+    title="--visa-blue"
+    subtitle="bleu passeport — liens"
+    colors={{ ink: "oklch(52% 0.10 240)", soft: "oklch(94% 0.02 240)" }}
+  />
+  <ColorItem
+    title="--visa-green"
+    subtitle="vert douane — positif"
+    colors={{ ink: "oklch(52% 0.10 145)", soft: "oklch(94% 0.02 145)" }}
+  />
+  <ColorItem
+    title="--visa-purple"
+    subtitle="violet consulat"
+    colors={{ ink: "oklch(52% 0.10 310)", soft: "oklch(94% 0.02 310)" }}
+  />
+</ColorPalette>
+
+## Alias sémantiques
+
+| Alias | Valeur | Usage |
+| --- | --- | --- |
+| `--surface-page` | `--paper-1` | fond de page |
+| `--surface-card` | `--paper-0` | cartes |
+| `--surface-inset` | `--paper-2` | insets, fonds de section |
+| `--surface-band` | `--paper-3` | bandeaux |
+| `--surface-ink` | `--ink-900` | blocs inversés (footer, tooltip) |
+| `--text-body` / `--text-secondary` / `--text-muted` / `--text-faint` | encres 900→300 | hiérarchie de texte |
+| `--accent` / `--accent-hover` | visa-red | CTA primaire |
+| `--positive` | visa-green | validations, coches |
+| `--border-soft` / `--border-ink` | filets | bordures discrètes / cadres encre |
