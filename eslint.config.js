@@ -26,5 +26,5 @@ export default tseslint.config(
     files: ["**/*.config.{js,ts}", "**/.storybook/**"],
     languageOptions: { globals: { ...globals.node } },
   },
-  prettier
+  prettier,
 );

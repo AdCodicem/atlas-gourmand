@@ -22,8 +22,12 @@ export default meta;
 type Story = StoryObj<typeof Stamp>;
 
 export const Rond: Story = { args: { date: "12 mars 2026", tilt: -3 } };
-export const Rectangle: Story = { args: { shape: "rect", ink: "blue", country: "Mexique", region: "Puebla" } };
-export const Ovale: Story = { args: { shape: "oval", ink: "green", country: "Maroc", region: "Fès" } };
+export const Rectangle: Story = {
+  args: { shape: "rect", ink: "blue", country: "Mexique", region: "Puebla" },
+};
+export const Ovale: Story = {
+  args: { shape: "oval", ink: "green", country: "Maroc", region: "Fès" },
+};
 export const Ecusson: Story = {
   name: "Écusson (hex)",
   args: { shape: "hex", ink: "purple", country: "Grèce", region: "Náxos" },

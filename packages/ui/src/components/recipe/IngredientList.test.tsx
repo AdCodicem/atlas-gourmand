@@ -12,7 +12,7 @@ describe("IngredientList", () => {
         ]}
         baseServings={4}
         servings={8}
-      />
+      />,
     );
     expect(screen.getByText("nouilles de riz bánh phở")).toBeInTheDocument();
     expect(screen.getByText(/800/)).toBeInTheDocument();

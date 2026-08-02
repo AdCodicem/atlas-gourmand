@@ -12,9 +12,9 @@
   --space-16: 64px;
 
   /* ===== Rayons ===== */
-  --radius-sm: 6px;    /* inputs, chips carrés */
-  --radius-md: 10px;   /* boutons, petites cartes */
-  --radius-lg: 14px;   /* cartes recette */
+  --radius-sm: 6px; /* inputs, chips carrés */
+  --radius-md: 10px; /* boutons, petites cartes */
+  --radius-lg: 14px; /* cartes recette */
   --radius-pill: 999px;
 
   /* ===== Conteneurs ===== */

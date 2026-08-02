@@ -5,8 +5,8 @@
   --shadow-inset: inset 0 1px 3px rgba(43, 38, 32, 0.08);
 
   /* ===== Bordures motif ===== */
-  --border-dashed: 1.5px dashed var(--ink-300);   /* pointillés "itinéraire" */
-  --border-frame: 1.5px solid var(--line-ink);    /* cadre encre (inputs, tampons rect) */
+  --border-dashed: 1.5px dashed var(--ink-300); /* pointillés "itinéraire" */
+  --border-frame: 1.5px solid var(--line-ink); /* cadre encre (inputs, tampons rect) */
 
   /* ===== Texture papier (très subtile, à poser sur --surface-page) ===== */
   --texture-paper: repeating-linear-gradient(

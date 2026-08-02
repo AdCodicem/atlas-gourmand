@@ -63,7 +63,7 @@ export function scaleQty(
   qty: number,
   unit: string,
   servings: number,
-  baseServings: number
+  baseServings: number,
 ): ScaledQty {
   const v = (qty * servings) / baseServings;
   const u = (unit || "").trim();

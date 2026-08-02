@@ -19,7 +19,9 @@ export default meta;
 type Story = StoryObj<typeof Card>;
 
 export const Simple: Story = {};
-export const Survolable: Story = { args: { hover: true, children: "Survole-moi : la carte se soulève." } };
+export const Survolable: Story = {
+  args: { hover: true, children: "Survole-moi : la carte se soulève." },
+};
 export const Pointillee: Story = {
   name: "Pointillée",
   args: { dashed: true, tilt: -1.5, children: "Note en marge, collée dans le carnet." },

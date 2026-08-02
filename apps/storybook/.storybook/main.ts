@@ -11,7 +11,7 @@ const config: StorybookConfig = {
     viteConfig.resolve.alias = {
       ...(viteConfig.resolve.alias as Record<string, string>),
       "@atlas-gourmand/ui": fileURLToPath(
-        new URL("../../../packages/ui/src/index.ts", import.meta.url)
+        new URL("../../../packages/ui/src/index.ts", import.meta.url),
       ),
     };
     return viteConfig;

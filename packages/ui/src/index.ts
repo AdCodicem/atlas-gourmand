@@ -19,6 +19,14 @@ export {
   type Ingredient,
   type ScaledQty,
 } from "./components/recipe/scaling";
-export { FilterChips, type FilterChipsProps, type FilterChipOption } from "./components/explore/FilterChips";
+export {
+  FilterChips,
+  type FilterChipsProps,
+  type FilterChipOption,
+} from "./components/explore/FilterChips";
 export { ExplorerBadge, type ExplorerBadgeProps } from "./components/explore/ExplorerBadge";
-export { ShoppingList, type ShoppingListProps, type ShoppingListItem } from "./components/explore/ShoppingList";
+export {
+  ShoppingList,
+  type ShoppingListProps,
+  type ShoppingListItem,
+} from "./components/explore/ShoppingList";

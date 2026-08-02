@@ -17,7 +17,12 @@ export interface ShoppingListProps {
   style?: CSSProperties;
 }
 
-export function ShoppingList({ title = "Liste de courses", items = [], onChange, style }: ShoppingListProps) {
+export function ShoppingList({
+  title = "Liste de courses",
+  items = [],
+  onChange,
+  style,
+}: ShoppingListProps) {
   const [checked, setChecked] = useState<Set<string>>(() => new Set());
   const toggle = (id: string) => {
     const next = new Set(checked);

@@ -18,7 +18,13 @@ export function Recipe({ go }: { go: (s: ScreenId) => void }) {
   const [added, setAdded] = useState(false);
   return (
     <main style={{ maxWidth: 1160, margin: "0 auto", padding: "0 32px" }}>
-      <nav style={{ padding: "20px 0 8px", font: "13.5px var(--font-body)", color: "var(--text-muted)" }}>
+      <nav
+        style={{
+          padding: "20px 0 8px",
+          font: "13.5px var(--font-body)",
+          color: "var(--text-muted)",
+        }}
+      >
         <a
           href="#"
           onClick={(e) => {
@@ -58,8 +64,8 @@ export function Recipe({ go }: { go: (s: ScreenId) => void }) {
               maxWidth: "52ch",
             }}
           >
-            La soupe qui réveille Hanoï — bouillon clair mijoté toute la nuit, bœuf saisi par le bouillon
-            brûlant.
+            La soupe qui réveille Hanoï — bouillon clair mijoté toute la nuit, bœuf saisi par le
+            bouillon brûlant.
           </p>
           <div
             style={{
@@ -75,7 +81,9 @@ export function Recipe({ go }: { go: (s: ScreenId) => void }) {
         </div>
         <Stamp country="Việt Nam" region="Hanoï" date="12 mars 2026" size={150} tilt={3} animate />
       </header>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 380px", gap: 32, alignItems: "start" }}>
+      <div
+        style={{ display: "grid", gridTemplateColumns: "1fr 380px", gap: 32, alignItems: "start" }}
+      >
         <div>
           <div
             style={{
@@ -101,16 +109,25 @@ export function Recipe({ go }: { go: (s: ScreenId) => void }) {
               [croquis : bol de phở, baguettes, herbes]
             </span>
           </div>
-          <StoryCard icon={<Icon icon={Pencil} size={22} />} place="Hà Nội, mars 2026" style={{ marginTop: 24 }}>
-            J'ai goûté ce phở un matin de brume, rue Bát Đàn. La patronne servait depuis 4 h du matin, le
-            bouillon fumait plus que le trottoir — et personne ne parlait : on écoutait la soupe. Sa version
-            se transmet de mère en fille depuis trois générations.
+          <StoryCard
+            icon={<Icon icon={Pencil} size={22} />}
+            place="Hà Nội, mars 2026"
+            style={{ marginTop: 24 }}
+          >
+            J'ai goûté ce phở un matin de brume, rue Bát Đàn. La patronne servait depuis 4 h du
+            matin, le bouillon fumait plus que le trottoir — et personne ne parlait : on écoutait la
+            soupe. Sa version se transmet de mère en fille depuis trois générations.
           </StoryCard>
           <section style={{ marginTop: 32 }}>
-            <h2 style={{ font: "600 26px var(--font-display)", marginBottom: 18 }}>La route à suivre</h2>
+            <h2 style={{ font: "600 26px var(--font-display)", marginBottom: 18 }}>
+              La route à suivre
+            </h2>
             <ol style={{ listStyle: "none", margin: 0, padding: 0 }}>
               {steps.map(([t, body], i) => (
-                <li key={i} style={{ display: "flex", gap: 18, padding: "0 0 26px", position: "relative" }}>
+                <li
+                  key={i}
+                  style={{ display: "flex", gap: 18, padding: "0 0 26px", position: "relative" }}
+                >
                   {i < steps.length - 1 && (
                     <span
                       style={{
@@ -156,7 +173,9 @@ export function Recipe({ go }: { go: (s: ScreenId) => void }) {
             </ol>
           </section>
         </div>
-        <div style={{ position: "sticky", top: 88, display: "flex", flexDirection: "column", gap: 16 }}>
+        <div
+          style={{ position: "sticky", top: 88, display: "flex", flexDirection: "column", gap: 16 }}
+        >
           <Card>
             <PortionCalculator value={n} onChange={setN} />
             <div
@@ -184,7 +203,8 @@ export function Recipe({ go }: { go: (s: ScreenId) => void }) {
           </Card>
           <Card dashed tilt={-1}>
             <span style={{ font: "19px var(--font-hand)", color: "var(--text-secondary)" }}>
-              Astuce du carnet : ajoute l'anis étoilé en fin de cuisson, jamais avant — il devient amer.
+              Astuce du carnet : ajoute l'anis étoilé en fin de cuisson, jamais avant — il devient
+              amer.
             </span>
           </Card>
         </div>

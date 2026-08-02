@@ -1,45 +1,45 @@
 :root {
   /* ===== Base — papiers (fonds chauds, carnet) ===== */
-  --paper-0: #FCF9F1; /* crème claire — cartes */
-  --paper-1: #F5EEDD; /* page — fond principal */
-  --paper-2: #ECE0C6; /* kraft clair — insets, fonds de section */
-  --paper-3: #DFCFA9; /* kraft — bandeaux, séparateurs forts */
+  --paper-0: #fcf9f1; /* crème claire — cartes */
+  --paper-1: #f5eedd; /* page — fond principal */
+  --paper-2: #ece0c6; /* kraft clair — insets, fonds de section */
+  --paper-3: #dfcfa9; /* kraft — bandeaux, séparateurs forts */
 
   /* ===== Base — encres (textes) ===== */
-  --ink-900: #2B2620; /* encre principale */
-  --ink-700: #4C4335; /* encre secondaire */
-  --ink-500: #7C6F5A; /* sépia atténué */
-  --ink-300: #B3A78C; /* estompé, filigranes */
+  --ink-900: #2b2620; /* encre principale */
+  --ink-700: #4c4335; /* encre secondaire */
+  --ink-500: #7c6f5a; /* sépia atténué */
+  --ink-300: #b3a78c; /* estompé, filigranes */
 
   /* ===== Encres de tampon — même luminosité/chroma, teintes variées ===== */
-  --visa-red:    oklch(52% 0.13 33);   /* vermillon — accent principal */
-  --visa-blue:   oklch(52% 0.10 240);  /* bleu passeport */
-  --visa-green:  oklch(52% 0.10 145);  /* vert douane */
-  --visa-purple: oklch(52% 0.10 310);  /* violet consulat */
+  --visa-red: oklch(52% 0.13 33); /* vermillon — accent principal */
+  --visa-blue: oklch(52% 0.1 240); /* bleu passeport */
+  --visa-green: oklch(52% 0.1 145); /* vert douane */
+  --visa-purple: oklch(52% 0.1 310); /* violet consulat */
 
   /* Variantes claires (fonds de badge/chip teintés) */
-  --visa-red-soft:    oklch(94% 0.025 33);
-  --visa-blue-soft:   oklch(94% 0.02 240);
-  --visa-green-soft:  oklch(94% 0.02 145);
+  --visa-red-soft: oklch(94% 0.025 33);
+  --visa-blue-soft: oklch(94% 0.02 240);
+  --visa-green-soft: oklch(94% 0.02 145);
   --visa-purple-soft: oklch(94% 0.02 310);
 
   /* ===== Lignes & bordures ===== */
-  --line-soft: #DCCFAE;  /* filets discrets */
-  --line-ink:  #4C4335;  /* filets encre (cadres, inputs) */
+  --line-soft: #dccfae; /* filets discrets */
+  --line-ink: #4c4335; /* filets encre (cadres, inputs) */
 
   /* ===== Alias sémantiques ===== */
   --surface-page: var(--paper-1);
   --surface-card: var(--paper-0);
   --surface-inset: var(--paper-2);
   --surface-band: var(--paper-3);
-  --surface-ink: var(--ink-900);      /* blocs inversés (footer, tooltip) */
+  --surface-ink: var(--ink-900); /* blocs inversés (footer, tooltip) */
 
   --text-body: var(--ink-900);
   --text-secondary: var(--ink-700);
   --text-muted: var(--ink-500);
   --text-faint: var(--ink-300);
   --text-on-ink: var(--paper-0);
-  --text-on-accent: #FCF9F1;
+  --text-on-accent: #fcf9f1;
 
   --accent: var(--visa-red);
   --accent-hover: oklch(46% 0.13 33);
@@ -48,5 +48,5 @@
 
   --border-soft: var(--line-soft);
   --border-ink: var(--line-ink);
-  --focus-ring: oklch(52% 0.10 240 / 0.45);
+  --focus-ring: oklch(52% 0.1 240 / 0.45);
 }

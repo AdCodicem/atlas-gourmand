@@ -87,12 +87,42 @@ export function Stamp({
       w,
       h,
       <svg viewBox="0 0 260 160" width={w} height={h}>
-        <rect x="5" y="5" width="250" height="150" rx="7" fill="none" stroke={cc} strokeWidth="3.5" />
-        <rect x="15" y="15" width="230" height="130" rx="3" fill="none" stroke={cc} strokeWidth="1.5" />
-        <text x="130" y="42" textAnchor="middle" fill={cc} style={{ ...T, fontSize: 11, letterSpacing: 3 }}>
+        <rect
+          x="5"
+          y="5"
+          width="250"
+          height="150"
+          rx="7"
+          fill="none"
+          stroke={cc}
+          strokeWidth="3.5"
+        />
+        <rect
+          x="15"
+          y="15"
+          width="230"
+          height="130"
+          rx="3"
+          fill="none"
+          stroke={cc}
+          strokeWidth="1.5"
+        />
+        <text
+          x="130"
+          y="42"
+          textAnchor="middle"
+          fill={cc}
+          style={{ ...T, fontSize: 11, letterSpacing: 3 }}
+        >
           {label}
         </text>
-        <text x="130" y="80" textAnchor="middle" fill={cc} style={{ ...T, fontSize: 24, letterSpacing: 2 }}>
+        <text
+          x="130"
+          y="80"
+          textAnchor="middle"
+          fill={cc}
+          style={{ ...T, fontSize: 24, letterSpacing: 2 }}
+        >
           {country}
         </text>
         {region && (
@@ -111,7 +141,7 @@ export function Stamp({
             {date}
           </text>
         )}
-      </svg>
+      </svg>,
     );
   }
   if (shape === "oval") {
@@ -123,10 +153,22 @@ export function Stamp({
       <svg viewBox="0 0 260 160" width={w} height={h}>
         <ellipse cx="130" cy="80" rx="124" ry="74" fill="none" stroke={cc} strokeWidth="3.5" />
         <ellipse cx="130" cy="80" rx="112" ry="62" fill="none" stroke={cc} strokeWidth="1.5" />
-        <text x="130" y="52" textAnchor="middle" fill={cc} style={{ ...T, fontSize: 10.5, letterSpacing: 2.5 }}>
+        <text
+          x="130"
+          y="52"
+          textAnchor="middle"
+          fill={cc}
+          style={{ ...T, fontSize: 10.5, letterSpacing: 2.5 }}
+        >
           {label}
         </text>
-        <text x="130" y="86" textAnchor="middle" fill={cc} style={{ ...T, fontSize: 21, letterSpacing: 2 }}>
+        <text
+          x="130"
+          y="86"
+          textAnchor="middle"
+          fill={cc}
+          style={{ ...T, fontSize: 21, letterSpacing: 2 }}
+        >
           {country}
         </text>
         {region && (
@@ -145,7 +187,7 @@ export function Stamp({
             {date}
           </text>
         )}
-      </svg>
+      </svg>,
     );
   }
   if (shape === "hex") {
@@ -163,7 +205,13 @@ export function Stamp({
       <svg viewBox="0 0 200 200" width={w} height={w}>
         <polygon points={pts(94)} fill="none" stroke={cc} strokeWidth="3.5" />
         <polygon points={pts(84)} fill="none" stroke={cc} strokeWidth="1.5" />
-        <text x="100" y="60" textAnchor="middle" fill={cc} style={{ ...T, fontSize: 9.5, letterSpacing: 2 }}>
+        <text
+          x="100"
+          y="60"
+          textAnchor="middle"
+          fill={cc}
+          style={{ ...T, fontSize: 9.5, letterSpacing: 2 }}
+        >
           {label}
         </text>
         <text
@@ -191,7 +239,7 @@ export function Stamp({
             {date}
           </text>
         )}
-      </svg>
+      </svg>,
     );
   }
   // round (défaut)
@@ -217,15 +265,27 @@ export function Stamp({
       <circle cx="30" cy="100" r="3" fill={cc} />
       <circle cx="170" cy="100" r="3" fill={cc} />
       {!children && (
-        <text x="100" y="97" textAnchor="middle" fill={cc} style={{ ...T, fontSize: 10, letterSpacing: 1.5 }}>
+        <text
+          x="100"
+          y="97"
+          textAnchor="middle"
+          fill={cc}
+          style={{ ...T, fontSize: 10, letterSpacing: 1.5 }}
+        >
           {label}
         </text>
       )}
       {date && (
-        <text x="100" y={children ? 128 : 120} textAnchor="middle" fill={cc} style={{ ...HAND, fontSize: 15 }}>
+        <text
+          x="100"
+          y={children ? 128 : 120}
+          textAnchor="middle"
+          fill={cc}
+          style={{ ...HAND, fontSize: 15 }}
+        >
           {date}
         </text>
       )}
-    </svg>
+    </svg>,
   );
 }

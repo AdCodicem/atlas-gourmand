@@ -23,7 +23,9 @@ type Story = StoryObj<typeof Button>;
 export const Primaire: Story = {};
 export const Secondaire: Story = { args: { variant: "secondary", children: "Voir la recette" } };
 export const Ghost: Story = { args: { variant: "ghost", children: "Plus tard" } };
-export const Petit: Story = { args: { size: "sm", variant: "secondary", children: "Voir la recette" } };
+export const Petit: Story = {
+  args: { size: "sm", variant: "secondary", children: "Voir la recette" },
+};
 export const AvecIcone: Story = {
   name: "Avec icône",
   args: { icon: <Icon icon={ShoppingCart} />, children: "Tout mettre dans la liste" },

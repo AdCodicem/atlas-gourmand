@@ -15,10 +15,14 @@ export function Profile({ openRecipe }: { openRecipe: () => void }) {
           explorateur depuis mars 2026
         </span>
       </header>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 16, marginBottom: 28 }}>
+      <div
+        style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 16, marginBottom: 28 }}
+      >
         {stats.map(([n, l]) => (
           <Card key={l} style={{ textAlign: "center" }}>
-            <div style={{ font: "600 34px var(--font-display)", color: "var(--visa-red)" }}>{n}</div>
+            <div style={{ font: "600 34px var(--font-display)", color: "var(--visa-red)" }}>
+              {n}
+            </div>
             <div
               style={{
                 font: "600 12.5px var(--font-body)",
@@ -33,11 +37,22 @@ export function Profile({ openRecipe }: { openRecipe: () => void }) {
           </Card>
         ))}
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 380px", gap: 28, alignItems: "start" }}>
+      <div
+        style={{ display: "grid", gridTemplateColumns: "1fr 380px", gap: 28, alignItems: "start" }}
+      >
         <section>
-          <h2 style={{ font: "600 24px var(--font-display)", marginBottom: 16 }}>Tampons collectionnés</h2>
+          <h2 style={{ font: "600 24px var(--font-display)", marginBottom: 16 }}>
+            Tampons collectionnés
+          </h2>
           <Card style={{ backgroundImage: "var(--texture-paper)" }}>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: "24px 8px", justifyItems: "center" }}>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(4,1fr)",
+                gap: "24px 8px",
+                justifyItems: "center",
+              }}
+            >
               {countries.slice(0, 4).map((c) => (
                 <ExplorerBadge key={c.country} {...c} />
               ))}
@@ -47,7 +62,9 @@ export function Profile({ openRecipe }: { openRecipe: () => void }) {
               <ExplorerBadge country="Liban" explored={false} />
             </div>
           </Card>
-          <h2 style={{ font: "600 24px var(--font-display)", margin: "32px 0 16px" }}>À refaire très vite</h2>
+          <h2 style={{ font: "600 24px var(--font-display)", margin: "32px 0 16px" }}>
+            À refaire très vite
+          </h2>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
             {recipes.slice(0, 2).map((r) => (
               <RecipeCard key={r.id} {...r} imageNote={r.sketch} onClick={openRecipe} />

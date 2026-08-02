@@ -14,7 +14,13 @@ export interface StoryCardProps {
   style?: CSSProperties;
 }
 
-export function StoryCard({ title = "Carnet de route", icon, place, children, style }: StoryCardProps) {
+export function StoryCard({
+  title = "Carnet de route",
+  icon,
+  place,
+  children,
+  style,
+}: StoryCardProps) {
   return (
     <aside className={styles.story} style={style}>
       <h3 className={styles.title}>

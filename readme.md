@@ -9,6 +9,7 @@ Site de recettes de cuisine du monde, pensé comme le **carnet de route d'un exp
 Un seul produit : le site responsive (desktop + mobile). Écrans clés : Accueil, Page recette (histoire + tampon visa + calculette de portions), Exploration par pays, Recherche/listing, Profil « carnet personnel » (pays explorés, gamification).
 
 Fonctionnalités signature :
+
 - **Tampon visa** : chaque recette porte un tampon (pays + région, ou pays + symbole local), formes variées (rond, rectangle, ovale, écusson), encres rouge/bleu/vert/violet, légère rotation.
 - **Calculette de portions** : stepper ± (1 à 16 personnes), quantités recalculées, arrondis intelligents (1,33 œuf → « 1 gros œuf »).
 - **Carnet de route** : encadré séparé racontant l'histoire du plat, à côté de la recette.
@@ -47,14 +48,15 @@ Fonctionnalités signature :
 
 ## Index
 
-- `styles.css` — point d'entrée (imports uniquement)
-- `tokens/` — fonts, colors, typography, spacing, effects, base
-- `guidelines/` — cartes specimen (Type, Colors, Spacing, Brand)
-- `components/core/` — Button, IconButton, Input, Select, Checkbox, Tag, Card
-- `components/stamps/` — Stamp (tampon visa, 4 formes × 4 encres)
-- `components/recipe/` — RecipeCard, PortionCalculator, IngredientList, StoryCard
-- `components/explore/` — FilterChips, ExplorerBadge, ShoppingList
-- `ui_kits/site/` — écrans interactifs (Accueil, Recette, Explorer, Recherche, Profil)
+Monorepo pnpm + TypeScript. Démarrage : `pnpm install`, puis `pnpm storybook` (docs vivantes) ou `pnpm build`.
+
+- `packages/tokens/src/` — tokens CSS : fonts, colors, typography, spacing, effects, base (point d'entrée `index.css`)
+- `packages/ui/src/components/core/` — Button, IconButton, Input, Select, Checkbox, Tag, Card
+- `packages/ui/src/components/stamps/` — Stamp (tampon visa, 4 formes × 4 encres)
+- `packages/ui/src/components/recipe/` — RecipeCard, PortionCalculator, IngredientList, StoryCard, `scaling.ts`
+- `packages/ui/src/components/explore/` — FilterChips, ExplorerBadge, ShoppingList
+- `apps/storybook/src/tokens/` — pages specimen MDX (Couleurs, Typographie, Espacement, Effets)
+- `apps/storybook/src/site/` — maquette interactive (Accueil, Recette, Explorer, Recherche, Profil)
 - `SKILL.md` — usage en tant que skill agent
 
 ## Caveats

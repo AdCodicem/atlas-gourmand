@@ -44,7 +44,9 @@ export function ExplorerBadge({
       )}
       <span className={styles.name}>{country}</span>
       <span className={styles.count}>
-        {explored ? `${count} recette${(count ?? 0) > 1 ? "s" : ""} goûtée${(count ?? 0) > 1 ? "s" : ""}` : "à explorer…"}
+        {explored
+          ? `${count} recette${(count ?? 0) > 1 ? "s" : ""} goûtée${(count ?? 0) > 1 ? "s" : ""}`
+          : "à explorer…"}
       </span>
     </div>
   );

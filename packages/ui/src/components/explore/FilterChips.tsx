@@ -20,7 +20,13 @@ export interface FilterChipsProps {
   style?: CSSProperties;
 }
 
-export function FilterChips({ label, options = [], selected = [], onToggle, style }: FilterChipsProps) {
+export function FilterChips({
+  label,
+  options = [],
+  selected = [],
+  onToggle,
+  style,
+}: FilterChipsProps) {
   return (
     <div className={styles.filters} style={style} role="group" aria-label={label}>
       {label && <span className={styles.label}>{label}</span>}

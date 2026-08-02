@@ -10,13 +10,10 @@ describe("FilterChips", () => {
     render(
       <FilterChips
         label="Régime"
-        options={[
-          { id: "veg", label: "Végétarien", ink: "green" },
-          "Facile",
-        ]}
+        options={[{ id: "veg", label: "Végétarien", ink: "green" }, "Facile"]}
         selected={["veg"]}
         onToggle={onToggle}
-      />
+      />,
     );
     await user.click(screen.getByRole("button", { name: "Facile" }));
     expect(onToggle).toHaveBeenCalledWith("Facile");

@@ -35,7 +35,9 @@
   object-fit: cover;
 }
 .ph {
-  font: 12px ui-monospace, monospace;
+  font:
+    12px ui-monospace,
+    monospace;
   color: var(--text-muted);
   background: var(--paper-0);
   padding: 3px 8px;

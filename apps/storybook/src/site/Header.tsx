@@ -21,17 +21,35 @@ export function Header({ active, onNav }: { active: ScreenId; onNav: (s: ScreenI
         padding: "0 32px",
       }}
     >
-      <div style={{ maxWidth: 1160, margin: "0 auto", display: "flex", alignItems: "center", gap: 32, height: 68 }}>
+      <div
+        style={{
+          maxWidth: 1160,
+          margin: "0 auto",
+          display: "flex",
+          alignItems: "center",
+          gap: 32,
+          height: 68,
+        }}
+      >
         <a
           href="#"
           onClick={(e) => {
             e.preventDefault();
             onNav("home");
           }}
-          style={{ textDecoration: "none", display: "flex", flexDirection: "column", lineHeight: 1 }}
+          style={{
+            textDecoration: "none",
+            display: "flex",
+            flexDirection: "column",
+            lineHeight: 1,
+          }}
         >
-          <span style={{ font: "600 22px var(--font-display)", color: "var(--text-body)" }}>Atlas Gourmand</span>
-          <span style={{ font: "15px var(--font-hand)", color: "var(--visa-red)" }}>carnet de recettes du monde</span>
+          <span style={{ font: "600 22px var(--font-display)", color: "var(--text-body)" }}>
+            Atlas Gourmand
+          </span>
+          <span style={{ font: "15px var(--font-hand)", color: "var(--visa-red)" }}>
+            carnet de recettes du monde
+          </span>
         </a>
         <nav style={{ display: "flex", gap: 4, marginLeft: "auto" }}>
           {items.map(([id, label]) => (
@@ -65,11 +83,26 @@ export function Header({ active, onNav }: { active: ScreenId; onNav: (s: ScreenI
 
 export function Footer() {
   return (
-    <footer style={{ background: "var(--surface-ink)", color: "var(--text-on-ink)", marginTop: 64 }}>
-      <div style={{ maxWidth: 1160, margin: "0 auto", padding: "36px 32px", display: "flex", alignItems: "baseline", gap: 24 }}>
+    <footer
+      style={{ background: "var(--surface-ink)", color: "var(--text-on-ink)", marginTop: 64 }}
+    >
+      <div
+        style={{
+          maxWidth: 1160,
+          margin: "0 auto",
+          padding: "36px 32px",
+          display: "flex",
+          alignItems: "baseline",
+          gap: 24,
+        }}
+      >
         <span style={{ font: "600 19px var(--font-display)" }}>Atlas Gourmand</span>
-        <span style={{ font: "13.5px var(--font-body)", opacity: 0.7 }}>Chaque recette est un visa pour ailleurs.</span>
-        <span style={{ marginLeft: "auto", font: "13.5px var(--font-body)", opacity: 0.5 }}>© 2026</span>
+        <span style={{ font: "13.5px var(--font-body)", opacity: 0.7 }}>
+          Chaque recette est un visa pour ailleurs.
+        </span>
+        <span style={{ marginLeft: "auto", font: "13.5px var(--font-body)", opacity: 0.5 }}>
+          © 2026
+        </span>
       </div>
     </footer>
   );

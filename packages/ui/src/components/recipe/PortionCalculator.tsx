@@ -40,11 +40,21 @@ export function PortionCalculator({
     <div className={styles.portion} style={style}>
       <span className={styles.label}>{label}</span>
       <span className={styles.ctrl}>
-        <button className={styles.btn} aria-label="Moins" disabled={n <= min} onClick={() => set(n - 1)}>
+        <button
+          className={styles.btn}
+          aria-label="Moins"
+          disabled={n <= min}
+          onClick={() => set(n - 1)}
+        >
           −
         </button>
         <span className={styles.n}>{n}</span>
-        <button className={styles.btn} aria-label="Plus" disabled={n >= max} onClick={() => set(n + 1)}>
+        <button
+          className={styles.btn}
+          aria-label="Plus"
+          disabled={n >= max}
+          onClick={() => set(n + 1)}
+        >
           +
         </button>
         <span className={styles.unit}>pers.</span>
