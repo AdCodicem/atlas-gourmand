@@ -1,0 +1,24 @@
+:root {
+  /* ===== Espacement (base 4px) ===== */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* ===== Rayons ===== */
+  --radius-sm: 6px;    /* inputs, chips carrés */
+  --radius-md: 10px;   /* boutons, petites cartes */
+  --radius-lg: 14px;   /* cartes recette */
+  --radius-pill: 999px;
+
+  /* ===== Conteneurs ===== */
+  --container-max: 1160px;
+  --container-pad: 24px;
+  --hit-target: 44px; /* taille tactile minimale */
+}

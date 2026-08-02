@@ -1,0 +1,35 @@
+<!-- @dsCard group="Components" viewport="700x560" subtitle="Filtres, badges explorateur, liste de courses" name="Explore" -->
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="../../assets/ds-loader.js"></script>
+<style>body{padding:18px;background:var(--surface-page)}</style>
+</head><body><div id="root"></div>
+<script type="text/babel">
+AGLoader.boot(["FilterChips","ShoppingList"],["FilterChips.jsx","ExplorerBadge.jsx","ShoppingList.jsx"]).then(start);
+function start(NS){
+const {FilterChips,ExplorerBadge,ShoppingList}=NS;
+function Demo(){
+ const [sel,setSel]=React.useState(["-30"]);
+ const toggle=(id)=>setSel(s=>s.includes(id)?s.filter(x=>x!==id):[...s,id]);
+ return(<div style={{display:"flex",flexDirection:"column",gap:20}}>
+  <FilterChips label="Filtres" selected={sel} onToggle={toggle} options={[
+   {id:"-30",label:"Moins de 30 min"},{id:"veg",label:"Végétarien",ink:"green"},
+   {id:"facile",label:"Facile"},{id:"epice",label:"Épicé",ink:"red"},{id:"vn",label:"Việt Nam",ink:"blue"}]}/>
+  <div style={{display:"flex",gap:14,alignItems:"flex-start"}}>
+   <ExplorerBadge country="Việt Nam" region="Hanoï" count={4} date="mars 2026" ink="red"/>
+   <ExplorerBadge country="Mexique" region="Puebla" count={2} ink="blue" shape="hex"/>
+   <ExplorerBadge country="Maroc" region="Fès" count={1} ink="green"/>
+   <ExplorerBadge country="Pérou" explored={false}/>
+  </div>
+  <ShoppingList items={[
+   {id:"1",label:"400 g de nouilles bánh phở"},
+   {id:"2",label:"800 g de plat de côte"},
+   {id:"3",label:"1 botte de coriandre & basilic thaï"},
+   {id:"4",label:"3 c. à s. de nuoc-mâm"}]} style={{maxWidth:420}}/>
+ </div>);}
+ReactDOM.createRoot(document.getElementById("root")).render(<Demo/>);
+}
+</script></body></html>

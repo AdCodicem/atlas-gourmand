@@ -1,0 +1,28 @@
+:root {
+  /* ===== Familles ===== */
+  --font-display: "Lora", Georgia, serif;              /* titres, récits — l'italique sert la voix "carnet" */
+  --font-body: "Be Vietnam Pro", "Helvetica Neue", sans-serif; /* UI, corps — dessinée pour le vietnamien */
+  --font-hand: "Patrick Hand", "Segoe Print", cursive; /* annotations manuscrites, légendes, tampons datés */
+
+  /* ===== Échelle ===== */
+  --text-hero: 46px;      /* Lora 600 — héros */
+  --text-h1: 34px;        /* Lora 600 */
+  --text-h2: 26px;        /* Lora 600 */
+  --text-h3: 20px;        /* Lora 600 ou Be Vietnam Pro 600 */
+  --text-body-lg: 17px;   /* récit, paragraphes longs */
+  --text-body-md: 15px;   /* UI par défaut */
+  --text-body-sm: 13.5px; /* méta, légendes */
+  --text-caption: 12px;   /* mentions */
+  --text-hand-md: 19px;   /* Patrick Hand se lit petit : toujours ≥ 17px */
+  --text-hand-lg: 24px;
+
+  /* ===== Détails ===== */
+  --leading-tight: 1.15;
+  --leading-body: 1.6;
+  --tracking-stamp: 0.09em;  /* capitales de tampon */
+  --tracking-label: 0.05em;  /* labels UI en capitales */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+}

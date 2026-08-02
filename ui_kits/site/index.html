@@ -1,0 +1,45 @@
+<!-- @dsCard group="Site" viewport="1280x800" subtitle="Maquette interactive — Accueil, Recette, Explorer, Recherche, Profil" name="Site Atlas Gourmand" -->
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas Gourmand</title>
+<link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="../../assets/ds-loader.js"></script>
+<style>body{background:var(--surface-page);background-image:var(--texture-paper);min-height:100vh}</style>
+</head><body><div id="root"></div>
+<script type="text/babel" src="../../assets/lucide.jsx"></script>
+<script type="text/babel" src="data.jsx"></script>
+<script type="text/babel" src="Header.jsx"></script>
+<script type="text/babel" src="Home.jsx"></script>
+<script type="text/babel" src="Recipe.jsx"></script>
+<script type="text/babel" src="Explore.jsx"></script>
+<script type="text/babel" src="Search.jsx"></script>
+<script type="text/babel" src="Profile.jsx"></script>
+<script type="text/babel">
+function App() {
+  const [screen, setScreen] = React.useState("home");
+  const { Header, Footer } = window.AGShell;
+  const S = window.AGScreens;
+  const go = (s) => { setScreen(s); window.scrollTo(0, 0); };
+  const openRecipe = () => go("recipe");
+  const Screen = { home: S.Home, recipe: S.Recipe, explore: S.Explore, search: S.Search, profile: S.Profile }[screen];
+  const label = { home: "Accueil", recipe: "Recette — Phở bò", explore: "Explorer", search: "Recherche", profile: "Profil" }[screen];
+  return (
+    <div data-screen-label={label}>
+      <Header active={screen === "recipe" ? "search" : screen} onNav={go} />
+      <Screen go={go} openRecipe={openRecipe} />
+      <Footer />
+    </div>
+  );
+}
+const FILES = ["Button","IconButton","Input","Select","Checkbox","Tag","Card"].map((n)=>"../../components/core/"+n+".jsx")
+  .concat(["../../components/stamps/Stamp.jsx"])
+  .concat(["PortionCalculator","IngredientList","StoryCard","RecipeCard"].map((n)=>"../../components/recipe/"+n+".jsx"))
+  .concat(["FilterChips","ExplorerBadge","ShoppingList"].map((n)=>"../../components/explore/"+n+".jsx"));
+AGLoader.boot(["Button","Stamp"], FILES).then((ns) => {
+  window.AGNS = ns;
+  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+});
+</script></body></html>

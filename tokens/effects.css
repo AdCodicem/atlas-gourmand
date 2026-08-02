@@ -1,0 +1,27 @@
+:root {
+  /* ===== Ombres — papier posé, jamais de halos colorés ===== */
+  --shadow-card: 0 1px 2px rgba(43, 38, 32, 0.05), 0 4px 14px rgba(43, 38, 32, 0.07);
+  --shadow-lift: 0 2px 4px rgba(43, 38, 32, 0.07), 0 10px 28px rgba(43, 38, 32, 0.12);
+  --shadow-inset: inset 0 1px 3px rgba(43, 38, 32, 0.08);
+
+  /* ===== Bordures motif ===== */
+  --border-dashed: 1.5px dashed var(--ink-300);   /* pointillés "itinéraire" */
+  --border-frame: 1.5px solid var(--line-ink);    /* cadre encre (inputs, tampons rect) */
+
+  /* ===== Texture papier (très subtile, à poser sur --surface-page) ===== */
+  --texture-paper: repeating-linear-gradient(
+    -45deg,
+    rgba(43, 38, 32, 0.012) 0 2px,
+    transparent 2px 5px
+  );
+
+  /* ===== Mouvement — sobre, aucun rebond ===== */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+
+  /* Rotation "à la main" des tampons et polaroïds */
+  --tilt-1: -3deg;
+  --tilt-2: 2deg;
+  --tilt-3: -1.5deg;
+}

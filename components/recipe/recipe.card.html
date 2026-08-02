@@ -1,0 +1,41 @@
+<!-- @dsCard group="Components" viewport="700x620" subtitle="Calculette de portions, ingrédients recalculés, carnet de route, carte recette" name="Recette" -->
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="../../assets/ds-loader.js"></script>
+<style>body{padding:18px;background:var(--surface-page)}</style>
+</head><body><div id="root"></div>
+<script type="text/babel">
+AGLoader.boot(["PortionCalculator","RecipeCard"],["PortionCalculator.jsx","IngredientList.jsx","StoryCard.jsx","RecipeCard.jsx"]).then(start);
+function start(NS){
+const {PortionCalculator,IngredientList,StoryCard,RecipeCard}=NS;
+const pencil=(<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>);
+const clock=(<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>);
+const ING=[
+ {name:"nouilles de riz bánh phở",qty:400,unit:"g"},
+ {name:"plat de côte de bœuf",qty:800,unit:"g"},
+ {name:"bouillon (os à moelle)",qty:2000,unit:"ml"},
+ {name:"oignon",qty:2,unit:"oignon"},
+ {name:"nuoc-mâm",qty:3,unit:"c. à s."},
+ {name:"œufs (pour le bò tái)",qty:1.33,unit:"œuf"},
+];
+function Demo(){
+ const [n,setN]=React.useState(4);
+ return(<div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:18}}>
+  <div>
+   <PortionCalculator value={n} onChange={setN}/>
+   <div style={{marginTop:12,background:"var(--surface-card)",border:"1px solid var(--border-soft)",borderRadius:"var(--radius-lg)",padding:"14px 16px"}}>
+    <IngredientList ingredients={ING} baseServings={4} servings={n}/>
+   </div>
+   <div style={{font:"12px ui-monospace,monospace",color:"var(--text-muted)",marginTop:8}}>essaie ± : 1,33 œuf → « 1 gros œuf »</div>
+  </div>
+  <div style={{display:"flex",flexDirection:"column",gap:16}}>
+   <StoryCard icon={pencil} place="Hà Nội, mars 2026">J'ai goûté ce phở un matin de brume, rue Bát Đàn — le bouillon fumait plus que le trottoir, et la patronne m'a tendu le bol sans un mot.</StoryCard>
+   <RecipeCard title="Bún chả" subtitle="Porc grillé au charbon, vermicelles, herbes fraîches" country="Việt Nam" region="Hanoï" ink="blue" time="40 min" timeIcon={clock} tags={[{label:"Facile",ink:"green"}]} style={{maxWidth:320}}/>
+  </div>
+ </div>);}
+ReactDOM.createRoot(document.getElementById("root")).render(<Demo/>);
+}
+</script></body></html>
