@@ -10,7 +10,7 @@ const preview: Preview = {
         date: /Date$/i,
       },
     },
-    backgrounds: { disable: true },
+    backgrounds: { disabled: true },
     docs: { toc: true },
     options: {
       storySort: {

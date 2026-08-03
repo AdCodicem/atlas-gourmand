@@ -1,3 +1,6 @@
+// For more info, see https://github.com/storybookjs/eslint-plugin-storybook#configuration-flat-config-format
+import storybook from "eslint-plugin-storybook";
+
 import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 import react from "eslint-plugin-react";
@@ -6,7 +9,17 @@ import prettier from "eslint-config-prettier";
 import globals from "globals";
 
 export default tseslint.config(
-  { ignores: ["**/node_modules/", "**/dist/", "**/storybook-static/"] },
+  {
+    ignores: [
+      "**/node_modules/",
+      "**/dist/",
+      "**/storybook-static/",
+      ".design-sync/sb-reference/",
+      ".design-sync/.cache/",
+      ".ds-sync/",
+      "ds-bundle/",
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -27,4 +40,5 @@ export default tseslint.config(
     languageOptions: { globals: { ...globals.node } },
   },
   prettier,
+  storybook.configs["flat/recommended"]
 );
