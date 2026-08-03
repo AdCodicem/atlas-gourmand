@@ -1,11 +1,21 @@
 import type { CSSProperties, ReactNode } from "react";
 import styles from "./Tag.module.css";
 
-export type TagInk = "neutral" | "red" | "blue" | "green" | "purple";
+export type TagInk =
+  | "neutral"
+  | "red"
+  | "blue"
+  | "green"
+  | "purple"
+  | "sepia"
+  | "teal"
+  | "rust"
+  | "black"
+  | "bordeaux";
 
 /** Chip/étiquette pilule — neutre ou teintée encre de tampon. Cliquable si onClick. */
 export interface TagProps {
-  /** Teinte : "neutral" (défaut) | "red" | "blue" | "green" | "purple" */
+  /** Teinte : "neutral" (défaut) | l'une des 9 encres de tampon ("red", "blue", "green", "purple", "sepia", "teal", "rust", "black", "bordeaux") */
   ink?: TagInk;
   /** État sélectionné (fond encre) — pour les filtres */
   selected?: boolean;

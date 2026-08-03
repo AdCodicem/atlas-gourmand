@@ -16,12 +16,22 @@
   --visa-blue: oklch(52% 0.1 240); /* bleu passeport */
   --visa-green: oklch(52% 0.1 145); /* vert douane */
   --visa-purple: oklch(52% 0.1 310); /* violet consulat */
+  --visa-sepia: oklch(52% 0.065 63); /* brun archive — vieux registres */
+  --visa-teal: oklch(52% 0.09 200); /* bleu pétrole — tampon maritime */
+  --visa-rust: oklch(54% 0.115 50); /* ocre rouille — terre cuite */
+  --visa-black: oklch(32% 0.012 60); /* charbon chaud — jamais de noir pur */
+  --visa-bordeaux: oklch(45% 0.105 10); /* rouge vin — plus sombre que le vermillon */
 
   /* Variantes claires (fonds de badge/chip teintés) */
   --visa-red-soft: oklch(94% 0.025 33);
   --visa-blue-soft: oklch(94% 0.02 240);
   --visa-green-soft: oklch(94% 0.02 145);
   --visa-purple-soft: oklch(94% 0.02 310);
+  --visa-sepia-soft: oklch(94% 0.015 63);
+  --visa-teal-soft: oklch(94% 0.02 200);
+  --visa-rust-soft: oklch(94% 0.022 50);
+  --visa-black-soft: oklch(94% 0.006 60);
+  --visa-bordeaux-soft: oklch(94% 0.02 10);
 
   /* ===== Lignes & bordures ===== */
   --line-soft: #dccfae; /* filets discrets */

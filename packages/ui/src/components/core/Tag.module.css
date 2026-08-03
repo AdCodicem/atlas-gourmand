@@ -44,6 +44,31 @@
   color: var(--visa-purple);
   border-color: color-mix(in oklch, var(--visa-purple) 30%, transparent);
 }
+.sepia {
+  background: var(--visa-sepia-soft);
+  color: var(--visa-sepia);
+  border-color: color-mix(in oklch, var(--visa-sepia) 30%, transparent);
+}
+.teal {
+  background: var(--visa-teal-soft);
+  color: var(--visa-teal);
+  border-color: color-mix(in oklch, var(--visa-teal) 30%, transparent);
+}
+.rust {
+  background: var(--visa-rust-soft);
+  color: var(--visa-rust);
+  border-color: color-mix(in oklch, var(--visa-rust) 30%, transparent);
+}
+.black {
+  background: var(--visa-black-soft);
+  color: var(--visa-black);
+  border-color: color-mix(in oklch, var(--visa-black) 30%, transparent);
+}
+.bordeaux {
+  background: var(--visa-bordeaux-soft);
+  color: var(--visa-bordeaux);
+  border-color: color-mix(in oklch, var(--visa-bordeaux) 30%, transparent);
+}
 .selected {
   background: var(--ink-900);
   color: var(--text-on-ink);

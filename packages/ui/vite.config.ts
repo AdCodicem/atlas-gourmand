@@ -14,9 +14,9 @@ export default defineConfig({
   ],
   build: {
     lib: {
-      entry: "src/index.ts",
+      entry: { index: "src/index.ts", "country-maps": "src/country-maps.ts" },
       formats: ["es", "cjs"],
-      fileName: (format) => (format === "es" ? "index.js" : "index.cjs"),
+      fileName: (format, entryName) => `${entryName}.${format === "es" ? "js" : "cjs"}`,
       cssFileName: "styles",
     },
     rollupOptions: {

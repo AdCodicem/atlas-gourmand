@@ -5,7 +5,23 @@ export { Select, type SelectProps } from "./components/core/Select";
 export { Checkbox, type CheckboxProps } from "./components/core/Checkbox";
 export { Tag, type TagProps, type TagInk } from "./components/core/Tag";
 export { Card, type CardProps } from "./components/core/Card";
-export { Stamp, type StampProps, type StampInk, type StampShape } from "./components/stamps/Stamp";
+export {
+  Stamp,
+  STAMP_SHAPES,
+  type StampProps,
+  type StampInk,
+  type StampShape,
+} from "./components/stamps/Stamp";
+export {
+  STAMP_MOTIFS,
+  STAMP_MOTIF_IDS,
+  resolveMotifId,
+  registerCountryMaps,
+  lookupCountryMap,
+  type StampMotifId,
+  type StampMotifDef,
+  type StampMotifCategory,
+} from "./components/stamps/motifs";
 export { RecipeCard, type RecipeCardProps } from "./components/recipe/RecipeCard";
 export {
   PortionCalculator,

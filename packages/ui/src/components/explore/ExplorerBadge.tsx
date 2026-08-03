@@ -35,7 +35,13 @@ export function ExplorerBadge({
           region={region}
           ink={ink}
           shape={shape}
-          size={shape === "rect" || shape === "oval" ? 120 : 92}
+          size={
+            shape === "rect" || shape === "oval" || shape === "trapeze" || shape === "banner"
+              ? 124
+              : shape === "postage"
+                ? 80
+                : 92
+          }
           date={date}
           tilt={-2}
         />

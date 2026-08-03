@@ -12,13 +12,20 @@
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
     },
+    "./country-maps": {
+      "types": "./dist/country-maps.d.ts",
+      "import": "./dist/country-maps.js",
+      "require": "./dist/country-maps.cjs"
+    },
     "./styles.css": "./dist/styles.css"
   },
   "files": [
     "dist"
   ],
   "sideEffects": [
-    "**/*.css"
+    "**/*.css",
+    "./dist/country-maps.js",
+    "./dist/country-maps.cjs"
   ],
   "scripts": {
     "build": "vite build",

@@ -3,20 +3,10 @@
   position: relative;
   user-select: none;
 }
+/* L'usure elle-même est un filtre SVG par tampon (voir WearFilter dans
+   Stamp.tsx) — ici seulement la légère matité de l'encre sur papier. */
 .worn {
-  opacity: 0.86;
-  -webkit-mask-image: repeating-radial-gradient(
-    circle at 37% 43%,
-    #000 0 1.6px,
-    rgba(0, 0, 0, 0.5) 1.6px 2.2px,
-    #000 2.2px 4.9px
-  );
-  mask-image: repeating-radial-gradient(
-    circle at 37% 43%,
-    #000 0 1.6px,
-    rgba(0, 0, 0, 0.5) 1.6px 2.2px,
-    #000 2.2px 4.9px
-  );
+  opacity: 0.9;
 }
 .animate {
   animation: stampIn 0.35s var(--ease-out) both;
@@ -36,14 +26,12 @@
 }
 .center {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -58%);
+  transform: translate(-50%, -50%);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .center svg {
-  width: 26px;
-  height: 26px;
+  width: 100%;
+  height: 100%;
 }

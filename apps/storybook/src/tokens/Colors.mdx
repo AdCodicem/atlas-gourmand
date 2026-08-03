@@ -28,8 +28,9 @@ Les composants consomment les **alias sémantiques** (`--surface-*`, `--text-*`,
 
 ## Encres de tampon (visas)
 
-Quatre encres de même luminosité/chroma (OKLCH). `--visa-red` est **le seul accent primaire**
-(`--accent`) — un CTA vermillon max par vue.
+Neuf encres de même luminosité/chroma (OKLCH) — sauf le charbon (plus sombre, jamais de noir
+pur) et le bordeaux (rouge vin, plus sombre que le vermillon). `--visa-red` est **le seul accent
+primaire** (`--accent`) — un CTA vermillon max par vue.
 
 <ColorPalette>
   <ColorItem
@@ -51,6 +52,31 @@ Quatre encres de même luminosité/chroma (OKLCH). `--visa-red` est **le seul ac
     title="--visa-purple"
     subtitle="violet consulat"
     colors={{ ink: "oklch(52% 0.10 310)", soft: "oklch(94% 0.02 310)" }}
+  />
+  <ColorItem
+    title="--visa-sepia"
+    subtitle="brun archive — vieux registres"
+    colors={{ ink: "oklch(52% 0.065 63)", soft: "oklch(94% 0.015 63)" }}
+  />
+  <ColorItem
+    title="--visa-teal"
+    subtitle="bleu pétrole — tampon maritime"
+    colors={{ ink: "oklch(52% 0.09 200)", soft: "oklch(94% 0.02 200)" }}
+  />
+  <ColorItem
+    title="--visa-rust"
+    subtitle="ocre rouille — terre cuite"
+    colors={{ ink: "oklch(54% 0.115 50)", soft: "oklch(94% 0.022 50)" }}
+  />
+  <ColorItem
+    title="--visa-black"
+    subtitle="charbon chaud — jamais de noir pur"
+    colors={{ ink: "oklch(32% 0.012 60)", soft: "oklch(94% 0.006 60)" }}
+  />
+  <ColorItem
+    title="--visa-bordeaux"
+    subtitle="rouge vin — plus sombre que le vermillon"
+    colors={{ ink: "oklch(45% 0.105 10)", soft: "oklch(94% 0.02 10)" }}
   />
 </ColorPalette>
 

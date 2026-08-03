@@ -36,7 +36,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["**/*.config.{js,ts}", "**/.storybook/**"],
+    files: ["**/*.config.{js,ts}", "**/.storybook/**", "**/scripts/**/*.mjs"],
     languageOptions: { globals: { ...globals.node } },
   },
   prettier,

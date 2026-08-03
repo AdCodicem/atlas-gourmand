@@ -25,6 +25,11 @@ export const Encres: Story = {
       <Tag ink="blue">Việt Nam · Hanoï</Tag>
       <Tag ink="green">Végétarien</Tag>
       <Tag ink="purple">Mexique</Tag>
+      <Tag ink="sepia">Recette d'archive</Tag>
+      <Tag ink="teal">Bord de mer</Tag>
+      <Tag ink="rust">Plat mijoté</Tag>
+      <Tag ink="black">Grand classique</Tag>
+      <Tag ink="bordeaux">Se marie au vin</Tag>
     </div>
   ),
 };

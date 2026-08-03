@@ -10,7 +10,7 @@ Un seul produit : le site responsive (desktop + mobile). Écrans clés : Accueil
 
 Fonctionnalités signature :
 
-- **Tampon visa** : chaque recette porte un tampon (pays + région, ou pays + symbole local), formes variées (rond, rectangle, ovale, écusson), encres rouge/bleu/vert/violet, légère rotation.
+- **Tampon visa** : chaque recette porte un tampon (pays + région), formes variées (rond, rectangle, ovale, hexagone, triangle, losange, octogone, trapèze, timbre-poste dentelé, cartouche à ruban), encres rouge/bleu/vert/violet/sépia/pétrole/rouille/charbon/bordeaux, légère rotation. Toujours un motif illustré du pays au trait fin (plat emblématique, monument, silhouette de carte ou faune/flore — rose des vents en repli) ; jamais le nom du site sur un tampon ; les textes mixent nom local du pays, mention douanière détournée cuisine (« Dégusté sur place ») et code fictif façon visa.
 - **Calculette de portions** : stepper ± (1 à 16 personnes), quantités recalculées, arrondis intelligents (1,33 œuf → « 1 gros œuf »).
 - **Carnet de route** : encadré séparé racontant l'histoire du plat, à côté de la recette.
 - **Badges explorateur** : pays « tamponnés » dans le profil.
@@ -26,7 +26,7 @@ Fonctionnalités signature :
 
 ## VISUAL FOUNDATIONS
 
-- **Couleurs** : fonds papier chauds (`--paper-0…3`), textes encre (`--ink-900…300`). 4 « encres de tampon » de même luminosité/chroma : `--visa-red` (accent principal, CTA), `--visa-blue` (liens, encre secondaire), `--visa-green`, `--visa-purple`. Versions `-soft` pour fonds de chips/badges. Jamais de blanc pur ni de noir pur.
+- **Couleurs** : fonds papier chauds (`--paper-0…3`), textes encre (`--ink-900…300`). 9 « encres de tampon » de même luminosité/chroma (sauf exceptions notées) : `--visa-red` (accent principal, CTA), `--visa-blue` (liens, encre secondaire), `--visa-green`, `--visa-purple`, `--visa-sepia` (brun archive), `--visa-teal` (bleu pétrole), `--visa-rust` (ocre rouille), `--visa-black` (charbon chaud, plus sombre — jamais de noir pur) et `--visa-bordeaux` (rouge vin, plus sombre que le vermillon). Versions `-soft` pour fonds de chips/badges. Jamais de blanc pur ni de noir pur.
 - **Type** : Lora (titres, récits — l'italique porte la voix carnet), Be Vietnam Pro (UI/corps — support vietnamien natif), Patrick Hand (annotations manuscrites, ≥17px toujours). Les trois familles couvrent le sous-ensemble vietnamien.
 - **Fonds** : aplats papier + texture `--texture-paper` très subtile sur les fonds de page uniquement. Pas de dégradés décoratifs, pas d'images plein écran ; l'imagerie plats = croquis/illustrations (placeholders rayés en attendant).
 - **Bordures** : filets `--border-soft` ; cadres encre `--border-frame` (inputs, tampons rectangulaires) ; pointillés `--border-dashed` = motif « itinéraire » (séparateurs, liaisons carte).
@@ -52,7 +52,7 @@ Monorepo pnpm + TypeScript. Démarrage : `pnpm install`, puis `pnpm storybook` (
 
 - `packages/tokens/src/` — tokens CSS : fonts, colors, typography, spacing, effects, base (point d'entrée `index.css`)
 - `packages/ui/src/components/core/` — Button, IconButton, Input, Select, Checkbox, Tag, Card
-- `packages/ui/src/components/stamps/` — Stamp (tampon visa, 4 formes × 4 encres)
+- `packages/ui/src/components/stamps/` — Stamp (tampon visa, 10 formes × 9 encres, usure d'encre à deux niveaux — graine déterministe par pays, `worn="heavy"` ajoute une double frappe fantôme —, rayon d'angle réglable via `radius`) + `motifs.tsx` (bibliothèque de motifs de pays) + `@atlas-gourmand/ui/country-maps` (opt-in : silhouettes des 241 pays du monde en repli des motifs dessinés, régénérables via `scripts/generate-country-maps.mjs`)
 - `packages/ui/src/components/recipe/` — RecipeCard, PortionCalculator, IngredientList, StoryCard, `scaling.ts`
 - `packages/ui/src/components/explore/` — FilterChips, ExplorerBadge, ShoppingList
 - `apps/storybook/src/tokens/` — pages specimen MDX (Couleurs, Typographie, Espacement, Effets)
@@ -63,3 +63,7 @@ Monorepo pnpm + TypeScript. Démarrage : `pnpm install`, puis `pnpm storybook` (
 
 - Polices via Google Fonts (pas de binaires locaux) — fournir des .woff2 si l'auto-hébergement est requis.
 - Icônes Lucide = substitution ; illustrations croquis = placeholders à remplacer par de vrais dessins.
+
+## Crédits
+
+- Silhouettes de pays des tampons dérivées de [mapsicon](https://github.com/djaiss/mapsicon) (© djaiss — libre d'usage avec mention, revente interdite).

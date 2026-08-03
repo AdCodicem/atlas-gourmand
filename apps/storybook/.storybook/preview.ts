@@ -1,5 +1,7 @@
 import type { Preview } from "@storybook/react-vite";
 import "@atlas-gourmand/tokens/index.css";
+// Silhouettes des pays du monde : tout pays sans motif dessiné reçoit sa carte.
+import "@atlas-gourmand/ui/country-maps";
 import "./preview.css";
 
 const preview: Preview = {

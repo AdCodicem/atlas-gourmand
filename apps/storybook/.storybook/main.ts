@@ -10,6 +10,10 @@ const config: StorybookConfig = {
     // Pointe vers les sources de packages/ui pour du hot-reload sans étape de build.
     viteConfig.resolve.alias = {
       ...(viteConfig.resolve.alias as Record<string, string>),
+      // L'alias le plus spécifique d'abord : sous-chemin cartes du monde.
+      "@atlas-gourmand/ui/country-maps": fileURLToPath(
+        new URL("../../../packages/ui/src/country-maps.ts", import.meta.url),
+      ),
       "@atlas-gourmand/ui": fileURLToPath(
         new URL("../../../packages/ui/src/index.ts", import.meta.url),
       ),

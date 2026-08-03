@@ -39,7 +39,7 @@ All components consume CSS custom properties (e.g. `var(--visa-red)`, `var(--fon
 Key token groups (see `packages/tokens/src/colors.css` for the canonical set):
 
 - **Papers/inks**: `--paper-0..3` (warm backgrounds) / `--ink-900..300` (text). Never pure white or pure black.
-- **Visa inks**: `--visa-red|blue|green|purple` (+ `-soft` variants) — four stamp/accent colors matched in lightness/chroma via OKLCH. `--visa-red` is the sole primary accent (`--accent`).
+- **Visa inks**: `--visa-red|blue|green|purple|sepia|teal|rust|black|bordeaux` (+ `-soft` variants) — nine stamp/accent colors matched in lightness/chroma via OKLCH (exceptions: `black` is a warm charcoal at 32% — never pure black — and `bordeaux` a darker wine red at 45%). `--visa-red` is the sole primary accent (`--accent`).
 - Semantic aliases (`--surface-*`, `--text-*`, `--accent*`, `--border-*`) are what components actually use — prefer these over raw `--paper-*`/`--ink-*`/`--visa-*` values when styling.
 
 ### Component pattern
@@ -50,7 +50,7 @@ Each component in `packages/ui/src/components/<category>/` is a pair — keep th
 - `Name.module.css` — scoped styles (CSS Modules). `field.module.css` is shared by Input and Select.
 - Usage/voice guidance lives in the component's story file (`apps/storybook/src/stories/Name.stories.tsx`, `parameters.docs.description.component`) — update it when behavior or content rules change.
 
-Categories: `core/` (Button, IconButton, Input, Select, Checkbox, Tag, Card), `stamps/` (`Stamp` — the brand's signature visual, 4 shapes × 4 inks), `recipe/` (RecipeCard, PortionCalculator, IngredientList, StoryCard + pure-logic `scaling.ts`), `explore/` (FilterChips, ExplorerBadge, ShoppingList).
+Categories: `core/` (Button, IconButton, Input, Select, Checkbox, Tag, Card), `stamps/` (`Stamp` — the brand's signature visual, 10 shapes × 9 inks, worn-ink SVG filter with a per-country deterministic seed (`worn`: true/"light" default, "heavy" adds a ghost double-strike, false = clean), always carries a country motif: `motifs.tsx` line-art library first, then the country's map silhouette if the opt-in `@atlas-gourmand/ui/country-maps` entry is imported (mapsicon-derived, attribution in readme, regenerate via `scripts/generate-country-maps.mjs`), else compass rose. Texts are size-fitted and `textLength`-clamped inside the borders; the site name never appears on a stamp), `recipe/` (RecipeCard, PortionCalculator, IngredientList, StoryCard + pure-logic `scaling.ts`), `explore/` (FilterChips, ExplorerBadge, ShoppingList).
 
 New public components must be exported from `packages/ui/src/index.ts` and get a story.
 
