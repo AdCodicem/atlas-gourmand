@@ -1,0 +1,7 @@
+---
+"@atlas-gourmand/ui": minor
+---
+
+`IngredientList` accepte des groupes d'ingrédients — `ingredients` prend désormais soit une liste plate `Ingredient[]`, soit des sous-préparations `IngredientGroup[]` (`{ title, items, note?, defaultOpen? }`) pour isoler un bouillon, une sauce d'accompagnement ou une garniture de service. Titre manuscrit, compteur d'ingrédients (`showCounts`, défaut `true`) et groupes repliables optionnels (`collapsible`). Tous les groupes partagent le même `baseServings` : le stepper de `PortionCalculator` recalcule la recette entière.
+
+Les ingrédients peuvent aussi être facultatifs ou proposer des variantes. `optional` — sur un ingrédient ou sur un groupe entier — pose le micro-label FACULTATIF et une case à cocher ; décoché, le contenu passe en encre estompée et sort de la sélection. `alternatives: [{ name, qty?, unit?, note? }]` déplie une ligne par option, chacune avec sa quantité recalculée et sa nuance, le choix se faisant par une puce radio dans la même gouttière que les cases à cocher. Un ingrédient à la fois facultatif et à variantes n'a pas de case : « sans … » devient la dernière option du groupe. La liste effective — variantes substituées, refus retirés — est remontée par `onSelectionChange`, et `resolveIngredient(ing, pick)` est exporté pour la recomposer côté consommateur. `Checkbox` accepte désormais `aria-label` pour les cases sans texte visible.

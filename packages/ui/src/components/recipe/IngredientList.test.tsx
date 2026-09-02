@@ -1,6 +1,23 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { IngredientList } from "./IngredientList";
+import type { IngredientGroup } from "./scaling";
+
+const GROUPS: IngredientGroup[] = [
+  {
+    title: "Pour le bouillon",
+    note: "À lancer la veille.",
+    items: [
+      { name: "os à moelle", qty: 1500, unit: "g" },
+      { name: "gingembre frais", qty: 60, unit: "g" },
+    ],
+  },
+  {
+    title: "Pour le service",
+    items: [{ name: "coriandre", qty: 1, unit: "botte" }],
+  },
+];
 
 describe("IngredientList", () => {
   it("affiche les quantités recalculées pour le nombre de personnes", () => {
@@ -19,5 +36,220 @@ describe("IngredientList", () => {
     // 1,33 × 2 = 2,66 → 3 œufs
     expect(screen.getByText("œufs", { selector: "em" })).toBeInTheDocument();
     expect(screen.getByText(/^3/)).toBeInTheDocument();
+  });
+
+  it("affiche les groupes, leur note, leur compte, et recalcule dans chacun", () => {
+    render(<IngredientList ingredients={GROUPS} baseServings={4} servings={8} />);
+    expect(screen.getByRole("heading", { name: "Pour le bouillon" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Pour le service" })).toBeInTheDocument();
+    expect(screen.getByText("À lancer la veille.")).toBeInTheDocument();
+    expect(screen.getByText("2 ingrédients")).toBeInTheDocument();
+    expect(screen.getByText("1 ingrédient")).toBeInTheDocument();
+    // même baseServings pour tous les groupes : ×2 partout
+    expect(screen.getByText(/^3/)).toBeInTheDocument(); // 1500 g → 3 kg
+    expect(screen.getByText(/^120/)).toBeInTheDocument(); // 60 g → 120 g
+    expect(screen.getByText("bottes", { selector: "em" })).toBeInTheDocument();
+  });
+
+  it("masque le compte avec showCounts={false}", () => {
+    render(<IngredientList ingredients={GROUPS} showCounts={false} />);
+    expect(screen.queryByText("2 ingrédients")).not.toBeInTheDocument();
+  });
+
+  it("replie et déplie un groupe quand collapsible", async () => {
+    const user = userEvent.setup();
+    render(<IngredientList ingredients={GROUPS} collapsible />);
+    const toggle = screen.getByRole("button", { name: /Pour le bouillon/ });
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("os à moelle")).toBeVisible();
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByText("os à moelle")).not.toBeVisible();
+    // l'autre groupe n'a pas bougé
+    expect(screen.getByText("coriandre")).toBeVisible();
+    await user.click(toggle);
+    expect(screen.getByText("os à moelle")).toBeVisible();
+  });
+
+  it("respecte defaultOpen: false au premier rendu", () => {
+    render(
+      <IngredientList
+        ingredients={[{ ...GROUPS[0], defaultOpen: false }, GROUPS[1]]}
+        collapsible
+      />,
+    );
+    expect(screen.getByRole("button", { name: /Pour le bouillon/ })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    expect(screen.getByText("os à moelle")).not.toBeVisible();
+  });
+
+  it("sans collapsible, les titres ne sont pas des boutons", () => {
+    render(<IngredientList ingredients={GROUPS} />);
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("marque les facultatifs et les retire de la sélection quand on les décoche", async () => {
+    const user = userEvent.setup();
+    const onSelectionChange = vi.fn();
+    render(
+      <IngredientList
+        ingredients={[
+          { name: "citron vert", qty: 2, unit: "citron" },
+          { name: "piment oiseau", qty: 2, unit: "pièce", optional: true },
+        ]}
+        onSelectionChange={onSelectionChange}
+      />,
+    );
+    expect(screen.getByText("facultatif")).toBeInTheDocument();
+    const box = screen.getByRole("checkbox", { name: "piment oiseau" });
+    expect(box).toBeChecked();
+    // seul le facultatif porte une case
+    expect(screen.getAllByRole("checkbox")).toHaveLength(1);
+    await user.click(box);
+    expect(box).not.toBeChecked();
+    expect(onSelectionChange).toHaveBeenLastCalledWith([
+      { name: "citron vert", qty: 2, unit: "citron" },
+    ]);
+    await user.click(box);
+    expect(onSelectionChange).toHaveBeenLastCalledWith([
+      expect.objectContaining({ name: "citron vert" }),
+      expect.objectContaining({ name: "piment oiseau" }),
+    ]);
+  });
+
+  it("respecte defaultIncluded: false", () => {
+    render(
+      <IngredientList
+        ingredients={[
+          { name: "piment oiseau", qty: 2, unit: "pièce", optional: true, defaultIncluded: false },
+        ]}
+      />,
+    );
+    expect(screen.getByRole("checkbox", { name: "piment oiseau" })).not.toBeChecked();
+  });
+
+  it("aligne chaque variante sur sa propre ligne, quantité et nuance comprises", async () => {
+    const user = userEvent.setup();
+    const onSelectionChange = vi.fn();
+    render(
+      <IngredientList
+        ingredients={[
+          {
+            name: "piment d'Espelette",
+            qty: 1,
+            unit: "c. à c.",
+            note: "le plus doux",
+            alternatives: [
+              { name: "piment de Cayenne", qty: 0.5, unit: "c. à c.", note: "plus fort" },
+            ],
+          },
+        ]}
+        baseServings={4}
+        servings={8}
+        onSelectionChange={onSelectionChange}
+      />,
+    );
+    // les deux options, leurs quantités et leurs nuances sont lisibles sans rien cliquer
+    const espelette = screen.getByRole("radio", { name: /piment d'Espelette/ });
+    const cayenne = screen.getByRole("radio", { name: /piment de Cayenne/ });
+    expect(espelette).toBeChecked();
+    expect(screen.getByText("le plus doux")).toBeInTheDocument();
+    expect(screen.getByText("plus fort")).toBeInTheDocument();
+    expect(screen.getByText(/^2/)).toBeInTheDocument(); // 1 c. à c. ×2
+    expect(screen.getByText(/^1/)).toBeInTheDocument(); // ½ c. à c. ×2
+    await user.click(cayenne);
+    expect(cayenne).toBeChecked();
+    expect(espelette).not.toBeChecked();
+    expect(onSelectionChange).toHaveBeenLastCalledWith([
+      expect.objectContaining({ name: "piment de Cayenne", qty: 0.5, unit: "c. à c." }),
+    ]);
+  });
+
+  it("hérite de la quantité de l'ingrédient quand la variante n'en donne pas", async () => {
+    const user = userEvent.setup();
+    render(
+      <IngredientList
+        ingredients={[
+          {
+            name: "nuoc-mâm",
+            qty: 3,
+            unit: "c. à s.",
+            alternatives: [{ name: "sauce soja claire", note: "sans poisson" }],
+          },
+        ]}
+      />,
+    );
+    await user.click(screen.getByRole("radio", { name: /sauce soja claire/ }));
+    expect(screen.getAllByText(/^3/)).toHaveLength(2); // les deux options portent 3 c. à s.
+    expect(screen.getAllByText("c. à s.", { selector: "em" })).toHaveLength(2);
+  });
+
+  it("propose « sans … » quand un ingrédient à variantes est aussi facultatif", async () => {
+    const user = userEvent.setup();
+    const onSelectionChange = vi.fn();
+    render(
+      <IngredientList
+        ingredients={[
+          { name: "citron vert", qty: 2, unit: "citron" },
+          {
+            name: "piment oiseau",
+            qty: 2,
+            unit: "pièce",
+            optional: true,
+            alternatives: [{ name: "piment de Cayenne", qty: 0.5, unit: "c. à c." }],
+          },
+        ]}
+        onSelectionChange={onSelectionChange}
+      />,
+    );
+    // pas de case à cocher : le refus est une option du groupe radio
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+    const sans = screen.getByRole("radio", { name: "sans piment oiseau" });
+    expect(screen.getByRole("radio", { name: /^2 pièces piment oiseau$/ })).toBeChecked();
+    await user.click(sans);
+    expect(sans).toBeChecked();
+    expect(onSelectionChange).toHaveBeenLastCalledWith([
+      expect.objectContaining({ name: "citron vert" }),
+    ]);
+    // revenir sur une variante réintègre l'ingrédient
+    await user.click(screen.getByRole("radio", { name: /piment de Cayenne/ }));
+    expect(onSelectionChange).toHaveBeenLastCalledWith([
+      expect.objectContaining({ name: "citron vert" }),
+      expect.objectContaining({ name: "piment de Cayenne" }),
+    ]);
+  });
+
+  it("décoche une sous-préparation entière d'une seule case", async () => {
+    const user = userEvent.setup();
+    const onSelectionChange = vi.fn();
+    render(
+      <IngredientList
+        ingredients={[
+          GROUPS[0],
+          {
+            title: "Pour la sauce piquante",
+            optional: true,
+            items: [
+              { name: "sauce hoisin", qty: 2, unit: "c. à s." },
+              { name: "sriracha", qty: 1, unit: "c. à s." },
+            ],
+          },
+        ]}
+        onSelectionChange={onSelectionChange}
+      />,
+    );
+    // une seule case pour tout le groupe, aucune sur ses lignes
+    const box = screen.getByRole("checkbox", { name: "Pour la sauce piquante" });
+    expect(screen.getAllByRole("checkbox")).toHaveLength(1);
+    await user.click(box);
+    expect(box).not.toBeChecked();
+    expect(onSelectionChange).toHaveBeenLastCalledWith([
+      expect.objectContaining({ name: "os à moelle" }),
+      expect.objectContaining({ name: "gingembre frais" }),
+    ]);
+    // les lignes restent lisibles, seulement estompées
+    expect(screen.getByText("sauce hoisin")).toBeVisible();
   });
 });

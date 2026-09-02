@@ -7,15 +7,19 @@ import {
   Stamp,
   StoryCard,
   Tag,
+  type Ingredient,
 } from "@atlas-gourmand/ui";
 import { Clock, Pencil, ShoppingCart } from "lucide-react";
 import { Icon } from "../icons";
-import { ingredients, steps } from "./data";
+import { ingredientGroups, steps } from "./data";
 import type { ScreenId } from "./Header";
 
 export function Recipe({ go }: { go: (s: ScreenId) => void }) {
   const [n, setN] = useState(4);
   const [added, setAdded] = useState(false);
+  const [picked, setPicked] = useState<Ingredient[]>(() =>
+    ingredientGroups.flatMap((g) => g.items),
+  );
   return (
     <main style={{ maxWidth: 1160, margin: "0 auto", padding: "0 32px" }}>
       <nav
@@ -189,7 +193,16 @@ export function Recipe({ go }: { go: (s: ScreenId) => void }) {
             >
               Dans le sac à dos
             </div>
-            <IngredientList ingredients={ingredients} baseServings={4} servings={n} />
+            <IngredientList
+              ingredients={ingredientGroups}
+              baseServings={4}
+              servings={n}
+              collapsible
+              onSelectionChange={(next) => {
+                setPicked(next);
+                setAdded(false);
+              }}
+            />
             <div style={{ marginTop: 16 }}>
               <Button
                 full
@@ -197,7 +210,9 @@ export function Recipe({ go }: { go: (s: ScreenId) => void }) {
                 variant={added ? "secondary" : "primary"}
                 onClick={() => setAdded(true)}
               >
-                {added ? "Dans ta liste de courses ✓" : "Tout mettre dans la liste"}
+                {added
+                  ? "Dans ta liste de courses ✓"
+                  : `Mettre ces ${picked.length} ingrédients dans la liste`}
               </Button>
             </div>
           </Card>

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { IngredientList, DEMO_INGREDIENTS } from "@atlas-gourmand/ui";
+import { IngredientList, DEMO_INGREDIENTS, DEMO_INGREDIENT_GROUPS } from "@atlas-gourmand/ui";
 
 const meta: Meta<typeof IngredientList> = {
   title: "Recette/IngredientList",
@@ -10,7 +10,27 @@ const meta: Meta<typeof IngredientList> = {
       description: {
         component:
           "Liste d'ingrédients à quantités recalculées — arrondis intelligents " +
-          "(1,33 œuf → « 1 gros œuf », 666 g → 670 g, 1500 ml → 1,5 l), fractions ½ ¼ ⅓, pluriels français.",
+          "(1,33 œuf → « 1 gros œuf », 666 g → 670 g, 1500 ml → 1,5 l), fractions ½ ¼ ⅓, pluriels français.\n\n" +
+          "**Catégories.** Passer des groupes `{ title, items }` au lieu d'une liste plate quand la recette " +
+          "comporte des sous-préparations (bouillon, sauce d'accompagnement, garniture de service). " +
+          "Le titre est manuscrit, en minuscules et introduit par « Pour… » — c'est une annotation du carnet, " +
+          "pas un label d'interface : pas de capitales, pas d'inclinaison. " +
+          "Le `note` optionnel accueille l'aparté du voyageur (« à lancer la veille »). " +
+          "Tous les groupes partagent le même `baseServings` : le stepper recalcule la recette entière, " +
+          "jamais une sous-préparation isolée.\n\n" +
+          "**Facultatif.** `optional: true` pose le micro-label FACULTATIF et une case à cocher : décoché, " +
+          "l'ingrédient passe en encre estompée et sort de `onSelectionChange` (la liste de courses peut suivre). " +
+          "Sur un `IngredientGroup`, une seule case couvre toute la sous-préparation — ne pas répéter " +
+          "`optional` sur chacune de ses lignes.\n\n" +
+          "**Variantes.** `alternatives: [{ name, qty?, unit?, note? }]` déplie une ligne par option, " +
+          "chacune avec sa quantité recalculée et sa nuance : le choix se fait informé, sans avoir à basculer " +
+          "pour découvrir ce qu'on obtient. La puce tombe dans la même gouttière que les cases FACULTATIF — " +
+          "une seule colonne de décision, on choisit à gauche et on lit à droite. " +
+          "La variante peut porter sa propre quantité (½ c. à c. de Cayenne pour 1 c. à c. d'Espelette) " +
+          "ou hériter de celle de l'ingrédient ; `note` sert la nuance qui aide à choisir " +
+          "(« plus fort », « sans poisson »), jamais un jugement. " +
+          "Un ingrédient à la fois `optional` et à variantes ne porte pas de case à cocher : " +
+          "« sans … » devient simplement la dernière option du groupe.",
       },
     },
   },
@@ -29,3 +49,98 @@ type Story = StoryObj<typeof IngredientList>;
 export const QuatrePersonnes: Story = { name: "Pour 4 (base)", args: { servings: 4 } };
 export const SixPersonnes: Story = { name: "Pour 6 (recalculée)", args: { servings: 6 } };
 export const DeuxPersonnes: Story = { name: "Pour 2 (fractions)", args: { servings: 2 } };
+
+export const Groupes: Story = {
+  name: "Par sous-préparation",
+  args: { ingredients: DEMO_INGREDIENT_GROUPS, servings: 4 },
+};
+
+export const GroupesRecalcules: Story = {
+  name: "Par sous-préparation, pour 8",
+  args: { ingredients: DEMO_INGREDIENT_GROUPS, servings: 8 },
+};
+
+export const GroupesRepliables: Story = {
+  name: "Groupes repliables",
+  args: {
+    ingredients: [
+      DEMO_INGREDIENT_GROUPS[0],
+      DEMO_INGREDIENT_GROUPS[1],
+      { ...DEMO_INGREDIENT_GROUPS[2], defaultOpen: false },
+    ],
+    servings: 4,
+    collapsible: true,
+  },
+};
+
+export const GroupesSansCompte: Story = {
+  name: "Groupes sans compteur",
+  args: { ingredients: DEMO_INGREDIENT_GROUPS, servings: 4, showCounts: false },
+};
+
+export const Facultatifs: Story = {
+  name: "Ingrédients facultatifs",
+  args: {
+    servings: 4,
+    ingredients: [
+      { name: "coriandre & basilic thaï", qty: 1, unit: "botte" },
+      { name: "germes de soja", qty: 150, unit: "g" },
+      { name: "piment oiseau", qty: 2, unit: "pièce", optional: true },
+      {
+        name: "crevettes séchées",
+        qty: 1,
+        unit: "c. à c.",
+        optional: true,
+        defaultIncluded: false,
+      },
+    ],
+  },
+};
+
+export const Variantes: Story = {
+  name: "Variantes au choix",
+  args: {
+    servings: 4,
+    ingredients: [
+      {
+        name: "piment d'Espelette",
+        qty: 1,
+        unit: "c. à c.",
+        note: "le plus doux",
+        alternatives: [
+          { name: "piment de Cayenne", qty: 0.5, unit: "c. à c.", note: "plus fort" },
+          { name: "paprika fumé", qty: 2, unit: "c. à c.", note: "fumé, pas piquant" },
+        ],
+      },
+      {
+        name: "nuoc-mâm",
+        qty: 3,
+        unit: "c. à s.",
+        alternatives: [{ name: "sauce soja claire", note: "sans poisson" }],
+      },
+      { name: "gingembre frais", qty: 60, unit: "g" },
+    ],
+  },
+};
+
+export const GroupeFacultatif: Story = {
+  name: "Sous-préparation facultative",
+  args: { ingredients: DEMO_INGREDIENT_GROUPS, servings: 4, collapsible: true },
+};
+
+export const FacultatifAVariantes: Story = {
+  name: "Facultatif à variantes",
+  args: {
+    servings: 4,
+    ingredients: [
+      { name: "coriandre & basilic thaï", qty: 1, unit: "botte" },
+      {
+        name: "piment oiseau",
+        qty: 2,
+        unit: "pièce",
+        optional: true,
+        alternatives: [{ name: "piment de Cayenne", qty: 0.5, unit: "c. à c.", note: "plus fort" }],
+      },
+    ],
+  },
+};

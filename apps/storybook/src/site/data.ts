@@ -1,4 +1,4 @@
-import type { Ingredient, StampInk, StampShape, TagInk } from "@atlas-gourmand/ui";
+import type { IngredientGroup, StampInk, StampShape, TagInk } from "@atlas-gourmand/ui";
 
 export interface DemoRecipe {
   id: string;
@@ -98,18 +98,59 @@ export const recipes: DemoRecipe[] = [
   },
 ];
 
-export const ingredients: Ingredient[] = [
-  { name: "nouilles de riz bánh phở", qty: 400, unit: "g" },
-  { name: "plat de côte de bœuf", qty: 800, unit: "g" },
-  { name: "os à moelle (bouillon)", qty: 1500, unit: "g" },
-  { name: "eau", qty: 2000, unit: "ml" },
-  { name: "oignon", qty: 2, unit: "oignon" },
-  { name: "gingembre frais", qty: 60, unit: "g" },
-  { name: "anis étoilé", qty: 3, unit: "pièce" },
-  { name: "bâton de cannelle", qty: 1, unit: "bâton" },
-  { name: "nuoc-mâm", qty: 3, unit: "c. à s." },
-  { name: "œufs (pour le bò tái)", qty: 1.33, unit: "œuf" },
-  { name: "coriandre & basilic thaï", qty: 1, unit: "botte" },
+export const ingredientGroups: IngredientGroup[] = [
+  {
+    title: "Pour le bouillon",
+    note: "À lancer la veille — il ne doit jamais bouillir, seulement frémir.",
+    items: [
+      { name: "os à moelle", qty: 1500, unit: "g" },
+      { name: "plat de côte de bœuf", qty: 800, unit: "g" },
+      { name: "eau", qty: 2000, unit: "ml" },
+      { name: "oignon", qty: 2, unit: "oignon" },
+      { name: "gingembre frais", qty: 60, unit: "g" },
+      { name: "anis étoilé", qty: 3, unit: "pièce" },
+      { name: "bâton de cannelle", qty: 1, unit: "bâton" },
+      {
+        name: "nuoc-mâm",
+        qty: 3,
+        unit: "c. à s.",
+        alternatives: [{ name: "sauce soja claire", note: "sans poisson" }],
+      },
+    ],
+  },
+  {
+    title: "Pour les bols",
+    items: [
+      { name: "nouilles de riz bánh phở", qty: 400, unit: "g" },
+      { name: "gîte de bœuf à trancher fin", qty: 300, unit: "g" },
+      { name: "œufs (pour le bò tái)", qty: 1.33, unit: "œuf" },
+    ],
+  },
+  {
+    title: "Pour le service",
+    note: "Tout arrive cru sur la table, chacun compose son bol.",
+    items: [
+      { name: "coriandre & basilic thaï", qty: 1, unit: "botte" },
+      { name: "germes de soja", qty: 150, unit: "g" },
+      { name: "citron vert", qty: 2, unit: "citron" },
+      {
+        name: "piment oiseau",
+        qty: 2,
+        unit: "pièce",
+        optional: true,
+        alternatives: [{ name: "piment de Cayenne", qty: 0.5, unit: "c. à c.", note: "plus fort" }],
+      },
+    ],
+  },
+  {
+    title: "Pour la sauce piquante",
+    note: "Les puristes de Hanoï s'en passent — c'est une habitude du Sud.",
+    optional: true,
+    items: [
+      { name: "sauce hoisin", qty: 2, unit: "c. à s." },
+      { name: "sriracha", qty: 1, unit: "c. à s." },
+    ],
+  },
 ];
 
 export const steps: Array<[string, string]> = [

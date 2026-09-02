@@ -1,9 +1,56 @@
 // Logique de mise à l'échelle des ingrédients — arrondis intelligents, formats français.
 
+/** Variante proposée à la place d'un ingrédient — « ou du piment de Cayenne ». */
+export interface IngredientAlternative {
+  name: string;
+  /** Quantité propre à la variante — reprend celle de l'ingrédient si absente */
+  qty?: number;
+  /** Unité propre à la variante — reprend celle de l'ingrédient si absente */
+  unit?: string;
+  /** Nuance affichée quand la variante est choisie : « plus fort », « sans poisson » */
+  note?: string;
+}
+
 export interface Ingredient {
   name: string;
   qty: number;
   unit: string;
+  /** Nuance affichée à côté du nom : « bien mûre », « le plus doux » */
+  note?: string;
+  /** Facultatif : marqué FACULTATIF et décochable — décoché, il sort de la sélection */
+  optional?: boolean;
+  /** Décoché au premier rendu (défaut true) — sans effet sans `optional` */
+  defaultIncluded?: boolean;
+  /** Variantes au choix — l'ingrédient lui-même reste la première option de la bascule */
+  alternatives?: IngredientAlternative[];
+}
+
+/** Sous-préparation d'une recette — bouillon, sauce d'accompagnement, garniture de service. */
+export interface IngredientGroup {
+  /** Titre manuscrit, en minuscules : « Pour le bouillon », « Pour la sauce nuoc-mâm » */
+  title: string;
+  items: Ingredient[];
+  /** Aparté sous le titre : « à lancer la veille », « se garde 3 jours au frais » */
+  note?: string;
+  /** Groupe ouvert au premier rendu (défaut true) — sans effet sans `collapsible` */
+  defaultOpen?: boolean;
+  /** Sous-préparation entière facultative : une seule case pour tout le groupe */
+  optional?: boolean;
+  /** Groupe décoché au premier rendu (défaut true) — sans effet sans `optional` */
+  defaultIncluded?: boolean;
+}
+
+/** Ingrédient tel qu'il est retenu à l'écran : variante choisie substituée à l'ingrédient. */
+export function resolveIngredient(ing: Ingredient, pick = 0): Ingredient {
+  const alt = ing.alternatives?.[pick - 1];
+  if (!alt) return ing;
+  return {
+    ...ing,
+    name: alt.name,
+    qty: alt.qty ?? ing.qty,
+    unit: alt.unit ?? ing.unit,
+    note: alt.note,
+  };
 }
 
 export interface ScaledQty {
@@ -100,4 +147,60 @@ export const DEMO_INGREDIENTS: Ingredient[] = [
   { name: "nuoc-mâm", qty: 3, unit: "c. à s." },
   { name: "œufs (pour le bò tái)", qty: 1.33, unit: "œuf" },
   { name: "coriandre & basilic thaï", qty: 1, unit: "botte" },
+];
+
+/** Le même Phở bò découpé en sous-préparations (base 4 personnes). */
+export const DEMO_INGREDIENT_GROUPS: IngredientGroup[] = [
+  {
+    title: "Pour le bouillon",
+    note: "À lancer la veille — il ne doit jamais bouillir, seulement frémir.",
+    items: [
+      { name: "os à moelle", qty: 1500, unit: "g" },
+      { name: "plat de côte de bœuf", qty: 800, unit: "g" },
+      { name: "eau", qty: 2000, unit: "ml" },
+      { name: "oignon", qty: 2, unit: "oignon" },
+      { name: "gingembre frais", qty: 60, unit: "g" },
+      { name: "anis étoilé", qty: 3, unit: "pièce" },
+      { name: "bâton de cannelle", qty: 1, unit: "bâton" },
+      {
+        name: "nuoc-mâm",
+        qty: 3,
+        unit: "c. à s.",
+        alternatives: [{ name: "sauce soja claire", note: "sans poisson" }],
+      },
+    ],
+  },
+  {
+    title: "Pour les bols",
+    items: [
+      { name: "nouilles de riz bánh phở", qty: 400, unit: "g" },
+      { name: "gîte de bœuf à trancher fin", qty: 300, unit: "g" },
+      { name: "œufs (pour le bò tái)", qty: 1.33, unit: "œuf" },
+    ],
+  },
+  {
+    title: "Pour le service",
+    note: "Tout arrive cru sur la table, chacun compose son bol.",
+    items: [
+      { name: "coriandre & basilic thaï", qty: 1, unit: "botte" },
+      { name: "germes de soja", qty: 150, unit: "g" },
+      { name: "citron vert", qty: 2, unit: "citron" },
+      {
+        name: "piment oiseau",
+        qty: 2,
+        unit: "pièce",
+        optional: true,
+        alternatives: [{ name: "piment de Cayenne", qty: 0.5, unit: "c. à c.", note: "plus fort" }],
+      },
+    ],
+  },
+  {
+    title: "Pour la sauce piquante",
+    note: "Les puristes de Hanoï s'en passent — c'est une habitude du Sud.",
+    optional: true,
+    items: [
+      { name: "sauce hoisin", qty: 2, unit: "c. à s." },
+      { name: "sriracha", qty: 1, unit: "c. à s." },
+    ],
+  },
 ];

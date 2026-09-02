@@ -31,8 +31,12 @@ export { IngredientList, type IngredientListProps } from "./components/recipe/In
 export { StoryCard, type StoryCardProps } from "./components/recipe/StoryCard";
 export {
   scaleQty,
+  resolveIngredient,
   DEMO_INGREDIENTS,
+  DEMO_INGREDIENT_GROUPS,
   type Ingredient,
+  type IngredientAlternative,
+  type IngredientGroup,
   type ScaledQty,
 } from "./components/recipe/scaling";
 export {
