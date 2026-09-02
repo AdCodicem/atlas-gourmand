@@ -51,7 +51,7 @@ Fonctionnalités signature :
 Monorepo pnpm + TypeScript. Démarrage : `pnpm install`, puis `pnpm storybook` (docs vivantes) ou `pnpm build`.
 
 - `packages/tokens/src/` — tokens CSS : fonts, colors, typography, spacing, effects, base (point d'entrée `index.css`)
-- `packages/ui/src/components/core/` — Button, IconButton, Input, Select, Checkbox, Tag, Card
+- `packages/ui/src/components/core/` — Button, IconButton, Input, Select, Checkbox, Tag, Card, Polaroid (photo instantanée « collée dans le carnet » : formats Instax portrait et Wide paysage aux cotes réelles, légende manuscrite au marqueur)
 - `packages/ui/src/components/stamps/` — Stamp (tampon visa, 10 formes × 9 encres, usure d'encre à deux niveaux — graine déterministe par pays, `worn="heavy"` ajoute une double frappe fantôme, l'usure couvre aussi le symbole custom passé en `children` —, rayon d'angle réglable via `radius`) + `motifs.tsx` (bibliothèque de motifs de pays) + `@atlas-gourmand/ui/country-maps` (opt-in : silhouettes des 241 pays du monde en repli des motifs dessinés, régénérables via `scripts/generate-country-maps.mjs`)
 - `packages/ui/src/components/recipe/` — RecipeCard, PortionCalculator, IngredientList, StoryCard, `scaling.ts`
 - `packages/ui/src/components/explore/` — FilterChips, ExplorerBadge, ShoppingList

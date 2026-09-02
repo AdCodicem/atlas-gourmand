@@ -1,0 +1,122 @@
+.frame {
+  /* Le cadre sert de conteneur : toute la géométrie du film suit sa largeur. */
+  container-type: inline-size;
+  box-sizing: border-box;
+  display: block;
+  margin: 0;
+  max-width: 100%;
+  background: var(--surface-card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+}
+
+/* ===== Formats de film — cotes réelles, exprimées en % de la largeur du cadre =====
+   instax : film 54 × 86 mm, fenêtre 46 × 62 (5 haut, 4 côtés, bande 15, 4 bas)
+   wide   : film 108 × 86 mm, fenêtre 99 × 62 (5 haut, 4,5 côtés, bande 14,5, 4,5 bas) */
+.instax {
+  width: 260px;
+  --pf-top: 9.26cqw;
+  --pf-side: 7.41cqw;
+  --pf-bottom: 7.41cqw;
+  --pf-band: 27.78cqw;
+  --pf-window: 46 / 62;
+  --pf-cap: 7.2cqw;
+}
+.wide {
+  width: 440px;
+  --pf-top: 4.63cqw;
+  --pf-side: 4.17cqw;
+  --pf-bottom: 4.17cqw;
+  --pf-band: 13.43cqw;
+  --pf-window: 99 / 62;
+  --pf-cap: 4.4cqw;
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  padding: var(--pf-top) var(--pf-side) var(--pf-bottom);
+}
+
+/* Fenêtre image — rayée « croquis à venir » tant qu'il n'y a pas d'image. */
+.window {
+  position: relative;
+  box-sizing: border-box;
+  aspect-ratio: var(--pf-window);
+  overflow: hidden;
+  border: 1px solid var(--border-soft);
+  border-radius: 2px;
+  background:
+    repeating-linear-gradient(-45deg, rgba(43, 38, 32, 0.05) 0 6px, transparent 6px 14px),
+    var(--surface-inset);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ph {
+  font:
+    12px ui-monospace,
+    monospace;
+  color: var(--text-muted);
+  background: var(--paper-0);
+  padding: 3px 8px;
+  border-radius: 4px;
+  text-align: center;
+}
+
+/* Bande basse du film — toujours présente, même sans légende. */
+.band {
+  box-sizing: border-box;
+  min-height: var(--pf-band);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--pf-band) * 0.18) var(--pf-side) 0;
+}
+.caption {
+  display: block;
+  max-width: 100%;
+  font-family: var(--font-hand);
+  font-size: clamp(17px, var(--pf-cap), 30px);
+  line-height: 1.25;
+  text-align: center;
+  color: var(--pf-ink);
+  /* Épaisseur du feutre : Patrick Hand n'a qu'une graisse, le trait la gonfle. */
+  -webkit-text-stroke: 0.4px currentColor;
+}
+
+/* ===== Encres de marqueur ===== */
+.black {
+  --pf-ink: var(--visa-black);
+}
+.red {
+  --pf-ink: var(--visa-red);
+}
+.blue {
+  --pf-ink: var(--visa-blue);
+}
+.green {
+  --pf-ink: var(--visa-green);
+}
+.purple {
+  --pf-ink: var(--visa-purple);
+}
+.sepia {
+  --pf-ink: var(--visa-sepia);
+}
+.teal {
+  --pf-ink: var(--visa-teal);
+}
+.rust {
+  --pf-ink: var(--visa-rust);
+}
+.bordeaux {
+  --pf-ink: var(--visa-bordeaux);
+}

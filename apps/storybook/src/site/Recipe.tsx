@@ -4,6 +4,7 @@ import {
   Card,
   IngredientList,
   PortionCalculator,
+  Polaroid,
   Stamp,
   StoryCard,
   Tag,
@@ -89,30 +90,14 @@ export function Recipe({ go }: { go: (s: ScreenId) => void }) {
         style={{ display: "grid", gridTemplateColumns: "1fr 380px", gap: 32, alignItems: "start" }}
       >
         <div>
-          <div
-            style={{
-              height: 300,
-              borderRadius: "var(--radius-md)",
-              border: "1.5px dashed var(--ink-300)",
-              background:
-                "repeating-linear-gradient(-45deg,rgba(43,38,32,.05) 0 6px,transparent 6px 14px), var(--paper-0)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <span
-              style={{
-                font: "12px ui-monospace,monospace",
-                color: "var(--text-muted)",
-                background: "var(--paper-0)",
-                padding: "3px 8px",
-                borderRadius: 4,
-              }}
-            >
-              [croquis : bol de phở, baguettes, herbes]
-            </span>
-          </div>
+          <Polaroid
+            format="wide"
+            width={520}
+            tilt={-1.5}
+            caption="premier bol, avant même d'avoir posé le sac"
+            imageNote="bol de phở, baguettes, herbes"
+            style={{ margin: "0 auto" }}
+          />
           <StoryCard
             icon={<Icon icon={Pencil} size={22} />}
             place="Hà Nội, mars 2026"

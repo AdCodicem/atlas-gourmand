@@ -6,6 +6,12 @@ export { Checkbox, type CheckboxProps } from "./components/core/Checkbox";
 export { Tag, type TagProps, type TagInk } from "./components/core/Tag";
 export { Card, type CardProps } from "./components/core/Card";
 export {
+  Polaroid,
+  type PolaroidProps,
+  type PolaroidFormat,
+  type PolaroidInk,
+} from "./components/core/Polaroid";
+export {
   Stamp,
   STAMP_SHAPES,
   type StampProps,
