@@ -9,6 +9,9 @@ export {
   Polaroid,
   type PolaroidProps,
   type PolaroidFormat,
+  type PolaroidAttach,
+  type PolaroidAttachAt,
+  type PolaroidAttachFinish,
   type PolaroidInk,
 } from "./components/core/Polaroid";
 export {

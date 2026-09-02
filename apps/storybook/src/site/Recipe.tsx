@@ -94,6 +94,7 @@ export function Recipe({ go }: { go: (s: ScreenId) => void }) {
             format="wide"
             width={520}
             tilt={-1.5}
+            attach="tape"
             caption="premier bol, avant même d'avoir posé le sac"
             imageNote="bol de phở, baguettes, herbes"
             style={{ margin: "0 auto" }}

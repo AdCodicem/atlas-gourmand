@@ -35,7 +35,7 @@ Fonctionnalités signature :
 - **Rotation « à la main »** : tampons, polaroïds et post-its inclinés de `--tilt-1..3` (−3° à 2°). Réservé aux objets « collés dans le carnet », jamais à l'UI fonctionnelle.
 - **Animation** : sobre, `--ease-out`, 120–200 ms, fondus et translations ≤4px. Le tampon « s'applique » (scale 1.15→1 + opacité) à l'apparition. Aucun rebond.
 - **Hover** : liens → `--accent` ; boutons → teinte `-hover` plus sombre ; cartes → `--shadow-lift` + translateY(−2px). **Press** : scale(0.98).
-- **Transparence/blur** : aucun. Le papier est opaque.
+- **Transparence/blur** : aucun. Le papier est opaque. Unique exception documentée : les fixations du composant `Polaroid` (scotch translucide jauni ou kraft crêpé mat, reflets métal/plastique en dégradés subtils, ombre portée neutre douce) — de la matière photoréaliste d'objets posés dans le carnet, jamais une surface UI.
 - **Layout** : conteneur max 1160px, pad 24px ; grilles de cartes 3 col desktop / 1 col mobile ; cibles tactiles ≥44px.
 - **Imagerie** : illustrations façon croquis de carnet (à fournir) ; en attendant, placeholders rayés avec légende monospace. Jamais de photos froides, jamais de SVG dessinés à la main par l'IA.
 
@@ -51,7 +51,7 @@ Fonctionnalités signature :
 Monorepo pnpm + TypeScript. Démarrage : `pnpm install`, puis `pnpm storybook` (docs vivantes) ou `pnpm build`.
 
 - `packages/tokens/src/` — tokens CSS : fonts, colors, typography, spacing, effects, base (point d'entrée `index.css`)
-- `packages/ui/src/components/core/` — Button, IconButton, Input, Select, Checkbox, Tag, Card, Polaroid (photo instantanée « collée dans le carnet » : formats Instax portrait et Wide paysage aux cotes réelles, légende manuscrite au marqueur)
+- `packages/ui/src/components/core/` — Button, IconButton, Input, Select, Checkbox, Tag, Card, Polaroid (photo instantanée « collée dans le carnet » : formats Instax portrait et Wide paysage aux cotes réelles, légende manuscrite au marqueur, fixation optionnelle scotch/agrafe/punaise)
 - `packages/ui/src/components/stamps/` — Stamp (tampon visa, 10 formes × 9 encres, usure d'encre à deux niveaux — graine déterministe par pays, `worn="heavy"` ajoute une double frappe fantôme, l'usure couvre aussi le symbole custom passé en `children` —, rayon d'angle réglable via `radius`) + `motifs.tsx` (bibliothèque de motifs de pays) + `@atlas-gourmand/ui/country-maps` (opt-in : silhouettes des 241 pays du monde en repli des motifs dessinés, régénérables via `scripts/generate-country-maps.mjs`)
 - `packages/ui/src/components/recipe/` — RecipeCard, PortionCalculator, IngredientList, StoryCard, `scaling.ts`
 - `packages/ui/src/components/explore/` — FilterChips, ExplorerBadge, ShoppingList
