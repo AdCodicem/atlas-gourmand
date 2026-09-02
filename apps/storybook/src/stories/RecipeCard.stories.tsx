@@ -11,7 +11,10 @@ const meta: Meta<typeof RecipeCard> = {
       description: {
         component:
           "Carte recette (grilles de listing) : croquis en tête, tampon visa qui déborde sur le corps, " +
-          "**titre en langue d'origine** (diacritiques respectés), description française en dessous.",
+          "**titre en langue d'origine** (diacritiques respectés), description française en dessous.\n\n" +
+          "La carte s'adapte à **sa colonne**, pas à l'écran : sous 300px de large le croquis s'aplatit et le " +
+          "titre passe en 17px, sous 240px le tampon se pose plus petit. Une carte glissée dans une barre " +
+          "latérale étroite se compacte donc même sur un grand écran.",
       },
     },
   },

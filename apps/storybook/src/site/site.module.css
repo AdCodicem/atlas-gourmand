@@ -1,0 +1,743 @@
+/* ===========================================================================
+   Maquette Atlas Gourmand — mise en page des 5 écrans.
+
+   Mobile d'abord. Les paliers reprennent --bp-xs/sm/md/lg (480 / 768 / 1024 /
+   1280) : les valeurs sont répétées en dur ici parce qu'une media query ne sait
+   pas lire une custom property — packages/tokens/src/spacing.css en reste la
+   référence. Les composants, eux, réagissent à leur conteneur (container
+   queries dans packages/ui) : cette feuille ne fait que poser les colonnes.
+   =========================================================================== */
+
+.site {
+  --ag-header-h: 60px;
+}
+@media (min-width: 768px) {
+  .site {
+    --ag-header-h: 68px;
+  }
+}
+
+/* ===== Conteneur ================================================== */
+/* Padding horizontal seul : les blocs y ajoutent leur padding-block sans
+   entrer en conflit avec le raccourci `padding`. */
+.container {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding-inline: var(--container-pad);
+  box-sizing: border-box;
+}
+
+/* ===== Header ===================================================== */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface-page);
+  border-bottom: var(--border-dashed);
+}
+.headerBar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: var(--ag-header-h);
+}
+.brand {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+  min-width: 0;
+  text-decoration: none;
+}
+.brandName {
+  font: 600 20px var(--font-display);
+  color: var(--text-body);
+}
+.brandTag {
+  font: 14px var(--font-hand);
+  color: var(--visa-red);
+}
+@media (min-width: 480px) {
+  .brandName {
+    font-size: 22px;
+  }
+  .brandTag {
+    font-size: 15px;
+  }
+}
+
+/* Nav pleine : elle ne réapparaît qu'à 1024, là où les 4 liens tiennent sans
+   comprimer le wordmark. */
+.nav {
+  display: none;
+}
+.navLink {
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  font: 500 15px var(--font-body);
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+.navLinkOn {
+  font-weight: 600;
+  color: var(--text-body);
+  background: var(--surface-inset);
+}
+@media (min-width: 1024px) {
+  .headerBar {
+    gap: 32px;
+  }
+  .nav {
+    display: flex;
+    gap: 4px;
+    margin-left: auto;
+  }
+}
+
+.cart {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--hit-target);
+  height: var(--hit-target);
+  margin-left: auto;
+  color: var(--text-secondary);
+}
+.burger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--hit-target);
+  height: var(--hit-target);
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-md);
+  color: var(--text-body);
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out);
+}
+.burger:hover {
+  background: var(--surface-inset);
+}
+@media (min-width: 1024px) {
+  .cart {
+    margin-left: 0;
+  }
+  .burger {
+    display: none;
+  }
+}
+
+/* Tiroir de navigation — papier opaque, pas de voile ni de flou. */
+.drawer {
+  border-top: var(--border-dashed);
+  background: var(--surface-page);
+  animation: drawerIn var(--duration-base) var(--ease-out) both;
+}
+@keyframes drawerIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawer {
+    animation: none;
+  }
+}
+.drawerLink {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  font: 500 16px var(--font-body);
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-bottom: 1px dashed var(--line-soft);
+}
+.drawerLink:last-child {
+  border-bottom: none;
+}
+.drawerLinkOn {
+  font-weight: 600;
+  color: var(--text-body);
+}
+
+/* ===== Footer ===================================================== */
+.footer {
+  background: var(--surface-ink);
+  color: var(--text-on-ink);
+  margin-top: 56px;
+}
+.footerBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 24px;
+  padding-block: 28px;
+}
+.footerName {
+  font: 600 19px var(--font-display);
+}
+.footerLine {
+  font: 13.5px var(--font-body);
+  opacity: 0.7;
+}
+.footerCopy {
+  margin-left: auto;
+  font: 13.5px var(--font-body);
+  opacity: 0.5;
+}
+@media (min-width: 768px) {
+  .footer {
+    margin-top: 64px;
+  }
+  .footerBar {
+    padding-block: 36px;
+  }
+}
+
+/* ===== Blocs de titre partagés ==================================== */
+.pageHead {
+  padding-block: 32px 20px;
+  max-width: 60ch;
+}
+.profileHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  padding-block: 32px 20px;
+}
+@media (min-width: 768px) {
+  .pageHead,
+  .profileHead {
+    padding-block: 48px 24px;
+  }
+}
+.h1Page {
+  font: 600 clamp(28px, 4.4vw, 38px) var(--font-display);
+}
+.lead {
+  font: 16px/1.6 var(--font-body);
+  color: var(--text-secondary);
+  margin: 10px 0 0;
+}
+.h2 {
+  font: 600 var(--text-h2) var(--font-display);
+}
+.hand {
+  font: 18px var(--font-hand);
+  color: var(--text-muted);
+}
+.handLg {
+  font: 19px var(--font-hand);
+  color: var(--text-muted);
+}
+.section {
+  padding-block: 32px;
+}
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin-bottom: 18px;
+}
+
+/* Grille de cartes recette : 1 → 2 → 3 colonnes. En dessous de 2 colonnes
+   confortables, ce sont les container queries de RecipeCard qui compactent
+   la carte elle-même. */
+.cardGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+@media (min-width: 480px) {
+  .cardGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .cardGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ===== Accueil ==================================================== */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 32px;
+  padding-block: 32px 28px;
+}
+@media (min-width: 768px) {
+  .hero {
+    padding-block: 44px 36px;
+  }
+}
+@media (min-width: 1024px) {
+  .hero {
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 48px;
+    padding-block: 56px 40px;
+  }
+}
+.heroKicker {
+  display: inline-block;
+  font: 20px var(--font-hand);
+  color: var(--visa-blue);
+  transform: rotate(-1.5deg);
+}
+.heroTitle {
+  font: 600 var(--text-hero) / 1.12 var(--font-display);
+  margin: 10px 0 16px;
+  text-wrap: balance;
+}
+.heroLead {
+  font: 17px/1.6 var(--font-body);
+  color: var(--text-secondary);
+  margin: 0 0 24px;
+  max-width: 48ch;
+}
+/* Le champ et le bouton passent l'un sous l'autre plutôt que de se comprimer
+   (la base flex du champ est posée en ligne, `Input` n'accepte qu'un `style`). */
+.heroSearch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-width: 480px;
+}
+.heroStats {
+  margin-top: 14px;
+  font: 13.5px var(--font-body);
+  color: var(--text-muted);
+}
+
+.heroArt {
+  position: relative;
+  padding: 12px 0;
+}
+/* Croquis « collé » : hauteur fluide, jamais plus haute qu'un demi-écran. */
+.sketch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: clamp(200px, 46vw, 320px);
+  border: 1.5px dashed var(--ink-300);
+  border-radius: var(--radius-md);
+  background:
+    repeating-linear-gradient(-45deg, rgba(43, 38, 32, 0.05) 0 6px, transparent 6px 14px),
+    var(--paper-0);
+  transform: rotate(1.2deg);
+}
+.sketchNote {
+  margin: 0 12px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font:
+    12px ui-monospace,
+    monospace;
+  color: var(--text-muted);
+  background: var(--paper-0);
+  text-align: center;
+}
+/* Les tampons du héros restent posés en travers du croquis, en taille fluide.
+   Sur téléphone les débords négatifs disparaissent : rien ne sort de la page. */
+.heroStampA,
+.heroStampB {
+  position: absolute;
+  display: block;
+}
+.heroStampA {
+  top: -14px;
+  right: 0;
+  width: clamp(84px, 13vw, 136px);
+}
+.heroStampB {
+  bottom: -10px;
+  left: 0;
+  width: clamp(92px, 14vw, 150px);
+}
+@media (min-width: 1024px) {
+  .heroStampA {
+    right: 8px;
+  }
+  .heroStampB {
+    left: -18px;
+  }
+}
+
+.resume {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: clamp(20px, 3vw, 28px) clamp(20px, 3vw, 32px);
+  border: var(--border-dashed);
+  border-radius: var(--radius-lg);
+  background: var(--surface-page);
+}
+.resumeCopy {
+  flex: 1;
+  min-width: 0;
+}
+.resumeTitle {
+  margin-bottom: 6px;
+  font: 600 clamp(21px, 2.4vw, 24px) var(--font-display);
+}
+.resumeLead {
+  margin: 0 0 16px;
+  font: 15px var(--font-body);
+  color: var(--text-secondary);
+}
+.badgeRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 8px;
+  justify-items: center;
+}
+@media (min-width: 480px) {
+  .badgeRow {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .resume {
+    flex-direction: row;
+    align-items: center;
+    gap: 28px;
+  }
+  /* Base souhaitée, mais compressible : quand la copie a besoin de place, la
+     rangée rétrécit et les badges suivent (max-width 132 → moins). */
+  .badgeRow {
+    flex: 0 1 552px;
+  }
+}
+
+/* ===== Explorer =================================================== */
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.passport {
+  padding: clamp(20px, 3vw, 36px) clamp(14px, 2.5vw, 28px);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  background: var(--surface-card);
+  background-image: var(--texture-paper);
+}
+.badgeGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px 8px;
+  justify-items: center;
+}
+@media (min-width: 480px) {
+  .badgeGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 768px) {
+  .badgeGrid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 28px 12px;
+  }
+}
+.nextStop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: 24px;
+}
+
+/* ===== Recherche ================================================== */
+.searchHead {
+  padding-block: 32px 18px;
+}
+@media (min-width: 768px) {
+  .searchHead {
+    padding-block: 44px 20px;
+  }
+}
+.h1Search {
+  font: 600 clamp(26px, 3.8vw, 34px) var(--font-display);
+  margin-bottom: 18px;
+}
+.searchBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+.resultCount {
+  margin-bottom: 14px;
+  font: 13.5px var(--font-body);
+  color: var(--text-muted);
+}
+
+/* ===== Recette ==================================================== */
+.crumbs {
+  padding-block: 16px 8px;
+  font: 13.5px var(--font-body);
+  color: var(--text-muted);
+}
+/* En-tête : le tampon se cale à droite des étiquettes, et le titre prend toute
+   la largeur tant qu'on n'a pas la place de le mettre à côté. */
+.recipeHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "tags stamp"
+    "title title";
+  align-items: start;
+  gap: 12px 20px;
+  padding-block: 8px 24px;
+}
+@media (min-width: 768px) {
+  .recipeHead {
+    grid-template-areas:
+      "tags  stamp"
+      "title stamp";
+    column-gap: 32px;
+    padding-block: 8px 28px;
+  }
+}
+.recipeTags {
+  grid-area: tags;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.recipeStamp {
+  grid-area: stamp;
+  display: block;
+  justify-self: end;
+  width: clamp(96px, 14vw, 150px);
+}
+.recipeTitleBlock {
+  grid-area: title;
+  min-width: 0;
+}
+.h1Recipe {
+  font: 600 clamp(30px, 4.6vw, 42px) / 1.1 var(--font-display);
+}
+.recipeLead {
+  font: italic 500 19px/1.5 var(--font-display);
+  color: var(--text-secondary);
+  margin: 10px 0 0;
+  max-width: 52ch;
+}
+.recipeNote {
+  display: inline-block;
+  margin-top: 10px;
+  font: 18px var(--font-hand);
+  color: var(--visa-red);
+  transform: rotate(-1deg);
+}
+
+/* Ordre mobile : photo → carnet de route → portions/ingrédients → étapes →
+   astuce. On lit l'histoire, on vérifie le sac à dos, puis on cuisine.
+   `display: contents` dissout la colonne latérale pour que ses deux cartes
+   deviennent des cases de la grille et se rangent séparément ; en desktop elle
+   redevient une vraie colonne collante et les regroupe. */
+.recipeLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "photo"
+    "story"
+    "aside"
+    "steps"
+    "tip";
+  gap: 28px;
+}
+.recipePhoto {
+  grid-area: photo;
+}
+.recipeStory {
+  grid-area: story;
+}
+.recipeSteps {
+  grid-area: steps;
+}
+.recipeAside {
+  display: contents;
+}
+.recipeKit {
+  grid-area: aside;
+}
+.recipeTip {
+  grid-area: tip;
+}
+@media (min-width: 1024px) {
+  .recipeLayout {
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 32%, 380px);
+    /* La colonne latérale est plus haute que les trois blocs de gauche : sans
+       `1fr` sur la dernière rangée, son surplus se répartirait entre elles et
+       creuserait un vide sous le carnet de route. */
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      "photo aside"
+      "story aside"
+      "steps aside";
+    align-items: start;
+    gap: 32px;
+  }
+  .recipeAside {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    grid-area: aside;
+    position: sticky;
+    top: calc(var(--ag-header-h) + 20px);
+  }
+}
+.asideLabel {
+  margin: 14px 2px 6px;
+  font: 600 13px var(--font-body);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.asideCta {
+  margin-top: 16px;
+}
+.tip {
+  font: 19px var(--font-hand);
+  color: var(--text-secondary);
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.step {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  padding-bottom: 24px;
+}
+.stepLine {
+  position: absolute;
+  left: 15px;
+  top: 38px;
+  bottom: 0;
+  border-left: 1.5px dashed var(--ink-300);
+}
+.stepNum {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1.75px solid var(--border-ink);
+  background: var(--surface-card);
+  font: 600 15px var(--font-display);
+}
+@media (min-width: 768px) {
+  .step {
+    gap: 18px;
+    padding-bottom: 26px;
+  }
+  .stepLine {
+    left: 17px;
+    top: 40px;
+  }
+  .stepNum {
+    width: 36px;
+    height: 36px;
+  }
+}
+.stepBody {
+  min-width: 0;
+}
+.stepTitle {
+  margin-bottom: 4px;
+  font: 600 17px var(--font-body);
+}
+.stepText {
+  margin: 0;
+  font: 15px/1.65 var(--font-body);
+  color: var(--text-secondary);
+  max-width: 58ch;
+}
+
+/* ===== Profil ===================================================== */
+/* auto-fit : 2 tuiles de stats sur un téléphone, 3 dès qu'elles tiennent. */
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.profileSince {
+  font: 20px var(--font-hand);
+  color: var(--visa-blue);
+}
+.statTile {
+  text-align: center;
+}
+.statN {
+  font: 600 clamp(28px, 4vw, 34px) var(--font-display);
+  color: var(--visa-red);
+}
+.statLabel {
+  margin-top: 4px;
+  font: 600 12.5px var(--font-body);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.profileLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+@media (min-width: 1024px) {
+  .profileLayout {
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 32%, 380px);
+    align-items: start;
+    gap: 28px;
+  }
+}
+/* Même rythme que la grille de tampons d'Explorer, à une colonne près : la
+   carte du profil est plus étroite que la page. */
+.profileBadges {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px 8px;
+  justify-items: center;
+}
+@media (min-width: 480px) {
+  .profileBadges {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px 8px;
+  }
+}
+.blockTitle {
+  margin-bottom: 16px;
+  font: 600 var(--text-h2) var(--font-display);
+}
+.blockTitleGap {
+  margin-top: 32px;
+}
+.duoGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+@media (min-width: 480px) {
+  .duoGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

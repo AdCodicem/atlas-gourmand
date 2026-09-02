@@ -56,3 +56,10 @@
   text-decoration: line-through;
   color: var(--text-muted);
 }
+
+/* Au doigt, la ligne entière (case + libellé) atteint la cible tactile. */
+@media (pointer: coarse) {
+  .check {
+    min-height: var(--hit-target);
+  }
+}

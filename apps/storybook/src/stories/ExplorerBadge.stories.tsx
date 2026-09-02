@@ -8,7 +8,9 @@ const meta: Meta<typeof ExplorerBadge> = {
     docs: {
       description: {
         component:
-          "Badge de gamification du carnet personnel : un tampon par pays exploré, cercle pointillé « ? » sinon.",
+          "Badge de gamification du carnet personnel : un tampon par pays exploré, cercle pointillé « ? » sinon.\n\n" +
+          "Le badge occupe la largeur de sa cellule, plafonnée à 132px : dans une grille serrée (carnet de " +
+          "tampons au téléphone) il se réduit avec le tampon, et les légendes se resserrent sous 104px.",
       },
     },
   },

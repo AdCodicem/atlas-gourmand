@@ -2,10 +2,13 @@
   list-style: none;
   margin: 0;
   padding: 0;
+  container-type: inline-size;
 }
 .ing li {
   display: flex;
   align-items: baseline;
+  /* Pas de flex-wrap ici : un nom long doit se replier dans sa propre colonne,
+     sous lui-même, et non repartir sous la colonne des quantités. */
   gap: 8px;
   padding: 9px 2px;
   border-bottom: 1px dashed var(--line-soft);
@@ -28,16 +31,29 @@
   color: var(--text-muted);
 }
 
+/* Carte étroite : la colonne des quantités se resserre au lieu de repousser
+   tous les noms d'ingrédients à la ligne. Le padding gauche est indispensable :
+   la gouttière des cases à cocher mord de quelques pixels sur cette colonne, et
+   sans lui une quantité qui remplit la colonne (« ½ c. à c. ») touche la puce. */
+@container (max-width: 300px) {
+  .qty {
+    min-width: 70px;
+    padding-left: 6px;
+  }
+}
+
 /* ===== Groupes (sous-préparations) ===== */
 .groups {
   display: flex;
   flex-direction: column;
   gap: 18px;
+  container-type: inline-size;
 }
 .head {
   display: flex;
   align-items: baseline;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 4px 10px;
   width: 100%;
 }
 .head .flag {

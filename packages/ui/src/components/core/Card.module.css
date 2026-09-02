@@ -5,8 +5,10 @@
   border: 1px solid var(--border-soft);
   box-sizing: border-box;
 }
+/* Padding relatif à la largeur de la carte : 24px dès 400px de large, et il se
+   resserre jusqu'à 14px sur les petites tuiles (stats du profil, mobile). */
 .pad {
-  padding: var(--space-6);
+  padding: clamp(14px, 6%, var(--space-6));
 }
 .hover {
   transition:

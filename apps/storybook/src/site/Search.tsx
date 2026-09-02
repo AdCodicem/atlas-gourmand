@@ -3,26 +3,25 @@ import { FilterChips, Input, RecipeCard, Select } from "@atlas-gourmand/ui";
 import { Clock, Search as SearchIcon } from "lucide-react";
 import { Icon } from "../icons";
 import { recipes } from "./data";
+import s from "./site.module.css";
 
 export function Search({ openRecipe }: { openRecipe: () => void }) {
   const [sel, setSel] = useState(["facile"]);
   const toggle = (id: string) =>
     setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   return (
-    <main style={{ maxWidth: 1160, margin: "0 auto", padding: "0 32px" }}>
-      <header style={{ padding: "44px 0 20px" }}>
-        <h1 style={{ font: "600 34px var(--font-display)", marginBottom: 18 }}>
-          Où va-t-on aujourd'hui ?
-        </h1>
-        <div style={{ display: "flex", gap: 12, alignItems: "flex-end" }}>
+    <main className={s.container}>
+      <header className={s.searchHead}>
+        <h1 className={s.h1Search}>Où va-t-on aujourd'hui ?</h1>
+        <div className={s.searchBar}>
           <Input
             icon={<Icon icon={SearchIcon} />}
             placeholder="Un plat, un pays, un ingrédient…"
-            style={{ flex: 1, maxWidth: 520 }}
+            style={{ flex: "1 1 240px", minWidth: 0, maxWidth: 520 }}
           />
           <Select
             options={["Plus récentes", "Temps de cuisson", "Difficulté"]}
-            style={{ width: 190 }}
+            style={{ flex: "0 1 190px", minWidth: 150 }}
           />
         </div>
         <div style={{ marginTop: 14 }}>
@@ -40,14 +39,8 @@ export function Search({ openRecipe }: { openRecipe: () => void }) {
           />
         </div>
       </header>
-      <div
-        style={{ font: "13.5px var(--font-body)", color: "var(--text-muted)", marginBottom: 14 }}
-      >
-        6 recettes sur la carte
-      </div>
-      <div
-        style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 20, paddingBottom: 8 }}
-      >
+      <div className={s.resultCount}>6 recettes sur la carte</div>
+      <div className={s.cardGrid}>
         {recipes.map((r) => (
           <RecipeCard
             key={r.id}

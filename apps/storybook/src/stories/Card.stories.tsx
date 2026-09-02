@@ -9,7 +9,9 @@ const meta: Meta<typeof Card> = {
     docs: {
       description: {
         component:
-          "Carte papier crème, la surface de base. `dashed` pour les encadrés pointillés, `tilt` pour l'effet collé (objets du carnet uniquement).",
+          "Carte papier crème, la surface de base. `dashed` pour les encadrés pointillés, `tilt` pour l'effet collé (objets du carnet uniquement).\n\n" +
+          "Le padding suit la largeur de la carte — 24px dès 400px de large, resserré jusqu'à 14px sur les " +
+          "petites tuiles. `className` se combine avec les classes de la carte (elle ne les remplace pas).",
       },
     },
   },

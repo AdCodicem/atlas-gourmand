@@ -36,7 +36,8 @@ Fonctionnalités signature :
 - **Animation** : sobre, `--ease-out`, 120–200 ms, fondus et translations ≤4px. Le tampon « s'applique » (scale 1.15→1 + opacité) à l'apparition. Aucun rebond.
 - **Hover** : liens → `--accent` ; boutons → teinte `-hover` plus sombre ; cartes → `--shadow-lift` + translateY(−2px). **Press** : scale(0.98).
 - **Transparence/blur** : aucun. Le papier est opaque. Unique exception documentée : les fixations du composant `Polaroid` (scotch translucide jauni ou kraft crêpé mat, reflets métal/plastique en dégradés subtils, ombre portée neutre douce) — de la matière photoréaliste d'objets posés dans le carnet, jamais une surface UI.
-- **Layout** : conteneur max 1160px, pad 24px ; grilles de cartes 3 col desktop / 1 col mobile ; cibles tactiles ≥44px.
+- **Layout** : conteneur max 1160px, pad fluide 16→32px (`--container-pad`) ; grilles de cartes 3 col desktop / 2 col tablette / 1 col mobile ; cibles tactiles ≥44px (les composants les élargissent sous `@media (pointer: coarse)` sans changer leur dessin).
+- **Responsive** : mobile d'abord. Quatre paliers — `--bp-xs` 480 (2 colonnes), `--bp-sm` 768 (tablette), `--bp-md` 1024 (les colonnes latérales reviennent), `--bp-lg` 1280. Les **écrans** réagissent à ces paliers (media queries) ; les **composants** réagissent à la largeur de leur conteneur (`container-type: inline-size`) — une carte recette se compacte dans une barre latérale de 300px même sur un grand écran. Les titres sont fluides (`clamp`), le corps de texte reste fixe. Les tampons suivent la largeur qu'on leur laisse : `size` est une taille souhaitée, plafonnée par le conteneur.
 - **Imagerie** : illustrations façon croquis de carnet (à fournir) ; en attendant, placeholders rayés avec légende monospace. Jamais de photos froides, jamais de SVG dessinés à la main par l'IA.
 
 ## ICONOGRAPHY
@@ -56,7 +57,7 @@ Monorepo pnpm + TypeScript. Démarrage : `pnpm install`, puis `pnpm storybook` (
 - `packages/ui/src/components/recipe/` — RecipeCard, PortionCalculator, IngredientList, StoryCard, `scaling.ts`
 - `packages/ui/src/components/explore/` — FilterChips, ExplorerBadge, ShoppingList
 - `apps/storybook/src/tokens/` — pages specimen MDX (Couleurs, Typographie, Espacement, Effets)
-- `apps/storybook/src/site/` — maquette interactive (Accueil, Recette, Explorer, Recherche, Profil)
+- `apps/storybook/src/site/` — maquette interactive (Accueil, Recette, Explorer, Recherche, Profil), mise en page dans `site.module.css` ; préréglages de viewport dans la story « Site/Maquette »
 - `SKILL.md` — usage en tant que skill agent
 
 ## Caveats

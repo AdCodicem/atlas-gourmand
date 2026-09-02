@@ -74,3 +74,16 @@
   color: var(--text-on-ink);
   border-color: var(--ink-900);
 }
+
+/* Filtre cliquable au doigt : la pilule garde ses 30px dessinés, sa zone
+   d'appui monte à 44px par-dessus les voisines — la forme ne change pas. */
+@media (pointer: coarse) {
+  .btn {
+    position: relative;
+  }
+  .btn::after {
+    content: "";
+    position: absolute;
+    inset: -7px 0;
+  }
+}

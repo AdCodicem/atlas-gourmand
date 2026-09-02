@@ -12,7 +12,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: "md" | "sm";
   /** Icône Lucide (élément SVG 18px) placée avant le libellé */
   icon?: ReactNode;
-  /** Pleine largeur */
+  /** Pleine largeur — seule variante autorisée à passer sur deux lignes si le libellé est long */
   full?: boolean;
 }
 
@@ -27,8 +27,8 @@ export function Button({
 }: ButtonProps) {
   return (
     <button
-      className={`${styles.btn} ${styles[size]} ${styles[variant]}`}
-      style={full ? { width: "100%", ...style } : style}
+      className={`${styles.btn} ${styles[size]} ${styles[variant]}${full ? ` ${styles.full}` : ""}`}
+      style={style}
       {...rest}
     >
       {icon}

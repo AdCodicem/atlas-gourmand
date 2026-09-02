@@ -14,6 +14,7 @@ import { Clock, Pencil, ShoppingCart } from "lucide-react";
 import { Icon } from "../icons";
 import { ingredientGroups, steps } from "./data";
 import type { ScreenId } from "./Header";
+import s from "./site.module.css";
 
 export function Recipe({ go }: { go: (s: ScreenId) => void }) {
   const [n, setN] = useState(4);
@@ -22,14 +23,8 @@ export function Recipe({ go }: { go: (s: ScreenId) => void }) {
     ingredientGroups.flatMap((g) => g.items),
   );
   return (
-    <main style={{ maxWidth: 1160, margin: "0 auto", padding: "0 32px" }}>
-      <nav
-        style={{
-          padding: "20px 0 8px",
-          font: "13.5px var(--font-body)",
-          color: "var(--text-muted)",
-        }}
-      >
+    <main className={s.container}>
+      <nav className={s.crumbs}>
         <a
           href="#"
           onClick={(e) => {
@@ -51,45 +46,33 @@ export function Recipe({ go }: { go: (s: ScreenId) => void }) {
         </a>{" "}
         / <span>Phở bò</span>
       </nav>
-      <header style={{ display: "flex", gap: 32, alignItems: "flex-start", padding: "8px 0 28px" }}>
-        <div style={{ flex: 1 }}>
-          <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
-            <Tag ink="blue">Việt Nam · Hanoï</Tag>
-            <Tag>Réconfort</Tag>
-            <Tag>
-              <Icon icon={Clock} size={13} /> 3 h 30
-            </Tag>
-          </div>
-          <h1 style={{ font: "600 42px/1.1 var(--font-display)" }}>Phở bò</h1>
-          <p
-            style={{
-              font: "italic 500 19px/1.5 var(--font-display)",
-              color: "var(--text-secondary)",
-              margin: "10px 0 0",
-              maxWidth: "52ch",
-            }}
-          >
+
+      <header className={s.recipeHead}>
+        <div className={s.recipeTags}>
+          <Tag ink="blue">Việt Nam · Hanoï</Tag>
+          <Tag>Réconfort</Tag>
+          <Tag>
+            <Icon icon={Clock} size={13} /> 3 h 30
+          </Tag>
+        </div>
+        <span className={s.recipeStamp}>
+          <Stamp country="Việt Nam" region="Hanoï" size={150} tilt={3} animate />
+        </span>
+        <div className={s.recipeTitleBlock}>
+          <h1 className={s.h1Recipe}>Phở bò</h1>
+          <p className={s.recipeLead}>
             La soupe qui réveille Hanoï — bouillon clair mijoté toute la nuit, bœuf saisi par le
             bouillon brûlant.
           </p>
-          <div
-            style={{
-              font: "18px var(--font-hand)",
-              color: "var(--visa-red)",
-              marginTop: 10,
-              transform: "rotate(-1deg)",
-              display: "inline-block",
-            }}
-          >
-            difficulté : ça se mérite, mais ça se fait !
-          </div>
+          <div className={s.recipeNote}>difficulté : ça se mérite, mais ça se fait !</div>
         </div>
-        <Stamp country="Việt Nam" region="Hanoï" size={150} tilt={3} animate />
       </header>
-      <div
-        style={{ display: "grid", gridTemplateColumns: "1fr 380px", gap: 32, alignItems: "start" }}
-      >
-        <div>
+
+      {/* Une seule grille pour les quatre blocs : c'est elle qui glisse le sac à
+          dos entre le carnet de route et les étapes en mobile, et le remet en
+          colonne collante à droite dès 1024. */}
+      <div className={s.recipeLayout}>
+        <div className={s.recipePhoto}>
           <Polaroid
             format="wide"
             width={520}
@@ -97,88 +80,22 @@ export function Recipe({ go }: { go: (s: ScreenId) => void }) {
             attach="tape"
             caption="premier bol, avant même d'avoir posé le sac"
             imageNote="bol de phở, baguettes, herbes"
-            style={{ margin: "0 auto" }}
+            style={{ marginInline: "auto" }}
           />
-          <StoryCard
-            icon={<Icon icon={Pencil} size={22} />}
-            place="Hà Nội, mars 2026"
-            style={{ marginTop: 24 }}
-          >
+        </div>
+
+        <div className={s.recipeStory}>
+          <StoryCard icon={<Icon icon={Pencil} size={22} />} place="Hà Nội, mars 2026">
             J'ai goûté ce phở un matin de brume, rue Bát Đàn. La patronne servait depuis 4 h du
             matin, le bouillon fumait plus que le trottoir — et personne ne parlait : on écoutait la
             soupe. Sa version se transmet de mère en fille depuis trois générations.
           </StoryCard>
-          <section style={{ marginTop: 32 }}>
-            <h2 style={{ font: "600 26px var(--font-display)", marginBottom: 18 }}>
-              La route à suivre
-            </h2>
-            <ol style={{ listStyle: "none", margin: 0, padding: 0 }}>
-              {steps.map(([t, body], i) => (
-                <li
-                  key={i}
-                  style={{ display: "flex", gap: 18, padding: "0 0 26px", position: "relative" }}
-                >
-                  {i < steps.length - 1 && (
-                    <span
-                      style={{
-                        position: "absolute",
-                        left: 17,
-                        top: 40,
-                        bottom: 0,
-                        borderLeft: "1.5px dashed var(--ink-300)",
-                      }}
-                    ></span>
-                  )}
-                  <span
-                    style={{
-                      width: 36,
-                      height: 36,
-                      flex: "none",
-                      borderRadius: "50%",
-                      border: "1.75px solid var(--border-ink)",
-                      background: "var(--surface-card)",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      font: "600 15px var(--font-display)",
-                    }}
-                  >
-                    {i + 1}
-                  </span>
-                  <div>
-                    <h3 style={{ font: "600 17px var(--font-body)", marginBottom: 4 }}>{t}</h3>
-                    <p
-                      style={{
-                        font: "15px/1.65 var(--font-body)",
-                        color: "var(--text-secondary)",
-                        margin: 0,
-                        maxWidth: "58ch",
-                      }}
-                    >
-                      {body}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </section>
         </div>
-        <div
-          style={{ position: "sticky", top: 88, display: "flex", flexDirection: "column", gap: 16 }}
-        >
-          <Card>
+
+        <div className={s.recipeAside}>
+          <Card className={s.recipeKit}>
             <PortionCalculator value={n} onChange={setN} />
-            <div
-              style={{
-                margin: "14px 2px 6px",
-                font: "600 13px var(--font-body)",
-                letterSpacing: "0.05em",
-                textTransform: "uppercase",
-                color: "var(--text-secondary)",
-              }}
-            >
-              Dans le sac à dos
-            </div>
+            <div className={s.asideLabel}>Dans le sac à dos</div>
             <IngredientList
               ingredients={ingredientGroups}
               baseServings={4}
@@ -189,7 +106,7 @@ export function Recipe({ go }: { go: (s: ScreenId) => void }) {
                 setAdded(false);
               }}
             />
-            <div style={{ marginTop: 16 }}>
+            <div className={s.asideCta}>
               <Button
                 full
                 icon={<Icon icon={ShoppingCart} />}
@@ -202,13 +119,29 @@ export function Recipe({ go }: { go: (s: ScreenId) => void }) {
               </Button>
             </div>
           </Card>
-          <Card dashed tilt={-1}>
-            <span style={{ font: "19px var(--font-hand)", color: "var(--text-secondary)" }}>
+          <Card dashed tilt={-1} className={s.recipeTip}>
+            <span className={s.tip}>
               Astuce du carnet : ajoute l'anis étoilé en fin de cuisson, jamais avant — il devient
               amer.
             </span>
           </Card>
         </div>
+
+        <section className={s.recipeSteps}>
+          <h2 className={s.blockTitle}>La route à suivre</h2>
+          <ol className={s.steps}>
+            {steps.map(([t, body], i) => (
+              <li key={i} className={s.step}>
+                {i < steps.length - 1 && <span className={s.stepLine}></span>}
+                <span className={s.stepNum}>{i + 1}</span>
+                <div className={s.stepBody}>
+                  <h3 className={s.stepTitle}>{t}</h3>
+                  <p className={s.stepText}>{body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
       </div>
     </main>
   );

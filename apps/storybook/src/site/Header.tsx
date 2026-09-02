@@ -1,108 +1,108 @@
-import { ShoppingCart } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Menu, ShoppingCart, X } from "lucide-react";
 import { Icon } from "../icons";
+import s from "./site.module.css";
 
 export type ScreenId = "home" | "recipe" | "explore" | "search" | "profile";
 
+const ITEMS: Array<[ScreenId, string]> = [
+  ["home", "Accueil"],
+  ["explore", "Explorer"],
+  ["search", "Recherche"],
+  ["profile", "Ton carnet"],
+];
+
 export function Header({ active, onNav }: { active: ScreenId; onNav: (s: ScreenId) => void }) {
-  const items: Array<[ScreenId, string]> = [
-    ["home", "Accueil"],
-    ["explore", "Explorer"],
-    ["search", "Recherche"],
-    ["profile", "Ton carnet"],
-  ];
+  const [open, setOpen] = useState(false);
+
+  // Le tiroir se referme aussi à l'échap : c'est le seul panneau modal du site.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const go = (id: ScreenId) => {
+    setOpen(false);
+    onNav(id);
+  };
+
   return (
-    <header
-      style={{
-        position: "sticky",
-        top: 0,
-        zIndex: 20,
-        background: "var(--surface-page)",
-        borderBottom: "var(--border-dashed)",
-        padding: "0 32px",
-      }}
-    >
-      <div
-        style={{
-          maxWidth: 1160,
-          margin: "0 auto",
-          display: "flex",
-          alignItems: "center",
-          gap: 32,
-          height: 68,
-        }}
-      >
+    <header className={s.header}>
+      <div className={`${s.container} ${s.headerBar}`}>
         <a
           href="#"
+          className={s.brand}
           onClick={(e) => {
             e.preventDefault();
-            onNav("home");
-          }}
-          style={{
-            textDecoration: "none",
-            display: "flex",
-            flexDirection: "column",
-            lineHeight: 1,
+            go("home");
           }}
         >
-          <span style={{ font: "600 22px var(--font-display)", color: "var(--text-body)" }}>
-            Atlas Gourmand
-          </span>
-          <span style={{ font: "15px var(--font-hand)", color: "var(--visa-red)" }}>
-            carnet de recettes du monde
-          </span>
+          <span className={s.brandName}>Atlas Gourmand</span>
+          <span className={s.brandTag}>carnet de recettes du monde</span>
         </a>
-        <nav style={{ display: "flex", gap: 4, marginLeft: "auto" }}>
-          {items.map(([id, label]) => (
+        <nav className={s.nav}>
+          {ITEMS.map(([id, label]) => (
             <a
               key={id}
               href="#"
+              className={`${s.navLink}${active === id ? ` ${s.navLinkOn}` : ""}`}
               onClick={(e) => {
                 e.preventDefault();
-                onNav(id);
-              }}
-              style={{
-                textDecoration: "none",
-                font: `${active === id ? 600 : 500} 15px var(--font-body)`,
-                color: active === id ? "var(--text-body)" : "var(--text-secondary)",
-                padding: "8px 14px",
-                borderRadius: "var(--radius-md)",
-                background: active === id ? "var(--surface-inset)" : "transparent",
+                go(id);
               }}
             >
               {label}
             </a>
           ))}
         </nav>
-        <span style={{ color: "var(--text-secondary)", display: "inline-flex" }}>
+        <span className={s.cart}>
           <Icon icon={ShoppingCart} size={20} />
         </span>
+        <button
+          type="button"
+          className={s.burger}
+          aria-expanded={open}
+          aria-controls="ag-nav-drawer"
+          aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
+          onClick={() => setOpen((o) => !o)}
+        >
+          <Icon icon={open ? X : Menu} size={22} />
+        </button>
       </div>
+      {open && (
+        <div id="ag-nav-drawer" className={s.drawer}>
+          <nav className={s.container}>
+            {ITEMS.map(([id, label]) => (
+              <a
+                key={id}
+                href="#"
+                className={`${s.drawerLink}${active === id ? ` ${s.drawerLinkOn}` : ""}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  go(id);
+                }}
+              >
+                {label}
+              </a>
+            ))}
+          </nav>
+        </div>
+      )}
     </header>
   );
 }
 
 export function Footer() {
   return (
-    <footer
-      style={{ background: "var(--surface-ink)", color: "var(--text-on-ink)", marginTop: 64 }}
-    >
-      <div
-        style={{
-          maxWidth: 1160,
-          margin: "0 auto",
-          padding: "36px 32px",
-          display: "flex",
-          alignItems: "baseline",
-          gap: 24,
-        }}
-      >
-        <span style={{ font: "600 19px var(--font-display)" }}>Atlas Gourmand</span>
-        <span style={{ font: "13.5px var(--font-body)", opacity: 0.7 }}>
-          Chaque recette est un visa pour ailleurs.
-        </span>
-        <span style={{ marginLeft: "auto", font: "13.5px var(--font-body)", opacity: 0.5 }}>
-          © 2026
-        </span>
+    <footer className={s.footer}>
+      <div className={`${s.container} ${s.footerBar}`}>
+        <span className={s.footerName}>Atlas Gourmand</span>
+        <span className={s.footerLine}>Chaque recette est un visa pour ailleurs.</span>
+        <span className={s.footerCopy}>© 2026</span>
       </div>
     </footer>
   );

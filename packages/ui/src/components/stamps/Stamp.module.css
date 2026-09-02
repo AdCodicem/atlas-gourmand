@@ -2,6 +2,13 @@
   display: inline-block;
   position: relative;
   user-select: none;
+  max-width: 100%;
+}
+/* Le SVG suit le cadre, jamais l'inverse : c'est ce qui rend le tampon fluide. */
+.stamp > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 /* L'usure elle-même est un filtre SVG par tampon (voir WearFilter dans
    Stamp.tsx) — ici seulement la légère matité de l'encre sur papier. */

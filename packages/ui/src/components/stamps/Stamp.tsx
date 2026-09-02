@@ -61,7 +61,7 @@ export interface StampProps {
   code?: string;
   /** Rayon d'angle des formes à bords droits (rect, hex, triangle, diamond, octagon, trapeze, banner). Défaut selon la forme */
   radius?: number;
-  /** Largeur px (défaut selon la forme) */
+  /** Largeur souhaitée en px (défaut selon la forme) — plafonnée par la largeur du conteneur */
   size?: number;
   /** Rotation degrés — utiliser --tilt-1..3 (−3 à 2) */
   tilt?: number;
@@ -507,9 +507,12 @@ export function Stamp({
       aria-label={`Tampon ${country}${region ? `, ${region}` : ""}`}
       data-shape={shape}
       style={{
-        color: INKS[ink] ?? ink,
+        // `size` est une taille souhaitée, pas un plancher : dans un conteneur
+        // plus étroit le tampon se réduit et le ratio du viewBox tient la hauteur.
         width: w,
-        height: h,
+        maxWidth: "100%",
+        aspectRatio: `${vw} / ${vh}`,
+        color: INKS[ink] ?? ink,
         transform: tilt ? `rotate(${tilt}deg)` : undefined,
         ...style,
       }}

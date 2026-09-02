@@ -11,7 +11,10 @@ const meta: Meta<typeof Button> = {
       description: {
         component:
           "Bouton d'action — primaire vermillon (**un seul par vue**), secondaire à cadre encre, ghost discret.\n\n" +
-          "Libellés à l'infinitif ou impératif tutoyé (« Ajouter au carnet »). `full` pour mobile.",
+          "Libellés à l'infinitif ou impératif tutoyé (« Ajouter au carnet »).\n\n" +
+          "`full` prend toute la largeur — et c'est **le seul bouton autorisé à passer sur deux lignes** : " +
+          "un libellé long (« Mettre ces 17 ingrédients dans la liste ») se replie au lieu de déborder d'une " +
+          "carte étroite. Partout ailleurs le libellé reste sur une ligne, quitte à devoir être raccourci.",
       },
     },
   },

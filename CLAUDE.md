@@ -30,7 +30,7 @@ pnpm workspaces (Node ≥ 20, `packageManager: pnpm`):
 
 - `packages/tokens` — pure CSS token files (`src/fonts|colors|typography|spacing|effects|base.css`), imported in that order by `src/index.css`. No build step; each file is exported via package `exports`.
 - `packages/ui` — React components (TSX + CSS Modules), built with Vite library mode (`vite.config.ts`, also carries the Vitest config). Peer deps: react/react-dom ≥ 18. Consumers import `@atlas-gourmand/ui` + `@atlas-gourmand/ui/styles.css` + `@atlas-gourmand/tokens/index.css`.
-- `apps/storybook` — Storybook 9 (react-vite). Stories per component under `src/stories/`, token docs as MDX under `src/tokens/`, and the full 5-screen site mockup (Home, Recipe, Explore, Search, Profile) as TSX under `src/site/` (story "Site/Maquette", in-memory navigation via `Header`).
+- `apps/storybook` — Storybook (react-vite). Stories per component under `src/stories/`, token docs as MDX under `src/tokens/`, and the full 5-screen site mockup (Home, Recipe, Explore, Search, Profile) as TSX under `src/site/` (story "Site/Maquette", in-memory navigation via `Header`). All screen layout lives in the shared `src/site/site.module.css`; inline `style` in the screens is reserved for one-off decoration and for the flex sizing of components that only accept a `style` prop (`Input`, `Select`).
 
 ### Token pipeline
 
@@ -41,6 +41,17 @@ Key token groups (see `packages/tokens/src/colors.css` for the canonical set):
 - **Papers/inks**: `--paper-0..3` (warm backgrounds) / `--ink-900..300` (text). Never pure white or pure black.
 - **Visa inks**: `--visa-red|blue|green|purple|sepia|teal|rust|black|bordeaux` (+ `-soft` variants) — nine stamp/accent colors matched in lightness/chroma via OKLCH (exceptions: `black` is a warm charcoal at 32% — never pure black — and `bordeaux` a darker wine red at 45%). `--visa-red` is the sole primary accent (`--accent`).
 - Semantic aliases (`--surface-*`, `--text-*`, `--accent*`, `--border-*`) are what components actually use — prefer these over raw `--paper-*`/`--ink-*`/`--visa-*` values when styling.
+- **Fluid tokens**: `--text-hero|h1|h2|h3` and `--container-pad` are `clamp()` expressions — their upper bound is the historical desktop value, so never "fix" them back to a fixed px. Body sizes (`--text-body-*`) stay fixed on purpose.
+- `--bp-xs|sm|md|lg` (480 / 768 / 1024 / 1280) are the breakpoint reference. A media query cannot read a custom property, so those numbers are repeated literally in every `@media` — if you change a token, grep for the literal.
+
+### Responsive model
+
+Two different mechanisms, deliberately not interchangeable:
+
+- **Screens** (`apps/storybook/src/site/site.module.css`) react to the viewport, mobile-first, with `@media (min-width: …)` at the four breakpoints above.
+- **Components** (`packages/ui`) react to their _container_ (`container-type: inline-size` + `@container`), never to the viewport — a `RecipeCard` in a 300px sidebar must compact on a 1440px screen. `Polaroid` (cqw-driven film geometry) is the reference implementation. Two consequences to remember: a container element cannot be styled by its own `@container` query (style its descendants), and root padding that must follow the container is written as `clamp(min, %, max)` rather than a query, because percentage padding already resolves against the containing block.
+- Touch targets: components enlarge their hit area under `@media (pointer: coarse)` — `Tag` does it with an `::after` overlay so the drawn pill keeps its 30px height. Prefer that over growing the visual size.
+- `Stamp`'s `size` prop is a _desired_ width capped by `max-width: 100%`; the SVG follows via `aspect-ratio`. Don't reintroduce a fixed `height`.
 
 ### Component pattern
 

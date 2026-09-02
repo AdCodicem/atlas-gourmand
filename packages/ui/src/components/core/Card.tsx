@@ -13,10 +13,20 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   tilt?: number;
 }
 
-export function Card({ padded = true, hover, dashed, tilt, style, children, ...rest }: CardProps) {
+export function Card({
+  padded = true,
+  hover,
+  dashed,
+  tilt,
+  style,
+  className,
+  children,
+  ...rest
+}: CardProps) {
+  // `className` se compose avec les classes de la carte au lieu de les remplacer.
   const cls = `${styles.card}${padded ? ` ${styles.pad}` : ""}${hover ? ` ${styles.hover}` : ""}${
     dashed ? ` ${styles.dashed}` : ""
-  }`;
+  }${className ? ` ${className}` : ""}`;
   const st = tilt ? { transform: `rotate(${tilt}deg)`, ...style } : style;
   return (
     <div className={cls} style={st} {...rest}>

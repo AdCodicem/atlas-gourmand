@@ -5,16 +5,17 @@ import { Recipe } from "./Recipe";
 import { Explore } from "./Explore";
 import { Search } from "./Search";
 import { Profile } from "./Profile";
+import s from "./site.module.css";
 
 export function App() {
   const [screen, setScreen] = useState<ScreenId>("home");
-  const go = (s: ScreenId) => {
-    setScreen(s);
+  const go = (id: ScreenId) => {
+    setScreen(id);
     window.scrollTo(0, 0);
   };
   const openRecipe = () => go("recipe");
   return (
-    <div>
+    <div className={s.site}>
       <Header active={screen === "recipe" ? "search" : screen} onNav={go} />
       {screen === "home" && <Home go={go} openRecipe={openRecipe} />}
       {screen === "recipe" && <Recipe go={go} />}

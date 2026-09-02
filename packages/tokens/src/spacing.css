@@ -19,6 +19,15 @@
 
   /* ===== Conteneurs ===== */
   --container-max: 1160px;
-  --container-pad: 24px;
+  --container-pad: clamp(16px, 4vw, 32px); /* 16 sur téléphone, 32 dès 800px */
   --hit-target: 44px; /* taille tactile minimale */
+
+  /* ===== Points de rupture =====
+     Une media query ne sait pas lire une custom property : ces valeurs sont
+     répétées en dur dans les `@media`. Ces tokens en restent la référence
+     unique (et s'utilisent tels quels côté JS avec matchMedia). */
+  --bp-xs: 480px; /* grand téléphone — les grilles passent à 2 colonnes */
+  --bp-sm: 768px; /* tablette portrait */
+  --bp-md: 1024px; /* laptop — les colonnes latérales reviennent */
+  --bp-lg: 1280px; /* le conteneur 1160 respire de chaque côté */
 }

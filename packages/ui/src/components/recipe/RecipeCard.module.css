@@ -14,6 +14,9 @@
   display: block;
   width: 100%;
   font-family: var(--font-body);
+  /* La carte s'adapte à sa colonne, pas à l'écran : la même carte se compacte
+     dans une barre latérale de 300px même sur un moniteur de 1440. */
+  container-type: inline-size;
 }
 .rcard:hover {
   box-shadow: var(--shadow-lift);
@@ -77,4 +80,32 @@
 .time svg {
   width: 14px;
   height: 14px;
+}
+
+/* ===== Colonne étroite ===== */
+@container (max-width: 300px) {
+  .img {
+    height: 136px;
+  }
+  .body {
+    padding: 14px 14px 12px;
+  }
+  .title {
+    font-size: 17px;
+    margin-right: 56px;
+  }
+}
+@container (max-width: 240px) {
+  .img {
+    height: 116px;
+  }
+  .title {
+    margin-right: 44px;
+  }
+  /* Le tampon déborde déjà sur le corps de la carte : sous 240px il empiéterait
+     sur le titre, on le pose plus petit plutôt que de le retirer. */
+  .stamp {
+    transform: scale(0.8);
+    transform-origin: right bottom;
+  }
 }

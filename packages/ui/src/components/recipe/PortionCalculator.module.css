@@ -2,12 +2,17 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  /* Le stepper ne se comprime jamais : c'est le libellé qui cède, puis la ligne
+     qui se coupe en deux quand la carte devient trop étroite. */
+  flex-wrap: wrap;
+  gap: 10px 16px;
   background: var(--surface-inset);
   border-radius: var(--radius-md);
-  padding: 12px 16px;
+  padding: 12px clamp(12px, 4%, 16px);
 }
 .label {
+  flex: 1 1 auto;
+  min-width: 0;
   font: 600 13px var(--font-body);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
@@ -15,6 +20,7 @@
 }
 .ctrl {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 12px;
 }
@@ -49,4 +55,13 @@
 .unit {
   font: var(--text-hand-md) var(--font-hand);
   color: var(--text-muted);
+}
+
+/* Au doigt, le ± est la commande la plus sollicitée de la page recette : elle
+   passe à la cible tactile pleine (--hit-target). */
+@media (pointer: coarse) {
+  .btn {
+    width: var(--hit-target);
+    height: var(--hit-target);
+  }
 }

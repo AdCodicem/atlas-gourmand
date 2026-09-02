@@ -31,7 +31,10 @@ const meta: Meta<typeof Stamp> = {
           "site n'apparaît jamais sur un tampon, et un tampon ne porte **ni date ni mention douanière** — cette place " +
           "revient au motif.\n\n" +
           "Toujours une légère rotation (`tilt`, −3 à 2) quand le tampon est posé sur une page ou une photo ; `animate` pour " +
-          "l'effet « coup de tampon ».",
+          "l'effet « coup de tampon ».\n\n" +
+          "**Taille fluide** : `size` est la largeur *souhaitée*, pas un plancher — le tampon ne dépasse jamais son " +
+          "conteneur et sa hauteur suit le ratio de la forme. Pour le faire varier avec l'écran, donner une largeur " +
+          "fluide au conteneur (`width: clamp(…)`) plutôt que de calculer un `size` en JavaScript.",
       },
     },
   },

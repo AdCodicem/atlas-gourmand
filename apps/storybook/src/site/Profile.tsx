@@ -1,5 +1,6 @@
 import { Card, ExplorerBadge, RecipeCard, ShoppingList } from "@atlas-gourmand/ui";
 import { countries, recipes } from "./data";
+import s from "./site.module.css";
 
 export function Profile({ openRecipe }: { openRecipe: () => void }) {
   const stats: Array<[string, string]> = [
@@ -8,51 +9,24 @@ export function Profile({ openRecipe }: { openRecipe: () => void }) {
     ["3", "listes de courses bouclées"],
   ];
   return (
-    <main style={{ maxWidth: 1160, margin: "0 auto", padding: "0 32px" }}>
-      <header style={{ padding: "48px 0 24px", display: "flex", alignItems: "baseline", gap: 16 }}>
-        <h1 style={{ font: "600 38px var(--font-display)" }}>Ton carnet de route</h1>
-        <span style={{ font: "20px var(--font-hand)", color: "var(--visa-blue)" }}>
-          explorateur depuis mars 2026
-        </span>
+    <main className={s.container}>
+      <header className={s.profileHead}>
+        <h1 className={s.h1Page}>Ton carnet de route</h1>
+        <span className={s.profileSince}>explorateur depuis mars 2026</span>
       </header>
-      <div
-        style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 16, marginBottom: 28 }}
-      >
+      <div className={s.statGrid}>
         {stats.map(([n, l]) => (
-          <Card key={l} style={{ textAlign: "center" }}>
-            <div style={{ font: "600 34px var(--font-display)", color: "var(--visa-red)" }}>
-              {n}
-            </div>
-            <div
-              style={{
-                font: "600 12.5px var(--font-body)",
-                letterSpacing: "0.05em",
-                textTransform: "uppercase",
-                color: "var(--text-muted)",
-                marginTop: 4,
-              }}
-            >
-              {l}
-            </div>
+          <Card key={l} className={s.statTile}>
+            <div className={s.statN}>{n}</div>
+            <div className={s.statLabel}>{l}</div>
           </Card>
         ))}
       </div>
-      <div
-        style={{ display: "grid", gridTemplateColumns: "1fr 380px", gap: 28, alignItems: "start" }}
-      >
+      <div className={s.profileLayout}>
         <section>
-          <h2 style={{ font: "600 24px var(--font-display)", marginBottom: 16 }}>
-            Tampons collectionnés
-          </h2>
+          <h2 className={s.blockTitle}>Tampons collectionnés</h2>
           <Card style={{ backgroundImage: "var(--texture-paper)" }}>
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(4,1fr)",
-                gap: "24px 8px",
-                justifyItems: "center",
-              }}
-            >
+            <div className={s.profileBadges}>
               {countries.slice(0, 4).map((c) => (
                 <ExplorerBadge key={c.country} {...c} />
               ))}
@@ -62,10 +36,8 @@ export function Profile({ openRecipe }: { openRecipe: () => void }) {
               <ExplorerBadge country="Liban" explored={false} />
             </div>
           </Card>
-          <h2 style={{ font: "600 24px var(--font-display)", margin: "32px 0 16px" }}>
-            À refaire très vite
-          </h2>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
+          <h2 className={`${s.blockTitle} ${s.blockTitleGap}`}>À refaire très vite</h2>
+          <div className={s.duoGrid}>
             {recipes.slice(0, 2).map((r) => (
               <RecipeCard key={r.id} {...r} imageNote={r.sketch} onClick={openRecipe} />
             ))}

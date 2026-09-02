@@ -6,11 +6,23 @@ const meta: Meta<typeof App> = {
   component: App,
   parameters: {
     layout: "fullscreen",
+    // Un préréglage par palier de --bp-xs/sm/md/lg, pour relire la maquette
+    // exactement là où les grilles basculent.
+    viewport: {
+      options: {
+        mobile: { name: "Téléphone (375)", styles: { width: "375px", height: "812px" } },
+        mobileLg: { name: "Grand téléphone (480)", styles: { width: "480px", height: "900px" } },
+        tablet: { name: "Tablette (768)", styles: { width: "768px", height: "1024px" } },
+        laptop: { name: "Laptop (1024)", styles: { width: "1024px", height: "820px" } },
+        desktop: { name: "Desktop (1280)", styles: { width: "1280px", height: "900px" } },
+      },
+    },
     docs: {
       description: {
         component:
           "Maquette interactive du site — Accueil, Recette (Phở bò), Explorer, Recherche, Profil. " +
-          "Navigation en mémoire via le Header partagé.",
+          "Navigation en mémoire via le Header partagé (menu burger sous 1024px). " +
+          "Mise en page dans `site.module.css` : mobile d'abord, bascules à 480 / 768 / 1024 / 1280.",
       },
     },
   },
