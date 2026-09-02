@@ -31,6 +31,34 @@ describe("Stamp", () => {
     expect(container.querySelector('[data-testid="custom"]')).toBeTruthy();
   });
 
+  it("le symbole custom reçoit l'usure d'encre, double frappe comprise", () => {
+    const marks = (c: Element) =>
+      Array.from(c.querySelectorAll("span")).filter(
+        (s) => s.firstElementChild?.getAttribute("data-testid") === "custom",
+      );
+    const sym = <svg data-testid="custom" />;
+    const { container } = render(<Stamp country="Việt Nam">{sym}</Stamp>);
+    expect(marks(container)).toHaveLength(1);
+    expect(marks(container)[0].getAttribute("style")).toContain(`filter: url(#`);
+    const { container: heavy } = render(
+      <Stamp country="Việt Nam" worn="heavy">
+        {sym}
+      </Stamp>,
+    );
+    expect(heavy.querySelectorAll("filter")).toHaveLength(4); // tampon + symbole, encre + fantôme
+    expect(marks(heavy)).toHaveLength(2);
+    expect(marks(heavy).every((m) => m.getAttribute("style")?.includes("filter: url(#"))).toBe(
+      true,
+    );
+    const { container: net } = render(
+      <Stamp country="Việt Nam" worn={false}>
+        {sym}
+      </Stamp>,
+    );
+    expect(net.querySelectorAll("filter")).toHaveLength(0);
+    expect(marks(net)[0].getAttribute("style")).not.toContain("filter");
+  });
+
   it("chaque forme rend un motif et jamais le nom du site", () => {
     for (const shape of STAMP_SHAPES) {
       const { container, unmount } = render(<Stamp shape={shape} country="Maroc" region="Fès" />);

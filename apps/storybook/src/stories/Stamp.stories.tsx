@@ -20,7 +20,8 @@ const meta: Meta<typeof Stamp> = {
           "**Motif obligatoire** : chaque tampon porte une illustration au trait du pays (bibliothèque interne — culinaire, monument, " +
           "carte, nature), résolue automatiquement depuis `country`. Sans motif dessiné, la silhouette du pays prend le relais " +
           "(importer `@atlas-gourmand/ui/country-maps`, 241 pays, fond d'encre `-soft`), sinon rose des vents. `motif` force un id " +
-          "précis, `children` glisse un symbole custom (icône Lucide, stroke 1.75). Le motif est **l'élément dominant** : " +
+          "précis, `children` glisse un symbole custom (icône Lucide, stroke 1.75) — qui reçoit la même usure d'encre que " +
+          "le reste du tampon, double frappe comprise. Le motif est **l'élément dominant** : " +
           "il occupe tout le cœur du tampon, les textes se rangent autour, le long des bordures.\n\n" +
           "**Textes contraints** : taille réduite puis compression SVG (`textLength`) pour ne jamais déborder des bordures ; sur les " +
           "formes complexes le texte suit la bordure (arcs inscrits du hexagone/octogone/losange, bords inclinés du triangle). " +

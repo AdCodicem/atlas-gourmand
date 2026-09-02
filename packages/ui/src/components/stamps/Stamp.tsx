@@ -69,7 +69,7 @@ export interface StampProps {
   worn?: boolean | "light" | "heavy";
   /** Animation « coup de tampon » à l'apparition */
   animate?: boolean;
-  /** Remplace le motif illustré par un symbole custom (icône Lucide) */
+  /** Remplace le motif illustré par un symbole custom (icône Lucide) — il reçoit la même usure d'encre */
   children?: ReactNode;
   style?: CSSProperties;
 }
@@ -214,13 +214,25 @@ const WEAR = {
  * bavure sans flou), mouchetis fin (le papier absorbe mal par endroits) et
  * nappes larges plus pâles (pression inégale du coup de tampon).
  */
-function WearFilter({ id, seed, level }: { id: string; seed: number; level: keyof typeof WEAR }) {
+function WearFilter({
+  id,
+  seed,
+  level,
+  k = 1,
+}: {
+  id: string;
+  seed: number;
+  level: keyof typeof WEAR;
+  /** px par unité du viewBox — ramène grain et bavure à l'échelle du rendu quand le filtre s'applique hors SVG (symbole custom, en pixels CSS) */
+  k?: number;
+}) {
   const { disp, grain, press } = WEAR[level];
+  const freq = (f: number) => Math.round((f / k) * 1e5) / 1e5;
   return (
     <filter id={id} x="-10%" y="-10%" width="120%" height="120%">
       <feTurbulence
         type="fractalNoise"
-        baseFrequency="0.055"
+        baseFrequency={freq(0.055)}
         numOctaves={2}
         seed={seed % 9973}
         result="rough"
@@ -228,14 +240,14 @@ function WearFilter({ id, seed, level }: { id: string; seed: number; level: keyo
       <feDisplacementMap
         in="SourceGraphic"
         in2="rough"
-        scale={disp}
+        scale={disp * k}
         xChannelSelector="R"
         yChannelSelector="G"
         result="ink"
       />
       <feTurbulence
         type="fractalNoise"
-        baseFrequency="0.32"
+        baseFrequency={freq(0.32)}
         numOctaves={3}
         seed={(seed + 31) % 9973}
         result="grain"
@@ -246,7 +258,7 @@ function WearFilter({ id, seed, level }: { id: string; seed: number; level: keyo
       <feComposite in="ink" in2="grainA" operator="in" result="inked" />
       <feTurbulence
         type="fractalNoise"
-        baseFrequency="0.008"
+        baseFrequency={freq(0.008)}
         numOctaves={2}
         seed={(seed + 67) % 9973}
         result="press"
@@ -416,6 +428,8 @@ export function Stamp({
   const rad = radius ?? DEFAULT_RADIUS[shape];
   const w = size || DEFAULT_W[shape];
   const h = Math.round(w * (vh / vw));
+  /** px par unité du viewBox — échelle de rendu du tampon. */
+  const k = w / vw;
 
   const motifArt = () => {
     if (children) return null;
@@ -453,6 +467,38 @@ export function Stamp({
   const ghostDx = 2.5 + (seed % 5);
   const ghostDy = -(1.5 + ((seed >> 3) % 4));
   const ghostRot = (((seed >> 5) % 7) - 3) * 0.4;
+  // Le symbole custom vit hors du SVG : sa rotation autour du centre du
+  // tampon se ramène à une rotation sur place + une translation, en px CSS.
+  const gr = (ghostRot * Math.PI) / 180;
+  const mx = box.x + 50 * box.s - vw / 2;
+  const my = box.y + 50 * box.s - vh / 2;
+  const childDx = (ghostDx + mx * Math.cos(gr) - my * Math.sin(gr) - mx) * k;
+  const childDy = (ghostDy + mx * Math.sin(gr) + my * Math.cos(gr) - my) * k;
+
+  /**
+   * Symbole custom — hors SVG (React arbitraire), donc usé par filtre CSS :
+   * même graine et mêmes réglages que le tampon, à l'échelle pixel près.
+   */
+  const customSymbol = (variant: "ink" | "ghost") => (
+    <span
+      key={variant}
+      className={styles.center}
+      aria-hidden={variant === "ghost" || undefined}
+      style={{
+        left: `${(((box.x + 50 * box.s) / vw) * 100).toFixed(1)}%`,
+        top: `${(((box.y + 50 * box.s) / vh) * 100).toFixed(1)}%`,
+        width: `${((100 * box.s) / vw) * 100}%`,
+        height: `${((100 * box.s) / vh) * 100}%`,
+        filter: wornLevel ? `url(#${uid}${variant === "ghost" ? "cghost" : "cwear"})` : undefined,
+        ...(variant === "ghost" && {
+          opacity: 0.3,
+          transform: `translate(-50%, -50%) translate(${rnd(childDx)}px, ${rnd(childDy)}px) rotate(${ghostRot}deg)`,
+        }),
+      }}
+    >
+      {children}
+    </span>
+  );
 
   const wrap = (svg: ReactNode) => (
     <span
@@ -477,6 +523,10 @@ export function Stamp({
               {wornLevel === "heavy" && (
                 <WearFilter id={`${uid}ghost`} seed={seed + 101} level="ghost" />
               )}
+              {children && <WearFilter id={`${uid}cwear`} seed={seed} level={wornLevel} k={k} />}
+              {children && wornLevel === "heavy" && (
+                <WearFilter id={`${uid}cghost`} seed={seed + 101} level="ghost" k={k} />
+              )}
             </defs>
             {wornLevel === "heavy" && (
               <use
@@ -493,17 +543,10 @@ export function Stamp({
         )}
       </svg>
       {children && (
-        <span
-          className={styles.center}
-          style={{
-            left: `${(((box.x + 50 * box.s) / vw) * 100).toFixed(1)}%`,
-            top: `${(((box.y + 50 * box.s) / vh) * 100).toFixed(1)}%`,
-            width: `${((100 * box.s) / vw) * 100}%`,
-            height: `${((100 * box.s) / vh) * 100}%`,
-          }}
-        >
-          {children}
-        </span>
+        <>
+          {wornLevel === "heavy" && customSymbol("ghost")}
+          {customSymbol("ink")}
+        </>
       )}
     </span>
   );
