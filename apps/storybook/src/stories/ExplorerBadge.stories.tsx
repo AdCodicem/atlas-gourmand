@@ -12,7 +12,7 @@ const meta: Meta<typeof ExplorerBadge> = {
       },
     },
   },
-  args: { country: "Việt Nam", region: "Hanoï", count: 4, date: "mars 2026" },
+  args: { country: "Việt Nam", region: "Hanoï", count: 4 },
 };
 export default meta;
 type Story = StoryObj<typeof ExplorerBadge>;
@@ -26,7 +26,7 @@ export const MurDeBadges: Story = {
   name: "Mur de badges",
   render: () => (
     <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
-      <ExplorerBadge country="Việt Nam" region="Hanoï" count={4} date="mars 2026" />
+      <ExplorerBadge country="Việt Nam" region="Hanoï" count={4} />
       <ExplorerBadge country="Mexique" region="Puebla" count={2} ink="purple" shape="hex" />
       <ExplorerBadge country="Maroc" region="Fès" count={1} ink="green" shape="oval" />
       <ExplorerBadge country="Pérou" explored={false} />

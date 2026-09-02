@@ -12,8 +12,6 @@ export interface ExplorerBadgeProps {
   explored?: boolean;
   ink?: StampInk;
   shape?: StampShape;
-  /** Date du premier tampon */
-  date?: string;
   style?: CSSProperties;
 }
 
@@ -24,7 +22,6 @@ export function ExplorerBadge({
   explored = true,
   ink = "red",
   shape = "round",
-  date,
   style,
 }: ExplorerBadgeProps) {
   return (
@@ -42,7 +39,6 @@ export function ExplorerBadge({
                 ? 80
                 : 92
           }
-          date={date}
           tilt={-2}
         />
       ) : (

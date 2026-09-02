@@ -20,15 +20,7 @@ export type StampShape =
   | "postage"
   | "banner";
 export type StampInk =
-  | "red"
-  | "blue"
-  | "green"
-  | "purple"
-  | "sepia"
-  | "teal"
-  | "rust"
-  | "black"
-  | "bordeaux";
+  "red" | "blue" | "green" | "purple" | "sepia" | "teal" | "rust" | "black" | "bordeaux";
 
 export const STAMP_SHAPES: StampShape[] = [
   "round",
@@ -63,12 +55,8 @@ export interface StampProps {
   country: string;
   /** Région/ville (ex: "Hanoï") */
   region?: string;
-  /** Date manuscrite (ex: "12 mars 2026") */
-  date?: string;
   /** Motif illustré — id de la bibliothèque ; défaut : motif du pays, puis silhouette carte, puis rose des vents */
   motif?: StampMotifId;
-  /** Mention douanière détournée (ex: "DÉGUSTÉ SUR PLACE") — défaut : choisie automatiquement, stable par pays */
-  mention?: string;
   /** Code fictif façon visa (ex: "HAN · VN") — défaut dérivé du pays/région ; "" pour le masquer */
   code?: string;
   /** Rayon d'angle des formes à bords droits (rect, hex, triangle, diamond, octagon, trapeze, banner). Défaut selon la forme */
@@ -114,16 +102,6 @@ const T: CSSProperties = {
   textTransform: "uppercase",
 };
 const T2: CSSProperties = { ...T, fontWeight: 600 };
-const HAND: CSSProperties = { fontFamily: "var(--font-hand)", fontWeight: 400 };
-
-const MENTIONS = [
-  "DÉGUSTÉ SUR PLACE",
-  "ESCALE GOURMANDE",
-  "ARRIVÉE EN CUISINE",
-  "SAVEURS EXPLORÉES",
-  "CARNET DE ROUTE",
-  "GOÛTÉ ET APPROUVÉ",
-];
 
 function hashStr(s: string): number {
   let h = 0;
@@ -377,7 +355,7 @@ const VIEWBOX: Record<StampShape, [number, number]> = {
   octagon: [200, 200],
   trapeze: [240, 170],
   postage: [200, 240],
-  banner: [260, 190],
+  banner: [260, 182],
 };
 const DEFAULT_RADIUS: Record<StampShape, number> = {
   round: 0,
@@ -393,16 +371,16 @@ const DEFAULT_RADIUS: Record<StampShape, number> = {
 };
 /** Zone du motif par forme : translate(x y) scale(s) d'un repère 100×100. */
 const MOTIF_BOX: Record<StampShape, { x: number; y: number; s: number }> = {
-  round: { x: 65, y: 56, s: 0.7 },
-  rect: { x: 22, y: 32, s: 0.9 },
-  oval: { x: 99, y: 44, s: 0.62 },
-  hex: { x: 71, y: 82, s: 0.58 },
-  triangle: { x: 77.5, y: 70, s: 0.45 },
-  diamond: { x: 74, y: 46, s: 0.52 },
-  octagon: { x: 71, y: 84, s: 0.58 },
-  trapeze: { x: 92, y: 42, s: 0.56 },
-  postage: { x: 69, y: 92, s: 0.62 },
-  banner: { x: 105, y: 46, s: 0.5 },
+  round: { x: 54, y: 54, s: 0.92 },
+  rect: { x: 16, y: 23, s: 1.14 },
+  oval: { x: 85, y: 35, s: 0.9 },
+  hex: { x: 60, y: 63, s: 0.8 },
+  triangle: { x: 74.5, y: 101, s: 0.51 },
+  diamond: { x: 68, y: 53, s: 0.64 },
+  octagon: { x: 57, y: 61, s: 0.86 },
+  trapeze: { x: 78, y: 29, s: 0.84 },
+  postage: { x: 50, y: 73, s: 1 },
+  banner: { x: 87, y: 25, s: 0.86 },
 };
 
 export function Stamp({
@@ -410,9 +388,7 @@ export function Stamp({
   ink = "red",
   country = "",
   region = "",
-  date,
   motif,
-  mention,
   code,
   radius,
   size,
@@ -431,7 +407,6 @@ export function Stamp({
   const mapD = curatedId ? undefined : lookupCountryMap(country);
   const motifId: StampMotifId = curatedId ?? "boussole";
   const seed = hashStr(normalizeName(country + (region || "")));
-  const mentionText = mention ?? MENTIONS[seed % MENTIONS.length];
   const codeText = code ?? defaultCode(country, region || undefined);
   const sub = [region, codeText].filter(Boolean).join(" · ");
   const visaNo = `N° ${1000 + (seed % 9000)}`;
@@ -558,21 +533,20 @@ export function Stamp({
         />
         {motifArt()}
         <path
-          d="M116 26 V134"
+          d="M134 26 V134"
           fill="none"
           stroke={cc}
           strokeWidth="1.5"
           strokeDasharray="1 7"
           strokeLinecap="round"
         />
-        <FitText x={181} y={34} text={mentionText} maxFs={7.5} budget={116} ls={1.8} style={T2} />
-        <FitText x={181} y={62} text={country} maxFs={19} budget={118} ls={1.5} style={T} />
+        <FitText x={190} y={47} text={country} maxFs={19} budget={108} ls={1.5} style={T} />
         {region && (
-          <FitText x={181} y={82} text={region} maxFs={11} budget={116} ls={2.2} style={T2} />
+          <FitText x={190} y={67} text={region} maxFs={11} budget={106} ls={2.2} style={T2} />
         )}
-        <circle cx="139" cy="100" r="2" fill={cc} />
+        <circle cx="150" cy="87" r="2" fill={cc} />
         <path
-          d="M141 100 H215"
+          d="M152 87 H222"
           fill="none"
           stroke={cc}
           strokeWidth="1.5"
@@ -580,19 +554,15 @@ export function Stamp({
           strokeLinecap="round"
         />
         <path
-          d="M212 95 L221 100 L212 105"
+          d="M219 82 L228 87 L219 92"
           fill="none"
           stroke={cc}
           strokeWidth="1.8"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        {date ? (
-          <FitText x={181} y={124} text={date} maxFs={15} budget={116} factor={0.55} style={HAND} />
-        ) : (
-          <FitText x={181} y={122} text={visaNo} maxFs={10} budget={116} ls={2} style={T2} />
-        )}
-        <FitText x={181} y={139} text={codeText} maxFs={7.5} budget={116} ls={1.5} style={T2} />
+        <FitText x={190} y={109} text={visaNo} maxFs={10} budget={106} ls={2} style={T2} />
+        <FitText x={190} y={126} text={codeText} maxFs={7.5} budget={106} ls={1.5} style={T2} />
       </>,
     );
   }
@@ -623,19 +593,6 @@ export function Stamp({
         {star(20, 80, 3.5)}
         {star(240, 80, 3.5)}
         {motifArt()}
-        {date ? (
-          <FitText x={130} y={119} text={date} maxFs={13} budget={130} factor={0.55} style={HAND} />
-        ) : (
-          <FitText
-            x={130}
-            y={117}
-            text={mentionText}
-            maxFs={6.5}
-            budget={130}
-            ls={1.2}
-            style={T2}
-          />
-        )}
       </>,
     );
   }
@@ -651,22 +608,18 @@ export function Stamp({
           strokeWidth="1.5"
         />
         <PathText
-          id={`${uid}m`}
-          d="M 37,100 A 63,63 0 0 1 163,100"
-          text={mentionText}
-          maxFs={7.5}
+          id={`${uid}t`}
+          d="M 42,100 A 58,58 0 0 1 158,100"
+          text={country}
+          maxFs={12}
           budget={150}
-          ls={1.6}
-          style={T2}
+          ls={2.5}
+          style={T}
         />
-        <FitText x={100} y={76} text={country} maxFs={15} budget={130} ls={1.5} style={T} />
         {motifArt()}
-        {date && (
-          <FitText x={100} y={152} text={date} maxFs={12} budget={96} factor={0.55} style={HAND} />
-        )}
         <PathText
           id={`${uid}s`}
-          d="M 34,100 A 66,66 0 0 0 166,100"
+          d="M 31,100 A 69,69 0 0 0 169,100"
           text={sub}
           maxFs={9}
           budget={150}
@@ -696,7 +649,7 @@ export function Stamp({
         {motifArt()}
         <PathText
           id={`${uid}l`}
-          d="M 46.4,143.6 L 102.2,47.3"
+          d="M 44.7,142.6 L 100.5,46.3"
           text={country}
           maxFs={11.5}
           budget={100}
@@ -705,24 +658,13 @@ export function Stamp({
         />
         <PathText
           id={`${uid}r`}
-          d="M 97.8,47.3 L 153.6,143.6"
+          d="M 99.5,46.3 L 155.3,142.6"
           text={sub}
           maxFs={8.5}
           budget={100}
           ls={1.5}
           style={T2}
         />
-        {date && (
-          <FitText
-            x={100}
-            y={138}
-            text={date}
-            maxFs={11.5}
-            budget={110}
-            factor={0.55}
-            style={HAND}
-          />
-        )}
       </>,
     );
   }
@@ -746,18 +688,7 @@ export function Stamp({
         <path d={roundedPolyPath(inner, rad * 0.7)} fill="none" stroke={cc} strokeWidth="1.5" />
         {star(100, 36, 3.5)}
         {motifArt()}
-        <FitText x={100} y={112} text={country} maxFs={14} budget={126} ls={1.5} style={T} />
-        {date && (
-          <FitText
-            x={100}
-            y={128}
-            text={date}
-            maxFs={10.5}
-            budget={96}
-            factor={0.55}
-            style={HAND}
-          />
-        )}
+        <FitText x={100} y={131} text={country} maxFs={14} budget={100} ls={1.5} style={T} />
         <PathText
           id={`${uid}s`}
           d="M 44,100 A 56,56 0 0 0 156,100"
@@ -782,24 +713,20 @@ export function Stamp({
           strokeWidth="1.5"
         />
         <PathText
-          id={`${uid}m`}
-          d="M 32,100 A 68,68 0 0 1 168,100"
-          text={mentionText}
-          maxFs={7.5}
+          id={`${uid}t`}
+          d="M 38,100 A 62,62 0 0 1 162,100"
+          text={country}
+          maxFs={13}
           budget={160}
-          ls={1.6}
-          style={T2}
+          ls={2.5}
+          style={T}
         />
-        <FitText x={100} y={78} text={country} maxFs={15} budget={139} ls={1.5} style={T} />
         {star(27, 100, 3)}
         {star(173, 100, 3)}
         {motifArt()}
-        {date && (
-          <FitText x={100} y={154} text={date} maxFs={12} budget={99} factor={0.55} style={HAND} />
-        )}
         <PathText
           id={`${uid}s`}
-          d="M 30,100 A 70,70 0 0 0 170,100"
+          d="M 26,100 A 74,74 0 0 0 174,100"
           text={sub}
           maxFs={9.5}
           budget={160}
@@ -827,13 +754,9 @@ export function Stamp({
       <>
         <path d={roundedPolyPath(outer, rad)} fill="none" stroke={cc} strokeWidth="3.5" />
         <path d={roundedPolyPath(inner, rad * 0.7)} fill="none" stroke={cc} strokeWidth="1.5" />
-        <FitText x={120} y={36} text={mentionText} maxFs={7.5} budget={115} ls={1.6} style={T2} />
         {motifArt()}
-        <FitText x={120} y={112} text={country} maxFs={15} budget={150} ls={1.8} style={T} />
-        <FitText x={120} y={130} text={sub} maxFs={9.5} budget={160} ls={1.8} style={T2} />
-        {date && (
-          <FitText x={120} y={146} text={date} maxFs={12} budget={170} factor={0.55} style={HAND} />
-        )}
+        <FitText x={120} y={128} text={country} maxFs={15} budget={150} ls={1.8} style={T} />
+        <FitText x={120} y={145} text={sub} maxFs={9.5} budget={160} ls={1.8} style={T2} />
       </>,
     );
   }
@@ -849,13 +772,9 @@ export function Stamp({
           strokeLinecap="round"
         />
         <rect x="26" y="26" width="148" height="188" fill="none" stroke={cc} strokeWidth="1.5" />
-        <FitText x={100} y={46} text={mentionText} maxFs={7.5} budget={136} ls={1.6} style={T2} />
-        <FitText x={100} y={70} text={country} maxFs={17} budget={136} ls={1.8} style={T} />
+        <FitText x={100} y={56} text={country} maxFs={17} budget={136} ls={1.8} style={T} />
         {motifArt()}
-        <FitText x={100} y={180} text={sub} maxFs={9.5} budget={136} ls={1.8} style={T2} />
-        {date && (
-          <FitText x={100} y={202} text={date} maxFs={14} budget={136} factor={0.55} style={HAND} />
-        )}
+        <FitText x={100} y={194} text={sub} maxFs={9.5} budget={136} ls={1.8} style={T2} />
       </>,
     );
   }
@@ -867,44 +786,31 @@ export function Stamp({
           x="16"
           y="10"
           width="228"
-          height="114"
+          height="128"
           rx={rad}
           fill="none"
           stroke={cc}
           strokeWidth="3.5"
         />
-        <rect x="25" y="19" width="210" height="96" fill="none" stroke={cc} strokeWidth="1.5" />
-        <FitText x={130} y={38} text={mentionText} maxFs={7.5} budget={190} ls={1.8} style={T2} />
+        <rect x="25" y="19" width="210" height="110" fill="none" stroke={cc} strokeWidth="1.5" />
         {motifArt()}
-        <FitText x={130} y={110} text={sub} maxFs={9} budget={190} ls={1.8} style={T2} />
+        <FitText x={130} y={124} text={sub} maxFs={9} budget={190} ls={1.8} style={T2} />
         <path
-          d="M46 136 H16 L27 147 L16 158 H46"
+          d="M46 150 H16 L27 161 L16 172 H46"
           fill="none"
           stroke={cc}
           strokeWidth="3"
           strokeLinejoin="round"
         />
         <path
-          d="M214 136 H244 L233 147 L244 158 H214"
+          d="M214 150 H244 L233 161 L244 172 H214"
           fill="none"
           stroke={cc}
           strokeWidth="3"
           strokeLinejoin="round"
         />
-        <rect x="44" y="132" width="172" height="30" fill="none" stroke={cc} strokeWidth="3" />
-        <FitText x={130} y={152.5} text={country} maxFs={15} budget={150} ls={2.5} style={T} />
-        {date && (
-          <FitText
-            x={228}
-            y={182}
-            text={date}
-            maxFs={14.5}
-            budget={140}
-            factor={0.55}
-            style={HAND}
-            anchor="end"
-          />
-        )}
+        <rect x="44" y="146" width="172" height="30" fill="none" stroke={cc} strokeWidth="3" />
+        <FitText x={130} y={166.5} text={country} maxFs={15} budget={150} ls={2.5} style={T} />
       </>,
     );
   }
@@ -935,11 +841,6 @@ export function Stamp({
       {star(21, 100, 4)}
       {star(179, 100, 4)}
       {motifArt()}
-      {date ? (
-        <FitText x={100} y={153} text={date} maxFs={14} budget={110} factor={0.55} style={HAND} />
-      ) : (
-        <FitText x={100} y={151} text={mentionText} maxFs={7} budget={110} ls={1.2} style={T2} />
-      )}
     </>,
   );
 }

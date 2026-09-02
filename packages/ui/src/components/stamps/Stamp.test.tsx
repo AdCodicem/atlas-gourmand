@@ -33,9 +33,7 @@ describe("Stamp", () => {
 
   it("chaque forme rend un motif et jamais le nom du site", () => {
     for (const shape of STAMP_SHAPES) {
-      const { container, unmount } = render(
-        <Stamp shape={shape} country="Maroc" region="Fès" date="12 mars 2026" />,
-      );
+      const { container, unmount } = render(<Stamp shape={shape} country="Maroc" region="Fès" />);
       expect(container.querySelector("[data-motif]"), shape).toBeTruthy();
       expect(container.textContent).not.toMatch(/atlas/i);
       unmount();

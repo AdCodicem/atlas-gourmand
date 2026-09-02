@@ -99,7 +99,7 @@ export function Home({ openRecipe, go }: { openRecipe: () => void; go: (s: Scree
             style={{ transform: "rotate(1.2deg)" }}
           />
           <span style={{ position: "absolute", top: -14, right: 8 }}>
-            <Stamp country="Việt Nam" region="Hanoï" date="12 mars 2026" size={136} tilt={-6} />
+            <Stamp country="Việt Nam" region="Hanoï" size={136} tilt={-6} />
           </span>
           <span style={{ position: "absolute", bottom: -10, left: -18 }}>
             <Stamp shape="rect" ink="blue" country="Mexique" region="Puebla" size={150} tilt={3} />

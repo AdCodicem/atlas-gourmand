@@ -12,21 +12,23 @@ const meta: Meta<typeof Stamp> = {
         component:
           "Tampon visa de passeport — **la signature visuelle** du carnet. Marque le pays/région d'origine d'une recette. " +
           "10 formes × 9 encres, une seule encre par tampon.\n\n" +
-          "**Encre usée** : par défaut (`worn` / `worn=\"light\"`) l'encre est imparfaite — pression inégale du coup de tampon, " +
+          '**Encre usée** : par défaut (`worn` / `worn="light"`) l\'encre est imparfaite — pression inégale du coup de tampon, ' +
           "mouchetis là où le papier absorbe mal, traits aux bords rugueux qui bavent légèrement. L'usure est **déterministe** : " +
           "la graine dérive du pays/région, deux tampons côte à côte ne sont jamais usés pareil mais chaque tampon reste stable " +
-          "entre rendus. `worn=\"heavy\"` accentue tout et ajoute une **double frappe fantôme** (rebond du tampon) — à réserver " +
+          'entre rendus. `worn="heavy"` accentue tout et ajoute une **double frappe fantôme** (rebond du tampon) — à réserver ' +
           "à quelques tampons héros ; `worn={false}` donne le rendu net.\n\n" +
           "**Motif obligatoire** : chaque tampon porte une illustration au trait du pays (bibliothèque interne — culinaire, monument, " +
           "carte, nature), résolue automatiquement depuis `country`. Sans motif dessiné, la silhouette du pays prend le relais " +
           "(importer `@atlas-gourmand/ui/country-maps`, 241 pays, fond d'encre `-soft`), sinon rose des vents. `motif` force un id " +
-          "précis, `children` glisse un symbole custom (icône Lucide, stroke 1.75).\n\n" +
+          "précis, `children` glisse un symbole custom (icône Lucide, stroke 1.75). Le motif est **l'élément dominant** : " +
+          "il occupe tout le cœur du tampon, les textes se rangent autour, le long des bordures.\n\n" +
           "**Textes contraints** : taille réduite puis compression SVG (`textLength`) pour ne jamais déborder des bordures ; sur les " +
           "formes complexes le texte suit la bordure (arcs inscrits du hexagone/octogone/losange, bords inclinés du triangle). " +
           "`radius` règle le rayon d'angle des formes à bords droits.\n\n" +
-          "**Mix textuel** : le nom du pays reste en langue locale (Việt Nam, España) ; selon la forme s'ajoutent une mention " +
-          "douanière détournée cuisine (DÉGUSTÉ SUR PLACE…, stable par pays, personnalisable via `mention`), un code fictif façon " +
-          'visa (`code`, ex. HAN · VN, `""` pour le masquer) et un n° de tampon. Le nom du site n\'apparaît jamais sur un tampon.\n\n' +
+          "**Mix textuel** : le nom du pays reste en langue locale (Việt Nam, España) ; selon la forme s'y ajoutent la " +
+          'région, un code fictif façon visa (`code`, ex. HAN · VN, `""` pour le masquer) et un n° de tampon. Le nom du ' +
+          "site n'apparaît jamais sur un tampon, et un tampon ne porte **ni date ni mention douanière** — cette place " +
+          "revient au motif.\n\n" +
           "Toujours une légère rotation (`tilt`, −3 à 2) quand le tampon est posé sur une page ou une photo ; `animate` pour " +
           "l'effet « coup de tampon ».",
       },
@@ -46,10 +48,10 @@ const meta: Meta<typeof Stamp> = {
 export default meta;
 type Story = StoryObj<typeof Stamp>;
 
-export const Rond: Story = { args: { date: "12 mars 2026", tilt: -3 } };
+export const Rond: Story = { args: { tilt: -3 } };
 export const CartePostale: Story = {
   name: "Carte postale (rect)",
-  args: { shape: "rect", ink: "blue", country: "Mexique", region: "Puebla", date: "2 juin 2026" },
+  args: { shape: "rect", ink: "blue", country: "Mexique", region: "Puebla" },
 };
 export const Ovale: Story = {
   args: { shape: "oval", ink: "green", country: "Maroc", region: "Fès" },
@@ -58,14 +60,14 @@ export const Hexagone: Story = {
   args: { shape: "hex", ink: "purple", country: "Grèce", region: "Náxos" },
 };
 export const Triangle: Story = {
-  args: { shape: "triangle", ink: "red", country: "Pérou", region: "Lima", date: "8 avril 2026" },
+  args: { shape: "triangle", ink: "red", country: "Pérou", region: "Lima" },
 };
 export const Losange: Story = {
   name: "Losange (diamond)",
   args: { shape: "diamond", ink: "green", country: "Thaïlande", region: "Bangkok" },
 };
 export const Octogone: Story = {
-  args: { shape: "octagon", ink: "blue", country: "Italie", region: "Naples", date: "19 mai 2026" },
+  args: { shape: "octagon", ink: "blue", country: "Italie", region: "Naples" },
 };
 export const Trapeze: Story = {
   name: "Trapèze",
@@ -73,7 +75,7 @@ export const Trapeze: Story = {
 };
 export const TimbrePoste: Story = {
   name: "Timbre-poste (postage)",
-  args: { shape: "postage", ink: "red", country: "Japon", region: "Tōkyō", date: "3 nov. 2026" },
+  args: { shape: "postage", ink: "red", country: "Japon", region: "Tōkyō" },
 };
 export const Cartouche: Story = {
   name: "Cartouche à ruban (banner)",
@@ -82,7 +84,6 @@ export const Cartouche: Story = {
     ink: "green",
     country: "Éthiopie",
     region: "Addis-Abeba",
-    date: "27 févr. 2026",
   },
 };
 export const MurDeTampons: Story = {
@@ -91,17 +92,9 @@ export const MurDeTampons: Story = {
     <div
       style={{ display: "flex", gap: 28, flexWrap: "wrap", alignItems: "center", maxWidth: 900 }}
     >
-      <Stamp country="Việt Nam" region="Hanoï" date="12 mars 2026" tilt={-3} size={150} />
+      <Stamp country="Việt Nam" region="Hanoï" tilt={-3} size={150} />
       <Stamp shape="rect" ink="blue" country="Mexique" region="Puebla" tilt={2} size={200} />
-      <Stamp
-        shape="postage"
-        ink="sepia"
-        country="Japon"
-        region="Tōkyō"
-        date="3 nov. 2026"
-        tilt={1.5}
-        size={140}
-      />
+      <Stamp shape="postage" ink="sepia" country="Japon" region="Tōkyō" tilt={1.5} size={140} />
       <Stamp shape="oval" ink="green" country="Maroc" region="Fès" tilt={-1.5} size={200} />
       <Stamp shape="triangle" ink="rust" country="Pérou" region="Lima" tilt={2} size={150} />
       <Stamp
@@ -109,7 +102,6 @@ export const MurDeTampons: Story = {
         ink="red"
         country="Éthiopie"
         region="Addis-Abeba"
-        date="27 févr. 2026"
         tilt={-2}
         size={210}
       />
@@ -122,15 +114,7 @@ export const MurDeTampons: Story = {
         tilt={-2.5}
         size={150}
       />
-      <Stamp
-        shape="octagon"
-        ink="teal"
-        country="Italie"
-        region="Naples"
-        date="19 mai 2026"
-        tilt={1}
-        size={150}
-      />
+      <Stamp shape="octagon" ink="teal" country="Italie" region="Naples" tilt={1} size={150} />
       <Stamp
         shape="trapeze"
         ink="bordeaux"
@@ -188,18 +172,10 @@ export const CartesDuMonde: Story = {
     <div
       style={{ display: "flex", gap: 28, flexWrap: "wrap", alignItems: "center", maxWidth: 900 }}
     >
-      <Stamp country="Brésil" region="Bahia" ink="green" date="5 janv. 2026" tilt={-2} size={150} />
+      <Stamp country="Brésil" region="Bahia" ink="green" tilt={-2} size={150} />
       <Stamp shape="hex" ink="red" country="Inde" region="Jaipur" tilt={1.5} size={150} />
       <Stamp shape="oval" ink="blue" country="Sénégal" region="Dakar" tilt={-1} size={200} />
-      <Stamp
-        shape="postage"
-        ink="purple"
-        country="Norvège"
-        region="Bergen"
-        date="14 juil. 2026"
-        tilt={2}
-        size={140}
-      />
+      <Stamp shape="postage" ink="purple" country="Norvège" region="Bergen" tilt={2} size={140} />
       <Stamp shape="rect" ink="red" country="Indonésie" region="Bali" tilt={-1.5} size={200} />
       <Stamp
         shape="octagon"
@@ -226,7 +202,7 @@ export const RayonDAngle: Story = {
 };
 export const SymboleCentral: Story = {
   name: "Symbole custom",
-  args: { children: <Icon icon={Utensils} />, date: "12 mars 2026" },
+  args: { children: <Icon icon={Utensils} /> },
 };
 export const NuancierDEncres: Story = {
   name: "Nuancier d'encres",

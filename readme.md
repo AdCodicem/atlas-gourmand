@@ -10,7 +10,7 @@ Un seul produit : le site responsive (desktop + mobile). Écrans clés : Accueil
 
 Fonctionnalités signature :
 
-- **Tampon visa** : chaque recette porte un tampon (pays + région), formes variées (rond, rectangle, ovale, hexagone, triangle, losange, octogone, trapèze, timbre-poste dentelé, cartouche à ruban), encres rouge/bleu/vert/violet/sépia/pétrole/rouille/charbon/bordeaux, légère rotation. Toujours un motif illustré du pays au trait fin (plat emblématique, monument, silhouette de carte ou faune/flore — rose des vents en repli) ; jamais le nom du site sur un tampon ; les textes mixent nom local du pays, mention douanière détournée cuisine (« Dégusté sur place ») et code fictif façon visa.
+- **Tampon visa** : chaque recette porte un tampon (pays + région), formes variées (rond, rectangle, ovale, hexagone, triangle, losange, octogone, trapèze, timbre-poste dentelé, cartouche à ruban), encres rouge/bleu/vert/violet/sépia/pétrole/rouille/charbon/bordeaux, légère rotation. Toujours un motif illustré du pays au trait fin (plat emblématique, monument, silhouette de carte ou faune/flore — rose des vents en repli) ; le motif occupe le cœur du tampon, les textes se rangent autour et se limitent au nom local du pays, à la région et à un code fictif façon visa (ni date, ni mention douanière) ; jamais le nom du site sur un tampon.
 - **Calculette de portions** : stepper ± (1 à 16 personnes), quantités recalculées, arrondis intelligents (1,33 œuf → « 1 gros œuf »).
 - **Carnet de route** : encadré séparé racontant l'histoire du plat, à côté de la recette.
 - **Badges explorateur** : pays « tamponnés » dans le profil.

@@ -20,7 +20,6 @@ export interface DemoCountry {
   count?: number;
   ink?: StampInk;
   shape?: StampShape;
-  date?: string;
 }
 
 export const recipes: DemoRecipe[] = [
@@ -179,7 +178,6 @@ export const countries: DemoCountry[] = [
     count: 4,
     ink: "red",
     shape: "round",
-    date: "mars 2026",
     continent: "Asie",
   },
   {

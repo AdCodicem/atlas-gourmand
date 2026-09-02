@@ -83,7 +83,7 @@ export function Recipe({ go }: { go: (s: ScreenId) => void }) {
             difficulté : ça se mérite, mais ça se fait !
           </div>
         </div>
-        <Stamp country="Việt Nam" region="Hanoï" date="12 mars 2026" size={150} tilt={3} animate />
+        <Stamp country="Việt Nam" region="Hanoï" size={150} tilt={3} animate />
       </header>
       <div
         style={{ display: "grid", gridTemplateColumns: "1fr 380px", gap: 32, alignItems: "start" }}
