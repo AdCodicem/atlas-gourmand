@@ -5,6 +5,7 @@ import {
   IngredientList,
   PortionCalculator,
   Polaroid,
+  RecipeSteps,
   Stamp,
   StoryCard,
   Tag,
@@ -129,18 +130,7 @@ export function Recipe({ go }: { go: (s: ScreenId) => void }) {
 
         <section className={s.recipeSteps}>
           <h2 className={s.blockTitle}>La route à suivre</h2>
-          <ol className={s.steps}>
-            {steps.map(([t, body], i) => (
-              <li key={i} className={s.step}>
-                {i < steps.length - 1 && <span className={s.stepLine}></span>}
-                <span className={s.stepNum}>{i + 1}</span>
-                <div className={s.stepBody}>
-                  <h3 className={s.stepTitle}>{t}</h3>
-                  <p className={s.stepText}>{body}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <RecipeSteps steps={steps} />
         </section>
       </div>
     </main>

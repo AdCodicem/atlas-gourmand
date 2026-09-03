@@ -1,0 +1,97 @@
+/* La route : des jalons numérotés reliés par le pointillé « itinéraire » du carnet.
+   Conteneur de requête — la route se resserre dans une colonne étroite sans rien
+   savoir du viewport. */
+.route {
+  container-type: inline-size;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Tout dérive de --rs-num, le diamètre du jalon : le pointillé part de son bas
+   et tombe exactement sur son centre, quelle que soit la largeur du conteneur. */
+.step {
+  --rs-num: 32px;
+  position: relative;
+  display: flex;
+  gap: 14px;
+  padding-bottom: 24px;
+}
+.step:last-child {
+  padding-bottom: 0;
+}
+/* Le trait s'arrête au dernier jalon : une route ne continue pas dans le vide. */
+.step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--rs-num) / 2 - 0.75px); /* moitié du filet pointillé (1.5px) */
+  top: calc(var(--rs-num) + 6px);
+  bottom: 0;
+  border-left: var(--border-dashed);
+}
+.num {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--rs-num);
+  height: var(--rs-num);
+  border-radius: 50%;
+  border: 1.75px solid var(--border-ink);
+  background: var(--surface-card);
+  font: var(--weight-semibold) var(--text-body-md) var(--font-display);
+  color: var(--text-body);
+  font-variant-numeric: tabular-nums;
+}
+.body {
+  min-width: 0;
+}
+.head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-bottom: 4px;
+}
+.title {
+  margin: 0;
+  font: var(--weight-semibold) var(--text-body-lg) var(--font-body);
+  color: var(--text-body);
+}
+.duration {
+  font: var(--text-body-sm) var(--font-body);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.text {
+  font: var(--text-body-md) var(--font-body);
+  line-height: var(--leading-body);
+  color: var(--text-secondary);
+  max-width: 58ch;
+}
+/* L'aparté est de la main du voyageur, pas de l'interface : manuscrit, sans
+   inclinaison — une étape reste une consigne, pas un objet collé dans la page. */
+.note {
+  margin: 6px 0 0;
+  font: var(--text-hand-md) var(--font-hand);
+  color: var(--text-secondary);
+  max-width: 46ch;
+}
+
+/* L'objet collé (photo du geste, feuille arrachée) : détaché de la consigne et
+   hors de sa mesure — c'est lui qui décide de sa largeur, comme sur la page du
+   carnet. Il s'incline seul : le composant ne lui impose rien. */
+.aside {
+  margin-top: 14px;
+}
+
+/* Dès que la colonne respire, la route s'élargit : jalon plus grand, plus d'air
+   entre les étapes. En dessous (carte, colonne latérale) elle reste compacte. */
+@container (min-width: 480px) {
+  .step {
+    --rs-num: 36px;
+    gap: 18px;
+    padding-bottom: 26px;
+  }
+}

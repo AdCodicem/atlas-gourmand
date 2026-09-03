@@ -38,6 +38,11 @@ export {
 } from "./components/recipe/PortionCalculator";
 export { IngredientList, type IngredientListProps } from "./components/recipe/IngredientList";
 export {
+  RecipeSteps,
+  type RecipeStepsProps,
+  type RecipeStep,
+} from "./components/recipe/RecipeSteps";
+export {
   StoryCard,
   type StoryCardProps,
   type StoryCardAttach,

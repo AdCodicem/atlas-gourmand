@@ -1,4 +1,4 @@
-import type { IngredientGroup, StampInk, StampShape, TagInk } from "@atlas-gourmand/ui";
+import type { IngredientGroup, RecipeStep, StampInk, StampShape, TagInk } from "@atlas-gourmand/ui";
 
 export interface DemoRecipe {
   id: string;
@@ -152,23 +152,23 @@ export const ingredientGroups: IngredientGroup[] = [
   },
 ];
 
-export const steps: Array<[string, string]> = [
-  [
-    "Le bouillon",
-    "Fais griller à sec oignons et gingembre coupés en deux, jusqu'à ce qu'ils noircissent légèrement. Ajoute-les à l'eau avec les os, l'anis et la cannelle. Trois heures de frémissement, pas une ébullition.",
-  ],
-  [
-    "L'écume",
-    "Écume régulièrement : un bouillon de phở se juge à sa clarté. Sale au nuoc-mâm en fin de cuisson seulement.",
-  ],
-  [
-    "Les nouilles",
-    "Trente secondes dans l'eau chaude pour les bánh phở, pas plus. Égoutte et répartis dans les bols chauds.",
-  ],
-  [
-    "Le dressage",
-    "Tranches de bœuf cru posées sur les nouilles — le bouillon brûlant les saisit. Herbes, citron vert, et sers sans attendre.",
-  ],
+export const steps: RecipeStep[] = [
+  {
+    title: "Le bouillon",
+    body: "Fais griller à sec oignons et gingembre coupés en deux, jusqu'à ce qu'ils noircissent légèrement. Ajoute-les à l'eau avec les os, l'anis et la cannelle. Trois heures de frémissement, pas une ébullition.",
+  },
+  {
+    title: "L'écume",
+    body: "Écume régulièrement : un bouillon de phở se juge à sa clarté. Sale au nuoc-mâm en fin de cuisson seulement.",
+  },
+  {
+    title: "Les nouilles",
+    body: "Trente secondes dans l'eau chaude pour les bánh phở, pas plus. Égoutte et répartis dans les bols chauds.",
+  },
+  {
+    title: "Le dressage",
+    body: "Tranches de bœuf cru posées sur les nouilles — le bouillon brûlant les saisit. Herbes, citron vert, et sers sans attendre.",
+  },
 ];
 
 export const countries: DemoCountry[] = [
