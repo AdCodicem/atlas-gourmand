@@ -37,7 +37,15 @@ export {
   type PortionCalculatorProps,
 } from "./components/recipe/PortionCalculator";
 export { IngredientList, type IngredientListProps } from "./components/recipe/IngredientList";
-export { StoryCard, type StoryCardProps } from "./components/recipe/StoryCard";
+export {
+  StoryCard,
+  type StoryCardProps,
+  type StoryCardAttach,
+  type StoryCardAttachAt,
+  type StoryCardAttachFinish,
+  type StoryCardInk,
+  type StoryCardCrumple,
+} from "./components/recipe/StoryCard";
 export {
   scaleQty,
   resolveIngredient,

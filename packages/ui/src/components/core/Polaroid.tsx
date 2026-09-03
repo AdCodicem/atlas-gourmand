@@ -1,12 +1,12 @@
-import { useId, type CSSProperties, type ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import styles from "./Polaroid.module.css";
+import { Attachments, type Attach, type AttachAt, type AttachFinish } from "./attach";
+import { jitter } from "../../seed";
 
 export type PolaroidFormat = "instax" | "wide";
-export type PolaroidAttach = "tape" | "staple" | "pin";
-/** Un point d'ancrage isolé — "corners" et "diagonal" (deux fixations) s'y résolvent. */
-type PolaroidAttachSpot = "top" | "top-left" | "top-right" | "bottom-left" | "bottom-right";
-export type PolaroidAttachAt = PolaroidAttachSpot | "corners" | "diagonal";
-export type PolaroidAttachFinish = "translucent" | "kraft";
+export type PolaroidAttach = Attach;
+export type PolaroidAttachAt = AttachAt;
+export type PolaroidAttachFinish = AttachFinish;
 export type PolaroidInk =
   "black" | "red" | "blue" | "green" | "purple" | "sepia" | "teal" | "rust" | "bordeaux";
 
@@ -54,89 +54,6 @@ export interface PolaroidProps {
   style?: CSSProperties;
 }
 
-const ATTACH_AT: Record<PolaroidAttach, PolaroidAttachAt> = {
-  tape: "top",
-  staple: "top-left",
-  pin: "top",
-};
-const SPOT_CLASS: Record<PolaroidAttachSpot, string> = {
-  top: "atTop",
-  "top-left": "atTopLeft",
-  "top-right": "atTopRight",
-  "bottom-left": "atBottomLeft",
-  "bottom-right": "atBottomRight",
-};
-/* Scotch et agrafe suivent la diagonale de l'angle ; la punaise, ronde, non. */
-const CORNER_ANGLE: Record<Exclude<PolaroidAttachSpot, "top">, number> = {
-  "top-left": -45,
-  "top-right": 45,
-  "bottom-left": 45,
-  "bottom-right": -45,
-};
-
-/** Angle stable dérivé du texte : la même photo penche toujours pareil. */
-function jitter(seed: string, spread: number): number {
-  let h = 0;
-  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) | 0;
-  return Math.round((((Math.abs(h) % 25) / 24) * 2 * spread - spread) * 10) / 10;
-}
-
-/**
- * Matière photoréaliste des fixations — l'unique écart documenté aux règles
- * « pas de dégradés / pas de transparence » : le scotch translucide, métal et
- * plastique portant un reflet subtil (voir readme). Le scotch kraft reste lui
- * opaque — papier crêpé mat, stries transversales fines, rien à voir avec la
- * rayure diagonale du fond. Agrafe et punaise sont dessinées, dégradés à id unique.
- */
-function AttachMark({ kind, finish }: { kind: PolaroidAttach; finish: PolaroidAttachFinish }) {
-  const uid = useId();
-  if (kind === "tape")
-    return <span className={finish === "kraft" ? styles.tapeKraft : styles.tapeTranslucent} />;
-  if (kind === "staple") {
-    const g = `${uid}m`;
-    /* Vue de dessus : couronne métal, fentes sombres où le fil entre dans le papier. */
-    return (
-      <svg viewBox="0 0 52 14" focusable="false">
-        <defs>
-          <linearGradient id={g} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" style={{ stopColor: "var(--att-hi)" }} />
-            <stop offset="0.45" style={{ stopColor: "var(--att-mid)" }} />
-            <stop offset="1" style={{ stopColor: "var(--att-lo)" }} />
-          </linearGradient>
-        </defs>
-        <rect x="2.6" y="4.3" width="2" height="3.6" rx="1" fill="var(--att-slit)" />
-        <rect x="47.4" y="4.3" width="2" height="3.6" rx="1" fill="var(--att-slit)" />
-        <rect x="5" y="3.2" width="42" height="4.9" rx="2.45" fill={`url(#${g})`} />
-        <rect x="6.8" y="3.9" width="38.4" height="1" rx="0.5" fill="rgba(252, 249, 241, 0.5)" />
-      </svg>
-    );
-  }
-  const g = `${uid}d`;
-  /* Punaise : dôme plastique — lumière en haut à gauche, aiguille sous la tête. */
-  return (
-    <svg viewBox="0 0 24 26" focusable="false">
-      <defs>
-        <radialGradient id={g} cx="0.38" cy="0.3" r="0.78">
-          <stop offset="0" style={{ stopColor: "var(--att-hi)" }} />
-          <stop offset="0.55" style={{ stopColor: "var(--att-mid)" }} />
-          <stop offset="1" style={{ stopColor: "var(--att-lo)" }} />
-        </radialGradient>
-      </defs>
-      <path d="M12 16.4v7" stroke="var(--att-needle)" strokeWidth="1.7" strokeLinecap="round" />
-      <circle cx="12" cy="9.6" r="7.6" fill={`url(#${g})`} />
-      <circle cx="12" cy="9.6" r="7.35" fill="none" stroke="var(--att-lo)" strokeWidth="0.5" />
-      <ellipse
-        cx="9.3"
-        cy="6.8"
-        rx="2.5"
-        ry="1.5"
-        transform="rotate(-33 9.3 6.8)"
-        fill="rgba(253, 250, 243, 0.55)"
-      />
-    </svg>
-  );
-}
-
 export function Polaroid({
   format = "instax",
   image,
@@ -154,13 +71,6 @@ export function Polaroid({
   style,
 }: PolaroidProps) {
   const text = typeof caption === "string" ? caption : undefined;
-  const at = attachAt ?? (attach ? ATTACH_AT[attach] : "top");
-  const spots: readonly PolaroidAttachSpot[] =
-    at === "corners"
-      ? ["top-left", "top-right"]
-      : at === "diagonal"
-        ? ["top-left", "bottom-right"]
-        : [at];
   const st: CSSProperties = {
     ...(width !== undefined ? { width } : null),
     ...(tilt ? { transform: `rotate(${tilt}deg)` } : null),
@@ -193,26 +103,16 @@ export function Polaroid({
           <div className={styles.band} />
         )}
       </div>
-      {attach &&
-        spots.map((spot) => {
-          const base = spot === "top" || attach === "pin" ? 0 : CORNER_ANGLE[spot];
-          const angle =
-            base + (attachAngle ?? jitter(`${text ?? imageNote ?? ""}${attach}${spot}`, 2.5));
-          return (
-            <span
-              key={spot}
-              className={`${styles.att} ${styles[attach]} ${styles[SPOT_CLASS[spot]]}${
-                attachInk ? ` ${styles[attachInk]}` : ""
-              }`}
-              data-attach={attach}
-              data-at={spot}
-              style={{ transform: `translate(-50%, -50%) rotate(${angle}deg)` }}
-              aria-hidden="true"
-            >
-              <AttachMark kind={attach} finish={attachFinish} />
-            </span>
-          );
-        })}
+      {attach && (
+        <Attachments
+          kind={attach}
+          at={attachAt}
+          ink={attachInk}
+          finish={attachFinish}
+          angle={attachAngle}
+          seed={text ?? imageNote ?? ""}
+        />
+      )}
     </figure>
   );
 }

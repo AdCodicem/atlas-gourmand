@@ -1,33 +1,137 @@
-.story {
+/* Note manuscrite « arrachée du carnet ».
+   Trois couches, dans cet ordre : la feuille (.sheet) porte l'ombre portée,
+   le papier (.paper) porte la découpe déchirée, le froissage (.crumple) se
+   multiplie par-dessus. L'ordre compte : `clip-path` s'applique APRÈS `filter`
+   sur un même élément — l'ombre serait donc rognée avec le papier si les deux
+   vivaient ensemble. D'où la feuille intermédiaire. */
+.note {
+  /* Le composant réagit à son conteneur, jamais au viewport. */
+  container-type: inline-size;
   position: relative;
-  border: var(--border-dashed);
-  border-radius: var(--radius-lg);
-  background: var(--surface-page);
-  background-image: var(--texture-paper);
-  padding: clamp(16px, 5%, 24px) clamp(16px, 5%, 24px) clamp(14px, 4%, 20px);
-  box-sizing: border-box;
+  margin: 0;
+  /* Unité de dessin des fixations (attach.module.css), posée ici : elles sont
+     filles de .note, hors de la feuille découpée. */
+  --att-unit: clamp(2.2px, 0.8cqi, 3.2px);
 }
+
+/* Les mesures de la note vivent sur .sheet, pas sur .note : un élément
+   conteneur ne peut pas être ciblé par sa propre `@container`. */
+.sheet {
+  /* Ombre neutre de papier posé, qui épouse la découpe de l'enfant. */
+  filter: drop-shadow(0 1px 1px rgba(43, 38, 32, 0.06))
+    drop-shadow(0 5px 12px rgba(43, 38, 32, 0.1));
+  /* Padding interne, aussi la pleine largeur de la réglure : en `cqi` et non
+     en %, pour que les marges négatives de .ruled retombent exactement dessus
+     (un % de marge et un % de padding ne se résolvent pas sur la même base). */
+  --sc-pad: clamp(18px, 6cqi, 28px);
+  /* Interligne du papier réglé — le récit s'y cale au pixel près. */
+  --sc-line: 28px;
+  --sc-rule: color-mix(in oklch, var(--line-soft) 72%, var(--surface-card));
+}
+
+.paper {
+  position: relative;
+  box-sizing: border-box;
+  background: var(--surface-card);
+  background-image: var(--texture-paper);
+  /* La couche de froissage se multiplie dans la feuille, pas sur la page. */
+  isolation: isolate;
+  /* La découpe déchirée arrive en `clip-path` inline (graine déterministe). */
+}
+
+.inner {
+  padding: var(--sc-pad);
+}
+
+/* Le titre vit dans la marge haute, au-dessus de la zone réglée. */
 .title {
   display: flex;
   align-items: center;
   gap: 10px;
   font: var(--text-hand-lg) var(--font-hand);
   color: var(--visa-red);
-  margin: 0 0 10px;
+  margin: 0 0 var(--space-3);
 }
 .title svg {
   width: 22px;
   height: 22px;
   color: var(--visa-red);
 }
-.body {
-  font: italic 500 var(--text-body-lg) / 1.65 var(--font-display);
-  color: var(--text-secondary);
-  margin: 0;
+
+/* Zone réglée — les filets courent d'un bord déchiré à l'autre, d'où les
+   marges négatives ; leur pas est celui de l'interligne, donc chaque ligne
+   du récit se pose exactement sur un filet. */
+.ruled {
+  margin-inline: calc(-1 * var(--sc-pad));
+  padding-inline: var(--sc-pad);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(var(--sc-line) - 1px),
+    var(--sc-rule) calc(var(--sc-line) - 1px) var(--sc-line)
+  );
 }
+
+.body {
+  margin: 0;
+  color: var(--text-secondary);
+}
+/* Manuscrit : c'est une note, pas un encadré éditorial. */
+.hand {
+  font: var(--text-hand-md) / var(--sc-line) var(--font-hand);
+}
+/* Repli sérif pour les récits longs. */
+.serif {
+  font: italic 500 var(--text-body-lg) / var(--sc-line) var(--font-display);
+}
+
 .byline {
-  margin-top: 14px;
-  font: var(--text-hand-md) var(--font-hand);
+  font: var(--text-hand-md) / var(--sc-line) var(--font-hand);
   color: var(--text-muted);
   text-align: right;
+}
+
+/* ===== Froissage — écart matière assumé, comme les fixations du Polaroid =====
+   Le filtre SVG ne sort qu'un éclairage (crêtes claires, creux sombres) qu'on
+   multiplie sur tout ce qui précède : papier, filets et encre du récit. Le
+   texte n'y perd rien — un multiply n'assombrit qu'à peine une encre déjà
+   sombre, et ne l'éclaircit jamais. */
+.crumple {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--surface-card);
+  mix-blend-mode: multiply;
+}
+
+/* Porte-filtres : hors flux, invisible, jamais lu. */
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* Conteneur étroit (colonne latérale, mobile) : le titre se resserre et le
+   papier se règle plus serré, sinon le récit tient trois mots par ligne. */
+@container (max-width: 380px) {
+  .sheet {
+    --sc-line: 26px;
+  }
+  .title {
+    font-size: var(--text-hand-md);
+    gap: 8px;
+    margin-bottom: var(--space-2);
+  }
+  .title svg {
+    width: 19px;
+    height: 19px;
+  }
+}
+
+/* Le froissage est une texture décorative : il disparaît quand le contraste
+   renforcé est demandé, pour laisser le papier parfaitement lisse sous l'encre. */
+@media (prefers-contrast: more) {
+  .crumple {
+    display: none;
+  }
 }

@@ -1,0 +1,175 @@
+/* ===== Fixations — « posé à la main » sur la page =====
+   Partagé par Polaroid et StoryCard. Toute la géométrie dérive de
+   `--att-unit`, l'unité de dessin que pose le composant hôte (le millimètre
+   de film pour le Polaroid, une valeur fluide pour la note manuscrite).
+
+   Unique écart documenté aux règles de marque (readme, VISUAL FOUNDATIONS) :
+   matière photoréaliste — scotch translucide, reflets métal/plastique en
+   dégradés subtils, ombres portées neutres et douces. Jamais sur une surface UI. */
+.att {
+  position: absolute;
+  pointer-events: none;
+  color: var(--att-ink);
+  /* Relief de la matière : un ton clair, la teinte, un ton sombre. */
+  --att-hi: color-mix(in oklch, var(--att-ink) 50%, var(--paper-0));
+  --att-mid: var(--att-ink);
+  --att-lo: color-mix(in oklch, var(--att-ink) 62%, var(--ink-900));
+}
+.att svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.atTop {
+  left: 50%;
+  top: var(--att-top);
+}
+.atTopLeft {
+  left: var(--att-inset);
+  top: var(--att-inset);
+}
+.atTopRight {
+  left: calc(100% - var(--att-inset));
+  top: var(--att-inset);
+}
+.atBottomLeft {
+  left: var(--att-inset);
+  top: calc(100% - var(--att-inset));
+}
+.atBottomRight {
+  left: calc(100% - var(--att-inset));
+  top: calc(100% - var(--att-inset));
+}
+
+/* Scotch : deux finitions, même découpe (bords déchirés, torn ends). */
+.tape {
+  --att-ink: oklch(72% 0.085 85);
+  --att-top: 0px;
+  --att-inset: calc(2.5 * var(--att-unit));
+  width: calc(22 * var(--att-unit));
+  height: calc(5.5 * var(--att-unit));
+  filter: drop-shadow(0 1.5px 2px rgba(43, 38, 32, 0.18));
+}
+.tapeTranslucent,
+.tapeKraft {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  clip-path: polygon(
+    2.2% 0,
+    0.4% 8%,
+    3% 16%,
+    0.8% 27%,
+    3.6% 36%,
+    1% 47%,
+    4% 56%,
+    1.4% 66%,
+    3.2% 74%,
+    0.6% 84%,
+    2.8% 92%,
+    1% 100%,
+    97.6% 100%,
+    99.4% 91%,
+    96.8% 83%,
+    99.2% 72%,
+    96.6% 63%,
+    99.6% 53%,
+    97% 44%,
+    99.3% 34%,
+    96.8% 25%,
+    99.5% 15%,
+    97.4% 7%,
+    99% 0
+  );
+}
+/* Ruban translucide jauni — le papier se voit au travers, reflet en travers,
+   lisière d'adhésif plus dense. L'écart photoréaliste documenté du composant. */
+.tapeTranslucent {
+  --tape-body: color-mix(in srgb, var(--att-ink) 45%, transparent);
+  --tape-edge: color-mix(in srgb, var(--att-ink) 65%, transparent);
+  background:
+    linear-gradient(
+      100deg,
+      transparent 10%,
+      rgba(253, 250, 242, 0.3) 24%,
+      rgba(253, 250, 242, 0.06) 40%,
+      transparent 52%
+    ),
+    repeating-linear-gradient(87deg, rgba(253, 250, 242, 0.05) 0 1px, transparent 1px 7px),
+    linear-gradient(
+      to bottom,
+      var(--tape-edge) 0 6%,
+      transparent 14% 86%,
+      var(--tape-edge) 94% 100%
+    ),
+    linear-gradient(var(--tape-body), var(--tape-body));
+}
+/* Bande de papier kraft crêpé, mate et opaque — fines stries transversales à
+   deux pas légèrement désaccordés (le moiré fait le grain), bords plus denses,
+   centre à peine éclairci. Opaque : seul le translucide laisse voir le papier. */
+.tapeKraft {
+  background:
+    repeating-linear-gradient(92deg, rgba(43, 38, 32, 0.05) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(88deg, rgba(252, 249, 241, 0.14) 0 1px, transparent 1px 7px),
+    linear-gradient(
+      to bottom,
+      rgba(43, 38, 32, 0.13) 0 4%,
+      rgba(43, 38, 32, 0.04) 16%,
+      rgba(252, 249, 241, 0.1) 42% 58%,
+      rgba(43, 38, 32, 0.04) 84%,
+      rgba(43, 38, 32, 0.13) 96% 100%
+    ),
+    color-mix(in oklch, var(--att-ink) 55%, var(--paper-2));
+}
+/* Agrafe : fil d'acier — dégradé vertical, fentes d'entrée dans le papier. */
+.staple {
+  --att-ink: var(--ink-500);
+  --att-slit: color-mix(in srgb, var(--ink-900) 55%, transparent);
+  --att-top: calc(3.5 * var(--att-unit));
+  --att-inset: calc(8 * var(--att-unit));
+  width: calc(13 * var(--att-unit));
+  height: calc(3.5 * var(--att-unit));
+  filter: drop-shadow(0 1px 1.4px rgba(43, 38, 32, 0.3));
+}
+/* Punaise : dôme plastique brillant, aiguille acier, ombre un peu décalée. */
+.pin {
+  --att-ink: var(--visa-black);
+  --att-needle: color-mix(in oklch, var(--ink-500) 75%, var(--paper-0));
+  --att-top: calc(4.5 * var(--att-unit));
+  --att-inset: calc(7 * var(--att-unit));
+  width: calc(9 * var(--att-unit));
+  height: calc(9.75 * var(--att-unit));
+  filter: drop-shadow(1px 2px 2.2px rgba(43, 38, 32, 0.28));
+}
+
+/* ===== Encres de fixation (`attachInk`) — doivent rester après les fixations :
+   la classe d'encre posée sur une fixation l'emporte alors sur sa matière par
+   défaut (ambre du scotch, acier de l'agrafe, charbon de la punaise). ===== */
+.black {
+  --att-ink: var(--visa-black);
+}
+.red {
+  --att-ink: var(--visa-red);
+}
+.blue {
+  --att-ink: var(--visa-blue);
+}
+.green {
+  --att-ink: var(--visa-green);
+}
+.purple {
+  --att-ink: var(--visa-purple);
+}
+.sepia {
+  --att-ink: var(--visa-sepia);
+}
+.teal {
+  --att-ink: var(--visa-teal);
+}
+.rust {
+  --att-ink: var(--visa-rust);
+}
+.bordeaux {
+  --att-ink: var(--visa-bordeaux);
+}

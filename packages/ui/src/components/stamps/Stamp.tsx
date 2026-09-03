@@ -7,6 +7,7 @@ import {
   normalizeName,
   type StampMotifId,
 } from "./motifs";
+import { hashStr } from "../../seed";
 
 export type StampShape =
   | "round"
@@ -102,12 +103,6 @@ const T: CSSProperties = {
   textTransform: "uppercase",
 };
 const T2: CSSProperties = { ...T, fontWeight: 600 };
-
-function hashStr(s: string): number {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
-  return Math.abs(h);
-}
 
 /**
  * Taille de police pour tenir dans `budget` px (≈ `factor` em/glyphe +
