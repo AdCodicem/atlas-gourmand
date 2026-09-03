@@ -11,7 +11,13 @@
   box-sizing: border-box;
   text-align: left;
   padding: 0;
-  display: block;
+  /* Dans une grille, le bouton est étiré à la hauteur de la carte la plus haute
+     de la rangée. En display: block, le moteur centre verticalement le contenu
+     d'un <button> : il restait une bande de papier vide au-dessus du croquis.
+     En colonne flex, le croquis reste calé en haut et c'est le corps qui absorbe
+     la hauteur en trop. */
+  display: flex;
+  flex-direction: column;
   width: 100%;
   font-family: var(--font-body);
   /* La carte s'adapte à sa colonne, pas à l'écran : la même carte se compacte
@@ -25,6 +31,7 @@
 .img {
   position: relative;
   height: 160px;
+  flex: none;
   background:
     repeating-linear-gradient(-45deg, rgba(43, 38, 32, 0.05) 0 6px, transparent 6px 14px),
     var(--surface-inset);
@@ -52,6 +59,7 @@
   bottom: -26px;
 }
 .body {
+  flex: 1;
   padding: 16px 16px 14px;
 }
 .title {
