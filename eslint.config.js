@@ -40,5 +40,5 @@ export default tseslint.config(
     languageOptions: { globals: { ...globals.node } },
   },
   prettier,
-  storybook.configs["flat/recommended"]
+  storybook.configs["flat/recommended"],
 );

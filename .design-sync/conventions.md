@@ -6,18 +6,18 @@ No provider, no theme wrapper. Components are plain CSS Modules React components
 
 Never hardcode a color, font, radius, or spacing value, and never invent a utility-class vocabulary (this DS has none) — style layout glue you write yourself with these `var(--*)` tokens, the same ones the components use internally:
 
-| Family | Tokens |
-|---|---|
-| Surfaces | `--surface-page`, `--surface-card`, `--surface-inset`, `--surface-band`, `--surface-ink` (inverted blocks) |
-| Text | `--text-body`, `--text-secondary`, `--text-muted`, `--text-faint`, `--text-on-ink`, `--text-on-accent` |
-| Accent | `--accent` (the ONE primary color — vermillon "visa" red), `--accent-hover`, `--accent-2` (blue), `--positive` (green) |
-| Visa inks (stamps/badges/tags ONLY, not general UI) | `--visa-red\|blue\|green\|purple` + `-soft` backgrounds |
-| Spacing (4px base) | `--space-1` (4px) … `--space-16` (64px) |
-| Radius | `--radius-sm` (6px, inputs/chips), `--radius-md` (10px, buttons), `--radius-lg` (14px, cards), `--radius-pill` |
-| Type families | `--font-display` (Lora — titles/narrative), `--font-body` (Be Vietnam Pro — UI/body), `--font-hand` (Patrick Hand — annotations/captions only) |
-| Type scale | `--text-hero/h1/h2/h3/body-lg/body-md/body-sm/caption/hand-md/hand-lg` |
-| Effects | `--shadow-card`, `--shadow-lift`, `--shadow-inset` (neutral ink-tinted only), `--border-dashed`, `--border-frame`, `--ease-out`, `--duration-fast/base` |
-| Tilt | `--tilt-1` (-3deg), `--tilt-2` (2deg), `--tilt-3` (-1.5deg) |
+| Family                                              | Tokens                                                                                                                                                  |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Surfaces                                            | `--surface-page`, `--surface-card`, `--surface-inset`, `--surface-band`, `--surface-ink` (inverted blocks)                                              |
+| Text                                                | `--text-body`, `--text-secondary`, `--text-muted`, `--text-faint`, `--text-on-ink`, `--text-on-accent`                                                  |
+| Accent                                              | `--accent` (the ONE primary color — vermillon "visa" red), `--accent-hover`, `--accent-2` (blue), `--positive` (green)                                  |
+| Visa inks (stamps/badges/tags ONLY, not general UI) | `--visa-red\|blue\|green\|purple` + `-soft` backgrounds                                                                                                 |
+| Spacing (4px base)                                  | `--space-1` (4px) … `--space-16` (64px)                                                                                                                 |
+| Radius                                              | `--radius-sm` (6px, inputs/chips), `--radius-md` (10px, buttons), `--radius-lg` (14px, cards), `--radius-pill`                                          |
+| Type families                                       | `--font-display` (Lora — titles/narrative), `--font-body` (Be Vietnam Pro — UI/body), `--font-hand` (Patrick Hand — annotations/captions only)          |
+| Type scale                                          | `--text-hero/h1/h2/h3/body-lg/body-md/body-sm/caption/hand-md/hand-lg`                                                                                  |
+| Effects                                             | `--shadow-card`, `--shadow-lift`, `--shadow-inset` (neutral ink-tinted only), `--border-dashed`, `--border-frame`, `--ease-out`, `--duration-fast/base` |
+| Tilt                                                | `--tilt-1` (-3deg), `--tilt-2` (2deg), `--tilt-3` (-1.5deg)                                                                                             |
 
 ## Brand rules (not optional — these are load-bearing for the identity)
 
@@ -38,18 +38,22 @@ Never hardcode a color, font, radius, or spacing value, and never invent a utili
 ## Example: composing layout glue with the token system
 
 ```jsx
-import { RecipeCard, Tag } from '@atlas-gourmand/ui';
+import { RecipeCard, Tag } from "@atlas-gourmand/ui";
 
 function RecipeGrid({ recipes }) {
   return (
-    <div style={{
-      display: 'grid',
-      gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-      gap: 'var(--space-6)',
-      padding: 'var(--space-8)',
-      background: 'var(--surface-page)',
-    }}>
-      {recipes.map((r) => <RecipeCard key={r.title} {...r} />)}
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
+        gap: "var(--space-6)",
+        padding: "var(--space-8)",
+        background: "var(--surface-page)",
+      }}
+    >
+      {recipes.map((r) => (
+        <RecipeCard key={r.title} {...r} />
+      ))}
     </div>
   );
 }

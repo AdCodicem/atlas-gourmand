@@ -1,12 +1,7 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
 import styles from "./Stamp.module.css";
-import {
-  STAMP_MOTIFS,
-  resolveCuratedMotifId,
-  lookupCountryMap,
-  normalizeName,
-  type StampMotifId,
-} from "./motifs";
+import { STAMP_MOTIFS, resolveCuratedMotifId, lookupCountryMap, type StampMotifId } from "./motifs";
+import { normalizeName } from "../../countryIndex";
 import { hashStr } from "../../seed";
 
 export type StampShape =

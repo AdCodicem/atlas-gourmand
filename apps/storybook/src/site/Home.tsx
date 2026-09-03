@@ -1,7 +1,7 @@
-import { Button, ExplorerBadge, Input, RecipeCard, Stamp } from "@atlas-gourmand/ui";
+import { AtlasMap, Button, ExplorerBadge, Input, RecipeCard, Stamp } from "@atlas-gourmand/ui";
 import { Clock, Search } from "lucide-react";
 import { Icon } from "../icons";
-import { countries, recipes } from "./data";
+import { countries, places, recipes } from "./data";
 import type { ScreenId } from "./Header";
 import s from "./site.module.css";
 
@@ -54,6 +54,34 @@ export function Home({ openRecipe, go }: { openRecipe: () => void; go: (s: Scree
               onClick={openRecipe}
             />
           ))}
+        </div>
+      </section>
+
+      <section className={s.section}>
+        <div className={s.sectionHead}>
+          <h2 className={s.h2}>D'où viennent les recettes</h2>
+          <span className={s.hand}>déplie la carte</span>
+        </div>
+        <div className={s.homeMap}>
+          {/* Carte en lecture seule : elle est pilotée depuis l'écran, qui la
+              tient sur le monde entier — le moindre geste emmène vers l'écran
+              Carte plutôt que de zoomer ici. */}
+          <AtlasMap
+            places={places}
+            view={{ level: "world" }}
+            onViewChange={() => go("map")}
+            onSelectPlace={() => go("map")}
+            crumbs={false}
+            maxPins={9}
+            seed="accueil"
+            label="Aperçu de la carte des recettes"
+          />
+          <div className={s.homeMapFoot}>
+            <span className={s.handLg}>20 escales déjà tamponnées, et la page est grande.</span>
+            <Button variant="secondary" size="sm" onClick={() => go("map")}>
+              Ouvrir la carte
+            </Button>
+          </div>
         </div>
       </section>
 

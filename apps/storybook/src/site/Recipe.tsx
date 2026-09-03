@@ -9,6 +9,7 @@ import {
   Stamp,
   StoryCard,
   Tag,
+  Waypoint,
   type Ingredient,
 } from "@atlas-gourmand/ui";
 import { Clock, Pencil, ShoppingCart } from "lucide-react";
@@ -91,6 +92,17 @@ export function Recipe({ go }: { go: (s: ScreenId) => void }) {
             matin, le bouillon fumait plus que le trottoir — et personne ne parlait : on écoutait la
             soupe. Sa version se transmet de mère en fille depuis trois générations.
           </StoryCard>
+          {/* Le repère prolonge le récit : on vient de lire où, la carte le
+              montre — et l'ouvre en grand. */}
+          <Waypoint
+            place="Hanoï"
+            country="Việt Nam"
+            lat={21.03}
+            lon={105.85}
+            ink="red"
+            note="rue Bát Đàn, le bouillon fume depuis 4 h du matin"
+            onClick={() => go("map")}
+          />
         </div>
 
         <div className={s.recipeAside}>

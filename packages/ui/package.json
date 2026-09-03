@@ -17,6 +17,11 @@
       "import": "./dist/country-maps.js",
       "require": "./dist/country-maps.cjs"
     },
+    "./world-map": {
+      "types": "./dist/world-map.d.ts",
+      "import": "./dist/world-map.js",
+      "require": "./dist/world-map.cjs"
+    },
     "./styles.css": "./dist/styles.css"
   },
   "files": [
@@ -25,7 +30,9 @@
   "sideEffects": [
     "**/*.css",
     "./dist/country-maps.js",
-    "./dist/country-maps.cjs"
+    "./dist/country-maps.cjs",
+    "./dist/world-map.js",
+    "./dist/world-map.cjs"
   ],
   "scripts": {
     "build": "vite build",

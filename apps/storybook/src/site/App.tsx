@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Footer, Header, type ScreenId } from "./Header";
 import { Home } from "./Home";
 import { Recipe } from "./Recipe";
+import { Carte } from "./Carte";
 import { Explore } from "./Explore";
 import { Search } from "./Search";
 import { Profile } from "./Profile";
@@ -19,6 +20,7 @@ export function App() {
       <Header active={screen === "recipe" ? "search" : screen} onNav={go} />
       {screen === "home" && <Home go={go} openRecipe={openRecipe} />}
       {screen === "recipe" && <Recipe go={go} />}
+      {screen === "map" && <Carte openRecipe={openRecipe} />}
       {screen === "explore" && <Explore go={go} />}
       {screen === "search" && <Search openRecipe={openRecipe} />}
       {screen === "profile" && <Profile openRecipe={openRecipe} />}

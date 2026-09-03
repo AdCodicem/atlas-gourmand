@@ -3,10 +3,11 @@ import { Menu, ShoppingCart, X } from "lucide-react";
 import { Icon } from "../icons";
 import s from "./site.module.css";
 
-export type ScreenId = "home" | "recipe" | "explore" | "search" | "profile";
+export type ScreenId = "home" | "recipe" | "map" | "explore" | "search" | "profile";
 
 const ITEMS: Array<[ScreenId, string]> = [
   ["home", "Accueil"],
+  ["map", "Carte"],
   ["explore", "Explorer"],
   ["search", "Recherche"],
   ["profile", "Ton carnet"],

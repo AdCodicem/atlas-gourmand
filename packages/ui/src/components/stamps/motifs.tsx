@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { buildIsoIndex, countryKey, normalizeName } from "../../countryIndex";
 
 /**
  * Bibliothèque de motifs illustrés des tampons — gravures au trait fin,
@@ -253,17 +254,6 @@ export const STAMP_MOTIFS: Record<StampMotifId, StampMotifDef> = {
 
 export const STAMP_MOTIF_IDS = Object.keys(STAMP_MOTIFS) as StampMotifId[];
 
-/** Minuscules sans diacritiques — clé de correspondance pays → motif. */
-export function normalizeName(s: string): string {
-  return s
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .replace(/đ/g, "d")
-    .replace(/Đ/g, "D")
-    .toLowerCase()
-    .trim();
-}
-
 const COUNTRY_MOTIFS: Record<string, StampMotifId> = {
   "viet nam": "pho",
   vietnam: "pho",
@@ -297,8 +287,6 @@ export function resolveMotifId(country: string): StampMotifId {
 let countryMaps: Record<string, string> = {};
 let nameIndex: Map<string, string> | null = null;
 
-const mapKey = (s: string) => normalizeName(s).replace(/[\s'’.-]/g, "");
-
 export function registerCountryMaps(maps: Record<string, string>): void {
   countryMaps = { ...countryMaps, ...maps };
   nameIndex = null;
@@ -308,26 +296,7 @@ export function registerCountryMaps(maps: Record<string, string>): void {
 export function lookupCountryMap(country: string): string | undefined {
   const codes = Object.keys(countryMaps);
   if (!codes.length) return undefined;
-  if (!nameIndex) {
-    nameIndex = new Map();
-    for (const cc of codes) nameIndex.set(cc, cc);
-    for (const locale of ["fr", "en"]) {
-      let dn: Intl.DisplayNames | undefined;
-      try {
-        dn = new Intl.DisplayNames([locale], { type: "region" });
-      } catch {
-        continue; // Intl indisponible : les codes ISO2 restent utilisables
-      }
-      for (const cc of codes) {
-        try {
-          const name = dn.of(cc.toUpperCase());
-          if (name && name !== cc.toUpperCase()) nameIndex.set(mapKey(name), cc);
-        } catch {
-          // code non reconnu par CLDR — accessible via son code brut
-        }
-      }
-    }
-  }
-  const cc = nameIndex.get(mapKey(country));
+  if (!nameIndex) nameIndex = buildIsoIndex(codes);
+  const cc = nameIndex.get(countryKey(country));
   return cc ? countryMaps[cc] : undefined;
 }

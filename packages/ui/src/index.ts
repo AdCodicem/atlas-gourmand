@@ -42,6 +42,7 @@ export {
   type RecipeStepsProps,
   type RecipeStep,
 } from "./components/recipe/RecipeSteps";
+export { Waypoint, type WaypointProps, type WaypointFrame } from "./components/recipe/Waypoint";
 export {
   StoryCard,
   type StoryCardProps,
@@ -61,6 +62,36 @@ export {
   type IngredientGroup,
   type ScaledQty,
 } from "./components/recipe/scaling";
+export {
+  AtlasMap,
+  type AtlasMapProps,
+  type AtlasView,
+  type MapLevel,
+  type MapPlace,
+  type MapInk,
+  type MapWear,
+} from "./components/map/AtlasMap";
+export {
+  CONTINENT_IDS,
+  CONTINENT_LABELS,
+  continentView,
+  countryLabel,
+  hasWorldMap,
+  lookupCountry,
+  lookupCountryCode,
+  registerWorldMap,
+  worldMap,
+  type ContinentId,
+  type WorldCountry,
+} from "./components/map/geo";
+export {
+  formatCoords,
+  project,
+  WORLD_H,
+  WORLD_VIEW,
+  WORLD_W,
+  type Box,
+} from "./components/map/projection";
 export {
   FilterChips,
   type FilterChipsProps,

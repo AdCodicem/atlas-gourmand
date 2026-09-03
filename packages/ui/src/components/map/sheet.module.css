@@ -1,0 +1,373 @@
+/* ===== La feuille de carte — partagée par AtlasMap et Waypoint =====
+   Le papier, la géographie, le pli, le froissage, l'épingle dessinée et la rose
+   des vents. Chaque hôte y pose ensuite ce qui lui est propre : le fil d'Ariane
+   et les étiquettes pour la mappemonde, la légende de lieu pour le repère de la
+   page recette. (Même partage que `field.module.css` entre Input et Select.) */
+.sheet {
+  position: relative;
+  overflow: hidden;
+  /* Ce qui est posé sur le papier se mesure au papier : l'usure, les étiquettes
+     et la rose réagissent à la feuille, pas au bloc qui l'entoure — dans un
+     Waypoint large, la vignette ne fait que 56 % de la largeur du repère. */
+  container-type: inline-size;
+  /* Le froissage se multiplie dans la feuille, pas sur la page. */
+  isolation: isolate;
+  background: var(--surface-inset); /* la mer */
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  --pin-ink: var(--accent);
+  --pin-soft: var(--visa-red-soft);
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Le cadrage : un seul `transform` sur toute la géographie, que la transition
+   fait glisser d'un niveau à l'autre. */
+.cam {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+/* Méridiens et parallèles — le quadrillage de l'atlas, par-dessus les terres :
+   sous elles il s'arrêterait à chaque côte. Trait fin et pointillé, assez pâle
+   pour qu'on lise les frontières au travers. */
+.graticule {
+  fill: none;
+  /* L'encre estompée des filigranes, et non le filet sable : par-dessus les
+     terres — qui sont déjà crème — un trait plus pâle qu'elles ne se voit pas. */
+  stroke: var(--ink-300);
+  stroke-width: 0.9;
+  stroke-dasharray: 4 4.5;
+}
+
+/* Graduations en degrés, le long des bords de la feuille. */
+.degrees {
+  fill: var(--text-muted);
+  font-family: var(--font-body);
+  letter-spacing: var(--tracking-label);
+}
+
+/* Les traits de côte gardent leur épaisseur quel que soit le zoom : c'est une
+   carte imprimée, pas un dessin qu'on agrandit. */
+.country {
+  fill: var(--surface-card);
+  stroke: var(--ink-300);
+  stroke-width: 0.7;
+  fill-rule: evenodd;
+  transition: fill var(--duration-fast) var(--ease-out);
+}
+
+/* Un pays qui porte une recette est teinté de SON encre (sheet.tsx la tire de
+   son code ISO) : la carte se lit comme un atlas colorié, pays par pays. */
+.country[data-visited] {
+  fill: color-mix(in oklch, var(--pin-soft) 88%, var(--pin-ink));
+  stroke: var(--ink-500);
+}
+
+.country[data-live][data-visited] {
+  cursor: pointer;
+}
+
+.country[data-live][data-visited]:hover {
+  fill: color-mix(in oklch, var(--pin-soft) 76%, var(--pin-ink));
+}
+
+/* Le pays au centre de la vue se marque surtout par son trait : une part
+   d'encre de plus dans le fond suffit à le détacher, et la carte reste claire —
+   le charbon, mêlé plus franchement, tournerait à l'aplat gris. */
+.country[data-focus] {
+  fill: color-mix(in oklch, var(--pin-soft) 70%, var(--pin-ink));
+  stroke: var(--pin-ink);
+  stroke-width: 1.4;
+}
+
+/* ===== L'épingle dessinée =====
+   Une punaise de bureau, vue de face et plantée de travers : tête bombée prenant
+   la lumière en haut à gauche, aiguille qui file vers le papier, petite ombre de
+   contact là où elle entre. Elle remplit la boîte que lui pose son hôte, et
+   c'est cette boîte que l'hôte ancre par le bas — c'est la pointe qui dit le
+   lieu, pas le centre du dessin.
+
+   Matière photoréaliste d'un objet posé dans le carnet : même écart documenté
+   que les fixations de Polaroid et StoryCard (readme, VISUAL FOUNDATIONS),
+   jamais étendu à une surface d'interface. */
+.mark {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  transition: transform var(--duration-fast) var(--ease-out);
+  filter: drop-shadow(0.8px 1.6px 1.7px rgba(43, 38, 32, 0.26));
+  --pin-hi: color-mix(in oklch, var(--pin-ink) 50%, var(--paper-0));
+  --pin-mid: var(--pin-ink);
+  --pin-lo: color-mix(in oklch, var(--pin-ink) 62%, var(--ink-900));
+  --pin-needle: color-mix(in oklch, var(--ink-500) 72%, var(--paper-0));
+  --pin-metal-hi: color-mix(in oklch, var(--ink-300) 42%, var(--paper-0));
+  --pin-metal-mid: var(--ink-300);
+  --pin-metal-lo: var(--ink-500);
+}
+
+.mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* L'ombre portée sur le papier, au pied de l'aiguille. */
+.contact {
+  fill: rgba(43, 38, 32, 0.22);
+}
+
+.needle {
+  fill: var(--pin-needle);
+}
+
+.rim {
+  stroke: var(--pin-lo);
+  stroke-width: 0.5;
+}
+
+.gloss {
+  fill: rgba(253, 250, 243, 0.55);
+}
+
+/* La pince à mémo : la fente où glisse la photo, et l'arête du ressort. */
+.slit {
+  fill: none;
+  stroke: var(--pin-metal-lo);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+}
+
+.gleam {
+  fill: none;
+  stroke: rgba(253, 250, 243, 0.5);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+
+/* Encres d'épingle et de pays — les neuf encres de tampon. */
+.red {
+  --pin-ink: var(--visa-red);
+  --pin-soft: var(--visa-red-soft);
+}
+.blue {
+  --pin-ink: var(--visa-blue);
+  --pin-soft: var(--visa-blue-soft);
+}
+.green {
+  --pin-ink: var(--visa-green);
+  --pin-soft: var(--visa-green-soft);
+}
+.purple {
+  --pin-ink: var(--visa-purple);
+  --pin-soft: var(--visa-purple-soft);
+}
+.sepia {
+  --pin-ink: var(--visa-sepia);
+  --pin-soft: var(--visa-sepia-soft);
+}
+.teal {
+  --pin-ink: var(--visa-teal);
+  --pin-soft: var(--visa-teal-soft);
+}
+.rust {
+  --pin-ink: var(--visa-rust);
+  --pin-soft: var(--visa-rust-soft);
+}
+.black {
+  --pin-ink: var(--visa-black);
+  --pin-soft: var(--visa-black-soft);
+}
+.bordeaux {
+  --pin-ink: var(--visa-bordeaux);
+  --pin-soft: var(--visa-bordeaux-soft);
+}
+
+/* ===== Rose des vents =====
+   Imprimée sur le papier : elle ne suit pas le zoom. */
+.rose {
+  position: absolute;
+  left: var(--space-3);
+  bottom: var(--space-3);
+  /* Elle suit la feuille sans suivre le zoom : une grande carte porte une
+     grande rose, mais approcher un pays ne la fait pas grossir. */
+  width: clamp(64px, 8.5cqw, 98px);
+  pointer-events: none;
+}
+
+.rose svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.roseRing {
+  fill: none;
+  stroke: var(--line-soft);
+  stroke-width: 0.8;
+}
+
+.roseDark {
+  fill: var(--ink-500);
+}
+
+.roseLight {
+  fill: var(--paper-0);
+  stroke: var(--ink-300);
+  stroke-width: 0.5;
+}
+
+.roseHub {
+  fill: var(--paper-0);
+  stroke: var(--ink-500);
+  stroke-width: 0.8;
+}
+
+.roseN {
+  fill: var(--ink-500);
+  font-family: var(--font-body);
+  /* En unités du viewBox : la lettre grandit avec la rose, pas avec l'écran. */
+  font-size: 8.4px;
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+}
+
+/* ===== Usure du papier =====
+   Troisième écart documenté aux règles « pas de dégradés / pas de
+   transparence » (readme, VISUAL FOUNDATIONS), de la même famille que le
+   froissage de StoryCard : matière photoréaliste d'un objet posé dans le
+   carnet — jamais une surface UI. Une carte routière se plie en huit : trois
+   plis verticaux, un horizontal. Chacun prend la lumière d'un côté et l'ombre
+   de l'autre, et aucun ne tombe tout à fait au quart — la graine les décale.
+   Le froissage (`.crumple`) passe dessous : ce sont les faux plis qu'une carte
+   prend entre les vrais. Tout disparaît sous `prefers-contrast: more`. */
+.crumple {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--surface-card);
+  mix-blend-mode: multiply;
+}
+
+/* Porte-filtres : hors flux, invisible, jamais lu. */
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* Les plis et le vieillissement des bords sont deux couches distinctes
+   (`--folds`, `--edges`) : `.heavy` les rejoue plus profondes, et une feuille
+   étroite peut lâcher les plis sans perdre le reste du papier. */
+.wear {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --folds:
+    linear-gradient(
+      90deg,
+      transparent calc(var(--fold-1) - 5px),
+      rgba(43, 38, 32, 0.045) calc(var(--fold-1) - 0.6px),
+      rgba(255, 252, 244, 0.5) calc(var(--fold-1) + 0.6px),
+      transparent calc(var(--fold-1) + 5px)
+    ),
+    linear-gradient(
+      90deg,
+      transparent calc(var(--fold-2) - 6px),
+      rgba(43, 38, 32, 0.055) calc(var(--fold-2) - 0.7px),
+      rgba(255, 252, 244, 0.55) calc(var(--fold-2) + 0.7px),
+      transparent calc(var(--fold-2) + 6px)
+    ),
+    linear-gradient(
+      90deg,
+      transparent calc(var(--fold-3) - 5px),
+      rgba(43, 38, 32, 0.045) calc(var(--fold-3) - 0.6px),
+      rgba(255, 252, 244, 0.5) calc(var(--fold-3) + 0.6px),
+      transparent calc(var(--fold-3) + 5px)
+    ),
+    linear-gradient(
+      180deg,
+      transparent calc(var(--fold-h) - 7px),
+      rgba(43, 38, 32, 0.05) calc(var(--fold-h) - 0.7px),
+      rgba(255, 252, 244, 0.5) calc(var(--fold-h) + 0.7px),
+      transparent calc(var(--fold-h) + 7px)
+    );
+  /* bords jaunis par les années passées pliée au fond d'une poche */
+  --edges: radial-gradient(125% 118% at 50% 50%, transparent 56%, rgba(146, 112, 46, 0.09) 100%);
+  background: var(--folds), var(--edges), var(--texture-paper);
+}
+
+/* Carte de terrain : plis plus creusés, coins frottés, jaunissement plus large.
+   « Plus creusés » reste une nuance — c'est le même papier vu de plus près,
+   pas un quadrillage noir tiré par-dessus la géographie. */
+.heavy {
+  --folds:
+    linear-gradient(
+      90deg,
+      transparent calc(var(--fold-1) - 6px),
+      rgba(43, 38, 32, 0.058) calc(var(--fold-1) - 0.7px),
+      rgba(255, 252, 244, 0.58) calc(var(--fold-1) + 0.7px),
+      transparent calc(var(--fold-1) + 6px)
+    ),
+    linear-gradient(
+      90deg,
+      transparent calc(var(--fold-2) - 7px),
+      rgba(43, 38, 32, 0.066) calc(var(--fold-2) - 0.8px),
+      rgba(255, 252, 244, 0.62) calc(var(--fold-2) + 0.8px),
+      transparent calc(var(--fold-2) + 7px)
+    ),
+    linear-gradient(
+      90deg,
+      transparent calc(var(--fold-3) - 6px),
+      rgba(43, 38, 32, 0.058) calc(var(--fold-3) - 0.7px),
+      rgba(255, 252, 244, 0.58) calc(var(--fold-3) + 0.7px),
+      transparent calc(var(--fold-3) + 6px)
+    ),
+    linear-gradient(
+      180deg,
+      transparent calc(var(--fold-h) - 8px),
+      rgba(43, 38, 32, 0.06) calc(var(--fold-h) - 0.8px),
+      rgba(255, 252, 244, 0.58) calc(var(--fold-h) + 0.8px),
+      transparent calc(var(--fold-h) + 8px)
+    );
+  --edges:
+    radial-gradient(58% 78% at 0% 0%, rgba(146, 112, 46, 0.11) 0, transparent 100%),
+    radial-gradient(58% 78% at 100% 100%, rgba(146, 112, 46, 0.11) 0, transparent 100%),
+    radial-gradient(125% 118% at 50% 50%, transparent 48%, rgba(146, 112, 46, 0.13) 100%);
+}
+
+/* Feuille étroite : les plis sont dessinés en pixels, leur trait ne rétrécit
+   pas avec la carte — sur une vignette ils barrent la géographie au lieu de la
+   marquer. L'usure légère les lâche donc et ne garde que le froissage, le
+   jaunissement et le grain. La carte de terrain les garde : c'est ce qu'on lui
+   demande, et on ne la met pas dans une vignette. */
+@container (max-width: 400px) {
+  .wear:not(.heavy) {
+    --folds: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .wear,
+  .crumple {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cam,
+  .mark,
+  .country {
+    transition: none;
+  }
+}

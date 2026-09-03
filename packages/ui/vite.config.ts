@@ -14,7 +14,11 @@ export default defineConfig({
   ],
   build: {
     lib: {
-      entry: { index: "src/index.ts", "country-maps": "src/country-maps.ts" },
+      entry: {
+        index: "src/index.ts",
+        "country-maps": "src/country-maps.ts",
+        "world-map": "src/world-map.ts",
+      },
       formats: ["es", "cjs"],
       fileName: (format, entryName) => `${entryName}.${format === "es" ? "js" : "cjs"}`,
       cssFileName: "styles",

@@ -1,0 +1,304 @@
+/* ===== Mappemonde — ce qui se pose sur la feuille de carte =====
+   Le papier, la géographie et le pli sont dans `sheet.module.css`, partagés
+   avec Waypoint. Ici : les épingles, leurs étiquettes et le bandeau.
+
+   Le composant réagit à la largeur de son *conteneur* : une carte glissée dans
+   une colonne de 320px se met au format portrait et laisse tomber ses
+   étiquettes, sur un écran de 1440px comme sur un téléphone. */
+.root {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sheet {
+  aspect-ratio: 4 / 3;
+}
+
+@container (min-width: 520px) {
+  .sheet {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+@container (min-width: 880px) {
+  .sheet {
+    aspect-ratio: 1.95;
+  }
+}
+
+/* ===== Épingles ===== */
+.pins {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Le bouton a la taille du dessin, et c'est sa pointe — le bas, au milieu —
+   qui tombe sur le lieu. L'étiquette déborde à côté sans peser sur la boîte. */
+.pin {
+  position: absolute;
+  width: 18px;
+  height: 24px;
+  transform: translate(-50%, -100%);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    left var(--duration-base) var(--ease-out),
+    top var(--duration-base) var(--ease-out);
+}
+
+/* L'épingle est dessinée par `sheet.tsx` ; l'hôte n'en règle que les états.
+   Elle grandit depuis sa pointe : c'est elle qui tient le lieu. */
+.pinMark {
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.pin:hover .pinMark,
+.pin[data-on] .pinMark {
+  transform: scale(1.14);
+}
+
+.pin:active .pinMark {
+  transform: scale(0.98);
+}
+
+/* ===== Vignette photo =====
+   La pince tient la photo juste au-dessus de l'épingle : c'est un objet posé
+   sur la carte, il a donc le droit de pencher (readme, « rotation à la main »).
+   Elle est décorative — le nom reste dans l'étiquette, au bout du fil. */
+.photo {
+  position: absolute;
+  left: 50%;
+  /* Le bas de la photo passe DERRIÈRE les mâchoires de la pince — dessinée
+     après elle, la pince la tient vraiment. */
+  bottom: 13px;
+  width: 54px;
+  padding: 3px 3px 8px;
+  background: var(--paper-0);
+  border: 1px solid var(--border-soft);
+  border-radius: 2px;
+  box-shadow: var(--shadow-card);
+  /* Elle tourne autour de la pointe de l'épingle, comme la pince : 13px sous
+     son propre bord bas. */
+  transform-origin: 50% calc(100% + 13px);
+  pointer-events: auto;
+}
+
+.shot {
+  display: block;
+  width: 100%;
+  height: 32px;
+  object-fit: cover;
+  border-radius: 1px;
+  /* Placeholder rayé du carnet, tant qu'aucune image n'est fournie. */
+  background:
+    repeating-linear-gradient(-45deg, rgba(43, 38, 32, 0.05) 0 6px, transparent 6px 14px),
+    var(--surface-inset);
+}
+
+.pin:hover .photo,
+.pin[data-on] .photo {
+  box-shadow: var(--shadow-lift);
+}
+
+/* Cible tactile : l'aire de touche grandit, l'épingle dessinée non. Elle
+   remonte vers la tête, là où le doigt vise — pas vers la pointe, qui n'est
+   qu'un repère. */
+@media (pointer: coarse) {
+  .pin::after {
+    content: "";
+    position: absolute;
+    inset: -11px -13px;
+  }
+}
+
+/* L'étiquette et son fil : le pointillé « itinéraire », comme les liaisons
+   tracées à la règle dans les carnets. */
+.tag {
+  position: absolute;
+  bottom: 9px;
+  left: 24px;
+  max-width: 15ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 1px 8px 3px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+  /* Écrite au marqueur, comme la légende d'un polaroid : ces noms sont annotés
+     à la main sur la carte, ce n'est pas du texte d'interface. Patrick Hand
+     n'a qu'une graisse — le trait l'épaissit jusqu'au feutre. */
+  font-family: var(--font-hand);
+  font-size: var(--text-hand-md);
+  line-height: 1.2;
+  color: var(--text-body);
+  -webkit-text-stroke: 0.3px currentColor;
+}
+
+/* Le fil qui relie l'étiquette à son épingle. Quand l'étiquette a dû être
+   décalée pour ne pas en recouvrir une autre, le fil se coude — un segment
+   horizontal jusqu'à l'aplomb de l'épingle, un segment vertical jusqu'à elle,
+   exactement comme on relie une annotation à un point sur une carte. */
+.tag::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  width: 15px;
+  border-top: var(--border-dashed);
+}
+
+.pin[data-dir] .tag::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 15px);
+  width: 0;
+  height: var(--tag-dy);
+  border-left: var(--border-dashed);
+}
+
+.pin[data-dir="up"] .tag {
+  bottom: calc(9px + var(--tag-dy));
+}
+
+.pin[data-dir="down"] .tag {
+  bottom: calc(9px - var(--tag-dy));
+}
+
+.pin[data-dir="down"] .tag::after {
+  top: auto;
+  bottom: 50%;
+}
+
+.pin[data-side="left"] .tag {
+  left: auto;
+  right: 24px;
+}
+
+.pin[data-side="left"] .tag::before {
+  right: auto;
+  left: 100%;
+}
+
+.pin[data-side="left"][data-dir] .tag::after {
+  right: auto;
+  left: calc(100% + 15px);
+}
+
+/* Le nombre de recettes est de la même main, mais d'un trait plus léger : il
+   compte, il ne nomme pas. */
+.count {
+  margin-left: var(--space-1);
+  color: var(--text-muted);
+  -webkit-text-stroke: 0;
+}
+
+.pin:hover .tag,
+.pin[data-on] .tag {
+  border-color: var(--pin-ink);
+  box-shadow: var(--shadow-lift);
+}
+
+/* L'anneau de focus se pose sur ce qui se voit — le dessin et son étiquette,
+   pas la boîte du bouton, qui s'arrête à l'épingle. */
+.pin:focus-visible {
+  outline: none;
+}
+
+.pin:focus-visible .pinMark,
+.pin:focus-visible .tag {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ===== Bandeau : fil d'Ariane et recettes hors cadre ===== */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-4);
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--text-body-sm);
+}
+
+.crumb {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--accent-2);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--border-soft);
+}
+
+.crumb:hover {
+  color: var(--accent);
+  text-decoration-color: currentcolor;
+}
+
+.crumb::after {
+  content: "/";
+  display: inline-block;
+  margin-left: var(--space-2);
+  color: var(--text-faint);
+  text-decoration: none;
+}
+
+.here {
+  color: var(--text-muted);
+  font-weight: var(--weight-medium);
+}
+
+.rest {
+  margin-left: auto;
+  font-family: var(--font-hand);
+  font-size: var(--text-hand-md);
+  line-height: 1;
+  color: var(--text-muted);
+}
+
+/* Carte étroite : l'épingle reste, l'étiquette, la vignette et la rose
+   s'effacent — le fil d'Ariane dit où l'on est, le clic fait le reste.
+   Tout ce qui est posé sur le papier se mesure à la feuille (elle porte son
+   propre conteneur, cf. `sheet.module.css`) ; `.rest`, qui vit dans le fil
+   d'Ariane, se mesure à la racine. Ici les deux ont la même largeur. */
+@container (max-width: 400px) {
+  .tag,
+  .photo,
+  .rose {
+    display: none;
+  }
+  .pin {
+    width: 15px;
+    height: 20px;
+  }
+  .rest {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pin {
+    transition: none;
+  }
+}

@@ -1,0 +1,142 @@
+/* ===== Waypoint — le point d'étape d'une recette =====
+   La feuille, le pli et l'épingle viennent de `map/sheet.module.css` : c'est
+   la même carte que la mappemonde, vue de plus près. Ici : le cadre posé sur
+   la page, et le relevé sous la vignette. */
+.root {
+  container-type: inline-size;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: var(--space-3);
+  text-align: left;
+  background: var(--surface-card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  color: var(--text-body);
+  font: inherit;
+  text-decoration: none;
+}
+
+/* La racine porte le conteneur ; la mise en page vit un cran plus bas, sinon
+   la requête de conteneur ne pourrait pas l'atteindre. */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Cliquable : le repère se comporte alors comme une carte du carnet — il se
+   soulève au survol, s'enfonce à l'appui. */
+.live {
+  cursor: pointer;
+  transition:
+    box-shadow var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+}
+
+.live:hover {
+  box-shadow: var(--shadow-lift);
+  transform: translateY(-2px);
+}
+
+.live:active {
+  transform: scale(0.98);
+}
+
+.live:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.sheet {
+  display: block;
+  width: 100%;
+}
+
+/* L'épingle : sa pointe — le bas, au milieu — tombe exactement sur le lieu. */
+.pin {
+  position: absolute;
+  width: 18px;
+  height: 24px;
+  transform: translate(-50%, -100%);
+}
+
+.live:hover .pin > span {
+  transform: scale(1.14);
+}
+
+/* ===== Le relevé ===== */
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.eyebrow {
+  font-family: var(--font-body);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: var(--space-1);
+}
+
+.place {
+  font-family: var(--font-display);
+  font-size: var(--text-h3);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  color: var(--text-body);
+}
+
+.country {
+  font-family: var(--font-body);
+  font-size: var(--text-body-sm);
+  color: var(--text-secondary);
+}
+
+/* Le relevé de position, en petites capitales espacées : c'est une mention,
+   pas une phrase — comme les codes portés par les tampons. */
+.coords {
+  margin-top: var(--space-1);
+  font-family: var(--font-body);
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-label);
+  color: var(--text-muted);
+}
+
+.note {
+  margin-top: var(--space-2);
+  font-family: var(--font-hand);
+  font-size: var(--text-hand-md);
+  line-height: 1.35;
+  color: var(--text-secondary);
+}
+
+/* Repère large — dans une colonne de contenu plutôt qu'une barre latérale :
+   la vignette passe à gauche et le relevé se range à côté. */
+@container (min-width: 420px) {
+  .body {
+    flex-direction: row;
+    align-items: stretch;
+    gap: var(--space-4);
+  }
+  .sheet {
+    flex: 0 0 56%;
+  }
+  .legend {
+    justify-content: center;
+    padding-block: var(--space-1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live {
+    transition: none;
+  }
+  .live:hover {
+    transform: none;
+  }
+}
