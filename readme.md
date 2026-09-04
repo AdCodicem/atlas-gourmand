@@ -24,6 +24,7 @@ Fonctionnalités signature :
 - Casse : phrases normales (pas de Title Case). CAPITALES réservées aux tampons et petits labels (`letter-spacing: var(--tracking-stamp)`).
 - Pas d'emoji. Les glyphes « voyage » viennent des icônes Lucide, jamais d'emoji.
 - Microcopy concrète et sensorielle, jamais gadget : « 45 min · plutôt facile · pour 4 à 6 » plutôt que des stats décoratives.
+- Une liste d'ingrédients s'écrit comme on la dicte : « 2 citrons verts », « 1 bâton de cannelle ». L'unité ne sert qu'à mesurer (g, ml, c. à s., botte…) et ne redouble jamais le nom — ce qui se compte à la pièce n'en porte pas, et c'est le nom qui s'accorde au nombre. Ce qui ne se coupe pas se sert par pièces entières, jamais moins d'une ; quand la denrée existe en calibres, c'est la taille qui rattrape l'écart d'arrondi — « 1 gros œuf », « 3 petits œufs ».
 
 ## VISUAL FOUNDATIONS
 

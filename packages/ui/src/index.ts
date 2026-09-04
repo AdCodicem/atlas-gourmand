@@ -61,6 +61,7 @@ export {
   type Ingredient,
   type IngredientAlternative,
   type IngredientGroup,
+  type ScaleOptions,
   type ScaledQty,
 } from "./components/recipe/scaling";
 export {

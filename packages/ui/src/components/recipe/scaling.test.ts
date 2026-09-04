@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { scaleQty } from "./scaling";
+import { pluralName, resolveIngredient, scaleQty } from "./scaling";
 
 describe("scaleQty — grammes et millilitres", () => {
   it("garde la quantité de base à servings identiques", () => {
@@ -25,17 +25,160 @@ describe("scaleQty — grammes et millilitres", () => {
   });
 });
 
-describe("scaleQty — œufs", () => {
+describe("scaleQty — denrées indivisibles et calibres", () => {
+  const egg = { name: "œuf (pour le bò tái)", calibre: true };
   it("1,33 œuf pour 4 → 1 gros œuf", () => {
-    expect(scaleQty(1.33, "œuf", 4, 4)).toEqual({ qty: "1 gros", unit: "œuf" });
+    expect(scaleQty(1.33, undefined, 4, 4, egg)).toEqual({
+      qty: "1 gros",
+      unit: "",
+      name: "œuf (pour le bò tái)",
+    });
   });
-  it("arrondit à l'entier supérieur au-delà de 0,6", () => {
-    // 1.33 × 8/4 = 2.66 → 3 œufs
-    expect(scaleQty(1.33, "œuf", 8, 4)).toEqual({ qty: "3", unit: "œufs" });
+  it("arrondit à l'entier supérieur au-delà de 0,6 — et le calibre passe à « petit »", () => {
+    // 1,33 × 8/4 = 2,66 : on en sert 3, donc un peu trop, donc petits
+    expect(scaleQty(1.33, undefined, 8, 4, egg)).toEqual({
+      qty: "3 petits",
+      unit: "",
+      name: "œufs (pour le bò tái)",
+    });
   });
-  it("jamais moins d'un œuf", () => {
-    // 0,4 œuf × 1/4 = 0,1 → plancher à 1 œuf
-    expect(scaleQty(0.4, "œuf", 1, 4)).toEqual({ qty: "1", unit: "œuf" });
+  it("laisse le nombre nu quand l'arrondi tombe presque juste", () => {
+    // à moins d'un sixième de pièce près, le calibre ne rattrape rien de visible
+    expect(scaleQty(2.9, undefined, 4, 4, egg)).toEqual({
+      qty: "3",
+      unit: "",
+      name: "œufs (pour le bò tái)",
+    });
+    expect(scaleQty(3.1, undefined, 4, 4, egg)).toEqual({
+      qty: "3",
+      unit: "",
+      name: "œufs (pour le bò tái)",
+    });
+  });
+  it("sous la pièce, en sert une sans calibre", () => {
+    // 0,4 œuf × 1/4 = 0,1 → plancher à 1 œuf, qu'aucune taille ne rattrape
+    expect(scaleQty(0.4, undefined, 1, 4, egg)).toEqual({
+      qty: "1",
+      unit: "",
+      name: "œuf (pour le bò tái)",
+    });
+    // 0,7 œuf en revanche s'arrondit à 1 : un petit
+    expect(scaleQty(0.7, undefined, 4, 4, egg)).toEqual({
+      qty: "1 petit",
+      unit: "",
+      name: "œuf (pour le bò tái)",
+    });
+  });
+  it("accorde aussi le calibre, et l'unité si l'ingrédient en garde une", () => {
+    // 2,4 œufs → 2 gros œufs
+    expect(scaleQty(1.2, "œuf", 8, 4, { name: "œuf", calibre: true })).toEqual({
+      qty: "2 gros",
+      unit: "œufs",
+      name: "œuf",
+    });
+  });
+  it("prend le calibre féminin avec calibre: « f »", () => {
+    expect(scaleQty(1.33, undefined, 4, 4, { name: "tomate", calibre: "f" })).toEqual({
+      qty: "1 grosse",
+      unit: "",
+      name: "tomate",
+    });
+    expect(scaleQty(2.33, undefined, 4, 4, { name: "tomate", calibre: "f" })).toEqual({
+      qty: "2 grosses",
+      unit: "",
+      name: "tomates",
+    });
+    expect(scaleQty(2.66, undefined, 4, 4, { name: "tomate", calibre: "f" })).toEqual({
+      qty: "3 petites",
+      unit: "",
+      name: "tomates",
+    });
+  });
+  it("whole seul arrondit sans jamais qualifier la taille", () => {
+    // la badiane ne se coupe pas et ne se vend pas en calibres
+    const anis = { name: "anis étoilé", whole: true };
+    expect(scaleQty(3, undefined, 6, 4, anis)).toEqual({
+      qty: "4",
+      unit: "",
+      name: "anis étoilés",
+    });
+    expect(scaleQty(3, undefined, 8, 4, anis)).toEqual({
+      qty: "6",
+      unit: "",
+      name: "anis étoilés",
+    });
+    expect(scaleQty(3, undefined, 1, 4, anis)).toEqual({
+      qty: "1",
+      unit: "",
+      name: "anis étoilé",
+    });
+  });
+  it("transmet le calibre à une variante qui n'en donne pas", () => {
+    const ing = {
+      name: "œuf",
+      qty: 1.33,
+      calibre: true as const,
+      alternatives: [{ name: "œuf de caille" }],
+    };
+    expect(resolveIngredient(ing, 1).calibre).toBe(true);
+  });
+});
+
+describe("accord du nom quand la quantité n'a pas d'unité", () => {
+  it("accorde le nom et laisse la colonne des quantités nue", () => {
+    expect(scaleQty(2, undefined, 8, 4, { name: "citron vert" })).toEqual({
+      qty: "4",
+      unit: "",
+      name: "citrons verts",
+    });
+  });
+  it("garde le singulier sous 2", () => {
+    expect(scaleQty(2, undefined, 2, 4, { name: "citron vert" })).toEqual({
+      qty: "1",
+      unit: "",
+      name: "citron vert",
+    });
+    // 1,5 reste singulier en français
+    expect(scaleQty(2, undefined, 3, 4, { name: "oignon" })).toEqual({
+      qty: "1 ½",
+      unit: "",
+      name: "oignon",
+    });
+  });
+  it("laisse le nom intact quand une unité porte déjà l'accord", () => {
+    expect(scaleQty(1, "botte", 8, 4, { name: "coriandre" })).toEqual({
+      qty: "2",
+      unit: "bottes",
+      name: "coriandre",
+    });
+  });
+  it("s'arrête à la première préposition, élision ou parenthèse", () => {
+    expect(pluralName("bâton de cannelle", 2)).toBe("bâtons de cannelle");
+    expect(pluralName("gousse d'ail", 3)).toBe("gousses d'ail");
+    expect(pluralName("œuf (pour le bò tái)", 2)).toBe("œufs (pour le bò tái)");
+  });
+  it("suit les pluriels irréguliers utiles en cuisine", () => {
+    expect(pluralName("anis étoilé", 3)).toBe("anis étoilés"); // -s invariable
+    expect(pluralName("chou chinois", 2)).toBe("choux chinois"); // -ou en -x, -ois invariable
+    expect(pluralName("poireau nouveau", 2)).toBe("poireaux nouveaux"); // -eau en -x
+    expect(pluralName("bocal", 2)).toBe("bocaux"); // -al en -aux
+    expect(pluralName("clou de girofle", 4)).toBe("clous de girofle"); // -ou en -s
+  });
+  it("laisse la main sur les appositions avec plural", () => {
+    expect(pluralName("piment oiseau", 2)).toBe("piments oiseaux"); // sur-accordé sans surcharge
+    expect(
+      scaleQty(2, undefined, 4, 4, { name: "piment oiseau", plural: "piments oiseau" }),
+    ).toEqual({ qty: "2", unit: "", name: "piments oiseau" });
+  });
+  it("ne transmet pas le pluriel écrit à la main à une variante", () => {
+    const ing = {
+      name: "piment oiseau",
+      qty: 2,
+      plural: "piments oiseau",
+      alternatives: [{ name: "piment vert" }],
+    };
+    expect(resolveIngredient(ing, 1).plural).toBeUndefined();
+    expect(resolveIngredient(ing, 0).plural).toBe("piments oiseau");
   });
 });
 

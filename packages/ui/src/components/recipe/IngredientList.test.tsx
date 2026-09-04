@@ -25,7 +25,7 @@ describe("IngredientList", () => {
       <IngredientList
         ingredients={[
           { name: "nouilles de riz bánh phở", qty: 400, unit: "g" },
-          { name: "œufs", qty: 1.33, unit: "œuf" },
+          { name: "œuf", qty: 1.33, calibre: true },
         ]}
         baseServings={4}
         servings={8}
@@ -33,9 +33,27 @@ describe("IngredientList", () => {
     );
     expect(screen.getByText("nouilles de riz bánh phở")).toBeInTheDocument();
     expect(screen.getByText(/800/)).toBeInTheDocument();
-    // 1,33 × 2 = 2,66 → 3 œufs
-    expect(screen.getByText("œufs", { selector: "em" })).toBeInTheDocument();
-    expect(screen.getByText(/^3/)).toBeInTheDocument();
+    // 1,33 × 2 = 2,66 → 3 petits œufs : l'accord passe sur le nom, l'unité reste absente
+    expect(screen.getByText("œufs")).toBeInTheDocument();
+    expect(screen.getByText("3 petits")).toBeInTheDocument();
+  });
+
+  it("n'écrit pas d'unité derrière le nombre quand l'ingrédient n'en porte pas", () => {
+    render(
+      <IngredientList
+        ingredients={[
+          { name: "citron vert", qty: 2 },
+          { name: "gingembre frais", qty: 60, unit: "g" },
+        ]}
+        baseServings={4}
+        servings={8}
+      />,
+    );
+    expect(screen.getByText("citrons verts")).toBeInTheDocument();
+    expect(screen.getByText("4")).toBeInTheDocument();
+    // l'unité seule est en <em> : « g » en porte un, le citron non
+    expect(screen.getByText("g", { selector: "em" })).toBeInTheDocument();
+    expect(screen.queryByText("citron", { selector: "em" })).not.toBeInTheDocument();
   });
 
   it("affiche les groupes, leur note, leur compte, et recalcule dans chacun", () => {
@@ -96,8 +114,8 @@ describe("IngredientList", () => {
     render(
       <IngredientList
         ingredients={[
-          { name: "citron vert", qty: 2, unit: "citron" },
-          { name: "piment oiseau", qty: 2, unit: "pièce", optional: true },
+          { name: "citron vert", qty: 2 },
+          { name: "piment oiseau", qty: 2, plural: "piments oiseau", optional: true },
         ]}
         onSelectionChange={onSelectionChange}
       />,
@@ -109,9 +127,7 @@ describe("IngredientList", () => {
     expect(screen.getAllByRole("checkbox")).toHaveLength(1);
     await user.click(box);
     expect(box).not.toBeChecked();
-    expect(onSelectionChange).toHaveBeenLastCalledWith([
-      { name: "citron vert", qty: 2, unit: "citron" },
-    ]);
+    expect(onSelectionChange).toHaveBeenLastCalledWith([{ name: "citron vert", qty: 2 }]);
     await user.click(box);
     expect(onSelectionChange).toHaveBeenLastCalledWith([
       expect.objectContaining({ name: "citron vert" }),
@@ -122,9 +138,7 @@ describe("IngredientList", () => {
   it("respecte defaultIncluded: false", () => {
     render(
       <IngredientList
-        ingredients={[
-          { name: "piment oiseau", qty: 2, unit: "pièce", optional: true, defaultIncluded: false },
-        ]}
+        ingredients={[{ name: "piment oiseau", qty: 2, optional: true, defaultIncluded: false }]}
       />,
     );
     expect(screen.getByRole("checkbox", { name: "piment oiseau" })).not.toBeChecked();
@@ -192,11 +206,11 @@ describe("IngredientList", () => {
     render(
       <IngredientList
         ingredients={[
-          { name: "citron vert", qty: 2, unit: "citron" },
+          { name: "citron vert", qty: 2 },
           {
             name: "piment oiseau",
             qty: 2,
-            unit: "pièce",
+            plural: "piments oiseau",
             optional: true,
             alternatives: [{ name: "piment de Cayenne", qty: 0.5, unit: "c. à c." }],
           },
@@ -207,7 +221,7 @@ describe("IngredientList", () => {
     // pas de case à cocher : le refus est une option du groupe radio
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
     const sans = screen.getByRole("radio", { name: "sans piment oiseau" });
-    expect(screen.getByRole("radio", { name: /^2 pièces piment oiseau$/ })).toBeChecked();
+    expect(screen.getByRole("radio", { name: /^2 piments oiseau$/ })).toBeChecked();
     await user.click(sans);
     expect(sans).toBeChecked();
     expect(onSelectionChange).toHaveBeenLastCalledWith([

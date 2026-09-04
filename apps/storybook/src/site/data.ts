@@ -130,10 +130,10 @@ export const ingredientGroups: IngredientGroup[] = [
       { name: "os à moelle", qty: 1500, unit: "g" },
       { name: "plat de côte de bœuf", qty: 800, unit: "g" },
       { name: "eau", qty: 2000, unit: "ml" },
-      { name: "oignon", qty: 2, unit: "oignon" },
+      { name: "oignon", qty: 2 },
       { name: "gingembre frais", qty: 60, unit: "g" },
-      { name: "anis étoilé", qty: 3, unit: "pièce" },
-      { name: "bâton de cannelle", qty: 1, unit: "bâton" },
+      { name: "anis étoilé", qty: 3, whole: true },
+      { name: "bâton de cannelle", qty: 1 },
       {
         name: "nuoc-mâm",
         qty: 3,
@@ -147,7 +147,7 @@ export const ingredientGroups: IngredientGroup[] = [
     items: [
       { name: "nouilles de riz bánh phở", qty: 400, unit: "g" },
       { name: "gîte de bœuf à trancher fin", qty: 300, unit: "g" },
-      { name: "œufs (pour le bò tái)", qty: 1.33, unit: "œuf" },
+      { name: "œuf (pour le bò tái)", qty: 1.33, calibre: true },
     ],
   },
   {
@@ -156,11 +156,11 @@ export const ingredientGroups: IngredientGroup[] = [
     items: [
       { name: "coriandre & basilic thaï", qty: 1, unit: "botte" },
       { name: "germes de soja", qty: 150, unit: "g" },
-      { name: "citron vert", qty: 2, unit: "citron" },
+      { name: "citron vert", qty: 2 },
       {
         name: "piment oiseau",
         qty: 2,
-        unit: "pièce",
+        plural: "piments oiseau",
         optional: true,
         alternatives: [{ name: "piment de Cayenne", qty: 0.5, unit: "c. à c.", note: "plus fort" }],
       },

@@ -1,14 +1,36 @@
 import { useId, useState, type CSSProperties } from "react";
 import { Checkbox } from "../core/Checkbox";
-import { resolveIngredient, scaleQty, type Ingredient, type IngredientGroup } from "./scaling";
+import {
+  resolveIngredient,
+  scaleQty,
+  type Ingredient,
+  type IngredientGroup,
+  type ScaledQty,
+} from "./scaling";
 import styles from "./IngredientList.module.css";
+
+/** Colonne des quantités : l'unité ne s'écrit que si l'ingrédient en porte une —
+ *  sans elle le nombre reste seul et c'est le nom, à droite, qui s'accorde. */
+function qtyCell(s: ScaledQty) {
+  return (
+    <span className={styles.qty}>
+      {s.unit ? (
+        <>
+          {s.qty} <em>{s.unit}</em>
+        </>
+      ) : (
+        s.qty
+      )}
+    </span>
+  );
+}
 
 /** Liste d'ingrédients recalculée selon le nombre de personnes (arrondis intelligents via scaling). */
 export interface IngredientListProps {
   /**
-   * Liste plate `{ name, qty, unit }` (unit ∈ g, ml, œuf, c. à s., c. à c., gousse, oignon… ;
-   * "" = sans unité), ou groupes `{ title, items }` pour isoler une sous-préparation
-   * (bouillon, sauce d'accompagnement, garniture de service).
+   * Liste plate `{ name, qty, unit? }` (unit ∈ g, ml, c. à s., c. à c., gousse, botte… ;
+   * absente, la quantité se compte en pièces et c'est le nom qui s'accorde), ou groupes
+   * `{ title, items }` pour isoler une sous-préparation (bouillon, sauce, garniture).
    */
   ingredients: Ingredient[] | IngredientGroup[];
   /** Nombre de personnes pour lequel les qty sont écrites (défaut 4) — commun à tous les groupes */
@@ -85,7 +107,7 @@ export function IngredientList({
     const count = 1 + (ing.alternatives?.length ?? 0);
     const option = (vi: number) => {
       const o = resolveIngredient(ing, vi);
-      const { qty, unit } = scaleQty(o.qty, o.unit, servings, baseServings);
+      const s = scaleQty(o.qty, o.unit, servings, baseServings, o);
       const on = kept && vi === pick;
       return (
         <label key={vi} className={`${styles.orow}${on ? "" : ` ${styles.off}`}`}>
@@ -100,11 +122,9 @@ export function IngredientList({
           <span className={styles.pick}>
             <span className={styles.dot} />
           </span>
-          <span className={styles.qty}>
-            {qty} <em>{unit}</em>
-          </span>
+          {qtyCell(s)}
           <span>
-            {o.name}
+            {s.name ?? o.name}
             {o.note && <em className={styles.nuance}>{o.note}</em>}
           </span>
         </label>
@@ -140,7 +160,8 @@ export function IngredientList({
     const k = `${gi}:${ii}`;
     const kept = !(ing.optional && sel.off[k]);
     if (ing.alternatives?.length) return family(ing, k, ii, sel.picks[k] ?? 0, kept);
-    const { qty, unit } = scaleQty(ing.qty, ing.unit, servings, baseServings);
+    const s = scaleQty(ing.qty, ing.unit, servings, baseServings, ing);
+    const name = s.name ?? ing.name;
     return (
       <li key={ii} className={kept ? undefined : styles.out}>
         {gutter && (
@@ -154,14 +175,12 @@ export function IngredientList({
             )}
           </span>
         )}
-        <span className={styles.qty}>
-          {qty} <em>{unit}</em>
-        </span>
+        {qtyCell(s)}
         {!ing.note && !ing.optional ? (
-          <span>{ing.name}</span>
+          <span>{name}</span>
         ) : (
           <span>
-            {ing.name}
+            {name}
             {ing.note && <em className={styles.nuance}>{ing.note}</em>}
             {ing.optional && <span className={styles.flag}>facultatif</span>}
           </span>
