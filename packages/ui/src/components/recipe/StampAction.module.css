@@ -1,0 +1,168 @@
+/* Le bloc de fin de recette : l'emplacement du carnet, et le tampon qui vient
+   s'y écraser. Rien ne l'encadre — un cadre en ferait une carte de plus, alors
+   que le geste se pose à même la page ; les pointillés de l'emplacement disent
+   déjà qu'il manque quelque chose. */
+.block {
+  box-sizing: border-box;
+  /* Le bloc suit son conteneur, jamais l'écran : dans une colonne étroite
+     l'emplacement passe au-dessus de l'invite. */
+  container-type: inline-size;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: clamp(var(--space-4), 5%, var(--space-8));
+}
+@container (max-width: 420px) {
+  .row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+}
+
+/* Emplacement et tampon dans la même case de grille. */
+.slot {
+  flex: none;
+  display: grid;
+  width: var(--sa-size);
+  max-width: 100%;
+}
+.slot > * {
+  grid-area: 1 / 1;
+}
+.print {
+  display: block;
+}
+/* Invisible mais mesuré : c'est lui qui creuse le vide à sa taille. */
+.waiting {
+  visibility: hidden;
+}
+/* Pointillés fins, distincts des tirets de la feuille : une place réservée. */
+.slotGhost {
+  border: 2px dotted var(--border-soft);
+  border-radius: var(--radius-md);
+}
+
+.action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.invite {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.prompt {
+  margin: 0;
+  font: italic 500 19px/1.4 var(--font-display);
+  color: var(--text-secondary);
+}
+/* L'annotation du carnet : au feutre, jamais en police d'interface. */
+.note {
+  margin: 0;
+  font: 19px var(--font-hand);
+  color: var(--text-secondary);
+  transform: rotate(-1.5deg);
+}
+
+/* ===== Le coup de tampon ===========================================
+   Le tampon arrive de haut et de biais, s'écrase sur le papier puis se
+   redresse. Il tourne autour de son centre et l'inclinaison finale reste
+   celle que `Stamp` porte lui-même, sur son propre élément. */
+@keyframes agStrike {
+  0% {
+    transform: scale(1.6) rotate(-9deg);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  55% {
+    transform: scale(0.94) rotate(2deg);
+    opacity: 1;
+  }
+  75% {
+    transform: scale(1.03) rotate(-0.6deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+.struck {
+  animation: agStrike 0.42s var(--ease-out) both;
+}
+
+/* La feuille encaisse la frappe — 1,5px, le temps d'un souffle. */
+@keyframes agJolt {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(1.5px);
+  }
+}
+.jolt {
+  animation: agJolt 0.3s var(--ease-out) 0.16s both;
+}
+
+/* L'invite se retire pendant que le tampon descend… */
+@keyframes agLeave {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+.inviteOut {
+  animation: agLeave 0.2s var(--ease-out) both;
+  pointer-events: none;
+}
+
+/* …puis la date s'écrit à côté. */
+@keyframes agWrite {
+  from {
+    opacity: 0;
+    transform: translateY(4px) rotate(-1.5deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(-1.5deg);
+  }
+}
+.noteIn {
+  animation: agWrite 0.28s var(--ease-out) both;
+}
+
+@keyframes agAppear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes agFade {
+  to {
+    opacity: 0;
+  }
+}
+/* Le geste reste lisible sans mouvement : le tampon se pose en fondu, sans
+   écrasement ni sursaut de la feuille. */
+@media (prefers-reduced-motion: reduce) {
+  .struck,
+  .noteIn {
+    animation: agAppear 0.2s var(--ease-out) both;
+  }
+  .jolt {
+    animation: none;
+  }
+  .inviteOut {
+    animation: agFade 0.15s var(--ease-out) both;
+  }
+}

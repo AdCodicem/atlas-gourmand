@@ -5,7 +5,13 @@ import { Icon } from "../icons";
 import { recipes } from "./data";
 import s from "./site.module.css";
 
-export function Search({ openRecipe }: { openRecipe: () => void }) {
+export function Search({
+  openRecipe,
+  isCooked,
+}: {
+  openRecipe: () => void;
+  isCooked: (id: string) => boolean;
+}) {
   const [sel, setSel] = useState(["facile"]);
   const toggle = (id: string) =>
     setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
@@ -46,6 +52,7 @@ export function Search({ openRecipe }: { openRecipe: () => void }) {
             key={r.id}
             {...r}
             imageNote={r.sketch}
+            cooked={isCooked(r.id)}
             timeIcon={<Icon icon={Clock} size={14} />}
             onClick={openRecipe}
           />

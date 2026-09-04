@@ -29,6 +29,24 @@ export interface DemoCountry {
   shape?: StampShape;
 }
 
+/** Une recette tamponnée dans le carnet : la recette, et le jour où elle a été faite. */
+export interface CookedStamp {
+  id: string;
+  /** Date écrite comme dans le carnet : « 4 septembre 2026 » */
+  date: string;
+}
+
+const DATE_FR = new Intl.DateTimeFormat("fr-FR", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+/** La date du jour, telle qu’on l’écrit à la main dans le carnet. */
+export function stampDate(d = new Date()): string {
+  return DATE_FR.format(d);
+}
+
 export const recipes: DemoRecipe[] = [
   {
     id: "pho",

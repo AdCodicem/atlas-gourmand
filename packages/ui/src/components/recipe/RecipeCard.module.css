@@ -53,6 +53,17 @@
   padding: 3px 8px;
   border-radius: 4px;
 }
+/* La mention d'une recette déjà faite — au feutre, dans le coin gauche du
+   croquis : le tampon occupe déjà le coin droit. */
+.done {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  font: 20px var(--font-hand);
+  color: var(--accent);
+  transform: rotate(-4deg);
+  pointer-events: none;
+}
 .stamp {
   position: absolute;
   right: 10px;
@@ -115,5 +126,8 @@
   .stamp {
     transform: scale(0.8);
     transform-origin: right bottom;
+  }
+  .done {
+    font-size: 17px;
   }
 }

@@ -5,7 +5,15 @@ import { countries, places, recipes } from "./data";
 import type { ScreenId } from "./Header";
 import s from "./site.module.css";
 
-export function Home({ openRecipe, go }: { openRecipe: () => void; go: (s: ScreenId) => void }) {
+export function Home({
+  openRecipe,
+  go,
+  isCooked,
+}: {
+  openRecipe: () => void;
+  go: (s: ScreenId) => void;
+  isCooked: (id: string) => boolean;
+}) {
   return (
     <main className={s.container}>
       <section className={s.hero}>
@@ -50,6 +58,7 @@ export function Home({ openRecipe, go }: { openRecipe: () => void; go: (s: Scree
               key={r.id}
               {...r}
               imageNote={r.sketch}
+              cooked={isCooked(r.id)}
               timeIcon={<Icon icon={Clock} size={14} />}
               onClick={openRecipe}
             />

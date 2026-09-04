@@ -52,6 +52,7 @@ export {
   type StoryCardInk,
   type StoryCardCrumple,
 } from "./components/recipe/StoryCard";
+export { StampAction, type StampActionProps } from "./components/recipe/StampAction";
 export {
   scaleQty,
   resolveIngredient,

@@ -6,19 +6,30 @@ import {
   PortionCalculator,
   Polaroid,
   RecipeSteps,
-  Stamp,
+  StampAction,
   StoryCard,
   Tag,
   Waypoint,
   type Ingredient,
 } from "@atlas-gourmand/ui";
-import { Clock, Pencil, ShoppingCart } from "lucide-react";
+import { Clock, Pencil, ShoppingCart, Stamp as StampIcon } from "lucide-react";
 import { Icon } from "../icons";
-import { ingredientGroups, steps } from "./data";
+import { ingredientGroups, steps, type CookedStamp } from "./data";
 import type { ScreenId } from "./Header";
 import s from "./site.module.css";
 
-export function Recipe({ go }: { go: (s: ScreenId) => void }) {
+/** La recette que cet écran montre — la maquette n’en ouvre qu’une. */
+export const RECIPE_ID = "pho";
+
+export function Recipe({
+  go,
+  stamped,
+  onStamp,
+}: {
+  go: (s: ScreenId) => void;
+  stamped?: CookedStamp;
+  onStamp: () => void;
+}) {
   const [n, setN] = useState(4);
   const [added, setAdded] = useState(false);
   const [picked, setPicked] = useState<Ingredient[]>(() =>
@@ -57,9 +68,6 @@ export function Recipe({ go }: { go: (s: ScreenId) => void }) {
             <Icon icon={Clock} size={13} /> 3 h 30
           </Tag>
         </div>
-        <span className={s.recipeStamp}>
-          <Stamp country="Việt Nam" region="Hanoï" size={150} tilt={3} animate />
-        </span>
         <div className={s.recipeTitleBlock}>
           <h1 className={s.h1Recipe}>Phở bò</h1>
           <p className={s.recipeLead}>
@@ -143,6 +151,19 @@ export function Recipe({ go }: { go: (s: ScreenId) => void }) {
         <section className={s.recipeSteps}>
           <h2 className={s.blockTitle}>La route à suivre</h2>
           <RecipeSteps steps={steps} />
+        </section>
+
+        {/* Le seul tampon de la page, et il se gagne : rien ne le montre avant
+            que la recette ait été faite. */}
+        <section className={s.recipeStampAction}>
+          <StampAction
+            country="Việt Nam"
+            region="Hanoï"
+            icon={<Icon icon={StampIcon} />}
+            stamped={!!stamped}
+            note={stamped ? `goûtée le ${stamped.date}` : undefined}
+            onStamp={onStamp}
+          />
         </section>
       </div>
     </main>

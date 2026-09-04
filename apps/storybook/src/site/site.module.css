@@ -488,41 +488,25 @@
   font: 13.5px var(--font-body);
   color: var(--text-muted);
 }
-/* En-tête : le tampon se cale à droite des étiquettes, et le titre prend toute
-   la largeur tant qu'on n'a pas la place de le mettre à côté. */
+/* Aucun tampon en tête de recette : il se gagne en bas de page (StampAction),
+   et un tampon déjà posé ici viderait le geste de son sens. */
 .recipeHead {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "tags stamp"
-    "title title";
-  align-items: start;
-  gap: 12px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   padding-block: 8px 24px;
 }
 @media (min-width: 768px) {
   .recipeHead {
-    grid-template-areas:
-      "tags  stamp"
-      "title stamp";
-    column-gap: 32px;
     padding-block: 8px 28px;
   }
 }
 .recipeTags {
-  grid-area: tags;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
-.recipeStamp {
-  grid-area: stamp;
-  display: block;
-  justify-self: end;
-  width: clamp(96px, 14vw, 150px);
-}
 .recipeTitleBlock {
-  grid-area: title;
   min-width: 0;
 }
 .h1Recipe {
@@ -543,7 +527,8 @@
 }
 
 /* Ordre mobile : photo → carnet de route → portions/ingrédients → étapes →
-   astuce. On lit l'histoire, on vérifie le sac à dos, puis on cuisine.
+   astuce → tampon. On lit l'histoire, on vérifie le sac à dos, on cuisine, et
+   on tamponne.
    `display: contents` dissout la colonne latérale pour que ses deux cartes
    deviennent des cases de la grille et se rangent séparément ; en desktop elle
    redevient une vraie colonne collante et les regroupe. */
@@ -555,7 +540,8 @@
     "story"
     "aside"
     "steps"
-    "tip";
+    "tip"
+    "stamp";
   gap: 28px;
 }
 .recipePhoto {
@@ -576,17 +562,24 @@
 .recipeTip {
   grid-area: tip;
 }
+/* Le dernier mot de la colonne de lecture, sous les étapes — jamais en pleine
+   largeur : la colonne latérale est la plus haute des deux, un bloc posé sous
+   elle passerait derrière le sac à dos avant de le rejoindre. */
+.recipeStampAction {
+  grid-area: stamp;
+}
 @media (min-width: 1024px) {
   .recipeLayout {
     grid-template-columns: minmax(0, 1fr) clamp(300px, 32%, 380px);
-    /* La colonne latérale est plus haute que les trois blocs de gauche : sans
-       `1fr` sur la dernière rangée, son surplus se répartirait entre elles et
-       creuserait un vide sous le carnet de route. */
-    grid-template-rows: auto auto 1fr;
+    /* La colonne latérale est plus haute que les quatre blocs de gauche : le
+       `1fr` de la dernière rangée y verse tout son surplus d'un coup, au lieu
+       de le répartir et de creuser un vide sous le carnet de route. */
+    grid-template-rows: auto auto auto 1fr;
     grid-template-areas:
       "photo aside"
       "story aside"
-      "steps aside";
+      "steps aside"
+      "stamp aside";
     align-items: start;
     gap: 32px;
   }
@@ -665,6 +658,32 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 24px 8px;
   }
+}
+/* Les tampons gagnés pendant la visite — même rythme que la grille de badges,
+   mais chaque case nomme une recette, pas un pays. */
+.stampLog {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 20px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  justify-items: center;
+}
+.stampLogItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.stampLogTitle {
+  font: 600 15px var(--font-display);
+  color: var(--text-body);
+}
+.stampLogDate {
+  font: 16px var(--font-hand);
+  color: var(--text-secondary);
 }
 .blockTitle {
   margin-bottom: 16px;

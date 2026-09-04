@@ -29,6 +29,8 @@ export interface RecipeCardProps {
   image?: string;
   /** Légende du placeholder (défaut = title) */
   imageNote?: string;
+  /** Recette déjà réalisée — mention manuscrite « fait ! » dans le coin libre du croquis */
+  cooked?: boolean;
   onClick?: () => void;
   style?: CSSProperties;
 }
@@ -44,6 +46,7 @@ export function RecipeCard({
   tags = [],
   image,
   imageNote,
+  cooked,
   timeIcon,
   onClick,
   style,
@@ -56,6 +59,7 @@ export function RecipeCard({
         ) : (
           <span className={styles.ph}>[croquis : {imageNote || title}]</span>
         )}
+        {cooked && <span className={styles.done}>fait !</span>}
         <span className={styles.stamp}>
           <Stamp
             country={country}
