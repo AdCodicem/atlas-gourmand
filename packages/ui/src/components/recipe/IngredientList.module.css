@@ -123,10 +123,13 @@
   align-self: center;
 }
 /* Dans une ligne d’ingrédient la gouttière vaut exactement une ligne de texte : la case se
-   centre sur le libellé (et non sur la rangée) et s’en rapproche — 12px ailleurs, 8px ici. */
+   centre sur le libellé (et non sur la rangée) et s’en rapproche — 12px ailleurs, 8px ici.
+   Calée en haut, pas au centre : sur une carte étroite un nom long passe à la ligne, et une
+   case centrée sur la rangée dériverait entre les deux lignes au lieu de tenir la première. */
 .ing li > .pick,
 .orow > .pick {
   height: 1lh;
+  align-self: flex-start;
   margin-right: -12px;
 }
 .nuance {
