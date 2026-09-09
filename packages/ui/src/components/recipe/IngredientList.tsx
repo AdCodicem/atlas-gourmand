@@ -1,10 +1,12 @@
 import { useId, useState, type CSSProperties } from "react";
 import { Checkbox } from "../core/Checkbox";
 import {
+  hydrateIngredient,
   resolveIngredient,
   scaleQty,
   type Ingredient,
   type IngredientGroup,
+  type Pantry,
   type ScaledQty,
 } from "./scaling";
 import styles from "./IngredientList.module.css";
@@ -25,14 +27,33 @@ function qtyCell(s: ScaledQty) {
   );
 }
 
+/**
+ * Nuances écrites à côté du nom : le critère d'achat d'abord, le geste ensuite.
+ * L'espace est dans l'italique, pas dans la marge : sans lui, la ligne se lit
+ * « gîte de bœufà trancher fin » à l'oreille d'un lecteur d'écran.
+ */
+function nuances(ing: Ingredient) {
+  return (
+    <>
+      {ing.note && <em className={styles.nuance}> {ing.note}</em>}
+      {ing.prep && <em className={styles.nuance}> {ing.prep}</em>}
+    </>
+  );
+}
+
 /** Liste d'ingrédients recalculée selon le nombre de personnes (arrondis intelligents via scaling). */
 export interface IngredientListProps {
   /**
-   * Liste plate `{ name, qty, unit? }` (unit ∈ g, ml, c. à s., c. à c., gousse, botte… ;
+   * Liste plate `{ ref, qty, unit? }` (unit ∈ g, ml, c. à s., c. à c., gousse, botte… ;
    * absente, la quantité se compte en pièces et c'est le nom qui s'accorde), ou groupes
    * `{ title, items }` pour isoler une sous-préparation (bouillon, sauce, garniture).
    */
   ingredients: Ingredient[] | IngredientGroup[];
+  /**
+   * Catalogue des denrées : il donne le nom et les accords que la recette ne réécrit pas.
+   * Sans lui, chaque ingrédient doit porter son propre `name` — à défaut, la `ref` s'affiche.
+   */
+  pantry?: Pantry;
   /** Nombre de personnes pour lequel les qty sont écrites (défaut 4) — commun à tous les groupes */
   baseServings?: number;
   /** Nombre de personnes affiché (depuis PortionCalculator) */
@@ -42,8 +63,9 @@ export interface IngredientListProps {
   /** Compte les ingrédients à droite du titre de groupe (défaut true) */
   showCounts?: boolean;
   /**
-   * Liste effective après chaque changement : variantes choisies substituées,
-   * facultatifs décochés retirés. Quantités de base — à mettre à l'échelle avec `scaleQty`.
+   * Liste effective après chaque changement : variantes choisies substituées, facultatifs
+   * décochés retirés, noms complétés par le catalogue. Quantités de base — à mettre à
+   * l'échelle avec `scaleQty`, ou à verser telles quelles dans `addToBasket` avec `servings`.
    */
   onSelectionChange?: (ingredients: Ingredient[]) => void;
   style?: CSSProperties;
@@ -62,6 +84,7 @@ function isGrouped(list: Ingredient[] | IngredientGroup[]): list is IngredientGr
 
 export function IngredientList({
   ingredients = [],
+  pantry,
   baseServings = 4,
   servings = 4,
   collapsible = false,
@@ -70,6 +93,10 @@ export function IngredientList({
   style,
 }: IngredientListProps) {
   const uid = useId();
+  // Le catalogue est appliqué une fois pour toutes : partout en dessous, un ingrédient
+  // porte son nom — l'affichage, l'accord, les libellés accessibles et la sélection rendue.
+  const named = (ing: Ingredient, pick = 0) =>
+    hydrateIngredient(resolveIngredient(ing, pick), pantry);
   const grouped = isGrouped(ingredients);
   const groups: IngredientGroup[] = grouped ? ingredients : [{ title: "", items: ingredients }];
 
@@ -96,7 +123,7 @@ export function IngredientList({
       g.items.forEach((ing, ii) => {
         const k = `${gi}:${ii}`;
         if (ing.optional && next.off[k]) return;
-        kept.push(resolveIngredient(ing, next.picks[k] ?? 0));
+        kept.push(named(ing, next.picks[k] ?? 0));
       });
     });
     onSelectionChange(kept);
@@ -105,8 +132,9 @@ export function IngredientList({
   /** Famille de variantes : une ligne par option, le choix se fait dans la gouttière. */
   const family = (ing: Ingredient, k: string, ii: number, pick: number, kept: boolean) => {
     const count = 1 + (ing.alternatives?.length ?? 0);
+    const label = named(ing).name;
     const option = (vi: number) => {
-      const o = resolveIngredient(ing, vi);
+      const o = named(ing, vi);
       const s = scaleQty(o.qty, o.unit, servings, baseServings, o);
       const on = kept && vi === pick;
       return (
@@ -125,14 +153,14 @@ export function IngredientList({
           {qtyCell(s)}
           <span>
             {s.name ?? o.name}
-            {o.note && <em className={styles.nuance}>{o.note}</em>}
+            {nuances(o)}
           </span>
         </label>
       );
     };
     return (
       <li key={ii} className={styles.family}>
-        <div className={styles.rgroup} role="radiogroup" aria-label={ing.name}>
+        <div className={styles.rgroup} role="radiogroup" aria-label={label}>
           {Array.from({ length: count }, (_, vi) => option(vi))}
           {ing.optional && (
             <label className={`${styles.orow}${kept ? ` ${styles.off}` : ""}`}>
@@ -148,7 +176,7 @@ export function IngredientList({
               <span className={styles.qty} aria-hidden="true">
                 —
               </span>
-              <span>sans {ing.name}</span>
+              <span>sans {label}</span>
             </label>
           )}
         </div>
@@ -156,10 +184,11 @@ export function IngredientList({
     );
   };
 
-  const row = (ing: Ingredient, gi: number, ii: number, gutter: boolean) => {
+  const row = (raw: Ingredient, gi: number, ii: number, gutter: boolean) => {
     const k = `${gi}:${ii}`;
-    const kept = !(ing.optional && sel.off[k]);
-    if (ing.alternatives?.length) return family(ing, k, ii, sel.picks[k] ?? 0, kept);
+    const kept = !(raw.optional && sel.off[k]);
+    if (raw.alternatives?.length) return family(raw, k, ii, sel.picks[k] ?? 0, kept);
+    const ing = named(raw);
     const s = scaleQty(ing.qty, ing.unit, servings, baseServings, ing);
     const name = s.name ?? ing.name;
     return (
@@ -176,12 +205,12 @@ export function IngredientList({
           </span>
         )}
         {qtyCell(s)}
-        {!ing.note && !ing.optional ? (
+        {!ing.note && !ing.prep && !ing.optional ? (
           <span>{name}</span>
         ) : (
           <span>
             {name}
-            {ing.note && <em className={styles.nuance}>{ing.note}</em>}
+            {nuances(ing)}
             {ing.optional && <span className={styles.flag}>facultatif</span>}
           </span>
         )}

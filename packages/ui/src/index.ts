@@ -56,11 +56,16 @@ export { StampAction, type StampActionProps } from "./components/recipe/StampAct
 export {
   scaleQty,
   resolveIngredient,
+  hydrateIngredient,
   DEMO_INGREDIENTS,
   DEMO_INGREDIENT_GROUPS,
+  DEMO_PANTRY,
+  type Aisle,
+  type Foodstuff,
   type Ingredient,
   type IngredientAlternative,
   type IngredientGroup,
+  type Pantry,
   type ScaleOptions,
   type ScaledQty,
 } from "./components/recipe/scaling";
@@ -100,8 +105,12 @@ export {
   type FilterChipOption,
 } from "./components/explore/FilterChips";
 export { ExplorerBadge, type ExplorerBadgeProps } from "./components/explore/ExplorerBadge";
+export { ShoppingList, type ShoppingListProps } from "./components/explore/ShoppingList";
 export {
-  ShoppingList,
-  type ShoppingListProps,
-  type ShoppingListItem,
-} from "./components/explore/ShoppingList";
+  addToBasket,
+  removeFromBasket,
+  formatLine,
+  type BasketAmount,
+  type BasketLine,
+  type BasketOptions,
+} from "./components/explore/basket";

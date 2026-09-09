@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pluralName, resolveIngredient, scaleQty } from "./scaling";
+import { hydrateIngredient, pluralName, resolveIngredient, scaleQty, type Pantry } from "./scaling";
 
 describe("scaleQty — grammes et millilitres", () => {
   it("garde la quantité de base à servings identiques", () => {
@@ -115,10 +115,11 @@ describe("scaleQty — denrées indivisibles et calibres", () => {
   });
   it("transmet le calibre à une variante qui n'en donne pas", () => {
     const ing = {
+      ref: "oeuf",
       name: "œuf",
       qty: 1.33,
       calibre: true as const,
-      alternatives: [{ name: "œuf de caille" }],
+      alternatives: [{ ref: "oeuf-de-caille", name: "œuf de caille" }],
     };
     expect(resolveIngredient(ing, 1).calibre).toBe(true);
   });
@@ -172,10 +173,11 @@ describe("accord du nom quand la quantité n'a pas d'unité", () => {
   });
   it("ne transmet pas le pluriel écrit à la main à une variante", () => {
     const ing = {
+      ref: "piment-oiseau",
       name: "piment oiseau",
       qty: 2,
       plural: "piments oiseau",
-      alternatives: [{ name: "piment vert" }],
+      alternatives: [{ ref: "piment-vert", name: "piment vert" }],
     };
     expect(resolveIngredient(ing, 1).plural).toBeUndefined();
     expect(resolveIngredient(ing, 0).plural).toBe("piments oiseau");
@@ -206,5 +208,48 @@ describe("scaleQty — unités inconnues", () => {
   it("format français à une décimale, pluralisé", () => {
     expect(scaleQty(1, "sachet", 6, 4)).toEqual({ qty: "1,5", unit: "sachet" });
     expect(scaleQty(2, "sachet", 8, 4)).toEqual({ qty: "4", unit: "sachets" });
+  });
+});
+
+describe("hydrateIngredient — la recette et le catalogue", () => {
+  const pantry: Pantry = {
+    oeuf: { name: "œuf", aisle: "crèmerie", calibre: true },
+    "piment-oiseau": { name: "piment oiseau", aisle: "primeur", plural: "piments oiseau" },
+  };
+
+  it("descend le nom et les accords de la denrée dans la recette", () => {
+    const ing = hydrateIngredient({ ref: "oeuf", qty: 1.33 }, pantry);
+    expect(ing.name).toBe("œuf");
+    expect(ing.calibre).toBe(true);
+    expect(scaleQty(ing.qty, ing.unit, 4, 4, ing)).toEqual({
+      qty: "1 gros",
+      unit: "",
+      name: "œuf",
+    });
+  });
+
+  it("laisse la recette réécrire le nom et forcer un accord", () => {
+    const ing = hydrateIngredient(
+      { ref: "oeuf", name: "œuf de poule", qty: 2, calibre: false },
+      pantry,
+    );
+    expect(ing.name).toBe("œuf de poule");
+    expect(ing.calibre).toBe(false);
+  });
+
+  it("écrit la ref telle quelle quand rien ne la nomme", () => {
+    expect(hydrateIngredient({ ref: "yuzu", qty: 1 }).name).toBe("yuzu");
+  });
+
+  it("ne transmet pas le geste à une variante — la denrée a changé", () => {
+    const ing = {
+      ref: "gite-de-boeuf",
+      qty: 300,
+      unit: "g",
+      prep: "à trancher fin",
+      alternatives: [{ ref: "tofu-ferme" }],
+    };
+    expect(resolveIngredient(ing, 1).prep).toBeUndefined();
+    expect(resolveIngredient(ing, 0).prep).toBe("à trancher fin");
   });
 });

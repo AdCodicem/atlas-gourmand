@@ -1,6 +1,9 @@
+import { addToBasket } from "@atlas-gourmand/ui";
 import type {
+  BasketLine,
   IngredientGroup,
   MapInk,
+  Pantry,
   RecipeStep,
   StampInk,
   StampShape,
@@ -122,47 +125,77 @@ export const recipes: DemoRecipe[] = [
   },
 ];
 
+/**
+ * Le garde-manger du carnet : une entrée par denrée, et c'est elle qui porte le nom, les
+ * accords et le rayon. Les recettes ne citent que la `ref` — c'est ce qui permet au bœuf
+ * du phở et à celui d'une autre recette de se retrouver sur la même ligne du panier.
+ */
+export const pantry: Pantry = {
+  "os-a-moelle": { name: "os à moelle", aisle: "boucherie" },
+  "plat-de-cote": { name: "plat de côte de bœuf", aisle: "boucherie" },
+  "gite-de-boeuf": { name: "gîte de bœuf", aisle: "boucherie" },
+  "filet-de-bar": { name: "filet de bar", aisle: "poissonnerie" },
+  eau: { name: "eau", aisle: "épicerie" },
+  oignon: { name: "oignon", aisle: "primeur" },
+  "oignon-rouge": { name: "oignon rouge", aisle: "primeur" },
+  gingembre: { name: "gingembre frais", aisle: "primeur" },
+  "anis-etoile": { name: "anis étoilé", aisle: "épicerie", whole: true },
+  "baton-cannelle": { name: "bâton de cannelle", aisle: "épicerie" },
+  "nuoc-mam": { name: "nuoc-mâm", aisle: "épicerie" },
+  "sauce-soja": { name: "sauce soja claire", aisle: "épicerie" },
+  "nouilles-banh-pho": { name: "nouilles de riz bánh phở", aisle: "épicerie" },
+  oeuf: { name: "œuf", aisle: "crèmerie", calibre: true },
+  "coriandre-basilic": { name: "coriandre & basilic thaï", aisle: "primeur" },
+  coriandre: { name: "coriandre", aisle: "primeur" },
+  "germes-de-soja": { name: "germes de soja", aisle: "primeur" },
+  "citron-vert": { name: "citron vert", aisle: "primeur" },
+  "piment-oiseau": { name: "piment oiseau", aisle: "primeur", plural: "piments oiseau" },
+  "piment-cayenne": { name: "piment de Cayenne", aisle: "épicerie" },
+  "sauce-hoisin": { name: "sauce hoisin", aisle: "épicerie" },
+  sriracha: { name: "sriracha", aisle: "épicerie" },
+  "mais-geant": { name: "maïs géant", aisle: "épicerie" },
+};
+
 export const ingredientGroups: IngredientGroup[] = [
   {
     title: "Pour le bouillon",
     note: "À lancer la veille — il ne doit jamais bouillir, seulement frémir.",
     items: [
-      { name: "os à moelle", qty: 1500, unit: "g" },
-      { name: "plat de côte de bœuf", qty: 800, unit: "g" },
-      { name: "eau", qty: 2000, unit: "ml" },
-      { name: "oignon", qty: 2 },
-      { name: "gingembre frais", qty: 60, unit: "g" },
-      { name: "anis étoilé", qty: 3, whole: true },
-      { name: "bâton de cannelle", qty: 1 },
+      { ref: "os-a-moelle", qty: 1500, unit: "g" },
+      { ref: "plat-de-cote", qty: 800, unit: "g" },
+      { ref: "eau", qty: 2000, unit: "ml" },
+      { ref: "oignon", qty: 2, prep: "à griller à sec" },
+      { ref: "gingembre", qty: 60, unit: "g", prep: "coupé en deux" },
+      { ref: "anis-etoile", qty: 3 },
+      { ref: "baton-cannelle", qty: 1 },
       {
-        name: "nuoc-mâm",
+        ref: "nuoc-mam",
         qty: 3,
         unit: "c. à s.",
-        alternatives: [{ name: "sauce soja claire", note: "sans poisson" }],
+        alternatives: [{ ref: "sauce-soja", note: "sans poisson" }],
       },
     ],
   },
   {
     title: "Pour les bols",
     items: [
-      { name: "nouilles de riz bánh phở", qty: 400, unit: "g" },
-      { name: "gîte de bœuf à trancher fin", qty: 300, unit: "g" },
-      { name: "œuf (pour le bò tái)", qty: 1.33, calibre: true },
+      { ref: "nouilles-banh-pho", qty: 400, unit: "g" },
+      { ref: "gite-de-boeuf", qty: 300, unit: "g", prep: "à trancher fin" },
+      { ref: "oeuf", qty: 1.33, prep: "pour le bò tái" },
     ],
   },
   {
     title: "Pour le service",
     note: "Tout arrive cru sur la table, chacun compose son bol.",
     items: [
-      { name: "coriandre & basilic thaï", qty: 1, unit: "botte" },
-      { name: "germes de soja", qty: 150, unit: "g" },
-      { name: "citron vert", qty: 2 },
+      { ref: "coriandre-basilic", qty: 1, unit: "botte" },
+      { ref: "germes-de-soja", qty: 150, unit: "g" },
+      { ref: "citron-vert", qty: 2, prep: "en quartiers" },
       {
-        name: "piment oiseau",
+        ref: "piment-oiseau",
         qty: 2,
-        plural: "piments oiseau",
         optional: true,
-        alternatives: [{ name: "piment de Cayenne", qty: 0.5, unit: "c. à c.", note: "plus fort" }],
+        alternatives: [{ ref: "piment-cayenne", qty: 0.5, unit: "c. à c.", note: "plus fort" }],
       },
     ],
   },
@@ -171,11 +204,27 @@ export const ingredientGroups: IngredientGroup[] = [
     note: "Les puristes de Hanoï s'en passent — c'est une habitude du Sud.",
     optional: true,
     items: [
-      { name: "sauce hoisin", qty: 2, unit: "c. à s." },
-      { name: "sriracha", qty: 1, unit: "c. à s." },
+      { ref: "sauce-hoisin", qty: 2, unit: "c. à s." },
+      { ref: "sriracha", qty: 1, unit: "c. à s." },
     ],
   },
 ];
+
+/**
+ * Ce que le panier contient déjà en arrivant : le ceviche d'une visite précédente.
+ * Il partage trois denrées avec le phở — c'est là qu'on voit l'addition se faire.
+ */
+export const startingBasket: BasketLine[] = addToBasket(
+  [],
+  [
+    { ref: "filet-de-bar", qty: 600, unit: "g", note: "extra-frais" },
+    { ref: "citron-vert", qty: 8 },
+    { ref: "oignon-rouge", qty: 1, prep: "en fines lamelles" },
+    { ref: "coriandre", qty: 1, unit: "botte" },
+    { ref: "mais-geant", qty: 150, unit: "g" },
+  ],
+  { pantry },
+);
 
 export const steps: RecipeStep[] = [
   {

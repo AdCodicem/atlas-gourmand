@@ -135,7 +135,7 @@
 .nuance {
   font: italic 13.5px var(--font-display);
   color: var(--text-muted);
-  margin-left: 6px;
+  margin-left: 2px;
 }
 .flag {
   font: var(--text-caption) var(--font-body);

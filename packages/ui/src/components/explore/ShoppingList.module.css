@@ -28,9 +28,105 @@
   padding: 0;
 }
 .shop li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   padding: 7px 0;
   border-bottom: 1px dashed var(--line-soft);
 }
 .shop li:last-child {
   border-bottom: none;
+}
+
+/* La quantité ouvre la ligne comme sur la page recette — l'unité, elle, reste discrète.
+   Pas de colonne fixe ici : une liste de courses se lit comme une phrase qu'on coche,
+   et le nom doit pouvoir se replier sans laisser une gouttière vide devant lui. */
+.qty {
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.qty em {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.nuance {
+  font: italic 13.5px var(--font-display);
+  color: var(--text-muted);
+  margin-left: 2px;
+}
+.empty {
+  font: italic 14px/1.45 var(--font-display);
+  color: var(--text-muted);
+  margin: 2px 0 0;
+  max-width: 42ch;
+}
+
+/* Retrait : le trait de plume habituel, poussé à droite de la ligne. Il ne grossit pas
+   au doigt — c'est son ::after qui va chercher la cible tactile, comme sur Tag. */
+.remove {
+  position: relative;
+  margin-left: auto;
+  flex: none;
+  display: inline-flex;
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  color: var(--text-faint);
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+.remove svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  fill: none;
+}
+.remove:hover {
+  color: var(--text-body);
+}
+.remove:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .remove::after {
+    content: "";
+    position: absolute;
+    inset: 50% 50%;
+    width: var(--hit-target);
+    height: var(--hit-target);
+    transform: translate(-50%, -50%);
+  }
+}
+
+.foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+.clear {
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 4px 2px;
+  font: var(--text-caption) var(--font-body);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: color var(--duration-fast) var(--ease-out);
+}
+.clear:hover {
+  color: var(--text-body);
+}
+.clear:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
 }

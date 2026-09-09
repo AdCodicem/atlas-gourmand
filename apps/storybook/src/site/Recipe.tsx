@@ -14,23 +14,28 @@ import {
 } from "@atlas-gourmand/ui";
 import { Clock, Pencil, ShoppingCart, Stamp as StampIcon } from "lucide-react";
 import { Icon } from "../icons";
-import { ingredientGroups, steps, type CookedStamp } from "./data";
+import { ingredientGroups, pantry, steps, type CookedStamp } from "./data";
 import type { ScreenId } from "./Header";
 import s from "./site.module.css";
 
 /** La recette que cet écran montre — la maquette n’en ouvre qu’une. */
 export const RECIPE_ID = "pho";
 
+/** Nombre de personnes pour lequel cette recette est écrite. */
+const BASE_SERVINGS = 4;
+
 export function Recipe({
   go,
   stamped,
   onStamp,
+  onAddToBasket,
 }: {
   go: (s: ScreenId) => void;
   stamped?: CookedStamp;
   onStamp: () => void;
+  onAddToBasket: (items: Ingredient[], servings: number, baseServings: number) => void;
 }) {
-  const [n, setN] = useState(4);
+  const [n, setN] = useState(BASE_SERVINGS);
   const [added, setAdded] = useState(false);
   const [picked, setPicked] = useState<Ingredient[]>(() =>
     ingredientGroups.flatMap((g) => g.items),
@@ -115,11 +120,18 @@ export function Recipe({
 
         <div className={s.recipeAside}>
           <Card className={s.recipeKit}>
-            <PortionCalculator value={n} onChange={setN} />
+            <PortionCalculator
+              value={n}
+              onChange={(v) => {
+                setN(v);
+                setAdded(false);
+              }}
+            />
             <div className={s.asideLabel}>Dans le sac à dos</div>
             <IngredientList
               ingredients={ingredientGroups}
-              baseServings={4}
+              pantry={pantry}
+              baseServings={BASE_SERVINGS}
               servings={n}
               collapsible
               onSelectionChange={(next) => {
@@ -132,7 +144,10 @@ export function Recipe({
                 full
                 icon={<Icon icon={ShoppingCart} />}
                 variant={added ? "secondary" : "primary"}
-                onClick={() => setAdded(true)}
+                onClick={() => {
+                  onAddToBasket(picked, n, BASE_SERVINGS);
+                  setAdded(true);
+                }}
               >
                 {added
                   ? "Dans ta liste de courses ✓"

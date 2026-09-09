@@ -1,11 +1,30 @@
-import { Card, ExplorerBadge, RecipeCard, ShoppingList, Stamp } from "@atlas-gourmand/ui";
+import {
+  Card,
+  ExplorerBadge,
+  RecipeCard,
+  ShoppingList,
+  Stamp,
+  type BasketLine,
+} from "@atlas-gourmand/ui";
 import { countries, recipes, type CookedStamp, type DemoRecipe } from "./data";
 import s from "./site.module.css";
 
 /** Les pays déjà tamponnés avant cette visite — les quatre badges du carnet. */
 const EXPLORED = countries.slice(0, 4);
 
-export function Profile({ openRecipe, cooked }: { openRecipe: () => void; cooked: CookedStamp[] }) {
+export function Profile({
+  openRecipe,
+  cooked,
+  basket,
+  onRemove,
+  onClear,
+}: {
+  openRecipe: () => void;
+  cooked: CookedStamp[];
+  basket: BasketLine[];
+  onRemove: (ref: string) => void;
+  onClear: () => void;
+}) {
   // Les tampons gagnés pendant la visite, la plus fraîche escale en tête.
   const journal = cooked
     .map((c) => ({ stamp: c, recipe: recipes.find((r) => r.id === c.id) }))
@@ -92,16 +111,7 @@ export function Profile({ openRecipe, cooked }: { openRecipe: () => void; cooked
             ))}
           </div>
         </section>
-        <ShoppingList
-          items={[
-            { id: "1", label: "400 g de nouilles bánh phở" },
-            { id: "2", label: "800 g de plat de côte" },
-            { id: "3", label: "60 g de gingembre frais" },
-            { id: "4", label: "3 étoiles d'anis" },
-            { id: "5", label: "1 botte de coriandre & basilic thaï" },
-            { id: "6", label: "3 c. à s. de nuoc-mâm" },
-          ]}
-        />
+        <ShoppingList items={basket} onRemove={onRemove} onClear={onClear} />
       </div>
     </main>
   );

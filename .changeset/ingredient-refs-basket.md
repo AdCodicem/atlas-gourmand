@@ -1,0 +1,17 @@
+---
+"@atlas-gourmand/ui": minor
+---
+
+**Rupture d'API.** Un ingrédient référence une denrée au lieu de la nommer, et la liste de courses additionne les recettes.
+
+Le commentaire sortait du nom : « gîte de bœuf à trancher fin », « œuf (pour le bò tái) ». C'est lisible sur la page, mais illisible pour un panier — la denrée y devient introuvable, et deux recettes qui demandent le même bœuf ne se retrouvent jamais. Un ingrédient s'écrit désormais `{ ref, qty, unit?, prep?, note? }` : `ref` désigne la denrée au **catalogue** (`Pantry` = `Record<ref, Foodstuff>`, un `Foodstuff` étant `{ name, aisle, plural?, whole?, calibre? }`), qui vit du côté des données et se passe à `IngredientList` par la prop `pantry`. Le catalogue fournit le nom et les accords, la recette gardant le dernier mot sur chacun — l'orthographe du carnet gagne, comme pour `countryLabel()`. Les propriétés de la denrée (`plural`, `whole`, `calibre`) remontent naturellement au catalogue : l'œuf se vend en calibres quelle que soit la recette qui l'emploie.
+
+Ce qui n'est pas la denrée s'écrit en italique à côté du nom, jamais dedans, et se sépare en deux selon ce qu'il devient au marché : **`prep`** est le geste ou l'usage propres à cette recette (« à trancher fin », « pour le bò tái ») et ne quitte pas la page — on n'achète pas du bœuf tranché fin ; **`note`** est le critère d'achat (« bien mûre », « le plus doux ») et suit la denrée jusqu'au panier. Sur une même ligne le critère précède le geste. Une variante n'hérite ni du `plural` ni du `prep` de l'ingrédient — la denrée a changé, le geste aussi — mais continue d'hériter de `whole` et `calibre`.
+
+Nouveau module de logique pure `basket.ts` : `addToBasket(basket, items, { pantry, servings, baseServings })` fusionne des ingrédients en `BasketLine[]`, `removeFromBasket(basket, ref)` retire une denrée, `formatLine(line)` écrit la ligne. Le regroupement se fait sur la `ref`, jamais sur le nom, et c'est le nom du catalogue qui s'affiche : au marché on cherche la denrée, pas la formulation d'une recette. Chaque ajout **additionne** — repasser sur une recette y remet la même dose. Les unités métriques se ramènent à leur base (g/kg → g, ml/cl/dl/l → ml) et le reste cohabite sur la ligne (« 300 g + 2 tranches ») : une cuillère n'est pas un volume. Rien n'est arrondi à l'ajout, seulement à l'affichage — trois tiers de cuillère font une cuillère, pas trois quarts. Les critères d'achat distincts se cumulent, le geste est laissé sur la recette.
+
+`ShoppingList` prend désormais ce panier (`items: BasketLine[]`, l'ancien `{ id, label }` disparaît avec le type `ShoppingListItem`) et le met en forme elle-même : quantité, denrée, critères d'achat en italique. `onRemove` pose un retrait au bout de chaque ligne — la coche part avec, pour que la denrée ne revienne pas barrée d'avance — et `onClear` un « tout effacer » en pied de liste ; sans eux la liste ne fait que grandir. Une liste vide le dit au lieu de s'afficher blanche.
+
+Exports nouveaux : `hydrateIngredient`, `addToBasket`, `removeFromBasket`, `formatLine`, `DEMO_PANTRY`, et les types `Aisle`, `Foodstuff`, `Pantry`, `BasketLine`, `BasketAmount`, `BasketOptions`.
+
+Dans la maquette, la liste de courses traverse enfin les écrans : `App` la tient à côté du carnet de tampons, la page recette y verse la sélection courante à l'échelle affichée, et le profil l'affiche — pré-garnie d'une visite précédente, pour qu'on voie les citrons verts s'additionner.
