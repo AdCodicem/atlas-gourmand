@@ -15,7 +15,9 @@ const meta: Meta<typeof Waypoint> = {
           "« d'où ça vient ». Cliquable (`onClick` ou `href`), il ouvre `AtlasMap` au même endroit — c'est son usage normal.\n\n" +
           "**La même carte que la mappemonde** : feuille, pli en huit, froissage léger et punaise sont partagés avec `AtlasMap` " +
           "(`map/sheet.module.css`), à la façon du `field.module.css` d'Input et Select. La géographie vient donc aussi de " +
-          "`@atlas-gourmand/ui/world-map` ; sans cet import, la vignette montre le quadrillage et l'épingle reste juste. Le pays y prend l'encre de l'épingle (`ink`), et non la sienne : la vignette ne montre qu'un lieu, elle n'a pas à le situer dans un atlas colorié.\n\n" +
+          "`@atlas-gourmand/ui/world-map` ; sans cet import, la vignette montre le quadrillage et l'épingle reste juste. Le pays y prend l'encre de l'épingle (`ink`), et non la sienne : la vignette ne montre qu'un lieu, elle n'a pas à le situer dans un atlas colorié. " +
+          "Papier et punaise relèvent de la même règle que sur la mappemonde — la matière photoréaliste d'un objet collé dans le carnet, jamais une surface d'UI — " +
+          "et l'usure du papier s'efface de même sous `prefers-contrast: more`.\n\n" +
           '**Cadrage** : `frame="region"` (défaut) ouvre une fenêtre autour du lieu, assez large pour que le trait de côte ' +
           'reste lisible ; `frame="country"` recule jusqu\'au pays entier — utile quand le lieu ne dit rien à lui seul.\n\n' +
           "**Voix** : le lieu garde sa langue et ses diacritiques (« Hanoï », « Náxos », « Hồ Chí Minh-Ville »). " +

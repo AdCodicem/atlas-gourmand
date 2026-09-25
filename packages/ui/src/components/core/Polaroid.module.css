@@ -3,6 +3,10 @@
   container-type: inline-size;
   /* Unité de dessin des fixations (attach.module.css) : le mm de film. */
   --att-unit: var(--pf-mm);
+  /* Le bord dessiné est la bordure de 1px, au-delà de la boîte de remplissage
+     où se placent les fixations : le trombone s'y pince, sa languette arrière
+     disparaît derrière le cadre au lieu d'en recouvrir le filet. */
+  --att-edge: -1px;
   position: relative;
   box-sizing: border-box;
   display: block;

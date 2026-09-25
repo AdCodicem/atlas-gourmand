@@ -1,11 +1,13 @@
 /* ===== Fixations — « posé à la main » sur la page =====
-   Partagé par Polaroid et StoryCard. Toute la géométrie dérive de
-   `--att-unit`, l'unité de dessin que pose le composant hôte (le millimètre
-   de film pour le Polaroid, une valeur fluide pour la note manuscrite).
+   Scotch, agrafe, punaise, trombone ; partagé par les objets collés (Polaroid,
+   StoryCard, Photo). Toute la géométrie dérive de `--att-unit`, l'unité de
+   dessin que pose le composant hôte (le millimètre de film pour le Polaroid,
+   une valeur fluide pour la note manuscrite).
 
-   Unique écart documenté aux règles de marque (readme, VISUAL FOUNDATIONS) :
-   matière photoréaliste — scotch translucide, reflets métal/plastique en
-   dégradés subtils, ombres portées neutres et douces. Jamais sur une surface UI. */
+   Règle des objets collés (readme, VISUAL FOUNDATIONS, « Transparence/blur ») :
+   seule la matière photoréaliste d'un objet collé dans le carnet a droit à la
+   transparence et aux dégradés — ici scotch translucide, reflets métal/plastique
+   en dégradés subtils, ombres portées neutres et douces. Jamais sur une surface UI. */
 .att {
   position: absolute;
   pointer-events: none;
@@ -20,25 +22,27 @@
   width: 100%;
   height: 100%;
 }
+/* Dans les angles, l'écart le long du bord (x) et l'écart au bord (y) valent
+   `--att-inset` — sauf pour une fixation qui les distingue (le trombone). */
 .atTop {
   left: 50%;
   top: var(--att-top);
 }
 .atTopLeft {
-  left: var(--att-inset);
-  top: var(--att-inset);
+  left: var(--att-inset-x, var(--att-inset));
+  top: var(--att-inset-y, var(--att-inset));
 }
 .atTopRight {
-  left: calc(100% - var(--att-inset));
-  top: var(--att-inset);
+  left: calc(100% - var(--att-inset-x, var(--att-inset)));
+  top: var(--att-inset-y, var(--att-inset));
 }
 .atBottomLeft {
-  left: var(--att-inset);
-  top: calc(100% - var(--att-inset));
+  left: var(--att-inset-x, var(--att-inset));
+  top: calc(100% - var(--att-inset-y, var(--att-inset)));
 }
 .atBottomRight {
-  left: calc(100% - var(--att-inset));
-  top: calc(100% - var(--att-inset));
+  left: calc(100% - var(--att-inset-x, var(--att-inset)));
+  top: calc(100% - var(--att-inset-y, var(--att-inset)));
 }
 
 /* Scotch : deux finitions, même découpe (bords déchirés, torn ends). */
@@ -84,7 +88,8 @@
   );
 }
 /* Ruban translucide jauni — le papier se voit au travers, reflet en travers,
-   lisière d'adhésif plus dense. L'écart photoréaliste documenté du composant. */
+   lisière d'adhésif plus dense. La seule fixation qui laisse voir le papier au
+   travers — matière d'objet collé, voir la règle en tête de fichier. */
 .tapeTranslucent {
   --tape-body: color-mix(in srgb, var(--att-ink) 45%, transparent);
   --tape-edge: color-mix(in srgb, var(--att-ink) 65%, transparent);
@@ -142,10 +147,33 @@
   height: calc(9.75 * var(--att-unit));
   filter: drop-shadow(1px 2px 2.2px rgba(43, 38, 32, 0.28));
 }
+/* Trombone : fil d'acier nu, pincé à cheval sur le bord. La boîte est centrée
+   sur le point où il croise le bord (voir attach.tsx) : c'est là qu'on
+   l'ancre, et c'est autour de lui qu'il tourne. Toujours perpendiculaire au
+   bord, près de l'angle il reste debout — d'où un écart au bord nul, à
+   `--att-edge` près : l'hôte dont le bord dessiné ne tombe pas sur sa boîte
+   de remplissage l'y pose (−1px pour une bordure de 1px, qui est au-delà),
+   sans quoi la languette arrière mordrait sur cette bordure. */
+.paperclip {
+  --att-ink: color-mix(in oklch, var(--ink-500) 78%, var(--ink-300));
+  --att-glint: rgba(252, 249, 241, 0.78);
+  --att-top: var(--att-edge, 0px);
+  --att-inset-x: calc(6 * var(--att-unit));
+  --att-inset-y: var(--att-edge, 0px);
+  width: calc(7 * var(--att-unit));
+  height: calc(32 * var(--att-unit));
+  filter: drop-shadow(0 1px 1px rgba(43, 38, 32, 0.32));
+}
+/* Retourné sur le bord bas : l'ombre, tournée avec lui, doit repartir vers le bas. */
+.paperclip.atBottomLeft,
+.paperclip.atBottomRight {
+  filter: drop-shadow(0 -1px 1px rgba(43, 38, 32, 0.32));
+}
 
 /* ===== Encres de fixation (`attachInk`) — doivent rester après les fixations :
    la classe d'encre posée sur une fixation l'emporte alors sur sa matière par
-   défaut (ambre du scotch, acier de l'agrafe, charbon de la punaise). ===== */
+   défaut (ambre du scotch, acier de l'agrafe, charbon de la punaise, acier nu
+   du trombone — qu'une encre gaine de plastique). ===== */
 .black {
   --att-ink: var(--visa-black);
 }

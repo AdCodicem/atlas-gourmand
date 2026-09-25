@@ -96,9 +96,9 @@
    c'est cette boîte que l'hôte ancre par le bas — c'est la pointe qui dit le
    lieu, pas le centre du dessin.
 
-   Matière photoréaliste d'un objet posé dans le carnet : même écart documenté
-   que les fixations de Polaroid et StoryCard (readme, VISUAL FOUNDATIONS),
-   jamais étendu à une surface d'interface. */
+   Matière photoréaliste d'un objet posé dans le carnet : elle relève de la règle
+   des objets collés au même titre que les fixations de Polaroid, StoryCard et
+   Photo (readme, VISUAL FOUNDATIONS), jamais étendue à une surface d'interface. */
 .mark {
   position: absolute;
   inset: 0;
@@ -242,10 +242,10 @@
 }
 
 /* ===== Usure du papier =====
-   Troisième écart documenté aux règles « pas de dégradés / pas de
-   transparence » (readme, VISUAL FOUNDATIONS), de la même famille que le
-   froissage de StoryCard : matière photoréaliste d'un objet posé dans le
-   carnet — jamais une surface UI. Une carte routière se plie en huit : trois
+   Règle des objets collés (readme, VISUAL FOUNDATIONS) : seule la matière
+   photoréaliste d'un objet posé dans le carnet échappe à « pas de dégradés /
+   pas de transparence » — jamais une surface UI. Même famille que le
+   froissage de StoryCard. Une carte routière se plie en huit : trois
    plis verticaux, un horizontal. Chacun prend la lumière d'un côté et l'ombre
    de l'autre, et aucun ne tombe tout à fait au quart — la graine les décale.
    Le froissage (`.crumple`) passe dessous : ce sont les faux plis qu'une carte

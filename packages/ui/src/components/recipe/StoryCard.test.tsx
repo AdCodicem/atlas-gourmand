@@ -102,4 +102,14 @@ describe("StoryCard", () => {
     expect(tape?.parentElement?.tagName).toBe("ASIDE");
     expect(tape?.getAttribute("aria-hidden")).toBe("true");
   });
+
+  it("se laisse pincer d'un trombone, debout en haut à gauche, hors de la feuille découpée", () => {
+    const { container } = render(<StoryCard attach="paperclip">{RECIT}</StoryCard>);
+    const clip = container.querySelector('[data-attach="paperclip"]');
+    expect(clip?.getAttribute("data-at")).toBe("top-left");
+    const deg = Number(/rotate\((-?[\d.]+)deg\)/.exec(clip?.getAttribute("style") ?? "")?.[1]);
+    expect(Math.abs(deg)).toBeLessThanOrEqual(2.5);
+    expect(clip?.parentElement?.tagName).toBe("ASIDE");
+    expect(clip?.getAttribute("aria-hidden")).toBe("true");
+  });
 });

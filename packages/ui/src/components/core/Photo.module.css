@@ -1,0 +1,354 @@
+/* ===== Photo collée dans le carnet — tirage, page arrachée, carte postale =====
+   La figure tient deux choses : l'objet collé (.object) et, dessous, la légende
+   manuscrite écrite sur la page (figcaption). Les fixations vivent sur l'objet,
+   jamais sur la figure — sinon « bottom-* » se poserait sous la légende.
+
+   L'objet empile ses couches dans cet ordre : la feuille (.sheet) porte l'ombre
+   portée, le papier (.paper) la découpe (`clip-path`) et la dentelure (`mask`),
+   la plaque (.plate) la déchirure de l'encre — entre les deux déchirures, la
+   frange crème. L'ordre compte : `clip-path` et `mask` s'appliquent APRÈS
+   `filter` sur un même élément, l'ombre serait rognée avec le papier (même
+   leçon que StoryCard).
+
+   Matière photoréaliste d'un objet collé — plis, fibres, jaunissement,
+   rousseurs, virage sépia : elle relève de la règle des objets collés (readme,
+   VISUAL FOUNDATIONS), jamais étendue à une surface d'UI. D'où les quelques
+   couleurs en dur ci-dessous, du même ordre que celles des fixations. */
+.photo {
+  /* La légende se mesure à la figure ; l'objet, lui, est son propre conteneur. */
+  container-type: inline-size;
+  box-sizing: border-box;
+  display: block;
+  margin: 0;
+  max-width: 100%;
+}
+
+.object {
+  position: relative;
+  /* Le composant réagit à son conteneur, jamais au viewport. Les mesures de la
+     photo vivent donc sur ses enfants : un conteneur ne se cible pas lui-même. */
+  container-type: inline-size;
+  /* Unité de dessin des fixations (attach.module.css), fluide comme celle de
+     la note : un trombone de 24 unités fait 53 px sur une vignette, 77 en grand. */
+  --att-unit: clamp(2.2px, 0.8cqi, 3.2px);
+}
+
+/* Le trombone se pince sur le bord dessiné : sur un côté arraché ou gondolé,
+   ce bord rentre de quelques px (`--ph-grip`, moyenne tirée de la découpe). */
+.photo[data-edge="crumpled"]:not([data-postcard]) .object > [data-attach],
+.photo[data-torn-side="top"] .object > [data-at^="top"],
+.photo[data-torn-side="bottom"] .object > [data-at^="bottom"] {
+  --att-edge: var(--ph-grip, 0px);
+}
+
+/* Ombre neutre de papier posé, qui épouse la découpe de l'enfant. */
+.sheet {
+  filter: drop-shadow(0 1px 1px rgba(43, 38, 32, 0.12))
+    drop-shadow(0 4px 10px rgba(43, 38, 32, 0.11));
+}
+
+.paper {
+  position: relative;
+  /* Plis et vieillissement se composent dans la photo, pas sur la page. */
+  isolation: isolate;
+  /* Le papier sous l'encre : il ne se voit que dans la frange d'une page
+     arrachée et dans la marge d'une carte postale. */
+  background: var(--paper-0);
+}
+
+.plate {
+  position: relative;
+}
+
+/* L'image — rayée « croquis à venir » tant qu'il n'y en a pas. */
+.print {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background:
+    repeating-linear-gradient(-45deg, rgba(43, 38, 32, 0.05) 0 6px, transparent 6px 14px),
+    var(--surface-inset);
+}
+.img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* Proportions imposées : la photo est recadrée, jamais déformée. */
+.fill .img {
+  height: 100%;
+  object-fit: cover;
+}
+.ph {
+  font:
+    12px ui-monospace,
+    monospace;
+  color: var(--text-muted);
+  background: var(--paper-0);
+  padding: 3px 8px;
+  border-radius: 4px;
+  text-align: center;
+}
+
+/* ===== Page arrachée — les fibres de la frange =====
+   Couche sous la plaque, découpée (clip-path en ligne) entre le bord et la
+   déchirure de l'encre : les fibres ne se montrent que dans la frange, même
+   là où la déchirure traverse la marge d'une carte postale. */
+.fibres {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--paper-0);
+}
+
+/* ===== Froissé — bords cassés, centre lisible =====
+   Le relief de StoryCard, recentré sur le gris et composé en `soft-light` :
+   multiplié seul, il se perdrait dans l'image (voir crumple.tsx). Il court
+   dans une bande le long des bords qui s'efface vers le centre : la photo
+   reste nette là où on la regarde. La bande se mesure à l'objet, plus large
+   en « heavy » — mais jamais plus de 28 % d'un côté (le % d'un dégradé suit
+   sa propre ligne : la hauteur de haut en bas), pour qu'une photo basse
+   garde son centre. */
+.crumple {
+  --band: clamp(18px, 15cqi, 52px);
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--surface-card);
+  mix-blend-mode: soft-light;
+  /* Quatre dégradés additionnés : opaques au bord, nuls à `--band` du bord.
+     Seul l'alpha d'un masque compte, la teinte n'y joue aucun rôle. */
+  --fade: min(var(--band), 28%);
+  mask:
+    linear-gradient(to right, var(--ink-900), transparent var(--fade)),
+    linear-gradient(to left, var(--ink-900), transparent var(--fade)),
+    linear-gradient(to bottom, var(--ink-900), transparent var(--fade)),
+    linear-gradient(to top, var(--ink-900), transparent var(--fade));
+}
+.photo[data-edge-level="heavy"] .crumple {
+  --band: clamp(26px, 26cqi, 90px);
+}
+
+/* ===== Vieille carte postale =====
+   a) couleurs passées, virage sépia ; b) marge crème à bords dentelés ;
+   c) bords jaunis et rousseurs ; d) coins arrondis et usés, grain du papier. */
+.photo[data-postcard] .paper {
+  /* Marge crème autour de l'image. */
+  --pc-m: clamp(8px, 4.8cqi, 20px);
+  /* Crans de la dentelure : pas, rayon de l'encoche, centre au-delà du bord.
+     `--dk-k` (graine) les resserre ou les écarte d'une carte à l'autre. */
+  --dk-p: calc(clamp(7px, 3cqi, 12px) * var(--dk-k, 1));
+  --dk-r: calc(0.62 * var(--dk-p));
+  --dk-o: calc(0.3 * var(--dk-p));
+  --dk-on: var(--ink-900);
+  --dk-top: radial-gradient(
+      circle var(--dk-r) at 50% calc(-1 * var(--dk-o)),
+      transparent calc(var(--dk-r) - 0.6px),
+      var(--dk-on) var(--dk-r)
+    )
+    top / var(--dk-p) 100% round no-repeat;
+  --dk-bottom: radial-gradient(
+      circle var(--dk-r) at 50% calc(100% + var(--dk-o)),
+      transparent calc(var(--dk-r) - 0.6px),
+      var(--dk-on) var(--dk-r)
+    )
+    bottom / var(--dk-p) 100% round no-repeat;
+  --dk-left: radial-gradient(
+      circle var(--dk-r) at calc(-1 * var(--dk-o)) 50%,
+      transparent calc(var(--dk-r) - 0.6px),
+      var(--dk-on) var(--dk-r)
+    )
+    left / 100% var(--dk-p) no-repeat round;
+  --dk-right: radial-gradient(
+      circle var(--dk-r) at calc(100% + var(--dk-o)) 50%,
+      transparent calc(var(--dk-r) - 0.6px),
+      var(--dk-on) var(--dk-r)
+    )
+    right / 100% var(--dk-p) no-repeat round;
+  /* Taches de rousseur : couleur ici, taille et place tirées de la graine. */
+  --fox-1: rgba(139, 92, 38, 0.3);
+  --fox-2: rgba(139, 92, 38, 0.16);
+  --pc-ink: color-mix(in oklch, var(--visa-sepia) 45%, var(--visa-black));
+  background: color-mix(in oklch, var(--paper-0) 74%, var(--paper-2));
+  border-radius: clamp(3px, 1.6cqi, 7px);
+  mask: var(--dk-top), var(--dk-right), var(--dk-bottom), var(--dk-left);
+  mask-composite: intersect;
+}
+.photo[data-postcard="heavy"] .paper {
+  --fox-1: rgba(139, 88, 34, 0.36);
+  --fox-2: rgba(139, 92, 38, 0.18);
+  --pc-ink: color-mix(in oklch, var(--visa-sepia) 70%, var(--visa-black));
+  background: color-mix(in oklch, var(--paper-0) 58%, var(--paper-2));
+  border-radius: clamp(4px, 2.6cqi, 11px);
+}
+
+.photo[data-postcard] .plate {
+  padding: var(--pc-m);
+}
+
+/* Arrachée : le côté déchiré perd sa marge et sa dentelure — l'image va
+   jusqu'à la déchirure, frange comprise ; ses deux coins restent vifs. */
+.photo[data-postcard][data-torn-side="top"] .paper {
+  --dk-top: linear-gradient(var(--dk-on), var(--dk-on));
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+.photo[data-postcard][data-torn-side="right"] .paper {
+  --dk-right: linear-gradient(var(--dk-on), var(--dk-on));
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.photo[data-postcard][data-torn-side="bottom"] .paper {
+  --dk-bottom: linear-gradient(var(--dk-on), var(--dk-on));
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.photo[data-postcard][data-torn-side="left"] .paper {
+  --dk-left: linear-gradient(var(--dk-on), var(--dk-on));
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.photo[data-postcard][data-torn-side="top"] .plate {
+  padding-top: 0;
+}
+.photo[data-postcard][data-torn-side="right"] .plate {
+  padding-right: 0;
+}
+.photo[data-postcard][data-torn-side="bottom"] .plate {
+  padding-bottom: 0;
+}
+.photo[data-postcard][data-torn-side="left"] .plate {
+  padding-left: 0;
+}
+
+/* Couleurs passées : virage sépia, saturation et contraste en baisse — le
+   contraste abaissé remonte aussi les noirs et ternit les blancs. */
+.photo[data-postcard] .print {
+  filter: sepia(0.5) saturate(0.7) contrast(0.88);
+}
+.photo[data-postcard="heavy"] .print {
+  filter: sepia(0.82) saturate(0.62) contrast(0.8);
+}
+
+/* Légende imprimée de la carte, coin bas gauche, dans la marge sous l'image. */
+.printed {
+  display: block;
+  margin: calc(0.45 * var(--pc-m)) 0 calc(-0.35 * var(--pc-m));
+  font-family: var(--font-display);
+  font-size: clamp(10px, 3.5cqi, 13px);
+  font-variant-caps: small-caps;
+  letter-spacing: var(--tracking-label);
+  line-height: 1.25;
+  color: var(--pc-ink);
+}
+/* Arrachée par le bas : la légende remonte dans la marge haute. */
+.printedTop {
+  margin: calc(-0.35 * var(--pc-m)) 0 calc(0.45 * var(--pc-m));
+}
+
+/* Jaunissement, rousseurs, arêtes frottées et grain : une couche par-dessus
+   toute la carte, image comprise — une carte vieillit d'un seul tenant. */
+.age {
+  position: absolute;
+  inset: 0;
+  /* Les couches posées sur la carte reprennent ses coins arrondis : sous un
+     masque, Chrome ne rogne pas les enfants au rayon du parent, et le
+     jaunissement redessinerait un angle vif. */
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    var(--foxing, none),
+    radial-gradient(135% 130% at 50% 50%, transparent 56%, rgba(150, 112, 44, 0.15) 100%),
+    var(--texture-paper);
+  /* Arête frottée, plus claire, puis la tranche brunie juste en dedans. */
+  box-shadow:
+    inset 0 0 0 1px rgba(252, 249, 241, 0.45),
+    inset 0 0 6px rgba(150, 112, 44, 0.18);
+}
+.photo[data-postcard="heavy"] .age {
+  background:
+    var(--foxing, none), radial-gradient(60% 70% at 0% 100%, rgba(150, 112, 44, 0.18), transparent),
+    radial-gradient(55% 60% at 100% 0%, rgba(150, 112, 44, 0.15), transparent),
+    radial-gradient(130% 125% at 50% 50%, transparent 42%, rgba(150, 112, 44, 0.3) 100%),
+    var(--texture-paper);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(252, 249, 241, 0.55),
+    inset 0 0 14px rgba(150, 112, 44, 0.34);
+}
+
+/* Porte-filtres : hors flux, invisible, jamais lu. */
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* ===== Légende manuscrite — sur la page, sous l'objet collé ===== */
+.caption {
+  margin: var(--space-3) 0 0;
+  text-align: center;
+}
+/* Une fixation sur le bord bas dépasse sous la photo d'un tiers de trombone. */
+.photo[data-attach-low] .caption {
+  margin-top: calc(9 * clamp(2.2px, 0.8cqi, 3.2px));
+}
+.caption > span {
+  display: inline-block;
+  max-width: 100%;
+  font-family: var(--font-hand);
+  font-size: clamp(17px, 6.4cqi, 23px);
+  line-height: 1.25;
+  color: var(--ph-ink);
+  /* Épaisseur du feutre : Patrick Hand n'a qu'une graisse, le trait la gonfle. */
+  -webkit-text-stroke: 0.4px currentColor;
+}
+
+/* ===== Encres du marqueur de la légende ===== */
+.black {
+  --ph-ink: var(--visa-black);
+}
+.red {
+  --ph-ink: var(--visa-red);
+}
+.blue {
+  --ph-ink: var(--visa-blue);
+}
+.green {
+  --ph-ink: var(--visa-green);
+}
+.purple {
+  --ph-ink: var(--visa-purple);
+}
+.sepia {
+  --ph-ink: var(--visa-sepia);
+}
+.teal {
+  --ph-ink: var(--visa-teal);
+}
+.rust {
+  --ph-ink: var(--visa-rust);
+}
+.bordeaux {
+  --ph-ink: var(--visa-bordeaux);
+}
+
+/* Contraste renforcé : les textures s'effacent — plis, fibres, jaunissement,
+   rousseurs, virage sépia ; la photo retrouve ses vraies couleurs. Les
+   découpes restent (déchirure, frange, dentelure, coins), comme la note garde
+   sa déchirure. */
+@media (prefers-contrast: more) {
+  .crumple,
+  .fibres,
+  .age {
+    display: none;
+  }
+  .photo[data-postcard] .print {
+    filter: none;
+  }
+  .printed {
+    color: var(--text-body);
+  }
+}

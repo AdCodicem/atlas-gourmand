@@ -1,7 +1,8 @@
 /**
  * Graines déterministes des objets « posés à la main » — tampons, polaroïds,
- * notes. Le même texte donne toujours la même usure, la même déchirure et la
- * même inclinaison : un rendu stable d'une session à l'autre, jamais aléatoire.
+ * notes, photos. Le même texte donne toujours la même usure, la même
+ * déchirure, les mêmes plis et la même inclinaison : un rendu stable d'une
+ * session à l'autre, jamais aléatoire.
  */
 
 /** Hash stable d'une chaîne, positif. */

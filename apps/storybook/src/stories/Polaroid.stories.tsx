@@ -16,13 +16,16 @@ const meta: Meta<typeof Polaroid> = {
           "« le bouillon mijotait depuis 4 h du matin », pas « Bouillon de bœuf traditionnel ». Les noms de plats gardent leur langue et leurs diacritiques. " +
           "L'inclinaison de la légende est déterministe : la même légende penche toujours pareil.\n\n" +
           "**Fixations** : `attach` pose la photo à la main — `tape` (scotch, bords déchirés), " +
-          "`staple` (agrafe acier) ou `pin` (punaise à dôme). `attachAt` la place — un point unique (`top`, `top-left`, `top-right`, `bottom-left`, `bottom-right`) " +
+          "`staple` (agrafe acier), `pin` (punaise à dôme) ou `paperclip` (trombone). `attachAt` la place — un point unique (`top`, `top-left`, `top-right`, `bottom-left`, `bottom-right`) " +
           "ou deux fixations avec `corners` (haut gauche + haut droite) ou `diagonal` (haut gauche + bas droite) ; " +
-          "par défaut le scotch et la punaise se posent en haut, l'agrafe dans l'angle. `attachInk` la teinte — ambre, acier et charbon par défaut, " +
-          "l'une des neuf encres de tampon sinon. `attachFinish` ne joue que sur le scotch : `translucent` (ruban jauni, laisse voir le papier, défaut) " +
+          "par défaut le scotch et la punaise se posent en haut, l'agrafe et le trombone près de l'angle haut gauche. `attachInk` la teinte — ambre, acier, charbon et acier nu par défaut, " +
+          "l'une des neuf encres de tampon sinon (le trombone est alors gainé de plastique). `attachFinish` ne joue que sur le scotch : `translucent` (ruban jauni, laisse voir le papier, défaut) " +
           "ou `kraft` (papier crêpé mat et opaque, fines stries transversales). `attachAngle` fixe l'angle en degrés — " +
           "un décalage ajouté à l'angle naturel du point d'ancrage, à la place de la petite inclinaison déterministe ; c'est lui qui penche une punaise. " +
-          "Les fixations relèvent de l'unique écart documenté aux règles « pas de dégradés, pas de transparence » — matière d'objets posés, jamais de l'UI ; " +
+          "Le trombone, lui, _pince_ le bord : il en dépasse d'un tiers, reste perpendiculaire au bord même près de l'angle (il ne suit pas la diagonale), " +
+          "et se retourne sur le bord bas. Au-delà du bord on voit tout le fil ; sur la photo, seule la languette avant — l'autre passe derrière le papier. " +
+          "Penché par `attachAngle`, il pivote autour du point où il pince le bord. " +
+          "Les fixations relèvent de la règle des objets collés : seule la matière photoréaliste d'un objet collé dans le carnet échappe à « pas de dégradés, pas de transparence », jamais une surface d'UI ; " +
           "le kraft reste opaque, seul le translucide laisse voir le papier. Deux fixations maximum par photo.\n\n" +
           "**Objet « collé »** : c'est l'un des rares composants qui accepte un `tilt` (−3 à 2°, tokens `--tilt-1..3`). " +
           "Sans `image`, la fenêtre affiche le placeholder rayé « [croquis : …] » — l'imagerie de la marque reste le croquis de carnet.",
@@ -110,6 +113,72 @@ export const Fixations: Story = {
         caption="punaise rouge"
         imageNote="croquis"
       />
+      <Polaroid
+        width={230}
+        attach="paperclip"
+        tilt={-1.5}
+        caption="trombone, acier nu"
+        imageNote="croquis"
+      />
+      <Polaroid
+        width={230}
+        attach="paperclip"
+        attachInk="blue"
+        attachAt="top-right"
+        tilt={1.5}
+        caption="trombone gainé bleu"
+        imageNote="croquis"
+      />
+    </div>
+  ),
+};
+
+export const Trombone: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Le trombone pince le bord de la photo et en dépasse d'un tiers : au-delà du bord, les deux languettes et le coude ; " +
+          "sur la photo, la seule languette avant. Debout sur le bord haut, retourné sur le bord bas, " +
+          "penché par `attachAngle` autour du point où il pince le bord.",
+      },
+    },
+  },
+  render: () => (
+    <div style={{ display: "flex", gap: 34, flexWrap: "wrap", padding: "44px 8px 60px" }}>
+      <Polaroid
+        width={230}
+        attach="paperclip"
+        attachAt="top"
+        tilt={1}
+        caption="au milieu du bord"
+        imageNote="croquis"
+      />
+      <Polaroid
+        width={230}
+        attach="paperclip"
+        attachAt="bottom-right"
+        tilt={-1.5}
+        caption="retourné en bas"
+        imageNote="croquis"
+      />
+      <Polaroid
+        width={230}
+        attach="paperclip"
+        attachAngle={-14}
+        tilt={2}
+        caption="glissé de travers"
+        imageNote="croquis"
+      />
+      <Polaroid
+        width={230}
+        attach="paperclip"
+        attachInk="red"
+        attachAt="diagonal"
+        tilt={-1}
+        caption="gainés de rouge"
+        imageNote="croquis"
+      />
     </div>
   ),
 };
@@ -148,6 +217,14 @@ export const DeuxFixations: Story = {
         attachAt="corners"
         tilt={-1}
         caption="deux agrafes"
+        imageNote="croquis"
+      />
+      <Polaroid
+        width={230}
+        attach="paperclip"
+        attachAt="corners"
+        tilt={1.5}
+        caption="deux trombones"
         imageNote="croquis"
       />
     </div>

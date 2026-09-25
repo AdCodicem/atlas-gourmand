@@ -17,8 +17,8 @@ export type PolaroidInk =
  * film 108 × 86 mm, fenêtre 99 × 62) ; tous deux gardent la bande basse épaisse
  * où s'écrit la légende. Sans `image`, la fenêtre affiche le placeholder rayé
  * « [croquis : …] ». Objet « collé » : il accepte un `tilt` et une fixation
- * `attach` (scotch, agrafe, punaise), contrairement à l'UI fonctionnelle.
- * @startingPoint section="Core" subtitle="Photo instantanée, légende au marqueur, scotch ou agrafe — Instax et Wide" viewport="820x620"
+ * `attach` (scotch, agrafe, punaise, trombone), contrairement à l'UI fonctionnelle.
+ * @startingPoint section="Core" subtitle="Photo instantanée, légende au marqueur, scotch, agrafe, punaise ou trombone — Instax et Wide" viewport="820x620"
  */
 export interface PolaroidProps {
   /** Format du film : "instax" (portrait, défaut) | "wide" (paysage) */
@@ -33,19 +33,23 @@ export interface PolaroidProps {
   caption?: ReactNode;
   /** Encre du marqueur : "black" (charbon, défaut) ou l'une des 8 autres encres de tampon */
   ink?: PolaroidInk;
-  /** Fixation « posée à la main » : "tape" (scotch, bords déchirés) | "staple" (agrafe) | "pin" (punaise) — aucune par défaut */
+  /**
+   * Fixation « posée à la main » : "tape" (scotch, bords déchirés) | "staple" (agrafe) | "pin" (punaise)
+   * | "paperclip" (trombone, pincé sur le bord : il en dépasse d'un tiers) — aucune par défaut
+   */
   attach?: PolaroidAttach;
   /**
    * Où la poser : un point unique ("top" | "top-left" | "top-right" | "bottom-left" | "bottom-right"),
    * ou deux fixations avec "corners" (haut gauche + haut droite) | "diagonal" (haut gauche + bas droite) —
-   * défaut : "top" pour le scotch et la punaise, "top-left" pour l'agrafe
+   * défaut : "top" pour le scotch et la punaise, "top-left" pour l'agrafe et le trombone. Le trombone
+   * reste perpendiculaire au bord qu'il pince : debout sur le bord haut, même près de l'angle, retourné sur le bord bas.
    */
   attachAt?: PolaroidAttachAt;
-  /** Teinte de la fixation — défaut : ambre jauni (scotch), acier sépia (agrafe), charbon (punaise) */
+  /** Teinte de la fixation — défaut : ambre jauni (scotch), acier sépia (agrafe), charbon (punaise), acier nu (trombone, qu'une encre gaine de plastique) */
   attachInk?: PolaroidInk;
-  /** Finition du scotch — "translucent" (ruban jauni, laisse voir le papier, défaut) | "kraft" (papier crêpé mat, opaque). Sans effet sur staple/pin. */
+  /** Finition du scotch — "translucent" (ruban jauni, laisse voir le papier, défaut) | "kraft" (papier crêpé mat, opaque). Sans effet sur staple/pin/paperclip. */
   attachFinish?: PolaroidAttachFinish;
-  /** Angle de la fixation, en degrés — ajouté à l'angle naturel du point d'ancrage (0 en haut, ±45 dans les angles) à la place de la petite inclinaison déterministe. Ex. 18 penche la punaise. */
+  /** Angle de la fixation, en degrés — ajouté à l'angle naturel du point d'ancrage (0 en haut, ±45 dans les angles ; trombone : 0 en haut, 180 en bas) à la place de la petite inclinaison déterministe. Ex. 18 penche la punaise. */
   attachAngle?: number;
   /** Largeur du cadre en px (défaut 260 en instax, 440 en wide) — la hauteur suit le format */
   width?: number;

@@ -15,6 +15,18 @@ export {
   type PolaroidInk,
 } from "./components/core/Polaroid";
 export {
+  Photo,
+  type PhotoProps,
+  type PhotoEdge,
+  type PhotoEdgeLevel,
+  type PhotoTornSide,
+  type PhotoPostcard,
+  type PhotoInk,
+  type PhotoAttach,
+  type PhotoAttachAt,
+  type PhotoAttachFinish,
+} from "./components/core/Photo";
+export {
   Stamp,
   STAMP_SHAPES,
   type StampProps,

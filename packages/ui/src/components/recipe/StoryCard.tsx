@@ -7,6 +7,7 @@ import {
   type AttachFinish,
   type AttachInk,
 } from "../core/attach";
+import { CrumpleFilter, type CrumpleSettings } from "../core/crumple";
 import { hashStr, jitter, seededRandom } from "../../seed";
 
 export type StoryCardAttach = Attach;
@@ -21,7 +22,7 @@ export type StoryCardCrumple = boolean | "light" | "heavy";
  * Une feuille arrachée d'un carnet, posée dans la page : bords déchirés,
  * papier légèrement chiffonné, réglure horizontale sous le récit écrit à la
  * main. Objet « collé » comme le Polaroid : il s'incline et accepte une
- * fixation (scotch, agrafe, punaise). Déchirure, plis et inclinaison dérivent
+ * fixation (scotch, agrafe, punaise, trombone). Déchirure, plis et inclinaison dérivent
  * d'une graine déterministe (titre + lieu) — la même note se froisse toujours
  * pareil, jamais d'aléatoire au rendu.
  * @startingPoint section="Recette" subtitle="Note manuscrite sur papier froissé, feuille arrachée du carnet" viewport="720x480"
@@ -42,76 +43,35 @@ export interface StoryCardProps {
   hand?: boolean;
   /** Froissage du papier : true/"light" (défaut), "heavy" (feuille reprise plusieurs fois), false (papier lisse) */
   crumple?: StoryCardCrumple;
-  /** Fixation « posée à la main » : "tape" (scotch) | "staple" (agrafe) | "pin" (punaise) — aucune par défaut */
+  /** Fixation « posée à la main » : "tape" (scotch) | "staple" (agrafe) | "pin" (punaise) | "paperclip" (trombone, pincé sur le bord) — aucune par défaut */
   attach?: StoryCardAttach;
   /**
    * Où la poser : un point unique ("top" | "top-left" | "top-right" | "bottom-left" | "bottom-right"),
    * ou deux fixations avec "corners" | "diagonal" — défaut : "top" pour le scotch
-   * et la punaise, "top-left" pour l'agrafe
+   * et la punaise, "top-left" pour l'agrafe et le trombone (toujours perpendiculaire
+   * au bord qu'il pince, retourné sur le bord bas)
    */
   attachAt?: StoryCardAttachAt;
-  /** Teinte de la fixation — défaut : ambre jauni (scotch), acier sépia (agrafe), charbon (punaise) */
+  /** Teinte de la fixation — défaut : ambre jauni (scotch), acier sépia (agrafe), charbon (punaise), acier nu (trombone, qu'une encre gaine de plastique) */
   attachInk?: StoryCardInk;
-  /** Finition du scotch — "translucent" (défaut) | "kraft". Sans effet sur staple/pin. */
+  /** Finition du scotch — "translucent" (défaut) | "kraft". Sans effet sur staple/pin/paperclip. */
   attachFinish?: StoryCardAttachFinish;
-  /** Angle de la fixation, en degrés — remplace la petite inclinaison déterministe */
+  /** Angle de la fixation, en degrés — ajouté à l'angle naturel du point d'ancrage (trombone : 0 en haut, 180 en bas), à la place de la petite inclinaison déterministe */
   attachAngle?: number;
   /** Rotation degrés — objet « collé dans le carnet ». Par défaut une inclinaison déterministe ≤ 1,2° ; `0` pose la feuille droite. */
   tilt?: number;
   style?: CSSProperties;
 }
 
-/** Plis du papier — un seul curseur : amplitude du relief et profondeur de l'ombre. */
-const CRUMPLE = {
+/**
+ * Plis du papier — un seul curseur : amplitude du relief et profondeur de
+ * l'ombre. Le relief lui-même (turbulence éclairée en rasant, multipliée sur
+ * la feuille) est partagé avec la carte et la photo : `core/crumple.tsx`.
+ */
+const CRUMPLE: Record<"light" | "heavy", CrumpleSettings> = {
   light: { freq: "0.013 0.016", octaves: 4, relief: 1.6, depth: 0.3 },
   heavy: { freq: "0.010 0.013", octaves: 5, relief: 2.7, depth: 0.48 },
-} as const;
-
-/**
- * Relief du papier froissé — `turbulence` (et non `fractalNoise`) parce que ses
- * passages par zéro forment justement des arêtes : ce sont les plis. Éclairé en
- * rasant, il donne creux sombres et crêtes claires, que la couche ci-dessus
- * multiplie sur le papier. `diffuseConstant` ramène la surface plane à ~1 pour
- * que le papier non plié ne soit pas assombri ; `feComponentTransfer` remonte
- * le plancher pour doser la profondeur des plis.
- */
-function CrumpleFilter({
-  id,
-  seed,
-  level,
-}: {
-  id: string;
-  seed: number;
-  level: keyof typeof CRUMPLE;
-}) {
-  const { freq, octaves, relief, depth } = CRUMPLE[level];
-  return (
-    <filter id={id} x="0" y="0" width="100%" height="100%">
-      <feTurbulence
-        type="turbulence"
-        baseFrequency={freq}
-        numOctaves={octaves}
-        seed={seed % 9973}
-        result="folds"
-      />
-      <feDiffuseLighting
-        in="folds"
-        surfaceScale={relief}
-        diffuseConstant="1.12"
-        lightingColor="#ffffff"
-        result="lit"
-      >
-        <feDistantLight azimuth="228" elevation="58" />
-      </feDiffuseLighting>
-      <feComponentTransfer in="lit" result="soft">
-        <feFuncR type="linear" slope={depth} intercept={1 - depth} />
-        <feFuncG type="linear" slope={depth} intercept={1 - depth} />
-        <feFuncB type="linear" slope={depth} intercept={1 - depth} />
-      </feComponentTransfer>
-      <feComposite in="soft" in2="SourceGraphic" operator="in" />
-    </filter>
-  );
-}
+};
 
 /**
  * Contour d'une feuille arrachée, en `clip-path`. Le long du bord la position
@@ -182,7 +142,7 @@ export function StoryCard({
       </div>
       {level && (
         <svg className={styles.defs} aria-hidden="true" focusable="false">
-          <CrumpleFilter id={fid} seed={seed} level={level} />
+          <CrumpleFilter id={fid} seed={seed} {...CRUMPLE[level]} />
         </svg>
       )}
       {attach && (

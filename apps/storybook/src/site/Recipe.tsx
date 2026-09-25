@@ -3,6 +3,7 @@ import {
   Button,
   Card,
   IngredientList,
+  Photo,
   PortionCalculator,
   Polaroid,
   RecipeSteps,
@@ -14,6 +15,7 @@ import {
 } from "@atlas-gourmand/ui";
 import { Clock, Pencil, ShoppingCart, Stamp as StampIcon } from "lucide-react";
 import { Icon } from "../icons";
+import hoanKiem from "../assets/photos/hoan-kiem.jpg";
 import { ingredientGroups, pantry, steps, type CookedStamp } from "./data";
 import type { ScreenId } from "./Header";
 import s from "./site.module.css";
@@ -102,12 +104,30 @@ export function Recipe({
         <div className={s.recipeStory}>
           <StoryCard icon={<Icon icon={Pencil} size={22} />} place="Hà Nội, mars 2026">
             J'ai goûté ce phở un matin de brume, rue Bát Đàn. La patronne servait depuis 4 h du
-            matin, le bouillon fumait plus que le trottoir — et personne ne parlait : on écoutait la
-            soupe. Sa version se transmet de mère en fille depuis trois générations.
+            matin, le bouillon fumait plus que le trottoir — et personne ne parlait&nbsp;: on
+            écoutait la soupe. Sa version se transmet de mère en fille depuis trois générations.
           </StoryCard>
+          {/* La carte postale du lieu, rapportée du voyage et glissée à côté
+              du récit : la brume qu'il raconte, imprimée. Le plat, c'est le
+              Polaroid de tête ; elle, elle montre l'endroit. Le trombone pince
+              l'angle extérieur, loin de la bande du Polaroid au-dessus. */}
+          <div className={s.recipePostcard}>
+            <Photo
+              image={hoanKiem}
+              alt="La tour de la Tortue au milieu du lac Hoàn Kiếm, dans la brume du matin"
+              postcard
+              postcardCaption="HÀ NỘI — Le lac Hoàn Kiếm"
+              attach="paperclip"
+              attachAt="top-right"
+              tilt={2}
+              width={300}
+              caption="la brume de mon premier matin"
+            />
+          </div>
           {/* Le repère prolonge le récit : on vient de lire où, la carte le
               montre — et l'ouvre en grand. */}
           <Waypoint
+            className={s.recipeWaypoint}
             place="Hanoï"
             country="Việt Nam"
             lat={21.03}

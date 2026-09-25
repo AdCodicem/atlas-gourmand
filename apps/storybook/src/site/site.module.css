@@ -547,8 +547,35 @@
 .recipePhoto {
   grid-area: photo;
 }
+/* Le carnet de route : le récit, la carte postale du lieu, puis le repère, dans
+   l'ordre du DOM à toutes les tailles. Mobile : les trois l'un sous l'autre, la
+   carte postale à la taille d'un souvenir glissé dans le carnet — pas d'une
+   illustration pleine largeur, le Polaroid de tête garde ce rang. Dès 768 elle
+   se colle à côté du récit, dont elle montre la brume, et le repère passe
+   dessous sur toute la largeur. */
 .recipeStory {
   grid-area: story;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+/* Le trombone dépasse du bord haut d'un tiers de sa longueur, un peu plus du
+   côté que l'inclinaison soulève : la case lui garde sa place, pour qu'il ne
+   morde ni sur la note ni sur le Polaroid au-dessus. */
+.recipePostcard {
+  display: flex;
+  justify-content: center;
+  padding-top: 20px;
+}
+@media (min-width: 768px) {
+  .recipeStory {
+    grid-template-columns: minmax(0, 1fr) clamp(220px, 38%, 290px);
+    align-items: start;
+    gap: 28px;
+  }
+  .recipeWaypoint {
+    grid-column: 1 / -1;
+  }
 }
 .recipeSteps {
   grid-area: steps;

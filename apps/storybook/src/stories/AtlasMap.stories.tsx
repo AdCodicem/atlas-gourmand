@@ -41,9 +41,10 @@ const meta: Meta<typeof AtlasMap> = {
           '`feTurbulence` éclairé en rasant, comme celui de StoryCard. `wear="heavy"` creuse un peu les plis, appuie le ' +
           "froissage et ajoute les coins frottés d'une carte qui a vraiment voyagé — sans jamais quadriller la géographie. " +
           "Sur une feuille étroite, l'usure légère lâche les plis : ils sont tracés en pixels, leur trait ne rétrécit pas " +
-          "avec la carte, et une vignette s'en trouverait barrée. C'est le troisième écart documenté aux règles " +
-          "« pas de dégradés, pas de transparence » (après les fixations et le froissage de StoryCard) : de la matière d'objet " +
-          "posé dans le carnet, jamais une surface UI. Tout s'efface sous `prefers-contrast: more`.\n\n" +
+          "avec la carte, et une vignette s'en trouverait barrée. Ce papier relève, comme les fixations et le froissage de " +
+          "StoryCard, de la règle des objets collés : seule la matière photoréaliste d'un objet posé dans le carnet échappe à " +
+          "« pas de dégradés, pas de transparence », jamais une surface d'UI — les punaises et la pince à mémo en relèvent " +
+          "au titre des fixations. Toute l'usure du papier s'efface sous `prefers-contrast: more`.\n\n" +
           "**Responsive** : la carte suit son *conteneur*, pas la fenêtre. Large elle s'allonge (1.95), " +
           "moyenne elle passe en 16/9, étroite elle devient un 4/3 et laisse tomber les étiquettes pour ne garder que les épingles.\n\n" +
           "**Voix** : les noms de plats gardent leur langue et leurs diacritiques sur les étiquettes ; " +

@@ -2,6 +2,7 @@ import { useId, useMemo, type CSSProperties, type ReactNode } from "react";
 import styles from "./sheet.module.css";
 import { hasWorldMap, worldMap } from "./geo";
 import { latAtY, lonAtX, project, type Box } from "./projection";
+import { CrumpleFilter, type CrumpleSettings } from "../core/crumple";
 import { hashStr, jitter, seededRandom } from "../../seed";
 
 /** Les neuf encres du carnet, telles qu'une épingle ou un pays peut les porter. */
@@ -264,8 +265,9 @@ export function MapCanvas({
  * qui a poussé de travers, le lieu n'a pas bougé.
  *
  * `clip` remplace la tête par une pince à mémo : de quoi tenir une photo.
- * Matière photoréaliste d'un objet posé dans le carnet — même écart documenté
- * que les fixations de `Polaroid` (readme, VISUAL FOUNDATIONS).
+ * Matière photoréaliste d'un objet posé dans le carnet — elle relève de la
+ * règle des objets collés au même titre que les fixations de `Polaroid`,
+ * `StoryCard` et `Photo` (readme, VISUAL FOUNDATIONS).
  */
 export function PinMark({
   ink,
@@ -403,56 +405,16 @@ export function foldVars(seed: string): CSSProperties {
   } as CSSProperties;
 }
 
-/** Froissage — un seul curseur : amplitude du relief, profondeur de l'ombre. */
-const CRUMPLE = {
+/**
+ * Froissage — un seul curseur : amplitude du relief, profondeur de l'ombre.
+ * Le relief est celui de `StoryCard` (`core/crumple.tsx`) : une carte qu'on
+ * plie et replie ne garde pas que ses huit plis droits, elle se chiffonne
+ * entre eux.
+ */
+const CRUMPLE: Record<"light" | "heavy", CrumpleSettings> = {
   light: { freq: "0.019 0.024", octaves: 4, relief: 1.5, depth: 0.3 },
   heavy: { freq: "0.014 0.018", octaves: 5, relief: 2.6, depth: 0.46 },
-} as const;
-
-/**
- * Relief du papier chiffonné, repris de `StoryCard` : `turbulence` (et non
- * `fractalNoise`) parce que ses passages par zéro forment des arêtes — ce sont
- * les plis. Éclairé en rasant, il donne creux sombres et crêtes claires, que la
- * couche du dessus multiplie sur la carte. Une carte qu'on plie et replie ne
- * garde pas que ses huit plis droits : elle se chiffonne entre eux.
- */
-function CrumpleFilter({
-  id,
-  seed,
-  level,
-}: {
-  id: string;
-  seed: number;
-  level: "light" | "heavy";
-}) {
-  const { freq, octaves, relief, depth } = CRUMPLE[level];
-  return (
-    <filter id={id} x="0" y="0" width="100%" height="100%">
-      <feTurbulence
-        type="turbulence"
-        baseFrequency={freq}
-        numOctaves={octaves}
-        seed={seed % 9973}
-        result="folds"
-      />
-      <feDiffuseLighting
-        in="folds"
-        surfaceScale={relief}
-        diffuseConstant="1.12"
-        lightingColor="#ffffff"
-        result="lit"
-      >
-        <feDistantLight azimuth="228" elevation="58" />
-      </feDiffuseLighting>
-      <feComponentTransfer in="lit" result="soft">
-        <feFuncR type="linear" slope={depth} intercept={1 - depth} />
-        <feFuncG type="linear" slope={depth} intercept={1 - depth} />
-        <feFuncB type="linear" slope={depth} intercept={1 - depth} />
-      </feComponentTransfer>
-      <feComposite in="soft" in2="SourceGraphic" operator="in" />
-    </filter>
-  );
-}
+};
 
 export function Wear({ level, seed = "" }: { level: MapWear; seed?: string }): ReactNode {
   const fid = `wr${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
@@ -466,7 +428,7 @@ export function Wear({ level, seed = "" }: { level: MapWear; seed?: string }): R
         aria-hidden="true"
       />
       <svg className={styles.defs} aria-hidden="true" focusable="false">
-        <CrumpleFilter id={fid} seed={hashStr(seed)} level={heavy ? "heavy" : "light"} />
+        <CrumpleFilter id={fid} seed={hashStr(seed)} {...CRUMPLE[heavy ? "heavy" : "light"]} />
       </svg>
     </>
   );
