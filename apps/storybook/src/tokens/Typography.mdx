@@ -1,14 +1,16 @@
 import { Meta } from "@storybook/addon-docs/blocks";
 
-<Meta title="Tokens/Typographie" />
+<Meta title="Tokens/Typography" />
 
-# Typographie
+# Typography
 
-Trois familles, toutes couvrant le sous-ensemble vietnamien (diacritiques ậ ế ữ ơ đ…) :
+Three families, all covering the Vietnamese subset (diacritics ậ ế ữ ơ đ…):
 
-- **Lora** (`--font-display`) — titres et récits ; l'italique porte la voix « carnet ».
-- **Be Vietnam Pro** (`--font-body`) — UI et corps de texte.
-- **Patrick Hand** (`--font-hand`) — annotations manuscrites, **toujours ≥ 17px**.
+- **Lora** (`--font-display`) — titles and stories; the italic carries the "journal" voice.
+- **Be Vietnam Pro** (`--font-body`) — UI and body text.
+- **Patrick Hand** (`--font-hand`) — handwritten annotations, **always ≥ 17px**.
+
+The specimens below are the site's own copy, in French.
 
 <div style={{ display: "grid", gap: 20, padding: "24px 0" }}>
   <div style={{ font: "600 46px/1.15 var(--font-display)" }}>Embarque pour Hanoï — hero 46</div>
@@ -16,14 +18,14 @@ Trois familles, toutes couvrant le sous-ensemble vietnamien (diacritiques ậ �
   <div style={{ font: "600 26px/1.15 var(--font-display)" }}>Dernières escales — h2 26</div>
   <div style={{ font: "600 20px/1.15 var(--font-display)" }}>La route à suivre — h3 20</div>
   <div style={{ font: "italic 500 17px/1.6 var(--font-display)", color: "var(--ink-700)" }}>
-    Récit : J'ai goûté ce phở un matin de brume, rue Bát Đàn… — body-lg 17 italique
+    Récit : J'ai goûté ce phở un matin de brume, rue Bát Đàn… — body-lg 17 italic
   </div>
   <div style={{ font: "15px/1.6 var(--font-body)" }}>
     UI par défaut : des recettes récoltées sur la route, racontées comme elles ont été goûtées. —
     body-md 15
   </div>
   <div style={{ font: "13.5px var(--font-body)", color: "var(--ink-500)" }}>
-    Méta et légendes : 45 min · plutôt facile · pour 4 à 6 — body-sm 13,5
+    Méta et légendes : 45 min · plutôt facile · pour 4 à 6 — body-sm 13.5
   </div>
   <div
     style={{
@@ -33,7 +35,7 @@ Trois familles, toutes couvrant le sous-ensemble vietnamien (diacritiques ậ �
       width: "fit-content",
     }}
   >
-    annotation manuscrite — hand-md 19, jamais sous 17px
+    annotation manuscrite — hand-md 19, never below 17px
   </div>
   <div
     style={{
@@ -47,15 +49,15 @@ Trois familles, toutes couvrant le sous-ensemble vietnamien (diacritiques ậ �
   </div>
 </div>
 
-## Échelle
+## Scale
 
-| Token                                   | Taille          | Usage                     |
-| --------------------------------------- | --------------- | ------------------------- |
-| `--text-hero`                           | 46px            | héros (Lora 600)          |
-| `--text-h1` / `--text-h2` / `--text-h3` | 34 / 26 / 20px  | titres                    |
-| `--text-body-lg`                        | 17px            | récits, paragraphes longs |
-| `--text-body-md`                        | 15px            | UI par défaut             |
-| `--text-body-sm`                        | 13.5px          | méta, légendes            |
-| `--text-caption`                        | 12px            | mentions                  |
-| `--text-hand-md` / `--text-hand-lg`     | 19 / 24px       | manuscrit (minimum 17px)  |
-| `--tracking-stamp` / `--tracking-label` | 0.09em / 0.05em | capitales tampon / labels |
+| Token                                   | Size            | Use                        |
+| --------------------------------------- | --------------- | -------------------------- |
+| `--text-hero`                           | 46px            | heroes (Lora 600)          |
+| `--text-h1` / `--text-h2` / `--text-h3` | 34 / 26 / 20px  | headings                   |
+| `--text-body-lg`                        | 17px            | stories, long paragraphs   |
+| `--text-body-md`                        | 15px            | default UI                 |
+| `--text-body-sm`                        | 13.5px          | meta, captions             |
+| `--text-caption`                        | 12px            | notices                    |
+| `--text-hand-md` / `--text-hand-lg`     | 19 / 24px       | handwriting (17px minimum) |
+| `--tracking-stamp` / `--tracking-label` | 0.09em / 0.05em | stamp capitals / labels    |

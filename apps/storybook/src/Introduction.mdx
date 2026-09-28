@@ -4,32 +4,34 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 # Atlas Gourmand — Design system
 
-Site de recettes de cuisine du monde, pensé comme le **carnet de route d'un explorateur** :
-papier crème, encre sépia, tampons de visa, annotations manuscrites — le tout dans une
-exécution moderne (grilles nettes, UI sobre, interactions précises).
+A world-cuisine recipe site, designed as an **explorer's travel journal**: cream paper, sepia ink,
+visa stamps, handwritten annotations — all in a modern execution (clean grids, restrained UI,
+precise interactions).
 
-## Fondamentaux de contenu
+## Content fundamentals
 
-- **Tutoiement**, ton complice et aventurier : « Embarque pour Hanoï », « Ton carnet de route ».
-- Voix de l'explorateur qui partage : anecdotes à la 1re personne dans les Carnets de route.
-- **Noms de plats en langue d'origine, diacritiques respectés** : Phở bò, Bún chả, Mole poblano.
-  Description française en dessous.
-- Casse : phrases normales. CAPITALES réservées aux tampons et petits labels.
-- **Pas d'emoji.** Les glyphes « voyage » viennent des icônes Lucide (stroke 1.75), jamais d'emoji.
-- Microcopy concrète et sensorielle : « 45 min · plutôt facile · pour 4 à 6 ».
+The site speaks French to a francophone audience; the examples below are its actual copy.
 
-## Règles visuelles non négociables
+- **Tutoiement** (informal _tu_), a knowing, adventurous tone: « Embarque pour Hanoï », « Ton carnet de route ».
+- The voice of an explorer who shares: first-person anecdotes in the travel journals.
+- **Dish names in their original language, diacritics respected**: Phở bò, Bún chả, Mole poblano.
+  French description below.
+- Case: sentence case. CAPITALS are reserved for stamps and small labels.
+- **No emoji.** "Travel" glyphs come from Lucide icons (stroke 1.75), never from emoji.
+- Concrete, sensory microcopy: « 45 min · plutôt facile · pour 4 à 6 ».
 
-- Jamais de blanc pur ni de noir pur — papiers `--paper-0..3`, encres `--ink-900..300`.
-- Un seul bouton primaire (`--visa-red`) par vue.
-- Pas de dégradés décoratifs, pas d'ombres colorées, pas de transparence/blur — le papier est opaque.
-  Seule exception, la règle des objets collés : la matière photoréaliste des objets collés dans le
-  carnet (fixations, froissages, papier de la carte, tirage de `Photo`), jamais une surface d'UI.
-- La rotation `--tilt-1..3` (−3° à 2°) est réservée aux objets « collés dans le carnet »
-  (tampons, polaroïds, photos, post-its), jamais à l'UI fonctionnelle.
-- Le tampon visa (`Stamp`) est la signature visuelle : 10 formes × 9 encres, toujours un motif illustré du pays.
+## Non-negotiable visual rules
 
-## Consommer le design system
+- Never pure white or pure black — papers `--paper-0..3`, inks `--ink-900..300`.
+- A single primary button (`--visa-red`) per view.
+- No decorative gradients, no colored shadows, no transparency/blur — paper is opaque.
+  The only exception is the pasted-objects rule: the photoreal material of objects pasted into the
+  journal (fasteners, crumples, map paper, `Photo`'s print), never a UI surface.
+- The `--tilt-1..3` rotation (−3° to 2°) is reserved for objects "pasted into the journal"
+  (stamps, polaroids, photos, post-its), never for functional UI.
+- The visa stamp (`Stamp`) is the visual signature: 10 shapes × 9 inks, always an illustrated motif of the country.
+
+## Consuming the design system
 
 ```bash
 pnpm add @atlas-gourmand/tokens @atlas-gourmand/ui

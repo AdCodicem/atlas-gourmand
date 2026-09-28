@@ -1,15 +1,14 @@
 /**
- * Correspondance « nom de pays écrit à la main » → code ISO 3166-1 alpha-2.
+ * Mapping from "country name as written by hand" → ISO 3166-1 alpha-2 code.
  *
- * Le contenu du carnet nomme les pays comme on les nomme dans une phrase —
- * « Việt Nam », « Grèce », « Vietnam », parfois en anglais. Les jeux de données
- * géographiques, eux, sont indexés par code. Ce module fait le pont, et il est
- * partagé par les silhouettes de tampon (`motifs.tsx`) et la mappemonde
- * (`components/map/geo.ts`) pour que les deux reconnaissent exactement les
- * mêmes graphies.
+ * Components identify a country by its code (`countryCode`) and only display its
+ * name. The journal's content, though, names countries the way you'd name them in
+ * a sentence — « Việt Nam », « Grèce », « Vietnam », sometimes in English. This
+ * module bridges the two for `lookupCountryCode()` / `lookupCountry()`
+ * (`components/map/geo.ts`), for a caller that only has a name.
  */
 
-/** Minuscules sans diacritiques — « Việt Nam » et « Viêt Nam » se rejoignent. */
+/** Lowercase without diacritics — « Việt Nam » and « Viêt Nam » end up equal. */
 export function normalizeName(s: string): string {
   return s
     .normalize("NFD")
@@ -20,15 +19,15 @@ export function normalizeName(s: string): string {
     .trim();
 }
 
-/** Clé de comparaison : la normalisation, sans espaces ni ponctuation. */
+/** Comparison key: the normalized name, without spaces or punctuation. */
 export const countryKey = (s: string): string => normalizeName(s).replace(/[\s'’.\-,]/g, "");
 
 /**
- * Index des graphies acceptées pour une liste de codes ISO2. Les noms viennent
- * d'`Intl.DisplayNames` (français puis anglais), c'est-à-dire de CLDR : aucune
- * table de noms à maintenir ici. `extra` ajoute les graphies portées par le jeu
- * de données lui-même, qui priment — Natural Earth écrit « Viêt Nam » là où
- * CLDR écrit « Vietnam », et les deux doivent répondre.
+ * Index of the accepted spellings for a list of ISO2 codes. The names come from
+ * `Intl.DisplayNames` (French, then English), that is from CLDR: no name table
+ * to maintain here. `extra` adds the spellings carried by the dataset itself,
+ * which take precedence — Natural Earth writes « Viêt Nam » where CLDR writes
+ * « Vietnam », and both must resolve.
  */
 export function buildIsoIndex(
   codes: readonly string[],
@@ -41,14 +40,14 @@ export function buildIsoIndex(
     try {
       names = new Intl.DisplayNames([locale], { type: "region" });
     } catch {
-      continue; // Intl indisponible : les codes ISO2 restent utilisables
+      continue; // Intl unavailable: ISO2 codes remain usable
     }
     for (const cc of codes) {
       try {
         const name = names.of(cc.toUpperCase());
         if (name && name !== cc.toUpperCase()) index.set(countryKey(name), cc);
       } catch {
-        // code non reconnu par CLDR — accessible via son code brut
+        // code not recognized by CLDR — still reachable through its raw code
       }
     }
   }

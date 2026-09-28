@@ -39,10 +39,18 @@ export function Home({
             <span className={s.sketchNote}>[croquis : street food, marché de Hàng Bè]</span>
           </div>
           <span className={s.heroStampA}>
-            <Stamp country="Việt Nam" region="Hanoï" size={136} tilt={-6} />
+            <Stamp countryCode="VN" country="Việt Nam" region="Hanoï" size={136} tilt={-6} />
           </span>
           <span className={s.heroStampB}>
-            <Stamp shape="rect" ink="blue" country="Mexique" region="Puebla" size={150} tilt={3} />
+            <Stamp
+              shape="rect"
+              ink="blue"
+              countryCode="MX"
+              country="Mexique"
+              region="Puebla"
+              size={150}
+              tilt={3}
+            />
           </span>
         </div>
       </section>
@@ -72,9 +80,9 @@ export function Home({
           <span className={s.hand}>déplie la carte</span>
         </div>
         <div className={s.homeMap}>
-          {/* Carte en lecture seule : elle est pilotée depuis l'écran, qui la
-              tient sur le monde entier — le moindre geste emmène vers l'écran
-              Carte plutôt que de zoomer ici. */}
+          {/* Read-only map: it is driven from the screen, which holds it on
+              the whole world — the slightest gesture leads to the Map screen
+              rather than zooming here. */}
           <AtlasMap
             places={places}
             view={{ level: "world" }}
@@ -82,7 +90,7 @@ export function Home({
             onSelectPlace={() => go("map")}
             crumbs={false}
             maxPins={9}
-            seed="accueil"
+            seed="home"
             label="Aperçu de la carte des recettes"
           />
           <div className={s.homeMapFoot}>
@@ -105,9 +113,9 @@ export function Home({
           </div>
           <div className={s.badgeRow}>
             {countries.slice(0, 3).map((c) => (
-              <ExplorerBadge key={c.country} {...c} />
+              <ExplorerBadge key={c.countryCode} {...c} />
             ))}
-            <ExplorerBadge country="Pérou" explored={false} />
+            <ExplorerBadge countryCode="PE" country="Pérou" explored={false} />
           </div>
         </div>
       </section>

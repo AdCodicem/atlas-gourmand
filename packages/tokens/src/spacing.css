@@ -1,5 +1,5 @@
 :root {
-  /* ===== Espacement (base 4px) ===== */
+  /* ===== Spacing (4px base) ===== */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -11,23 +11,23 @@
   --space-12: 48px;
   --space-16: 64px;
 
-  /* ===== Rayons ===== */
-  --radius-sm: 6px; /* inputs, chips carrés */
-  --radius-md: 10px; /* boutons, petites cartes */
-  --radius-lg: 14px; /* cartes recette */
+  /* ===== Radii ===== */
+  --radius-sm: 6px; /* inputs, square chips */
+  --radius-md: 10px; /* buttons, small cards */
+  --radius-lg: 14px; /* recipe cards */
   --radius-pill: 999px;
 
-  /* ===== Conteneurs ===== */
+  /* ===== Containers ===== */
   --container-max: 1160px;
-  --container-pad: clamp(16px, 4vw, 32px); /* 16 sur téléphone, 32 dès 800px */
-  --hit-target: 44px; /* taille tactile minimale */
+  --container-pad: clamp(16px, 4vw, 32px); /* 16 on a phone, 32 from 800px up */
+  --hit-target: 44px; /* minimum touch target size */
 
-  /* ===== Points de rupture =====
-     Une media query ne sait pas lire une custom property : ces valeurs sont
-     répétées en dur dans les `@media`. Ces tokens en restent la référence
-     unique (et s'utilisent tels quels côté JS avec matchMedia). */
-  --bp-xs: 480px; /* grand téléphone — les grilles passent à 2 colonnes */
-  --bp-sm: 768px; /* tablette portrait */
-  --bp-md: 1024px; /* laptop — les colonnes latérales reviennent */
-  --bp-lg: 1280px; /* le conteneur 1160 respire de chaque côté */
+  /* ===== Breakpoints =====
+     A media query cannot read a custom property: these values are hardcoded
+     again in every `@media`. These tokens remain their single reference
+     (and can be used as-is on the JS side with matchMedia). */
+  --bp-xs: 480px; /* large phone — grids go to 2 columns */
+  --bp-sm: 768px; /* portrait tablet */
+  --bp-md: 1024px; /* laptop — the side columns come back */
+  --bp-lg: 1280px; /* the 1160 container gets breathing room on each side */
 }

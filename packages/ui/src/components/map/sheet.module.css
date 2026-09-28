@@ -1,18 +1,19 @@
-/* ===== La feuille de carte — partagée par AtlasMap et Waypoint =====
-   Le papier, la géographie, le pli, le froissage, l'épingle dessinée et la rose
-   des vents. Chaque hôte y pose ensuite ce qui lui est propre : le fil d'Ariane
-   et les étiquettes pour la mappemonde, la légende de lieu pour le repère de la
-   page recette. (Même partage que `field.module.css` entre Input et Select.) */
+/* ===== The map sheet — shared by AtlasMap and Waypoint =====
+   The paper, the geography, the fold, the crumple, the drawn pin and the
+   compass rose. Each host then lays on it what belongs to it alone: the
+   breadcrumb and the labels for the world map, the place caption for the
+   recipe page's waypoint. (Same sharing as `field.module.css` between Input
+   and Select.) */
 .sheet {
   position: relative;
   overflow: hidden;
-  /* Ce qui est posé sur le papier se mesure au papier : l'usure, les étiquettes
-     et la rose réagissent à la feuille, pas au bloc qui l'entoure — dans un
-     Waypoint large, la vignette ne fait que 56 % de la largeur du repère. */
+  /* What is laid on the paper is measured against the paper: the wear, the
+     labels and the rose react to the sheet, not to the block around it — in a
+     wide Waypoint, the vignette is only 56% of the waypoint's width. */
   container-type: inline-size;
-  /* Le froissage se multiplie dans la feuille, pas sur la page. */
+  /* The crumple multiplies within the sheet, not onto the page. */
   isolation: isolate;
-  background: var(--surface-inset); /* la mer */
+  background: var(--surface-inset); /* the sea */
   border: 1px solid var(--border-soft);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
@@ -28,35 +29,36 @@
   height: 100%;
 }
 
-/* Le cadrage : un seul `transform` sur toute la géographie, que la transition
-   fait glisser d'un niveau à l'autre. */
+/* The framing: a single `transform` on the whole geography, which the
+   transition slides from one level to the next. */
 .cam {
   transform-box: view-box;
   transform-origin: 0 0;
   transition: transform var(--duration-base) var(--ease-out);
 }
 
-/* Méridiens et parallèles — le quadrillage de l'atlas, par-dessus les terres :
-   sous elles il s'arrêterait à chaque côte. Trait fin et pointillé, assez pâle
-   pour qu'on lise les frontières au travers. */
+/* Meridians and parallels — the atlas grid, over the landmasses: under them
+   it would stop at every coastline. Thin dashed line, pale enough for the
+   borders to read through it. */
 .graticule {
   fill: none;
-  /* L'encre estompée des filigranes, et non le filet sable : par-dessus les
-     terres — qui sont déjà crème — un trait plus pâle qu'elles ne se voit pas. */
+  /* The faded ink of watermarks, not the sand-colored hairline: over the
+     landmasses — which are already cream — a line paler than they are doesn't
+     show. */
   stroke: var(--ink-300);
   stroke-width: 0.9;
   stroke-dasharray: 4 4.5;
 }
 
-/* Graduations en degrés, le long des bords de la feuille. */
+/* Degree graduations, along the edges of the sheet. */
 .degrees {
   fill: var(--text-muted);
   font-family: var(--font-body);
   letter-spacing: var(--tracking-label);
 }
 
-/* Les traits de côte gardent leur épaisseur quel que soit le zoom : c'est une
-   carte imprimée, pas un dessin qu'on agrandit. */
+/* Coastlines keep their thickness whatever the zoom: this is a printed map,
+   not a drawing being blown up. */
 .country {
   fill: var(--surface-card);
   stroke: var(--ink-300);
@@ -65,8 +67,9 @@
   transition: fill var(--duration-fast) var(--ease-out);
 }
 
-/* Un pays qui porte une recette est teinté de SON encre (sheet.tsx la tire de
-   son code ISO) : la carte se lit comme un atlas colorié, pays par pays. */
+/* A country that carries a recipe is tinted with ITS ink (sheet.tsx draws it
+   from its ISO code): the map reads like a hand-colored atlas, country by
+   country. */
 .country[data-visited] {
   fill: color-mix(in oklch, var(--pin-soft) 88%, var(--pin-ink));
   stroke: var(--ink-500);
@@ -80,25 +83,25 @@
   fill: color-mix(in oklch, var(--pin-soft) 76%, var(--pin-ink));
 }
 
-/* Le pays au centre de la vue se marque surtout par son trait : une part
-   d'encre de plus dans le fond suffit à le détacher, et la carte reste claire —
-   le charbon, mêlé plus franchement, tournerait à l'aplat gris. */
+/* The country at the center of the view is marked mostly by its stroke: one
+   more part of ink in the fill is enough to set it apart, and the map stays
+   light — charcoal, mixed in more boldly, would turn into a flat gray. */
 .country[data-focus] {
   fill: color-mix(in oklch, var(--pin-soft) 70%, var(--pin-ink));
   stroke: var(--pin-ink);
   stroke-width: 1.4;
 }
 
-/* ===== L'épingle dessinée =====
-   Une punaise de bureau, vue de face et plantée de travers : tête bombée prenant
-   la lumière en haut à gauche, aiguille qui file vers le papier, petite ombre de
-   contact là où elle entre. Elle remplit la boîte que lui pose son hôte, et
-   c'est cette boîte que l'hôte ancre par le bas — c'est la pointe qui dit le
-   lieu, pas le centre du dessin.
+/* ===== The drawn pin =====
+   An office pushpin, seen from the front and planted crooked: a domed head
+   catching the light at the top left, a needle running down to the paper, a
+   small contact shadow where it goes in. It fills the box its host gives it,
+   and that box is what the host anchors by its bottom — the point says where
+   the place is, not the center of the drawing.
 
-   Matière photoréaliste d'un objet posé dans le carnet : elle relève de la règle
-   des objets collés au même titre que les fixations de Polaroid, StoryCard et
-   Photo (readme, VISUAL FOUNDATIONS), jamais étendue à une surface d'interface. */
+   Photoreal material of an object laid in the journal: it falls under the
+   pasted-objects rule just like the fasteners of Polaroid, StoryCard and
+   Photo (readme, VISUAL FOUNDATIONS), and is never extended to a UI surface. */
 .mark {
   position: absolute;
   inset: 0;
@@ -121,7 +124,7 @@
   overflow: visible;
 }
 
-/* L'ombre portée sur le papier, au pied de l'aiguille. */
+/* The shadow cast on the paper, at the foot of the needle. */
 .contact {
   fill: rgba(43, 38, 32, 0.22);
 }
@@ -139,7 +142,7 @@
   fill: rgba(253, 250, 243, 0.55);
 }
 
-/* La pince à mémo : la fente où glisse la photo, et l'arête du ressort. */
+/* The memo clip: the slit the photo slides into, and the ridge of the spring. */
 .slit {
   fill: none;
   stroke: var(--pin-metal-lo);
@@ -154,7 +157,7 @@
   stroke-linecap: round;
 }
 
-/* Encres d'épingle et de pays — les neuf encres de tampon. */
+/* Pin and country inks — the nine stamp inks. */
 .red {
   --pin-ink: var(--visa-red);
   --pin-soft: var(--visa-red-soft);
@@ -192,14 +195,14 @@
   --pin-soft: var(--visa-bordeaux-soft);
 }
 
-/* ===== Rose des vents =====
-   Imprimée sur le papier : elle ne suit pas le zoom. */
+/* ===== Compass rose =====
+   Printed on the paper: it doesn't follow the zoom. */
 .rose {
   position: absolute;
   left: var(--space-3);
   bottom: var(--space-3);
-  /* Elle suit la feuille sans suivre le zoom : une grande carte porte une
-     grande rose, mais approcher un pays ne la fait pas grossir. */
+  /* It follows the sheet without following the zoom: a big map carries a big
+     rose, but zooming in on a country doesn't make it grow. */
   width: clamp(64px, 8.5cqw, 98px);
   pointer-events: none;
 }
@@ -235,21 +238,21 @@
 .roseN {
   fill: var(--ink-500);
   font-family: var(--font-body);
-  /* En unités du viewBox : la lettre grandit avec la rose, pas avec l'écran. */
+  /* In viewBox units: the letter grows with the rose, not with the screen. */
   font-size: 8.4px;
   font-weight: var(--weight-medium);
   letter-spacing: var(--tracking-label);
 }
 
-/* ===== Usure du papier =====
-   Règle des objets collés (readme, VISUAL FOUNDATIONS) : seule la matière
-   photoréaliste d'un objet posé dans le carnet échappe à « pas de dégradés /
-   pas de transparence » — jamais une surface UI. Même famille que le
-   froissage de StoryCard. Une carte routière se plie en huit : trois
-   plis verticaux, un horizontal. Chacun prend la lumière d'un côté et l'ombre
-   de l'autre, et aucun ne tombe tout à fait au quart — la graine les décale.
-   Le froissage (`.crumple`) passe dessous : ce sont les faux plis qu'une carte
-   prend entre les vrais. Tout disparaît sous `prefers-contrast: more`. */
+/* ===== Paper wear =====
+   Pasted-objects rule (readme, VISUAL FOUNDATIONS): only the photoreal
+   material of an object laid in the journal escapes "no gradients / no
+   transparency" — never a UI surface. Same family as StoryCard's crumple.
+   A road map folds in eight: three vertical folds, one horizontal. Each one
+   catches the light on one side and the shadow on the other, and none falls
+   exactly on the quarter — the seed offsets them. The crumple (`.crumple`)
+   goes underneath: those are the false creases a map picks up between the
+   real folds. Everything disappears under `prefers-contrast: more`. */
 .crumple {
   position: absolute;
   inset: 0;
@@ -258,7 +261,7 @@
   mix-blend-mode: multiply;
 }
 
-/* Porte-filtres : hors flux, invisible, jamais lu. */
+/* Filter holder: out of the flow, invisible, never read out. */
 .defs {
   position: absolute;
   width: 0;
@@ -266,9 +269,9 @@
   overflow: hidden;
 }
 
-/* Les plis et le vieillissement des bords sont deux couches distinctes
-   (`--folds`, `--edges`) : `.heavy` les rejoue plus profondes, et une feuille
-   étroite peut lâcher les plis sans perdre le reste du papier. */
+/* The folds and the aging of the edges are two separate layers (`--folds`,
+   `--edges`): `.heavy` replays them deeper, and a narrow sheet can drop the
+   folds without losing the rest of the paper. */
 .wear {
   position: absolute;
   inset: 0;
@@ -302,14 +305,14 @@
       rgba(255, 252, 244, 0.5) calc(var(--fold-h) + 0.7px),
       transparent calc(var(--fold-h) + 7px)
     );
-  /* bords jaunis par les années passées pliée au fond d'une poche */
+  /* edges yellowed by years spent folded at the bottom of a pocket */
   --edges: radial-gradient(125% 118% at 50% 50%, transparent 56%, rgba(146, 112, 46, 0.09) 100%);
   background: var(--folds), var(--edges), var(--texture-paper);
 }
 
-/* Carte de terrain : plis plus creusés, coins frottés, jaunissement plus large.
-   « Plus creusés » reste une nuance — c'est le même papier vu de plus près,
-   pas un quadrillage noir tiré par-dessus la géographie. */
+/* Field map: deeper folds, rubbed corners, wider yellowing. "Deeper" stays a
+   nuance — it's the same paper seen up close, not a black grid drawn over the
+   geography. */
 .heavy {
   --folds:
     linear-gradient(
@@ -346,11 +349,11 @@
     radial-gradient(125% 118% at 50% 50%, transparent 48%, rgba(146, 112, 46, 0.13) 100%);
 }
 
-/* Feuille étroite : les plis sont dessinés en pixels, leur trait ne rétrécit
-   pas avec la carte — sur une vignette ils barrent la géographie au lieu de la
-   marquer. L'usure légère les lâche donc et ne garde que le froissage, le
-   jaunissement et le grain. La carte de terrain les garde : c'est ce qu'on lui
-   demande, et on ne la met pas dans une vignette. */
+/* Narrow sheet: the folds are drawn in pixels, their stroke doesn't shrink
+   with the map — on a vignette they bar the geography instead of marking it.
+   Light wear therefore drops them and keeps only the crumple, the yellowing
+   and the grain. The field map keeps them: that's what it's asked for, and it
+   doesn't get put in a vignette. */
 @container (max-width: 400px) {
   .wear:not(.heavy) {
     --folds: none;

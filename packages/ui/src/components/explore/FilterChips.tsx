@@ -3,18 +3,20 @@ import { Tag, type TagInk } from "../core/Tag";
 import styles from "./FilterChips.module.css";
 
 export interface FilterChipOption {
+  /** English key — what `selected` and `onToggle` speak, never displayed */
   id: string;
+  /** Displayed text */
   label: string;
   ink?: TagInk;
 }
 
-/** Rangée de filtres multi-sélection (pays, difficulté, temps, régime). */
+/** A row of multi-select filters (country, difficulty, time, diet). */
 export interface FilterChipsProps {
-  /** Libellé du groupe, en capitales */
+  /** Group label, in capitals */
   label?: string;
-  /** Chaînes ou { id, label, ink } */
-  options: Array<string | FilterChipOption>;
-  /** Ids sélectionnés */
+  /** The filters — the id is always explicit, a label never serves as a key */
+  options: FilterChipOption[];
+  /** Selected ids */
   selected?: string[];
   onToggle?: (id: string) => void;
   style?: CSSProperties;
@@ -30,19 +32,16 @@ export function FilterChips({
   return (
     <div className={styles.filters} style={style} role="group" aria-label={label}>
       {label && <span className={styles.label}>{label}</span>}
-      {options.map((o) => {
-        const opt = typeof o === "string" ? { id: o, label: o, ink: undefined } : o;
-        return (
-          <Tag
-            key={opt.id}
-            ink={opt.ink ?? "neutral"}
-            selected={selected.includes(opt.id)}
-            onClick={() => onToggle?.(opt.id)}
-          >
-            {opt.label}
-          </Tag>
-        );
-      })}
+      {options.map((opt) => (
+        <Tag
+          key={opt.id}
+          ink={opt.ink ?? "neutral"}
+          selected={selected.includes(opt.id)}
+          onClick={() => onToggle?.(opt.id)}
+        >
+          {opt.label}
+        </Tag>
+      ))}
     </div>
   );
 }

@@ -9,7 +9,7 @@
   "tokensGlob": "src/*.css",
   "buildCmd": "pnpm -F \"@atlas-gourmand/ui...\" build",
   "titleMap": {
-    "Site/Maquette": null
+    "Site/Mockup": null
   },
   "overrides": {
     "PortionCalculator": { "cardMode": "column" },

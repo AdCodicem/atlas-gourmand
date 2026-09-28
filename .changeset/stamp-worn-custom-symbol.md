@@ -2,4 +2,4 @@
 "@atlas-gourmand/ui": patch
 ---
 
-L'usure d'encre des tampons s'applique désormais aussi au symbole custom passé en `children` : il était jusqu'ici rendu hors du SVG, donc net et parfaitement centré au milieu d'un tampon usé. Il reçoit le même filtre (même graine, mêmes réglages, grain et bavure ramenés à l'échelle pixel du tampon) et, en `worn="heavy"`, la double frappe fantôme.
+Stamp ink wear now also applies to the custom symbol passed as `children`: until now it was rendered outside the SVG, so it stayed crisp and perfectly centered in the middle of a worn stamp. It now gets the same filter (same seed, same settings, grain and bleed brought back to the stamp's pixel scale) and, with `worn="heavy"`, the ghost double strike.

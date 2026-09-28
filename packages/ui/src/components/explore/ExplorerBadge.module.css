@@ -3,8 +3,8 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  /* 132px est une largeur souhaitée, pas imposée : dans une cellule plus étroite
-     le badge suit, et le tampon se réduit avec lui. */
+  /* 132px is a desired width, not an imposed one: in a narrower cell
+     the badge follows, and the stamp shrinks with it. */
   width: 100%;
   max-width: 132px;
   min-width: 0;
@@ -35,7 +35,7 @@
   line-height: 1.1;
 }
 
-/* Grille de tampons serrée (carnet mobile) : les légendes se resserrent aussi. */
+/* Tight stamp grid (mobile journal): the captions tighten up too. */
 @container (max-width: 104px) {
   .name {
     font-size: 13px;

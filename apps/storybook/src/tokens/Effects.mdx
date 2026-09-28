@@ -1,21 +1,21 @@
 import { Meta } from "@storybook/addon-docs/blocks";
 
-<Meta title="Tokens/Effets & mouvement" />
+<Meta title="Tokens/Effects & motion" />
 
-# Effets & mouvement
+# Effects & motion
 
-Le papier est posé, jamais éclairé : ombres neutres uniquement, aucune ombre colorée,
-aucune transparence/blur. Seule la matière photoréaliste des objets collés dans le carnet
-(fixations, froissages, papier de la carte, tirage de `Photo`) y échappe — la règle des
-objets collés du readme —, jamais une surface d'UI, et ses ombres portées restent neutres.
+Paper is laid down, never lit: neutral shadows only, no colored shadow, no transparency/blur.
+Only the photoreal material of objects pasted into the journal (fasteners, crumples, map paper,
+`Photo`'s print) escapes this — the readme's pasted-objects rule —, never a UI surface, and its
+drop shadows stay neutral.
 
-## Ombres
+## Shadows
 
 <div style={{ display: "flex", gap: 32, padding: "24px 8px", flexWrap: "wrap" }}>
   {[
-    ["--shadow-card", "papier posé (cartes)"],
-    ["--shadow-lift", "hover / modales"],
-    ["--shadow-inset", "champs de saisie"],
+    ["--shadow-card", "paper laid down (cards)"],
+    ["--shadow-lift", "hover / modals"],
+    ["--shadow-inset", "input fields"],
   ].map(([name, usage]) => (
     <div key={name} style={{ textAlign: "center" }}>
       <div
@@ -35,19 +35,19 @@ objets collés du readme —, jamais une surface d'UI, et ses ombres portées re
   ))}
 </div>
 
-## Motifs de bordure
+## Border patterns
 
-- `--border-dashed` — pointillés « itinéraire » (encadrés, séparateurs, liaisons carte).
-- `--border-frame` — cadre encre (inputs, tampons rectangulaires).
-- `--texture-paper` — texture papier très subtile, sur `--surface-page` uniquement.
+- `--border-dashed` — "itinerary" dotted line (panels, separators, map links).
+- `--border-frame` — ink frame (inputs, rectangular stamps).
+- `--texture-paper` — a very subtle paper texture, on `--surface-page` only.
 
-## Mouvement
+## Motion
 
-Sobre, aucun rebond : `--ease-out` (cubic-bezier 0.22, 1, 0.36, 1), `--duration-fast` 120ms,
-`--duration-base` 200ms. Fondus et translations ≤ 4px. Le tampon « s'applique »
-(scale 1.3 → 1 + opacité) à l'apparition.
+Restrained, no bounce: `--ease-out` (cubic-bezier 0.22, 1, 0.36, 1), `--duration-fast` 120ms,
+`--duration-base` 200ms. Fades and translations ≤ 4px. The stamp "lands"
+(scale 1.3 → 1 + opacity) when it appears.
 
-## Rotations « à la main »
+## "By hand" rotations
 
-`--tilt-1` −3°, `--tilt-2` 2°, `--tilt-3` −1.5°. **Réservées** aux objets collés dans le
-carnet (tampons, polaroïds, photos, post-its) — jamais à l'UI fonctionnelle.
+`--tilt-1` −3°, `--tilt-2` 2°, `--tilt-3` −1.5°. **Reserved** for objects pasted into the
+journal (stamps, polaroids, photos, post-its) — never for functional UI.

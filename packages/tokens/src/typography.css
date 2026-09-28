@@ -1,31 +1,31 @@
 :root {
-  /* ===== Familles ===== */
-  --font-display: "Lora", Georgia, serif; /* titres, récits — l'italique sert la voix "carnet" */
+  /* ===== Families ===== */
+  --font-display: "Lora", Georgia, serif; /* headings, stories — italics carry the journal voice */
   --font-body:
-    "Be Vietnam Pro", "Helvetica Neue", sans-serif; /* UI, corps — dessinée pour le vietnamien */
+    "Be Vietnam Pro", "Helvetica Neue", sans-serif; /* UI, body — designed for Vietnamese */
   --font-hand:
-    "Patrick Hand", "Segoe Print", cursive; /* annotations manuscrites, légendes, tampons datés */
+    "Patrick Hand", "Segoe Print", cursive; /* handwritten annotations, captions, dated stamps */
 
-  /* ===== Échelle =====
-     Les titres sont fluides : la borne haute est la taille desktop, la borne
-     basse tient sur un écran de 360px. Le corps de texte ne bouge pas — 15 et
-     17px se lisent aussi bien au téléphone qu'au grand écran. */
-  --text-hero: clamp(32px, 5.2vw, 46px); /* Lora 600 — héros */
+  /* ===== Scale =====
+     Headings are fluid: the upper bound is the desktop size, the lower
+     bound fits on a 360px screen. Body text doesn't move — 15 and 17px
+     read just as well on a phone as on a large screen. */
+  --text-hero: clamp(32px, 5.2vw, 46px); /* Lora 600 — hero */
   --text-h1: clamp(27px, 4vw, 34px); /* Lora 600 */
   --text-h2: clamp(22px, 2.6vw, 26px); /* Lora 600 */
-  --text-h3: clamp(19px, 1.8vw, 20px); /* Lora 600 ou Be Vietnam Pro 600 */
-  --text-body-lg: 17px; /* récit, paragraphes longs */
-  --text-body-md: 15px; /* UI par défaut */
-  --text-body-sm: 13.5px; /* méta, légendes */
-  --text-caption: 12px; /* mentions */
-  --text-hand-md: 19px; /* Patrick Hand se lit petit : toujours ≥ 17px */
+  --text-h3: clamp(19px, 1.8vw, 20px); /* Lora 600 or Be Vietnam Pro 600 */
+  --text-body-lg: 17px; /* story, long paragraphs */
+  --text-body-md: 15px; /* default UI */
+  --text-body-sm: 13.5px; /* meta, captions */
+  --text-caption: 12px; /* small print */
+  --text-hand-md: 19px; /* Patrick Hand reads small: always ≥ 17px */
   --text-hand-lg: 24px;
 
-  /* ===== Détails ===== */
+  /* ===== Details ===== */
   --leading-tight: 1.15;
   --leading-body: 1.6;
-  --tracking-stamp: 0.09em; /* capitales de tampon */
-  --tracking-label: 0.05em; /* labels UI en capitales */
+  --tracking-stamp: 0.09em; /* stamp capitals */
+  --tracking-label: 0.05em; /* uppercase UI labels */
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;

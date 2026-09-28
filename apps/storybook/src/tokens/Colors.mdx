@@ -1,95 +1,99 @@
 import { Meta, ColorPalette, ColorItem } from "@storybook/addon-docs/blocks";
 
-<Meta title="Tokens/Couleurs" />
+<Meta title="Tokens/Colors" />
 
-# Couleurs
+# Colors
 
-Fonds papier chauds et textes encre sépia. Jamais de blanc pur ni de noir pur.
-Les composants consomment les **alias sémantiques** (`--surface-*`, `--text-*`, `--accent*`,
-`--border-*`), pas les valeurs brutes.
+Warm paper backgrounds and sepia ink text. Never pure white or pure black.
+Components consume the **semantic aliases** (`--surface-*`, `--text-*`, `--accent*`,
+`--border-*`), not the raw values.
 
-## Papiers (fonds)
-
-<ColorPalette>
-  <ColorItem title="--paper-0" subtitle="crème claire — cartes" colors={{ "paper-0": "#FCF9F1" }} />
-  <ColorItem title="--paper-1" subtitle="page — fond principal" colors={{ "paper-1": "#F5EEDD" }} />
-  <ColorItem title="--paper-2" subtitle="kraft clair — insets" colors={{ "paper-2": "#ECE0C6" }} />
-  <ColorItem title="--paper-3" subtitle="kraft — bandeaux" colors={{ "paper-3": "#DFCFA9" }} />
-</ColorPalette>
-
-## Encres (textes)
+## Papers (backgrounds)
 
 <ColorPalette>
-  <ColorItem title="--ink-900" subtitle="encre principale" colors={{ "ink-900": "#2B2620" }} />
-  <ColorItem title="--ink-700" subtitle="encre secondaire" colors={{ "ink-700": "#4C4335" }} />
-  <ColorItem title="--ink-500" subtitle="sépia atténué" colors={{ "ink-500": "#7C6F5A" }} />
-  <ColorItem title="--ink-300" subtitle="estompé, filigranes" colors={{ "ink-300": "#B3A78C" }} />
+  <ColorItem title="--paper-0" subtitle="light cream — cards" colors={{ "paper-0": "#FCF9F1" }} />
+  <ColorItem
+    title="--paper-1"
+    subtitle="page — main background"
+    colors={{ "paper-1": "#F5EEDD" }}
+  />
+  <ColorItem title="--paper-2" subtitle="light kraft — insets" colors={{ "paper-2": "#ECE0C6" }} />
+  <ColorItem title="--paper-3" subtitle="kraft — bands" colors={{ "paper-3": "#DFCFA9" }} />
 </ColorPalette>
 
-## Encres de tampon (visas)
+## Inks (text)
 
-Neuf encres de même luminosité/chroma (OKLCH) — sauf le charbon (plus sombre, jamais de noir
-pur) et le bordeaux (rouge vin, plus sombre que le vermillon). `--visa-red` est **le seul accent
-primaire** (`--accent`) — un CTA vermillon max par vue.
+<ColorPalette>
+  <ColorItem title="--ink-900" subtitle="main ink" colors={{ "ink-900": "#2B2620" }} />
+  <ColorItem title="--ink-700" subtitle="secondary ink" colors={{ "ink-700": "#4C4335" }} />
+  <ColorItem title="--ink-500" subtitle="muted sepia" colors={{ "ink-500": "#7C6F5A" }} />
+  <ColorItem title="--ink-300" subtitle="faded, watermarks" colors={{ "ink-300": "#B3A78C" }} />
+</ColorPalette>
+
+## Stamp inks (visas)
+
+Nine inks of the same lightness/chroma (OKLCH) — except charcoal (darker, never pure black) and
+bordeaux (wine red, darker than the vermilion). `--visa-red` is **the only primary accent**
+(`--accent`) — at most one vermilion CTA per view.
 
 <ColorPalette>
   <ColorItem
     title="--visa-red"
-    subtitle="vermillon — accent principal"
+    subtitle="vermilion — primary accent"
     colors={{ ink: "oklch(52% 0.13 33)", soft: "oklch(94% 0.025 33)" }}
   />
   <ColorItem
     title="--visa-blue"
-    subtitle="bleu passeport — liens"
+    subtitle="passport blue — links"
     colors={{ ink: "oklch(52% 0.10 240)", soft: "oklch(94% 0.02 240)" }}
   />
   <ColorItem
     title="--visa-green"
-    subtitle="vert douane — positif"
+    subtitle="customs green — positive"
     colors={{ ink: "oklch(52% 0.10 145)", soft: "oklch(94% 0.02 145)" }}
   />
   <ColorItem
     title="--visa-purple"
-    subtitle="violet consulat"
+    subtitle="consulate purple"
     colors={{ ink: "oklch(52% 0.10 310)", soft: "oklch(94% 0.02 310)" }}
   />
   <ColorItem
     title="--visa-sepia"
-    subtitle="brun archive — vieux registres"
+    subtitle="archive brown — old registers"
     colors={{ ink: "oklch(52% 0.065 63)", soft: "oklch(94% 0.015 63)" }}
   />
   <ColorItem
     title="--visa-teal"
-    subtitle="bleu pétrole — tampon maritime"
+    subtitle="petrol blue — maritime stamp"
     colors={{ ink: "oklch(52% 0.09 200)", soft: "oklch(94% 0.02 200)" }}
   />
   <ColorItem
     title="--visa-rust"
-    subtitle="ocre rouille — terre cuite"
+    subtitle="rust ocher — terracotta"
     colors={{ ink: "oklch(54% 0.115 50)", soft: "oklch(94% 0.022 50)" }}
   />
   <ColorItem
     title="--visa-black"
-    subtitle="charbon chaud — jamais de noir pur"
+    subtitle="warm charcoal — never pure black"
     colors={{ ink: "oklch(32% 0.012 60)", soft: "oklch(94% 0.006 60)" }}
   />
   <ColorItem
     title="--visa-bordeaux"
-    subtitle="rouge vin — plus sombre que le vermillon"
+    subtitle="wine red — darker than the vermilion"
     colors={{ ink: "oklch(45% 0.105 10)", soft: "oklch(94% 0.02 10)" }}
   />
 </ColorPalette>
 
-## Alias sémantiques
+## Semantic aliases
 
-| Alias                                                                | Valeur         | Usage                             |
-| -------------------------------------------------------------------- | -------------- | --------------------------------- |
-| `--surface-page`                                                     | `--paper-1`    | fond de page                      |
-| `--surface-card`                                                     | `--paper-0`    | cartes                            |
-| `--surface-inset`                                                    | `--paper-2`    | insets, fonds de section          |
-| `--surface-band`                                                     | `--paper-3`    | bandeaux                          |
-| `--surface-ink`                                                      | `--ink-900`    | blocs inversés (footer, tooltip)  |
-| `--text-body` / `--text-secondary` / `--text-muted` / `--text-faint` | encres 900→300 | hiérarchie de texte               |
-| `--accent` / `--accent-hover`                                        | visa-red       | CTA primaire                      |
-| `--positive`                                                         | visa-green     | validations, coches               |
-| `--border-soft` / `--border-ink`                                     | filets         | bordures discrètes / cadres encre |
+| Alias                                                                | Value        | Use                               |
+| -------------------------------------------------------------------- | ------------ | --------------------------------- |
+| `--surface-page`                                                     | `--paper-1`  | page background                   |
+| `--surface-card`                                                     | `--paper-0`  | cards                             |
+| `--surface-inset`                                                    | `--paper-2`  | insets, section backgrounds       |
+| `--surface-band`                                                     | `--paper-3`  | bands                             |
+| `--surface-ink`                                                      | `--ink-900`  | inverted blocks (footer, tooltip) |
+| `--text-body` / `--text-secondary` / `--text-muted` / `--text-faint` | inks 900→300 | text hierarchy                    |
+| `--accent` / `--accent-hover`                                        | visa-red     | primary CTA                       |
+| `--positive`                                                         | visa-green   | confirmations, check marks        |
+| `--border-soft` / `--border-ink`                                     | hairlines    | subtle borders / ink frames       |

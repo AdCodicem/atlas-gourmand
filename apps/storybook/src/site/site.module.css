@@ -1,11 +1,11 @@
 /* ===========================================================================
-   Maquette Atlas Gourmand — mise en page des 5 écrans.
+   Atlas Gourmand mockup — layout of the 6 screens.
 
-   Mobile d'abord. Les paliers reprennent --bp-xs/sm/md/lg (480 / 768 / 1024 /
-   1280) : les valeurs sont répétées en dur ici parce qu'une media query ne sait
-   pas lire une custom property — packages/tokens/src/spacing.css en reste la
-   référence. Les composants, eux, réagissent à leur conteneur (container
-   queries dans packages/ui) : cette feuille ne fait que poser les colonnes.
+   Mobile-first. The breakpoints follow --bp-xs/sm/md/lg (480 / 768 / 1024 /
+   1280): the values are hardcoded here because a media query cannot read a
+   custom property — packages/tokens/src/spacing.css remains the reference.
+   Components, for their part, react to their container (container queries in
+   packages/ui): this stylesheet only lays out the columns.
    =========================================================================== */
 
 .site {
@@ -17,9 +17,9 @@
   }
 }
 
-/* ===== Conteneur ================================================== */
-/* Padding horizontal seul : les blocs y ajoutent leur padding-block sans
-   entrer en conflit avec le raccourci `padding`. */
+/* ===== Container ================================================== */
+/* Horizontal padding only: the blocks add their padding-block to it without
+   clashing with the `padding` shorthand. */
 .container {
   max-width: var(--container-max);
   margin: 0 auto;
@@ -65,8 +65,8 @@
   }
 }
 
-/* Nav pleine : elle ne réapparaît qu'à 1024, là où les 4 liens tiennent sans
-   comprimer le wordmark. */
+/* Full nav: it only reappears at 1024, where the 5 links fit without
+   squeezing the wordmark. */
 .nav {
   display: none;
 }
@@ -127,7 +127,7 @@
   }
 }
 
-/* Tiroir de navigation — papier opaque, pas de voile ni de flou. */
+/* Navigation drawer — opaque paper, no scrim and no blur. */
 .drawer {
   border-top: var(--border-dashed);
   background: var(--surface-page);
@@ -199,7 +199,7 @@
   }
 }
 
-/* ===== Blocs de titre partagés ==================================== */
+/* ===== Shared heading blocks ====================================== */
 .pageHead {
   padding-block: 32px 20px;
   max-width: 60ch;
@@ -247,9 +247,8 @@
   margin-bottom: 18px;
 }
 
-/* Grille de cartes recette : 1 → 2 → 3 colonnes. En dessous de 2 colonnes
-   confortables, ce sont les container queries de RecipeCard qui compactent
-   la carte elle-même. */
+/* Recipe card grid: 1 → 2 → 3 columns. Below 2 comfortable columns, it is
+   RecipeCard's container queries that compact the card itself. */
 .cardGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -266,7 +265,7 @@
   }
 }
 
-/* ===== Accueil ==================================================== */
+/* ===== Home ======================================================= */
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -303,8 +302,8 @@
   margin: 0 0 24px;
   max-width: 48ch;
 }
-/* Le champ et le bouton passent l'un sous l'autre plutôt que de se comprimer
-   (la base flex du champ est posée en ligne, `Input` n'accepte qu'un `style`). */
+/* The field and the button stack rather than squeeze (the field's flex basis
+   is set inline, `Input` only accepts a `style`). */
 .heroSearch {
   display: flex;
   flex-wrap: wrap;
@@ -321,7 +320,7 @@
   position: relative;
   padding: 12px 0;
 }
-/* Croquis « collé » : hauteur fluide, jamais plus haute qu'un demi-écran. */
+/* "Pasted" sketch: fluid height, never taller than half a screen. */
 .sketch {
   display: flex;
   align-items: center;
@@ -345,8 +344,8 @@
   background: var(--paper-0);
   text-align: center;
 }
-/* Les tampons du héros restent posés en travers du croquis, en taille fluide.
-   Sur téléphone les débords négatifs disparaissent : rien ne sort de la page. */
+/* The hero's stamps stay laid across the sketch, at a fluid size. On a phone
+   the negative overhangs go away: nothing sticks out of the page. */
 .heroStampA,
 .heroStampB {
   position: absolute;
@@ -410,14 +409,14 @@
     align-items: center;
     gap: 28px;
   }
-  /* Base souhaitée, mais compressible : quand la copie a besoin de place, la
-     rangée rétrécit et les badges suivent (max-width 132 → moins). */
+  /* Desired basis, but shrinkable: when the copy needs room, the row narrows
+     and the badges follow (max-width 132 → less). */
   .badgeRow {
     flex: 0 1 552px;
   }
 }
 
-/* ===== Explorer =================================================== */
+/* ===== Explore ==================================================== */
 .chipRow {
   display: flex;
   flex-wrap: wrap;
@@ -457,7 +456,7 @@
   margin-top: 24px;
 }
 
-/* ===== Recherche ================================================== */
+/* ===== Search ===================================================== */
 .searchHead {
   padding-block: 32px 18px;
 }
@@ -482,14 +481,15 @@
   color: var(--text-muted);
 }
 
-/* ===== Recette ==================================================== */
+/* ===== Recipe ===================================================== */
 .crumbs {
   padding-block: 16px 8px;
   font: 13.5px var(--font-body);
   color: var(--text-muted);
 }
-/* Aucun tampon en tête de recette : il se gagne en bas de page (StampAction),
-   et un tampon déjà posé ici viderait le geste de son sens. */
+/* No stamp at the top of a recipe: it is earned at the bottom of the page
+   (StampAction), and a stamp already sitting here would empty the gesture of
+   its meaning. */
 .recipeHead {
   display: flex;
   flex-direction: column;
@@ -526,12 +526,12 @@
   transform: rotate(-1deg);
 }
 
-/* Ordre mobile : photo → carnet de route → portions/ingrédients → étapes →
-   astuce → tampon. On lit l'histoire, on vérifie le sac à dos, on cuisine, et
-   on tamponne.
-   `display: contents` dissout la colonne latérale pour que ses deux cartes
-   deviennent des cases de la grille et se rangent séparément ; en desktop elle
-   redevient une vraie colonne collante et les regroupe. */
+/* Mobile order: photo → travel journal → servings/ingredients → steps → tip →
+   stamp. You read the story, check the backpack (the ingredients card), cook,
+   and stamp.
+   `display: contents` dissolves the side column so that its two cards become
+   grid cells and are placed separately; on desktop it becomes a real sticky
+   column again and groups them. */
 .recipeLayout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -547,21 +547,21 @@
 .recipePhoto {
   grid-area: photo;
 }
-/* Le carnet de route : le récit, la carte postale du lieu, puis le repère, dans
-   l'ordre du DOM à toutes les tailles. Mobile : les trois l'un sous l'autre, la
-   carte postale à la taille d'un souvenir glissé dans le carnet — pas d'une
-   illustration pleine largeur, le Polaroid de tête garde ce rang. Dès 768 elle
-   se colle à côté du récit, dont elle montre la brume, et le repère passe
-   dessous sur toute la largeur. */
+/* The travel journal: the story, the postcard of the place, then the waypoint,
+   in DOM order at every size. Mobile: the three stacked, the postcard at the
+   size of a keepsake slipped into the journal — not of a full-width
+   illustration, the lead Polaroid keeps that rank. From 768 it sits beside the
+   story, whose mist it shows, and the waypoint moves below it across the full
+   width. */
 .recipeStory {
   grid-area: story;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
 }
-/* Le trombone dépasse du bord haut d'un tiers de sa longueur, un peu plus du
-   côté que l'inclinaison soulève : la case lui garde sa place, pour qu'il ne
-   morde ni sur la note ni sur le Polaroid au-dessus. */
+/* The paperclip sticks out a third of its length past the top edge, a little
+   more on the side the tilt lifts: the cell keeps room for it, so that it bites
+   into neither the note nor the Polaroid above. */
 .recipePostcard {
   display: flex;
   justify-content: center;
@@ -589,18 +589,18 @@
 .recipeTip {
   grid-area: tip;
 }
-/* Le dernier mot de la colonne de lecture, sous les étapes — jamais en pleine
-   largeur : la colonne latérale est la plus haute des deux, un bloc posé sous
-   elle passerait derrière le sac à dos avant de le rejoindre. */
+/* The last word of the reading column, under the steps — never full width:
+   the side column is the taller of the two, and a block placed under it would
+   pass behind the backpack before reaching it. */
 .recipeStampAction {
   grid-area: stamp;
 }
 @media (min-width: 1024px) {
   .recipeLayout {
     grid-template-columns: minmax(0, 1fr) clamp(300px, 32%, 380px);
-    /* La colonne latérale est plus haute que les quatre blocs de gauche : le
-       `1fr` de la dernière rangée y verse tout son surplus d'un coup, au lieu
-       de le répartir et de creuser un vide sous le carnet de route. */
+    /* The side column is taller than the four blocks on the left: the last
+       row's `1fr` takes in all the surplus at once, instead of spreading it
+       out and hollowing a gap under the travel journal. */
     grid-template-rows: auto auto auto 1fr;
     grid-template-areas:
       "photo aside"
@@ -634,8 +634,8 @@
   color: var(--text-secondary);
 }
 
-/* ===== Profil ===================================================== */
-/* auto-fit : 2 tuiles de stats sur un téléphone, 3 dès qu'elles tiennent. */
+/* ===== Profile ==================================================== */
+/* auto-fit: 2 stat tiles on a phone, 3 as soon as they fit. */
 .statGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -672,8 +672,8 @@
     gap: 28px;
   }
 }
-/* Même rythme que la grille de tampons d'Explorer, à une colonne près : la
-   carte du profil est plus étroite que la page. */
+/* Same rhythm as the Explore stamp grid, give or take a column: the profile
+   card is narrower than the page. */
 .profileBadges {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -686,8 +686,8 @@
     gap: 24px 8px;
   }
 }
-/* Les tampons gagnés pendant la visite — même rythme que la grille de badges,
-   mais chaque case nomme une recette, pas un pays. */
+/* The stamps earned during the visit — same rhythm as the badge grid, but
+   each cell names a recipe, not a country. */
 .stampLog {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
@@ -730,12 +730,12 @@
   }
 }
 
-/* ===== Écran Carte ================================================ */
+/* ===== Map screen ================================================= */
 .mapCatch {
   padding-block: 32px;
 }
-/* La prise, sous la carte : les recettes du niveau où l'on se trouve. Un
-   premier clic pointe l'épingle correspondante, le second ouvre la recette. */
+/* The catch, under the map: the recipes of the level you are at. A first
+   click points out the matching pin, the second opens the recipe. */
 .mapList {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -787,8 +787,8 @@
   color: var(--text-muted);
 }
 
-/* Bloc carte de l'accueil : la carte y est en lecture seule, le moindre geste
-   emmène vers l'écran Carte. */
+/* Home map block: the map is read-only there, the slightest gesture leads to
+   the Map screen. */
 .homeMap {
   display: flex;
   flex-direction: column;

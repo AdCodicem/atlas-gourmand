@@ -35,41 +35,41 @@ const ROUTE: RecipeStep[] = [
 ];
 
 const meta: Meta<typeof RecipeSteps> = {
-  title: "Recette/RecipeSteps",
+  title: "Recipe/RecipeSteps",
   component: RecipeSteps,
   parameters: {
     layout: "padded",
     docs: {
       description: {
         component:
-          "La route à suivre : les étapes de la recette tracées comme un itinéraire sur une carte " +
-          "— jalons numérotés cerclés à l'encre, reliés par le pointillé du carnet, qui s'arrête " +
-          "au dernier geste.\n\n" +
-          "**Une étape = un geste.** `title` tient en deux ou trois mots et nomme le geste " +
-          "(« Le bouillon », « L'écume »), il ne résume pas la phrase qui suit ; il est facultatif " +
-          "quand le geste se suffit à lui-même. `body` est écrit au tutoiement, à l'impératif, " +
-          "dans la voix du voyageur qui montre — jamais la prose neutre d'une fiche technique. " +
-          "Deux gestes qui se suivent dans le temps font deux étapes.\n\n" +
-          "**Durée.** `duration` annonce le temps de l'étape (« 3 h », « une nuit au frais »), " +
-          "c'est une annotation lue avant de se lancer, pas un minuteur : pas de compte à rebours, " +
-          "pas d'icône. Ne la poser que si elle change l'organisation ; ne pas la répéter dans le " +
+          "The route to follow: the recipe's steps drawn like an itinerary on a map " +
+          "— numbered milestones circled in ink, linked by the journal's dotted line, which stops " +
+          "at the last gesture.\n\n" +
+          "**One step = one gesture.** `title` fits in two or three words and names the gesture " +
+          "(« Le bouillon », « L'écume »); it doesn't summarize the sentence that follows, and it's optional " +
+          "when the gesture speaks for itself. `body` is written with *tutoiement* (informal *tu*), in the " +
+          "imperative, in the voice of the traveler showing how — never the neutral prose of a technical data sheet. " +
+          "Two gestures that follow each other in time make two steps.\n\n" +
+          "**Duration.** `duration` states how long the step takes (« 3 h », « une nuit au frais »); " +
+          "it's an annotation read before getting started, not a timer: no countdown, " +
+          "no icon. Only set it when it changes how you organize; don't repeat it in the " +
           "`body`.\n\n" +
-          "**Aparté.** `note` est la ligne manuscrite du carnet : ce qu'on a appris sur place, " +
-          "une nuance ou un souvenir, jamais une consigne de plus (celle-là appartient au `body`). " +
-          "Une seule par recette ou presque — c'est un aparté, pas un refrain.\n\n" +
-          "**Objet collé.** `aside` accueille ce qu'on épingle sur l'étape : un `Polaroid` du " +
-          "geste — l'oignon juste avant qu'il noircisse, la couleur exacte du bouillon —, ou une " +
-          "`StoryCard` quand l'anecdote mérite sa feuille. Il se pose sous la consigne, hors de sa " +
-          "mesure : il porte sa propre largeur (`width` sur le Polaroid). Ces objets-là s'inclinent " +
-          "et se fixent, la route non. Une ou deux étapes par recette, jamais toutes — un carnet " +
-          "dont chaque page est punaisée ne raconte plus rien. Entre `note` et `aside`, trancher au " +
-          "poids de l'aparté : une ligne manuscrite pour la nuance, une feuille pour le souvenir.\n\n" +
-          "**Numérotation.** `start` reprend la route en cours de chemin quand elle est scindée " +
-          "en deux temps (« La veille » / « Le jour même ») : chaque tronçon reste une liste " +
-          "ordonnée, la numérotation ne repart pas à 1.\n\n" +
-          "Le composant ne porte pas le titre de section — l'écran pose son propre « La route à " +
-          "suivre » au-dessus. La route ne s'incline pas : c'est du texte de recette, pas un objet " +
-          "collé dans le carnet.",
+          "**Aside.** `note` is the journal's handwritten line: what you learned on the spot, " +
+          "a nuance or a memory, never one more instruction (that one belongs in the `body`). " +
+          "One per recipe, or close to it — it's an aside, not a refrain.\n\n" +
+          "**Pasted object.** `aside` holds what you pin onto the step: a `Polaroid` of the " +
+          "gesture — the onion just before it blackens, the exact color of the broth —, or a " +
+          "`StoryCard` when the anecdote deserves its own sheet. It sits below the instruction, outside its " +
+          "measure: it carries its own width (`width` on the Polaroid). Those objects tilt " +
+          "and get fastened; the route doesn't. One or two steps per recipe, never all of them — a journal " +
+          "where every page is pinned no longer tells anything. Between `note` and `aside`, decide by " +
+          "the weight of the aside: a handwritten line for a nuance, a sheet for a memory.\n\n" +
+          "**Numbering.** `start` resumes the route partway along when it's split " +
+          "into two stages (« La veille » / « Le jour même »): each leg stays an ordered " +
+          "list, and the numbering doesn't restart at 1.\n\n" +
+          "The component doesn't carry the section title — the screen sets its own « La route à " +
+          "suivre » above it. The route doesn't tilt: it's recipe text, not an object " +
+          "pasted into the journal.",
       },
     },
   },
@@ -78,32 +78,32 @@ const meta: Meta<typeof RecipeSteps> = {
 export default meta;
 type Story = StoryObj<typeof RecipeSteps>;
 
-export const Route: Story = { name: "La route à suivre" };
+export const Route: Story = { name: "The route to follow" };
 
-export const SansAnnotations: Story = {
-  name: "Gestes seuls",
+export const NoAnnotations: Story = {
+  name: "Gestures only",
   args: { steps: ROUTE.map(({ title, body }) => ({ title, body })) },
 };
 
-export const SansTitres: Story = {
-  name: "Sans titre d'étape",
+export const NoTitles: Story = {
+  name: "No step titles",
   args: { steps: ROUTE.map(({ body }) => ({ body })) },
 };
 
-export const Reprise: Story = {
-  name: "Reprise (le jour même)",
+export const Resumed: Story = {
+  name: "Resumed (on the day)",
   args: { steps: ROUTE.slice(2), start: 3 },
 };
 
-export const ObjetsColles: Story = {
-  name: "Photo du geste et note du carnet",
+export const PastedObjects: Story = {
+  name: "Gesture photo and journal note",
   parameters: {
     docs: {
       description: {
         story:
-          "Ce qu'on a épinglé en chemin : la photo du geste au moment où il bascule, et la feuille " +
-          "arrachée quand l'anecdote dépasse la ligne manuscrite. Deux étapes sur quatre en portent " +
-          "ici — au-delà, la route disparaît sous les objets.",
+          "What you pinned along the way: the photo of the gesture at the moment it tips over, and the " +
+          "torn-out sheet when the anecdote outgrows the handwritten line. Two steps out of four carry one " +
+          "here — beyond that, the route disappears under the objects.",
       },
     },
   },
@@ -145,14 +145,14 @@ export const ObjetsColles: Story = {
   },
 };
 
-export const ColonneEtroite: Story = {
-  name: "En colonne étroite",
+export const NarrowColumn: Story = {
+  name: "In a narrow column",
   parameters: {
     docs: {
       description: {
         story:
-          "Sous 480px de conteneur — et non de viewport — les jalons rétrécissent et la route se " +
-          "resserre : la même recette dans une colonne latérale d'un écran large se compacte pareil.",
+          "Below 480px of container — not viewport — the milestones shrink and the route " +
+          "tightens: the same recipe in a side column of a wide screen compacts the same way.",
       },
     },
   },

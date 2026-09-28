@@ -11,8 +11,8 @@ import {
 } from "./scaling";
 import styles from "./IngredientList.module.css";
 
-/** Colonne des quantités : l'unité ne s'écrit que si l'ingrédient en porte une —
- *  sans elle le nombre reste seul et c'est le nom, à droite, qui s'accorde. */
+/** Quantity column: the unit is written only if the ingredient carries one —
+ *  without it the number stands alone and it's the name, on the right, that agrees. */
 function qtyCell(s: ScaledQty) {
   return (
     <span className={styles.qty}>
@@ -28,9 +28,9 @@ function qtyCell(s: ScaledQty) {
 }
 
 /**
- * Nuances écrites à côté du nom : le critère d'achat d'abord, le geste ensuite.
- * L'espace est dans l'italique, pas dans la marge : sans lui, la ligne se lit
- * « gîte de bœufà trancher fin » à l'oreille d'un lecteur d'écran.
+ * Nuances written beside the name: the buying criterion first, then the gesture.
+ * The space is inside the italics, not in the margin: without it, a screen reader
+ * reads the line as « gîte de bœufà trancher fin ».
  */
 function nuances(ing: Ingredient) {
   return (
@@ -41,37 +41,37 @@ function nuances(ing: Ingredient) {
   );
 }
 
-/** Liste d'ingrédients recalculée selon le nombre de personnes (arrondis intelligents via scaling). */
+/** Ingredient list recomputed for the number of servings (intelligent rounding via scaling). */
 export interface IngredientListProps {
   /**
-   * Liste plate `{ ref, qty, unit? }` (unit ∈ g, ml, c. à s., c. à c., gousse, botte… ;
-   * absente, la quantité se compte en pièces et c'est le nom qui s'accorde), ou groupes
-   * `{ title, items }` pour isoler une sous-préparation (bouillon, sauce, garniture).
+   * Flat list `{ ref, qty, unit? }` (unit ∈ g, ml, tbsp, tsp, clove, bunch…;
+   * when absent, the quantity counts pieces and it's the name that agrees), or groups
+   * `{ id, title, items }` to set apart a sub-preparation (broth, sauce, garnish).
    */
   ingredients: Ingredient[] | IngredientGroup[];
   /**
-   * Catalogue des denrées : il donne le nom et les accords que la recette ne réécrit pas.
-   * Sans lui, chaque ingrédient doit porter son propre `name` — à défaut, la `ref` s'affiche.
+   * Foodstuff catalog: it provides the name and agreements the recipe doesn't rewrite.
+   * Without it, each ingredient must carry its own `name` — failing that, the `ref` is shown.
    */
   pantry?: Pantry;
-  /** Nombre de personnes pour lequel les qty sont écrites (défaut 4) — commun à tous les groupes */
+  /** Number of servings the qty values are written for (default 4) — shared by all groups */
   baseServings?: number;
-  /** Nombre de personnes affiché (depuis PortionCalculator) */
+  /** Number of servings displayed (from PortionCalculator) */
   servings?: number;
-  /** Replie/déplie chaque groupe au clic sur son titre (défaut false) */
+  /** Collapses/expands each group when its title is clicked (default false) */
   collapsible?: boolean;
-  /** Compte les ingrédients à droite du titre de groupe (défaut true) */
+  /** Counts the ingredients to the right of the group title (default true) */
   showCounts?: boolean;
   /**
-   * Liste effective après chaque changement : variantes choisies substituées, facultatifs
-   * décochés retirés, noms complétés par le catalogue. Quantités de base — à mettre à
-   * l'échelle avec `scaleQty`, ou à verser telles quelles dans `addToBasket` avec `servings`.
+   * Effective list after each change: chosen alternatives substituted, unchecked optionals
+   * removed, names filled in from the catalog. Base quantities — to be scaled with
+   * `scaleQty`, or poured as they are into `addToBasket` along with `servings`.
    */
   onSelectionChange?: (ingredients: Ingredient[]) => void;
   style?: CSSProperties;
 }
 
-/** Ce que l'utilisateur a coché/choisi, par clé de ligne « groupe:ingrédient ». */
+/** What the user has checked/chosen, by "group:ingredient" line key. */
 interface Selection {
   off: Record<string, boolean>;
   groupsOff: Record<string, boolean>;
@@ -93,20 +93,22 @@ export function IngredientList({
   style,
 }: IngredientListProps) {
   const uid = useId();
-  // Le catalogue est appliqué une fois pour toutes : partout en dessous, un ingrédient
-  // porte son nom — l'affichage, l'accord, les libellés accessibles et la sélection rendue.
+  // The catalog is applied once and for all: everywhere below, an ingredient carries
+  // its name — the display, the agreement, the accessible labels and the returned selection.
   const named = (ing: Ingredient, pick = 0) =>
     hydrateIngredient(resolveIngredient(ing, pick), pantry);
   const grouped = isGrouped(ingredients);
-  const groups: IngredientGroup[] = grouped ? ingredients : [{ title: "", items: ingredients }];
+  const groups: IngredientGroup[] = grouped
+    ? ingredients
+    : [{ id: "", title: "", items: ingredients }];
 
-  // Groupes repliés à la main — sinon on retombe sur defaultOpen.
+  // Groups collapsed by hand — otherwise we fall back on defaultOpen.
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
   const [sel, setSel] = useState<Selection>(() => {
     const off: Record<string, boolean> = {};
     const groupsOff: Record<string, boolean> = {};
     groups.forEach((g, gi) => {
-      if (g.optional && g.defaultIncluded === false) groupsOff[g.title] = true;
+      if (g.optional && g.defaultIncluded === false) groupsOff[g.id] = true;
       g.items.forEach((ing, ii) => {
         if (ing.optional && ing.defaultIncluded === false) off[`${gi}:${ii}`] = true;
       });
@@ -119,7 +121,7 @@ export function IngredientList({
     if (!onSelectionChange) return;
     const kept: Ingredient[] = [];
     groups.forEach((g, gi) => {
-      if (g.optional && next.groupsOff[g.title]) return;
+      if (g.optional && next.groupsOff[g.id]) return;
       g.items.forEach((ing, ii) => {
         const k = `${gi}:${ii}`;
         if (ing.optional && next.off[k]) return;
@@ -129,7 +131,7 @@ export function IngredientList({
     onSelectionChange(kept);
   };
 
-  /** Famille de variantes : une ligne par option, le choix se fait dans la gouttière. */
+  /** A family of alternatives: one line per option, the choice is made in the gutter. */
   const family = (ing: Ingredient, k: string, ii: number, pick: number, kept: boolean) => {
     const count = 1 + (ing.alternatives?.length ?? 0);
     const label = named(ing).name;
@@ -218,8 +220,8 @@ export function IngredientList({
     );
   };
 
-  // Gouttière réservée dès qu'une ligne porte une décision (facultatif ou variantes),
-  // pour que la colonne des quantités reste alignée.
+  // A gutter is reserved as soon as one line carries a decision (optional or alternatives),
+  // so that the quantity column stays aligned.
   const rows = (items: Ingredient[], gi: number) => {
     const gutter = items.some((i) => i.optional || i.alternatives?.length);
     return items.map((ing, ii) => row(ing, gi, ii, gutter));
@@ -234,16 +236,13 @@ export function IngredientList({
   return (
     <div className={styles.groups} style={style}>
       {groups.map((group, gi) => {
-        const open = !collapsible || (toggled[group.title] ?? group.defaultOpen ?? true);
-        const kept = !(group.optional && sel.groupsOff[group.title]);
+        const open = !collapsible || (toggled[group.id] ?? group.defaultOpen ?? true);
+        const kept = !(group.optional && sel.groupsOff[group.id]);
         const bodyId = `${uid}-${gi}`;
         const count = group.items.length;
         const countLabel = `${count} ingrédient${count > 1 ? "s" : ""}`;
         return (
-          <section
-            className={`${styles.group}${kept ? "" : ` ${styles.out}`}`}
-            key={group.title || gi}
-          >
+          <section className={`${styles.group}${kept ? "" : ` ${styles.out}`}`} key={group.id}>
             <div className={styles.head}>
               {group.optional && (
                 <span className={styles.pick}>
@@ -251,7 +250,7 @@ export function IngredientList({
                     checked={kept}
                     aria-label={group.title}
                     onChange={() =>
-                      update({ ...sel, groupsOff: { ...sel.groupsOff, [group.title]: kept } })
+                      update({ ...sel, groupsOff: { ...sel.groupsOff, [group.id]: kept } })
                     }
                   />
                 </span>
@@ -262,7 +261,7 @@ export function IngredientList({
                   className={styles.toggle}
                   aria-expanded={open}
                   aria-controls={bodyId}
-                  onClick={() => setToggled({ ...toggled, [group.title]: !open })}
+                  onClick={() => setToggled({ ...toggled, [group.id]: !open })}
                 >
                   <svg className={styles.chev} viewBox="0 0 24 24" aria-hidden="true">
                     <polyline points="6 9 12 15 18 9"></polyline>

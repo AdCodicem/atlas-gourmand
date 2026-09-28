@@ -12,7 +12,7 @@ export function Search({
   openRecipe: () => void;
   isCooked: (id: string) => boolean;
 }) {
-  const [sel, setSel] = useState(["facile"]);
+  const [sel, setSel] = useState(["easy"]);
   const toggle = (id: string) =>
     setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   return (
@@ -26,7 +26,11 @@ export function Search({
             style={{ flex: "1 1 240px", minWidth: 0, maxWidth: 520 }}
           />
           <Select
-            options={["Plus récentes", "Temps de cuisson", "Difficulté"]}
+            options={[
+              { value: "newest", label: "Plus récentes" },
+              { value: "cook-time", label: "Temps de cuisson" },
+              { value: "difficulty", label: "Difficulté" },
+            ]}
             style={{ flex: "0 1 190px", minWidth: 150 }}
           />
         </div>
@@ -35,12 +39,12 @@ export function Search({
             selected={sel}
             onToggle={toggle}
             options={[
-              { id: "-30", label: "Moins de 30 min" },
-              { id: "facile", label: "Facile" },
+              { id: "under-30-min", label: "Moins de 30 min" },
+              { id: "easy", label: "Facile" },
               { id: "veg", label: "Végétarien", ink: "green" },
-              { id: "sansgluten", label: "Sans gluten", ink: "green" },
-              { id: "epice", label: "Épicé", ink: "red" },
-              { id: "mijote", label: "Mijoté" },
+              { id: "gluten-free", label: "Sans gluten", ink: "green" },
+              { id: "spicy", label: "Épicé", ink: "red" },
+              { id: "slow-cooked", label: "Mijoté" },
             ]}
           />
         </div>

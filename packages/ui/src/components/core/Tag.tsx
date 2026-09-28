@@ -13,11 +13,11 @@ export type TagInk =
   | "black"
   | "bordeaux";
 
-/** Chip/étiquette pilule — neutre ou teintée encre de tampon. Cliquable si onClick. */
+/** Pill chip/label — neutral or tinted with a stamp ink. Clickable if onClick. */
 export interface TagProps {
-  /** Teinte : "neutral" (défaut) | l'une des 9 encres de tampon ("red", "blue", "green", "purple", "sepia", "teal", "rust", "black", "bordeaux") */
+  /** Tint: "neutral" (default) | one of the 9 stamp inks ("red", "blue", "green", "purple", "sepia", "teal", "rust", "black", "bordeaux") */
   ink?: TagInk;
-  /** État sélectionné (fond encre) — pour les filtres */
+  /** Selected state (ink background) — for filters */
   selected?: boolean;
   onClick?: () => void;
   children?: ReactNode;

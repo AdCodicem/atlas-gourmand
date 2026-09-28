@@ -14,7 +14,7 @@ import { WORLD_COUNTRIES } from "../../world-map";
 
 registerWorldMap(WORLD_COUNTRIES);
 
-/** Les anneaux d'un tracé généré, dans la grille locale du pays. */
+/** The rings of a generated outline, in the country's local grid. */
 function ringsOf(d: string): Array<Array<[number, number]>> {
   const out: Array<Array<[number, number]>> = [];
   let cur: Array<[number, number]> = [];
@@ -31,7 +31,7 @@ function ringsOf(d: string): Array<Array<[number, number]>> {
       continue;
     }
     if (t === "z") {
-      // Après `z`, le point courant revient au début du sous-tracé.
+      // After `z`, the current point goes back to the start of the subpath.
       x = sx;
       y = sy;
       continue;
@@ -56,30 +56,30 @@ const ringArea = (r: Array<[number, number]>) => {
   return Math.abs(a) / 2;
 };
 
-describe("projection Natural Earth I", () => {
-  it("garde le rapport 1,92 des atlas", () => {
+describe("Natural Earth I projection", () => {
+  it("keeps the atlases' 1.92 ratio", () => {
     expect(WORLD_W / WORLD_H).toBeCloseTo(1.92, 2);
   });
 
-  it("place le point (0, 0) au centre du repère", () => {
+  it("puts the point (0, 0) at the center of world space", () => {
     const [x, y] = project(0, 0);
     expect(x).toBeCloseTo(WORLD_W / 2, 6);
     expect(y).toBeCloseTo(WORLD_H / 2, 6);
   });
 
-  it("croît vers l'est et vers le nord", () => {
+  it("grows toward the east and the north", () => {
     expect(project(10, 0)[0]).toBeGreaterThan(project(-10, 0)[0]);
-    expect(project(0, 40)[1]).toBeLessThan(project(0, -40)[1]); // y descend vers le sud
+    expect(project(0, 40)[1]).toBeLessThan(project(0, -40)[1]); // y runs down toward the south
   });
 
-  it("cadre le monde de 84° N à 58° S", () => {
+  it("frames the world from 84° N to 58° S", () => {
     expect(WORLD_VIEW[1]).toBeCloseTo(project(0, 84)[1], 6);
     expect(WORLD_VIEW[1] + WORLD_VIEW[3]).toBeCloseTo(project(0, -58)[1], 6);
   });
 
-  it("échantillonne les bords courbes d'un rectangle géographique", () => {
-    // Les méridiens de Natural Earth sont courbes : le cadre d'un rectangle
-    // déborde ce que donneraient ses seuls quatre coins.
+  it("samples the curved edges of a geographic rectangle", () => {
+    // Natural Earth's meridians are curved: a rectangle's frame overflows what
+    // its four corners alone would give.
     const box = boxOfBounds(-20, -36, 52, 38);
     const corners = [project(-20, -36), project(52, -36), project(-20, 38), project(52, 38)];
     expect(box[0]).toBeLessThanOrEqual(Math.min(...corners.map((c) => c[0])) + 1e-9);
@@ -88,12 +88,12 @@ describe("projection Natural Earth I", () => {
 });
 
 /**
- * Le garde-fou du pipeline : les tracés sont projetés à la génération
- * (`scripts/generate-world-map.mjs`, qui embarque le même polynôme), les
- * épingles le sont ici, au rendu. Si les deux dérivaient, les épingles
- * tomberaient à côté des pays — ce test le verrait tout de suite.
+ * The pipeline's safeguard: the outlines are projected at generation time
+ * (`scripts/generate-world-map.mjs`, which embeds the same polynomial), the
+ * pins here, at render time. If the two drifted apart, the pins would land
+ * beside their countries — this test would catch it right away.
  */
-describe("épingles et tracés partagent le même repère", () => {
+describe("pins and outlines share the same coordinate space", () => {
   const cities: Array<[string, string, number, number]> = [
     ["Việt Nam", "Hanoï", 21.03, 105.85],
     ["Mexique", "Puebla", 19.04, -98.2],
@@ -105,9 +105,9 @@ describe("épingles et tracés partagent le même repère", () => {
     ["Islande", "Reykjavík", 64.15, -21.94],
   ];
 
-  it.each(cities)("%s — %s tombe dans le cadre du pays", (country, _city, lat, lon) => {
+  it.each(cities)("%s — %s lands inside the country's frame", (country, _city, lat, lon) => {
     const geo = lookupCountry(country);
-    expect(geo, `pays absent du jeu de données : ${country}`).toBeDefined();
+    expect(geo, `country missing from the dataset: ${country}`).toBeDefined();
     const [x, y] = project(lon, lat);
     const [bx, by, bw, bh] = geo!.b;
     expect(x).toBeGreaterThanOrEqual(bx);
@@ -117,8 +117,8 @@ describe("épingles et tracés partagent le même repère", () => {
   });
 });
 
-describe("inverse de la projection", () => {
-  it.each([-58, -20, 0, 35, 84])("retrouve la latitude %s° depuis son ordonnée", (lat) => {
+describe("projection inverse", () => {
+  it.each([-58, -20, 0, 35, 84])("recovers latitude %s° from its y", (lat) => {
     expect(latAtY(project(0, lat)[1])).toBeCloseTo(lat, 4);
   });
 
@@ -127,19 +127,19 @@ describe("inverse de la projection", () => {
     [-30, 60],
     [105, 21],
     [178, -40],
-  ])("retrouve la longitude %s° à sa latitude", (lon, lat) => {
+  ])("recovers longitude %s° at its latitude", (lon, lat) => {
     expect(lonAtX(project(lon, lat)[0], lat)).toBeCloseTo(lon, 4);
   });
 });
 
 /**
- * Garde-fou de l'antiméridien. Natural Earth ne coupe pas tous les pays à
- * ±180° : la Russie et les Fidji arrivent en un seul anneau qui repart de −180.
- * Écarté au lieu d'être découpé, cet anneau emportait la masse continentale
- * entière — la Russie n'était plus, sur la carte, qu'une poignée d'îles.
+ * Antimeridian safeguard. Natural Earth doesn't clip every country at ±180°:
+ * Russia and Fiji arrive as a single ring that restarts from −180. Dropped
+ * instead of cut, that ring took the whole landmass with it — on the map,
+ * Russia was nothing more than a handful of islands.
  */
-describe("pays à cheval sur l'antiméridien", () => {
-  const solides = [
+describe("countries straddling the antimeridian", () => {
+  const solid = [
     "Russie",
     "Canada",
     "Chine",
@@ -150,20 +150,20 @@ describe("pays à cheval sur l'antiméridien", () => {
     "Argentine",
   ];
 
-  it.each(solides)("%s garde sa masse continentale", (name) => {
+  it.each(solid)("%s keeps its landmass", (name) => {
     const geo = lookupCountry(name);
-    expect(geo, `pays absent du jeu de données : ${name}`).toBeDefined();
+    expect(geo, `country missing from the dataset: ${name}`).toBeDefined();
     const rings = ringsOf(geo!.d);
     const areas = rings.map(ringArea);
     const main = rings[areas.indexOf(Math.max(...areas))];
     const xs = main.map((p) => p[0]);
     const width = (Math.max(...xs) - Math.min(...xs)) * geo!.k;
-    // La plus grande terre occupe l'essentiel du cadre du pays — un archipel de
-    // confettis, lui, n'en couvrirait qu'un pour cent.
+    // The largest landmass fills most of the country's frame — an archipelago
+    // of confetti would only cover one percent of it.
     expect(width).toBeGreaterThan(geo!.b[2] * 0.45);
   });
 
-  it("recoud les Fidji des deux côtés de la carte", () => {
+  it("stitches Fiji back together on both sides of the map", () => {
     const fj = lookupCountry("Fidji");
     expect(fj).toBeDefined();
     const xs = ringsOf(fj!.d)
@@ -175,15 +175,15 @@ describe("pays à cheval sur l'antiméridien", () => {
 });
 
 describe("formatCoords", () => {
-  it("écrit les relevés en degrés et minutes", () => {
+  it("writes readings in degrees and minutes", () => {
     expect(formatCoords(21.03, 105.85)).toBe("21°02′N 105°51′E");
   });
 
-  it("nomme les hémisphères sud et ouest en français", () => {
+  it("names the southern and western hemispheres in French", () => {
     expect(formatCoords(-12.05, -77.04)).toBe("12°03′S 77°02′O");
   });
 
-  it("reporte la retenue quand les minutes arrondissent à 60", () => {
+  it("carries over when the minutes round to 60", () => {
     expect(formatCoords(9.999, 0)).toBe("10°00′N 0°00′E");
   });
 });

@@ -10,7 +10,7 @@ const meta: Meta<typeof IconButton> = {
     docs: {
       description: {
         component:
-          "Bouton carré à icône seule (favoris, fermer, stepper…). Toujours fournir `label` (accessibilité : aria-label + title).",
+          "Square icon-only button (favorites, close, stepper…). Always provide `label` (accessibility: aria-label + title).",
       },
     },
   },
@@ -21,7 +21,7 @@ type Story = StoryObj<typeof IconButton>;
 
 export const Ghost: Story = {};
 export const Outline: Story = { args: { variant: "outline" } };
-export const Petit: Story = {
+export const Small: Story = {
   args: { size: "sm", label: "Fermer", children: <Icon icon={X} /> },
 };
-export const Desactive: Story = { name: "Désactivé", args: { disabled: true } };
+export const Disabled: Story = { args: { disabled: true } };

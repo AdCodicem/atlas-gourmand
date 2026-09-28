@@ -26,8 +26,6 @@ import {
   CONTINENT_LABELS,
   continentView,
   countryLabel,
-  lookupCountry,
-  lookupCountryCode,
   worldMap,
   type ContinentId,
   type WorldCountry,
@@ -37,112 +35,118 @@ import { boxOfPoints, padBox, project, WORLD_VIEW, type Box } from "./projection
 export type MapLevel = "world" | "continent" | "country" | "region";
 export type { MapInk, MapWear };
 
-/** Une recette posée sur la carte. */
+/** A recipe placed on the map. */
 export interface MapPlace {
-  /** Identifiant stable — celui de la recette */
+  /** Stable identifier — the recipe's */
   id: string;
-  /** Ce que porte l'étiquette : le nom du plat, ou celui du lieu */
+  /** What the label carries: the dish's name, or the place's */
   label: string;
-  /** Latitude en degrés décimaux (nord positif) */
+  /** Latitude in decimal degrees (north positive) */
   lat: number;
-  /** Longitude en degrés décimaux (est positif) */
+  /** Longitude in decimal degrees (east positive) */
   lon: number;
-  /** Pays, écrit comme dans le carnet — « Việt Nam », « Grèce », ou le code ISO2 */
-  country: string;
-  /** Région ou ville — c'est le dernier niveau de la carte */
+  /** The country's identity: ISO 3166-1 alpha-2 code, any case (« VN ») */
+  countryCode: string;
+  /**
+   * Country as displayed, written as in the journal — « Việt Nam », « Grèce ».
+   * Default: the dataset's name (`countryLabel`)
+   */
+  country?: string;
+  /** Region or city — the map's last level */
   region?: string;
-  /** Encre de l'épingle — défaut : l'accent de la marque */
+  /** Pin ink — default: the brand accent */
   ink?: MapInk;
   /**
-   * Met la recette en avant : une pince tient sa photo au-dessus de l'épingle.
-   * L'URL de l'image, ou `true` pour le placeholder rayé en attendant. La
-   * vignette n'apparaît qu'aux niveaux où l'épingle ne vaut que cette
-   * recette-là — au monde entier, une épingle vaut tout un pays.
+   * Features the recipe: a clip holds its photo above the pin. The image URL,
+   * or `true` for the striped placeholder in the meantime. The vignette only
+   * appears at the levels where the pin stands for that one recipe — at
+   * whole-world level, a pin stands for a whole country.
    */
   photo?: string | boolean;
-  /** Angle d'accroche imposé, en degrés — sinon la graine décide (±8°) */
+  /** Forced hanging angle, in degrees — otherwise the seed decides (±8°) */
   angle?: number;
 }
 
-/** Où se trouve la carte dans la hiérarchie Monde › Continent › Pays › Région. */
+/** Where the map sits in the World › Continent › Country › Region hierarchy. */
 export interface AtlasView {
   level: MapLevel;
   continent?: ContinentId;
-  /** Pays, dans la graphie utilisée par les `places` */
-  country?: string;
+  /** ISO 3166-1 alpha-2 code of the country, any case */
+  countryCode?: string;
+  /** Region, as written by the `places` */
   region?: string;
 }
 
 /**
- * Mappemonde du carnet — la carte routière qu'on déplie sur la table pour
- * retrouver d'où viennent les recettes. On y descend d'un cran à chaque clic :
- * le monde entier, un continent, un pays, une région. Les recettes sont
- * plantées à leurs coordonnées réelles ; celles qui se recouvrent à l'échelle
- * courante ne font qu'une épingle, qu'un clic déplie au niveau suivant.
+ * The journal's world map — the road map you unfold on the table to find
+ * where the recipes come from. Each click takes you down one rung: the whole
+ * world, a continent, a country, a region. Recipes are planted at their real
+ * coordinates; those that overlap at the current scale make a single pin,
+ * which a click unfolds at the next level.
  *
- * La géographie (229 pays, frontières Natural Earth) n'est chargée que si
- * l'application importe `@atlas-gourmand/ui/world-map` — sans elle la carte se
- * réduit à son quadrillage, les épingles restent justes.
+ * The geography (229 countries, Natural Earth borders) is only loaded if the
+ * app imports `@atlas-gourmand/ui/world-map` — without it the map shrinks to
+ * its grid, and the pins stay accurate.
  *
- * Le composant se pilote des deux façons : laissé à lui-même il navigue seul
- * (`defaultView`), ou l'écran tient la barre (`view` + `onViewChange`).
- * @startingPoint section="Carte" subtitle="Mappemonde pliée, quatre niveaux de zoom, recettes épinglées" viewport="1000x680"
+ * The component can be driven both ways: left to itself it navigates on its
+ * own (`defaultView`), or the screen takes the helm (`view` + `onViewChange`).
+ * @startingPoint section="Map" subtitle="Folded world map, four zoom levels, pinned recipes" viewport="1000x680"
  */
 export interface AtlasMapProps {
-  /** Les recettes à épingler */
+  /** The recipes to pin */
   places?: MapPlace[];
-  /** Vue courante — passe le composant en mode contrôlé */
+  /** Current view — switches the component to controlled mode */
   view?: AtlasView;
-  /** Vue initiale en mode non contrôlé — défaut : le monde entier */
+  /** Initial view in uncontrolled mode — default: the whole world */
   defaultView?: AtlasView;
-  /** Appelé à chaque changement de niveau, dans les deux modes */
+  /** Called on every level change, in both modes */
   onViewChange?: (view: AtlasView) => void;
-  /** Appelé quand une épingle est choisie au dernier niveau de la hiérarchie */
+  /** Called when a pin is chosen at the last level of the hierarchy */
   onSelectPlace?: (place: MapPlace) => void;
-  /** Id de la recette mise en avant */
+  /** Id of the featured recipe */
   selected?: string;
   /**
-   * Nombre maximal d'épingles affichées — les premières de la liste priment.
-   * Défaut 16 : au niveau du monde une épingle vaut un pays, et un pays sans
-   * épingle ne se rejoint plus qu'en cliquant sa silhouette.
+   * Maximum number of pins shown — the first ones in the list win.
+   * Default 16: at world level a pin stands for a country, and a country
+   * without a pin can then only be reached by clicking its silhouette.
    */
   maxPins?: number;
-  /** Étiquettes au bout des épingles (défaut true — effacées d'office sur carte étroite) */
+  /** Labels at the end of the pins (default true — dropped automatically on a narrow map) */
   labels?: boolean;
-  /** Fil d'Ariane intégré (défaut true) */
+  /** Built-in breadcrumb (default true) */
   crumbs?: boolean;
   /**
-   * Usure du papier : true/"light" (défaut), "heavy" (carte de terrain),
-   * false (neuve). En usure légère, une feuille étroite garde le grain, le
-   * froissage et le jaunissement, mais laisse tomber les plis.
+   * Paper wear: true/"light" (default), "heavy" (field map), false (brand
+   * new). With light wear, a narrow sheet keeps the grain, the crumple and the
+   * yellowing, but drops the folds.
    */
   wear?: MapWear;
-  /** Format de départ de la feuille — ajusté ensuite à sa taille réelle. Défaut 1.7 */
+  /** Starting aspect ratio of the sheet — then adjusted to its real size. Default 1.7 */
   ratio?: number;
-  /** Texte de graine : les plis tombent toujours au même endroit */
+  /** Seed text: the folds always fall in the same place */
   seed?: string;
-  /** Libellé accessible de la carte */
+  /** Accessible label of the map */
   label?: string;
-  /** Contenu libre posé dans le bandeau, à côté du fil d'Ariane */
+  /** Free content laid in the bar, next to the breadcrumb */
   children?: ReactNode;
   className?: string;
   style?: CSSProperties;
 }
 
-/** Une épingle : le cran de hiérarchie qu'elle ouvre, et ce qu'il contient. */
+/** A pin: the rung of the hierarchy it opens, and what that rung holds. */
 interface Cluster {
   key: string;
-  /** Les recettes du groupe, la plus centrale en tête */
+  /** The group's recipes, the most central one first */
   places: MapPlace[];
-  /** Position dans le repère monde */
+  /** Position in world space */
   at: [number, number];
-  /** Ce que l'étiquette annonce : le pays, la région, ou le plat */
+  /** What the label announces: the country, the region, or the dish */
   label: string;
-  /** Vignette tenue par la pince, si l'épingle ne vaut qu'une recette marquée */
+  /** Vignette held by the clip, if the pin stands for a single featured recipe */
   photo?: string | boolean;
 }
 
-/** Cotes de la vignette photo, en pixels — la pince en tient une petite. */
+/** Dimensions of the photo vignette, in pixels — the clip holds a small one. */
 const PHOTO_W = 54;
 const PHOTO_H = 42;
 
@@ -175,8 +179,8 @@ export function AtlasMap({
     [view, onViewChange],
   );
 
-  /* La feuille mesure elle-même son format : c'est la CSS qui décide de sa
-     forme, et elle en change avec la largeur du conteneur. Le cadrage suit. */
+  /* The sheet measures its own aspect ratio: the CSS decides its shape, and
+     changes it with the container's width. The framing follows. */
   const sheet = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 900, h: 900 / ratioProp });
   useEffect(() => {
@@ -190,16 +194,24 @@ export function AtlasMap({
   }, []);
   const ratio = size.w / size.h;
 
-  /* Chaque recette est rattachée une fois pour toutes à son pays du jeu de
-     données : c'est cette clé qui sert ensuite partout — teinte du pays,
-     filtrage par continent, cadrage. */
+  /* Each recipe is tied once and for all to its country in the dataset: that
+     key is what gets used everywhere afterwards — country tint, filtering by
+     continent, framing. */
   const tagged = useMemo(
     () =>
       places.map((place) => {
-        const cc = lookupCountryCode(place.country);
-        return { place, cc, continent: cc ? worldMap()[cc]?.c : undefined };
+        const cc = place.countryCode.toLowerCase();
+        return { place, cc, continent: worldMap()[cc]?.c };
       }),
     [places],
+  );
+
+  /* The journal's spelling wins: if a recipe names this country, that name is
+     the one displayed, not the dataset's. */
+  const nameOf = useCallback(
+    (cc: string) =>
+      tagged.find((t) => t.cc === cc.toLowerCase())?.place.country ?? countryLabel(cc),
+    [tagged],
   );
 
   const visited = useMemo(() => {
@@ -208,16 +220,10 @@ export function AtlasMap({
     return set;
   }, [tagged]);
 
-  const focusCountry: WorldCountry | undefined = useMemo(
-    () => (current.country ? lookupCountry(current.country) : undefined),
-    [current.country],
-  );
-  const focusCode = useMemo(
-    () => (current.country ? lookupCountryCode(current.country) : undefined),
-    [current.country],
-  );
+  const focusCode = current.countryCode?.toLowerCase();
+  const focusCountry: WorldCountry | undefined = focusCode ? worldMap()[focusCode] : undefined;
 
-  /* Les recettes que le niveau courant laisse voir. */
+  /* The recipes the current level lets you see. */
   const inView = useMemo(
     () =>
       tagged
@@ -231,7 +237,7 @@ export function AtlasMap({
     [tagged, current, focusCode],
   );
 
-  /* Cadrage : le cadre brut du niveau, élargi au format de la feuille. */
+  /* Framing: the level's raw frame, widened to the sheet's aspect ratio. */
   const camera = useMemo(() => {
     let frame: Box = WORLD_VIEW;
     if (current.level === "continent" && current.continent) {
@@ -239,11 +245,11 @@ export function AtlasMap({
     } else if (current.level === "country" && focusCountry) {
       frame = padBox(focusCountry.b, 0.16);
     } else if (current.level === "region") {
-      // Une région n'a pas de frontière ici : son cadre, ce sont ses recettes.
-      // La fenêtre minimale vaut près de la moitié du pays, et pas seulement de
-      // quoi tenir les épingles : deux adresses de la même ville tiendraient
-      // dans un mouchoir, et la carte n'y montrerait plus qu'un aplat — à cette
-      // échelle le trait de côte a épuisé le détail qu'on a gardé de lui.
+      // A region has no border here: its frame is its recipes. The minimum
+      // window is close to half the country, not just enough to hold the pins:
+      // two addresses in the same city would fit on a postage stamp, and the
+      // map would show nothing there but a flat fill — at that scale the
+      // coastline has used up all the detail that was kept of it.
       const min = Math.max(6, (focusCountry?.b[2] ?? 20) * 0.45);
       frame = padBox(
         boxOfPoints(
@@ -256,11 +262,11 @@ export function AtlasMap({
     return cameraOf(fitBox(WORLD_VIEW, ratio), fitBox(frame, ratio));
   }, [current, focusCountry, inView, ratio]);
 
-  /* Une épingle par cran de la hiérarchie, pas par recette : le monde et les
-     continents épinglent des pays, un pays épingle ses régions, une région
-     épingle enfin ses recettes. L'étiquette nomme donc toujours ce qu'un clic
-     va ouvrir, et deux recettes de Hanoï ne plantent pas deux punaises l'une
-     sur l'autre. */
+  /* One pin per rung of the hierarchy, not per recipe: the world and the
+     continents pin countries, a country pins its regions, and only a region
+     pins its recipes. The label therefore always names what a click will
+     open, and two recipes from Hanoï don't plant two pushpins on top of each
+     other. */
   const pins = useMemo(() => {
     const groups = new Map<string, MapPlace[]>();
     for (const p of inView) {
@@ -269,7 +275,7 @@ export function AtlasMap({
           ? p.id
           : current.level === "country"
             ? (p.region ?? p.id)
-            : (lookupCountryCode(p.country) ?? p.country);
+            : p.countryCode.toLowerCase();
       const g = groups.get(key);
       if (g) g.push(p);
       else groups.set(key, [p]);
@@ -278,8 +284,8 @@ export function AtlasMap({
     const out: Cluster[] = [];
     for (const [key, group] of groups) {
       const pts = group.map((p) => project(p.lon, p.lat));
-      // Le groupe se pose sur celle de ses recettes qui est la plus centrale —
-      // un lieu réel, jamais une moyenne qui tomberait en pleine mer.
+      // The group sits on the most central of its recipes — a real place,
+      // never an average that could fall in the middle of the sea.
       const mx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
       const my = pts.reduce((s, p) => s + p[1], 0) / pts.length;
       let best = 0;
@@ -292,8 +298,8 @@ export function AtlasMap({
       }
       const at = pts[best];
       const [x, y] = camera.toSheet(at);
-      // Hors feuille : le cadrage a bougé sous l'épingle. Inutile de la coller
-      // au bord — le compte du bandeau en rend raison.
+      // Off the sheet: the framing moved out from under the pin. No point
+      // pinning it to the edge — the count in the bar accounts for it.
       if (x < -2 || x > 102 || y < -2 || y > 102) continue;
       const first = group[best];
       out.push({
@@ -305,10 +311,10 @@ export function AtlasMap({
             ? first.label
             : current.level === "country"
               ? (first.region ?? first.label)
-              : countryLabel(first.country),
-        // Une photo ne se montre que si l'épingle désigne cette recette-là :
-        // au monde et au continent une épingle vaut un pays entier, elle
-        // mentirait sur ce qu'un clic va ouvrir.
+              : nameOf(first.countryCode),
+        // A photo only shows if the pin stands for that very recipe: at world
+        // and continent level a pin stands for a whole country, and the photo
+        // would lie about what a click will open.
         photo:
           group.length === 1 && (current.level === "country" || current.level === "region")
             ? first.photo
@@ -316,26 +322,26 @@ export function AtlasMap({
       });
     }
     return out.slice(0, Math.max(0, maxPins));
-  }, [inView, camera, current.level, maxPins]);
+  }, [inView, camera, current.level, maxPins, nameOf]);
 
-  /* Placement des étiquettes : elles se posent à côté de l'épingle, et se
-     décalent verticalement tant qu'elles en recouvrent une autre. Celles qui
-     ne trouvent pas de place s'effacent — l'épingle, elle, reste. */
+  /* Label placement: labels sit beside their pin, and shift vertically as
+     long as they overlap another one. Those that find no room are dropped —
+     the pin itself stays. */
   const laid = useMemo(() => {
     const taken: Array<[number, number, number, number]> = [];
     const marks: Array<[number, number]> = [];
     const hPct = (24 / size.h) * 100;
     const step = (24 / size.h) * 100;
 
-    // D'abord les positions, ensuite seulement les étiquettes : une vignette
-    // photo occupe le papier au-dessus de son épingle, et les étiquettes des
-    // autres doivent pouvoir l'éviter — même celles qui viennent avant.
+    // Positions first, and only then the labels: a photo vignette takes up the
+    // paper above its pin, and the other labels must be able to avoid it —
+    // even those that come before it.
     const placed = pins.map((pin) => {
       const [x0, y] = camera.toSheet(pin.at);
       let x = x0;
-      // Deux adresses d'une même rue tombent sur le même pixel : la seconde
-      // s'écarte d'un cheveu pour rester saisissable. À cette échelle l'écart
-      // vaut quelques centaines de mètres — moins que la longueur du trottoir.
+      // Two addresses on the same street land on the same pixel: the second
+      // one moves aside a hair to stay clickable. At that scale the offset is
+      // worth a few hundred meters — less than the length of the sidewalk.
       const stack = marks.filter(([mx, my]) => Math.abs(mx - x) < 1.3 && Math.abs(my - y) < 1.3);
       if (stack.length) {
         x += (((stack.length % 2 ? 1 : -1) * Math.ceil(stack.length / 2) * 11) / size.w) * 100;
@@ -357,8 +363,8 @@ export function AtlasMap({
     return placed.map(({ pin, x, y }) => {
       const side: "left" | "right" = x > 58 ? "left" : "right";
       const text = pin.label.length + (pin.places.length > 1 ? 3 : 0);
-      // Largeur estimée : la mesurer coûterait un aller-retour de layout par
-      // épingle, pour un placement qui n'a besoin que d'un ordre de grandeur.
+      // Estimated width: measuring it would cost a layout round trip per pin,
+      // for a placement that only needs an order of magnitude.
       const wPct = (Math.min(text * 7.4 + 20, 132) / size.w) * 100;
       const top0 = y - (30 / size.h) * 100;
       const left = side === "right" ? x + (15 / size.w) * 100 : x - (15 / size.w) * 100 - wPct;
@@ -370,7 +376,7 @@ export function AtlasMap({
           ([l, t, w, h]) => left < l + w && left + wPct > l && top < t + h && top + hPct > t,
         );
         if (!hit) {
-          dy = -d * 24; // positif = l'étiquette est remontée
+          dy = -d * 24; // positive = the label was moved up
           free = true;
           taken.push([left, top, wPct, hPct]);
           break;
@@ -382,7 +388,7 @@ export function AtlasMap({
 
   const hidden = inView.length - laid.reduce((n, p) => n + p.places.length, 0);
 
-  /** Le cran suivant pour une recette donnée, ou rien si on est au bout. */
+  /** The next rung for a given recipe, or nothing if we're at the bottom. */
   const deeper = useCallback(
     (place: MapPlace): AtlasView | undefined => {
       if (current.level === "world") {
@@ -390,13 +396,13 @@ export function AtlasMap({
         return continent ? { level: "continent", continent } : undefined;
       }
       if (current.level === "continent") {
-        return { level: "country", continent: current.continent, country: place.country };
+        return { level: "country", continent: current.continent, countryCode: place.countryCode };
       }
       if (current.level === "country" && place.region) {
         return {
           level: "region",
           continent: current.continent,
-          country: place.country,
+          countryCode: place.countryCode,
           region: place.region,
         };
       }
@@ -406,8 +412,8 @@ export function AtlasMap({
   );
 
   const onPin = (cluster: Cluster) => {
-    // Un clic descend d'un cran tant qu'il en reste un ; arrivé au bout de la
-    // hiérarchie, il choisit la recette.
+    // A click goes down one rung as long as there is one left; at the bottom of
+    // the hierarchy, it picks the recipe.
     const next = deeper(cluster.places[0]);
     if (next) go(next);
     else onSelectPlace?.(cluster.places[0]);
@@ -417,13 +423,10 @@ export function AtlasMap({
     const c = worldMap()[cc];
     if (!c) return;
     if (current.level === "world") return go({ level: "continent", continent: c.c });
-    // La graphie du carnet l'emporte : si une recette nomme ce pays, c'est son
-    // écriture qui voyage dans la vue, pas celle du jeu de données.
-    const written = tagged.find((t) => t.cc === cc)?.place.country ?? c.n;
-    go({ level: "country", continent: c.c, country: written });
+    go({ level: "country", continent: c.c, countryCode: cc });
   };
 
-  /* Fil d'Ariane — chaque cran franchi reste cliquable pour revenir. */
+  /* Breadcrumb — every rung passed stays clickable to go back up. */
   const trail: Array<{ label: string; view: AtlasView }> = [
     { label: "Monde", view: { level: "world" } },
   ];
@@ -433,10 +436,10 @@ export function AtlasMap({
       view: { level: "continent", continent: current.continent },
     });
   }
-  if (current.country) {
+  if (current.countryCode) {
     trail.push({
-      label: countryLabel(current.country),
-      view: { level: "country", continent: current.continent, country: current.country },
+      label: nameOf(current.countryCode),
+      view: { level: "country", continent: current.continent, countryCode: current.countryCode },
     });
   }
   if (current.region) {
@@ -462,8 +465,8 @@ export function AtlasMap({
           onCountry={onCountry}
         />
 
-        {/* Le papier d'abord : les plis et le froissage sont dans la feuille,
-            les épingles sont posées dessus. */}
+        {/* The paper first: the folds and the crumple are in the sheet, the pins
+            are laid on top of it. */}
         <Wear level={wear} seed={seed ?? label} />
         <CompassRose className={styles.rose} />
 
@@ -471,8 +474,8 @@ export function AtlasMap({
           {laid.map((pin) => {
             const first = pin.places[0];
             const more = pin.places.length - 1;
-            // La photo penche du même angle que la pince qui la tient, autour du
-            // même point : la pointe. Les deux ne font qu'un objet.
+            // The photo leans by the same angle as the clip holding it, around
+            // the same point: the tip. The two make a single object.
             const angle = first.angle ?? pinAngle(first.id);
             return (
               <button
@@ -496,7 +499,7 @@ export function AtlasMap({
                 aria-label={
                   more > 0
                     ? `${pin.label}, ${pin.places.length} recettes`
-                    : `${pin.label}, ${first.country}`
+                    : `${pin.label}, ${nameOf(first.countryCode)}`
                 }
               >
                 {pin.photo && (
@@ -530,12 +533,12 @@ export function AtlasMap({
             <nav className={styles.crumbs} aria-label="Niveau de la carte">
               {trail.map((step, i) =>
                 i === trail.length - 1 ? (
-                  <span key={step.label} className={styles.here} aria-current="true">
+                  <span key={step.view.level} className={styles.here} aria-current="true">
                     {step.label}
                   </span>
                 ) : (
                   <button
-                    key={step.label}
+                    key={step.view.level}
                     type="button"
                     className={styles.crumb}
                     onClick={() => go(step.view)}

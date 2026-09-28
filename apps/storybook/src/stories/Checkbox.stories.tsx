@@ -8,7 +8,7 @@ const meta: Meta<typeof Checkbox> = {
     docs: {
       description: {
         component:
-          "Case à cocher, coche verte « tampon douane ». `strikeWhenChecked` barre le libellé une fois coché (liste de courses).",
+          'Checkbox with a green "customs stamp" tick. `strikeWhenChecked` strikes the label through once checked (shopping list).',
       },
     },
   },
@@ -18,8 +18,8 @@ export default meta;
 type Story = StoryObj<typeof Checkbox>;
 
 export const Simple: Story = {};
-export const Cochee: Story = { name: "Cochée", args: { defaultChecked: true } };
-export const Barree: Story = {
-  name: "Barrée quand cochée",
+export const Checked: Story = { args: { defaultChecked: true } };
+export const StrikeWhenChecked: Story = {
+  name: "Struck through when checked",
   args: { strikeWhenChecked: true, defaultChecked: true },
 };

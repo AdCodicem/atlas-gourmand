@@ -2,17 +2,17 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 import styles from "./Button.module.css";
 
 /**
- * Bouton principal d'Atlas Gourmand.
- * @startingPoint section="Core" subtitle="Boutons primaire, secondaire, ghost" viewport="700x420"
+ * Atlas Gourmand's main button.
+ * @startingPoint section="Core" subtitle="Primary, secondary, ghost buttons" viewport="700x420"
  */
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** "primary" (vermillon, 1 max par vue) | "secondary" (cadre encre) | "ghost" */
+  /** "primary" (vermilion, at most 1 per view) | "secondary" (ink frame) | "ghost" */
   variant?: "primary" | "secondary" | "ghost";
-  /** "md" 44px (défaut) | "sm" 36px */
+  /** "md" 44px (default) | "sm" 36px */
   size?: "md" | "sm";
-  /** Icône Lucide (élément SVG 18px) placée avant le libellé */
+  /** Lucide icon (18px SVG element) placed before the label */
   icon?: ReactNode;
-  /** Pleine largeur — seule variante autorisée à passer sur deux lignes si le libellé est long */
+  /** Full width — the only variant allowed to wrap onto two lines when the label is long */
   full?: boolean;
 }
 

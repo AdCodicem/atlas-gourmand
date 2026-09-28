@@ -1,11 +1,11 @@
-/* Le bloc de fin de recette : l'emplacement du carnet, et le tampon qui vient
-   s'y écraser. Rien ne l'encadre — un cadre en ferait une carte de plus, alors
-   que le geste se pose à même la page ; les pointillés de l'emplacement disent
-   déjà qu'il manque quelque chose. */
+/* The end-of-recipe block: the journal's slot, and the stamp that comes down
+   onto it. Nothing frames it — a frame would make it one more card, whereas the
+   gesture lands right on the page; the slot's dotted outline already says that
+   something is missing. */
 .block {
   box-sizing: border-box;
-  /* Le bloc suit son conteneur, jamais l'écran : dans une colonne étroite
-     l'emplacement passe au-dessus de l'invite. */
+  /* The block follows its container, never the screen: in a narrow column
+     the slot moves above the prompt. */
   container-type: inline-size;
 }
 
@@ -22,7 +22,7 @@
   }
 }
 
-/* Emplacement et tampon dans la même case de grille. */
+/* Slot and stamp in the same grid cell. */
 .slot {
   flex: none;
   display: grid;
@@ -35,11 +35,11 @@
 .print {
   display: block;
 }
-/* Invisible mais mesuré : c'est lui qui creuse le vide à sa taille. */
+/* Invisible but measured: it's what carves out the empty space at its own size. */
 .waiting {
   visibility: hidden;
 }
-/* Pointillés fins, distincts des tirets de la feuille : une place réservée. */
+/* Fine dots, distinct from the sheet's dashes: a reserved place. */
 .slotGhost {
   border: 2px dotted var(--border-soft);
   border-radius: var(--radius-md);
@@ -63,7 +63,7 @@
   font: italic 500 19px/1.4 var(--font-display);
   color: var(--text-secondary);
 }
-/* L'annotation du carnet : au feutre, jamais en police d'interface. */
+/* The journal's annotation: in felt-tip, never in an interface font. */
 .note {
   margin: 0;
   font: 19px var(--font-hand);
@@ -71,10 +71,10 @@
   transform: rotate(-1.5deg);
 }
 
-/* ===== Le coup de tampon ===========================================
-   Le tampon arrive de haut et de biais, s'écrase sur le papier puis se
-   redresse. Il tourne autour de son centre et l'inclinaison finale reste
-   celle que `Stamp` porte lui-même, sur son propre élément. */
+/* ===== The stamp strike ============================================
+   The stamp comes in from above and at an angle, presses down on the paper,
+   then straightens. It rotates around its center, and the final tilt stays
+   the one `Stamp` itself carries, on its own element. */
 @keyframes agStrike {
   0% {
     transform: scale(1.6) rotate(-9deg);
@@ -98,7 +98,7 @@
   animation: agStrike 0.42s var(--ease-out) both;
 }
 
-/* La feuille encaisse la frappe — 1,5px, le temps d'un souffle. */
+/* The sheet takes the blow — 1.5px, for the space of a breath. */
 @keyframes agJolt {
   0%,
   100% {
@@ -112,7 +112,7 @@
   animation: agJolt 0.3s var(--ease-out) 0.16s both;
 }
 
-/* L'invite se retire pendant que le tampon descend… */
+/* The prompt withdraws while the stamp comes down… */
 @keyframes agLeave {
   to {
     opacity: 0;
@@ -124,7 +124,7 @@
   pointer-events: none;
 }
 
-/* …puis la date s'écrit à côté. */
+/* …then the date gets written beside it. */
 @keyframes agWrite {
   from {
     opacity: 0;
@@ -152,8 +152,8 @@
     opacity: 0;
   }
 }
-/* Le geste reste lisible sans mouvement : le tampon se pose en fondu, sans
-   écrasement ni sursaut de la feuille. */
+/* The gesture stays readable without motion: the stamp fades in, with no
+   press-down and no jolt of the sheet. */
 @media (prefers-reduced-motion: reduce) {
   .struck,
   .noteIn {

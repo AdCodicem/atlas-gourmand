@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { PortionCalculator } from "./PortionCalculator";
 
 describe("PortionCalculator", () => {
-  it("démarre à 4 par défaut et incrémente/décrémente", async () => {
+  it("starts at 4 by default and increments/decrements", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     render(<PortionCalculator onChange={onChange} />);
@@ -17,7 +17,7 @@ describe("PortionCalculator", () => {
     expect(onChange).toHaveBeenLastCalledWith(4);
   });
 
-  it("désactive Moins au min et Plus au max", async () => {
+  it("disables « Moins » at min and « Plus » at max", async () => {
     const user = userEvent.setup();
     render(<PortionCalculator defaultValue={1} min={1} max={2} />);
     expect(screen.getByRole("button", { name: "Moins" })).toBeDisabled();
@@ -25,12 +25,12 @@ describe("PortionCalculator", () => {
     expect(screen.getByRole("button", { name: "Plus" })).toBeDisabled();
   });
 
-  it("respecte le mode contrôlé (value)", async () => {
+  it("honors controlled mode (value)", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     render(<PortionCalculator value={8} onChange={onChange} />);
     await user.click(screen.getByRole("button", { name: "Plus" }));
-    // valeur contrôlée : l'affichage ne bouge pas, le parent est notifié
+    // controlled value: the display doesn't move, the parent is notified
     expect(screen.getByText("8")).toBeInTheDocument();
     expect(onChange).toHaveBeenCalledWith(9);
   });

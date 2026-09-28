@@ -1,30 +1,30 @@
-/* Note manuscrite « arrachée du carnet ».
-   Trois couches, dans cet ordre : la feuille (.sheet) porte l'ombre portée,
-   le papier (.paper) porte la découpe déchirée, le froissage (.crumple) se
-   multiplie par-dessus. L'ordre compte : `clip-path` s'applique APRÈS `filter`
-   sur un même élément — l'ombre serait donc rognée avec le papier si les deux
-   vivaient ensemble. D'où la feuille intermédiaire. */
+/* Handwritten note "torn from the journal".
+   Three layers, in this order: the sheet (.sheet) carries the drop shadow,
+   the paper (.paper) carries the torn cutout, the crumple (.crumple) is
+   multiplied on top. The order matters: `clip-path` applies AFTER `filter`
+   on one element — so the shadow would be clipped along with the paper if the
+   two lived together. Hence the intermediate sheet. */
 .note {
-  /* Le composant réagit à son conteneur, jamais au viewport. */
+  /* The component reacts to its container, never to the viewport. */
   container-type: inline-size;
   position: relative;
   margin: 0;
-  /* Unité de dessin des fixations (attach.module.css), posée ici : elles sont
-     filles de .note, hors de la feuille découpée. */
+  /* Drawing unit for the fasteners (attach.module.css), set here: they are
+     children of .note, outside the cut-out sheet. */
   --att-unit: clamp(2.2px, 0.8cqi, 3.2px);
 }
 
-/* Les mesures de la note vivent sur .sheet, pas sur .note : un élément
-   conteneur ne peut pas être ciblé par sa propre `@container`. */
+/* The note's measurements live on .sheet, not on .note: a container
+   element cannot be targeted by its own `@container`. */
 .sheet {
-  /* Ombre neutre de papier posé, qui épouse la découpe de l'enfant. */
+  /* Neutral shadow of paper laid down, hugging the child's cutout. */
   filter: drop-shadow(0 1px 1px rgba(43, 38, 32, 0.06))
     drop-shadow(0 5px 12px rgba(43, 38, 32, 0.1));
-  /* Padding interne, aussi la pleine largeur de la réglure : en `cqi` et non
-     en %, pour que les marges négatives de .ruled retombent exactement dessus
-     (un % de marge et un % de padding ne se résolvent pas sur la même base). */
+  /* Inner padding, also the full width of the ruling: in `cqi` rather than
+     %, so that .ruled's negative margins land exactly on it
+     (a % margin and a % padding don't resolve against the same base). */
   --sc-pad: clamp(18px, 6cqi, 28px);
-  /* Interligne du papier réglé — le récit s'y cale au pixel près. */
+  /* Line spacing of the ruled paper — the story locks onto it to the pixel. */
   --sc-line: 28px;
   --sc-rule: color-mix(in oklch, var(--line-soft) 72%, var(--surface-card));
 }
@@ -34,16 +34,16 @@
   box-sizing: border-box;
   background: var(--surface-card);
   background-image: var(--texture-paper);
-  /* La couche de froissage se multiplie dans la feuille, pas sur la page. */
+  /* The crumple layer multiplies within the sheet, not onto the page. */
   isolation: isolate;
-  /* La découpe déchirée arrive en `clip-path` inline (graine déterministe). */
+  /* The torn cutout comes in as an inline `clip-path` (deterministic seed). */
 }
 
 .inner {
   padding: var(--sc-pad);
 }
 
-/* Le titre vit dans la marge haute, au-dessus de la zone réglée. */
+/* The title lives in the top margin, above the ruled area. */
 .title {
   display: flex;
   align-items: center;
@@ -58,9 +58,9 @@
   color: var(--visa-red);
 }
 
-/* Zone réglée — les filets courent d'un bord déchiré à l'autre, d'où les
-   marges négatives ; leur pas est celui de l'interligne, donc chaque ligne
-   du récit se pose exactement sur un filet. */
+/* Ruled area — the rules run from one torn edge to the other, hence the
+   negative margins; their pitch is the line spacing, so every line of the
+   story sits exactly on a rule. */
 .ruled {
   margin-inline: calc(-1 * var(--sc-pad));
   padding-inline: var(--sc-pad);
@@ -75,11 +75,11 @@
   margin: 0;
   color: var(--text-secondary);
 }
-/* Manuscrit : c'est une note, pas un encadré éditorial. */
+/* Handwritten: it's a note, not an editorial sidebar. */
 .hand {
   font: var(--text-hand-md) / var(--sc-line) var(--font-hand);
 }
-/* Repli sérif pour les récits longs. */
+/* Serif fallback for long stories. */
 .serif {
   font: italic 500 var(--text-body-lg) / var(--sc-line) var(--font-display);
 }
@@ -90,11 +90,11 @@
   text-align: right;
 }
 
-/* ===== Froissage — matière d'objet collé, même règle que les fixations =====
-   Le filtre SVG ne sort qu'un éclairage (crêtes claires, creux sombres) qu'on
-   multiplie sur tout ce qui précède : papier, filets et encre du récit. Le
-   texte n'y perd rien — un multiply n'assombrit qu'à peine une encre déjà
-   sombre, et ne l'éclaircit jamais. */
+/* ===== Crumple — pasted-object material, same rule as the fasteners =====
+   The SVG filter only outputs lighting (light ridges, dark hollows), which is
+   multiplied over everything before it: paper, rules and the story's ink. The
+   text loses nothing — a multiply barely darkens an already dark ink, and
+   never lightens it. */
 .crumple {
   position: absolute;
   inset: 0;
@@ -103,7 +103,7 @@
   mix-blend-mode: multiply;
 }
 
-/* Porte-filtres : hors flux, invisible, jamais lu. */
+/* Filter holder: out of flow, invisible, never read. */
 .defs {
   position: absolute;
   width: 0;
@@ -111,8 +111,8 @@
   overflow: hidden;
 }
 
-/* Conteneur étroit (colonne latérale, mobile) : le titre se resserre et le
-   papier se règle plus serré, sinon le récit tient trois mots par ligne. */
+/* Narrow container (side column, mobile): the title tightens and the paper
+   is ruled tighter, otherwise the story fits three words per line. */
 @container (max-width: 380px) {
   .sheet {
     --sc-line: 26px;
@@ -128,8 +128,8 @@
   }
 }
 
-/* Le froissage est une texture décorative : il disparaît quand le contraste
-   renforcé est demandé, pour laisser le papier parfaitement lisse sous l'encre. */
+/* The crumple is a decorative texture: it drops out when increased contrast
+   is requested, to leave the paper perfectly smooth under the ink. */
 @media (prefers-contrast: more) {
   .crumple {
     display: none;

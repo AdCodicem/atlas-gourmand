@@ -1,42 +1,41 @@
 import type { ReactNode } from "react";
-import { buildIsoIndex, countryKey, normalizeName } from "../../countryIndex";
 
 /**
- * Bibliothèque de motifs illustrés des tampons — gravures au trait fin,
- * dessinées dans un repère 100×100, encre héritée via `currentColor`.
- * Quatre familles : culinaire, monument, carte, nature (faune/flore).
- * `boussole` est le motif de repli quand un pays n'a pas encore le sien.
+ * Library of illustrated stamp motifs — fine line engravings, drawn in a
+ * 100×100 frame, ink inherited through `currentColor`.
+ * Four families: `culinary`, `monument`, `map`, `nature` (fauna/flora).
+ * `compass` (compass rose) is the fallback motif when a country doesn't have its own yet.
  */
 export type StampMotifId =
   | "pho"
-  | "piment"
-  | "tajine"
+  | "chili"
+  | "tagine"
   | "jebena"
   | "temple"
   | "torii"
-  | "pyramide"
+  | "pyramid"
   | "halong"
-  | "carte-vietnam"
-  | "carte-italie"
-  | "lama"
+  | "vietnam-map"
+  | "italy-map"
+  | "llama"
   | "elephant"
-  | "cedre"
-  | "boussole";
+  | "cedar"
+  | "compass";
 
-export type StampMotifCategory = "culinaire" | "monument" | "carte" | "nature";
+export type StampMotifCategory = "culinary" | "monument" | "map" | "nature";
 
 export interface StampMotifDef {
-  /** Légende française (docs, galeries) */
+  /** English caption (docs, galleries) */
   label: string;
   category: StampMotifCategory;
-  /** Tracés SVG (repère 100×100, trait `currentColor` hérité du groupe) */
+  /** SVG paths (100×100 frame, `currentColor` stroke inherited from the group) */
   art: ReactNode;
 }
 
 export const STAMP_MOTIFS: Record<StampMotifId, StampMotifDef> = {
   pho: {
-    label: "Bol de phở fumant",
-    category: "culinaire",
+    label: "Steaming bowl of phở",
+    category: "culinary",
     art: (
       <>
         <ellipse cx="50" cy="57" rx="30" ry="7" />
@@ -50,9 +49,9 @@ export const STAMP_MOTIFS: Record<StampMotifId, StampMotifDef> = {
       </>
     ),
   },
-  piment: {
-    label: "Piments séchés",
-    category: "culinaire",
+  chili: {
+    label: "Dried chilies",
+    category: "culinary",
     art: (
       <>
         <path d="M32 38 C24 56 35 76 57 84 C69 88 78 81 79 73" />
@@ -64,9 +63,9 @@ export const STAMP_MOTIFS: Record<StampMotifId, StampMotifDef> = {
       </>
     ),
   },
-  tajine: {
-    label: "Tajine en terre cuite",
-    category: "culinaire",
+  tagine: {
+    label: "Terracotta tajine",
+    category: "culinary",
     art: (
       <>
         <circle cx="50" cy="16" r="4.5" />
@@ -79,8 +78,8 @@ export const STAMP_MOTIFS: Record<StampMotifId, StampMotifDef> = {
     ),
   },
   jebena: {
-    label: "Jebena du café",
-    category: "culinaire",
+    label: "Coffee jebena",
+    category: "culinary",
     art: (
       <>
         <ellipse cx="45" cy="60" rx="19" ry="17" />
@@ -97,7 +96,7 @@ export const STAMP_MOTIFS: Record<StampMotifId, StampMotifDef> = {
     ),
   },
   temple: {
-    label: "Temple aux colonnes",
+    label: "Columned temple",
     category: "monument",
     art: (
       <>
@@ -134,8 +133,8 @@ export const STAMP_MOTIFS: Record<StampMotifId, StampMotifDef> = {
       </>
     ),
   },
-  pyramide: {
-    label: "Pyramide à degrés",
+  pyramid: {
+    label: "Step pyramid",
     category: "monument",
     art: (
       <>
@@ -150,7 +149,7 @@ export const STAMP_MOTIFS: Record<StampMotifId, StampMotifDef> = {
     ),
   },
   halong: {
-    label: "Baie et jonque",
+    label: "Bay and junk boat",
     category: "monument",
     art: (
       <>
@@ -166,9 +165,9 @@ export const STAMP_MOTIFS: Record<StampMotifId, StampMotifDef> = {
       </>
     ),
   },
-  "carte-vietnam": {
-    label: "Silhouette du Việt Nam",
-    category: "carte",
+  "vietnam-map": {
+    label: "Silhouette of Việt Nam",
+    category: "map",
     art: (
       <>
         <path d="M38 8 C46 5 55 7 60 12 C62 15 60 19 55 21 C48 24 44 28 45 34 C46 41 52 46 58 52 C66 60 71 68 72 77 C73 87 67 94 58 93 C51 92 48 87 51 81 C54 76 58 72 58 65 C58 57 51 52 45 45 C38 37 33 27 34 17 C34.5 12 35.5 9 38 8 Z" />
@@ -176,9 +175,9 @@ export const STAMP_MOTIFS: Record<StampMotifId, StampMotifDef> = {
       </>
     ),
   },
-  "carte-italie": {
-    label: "Silhouette de l'Italie",
-    category: "carte",
+  "italy-map": {
+    label: "Silhouette of Italy",
+    category: "map",
     art: (
       <>
         <path d="M33 11 C41 5 52 7 56 13 C58 17 55 20 54 25 C53 31 56 36 61 42 C67 49 74 55 79 59 C84 63 84 69 79 69 C73 69 69 65 64 63 C59 61 55 62 55 66 C55 70 58 73 59 77 C60 81 56 84 52 82 C47 80 46 75 47 71 C48 67 47 62 44 56 C40 48 33 39 30 29 C28 21 29 15 33 11 Z" />
@@ -187,8 +186,8 @@ export const STAMP_MOTIFS: Record<StampMotifId, StampMotifDef> = {
       </>
     ),
   },
-  lama: {
-    label: "Lama des Andes",
+  llama: {
+    label: "Andean llama",
     category: "nature",
     art: (
       <>
@@ -207,7 +206,7 @@ export const STAMP_MOTIFS: Record<StampMotifId, StampMotifDef> = {
     ),
   },
   elephant: {
-    label: "Éléphant",
+    label: "Elephant",
     category: "nature",
     art: (
       <>
@@ -221,8 +220,8 @@ export const STAMP_MOTIFS: Record<StampMotifId, StampMotifDef> = {
       </>
     ),
   },
-  cedre: {
-    label: "Cèdre",
+  cedar: {
+    label: "Cedar",
     category: "nature",
     art: (
       <>
@@ -236,8 +235,8 @@ export const STAMP_MOTIFS: Record<StampMotifId, StampMotifDef> = {
       </>
     ),
   },
-  boussole: {
-    label: "Rose des vents",
+  compass: {
+    label: "Compass rose",
     category: "nature",
     art: (
       <>
@@ -254,49 +253,43 @@ export const STAMP_MOTIFS: Record<StampMotifId, StampMotifDef> = {
 
 export const STAMP_MOTIF_IDS = Object.keys(STAMP_MOTIFS) as StampMotifId[];
 
+/** The drawn motif of each country that has one, by ISO 3166-1 alpha-2 code. */
 const COUNTRY_MOTIFS: Record<string, StampMotifId> = {
-  "viet nam": "pho",
-  vietnam: "pho",
-  mexique: "pyramide",
-  maroc: "tajine",
-  grece: "temple",
-  perou: "lama",
-  japon: "torii",
-  thailande: "elephant",
-  liban: "cedre",
-  ethiopie: "jebena",
-  italie: "carte-italie",
+  vn: "pho",
+  mx: "pyramid",
+  ma: "tagine",
+  gr: "temple",
+  pe: "llama",
+  jp: "torii",
+  th: "elephant",
+  lb: "cedar",
+  et: "jebena",
+  it: "italy-map",
 };
 
-/** Motif dessiné main d'un pays, s'il existe. */
-export function resolveCuratedMotifId(country: string): StampMotifId | undefined {
-  return COUNTRY_MOTIFS[normalizeName(country)];
+/** A country's hand-drawn motif, if it has one — by ISO2 code, any case. */
+export function resolveCuratedMotifId(countryCode: string): StampMotifId | undefined {
+  return COUNTRY_MOTIFS[countryCode.toLowerCase()];
 }
 
-/** Motif par défaut d'un pays ; `boussole` si le pays n'a pas encore le sien. */
-export function resolveMotifId(country: string): StampMotifId {
-  return resolveCuratedMotifId(country) ?? "boussole";
+/** A country's default motif; `compass` if the country doesn't have its own yet. */
+export function resolveMotifId(countryCode: string): StampMotifId {
+  return resolveCuratedMotifId(countryCode) ?? "compass";
 }
 
 /**
- * Registre des silhouettes de pays (tracés 100×100, clé ISO 3166-1 alpha-2).
- * Rempli par l'import de `@atlas-gourmand/ui/country-maps` — opt-in pour ne pas
- * alourdir le bundle principal. Sans lui, les pays sans motif dessiné retombent
- * sur la rose des vents.
+ * Registry of country silhouettes (100×100 paths, keyed by ISO 3166-1 alpha-2 code).
+ * Filled by importing `@atlas-gourmand/ui/country-maps` — opt-in so as not to
+ * weigh down the main bundle. Without it, countries with no drawn motif fall
+ * back to the compass rose.
  */
 let countryMaps: Record<string, string> = {};
-let nameIndex: Map<string, string> | null = null;
 
 export function registerCountryMaps(maps: Record<string, string>): void {
   countryMaps = { ...countryMaps, ...maps };
-  nameIndex = null;
 }
 
-/** Silhouette d'un pays enregistré — nom français/anglais ou code ISO2. */
-export function lookupCountryMap(country: string): string | undefined {
-  const codes = Object.keys(countryMaps);
-  if (!codes.length) return undefined;
-  if (!nameIndex) nameIndex = buildIsoIndex(codes);
-  const cc = nameIndex.get(countryKey(country));
-  return cc ? countryMaps[cc] : undefined;
+/** Silhouette of a registered country — by ISO2 code, any case. */
+export function lookupCountryMap(countryCode: string): string | undefined {
+  return countryMaps[countryCode.toLowerCase()];
 }

@@ -1,6 +1,6 @@
-/* La route : des jalons numérotés reliés par le pointillé « itinéraire » du carnet.
-   Conteneur de requête — la route se resserre dans une colonne étroite sans rien
-   savoir du viewport. */
+/* The route: numbered milestones linked by the journal's dotted "itinerary" line.
+   Query container — the route tightens in a narrow column without knowing
+   anything about the viewport. */
 .route {
   container-type: inline-size;
   list-style: none;
@@ -8,8 +8,8 @@
   padding: 0;
 }
 
-/* Tout dérive de --rs-num, le diamètre du jalon : le pointillé part de son bas
-   et tombe exactement sur son centre, quelle que soit la largeur du conteneur. */
+/* Everything derives from --rs-num, the milestone's diameter: the dotted line starts
+   from its bottom and lands exactly on its center, whatever the container's width. */
 .step {
   --rs-num: 32px;
   position: relative;
@@ -20,11 +20,11 @@
 .step:last-child {
   padding-bottom: 0;
 }
-/* Le trait s'arrête au dernier jalon : une route ne continue pas dans le vide. */
+/* The line stops at the last milestone: a route doesn't carry on into the void. */
 .step:not(:last-child)::before {
   content: "";
   position: absolute;
-  left: calc(var(--rs-num) / 2 - 0.75px); /* moitié du filet pointillé (1.5px) */
+  left: calc(var(--rs-num) / 2 - 0.75px); /* half the dashed rule (1.5px) */
   top: calc(var(--rs-num) + 6px);
   bottom: 0;
   border-left: var(--border-dashed);
@@ -70,8 +70,8 @@
   color: var(--text-secondary);
   max-width: 58ch;
 }
-/* L'aparté est de la main du voyageur, pas de l'interface : manuscrit, sans
-   inclinaison — une étape reste une consigne, pas un objet collé dans la page. */
+/* The aside is in the traveler's hand, not the interface's: handwritten, with no
+   tilt — a step remains an instruction, not an object pasted into the page. */
 .note {
   margin: 6px 0 0;
   font: var(--text-hand-md) var(--font-hand);
@@ -79,15 +79,15 @@
   max-width: 46ch;
 }
 
-/* L'objet collé (photo du geste, feuille arrachée) : détaché de la consigne et
-   hors de sa mesure — c'est lui qui décide de sa largeur, comme sur la page du
-   carnet. Il s'incline seul : le composant ne lui impose rien. */
+/* The pasted object (a photo of the gesture, a torn-out sheet): set apart from the
+   instruction and outside its measure — it decides its own width, as on the journal's
+   page. It tilts on its own: the component imposes nothing on it. */
 .aside {
   margin-top: 14px;
 }
 
-/* Dès que la colonne respire, la route s'élargit : jalon plus grand, plus d'air
-   entre les étapes. En dessous (carte, colonne latérale) elle reste compacte. */
+/* As soon as the column has room to breathe, the route widens: a bigger milestone,
+   more air between the steps. Below that (card, side column) it stays compact. */
 @container (min-width: 480px) {
   .step {
     --rs-num: 36px;

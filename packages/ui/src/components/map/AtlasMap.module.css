@@ -1,10 +1,10 @@
-/* ===== Mappemonde — ce qui se pose sur la feuille de carte =====
-   Le papier, la géographie et le pli sont dans `sheet.module.css`, partagés
-   avec Waypoint. Ici : les épingles, leurs étiquettes et le bandeau.
+/* ===== World map — what gets laid on the map sheet =====
+   The paper, the geography and the fold live in `sheet.module.css`, shared
+   with Waypoint. Here: the pins, their labels and the bar.
 
-   Le composant réagit à la largeur de son *conteneur* : une carte glissée dans
-   une colonne de 320px se met au format portrait et laisse tomber ses
-   étiquettes, sur un écran de 1440px comme sur un téléphone. */
+   The component reacts to the width of its *container*: a map slipped into a
+   320px column switches to portrait and drops its labels, on a 1440px screen
+   as on a phone. */
 .root {
   container-type: inline-size;
   display: flex;
@@ -28,15 +28,16 @@
   }
 }
 
-/* ===== Épingles ===== */
+/* ===== Pins ===== */
 .pins {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 
-/* Le bouton a la taille du dessin, et c'est sa pointe — le bas, au milieu —
-   qui tombe sur le lieu. L'étiquette déborde à côté sans peser sur la boîte. */
+/* The button is the size of the drawing, and it's its point — the bottom,
+   in the middle — that lands on the place. The label overflows to the side
+   without weighing on the box. */
 .pin {
   position: absolute;
   width: 18px;
@@ -54,8 +55,8 @@
     top var(--duration-base) var(--ease-out);
 }
 
-/* L'épingle est dessinée par `sheet.tsx` ; l'hôte n'en règle que les états.
-   Elle grandit depuis sa pointe : c'est elle qui tient le lieu. */
+/* The pin is drawn by `sheet.tsx`; the host only sets its states. It grows
+   from its point: that's what holds the place. */
 .pinMark {
   transition: transform var(--duration-fast) var(--ease-out);
 }
@@ -69,15 +70,15 @@
   transform: scale(0.98);
 }
 
-/* ===== Vignette photo =====
-   La pince tient la photo juste au-dessus de l'épingle : c'est un objet posé
-   sur la carte, il a donc le droit de pencher (readme, « rotation à la main »).
-   Elle est décorative — le nom reste dans l'étiquette, au bout du fil. */
+/* ===== Photo vignette =====
+   The clip holds the photo just above the pin: it's an object laid on the
+   map, so it's allowed to lean (readme, "by hand" rotation). It's
+   decorative — the name stays in the label, at the end of the thread. */
 .photo {
   position: absolute;
   left: 50%;
-  /* Le bas de la photo passe DERRIÈRE les mâchoires de la pince — dessinée
-     après elle, la pince la tient vraiment. */
+  /* The bottom of the photo goes BEHIND the clip's jaws — drawn after it,
+     the clip really holds it. */
   bottom: 13px;
   width: 54px;
   padding: 3px 3px 8px;
@@ -85,8 +86,8 @@
   border: 1px solid var(--border-soft);
   border-radius: 2px;
   box-shadow: var(--shadow-card);
-  /* Elle tourne autour de la pointe de l'épingle, comme la pince : 13px sous
-     son propre bord bas. */
+  /* It rotates around the pin's point, like the clip: 13px below its own
+     bottom edge. */
   transform-origin: 50% calc(100% + 13px);
   pointer-events: auto;
 }
@@ -97,7 +98,7 @@
   height: 32px;
   object-fit: cover;
   border-radius: 1px;
-  /* Placeholder rayé du carnet, tant qu'aucune image n'est fournie. */
+  /* The journal's striped placeholder, until an image is provided. */
   background:
     repeating-linear-gradient(-45deg, rgba(43, 38, 32, 0.05) 0 6px, transparent 6px 14px),
     var(--surface-inset);
@@ -108,9 +109,9 @@
   box-shadow: var(--shadow-lift);
 }
 
-/* Cible tactile : l'aire de touche grandit, l'épingle dessinée non. Elle
-   remonte vers la tête, là où le doigt vise — pas vers la pointe, qui n'est
-   qu'un repère. */
+/* Touch target: the hit area grows, the drawn pin doesn't. It extends up
+   toward the head, where the finger aims — not toward the point, which is
+   only a marker. */
 @media (pointer: coarse) {
   .pin::after {
     content: "";
@@ -119,8 +120,8 @@
   }
 }
 
-/* L'étiquette et son fil : le pointillé « itinéraire », comme les liaisons
-   tracées à la règle dans les carnets. */
+/* The label and its thread: the "itinerary" dotted line, like the links
+   drawn with a ruler in travel journals. */
 .tag {
   position: absolute;
   bottom: 9px;
@@ -134,9 +135,9 @@
   border: 1px solid var(--border-soft);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-card);
-  /* Écrite au marqueur, comme la légende d'un polaroid : ces noms sont annotés
-     à la main sur la carte, ce n'est pas du texte d'interface. Patrick Hand
-     n'a qu'une graisse — le trait l'épaissit jusqu'au feutre. */
+  /* Written in marker pen, like a polaroid's caption: these names are
+     annotated by hand on the map, they are not interface text. Patrick Hand
+     has a single weight — the stroke thickens it up to a felt-tip line. */
   font-family: var(--font-hand);
   font-size: var(--text-hand-md);
   line-height: 1.2;
@@ -144,10 +145,10 @@
   -webkit-text-stroke: 0.3px currentColor;
 }
 
-/* Le fil qui relie l'étiquette à son épingle. Quand l'étiquette a dû être
-   décalée pour ne pas en recouvrir une autre, le fil se coude — un segment
-   horizontal jusqu'à l'aplomb de l'épingle, un segment vertical jusqu'à elle,
-   exactement comme on relie une annotation à un point sur une carte. */
+/* The thread linking the label to its pin. When the label had to be shifted
+   so as not to overlap another one, the thread bends — a horizontal segment
+   out to plumb with the pin, a vertical segment down to it, exactly the way
+   you link an annotation to a point on a map. */
 .tag::before {
   content: "";
   position: absolute;
@@ -195,8 +196,8 @@
   left: calc(100% + 15px);
 }
 
-/* Le nombre de recettes est de la même main, mais d'un trait plus léger : il
-   compte, il ne nomme pas. */
+/* The recipe count is in the same hand, but with a lighter stroke: it
+   counts, it doesn't name. */
 .count {
   margin-left: var(--space-1);
   color: var(--text-muted);
@@ -209,8 +210,8 @@
   box-shadow: var(--shadow-lift);
 }
 
-/* L'anneau de focus se pose sur ce qui se voit — le dessin et son étiquette,
-   pas la boîte du bouton, qui s'arrête à l'épingle. */
+/* The focus ring goes on what is visible — the drawing and its label, not
+   the button's box, which stops at the pin. */
 .pin:focus-visible {
   outline: none;
 }
@@ -222,7 +223,7 @@
   border-radius: var(--radius-sm);
 }
 
-/* ===== Bandeau : fil d'Ariane et recettes hors cadre ===== */
+/* ===== Bar: breadcrumb and out-of-frame recipes ===== */
 .bar {
   display: flex;
   flex-wrap: wrap;
@@ -277,11 +278,11 @@
   color: var(--text-muted);
 }
 
-/* Carte étroite : l'épingle reste, l'étiquette, la vignette et la rose
-   s'effacent — le fil d'Ariane dit où l'on est, le clic fait le reste.
-   Tout ce qui est posé sur le papier se mesure à la feuille (elle porte son
-   propre conteneur, cf. `sheet.module.css`) ; `.rest`, qui vit dans le fil
-   d'Ariane, se mesure à la racine. Ici les deux ont la même largeur. */
+/* Narrow map: the pin stays, the label, the vignette and the rose go away —
+   the breadcrumb says where you are, the click does the rest. Everything laid
+   on the paper is measured against the sheet (it carries its own container,
+   see `sheet.module.css`); `.rest`, which lives in the breadcrumb bar, is
+   measured against the root. Here both have the same width. */
 @container (max-width: 400px) {
   .tag,
   .photo,

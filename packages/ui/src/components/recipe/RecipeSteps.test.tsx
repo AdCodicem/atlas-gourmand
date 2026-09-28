@@ -9,7 +9,7 @@ const STEPS = [
 ];
 
 describe("RecipeSteps", () => {
-  it("numérote les étapes et rend durée, aparté et étape sans titre", () => {
+  it("numbers the steps and renders duration, aside and an untitled step", () => {
     render(<RecipeSteps steps={STEPS} />);
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
     expect(screen.getByText("1")).toBeInTheDocument();
@@ -20,7 +20,7 @@ describe("RecipeSteps", () => {
     expect(screen.getByText("Sers sans attendre.")).toBeInTheDocument();
   });
 
-  it("pose l'objet collé sous la consigne, hors de sa mesure", () => {
+  it("lays the pasted object under the instruction, outside its measure", () => {
     render(
       <RecipeSteps
         steps={[{ ...STEPS[0], aside: <figure data-testid="polaroid">photo</figure> }]}
@@ -31,7 +31,7 @@ describe("RecipeSteps", () => {
     expect(aside?.previousElementSibling).toHaveTextContent("Trois heures de frémissement.");
   });
 
-  it("décale la numérotation quand la route reprend en cours de chemin", () => {
+  it("offsets the numbering when the route resumes partway along", () => {
     render(<RecipeSteps steps={STEPS} start={4} />);
     expect(screen.getByText("4")).toBeInTheDocument();
     expect(screen.getByText("6")).toBeInTheDocument();

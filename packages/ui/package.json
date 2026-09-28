@@ -1,7 +1,7 @@
 {
   "name": "@atlas-gourmand/ui",
   "version": "0.1.0",
-  "description": "Composants React d'Atlas Gourmand — carnet de route d'explorateur (tampons visa, papier crème, encre sépia).",
+  "description": "Atlas Gourmand React components — an explorer's travel journal (visa stamps, cream paper, sepia ink).",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",

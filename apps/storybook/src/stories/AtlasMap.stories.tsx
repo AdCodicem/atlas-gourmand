@@ -4,52 +4,52 @@ import { AtlasMap, Tag, type AtlasView } from "@atlas-gourmand/ui";
 import { places } from "../site/data";
 
 const meta: Meta<typeof AtlasMap> = {
-  title: "Carte/AtlasMap",
+  title: "Map/AtlasMap",
   component: AtlasMap,
   parameters: {
     docs: {
       description: {
         component:
-          "La mappemonde du carnet — la carte routière qu'on déplie sur la table pour retrouver d'où viennent les recettes. " +
-          "Quatre niveaux, un cran par clic : **le monde entier › un continent › un pays › une région**. " +
-          "Les recettes sont plantées à leurs coordonnées réelles ; chaque pays qui en porte au moins une prend SON encre parmi " +
-          "les neuf du carnet, tirée de son code ISO — stable d'une session à l'autre, et la carte se lit comme un atlas colorié.\n\n" +
-          "**Géographie** : frontières Natural Earth 1:50m (domaine public), projetées en Natural Earth I — méridiens courbes, " +
-          "pôles resserrés, proportions justes : la projection des atlas de papier. Les tracés ne sont chargés que si l'application " +
-          "importe `@atlas-gourmand/ui/world-map` (~185 Ko, opt-in comme `country-maps`) ; sans cet import la carte se réduit à son " +
-          "quadrillage, mais les épingles restent à leur place — la projection ne dépend pas des tracés.\n\n" +
-          "**Épingles** : une vraie punaise de bureau — tête bombée prenant la lumière en haut à gauche, aiguille, " +
-          "ombre de contact au pied — plantée de travers d'un angle tiré de la recette (±8°, `angle` pour l'imposer) et pivotant " +
-          "autour de sa pointe : c'est la main qui a poussé de biais, le lieu n'a pas bougé. Le nom se lit au bout d'un fil " +
-          "pointillé — le pointillé « itinéraire » de la marque —, **écrit au marqueur** : c'est une annotation portée à la " +
-          "main sur la carte, pas un libellé d'interface. Deux recettes trop proches à l'échelle courante ne font qu'une " +
-          "épingle, comptée (`+2`) : un clic descend d'un cran et les sépare. Au dernier niveau le regroupement s'arrête, " +
-          "et le clic appelle `onSelectPlace`. Chaque recette peut porter son encre parmi les neuf du carnet.\n\n" +
-          "**Punaise photo** : une recette marquée (`photo`) est tenue par une pince à mémo qui pince sa vignette au-dessus " +
-          "de l'épingle — photo et pince penchent du même angle, autour du même point. La vignette n'apparaît qu'aux niveaux où " +
-          "l'épingle ne vaut que cette recette-là : au monde ou au continent, une épingle vaut un pays entier, une photo y " +
-          "mentirait sur ce qu'un clic va ouvrir. `photo` prend l'URL de l'image, ou `true` pour le placeholder rayé du carnet.\n\n" +
-          "**Repères** : méridiens et parallèles passent PAR-DESSUS les terres, en pointillé d'encre estompée, et se resserrent avec le zoom " +
-          "(30° au monde, jusqu'au degré sur une région) ; les bords de la feuille portent les graduations — les méridiens en haut, " +
-          "les parallèles à droite —, et une rose des vents est imprimée dans le coin bas-gauche, qui leur reste libre : " +
-          "elle suit la largeur de la feuille, jamais le zoom : une grande carte porte une grande rose, " +
-          "mais approcher un pays ne la fait pas grossir.\n\n" +
-          "**Pilotage** : laissée à elle-même la carte navigue seule (`defaultView`) ; si l'écran veut tenir la barre, " +
-          "il passe `view` et écoute `onViewChange` — le fil d'Ariane intégré fonctionne dans les deux cas, et se coupe avec `crumbs={false}`.\n\n" +
-          "**Papier** : la carte est pliée en huit — trois plis verticaux, un horizontal, décalés par la graine, " +
-          "chacun prenant la lumière d'un côté et l'ombre de l'autre — et légèrement chiffonnée entre ses plis : le relief " +
-          '`feTurbulence` éclairé en rasant, comme celui de StoryCard. `wear="heavy"` creuse un peu les plis, appuie le ' +
-          "froissage et ajoute les coins frottés d'une carte qui a vraiment voyagé — sans jamais quadriller la géographie. " +
-          "Sur une feuille étroite, l'usure légère lâche les plis : ils sont tracés en pixels, leur trait ne rétrécit pas " +
-          "avec la carte, et une vignette s'en trouverait barrée. Ce papier relève, comme les fixations et le froissage de " +
-          "StoryCard, de la règle des objets collés : seule la matière photoréaliste d'un objet posé dans le carnet échappe à " +
-          "« pas de dégradés, pas de transparence », jamais une surface d'UI — les punaises et la pince à mémo en relèvent " +
-          "au titre des fixations. Toute l'usure du papier s'efface sous `prefers-contrast: more`.\n\n" +
-          "**Responsive** : la carte suit son *conteneur*, pas la fenêtre. Large elle s'allonge (1.95), " +
-          "moyenne elle passe en 16/9, étroite elle devient un 4/3 et laisse tomber les étiquettes pour ne garder que les épingles.\n\n" +
-          "**Voix** : les noms de plats gardent leur langue et leurs diacritiques sur les étiquettes ; " +
-          "les libellés de niveau sont en casse normale (« Amériques », « Viêt Nam »), jamais en capitales — " +
-          "les capitales restent aux tampons.",
+          "The journal's world map — the road map you unfold on the table to find out where the recipes come from. " +
+          "Four levels, one rung per click: **the whole world › a continent › a country › a region**. " +
+          "Recipes are pinned at their real coordinates; every country that holds at least one takes ITS OWN ink among " +
+          "the journal's nine, drawn from its ISO code — stable from one session to the next, and the map reads like a colored atlas.\n\n" +
+          "**Geography**: Natural Earth 1:50m borders (public domain), projected in Natural Earth I — curved meridians, " +
+          "pinched poles, true proportions: the projection of paper atlases. The outlines are only loaded if the app " +
+          "imports `@atlas-gourmand/ui/world-map` (~185 KB, opt-in like `country-maps`); without that import the map shrinks to its " +
+          "grid, but the pins stay in place — the projection doesn't depend on the outlines.\n\n" +
+          "**Pins**: a real office pushpin — domed head catching the light at the top left, needle, " +
+          "contact shadow at its foot — stuck in crooked at an angle drawn from the recipe (±8°, `angle` to force it) and pivoting " +
+          "around its point: it's the hand that pushed at a slant, the place hasn't moved. The name reads at the end of a dotted " +
+          "leader — the brand's \"itinerary\" dotted line —, **written in marker**: it's an annotation added by " +
+          "hand on the map, not a UI label. Two recipes too close together at the current scale make a single " +
+          "pin, with a count (`+2`): a click goes down one rung and separates them. At the last level grouping stops, " +
+          "and the click calls `onSelectPlace`. Each recipe can carry its own ink among the journal's nine.\n\n" +
+          "**Photo pin**: a flagged recipe (`photo`) is held by a memo clip that grips its vignette above " +
+          "the pin — photo and clip lean at the same angle, around the same point. The vignette only appears at the levels where " +
+          "the pin stands for that one recipe alone: at world or continent level, a pin stands for a whole country, and a photo there " +
+          "would lie about what a click will open. `photo` takes the image URL, or `true` for the journal's striped placeholder.\n\n" +
+          "**Reference lines**: meridians and parallels run OVER the land, as dotted faded ink, and tighten with the zoom " +
+          "(30° at world level, down to one degree on a region); the sheet's edges carry the graduations — meridians along the top, " +
+          "parallels on the right —, and a compass rose is printed in the bottom-left corner, which they leave free: " +
+          "it follows the sheet's width, never the zoom: a big map carries a big rose, " +
+          "but zooming into a country doesn't make it grow.\n\n" +
+          "**Control**: left to itself the map navigates on its own (`defaultView`); if the screen wants to take the helm, " +
+          "it passes `view` and listens to `onViewChange` — the built-in breadcrumb works in both cases, and is turned off with `crumbs={false}`.\n\n" +
+          "**Paper**: the map is folded in eight — three vertical folds, one horizontal, offset by the seed, " +
+          "each catching the light on one side and shadow on the other — and lightly crumpled between its folds: the " +
+          '`feTurbulence` relief lit at a grazing angle, like StoryCard\'s. `wear="heavy"` deepens the folds a little, presses ' +
+          "the crumple harder and adds the rubbed corners of a map that has really traveled — without ever laying a grid over the geography. " +
+          "On a narrow sheet, light wear drops the folds: they are drawn in pixels, their stroke doesn't shrink " +
+          "with the map, and a vignette would end up barred by them. Like the fasteners and StoryCard's crumple, this paper " +
+          "falls under the pasted-objects rule: only the photoreal material of an object laid in the journal escapes " +
+          '"no gradients, no transparency", never a UI surface — the pushpins and the memo clip fall under it ' +
+          "as fasteners. All the paper's wear fades out under `prefers-contrast: more`.\n\n" +
+          "**Responsive**: the map follows its *container*, not the window. Wide, it stretches (1.95); " +
+          "medium, it switches to 16/9; narrow, it becomes a 4/3 and drops the labels to keep only the pins.\n\n" +
+          "**Voice**: dish names keep their language and diacritics on the labels; " +
+          "level labels are in sentence case (« Amériques », « Viêt Nam »), never uppercase — " +
+          "uppercase is reserved for stamps.",
       },
     },
   },
@@ -58,65 +58,64 @@ const meta: Meta<typeof AtlasMap> = {
 export default meta;
 type Story = StoryObj<typeof AtlasMap>;
 
-export const Monde: Story = {
-  name: "Le monde entier",
-  args: { seed: "monde" },
+export const World: Story = {
+  name: "The whole world",
+  args: { seed: "world" },
 };
 
 export const Continent: Story = {
-  args: { defaultView: { level: "continent", continent: "asia" }, seed: "asie" },
+  args: { defaultView: { level: "continent", continent: "asia" }, seed: "asia" },
 };
 
-export const Pays: Story = {
+export const Country: Story = {
   args: {
-    defaultView: { level: "country", continent: "asia", country: "Việt Nam" },
+    defaultView: { level: "country", continent: "asia", countryCode: "VN" },
     seed: "viet nam",
   },
 };
 
 export const Region: Story = {
-  name: "Région",
   args: {
-    defaultView: { level: "region", continent: "asia", country: "Việt Nam", region: "Hanoï" },
+    defaultView: { level: "region", continent: "asia", countryCode: "VN", region: "Hanoï" },
     seed: "hanoi",
   },
 };
 
-export const Punaises: Story = {
-  name: "Punaises photo",
+export const PhotoPins: Story = {
+  name: "Photo pins",
   parameters: {
     docs: {
       description: {
         story:
-          "Les recettes marquées d'un `photo` sont tenues par une pince à mémo. On les voit ici au niveau du pays, " +
-          "où chaque épingle ne vaut qu'une région : celle de Puebla porte sa vignette, les autres restent des punaises nues.",
+          "Recipes flagged with a `photo` are held by a memo clip. They're shown here at country level, " +
+          "where each pin stands for a single region: Puebla's carries its vignette, the others stay bare pushpins.",
       },
     },
   },
   args: {
-    defaultView: { level: "country", continent: "americas", country: "Mexique" },
-    seed: "mexique",
+    defaultView: { level: "country", continent: "americas", countryCode: "MX" },
+    seed: "mexico",
   },
 };
 
-export const UsureMarquee: Story = {
-  name: "Usure marquée",
+export const HeavyWear: Story = {
+  name: "Heavy wear",
   args: { wear: "heavy", seed: "terrain" },
 };
 
-export const SansUsure: Story = {
-  name: "Papier neuf",
-  args: { wear: false, seed: "neuve" },
+export const NoWear: Story = {
+  name: "Fresh paper",
+  args: { wear: false, seed: "fresh" },
 };
 
-export const Etroite: Story = {
-  name: "Dans une colonne étroite",
+export const NarrowColumn: Story = {
+  name: "In a narrow column",
   parameters: {
     docs: {
       description: {
         story:
-          "Même composant, conteneur de 320px : le format bascule en 4/3 et les étiquettes s'effacent — " +
-          "la carte réagit à sa colonne, pas à la fenêtre.",
+          "Same component, 320px container: the format switches to 4/3 and the labels fade away — " +
+          "the map responds to its column, not to the window.",
       },
     },
   },
@@ -127,14 +126,14 @@ export const Etroite: Story = {
   ),
 };
 
-export const Pilotee: Story = {
-  name: "Pilotée par l'écran",
+export const Controlled: Story = {
+  name: "Controlled by the screen",
   parameters: {
     docs: {
       description: {
         story:
-          "Mode contrôlé : l'écran détient la vue et la carte n'en décide plus rien. " +
-          "Les raccourcis ci-dessous et le fil d'Ariane écrivent tous dans le même état.",
+          "Controlled mode: the screen owns the view and the map no longer decides anything about it. " +
+          "The shortcuts below and the breadcrumb all write to the same state.",
       },
     },
   },
@@ -146,17 +145,17 @@ export const Pilotee: Story = {
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {(
             [
-              ["Monde", { level: "world" }],
-              ["Amériques", { level: "continent", continent: "americas" }],
-              ["Japon", { level: "country", continent: "asia", country: "Japon" }],
-              ["Italie", { level: "country", continent: "europe", country: "Italie" }],
-            ] as Array<[string, AtlasView]>
-          ).map(([label, v]) => (
+              ["world", "Monde", { level: "world" }],
+              ["americas", "Amériques", { level: "continent", continent: "americas" }],
+              ["japan", "Japon", { level: "country", continent: "asia", countryCode: "JP" }],
+              ["italy", "Italie", { level: "country", continent: "europe", countryCode: "IT" }],
+            ] as Array<[string, string, AtlasView]>
+          ).map(([id, label, v]) => (
             <Tag
-              key={label}
+              key={id}
               selected={
                 view.level === v.level &&
-                (view.country ?? view.continent) === (v.country ?? v.continent)
+                (view.countryCode ?? view.continent) === (v.countryCode ?? v.continent)
               }
               onClick={() => setView(v)}
             >
@@ -173,8 +172,8 @@ export const Pilotee: Story = {
         />
         <p style={{ font: "var(--text-body-sm) var(--font-body)", color: "var(--text-muted)" }}>
           {picked
-            ? `Recette choisie : ${places.find((p) => p.id === picked)?.label}`
-            : "Descends jusqu'à une région, puis choisis une épingle."}
+            ? `Picked recipe: ${places.find((p) => p.id === picked)?.label}`
+            : "Go down to a region, then pick a pin."}
         </p>
       </div>
     );

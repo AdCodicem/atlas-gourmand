@@ -13,58 +13,60 @@ import {
   type MapInk,
   type MapWear,
 } from "../map/sheet";
-import { countryLabel, lookupCountry, lookupCountryCode } from "../map/geo";
+import { countryLabel, worldMap } from "../map/geo";
 import { boxOfPoints, formatCoords, padBox, project, WORLD_VIEW } from "../map/projection";
 
-/** Cadrage de la vignette. */
+/** Framing of the vignette. */
 export type WaypointFrame = "region" | "country";
 
 /**
- * Le point d'étape d'une recette — où ce plat se mange, posé sur la page.
+ * A recipe's stopover — where this dish is eaten, laid on the page.
  *
- * Une vignette de la mappemonde cadrée sur le lieu, l'épingle plantée à ses
- * coordonnées réelles, et dessous le relevé : la ville, le pays, la latitude
- * et la longitude en degrés et minutes, comme on les note dans un carnet.
- * Cliquable, il ouvre la carte au même endroit — c'est son usage normal sur
- * une page recette.
+ * A vignette of the world map framed on the place, the pin planted at its real
+ * coordinates, and below it the reading: the city, the country, the latitude
+ * and longitude in degrees and minutes, the way you'd note them in a journal.
+ * Clickable, it opens the map at the same spot — that's its normal use on a
+ * recipe page.
  *
- * Il partage sa feuille, son pli et son épingle avec `AtlasMap` : c'est le
- * même papier, vu de plus près.
- * @startingPoint section="Recette" subtitle="Le lieu d'une recette : vignette de carte, épingle et coordonnées" viewport="420x420"
+ * It shares its sheet, its fold and its pin with `AtlasMap`: it's the same
+ * paper, seen up close.
+ * @startingPoint section="Recipe" subtitle="A recipe's place: map vignette, pin and coordinates" viewport="420x420"
  */
 export interface WaypointProps {
-  /** Ville ou région — le titre du repère (« Hanoï ») */
+  /** City or region — the waypoint's title (« Hanoï ») */
   place: string;
-  /** Pays, écrit comme dans le carnet (« Việt Nam ») ou en code ISO2 */
-  country: string;
-  /** Latitude en degrés décimaux (nord positif) */
+  /** The country's identity: ISO 3166-1 alpha-2 code, any case (« VN ») */
+  countryCode: string;
+  /** Country as displayed, written as in the journal (« Việt Nam ») — default: the dataset's name */
+  country?: string;
+  /** Latitude in decimal degrees (north positive) */
   lat: number;
-  /** Longitude en degrés décimaux (est positif) */
+  /** Longitude in decimal degrees (east positive) */
   lon: number;
-  /** Sur-titre en capitales — défaut « D'où ça vient » ; `""` pour le retirer */
+  /** Eyebrow in capitals — default « D'où ça vient » (where it comes from); `""` to remove it */
   eyebrow?: string;
-  /** Cadrage : "region" (défaut, le lieu dans son coin de pays) ou "country" (le pays entier) */
+  /** Framing: "region" (default, the place in its corner of the country) or "country" (the whole country) */
   frame?: WaypointFrame;
-  /** Encre de l'épingle et du pays — défaut : l'accent de la marque */
+  /** Ink of the pin and the country — default: the brand accent */
   ink?: MapInk;
-  /** Angle d'accroche de l'épingle, en degrés — sinon la graine décide (±8°) */
+  /** The pin's lean, in degrees — otherwise the seed decides (±8°) */
   angle?: number;
-  /** Relevé des coordonnées sous le lieu (défaut true) */
+  /** Coordinates reading under the place (default true) */
   coords?: boolean;
-  /** Aparté manuscrit sous le relevé — « le trottoir de la rue Bát Đàn » */
+  /** Handwritten aside under the reading — « le trottoir de la rue Bát Đàn » */
   note?: string;
-  /** Rend le repère cliquable : typiquement, ouvrir la carte sur ce lieu */
+  /** Makes the waypoint clickable: typically, to open the map on this place */
   onClick?: () => void;
-  /** Lien, si le repère mène à une page plutôt qu'à une action */
+  /** Link, if the waypoint leads to a page rather than to an action */
   href?: string;
   /**
-   * Usure du papier : true/"light" (défaut), "heavy", false. En usure légère,
-   * une vignette étroite garde le grain et le jaunissement, sans les plis.
+   * Paper wear: true/"light" (default), "heavy", false. With light wear,
+   * a narrow vignette keeps the grain and the yellowing, without the folds.
    */
   wear?: MapWear;
-  /** Format de la vignette, largeur / hauteur — défaut 1.6 */
+  /** Vignette aspect, width / height — default 1.6 */
   ratio?: number;
-  /** Texte de graine : les plis tombent toujours au même endroit */
+  /** Seed text: the folds always fall in the same place */
   seed?: string;
   className?: string;
   style?: CSSProperties;
@@ -72,7 +74,8 @@ export interface WaypointProps {
 
 export function Waypoint({
   place,
-  country,
+  countryCode,
+  country: countryProp,
   lat,
   lon,
   eyebrow = "D'où ça vient",
@@ -90,10 +93,13 @@ export function Waypoint({
   style,
 }: WaypointProps) {
   const at = project(lon, lat);
-  const geo = lookupCountry(country);
+  const cc = countryCode.toLowerCase();
+  const geo = worldMap()[cc];
+  // The journal's spelling wins over the dataset's; it also seeds the paper.
+  const country = countryProp ?? countryLabel(countryCode);
 
-  /* Cadrage : le pays entier, ou une fenêtre autour du lieu assez large pour
-     que le trait de côte garde le détail qu'on a gardé de lui. */
+  /* Framing: the whole country, or a window around the place wide enough for
+     the coastline to keep the detail that was kept of it. */
   const span = Math.max(6, (geo?.b[2] ?? 20) * 0.45);
   const camera = cameraOf(
     fitBox(WORLD_VIEW, ratio),
@@ -104,7 +110,6 @@ export function Waypoint({
   );
   const [x, y] = camera.toSheet(at);
 
-  const cc = lookupCountryCode(country);
   const Root = href ? "a" : onClick ? "button" : "div";
 
   return (
@@ -117,9 +122,9 @@ export function Waypoint({
       {...(!href && onClick ? { type: "button" as const, onClick } : {})}
       {...(href && onClick ? { onClick } : {})}
     >
-      {/* La mise en page est un cran sous la racine : c'est la racine qui porte
-          le conteneur, et un élément ne peut pas être stylé par sa propre
-          requête de conteneur. */}
+      {/* The layout is one level below the root: the root is what carries
+          the container, and an element can't be styled by its own
+          container query. */}
       <span className={styles.body}>
         <span
           className={`${sheetStyles.sheet} ${styles.sheet}`}
@@ -127,13 +132,13 @@ export function Waypoint({
         >
           <MapCanvas
             camera={camera}
-            visited={cc ? new Set([cc]) : undefined}
-            focus={cc}
+            visited={geo ? new Set([cc]) : undefined}
+            focus={geo ? cc : undefined}
             tint={ink ?? "red"}
           />
-          {/* Le papier d'abord — l'épingle est plantée dessus, pas dessous. */}
+          {/* The paper first — the pin is planted on top of it, not under it. */}
           <Wear level={wear} seed={seed ?? `${place} ${country}`} />
-          {/* L'épingle est décorative : le relevé dessous dit déjà le lieu. */}
+          {/* The pin is decorative: the reading below already names the place. */}
           <span className={styles.pin} style={{ left: `${x}%`, top: `${y}%` }}>
             <PinMark angle={angle ?? pinAngle(`${place}${country}`)} />
           </span>
@@ -142,7 +147,7 @@ export function Waypoint({
         <span className={styles.legend}>
           {eyebrow && <span className={styles.eyebrow}>{eyebrow}</span>}
           <span className={styles.place}>{place}</span>
-          <span className={styles.country}>{countryLabel(country)}</span>
+          <span className={styles.country}>{country}</span>
           {coords && <span className={styles.coords}>{formatCoords(lat, lon)}</span>}
           {note && <span className={styles.note}>{note}</span>}
         </span>

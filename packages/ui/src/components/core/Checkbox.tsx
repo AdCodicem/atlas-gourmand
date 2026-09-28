@@ -1,14 +1,14 @@
 import type { CSSProperties, ChangeEventHandler, ReactNode } from "react";
 import styles from "./Checkbox.module.css";
 
-/** Case à cocher — coche verte « douane ». strikeWhenChecked barre le texte (liste de courses). */
+/** Checkbox — "customs" green check mark. strikeWhenChecked strikes the text through (shopping list). */
 export interface CheckboxProps {
   checked?: boolean;
   defaultChecked?: boolean;
   onChange?: ChangeEventHandler<HTMLInputElement>;
-  /** Barre le libellé une fois coché (liste de courses) */
+  /** Strikes the label through once checked (shopping list) */
   strikeWhenChecked?: boolean;
-  /** Libellé accessible quand la case n'affiche aucun texte */
+  /** Accessible label when the box shows no text */
   "aria-label"?: string;
   children?: ReactNode;
   style?: CSSProperties;

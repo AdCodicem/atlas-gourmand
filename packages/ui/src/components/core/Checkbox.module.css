@@ -57,7 +57,7 @@
   color: var(--text-muted);
 }
 
-/* Au doigt, la ligne entière (case + libellé) atteint la cible tactile. */
+/* Under a finger, the whole row (box + label) reaches the touch target. */
 @media (pointer: coarse) {
   .check {
     min-height: var(--hit-target);

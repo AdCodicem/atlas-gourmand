@@ -4,37 +4,37 @@ import { Utensils } from "lucide-react";
 import { Icon } from "../icons";
 
 const meta: Meta<typeof Stamp> = {
-  title: "Tampons/Stamp",
+  title: "Stamps/Stamp",
   component: Stamp,
   parameters: {
     docs: {
       description: {
         component:
-          "Tampon visa de passeport — **la signature visuelle** du carnet. Marque le pays/région d'origine d'une recette. " +
-          "10 formes × 9 encres, une seule encre par tampon.\n\n" +
-          '**Encre usée** : par défaut (`worn` / `worn="light"`) l\'encre est imparfaite — pression inégale du coup de tampon, ' +
-          "mouchetis là où le papier absorbe mal, traits aux bords rugueux qui bavent légèrement. L'usure est **déterministe** : " +
-          "la graine dérive du pays/région, deux tampons côte à côte ne sont jamais usés pareil mais chaque tampon reste stable " +
-          'entre rendus. `worn="heavy"` accentue tout et ajoute une **double frappe fantôme** (rebond du tampon) — à réserver ' +
-          "à quelques tampons héros ; `worn={false}` donne le rendu net.\n\n" +
-          "**Motif obligatoire** : chaque tampon porte une illustration au trait du pays (bibliothèque interne — culinaire, monument, " +
-          "carte, nature), résolue automatiquement depuis `country`. Sans motif dessiné, la silhouette du pays prend le relais " +
-          "(importer `@atlas-gourmand/ui/country-maps`, 241 pays, fond d'encre `-soft`), sinon rose des vents. `motif` force un id " +
-          "précis, `children` glisse un symbole custom (icône Lucide, stroke 1.75) — qui reçoit la même usure d'encre que " +
-          "le reste du tampon, double frappe comprise. Le motif est **l'élément dominant** : " +
-          "il occupe tout le cœur du tampon, les textes se rangent autour, le long des bordures.\n\n" +
-          "**Textes contraints** : taille réduite puis compression SVG (`textLength`) pour ne jamais déborder des bordures ; sur les " +
-          "formes complexes le texte suit la bordure (arcs inscrits du hexagone/octogone/losange, bords inclinés du triangle). " +
-          "`radius` règle le rayon d'angle des formes à bords droits.\n\n" +
-          "**Mix textuel** : le nom du pays reste en langue locale (Việt Nam, España) ; selon la forme s'y ajoutent la " +
-          'région, un code fictif façon visa (`code`, ex. HAN · VN, `""` pour le masquer) et un n° de tampon. Le nom du ' +
-          "site n'apparaît jamais sur un tampon, et un tampon ne porte **ni date ni mention douanière** — cette place " +
-          "revient au motif.\n\n" +
-          "Toujours une légère rotation (`tilt`, −3 à 2) quand le tampon est posé sur une page ou une photo ; `animate` pour " +
-          "l'effet « coup de tampon ».\n\n" +
-          "**Taille fluide** : `size` est la largeur *souhaitée*, pas un plancher — le tampon ne dépasse jamais son " +
-          "conteneur et sa hauteur suit le ratio de la forme. Pour le faire varier avec l'écran, donner une largeur " +
-          "fluide au conteneur (`width: clamp(…)`) plutôt que de calculer un `size` en JavaScript.",
+          "Passport visa stamp — **the journal's visual signature**. Marks a recipe's country/region of origin. " +
+          "10 shapes × 9 inks, a single ink per stamp.\n\n" +
+          '**Worn ink**: by default (`worn` / `worn="light"`) the ink is imperfect — uneven pressure from the stamp strike, ' +
+          "speckling where the paper absorbs poorly, rough-edged strokes that bleed slightly. Wear is **deterministic**: " +
+          "the seed derives from the country/region, two stamps side by side are never worn the same way but each stamp stays stable " +
+          'across renders. `worn="heavy"` accentuates everything and adds a **ghost double strike** (the stamp bouncing) — keep it ' +
+          "for a few hero stamps; `worn={false}` gives the clean render.\n\n" +
+          "**Mandatory motif**: every stamp carries a line illustration of the country (internal library — culinary, monument, " +
+          "map, nature), resolved automatically from `countryCode`. With no drawn motif, the country's silhouette takes over " +
+          "(import `@atlas-gourmand/ui/country-maps`, 241 countries, `-soft` ink fill), otherwise a compass rose. `motif` forces a specific " +
+          "id, `children` slips in a custom symbol (Lucide icon, stroke 1.75) — which gets the same ink wear as " +
+          "the rest of the stamp, double strike included. The motif is **the dominant element**: " +
+          "it fills the whole heart of the stamp, and the texts arrange themselves around it, along the borders.\n\n" +
+          "**Constrained texts**: reduced size, then SVG compression (`textLength`), so they never overflow the borders; on " +
+          "complex shapes the text follows the border (arcs inscribed in the hexagon/octagon/diamond, the triangle's slanted sides). " +
+          "`radius` sets the corner radius of straight-edged shapes.\n\n" +
+          "**Text mix**: the country name stays in the local language (Việt Nam, España); depending on the shape, the " +
+          'region, a made-up visa-style code (`code`, e.g. HAN · VN, `""` to hide it) and a stamp number are added. The ' +
+          "site name never appears on a stamp, and a stamp carries **neither a date nor a customs mention** — that space " +
+          "belongs to the motif.\n\n" +
+          "Always a slight rotation (`tilt`, −3 to 2) when the stamp is laid on a page or a photo; `animate` for " +
+          'the "stamp strike" effect.\n\n' +
+          "**Fluid size**: `size` is the *desired* width, not a floor — the stamp never overflows its " +
+          "container and its height follows the shape's ratio. To make it vary with the screen, give the container a " +
+          "fluid width (`width: clamp(…)`) rather than computing a `size` in JavaScript.",
       },
     },
   },
@@ -43,85 +43,147 @@ const meta: Meta<typeof Stamp> = {
       options: ["light", "heavy", false],
       control: {
         type: "inline-radio",
-        labels: { light: "light (défaut)", heavy: "heavy", false: "nette" },
+        labels: { light: "light (default)", heavy: "heavy", false: "clean" },
       },
     },
   },
-  args: { country: "Việt Nam", region: "Hanoï" },
+  args: { countryCode: "VN", country: "Việt Nam", region: "Hanoï" },
 };
 export default meta;
 type Story = StoryObj<typeof Stamp>;
 
-export const Rond: Story = { args: { tilt: -3 } };
-export const CartePostale: Story = {
-  name: "Carte postale (rect)",
-  args: { shape: "rect", ink: "blue", country: "Mexique", region: "Puebla" },
+export const Round: Story = { args: { tilt: -3 } };
+export const Postcard: Story = {
+  name: "Postcard (rect)",
+  args: { shape: "rect", ink: "blue", countryCode: "MX", country: "Mexique", region: "Puebla" },
 };
-export const Ovale: Story = {
-  args: { shape: "oval", ink: "green", country: "Maroc", region: "Fès" },
+export const Oval: Story = {
+  args: { shape: "oval", ink: "green", countryCode: "MA", country: "Maroc", region: "Fès" },
 };
-export const Hexagone: Story = {
-  args: { shape: "hex", ink: "purple", country: "Grèce", region: "Náxos" },
+export const Hexagon: Story = {
+  args: { shape: "hex", ink: "purple", countryCode: "GR", country: "Grèce", region: "Náxos" },
 };
 export const Triangle: Story = {
-  args: { shape: "triangle", ink: "red", country: "Pérou", region: "Lima" },
+  args: { shape: "triangle", ink: "red", countryCode: "PE", country: "Pérou", region: "Lima" },
 };
-export const Losange: Story = {
-  name: "Losange (diamond)",
-  args: { shape: "diamond", ink: "green", country: "Thaïlande", region: "Bangkok" },
+export const Diamond: Story = {
+  args: {
+    shape: "diamond",
+    ink: "green",
+    countryCode: "TH",
+    country: "Thaïlande",
+    region: "Bangkok",
+  },
 };
-export const Octogone: Story = {
-  args: { shape: "octagon", ink: "blue", country: "Italie", region: "Naples" },
+export const Octagon: Story = {
+  args: { shape: "octagon", ink: "blue", countryCode: "IT", country: "Italie", region: "Naples" },
 };
-export const Trapeze: Story = {
-  name: "Trapèze",
-  args: { shape: "trapeze", ink: "purple", country: "Liban", region: "Beyrouth" },
+export const Trapezoid: Story = {
+  args: {
+    shape: "trapezoid",
+    ink: "purple",
+    countryCode: "LB",
+    country: "Liban",
+    region: "Beyrouth",
+  },
 };
-export const TimbrePoste: Story = {
-  name: "Timbre-poste (postage)",
-  args: { shape: "postage", ink: "red", country: "Japon", region: "Tōkyō" },
+export const PostageStamp: Story = {
+  name: "Postage stamp (postage)",
+  args: { shape: "postage", ink: "red", countryCode: "JP", country: "Japon", region: "Tōkyō" },
 };
-export const Cartouche: Story = {
-  name: "Cartouche à ruban (banner)",
+export const Banner: Story = {
+  name: "Ribbon cartouche (banner)",
   args: {
     shape: "banner",
     ink: "green",
+    countryCode: "ET",
     country: "Éthiopie",
     region: "Addis-Abeba",
   },
 };
-export const MurDeTampons: Story = {
-  name: "Mur de tampons",
+export const StampWall: Story = {
+  name: "Stamp wall",
   render: () => (
     <div
       style={{ display: "flex", gap: 28, flexWrap: "wrap", alignItems: "center", maxWidth: 900 }}
     >
-      <Stamp country="Việt Nam" region="Hanoï" tilt={-3} size={150} />
-      <Stamp shape="rect" ink="blue" country="Mexique" region="Puebla" tilt={2} size={200} />
-      <Stamp shape="postage" ink="sepia" country="Japon" region="Tōkyō" tilt={1.5} size={140} />
-      <Stamp shape="oval" ink="green" country="Maroc" region="Fès" tilt={-1.5} size={200} />
-      <Stamp shape="triangle" ink="rust" country="Pérou" region="Lima" tilt={2} size={150} />
+      <Stamp countryCode="VN" country="Việt Nam" region="Hanoï" tilt={-3} size={150} />
+      <Stamp
+        shape="rect"
+        ink="blue"
+        countryCode="MX"
+        country="Mexique"
+        region="Puebla"
+        tilt={2}
+        size={200}
+      />
+      <Stamp
+        shape="postage"
+        ink="sepia"
+        countryCode="JP"
+        country="Japon"
+        region="Tōkyō"
+        tilt={1.5}
+        size={140}
+      />
+      <Stamp
+        shape="oval"
+        ink="green"
+        countryCode="MA"
+        country="Maroc"
+        region="Fès"
+        tilt={-1.5}
+        size={200}
+      />
+      <Stamp
+        shape="triangle"
+        ink="rust"
+        countryCode="PE"
+        country="Pérou"
+        region="Lima"
+        tilt={2}
+        size={150}
+      />
       <Stamp
         shape="banner"
         ink="red"
+        countryCode="ET"
         country="Éthiopie"
         region="Addis-Abeba"
         tilt={-2}
         size={210}
       />
-      <Stamp shape="hex" ink="purple" country="Grèce" region="Náxos" tilt={2} size={140} />
+      <Stamp
+        shape="hex"
+        ink="purple"
+        countryCode="GR"
+        country="Grèce"
+        region="Náxos"
+        tilt={2}
+        size={140}
+      />
       <Stamp
         shape="diamond"
         ink="green"
+        countryCode="TH"
         country="Thaïlande"
         region="Bangkok"
         tilt={-2.5}
         size={150}
       />
-      <Stamp shape="octagon" ink="teal" country="Italie" region="Naples" tilt={1} size={150} />
       <Stamp
-        shape="trapeze"
+        shape="octagon"
+        ink="teal"
+        countryCode="IT"
+        country="Italie"
+        region="Naples"
+        tilt={1}
+        size={150}
+      />
+      <Stamp
+        shape="trapezoid"
         ink="bordeaux"
+        countryCode="LB"
         country="Liban"
         region="Beyrouth"
         tilt={-1}
@@ -131,7 +193,7 @@ export const MurDeTampons: Story = {
   ),
 };
 export const Motifs: Story = {
-  name: "Bibliothèque de motifs",
+  name: "Motif library",
   render: () => (
     <div style={{ display: "flex", gap: 20, flexWrap: "wrap", maxWidth: 760 }}>
       {STAMP_MOTIF_IDS.map((id) => {
@@ -170,20 +232,53 @@ export const Motifs: Story = {
     </div>
   ),
 };
-export const CartesDuMonde: Story = {
-  name: "Cartes du monde",
+export const WorldMaps: Story = {
+  name: "World maps",
   render: () => (
     <div
       style={{ display: "flex", gap: 28, flexWrap: "wrap", alignItems: "center", maxWidth: 900 }}
     >
-      <Stamp country="Brésil" region="Bahia" ink="green" tilt={-2} size={150} />
-      <Stamp shape="hex" ink="red" country="Inde" region="Jaipur" tilt={1.5} size={150} />
-      <Stamp shape="oval" ink="blue" country="Sénégal" region="Dakar" tilt={-1} size={200} />
-      <Stamp shape="postage" ink="purple" country="Norvège" region="Bergen" tilt={2} size={140} />
-      <Stamp shape="rect" ink="red" country="Indonésie" region="Bali" tilt={-1.5} size={200} />
+      <Stamp countryCode="BR" country="Brésil" region="Bahia" ink="green" tilt={-2} size={150} />
+      <Stamp
+        shape="hex"
+        ink="red"
+        countryCode="IN"
+        country="Inde"
+        region="Jaipur"
+        tilt={1.5}
+        size={150}
+      />
+      <Stamp
+        shape="oval"
+        ink="blue"
+        countryCode="SN"
+        country="Sénégal"
+        region="Dakar"
+        tilt={-1}
+        size={200}
+      />
+      <Stamp
+        shape="postage"
+        ink="purple"
+        countryCode="NO"
+        country="Norvège"
+        region="Bergen"
+        tilt={2}
+        size={140}
+      />
+      <Stamp
+        shape="rect"
+        ink="red"
+        countryCode="ID"
+        country="Indonésie"
+        region="Bali"
+        tilt={-1.5}
+        size={200}
+      />
       <Stamp
         shape="octagon"
         ink="green"
+        countryCode="NZ"
         country="Nouvelle-Zélande"
         region="Wellington"
         tilt={1}
@@ -192,52 +287,121 @@ export const CartesDuMonde: Story = {
     </div>
   ),
 };
-export const RayonDAngle: Story = {
-  name: "Rayon d'angle",
+export const CornerRadius: Story = {
+  name: "Corner radius",
   render: () => (
     <div style={{ display: "flex", gap: 28, flexWrap: "wrap", alignItems: "center" }}>
-      <Stamp shape="rect" ink="blue" country="Mexique" region="Puebla" radius={0} size={180} />
-      <Stamp shape="rect" ink="blue" country="Mexique" region="Puebla" size={180} />
-      <Stamp shape="rect" ink="blue" country="Mexique" region="Puebla" radius={18} size={180} />
-      <Stamp shape="hex" ink="purple" country="Grèce" region="Náxos" radius={12} size={140} />
-      <Stamp shape="triangle" ink="red" country="Pérou" region="Lima" radius={14} size={150} />
+      <Stamp
+        shape="rect"
+        ink="blue"
+        countryCode="MX"
+        country="Mexique"
+        region="Puebla"
+        radius={0}
+        size={180}
+      />
+      <Stamp
+        shape="rect"
+        ink="blue"
+        countryCode="MX"
+        country="Mexique"
+        region="Puebla"
+        size={180}
+      />
+      <Stamp
+        shape="rect"
+        ink="blue"
+        countryCode="MX"
+        country="Mexique"
+        region="Puebla"
+        radius={18}
+        size={180}
+      />
+      <Stamp
+        shape="hex"
+        ink="purple"
+        countryCode="GR"
+        country="Grèce"
+        region="Náxos"
+        radius={12}
+        size={140}
+      />
+      <Stamp
+        shape="triangle"
+        ink="red"
+        countryCode="PE"
+        country="Pérou"
+        region="Lima"
+        radius={14}
+        size={150}
+      />
     </div>
   ),
 };
-export const SymboleCentral: Story = {
-  name: "Symbole custom",
+export const CustomSymbol: Story = {
+  name: "Custom symbol",
   args: { children: <Icon icon={Utensils} /> },
 };
-export const NuancierDEncres: Story = {
-  name: "Nuancier d'encres",
+export const InkSwatches: Story = {
+  name: "Ink swatches",
   render: () => (
     <div
       style={{ display: "flex", gap: 24, flexWrap: "wrap", alignItems: "center", maxWidth: 880 }}
     >
-      <Stamp ink="red" country="Việt Nam" region="Hanoï" size={140} tilt={-2} />
-      <Stamp ink="blue" country="Mexique" region="Puebla" size={140} tilt={1.5} />
-      <Stamp ink="green" country="Maroc" region="Fès" size={140} tilt={-1} />
-      <Stamp ink="purple" country="Grèce" region="Náxos" size={140} tilt={2} />
-      <Stamp ink="sepia" country="Italie" region="Naples" size={140} tilt={-2.5} />
-      <Stamp ink="teal" country="Japon" region="Tōkyō" size={140} tilt={1} />
-      <Stamp ink="rust" country="Pérou" region="Lima" size={140} tilt={-1.5} />
-      <Stamp ink="black" country="Liban" region="Beyrouth" size={140} tilt={2} />
-      <Stamp ink="bordeaux" country="Thaïlande" region="Bangkok" size={140} tilt={-2} />
+      <Stamp ink="red" countryCode="VN" country="Việt Nam" region="Hanoï" size={140} tilt={-2} />
+      <Stamp ink="blue" countryCode="MX" country="Mexique" region="Puebla" size={140} tilt={1.5} />
+      <Stamp ink="green" countryCode="MA" country="Maroc" region="Fès" size={140} tilt={-1} />
+      <Stamp ink="purple" countryCode="GR" country="Grèce" region="Náxos" size={140} tilt={2} />
+      <Stamp ink="sepia" countryCode="IT" country="Italie" region="Naples" size={140} tilt={-2.5} />
+      <Stamp ink="teal" countryCode="JP" country="Japon" region="Tōkyō" size={140} tilt={1} />
+      <Stamp ink="rust" countryCode="PE" country="Pérou" region="Lima" size={140} tilt={-1.5} />
+      <Stamp ink="black" countryCode="LB" country="Liban" region="Beyrouth" size={140} tilt={2} />
+      <Stamp
+        ink="bordeaux"
+        countryCode="TH"
+        country="Thaïlande"
+        region="Bangkok"
+        size={140}
+        tilt={-2}
+      />
     </div>
   ),
 };
-export const NiveauxDUsure: Story = {
-  name: "Niveaux d'usure",
+export const WearLevels: Story = {
+  name: "Wear levels",
   render: () => (
     <div style={{ display: "flex", gap: 32, flexWrap: "wrap", alignItems: "center" }}>
-      <Stamp country="Việt Nam" region="Hanoï" worn={false} size={160} />
-      <Stamp country="Việt Nam" region="Hanoï" size={160} />
-      <Stamp country="Việt Nam" region="Hanoï" worn="heavy" size={160} />
-      <Stamp shape="rect" ink="teal" country="Mexique" region="Puebla" worn={false} size={200} />
-      <Stamp shape="rect" ink="teal" country="Mexique" region="Puebla" size={200} />
-      <Stamp shape="rect" ink="teal" country="Mexique" region="Puebla" worn="heavy" size={200} />
+      <Stamp countryCode="VN" country="Việt Nam" region="Hanoï" worn={false} size={160} />
+      <Stamp countryCode="VN" country="Việt Nam" region="Hanoï" size={160} />
+      <Stamp countryCode="VN" country="Việt Nam" region="Hanoï" worn="heavy" size={160} />
+      <Stamp
+        shape="rect"
+        ink="teal"
+        countryCode="MX"
+        country="Mexique"
+        region="Puebla"
+        worn={false}
+        size={200}
+      />
+      <Stamp
+        shape="rect"
+        ink="teal"
+        countryCode="MX"
+        country="Mexique"
+        region="Puebla"
+        size={200}
+      />
+      <Stamp
+        shape="rect"
+        ink="teal"
+        countryCode="MX"
+        country="Mexique"
+        region="Puebla"
+        worn="heavy"
+        size={200}
+      />
     </div>
   ),
 };
-export const EncreNette: Story = { name: "Encre nette", args: { worn: false } };
-export const CoupDeTampon: Story = { name: "Coup de tampon", args: { animate: true, tilt: 2 } };
+export const CleanInk: Story = { name: "Clean ink", args: { worn: false } };
+export const StampStrike: Story = { name: "Stamp strike", args: { animate: true, tilt: 2 } };

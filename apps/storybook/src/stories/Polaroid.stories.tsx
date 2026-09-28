@@ -8,27 +8,27 @@ const meta: Meta<typeof Polaroid> = {
     docs: {
       description: {
         component:
-          "Photo instantanée collée dans le carnet — cadre crème, bande basse épaisse, légende écrite au marqueur. " +
-          "Deux formats de film aux cotes réelles : « instax » (portrait 54 × 86 mm) et « wide » (paysage 108 × 86 mm) ; " +
-          "les proportions tiennent à n'importe quelle largeur, il suffit de donner `width` (ou de laisser le cadre remplir sa colonne). " +
-          "S'utilise pour illustrer une recette (le format wide se pose bien en tête de colonne), un récit de voyage ou un mur de photos du profil.\n\n" +
-          "**Voix de la légende** : manuscrite, en minuscules, une ligne, comme notée au feutre le soir même — " +
-          "« le bouillon mijotait depuis 4 h du matin », pas « Bouillon de bœuf traditionnel ». Les noms de plats gardent leur langue et leurs diacritiques. " +
-          "L'inclinaison de la légende est déterministe : la même légende penche toujours pareil.\n\n" +
-          "**Fixations** : `attach` pose la photo à la main — `tape` (scotch, bords déchirés), " +
-          "`staple` (agrafe acier), `pin` (punaise à dôme) ou `paperclip` (trombone). `attachAt` la place — un point unique (`top`, `top-left`, `top-right`, `bottom-left`, `bottom-right`) " +
-          "ou deux fixations avec `corners` (haut gauche + haut droite) ou `diagonal` (haut gauche + bas droite) ; " +
-          "par défaut le scotch et la punaise se posent en haut, l'agrafe et le trombone près de l'angle haut gauche. `attachInk` la teinte — ambre, acier, charbon et acier nu par défaut, " +
-          "l'une des neuf encres de tampon sinon (le trombone est alors gainé de plastique). `attachFinish` ne joue que sur le scotch : `translucent` (ruban jauni, laisse voir le papier, défaut) " +
-          "ou `kraft` (papier crêpé mat et opaque, fines stries transversales). `attachAngle` fixe l'angle en degrés — " +
-          "un décalage ajouté à l'angle naturel du point d'ancrage, à la place de la petite inclinaison déterministe ; c'est lui qui penche une punaise. " +
-          "Le trombone, lui, _pince_ le bord : il en dépasse d'un tiers, reste perpendiculaire au bord même près de l'angle (il ne suit pas la diagonale), " +
-          "et se retourne sur le bord bas. Au-delà du bord on voit tout le fil ; sur la photo, seule la languette avant — l'autre passe derrière le papier. " +
-          "Penché par `attachAngle`, il pivote autour du point où il pince le bord. " +
-          "Les fixations relèvent de la règle des objets collés : seule la matière photoréaliste d'un objet collé dans le carnet échappe à « pas de dégradés, pas de transparence », jamais une surface d'UI ; " +
-          "le kraft reste opaque, seul le translucide laisse voir le papier. Deux fixations maximum par photo.\n\n" +
-          "**Objet « collé »** : c'est l'un des rares composants qui accepte un `tilt` (−3 à 2°, tokens `--tilt-1..3`). " +
-          "Sans `image`, la fenêtre affiche le placeholder rayé « [croquis : …] » — l'imagerie de la marque reste le croquis de carnet.",
+          "Instant photo pasted into the journal — cream frame, thick bottom strip, caption written in marker. " +
+          'Two film formats at their real dimensions: "instax" (portrait 54 × 86 mm) and "wide" (landscape 108 × 86 mm); ' +
+          "the proportions hold at any width, just set `width` (or let the frame fill its column). " +
+          "Use it to illustrate a recipe (the wide format sits well at the top of a column), a travel story or a photo wall on the profile.\n\n" +
+          "**Caption voice**: handwritten, lowercase, one line, as if jotted down in felt-tip that same evening — " +
+          "« le bouillon mijotait depuis 4 h du matin », not « Bouillon de bœuf traditionnel ». Dish names keep their language and diacritics. " +
+          "The caption's tilt is deterministic: the same caption always leans the same way.\n\n" +
+          "**Fasteners**: `attach` fixes the photo by hand — `tape` (tape with torn ends), " +
+          "`staple` (steel staple), `pin` (domed pushpin) or `paperclip` (paperclip). `attachAt` places it — a single spot (`top`, `top-left`, `top-right`, `bottom-left`, `bottom-right`) " +
+          "or two fasteners with `corners` (top left + top right) or `diagonal` (top left + bottom right); " +
+          "by default tape and pushpin go at the top, staple and paperclip near the top-left corner. `attachInk` tints it — amber, steel, charcoal and bare steel by default, " +
+          "otherwise one of the nine stamp inks (the paperclip is then plastic-coated). `attachFinish` only affects tape: `translucent` (yellowed tape that lets the paper show through, default) " +
+          "or `kraft` (matte, opaque crepe paper, fine crosswise streaks). `attachAngle` sets the angle in degrees — " +
+          "an offset added to the anchor spot's natural angle, in place of the small deterministic tilt; it's what leans a pushpin. " +
+          "The paperclip, for its part, _grips_ the edge: it sticks out a third of its length, stays perpendicular to the edge even near the corner (it doesn't follow the diagonal), " +
+          "and flips over on the bottom edge. Beyond the edge you see the whole wire; on the photo, only the front tongue — the other one passes behind the paper. " +
+          "Leaned by `attachAngle`, it pivots around the point where it grips the edge. " +
+          'Fasteners fall under the pasted-objects rule: only the photoreal material of an object pasted into the journal escapes "no gradients, no transparency", never a UI surface; ' +
+          "kraft stays opaque, only translucent tape lets the paper show through. Two fasteners max per photo.\n\n" +
+          '**A "pasted" object**: it\'s one of the few components that accept a `tilt` (−3 to 2°, tokens `--tilt-1..3`). ' +
+          "Without `image`, the window shows the striped « [croquis : …] » placeholder — the brand's imagery remains the notebook sketch.",
       },
     },
   },
@@ -43,7 +43,7 @@ type Story = StoryObj<typeof Polaroid>;
 export const Instax: Story = { name: "Instax (portrait)" };
 
 export const Wide: Story = {
-  name: "Wide (paysage)",
+  name: "Wide (landscape)",
   args: {
     format: "wide",
     caption: "6 h du matin, il pleuvait déjà",
@@ -51,8 +51,8 @@ export const Wide: Story = {
   },
 };
 
-export const LesDeuxFormats: Story = {
-  name: "Les deux formats",
+export const BothFormats: Story = {
+  name: "Both formats",
   render: () => (
     <div style={{ display: "flex", gap: 28, alignItems: "flex-start", flexWrap: "wrap" }}>
       <Polaroid
@@ -70,7 +70,7 @@ export const LesDeuxFormats: Story = {
   ),
 };
 
-export const Fixations: Story = {
+export const Fasteners: Story = {
   render: () => (
     <div style={{ display: "flex", gap: 34, flexWrap: "wrap", padding: "44px 8px 40px" }}>
       <Polaroid width={230} attach="tape" tilt={-2} caption="scotch, en haut" imageNote="croquis" />
@@ -133,14 +133,14 @@ export const Fixations: Story = {
   ),
 };
 
-export const Trombone: Story = {
+export const Paperclip: Story = {
   parameters: {
     docs: {
       description: {
         story:
-          "Le trombone pince le bord de la photo et en dépasse d'un tiers : au-delà du bord, les deux languettes et le coude ; " +
-          "sur la photo, la seule languette avant. Debout sur le bord haut, retourné sur le bord bas, " +
-          "penché par `attachAngle` autour du point où il pince le bord.",
+          "The paperclip grips the photo's edge and sticks out a third of its length: beyond the edge, both tongues and the bend; " +
+          "on the photo, only the front tongue. Upright on the top edge, flipped over on the bottom edge, " +
+          "leaned by `attachAngle` around the point where it grips the edge.",
       },
     },
   },
@@ -183,8 +183,8 @@ export const Trombone: Story = {
   ),
 };
 
-export const DeuxFixations: Story = {
-  name: "Deux fixations",
+export const TwoFasteners: Story = {
+  name: "Two fasteners",
   render: () => (
     <div style={{ display: "flex", gap: 34, flexWrap: "wrap", padding: "44px 8px 60px" }}>
       <Polaroid
@@ -231,8 +231,8 @@ export const DeuxFixations: Story = {
   ),
 };
 
-export const EncresDeMarqueur: Story = {
-  name: "Encres de marqueur",
+export const MarkerInks: Story = {
+  name: "Marker inks",
   render: () => (
     <div style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
       <Polaroid width={210} caption="charbon — par défaut" imageNote="croquis" />
@@ -243,13 +243,13 @@ export const EncresDeMarqueur: Story = {
   ),
 };
 
-export const SansLegende: Story = {
-  name: "Sans légende",
+export const NoCaption: Story = {
+  name: "No caption",
   args: { caption: undefined, imageNote: "marché de Fès, étal d'épices" },
 };
 
-export const IllustrationDeRecette: Story = {
-  name: "Illustration de recette",
+export const RecipeIllustration: Story = {
+  name: "Recipe illustration",
   render: () => (
     <div style={{ maxWidth: 620, position: "relative", paddingTop: 12 }}>
       <Polaroid
@@ -261,7 +261,7 @@ export const IllustrationDeRecette: Story = {
         imageNote="bol de phở bò fumant, herbes, citron vert"
       />
       <div style={{ position: "absolute", right: -26, top: -10 }}>
-        <Stamp country="Việt Nam" region="Hanoï" size={104} tilt={5} />
+        <Stamp countryCode="VN" country="Việt Nam" region="Hanoï" size={104} tilt={5} />
       </div>
     </div>
   ),

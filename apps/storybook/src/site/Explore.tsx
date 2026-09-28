@@ -5,9 +5,15 @@ import type { ScreenId } from "./Header";
 import s from "./site.module.css";
 
 export function Explore({ go }: { go: (s: ScreenId) => void }) {
-  const continents = ["Tous", "Asie", "Europe", "Afrique", "Amériques"];
-  const [sel, setSel] = useState("Tous");
-  const list = countries.filter((c) => sel === "Tous" || c.continent === sel);
+  const continents: Array<[string, string]> = [
+    ["all", "Tous"],
+    ["asia", "Asie"],
+    ["europe", "Europe"],
+    ["africa", "Afrique"],
+    ["americas", "Amériques"],
+  ];
+  const [sel, setSel] = useState("all");
+  const list = countries.filter((c) => sel === "all" || c.continent === sel);
   return (
     <main className={s.container}>
       <header className={s.pageHead}>
@@ -18,16 +24,16 @@ export function Explore({ go }: { go: (s: ScreenId) => void }) {
         </p>
       </header>
       <div className={s.chipRow}>
-        {continents.map((c) => (
-          <Tag key={c} selected={sel === c} onClick={() => setSel(c)}>
-            {c}
+        {continents.map(([id, label]) => (
+          <Tag key={id} selected={sel === id} onClick={() => setSel(id)}>
+            {label}
           </Tag>
         ))}
       </div>
       <section className={s.passport}>
         <div className={s.badgeGrid}>
           {list.map((c) => (
-            <ExplorerBadge key={c.country} {...c} explored={!!c.count} />
+            <ExplorerBadge key={c.countryCode} {...c} explored={!!c.count} />
           ))}
         </div>
       </section>

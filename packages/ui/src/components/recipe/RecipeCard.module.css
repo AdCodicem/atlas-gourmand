@@ -11,17 +11,17 @@
   box-sizing: border-box;
   text-align: left;
   padding: 0;
-  /* Dans une grille, le bouton est étiré à la hauteur de la carte la plus haute
-     de la rangée. En display: block, le moteur centre verticalement le contenu
-     d'un <button> : il restait une bande de papier vide au-dessus du croquis.
-     En colonne flex, le croquis reste calé en haut et c'est le corps qui absorbe
-     la hauteur en trop. */
+  /* In a grid, the button is stretched to the height of the tallest card in
+     the row. With display: block, the engine vertically centers the contents
+     of a <button>: a strip of empty paper was left above the sketch.
+     As a flex column, the sketch stays pinned to the top and the body absorbs
+     the extra height. */
   display: flex;
   flex-direction: column;
   width: 100%;
   font-family: var(--font-body);
-  /* La carte s'adapte à sa colonne, pas à l'écran : la même carte se compacte
-     dans une barre latérale de 300px même sur un moniteur de 1440. */
+  /* The card adapts to its column, not to the screen: the same card compacts
+     in a 300px sidebar even on a 1440 monitor. */
   container-type: inline-size;
 }
 .rcard:hover {
@@ -53,8 +53,8 @@
   padding: 3px 8px;
   border-radius: 4px;
 }
-/* La mention d'une recette déjà faite — au feutre, dans le coin gauche du
-   croquis : le tampon occupe déjà le coin droit. */
+/* The mark of a recipe already cooked — in felt-tip, in the left corner of the
+   sketch: the stamp already occupies the right corner. */
 .done {
   position: absolute;
   left: 10px;
@@ -101,7 +101,7 @@
   height: 14px;
 }
 
-/* ===== Colonne étroite ===== */
+/* ===== Narrow column ===== */
 @container (max-width: 300px) {
   .img {
     height: 136px;
@@ -121,8 +121,8 @@
   .title {
     margin-right: 44px;
   }
-  /* Le tampon déborde déjà sur le corps de la carte : sous 240px il empiéterait
-     sur le titre, on le pose plus petit plutôt que de le retirer. */
+  /* The stamp already overflows onto the card's body: under 240px it would
+     encroach on the title, so it is set down smaller rather than removed. */
   .stamp {
     transform: scale(0.8);
     transform-origin: right bottom;

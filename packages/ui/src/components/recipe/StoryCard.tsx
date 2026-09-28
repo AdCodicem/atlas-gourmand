@@ -14,59 +14,59 @@ export type StoryCardAttach = Attach;
 export type StoryCardAttachAt = AttachAt;
 export type StoryCardAttachFinish = AttachFinish;
 export type StoryCardInk = AttachInk;
-/** Intensité du froissage — `true` vaut "light". */
+/** Crumple intensity — `true` means "light". */
 export type StoryCardCrumple = boolean | "light" | "heavy";
 
 /**
- * Note manuscrite « Carnet de route » — l'histoire du plat, voix de l'explorateur.
- * Une feuille arrachée d'un carnet, posée dans la page : bords déchirés,
- * papier légèrement chiffonné, réglure horizontale sous le récit écrit à la
- * main. Objet « collé » comme le Polaroid : il s'incline et accepte une
- * fixation (scotch, agrafe, punaise, trombone). Déchirure, plis et inclinaison dérivent
- * d'une graine déterministe (titre + lieu) — la même note se froisse toujours
- * pareil, jamais d'aléatoire au rendu.
- * @startingPoint section="Recette" subtitle="Note manuscrite sur papier froissé, feuille arrachée du carnet" viewport="720x480"
+ * « Carnet de route » handwritten note — the story of the dish, in the explorer's voice.
+ * A sheet torn out of a journal, laid on the page: torn edges, lightly crumpled
+ * paper, horizontal ruling under the handwritten story. A "pasted" object like
+ * the Polaroid: it tilts and accepts a fastener (tape, staple, pushpin,
+ * paperclip). Tear, creases and tilt derive from a deterministic seed
+ * (title + place) — the same note always crumples the same way, never any
+ * randomness at render time.
+ * @startingPoint section="Recipe" subtitle="Handwritten note on crumpled paper, a sheet torn from the journal" viewport="720x480"
  */
 export interface StoryCardProps {
-  /** Défaut « Carnet de route » */
+  /** Default « Carnet de route » */
   title?: string;
-  /** Icône Lucide (ex: notebook-pen, compass) */
+  /** Lucide icon (e.g. notebook-pen, compass) */
   icon?: ReactNode;
-  /** Signature lieu/date, rendue « — … » en manuscrit sur la dernière ligne */
+  /** Place/date signature, rendered « — … » in handwriting on the last line */
   place?: string;
-  /** Le récit (1re personne, anecdotes sensorielles) */
+  /** The story (first person, sensory anecdotes) */
   children: ReactNode;
   /**
-   * Écriture du récit : manuscrite (Patrick Hand, défaut) ou Lora italique.
-   * Passer `false` pour les récits longs, plus confortables à lire en sérif.
+   * The story's lettering: handwritten (Patrick Hand, default) or Lora italic.
+   * Pass `false` for long stories, more comfortable to read in serif.
    */
   hand?: boolean;
-  /** Froissage du papier : true/"light" (défaut), "heavy" (feuille reprise plusieurs fois), false (papier lisse) */
+  /** Paper crumple: true/"light" (default), "heavy" (a sheet handled many times), false (smooth paper) */
   crumple?: StoryCardCrumple;
-  /** Fixation « posée à la main » : "tape" (scotch) | "staple" (agrafe) | "pin" (punaise) | "paperclip" (trombone, pincé sur le bord) — aucune par défaut */
+  /** Fastener "applied by hand": "tape" | "staple" | "pin" (pushpin) | "paperclip" (pinched on the edge) — none by default */
   attach?: StoryCardAttach;
   /**
-   * Où la poser : un point unique ("top" | "top-left" | "top-right" | "bottom-left" | "bottom-right"),
-   * ou deux fixations avec "corners" | "diagonal" — défaut : "top" pour le scotch
-   * et la punaise, "top-left" pour l'agrafe et le trombone (toujours perpendiculaire
-   * au bord qu'il pince, retourné sur le bord bas)
+   * Where to put it: a single spot ("top" | "top-left" | "top-right" | "bottom-left" | "bottom-right"),
+   * or two fasteners with "corners" | "diagonal" — default: "top" for tape
+   * and pushpin, "top-left" for staple and paperclip (always perpendicular
+   * to the edge it grips, flipped on the bottom edge)
    */
   attachAt?: StoryCardAttachAt;
-  /** Teinte de la fixation — défaut : ambre jauni (scotch), acier sépia (agrafe), charbon (punaise), acier nu (trombone, qu'une encre gaine de plastique) */
+  /** Fastener tint — default: yellowed amber (tape), sepia steel (staple), charcoal (pushpin), bare steel (paperclip, which an ink sheathes in plastic) */
   attachInk?: StoryCardInk;
-  /** Finition du scotch — "translucent" (défaut) | "kraft". Sans effet sur staple/pin/paperclip. */
+  /** Tape finish — "translucent" (default) | "kraft". No effect on staple/pin/paperclip. */
   attachFinish?: StoryCardAttachFinish;
-  /** Angle de la fixation, en degrés — ajouté à l'angle naturel du point d'ancrage (trombone : 0 en haut, 180 en bas), à la place de la petite inclinaison déterministe */
+  /** Fastener angle, in degrees — added to the anchor point's natural angle (paperclip: 0 at the top, 180 at the bottom), in place of the small deterministic tilt */
   attachAngle?: number;
-  /** Rotation degrés — objet « collé dans le carnet ». Par défaut une inclinaison déterministe ≤ 1,2° ; `0` pose la feuille droite. */
+  /** Rotation in degrees — an object "pasted into the journal". Defaults to a deterministic tilt ≤ 1.2°; `0` lays the sheet straight. */
   tilt?: number;
   style?: CSSProperties;
 }
 
 /**
- * Plis du papier — un seul curseur : amplitude du relief et profondeur de
- * l'ombre. Le relief lui-même (turbulence éclairée en rasant, multipliée sur
- * la feuille) est partagé avec la carte et la photo : `core/crumple.tsx`.
+ * Paper creases — a single slider: relief amplitude and shadow depth. The
+ * relief itself (turbulence lit at a grazing angle, multiplied over the sheet)
+ * is shared with the map and the photo: `core/crumple.tsx`.
  */
 const CRUMPLE: Record<"light" | "heavy", CrumpleSettings> = {
   light: { freq: "0.013 0.016", octaves: 4, relief: 1.6, depth: 0.3 },
@@ -74,18 +74,18 @@ const CRUMPLE: Record<"light" | "heavy", CrumpleSettings> = {
 };
 
 /**
- * Contour d'une feuille arrachée, en `clip-path`. Le long du bord la position
- * est en %, la profondeur de la dent en px : les dents s'étirent avec la
- * largeur de la note, jamais leur morsure. Le bord gauche mord plus fort —
- * c'est par là que la page a quitté le carnet.
+ * Outline of a torn-out sheet, as a `clip-path`. Along the edge the position
+ * is in %, the tooth depth in px: the teeth stretch with the note's width,
+ * never their bite. The left edge bites harder — that's where the page left
+ * the journal.
  */
 function tornEdge(seed: number): string {
   const rnd = seededRandom(seed);
   const pts: string[] = [];
   const bite = (depth: number) => `${Math.round(rnd() * depth * 10) / 10}px`;
   const along = (i: number, n: number) => `${Math.round((i / n) * 1000) / 10}%`;
-  const H = 15; // dents sur les bords horizontaux
-  const V = 11; // dents sur les bords verticaux
+  const H = 15; // teeth on the horizontal edges
+  const V = 11; // teeth on the vertical edges
 
   for (let i = 0; i <= H; i++) pts.push(`${along(i, H)} ${bite(3)}`);
   for (let i = 1; i <= V; i++) pts.push(`calc(100% - ${bite(3)}) ${along(i, V)}`);
@@ -110,8 +110,8 @@ export function StoryCard({
   tilt,
   style,
 }: StoryCardProps) {
-  /* useId() ponctue son identifiant (« :r0: », « «r0» » selon la version de
-     React) : illisible dans un url() CSS, on ne garde que l'alphanumérique. */
+  /* useId() punctuates its identifier (":r0:", "«r0»" depending on the React
+     version): unreadable in a CSS url(), so only the alphanumerics are kept. */
   const fid = `sc${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const key = `${title}${place ?? ""}`;
   const seed = hashStr(key);

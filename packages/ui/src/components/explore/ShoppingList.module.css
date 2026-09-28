@@ -38,9 +38,9 @@
   border-bottom: none;
 }
 
-/* La quantité ouvre la ligne comme sur la page recette — l'unité, elle, reste discrète.
-   Pas de colonne fixe ici : une liste de courses se lit comme une phrase qu'on coche,
-   et le nom doit pouvoir se replier sans laisser une gouttière vide devant lui. */
+/* The quantity opens the line as on the recipe page — the unit stays understated.
+   No fixed column here: a shopping list reads like a sentence you check off,
+   and the name must be able to wrap without leaving an empty gutter in front of it. */
 .qty {
   font-weight: 700;
   white-space: nowrap;
@@ -63,8 +63,8 @@
   max-width: 42ch;
 }
 
-/* Retrait : le trait de plume habituel, poussé à droite de la ligne. Il ne grossit pas
-   au doigt — c'est son ::after qui va chercher la cible tactile, comme sur Tag. */
+/* Remove: the usual pen stroke, pushed to the right end of the line. It doesn't grow
+   under a finger — its ::after reaches out for the touch target, as on Tag. */
 .remove {
   position: relative;
   margin-left: auto;

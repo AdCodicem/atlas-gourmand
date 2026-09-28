@@ -11,9 +11,18 @@ import type {
 } from "@atlas-gourmand/ui";
 
 export interface DemoRecipe {
+  /** Canonical English id — every reference (stamps, basket, map) goes through it; never displayed */
   id: string;
+  /**
+   * The recipe's URL slug, per language: the address stays in the reader's language
+   * while the id stays put. French only for now; a new language only adds a key.
+   */
+  slugs: { fr: string };
   title: string;
   subtitle: string;
+  /** ISO 3166-1 alpha-2 code — the country's identity */
+  countryCode: string;
+  /** Country as the journal writes it */
   country: string;
   region: string;
   ink: StampInk;
@@ -24,6 +33,7 @@ export interface DemoRecipe {
 }
 
 export interface DemoCountry {
+  countryCode: string;
   country: string;
   continent: string;
   region?: string;
@@ -32,10 +42,10 @@ export interface DemoCountry {
   shape?: StampShape;
 }
 
-/** Une recette tamponnée dans le carnet : la recette, et le jour où elle a été faite. */
+/** A recipe stamped in the journal: the recipe, and the day it was made. */
 export interface CookedStamp {
   id: string;
-  /** Date écrite comme dans le carnet : « 4 septembre 2026 » */
+  /** Date written as in the journal: « 4 septembre 2026 » */
   date: string;
 }
 
@@ -45,16 +55,18 @@ const DATE_FR = new Intl.DateTimeFormat("fr-FR", {
   year: "numeric",
 });
 
-/** La date du jour, telle qu’on l’écrit à la main dans le carnet. */
+/** Today's date, as you'd write it by hand in the journal. */
 export function stampDate(d = new Date()): string {
   return DATE_FR.format(d);
 }
 
 export const recipes: DemoRecipe[] = [
   {
-    id: "pho",
+    id: "pho-bo",
+    slugs: { fr: "pho-bo" },
     title: "Phở bò",
     subtitle: "Soupe de bœuf, bouillon d'épices du petit matin",
+    countryCode: "VN",
     country: "Việt Nam",
     region: "Hanoï",
     ink: "red",
@@ -64,9 +76,11 @@ export const recipes: DemoRecipe[] = [
     sketch: "bol de phở fumant",
   },
   {
-    id: "buncha",
+    id: "bun-cha",
+    slugs: { fr: "bun-cha" },
     title: "Bún chả",
     subtitle: "Porc grillé au charbon, vermicelles, herbes fraîches",
+    countryCode: "VN",
     country: "Việt Nam",
     region: "Hanoï",
     ink: "blue",
@@ -76,9 +90,11 @@ export const recipes: DemoRecipe[] = [
     sketch: "brochettes sur braises",
   },
   {
-    id: "mole",
+    id: "mole-poblano",
+    slugs: { fr: "mole-poblano" },
     title: "Mole poblano",
     subtitle: "Dinde mijotée, sauce cacao et piments séchés",
+    countryCode: "MX",
     country: "Mexique",
     region: "Puebla",
     ink: "purple",
@@ -88,9 +104,11 @@ export const recipes: DemoRecipe[] = [
     sketch: "marmite de mole",
   },
   {
-    id: "tajine",
+    id: "mrouzia-tagine",
+    slugs: { fr: "tajine-mrouzia" },
     title: "Tajine mrouzia",
     subtitle: "Agneau confit au miel, raisins et ras el-hanout",
+    countryCode: "MA",
     country: "Maroc",
     region: "Fès",
     ink: "green",
@@ -101,8 +119,10 @@ export const recipes: DemoRecipe[] = [
   },
   {
     id: "moussaka",
+    slugs: { fr: "moussaka" },
     title: "Μουσακάς",
     subtitle: "Moussaka : aubergines, agneau, béchamel dorée",
+    countryCode: "GR",
     country: "Grèce",
     region: "Náxos",
     ink: "blue",
@@ -113,8 +133,10 @@ export const recipes: DemoRecipe[] = [
   },
   {
     id: "ceviche",
+    slugs: { fr: "ceviche-clasico" },
     title: "Ceviche clásico",
     subtitle: "Poisson cru au citron vert, leche de tigre",
+    countryCode: "PE",
     country: "Pérou",
     region: "Lima",
     ink: "red",
@@ -126,102 +148,106 @@ export const recipes: DemoRecipe[] = [
 ];
 
 /**
- * Le garde-manger du carnet : une entrée par denrée, et c'est elle qui porte le nom, les
- * accords et le rayon. Les recettes ne citent que la `ref` — c'est ce qui permet au bœuf
- * du phở et à celui d'une autre recette de se retrouver sur la même ligne du panier.
+ * The journal's pantry: one entry per foodstuff, and that entry is what carries the name, the
+ * agreements and the aisle. Recipes only cite the `ref` — that is what lets the beef of the
+ * phở and that of another recipe end up on the same basket line.
  */
 export const pantry: Pantry = {
-  "os-a-moelle": { name: "os à moelle", aisle: "boucherie" },
-  "plat-de-cote": { name: "plat de côte de bœuf", aisle: "boucherie" },
-  "gite-de-boeuf": { name: "gîte de bœuf", aisle: "boucherie" },
-  "filet-de-bar": { name: "filet de bar", aisle: "poissonnerie" },
-  eau: { name: "eau", aisle: "épicerie" },
-  oignon: { name: "oignon", aisle: "primeur" },
-  "oignon-rouge": { name: "oignon rouge", aisle: "primeur" },
-  gingembre: { name: "gingembre frais", aisle: "primeur" },
-  "anis-etoile": { name: "anis étoilé", aisle: "épicerie", whole: true },
-  "baton-cannelle": { name: "bâton de cannelle", aisle: "épicerie" },
-  "nuoc-mam": { name: "nuoc-mâm", aisle: "épicerie" },
-  "sauce-soja": { name: "sauce soja claire", aisle: "épicerie" },
-  "nouilles-banh-pho": { name: "nouilles de riz bánh phở", aisle: "épicerie" },
-  oeuf: { name: "œuf", aisle: "crèmerie", calibre: true },
-  "coriandre-basilic": { name: "coriandre & basilic thaï", aisle: "primeur" },
-  coriandre: { name: "coriandre", aisle: "primeur" },
-  "germes-de-soja": { name: "germes de soja", aisle: "primeur" },
-  "citron-vert": { name: "citron vert", aisle: "primeur" },
-  "piment-oiseau": { name: "piment oiseau", aisle: "primeur", plural: "piments oiseau" },
-  "piment-cayenne": { name: "piment de Cayenne", aisle: "épicerie" },
-  "sauce-hoisin": { name: "sauce hoisin", aisle: "épicerie" },
-  sriracha: { name: "sriracha", aisle: "épicerie" },
-  "mais-geant": { name: "maïs géant", aisle: "épicerie" },
+  "marrow-bone": { name: "os à moelle", aisle: "meat" },
+  "beef-short-rib": { name: "plat de côte de bœuf", aisle: "meat" },
+  "beef-shank": { name: "gîte de bœuf", aisle: "meat" },
+  "sea-bass-fillet": { name: "filet de bar", aisle: "seafood" },
+  water: { name: "eau", aisle: "grocery" },
+  onion: { name: "oignon", aisle: "produce" },
+  "red-onion": { name: "oignon rouge", aisle: "produce" },
+  ginger: { name: "gingembre frais", aisle: "produce" },
+  "star-anise": { name: "anis étoilé", aisle: "grocery", whole: true },
+  "cinnamon-stick": { name: "bâton de cannelle", aisle: "grocery" },
+  "fish-sauce": { name: "nuoc-mâm", aisle: "grocery" },
+  "soy-sauce": { name: "sauce soja claire", aisle: "grocery" },
+  "banh-pho-noodles": { name: "nouilles de riz bánh phở", aisle: "grocery" },
+  egg: { name: "œuf", aisle: "dairy", caliber: true },
+  "cilantro-thai-basil": { name: "coriandre & basilic thaï", aisle: "produce" },
+  cilantro: { name: "coriandre", aisle: "produce" },
+  "bean-sprouts": { name: "germes de soja", aisle: "produce" },
+  lime: { name: "citron vert", aisle: "produce" },
+  "birds-eye-chili": { name: "piment oiseau", aisle: "produce", plural: "piments oiseau" },
+  "cayenne-pepper": { name: "piment de Cayenne", aisle: "grocery" },
+  "hoisin-sauce": { name: "sauce hoisin", aisle: "grocery" },
+  sriracha: { name: "sriracha", aisle: "grocery" },
+  "giant-corn": { name: "maïs géant", aisle: "grocery" },
 };
 
 export const ingredientGroups: IngredientGroup[] = [
   {
+    id: "broth",
     title: "Pour le bouillon",
     note: "À lancer la veille — il ne doit jamais bouillir, seulement frémir.",
     items: [
-      { ref: "os-a-moelle", qty: 1500, unit: "g" },
-      { ref: "plat-de-cote", qty: 800, unit: "g" },
-      { ref: "eau", qty: 2000, unit: "ml" },
-      { ref: "oignon", qty: 2, prep: "à griller à sec" },
-      { ref: "gingembre", qty: 60, unit: "g", prep: "coupé en deux" },
-      { ref: "anis-etoile", qty: 3 },
-      { ref: "baton-cannelle", qty: 1 },
+      { ref: "marrow-bone", qty: 1500, unit: "g" },
+      { ref: "beef-short-rib", qty: 800, unit: "g" },
+      { ref: "water", qty: 2000, unit: "ml" },
+      { ref: "onion", qty: 2, prep: "à griller à sec" },
+      { ref: "ginger", qty: 60, unit: "g", prep: "coupé en deux" },
+      { ref: "star-anise", qty: 3 },
+      { ref: "cinnamon-stick", qty: 1 },
       {
-        ref: "nuoc-mam",
+        ref: "fish-sauce",
         qty: 3,
-        unit: "c. à s.",
-        alternatives: [{ ref: "sauce-soja", note: "sans poisson" }],
+        unit: "tbsp",
+        alternatives: [{ ref: "soy-sauce", note: "sans poisson" }],
       },
     ],
   },
   {
+    id: "bowls",
     title: "Pour les bols",
     items: [
-      { ref: "nouilles-banh-pho", qty: 400, unit: "g" },
-      { ref: "gite-de-boeuf", qty: 300, unit: "g", prep: "à trancher fin" },
-      { ref: "oeuf", qty: 1.33, prep: "pour le bò tái" },
+      { ref: "banh-pho-noodles", qty: 400, unit: "g" },
+      { ref: "beef-shank", qty: 300, unit: "g", prep: "à trancher fin" },
+      { ref: "egg", qty: 1.33, prep: "pour le bò tái" },
     ],
   },
   {
+    id: "garnishes",
     title: "Pour le service",
     note: "Tout arrive cru sur la table, chacun compose son bol.",
     items: [
-      { ref: "coriandre-basilic", qty: 1, unit: "botte" },
-      { ref: "germes-de-soja", qty: 150, unit: "g" },
-      { ref: "citron-vert", qty: 2, prep: "en quartiers" },
+      { ref: "cilantro-thai-basil", qty: 1, unit: "bunch" },
+      { ref: "bean-sprouts", qty: 150, unit: "g" },
+      { ref: "lime", qty: 2, prep: "en quartiers" },
       {
-        ref: "piment-oiseau",
+        ref: "birds-eye-chili",
         qty: 2,
         optional: true,
-        alternatives: [{ ref: "piment-cayenne", qty: 0.5, unit: "c. à c.", note: "plus fort" }],
+        alternatives: [{ ref: "cayenne-pepper", qty: 0.5, unit: "tsp", note: "plus fort" }],
       },
     ],
   },
   {
+    id: "hot-sauce",
     title: "Pour la sauce piquante",
     note: "Les puristes de Hanoï s'en passent — c'est une habitude du Sud.",
     optional: true,
     items: [
-      { ref: "sauce-hoisin", qty: 2, unit: "c. à s." },
-      { ref: "sriracha", qty: 1, unit: "c. à s." },
+      { ref: "hoisin-sauce", qty: 2, unit: "tbsp" },
+      { ref: "sriracha", qty: 1, unit: "tbsp" },
     ],
   },
 ];
 
 /**
- * Ce que le panier contient déjà en arrivant : le ceviche d'une visite précédente.
- * Il partage trois denrées avec le phở — c'est là qu'on voit l'addition se faire.
+ * What the basket already holds on arrival: the ceviche from a previous visit.
+ * It shares three foodstuffs with the phở — that is where you see the quantities add up.
  */
 export const startingBasket: BasketLine[] = addToBasket(
   [],
   [
-    { ref: "filet-de-bar", qty: 600, unit: "g", note: "extra-frais" },
-    { ref: "citron-vert", qty: 8 },
-    { ref: "oignon-rouge", qty: 1, prep: "en fines lamelles" },
-    { ref: "coriandre", qty: 1, unit: "botte" },
-    { ref: "mais-geant", qty: 150, unit: "g" },
+    { ref: "sea-bass-fillet", qty: 600, unit: "g", note: "extra-frais" },
+    { ref: "lime", qty: 8 },
+    { ref: "red-onion", qty: 1, prep: "en fines lamelles" },
+    { ref: "cilantro", qty: 1, unit: "bunch" },
+    { ref: "giant-corn", qty: 150, unit: "g" },
   ],
   { pantry },
 );
@@ -247,115 +273,126 @@ export const steps: RecipeStep[] = [
 
 export const countries: DemoCountry[] = [
   {
+    countryCode: "VN",
     country: "Việt Nam",
     region: "Hanoï",
     count: 4,
     ink: "red",
     shape: "round",
-    continent: "Asie",
+    continent: "asia",
   },
   {
+    countryCode: "MX",
     country: "Mexique",
     region: "Puebla",
     count: 2,
     ink: "purple",
     shape: "octagon",
-    continent: "Amériques",
+    continent: "americas",
   },
   {
+    countryCode: "MA",
     country: "Maroc",
     region: "Fès",
     count: 1,
     ink: "green",
     shape: "postage",
-    continent: "Afrique",
+    continent: "africa",
   },
   {
+    countryCode: "GR",
     country: "Grèce",
     region: "Náxos",
     count: 1,
     ink: "blue",
     shape: "diamond",
-    continent: "Europe",
+    continent: "europe",
   },
-  { country: "Pérou", continent: "Amériques" },
-  { country: "Japon", continent: "Asie" },
-  { country: "Thaïlande", continent: "Asie" },
-  { country: "Liban", continent: "Asie" },
-  { country: "Éthiopie", continent: "Afrique" },
-  { country: "Italie", continent: "Europe" },
+  { countryCode: "PE", country: "Pérou", continent: "americas" },
+  { countryCode: "JP", country: "Japon", continent: "asia" },
+  { countryCode: "TH", country: "Thaïlande", continent: "asia" },
+  { countryCode: "LB", country: "Liban", continent: "asia" },
+  { countryCode: "ET", country: "Éthiopie", continent: "africa" },
+  { countryCode: "IT", country: "Italie", continent: "europe" },
 ];
 
 /**
- * Les recettes du carnet, situées. Coordonnées réelles des villes : c'est ce
- * qui fait qu'une épingle tombe au bon endroit sur la mappemonde, et que le
- * Waypoint d'une page recette dit vrai.
+ * The journal's recipes, located. Real city coordinates: that is what makes a
+ * pin land in the right spot on the world map, and what makes a recipe page's
+ * Waypoint tell the truth.
  */
 export interface DemoPlace {
   id: string;
   label: string;
   lat: number;
   lon: number;
+  countryCode: string;
   country: string;
   region: string;
   ink?: MapInk;
-  /** Recette mise en avant : la pince tient sa vignette sur la carte */
+  /** Featured recipe: the memo clip holds its vignette on the map */
   photo?: boolean;
 }
 
 export const places: DemoPlace[] = [
   {
-    id: "pho",
+    id: "pho-bo",
     label: "Phở bò",
     lat: 21.03,
     lon: 105.85,
+    countryCode: "VN",
     country: "Việt Nam",
     region: "Hanoï",
     ink: "red",
     photo: true,
   },
   {
-    id: "buncha",
+    id: "bun-cha",
     label: "Bún chả",
     lat: 21.02,
     lon: 105.84,
+    countryCode: "VN",
     country: "Việt Nam",
     region: "Hanoï",
     ink: "blue",
   },
   {
-    id: "banhmi",
+    id: "banh-mi",
     label: "Bánh mì",
     lat: 10.78,
     lon: 106.7,
+    countryCode: "VN",
     country: "Việt Nam",
     region: "Hồ Chí Minh-Ville",
     ink: "rust",
   },
   {
-    id: "mole",
+    id: "mole-poblano",
     label: "Mole poblano",
     lat: 19.04,
     lon: -98.2,
+    countryCode: "MX",
     country: "Mexique",
     region: "Puebla",
     ink: "purple",
     photo: true,
   },
   {
-    id: "pibil",
+    id: "cochinita-pibil",
     label: "Cochinita pibil",
     lat: 20.97,
     lon: -89.62,
+    countryCode: "MX",
     country: "Mexique",
     region: "Mérida",
     ink: "rust",
   },
   {
-    id: "tajine",
+    id: "mrouzia-tagine",
     label: "Tajine mrouzia",
     lat: 34.03,
     lon: -5.0,
+    countryCode: "MA",
     country: "Maroc",
     region: "Fès",
     ink: "green",
@@ -365,6 +402,7 @@ export const places: DemoPlace[] = [
     label: "Μουσακάς",
     lat: 37.1,
     lon: 25.53,
+    countryCode: "GR",
     country: "Grèce",
     region: "Náxos",
     ink: "blue",
@@ -374,6 +412,7 @@ export const places: DemoPlace[] = [
     label: "Χωριάτικη",
     lat: 37.98,
     lon: 23.73,
+    countryCode: "GR",
     country: "Grèce",
     region: "Athènes",
     ink: "teal",
@@ -383,15 +422,17 @@ export const places: DemoPlace[] = [
     label: "Ceviche clásico",
     lat: -12.05,
     lon: -77.04,
+    countryCode: "PE",
     country: "Pérou",
     region: "Lima",
     ink: "red",
   },
   {
-    id: "ramen",
+    id: "tonkotsu-ramen",
     label: "豚骨ラーメン",
     lat: 33.59,
     lon: 130.4,
+    countryCode: "JP",
     country: "Japon",
     region: "Fukuoka",
     ink: "black",
@@ -402,15 +443,17 @@ export const places: DemoPlace[] = [
     label: "お好み焼き",
     lat: 34.69,
     lon: 135.5,
+    countryCode: "JP",
     country: "Japon",
     region: "Osaka",
     ink: "sepia",
   },
   {
-    id: "somtam",
+    id: "som-tam",
     label: "ส้มตำ",
     lat: 13.75,
     lon: 100.5,
+    countryCode: "TH",
     country: "Thaïlande",
     region: "Bangkok",
     ink: "green",
@@ -420,33 +463,37 @@ export const places: DemoPlace[] = [
     label: "مناقيش",
     lat: 33.89,
     lon: 35.5,
+    countryCode: "LB",
     country: "Liban",
     region: "Beyrouth",
     ink: "teal",
   },
   {
-    id: "dorowat",
+    id: "doro-wat",
     label: "ዶሮ ወጥ",
     lat: 9.03,
     lon: 38.74,
+    countryCode: "ET",
     country: "Éthiopie",
     region: "Addis-Abeba",
     ink: "bordeaux",
   },
   {
-    id: "caciopepe",
+    id: "cacio-e-pepe",
     label: "Cacio e pepe",
     lat: 41.9,
     lon: 12.5,
+    countryCode: "IT",
     country: "Italie",
     region: "Rome",
     ink: "sepia",
   },
   {
-    id: "ragu",
+    id: "ragu-alla-bolognese",
     label: "Ragù alla bolognese",
     lat: 44.49,
     lon: 11.34,
+    countryCode: "IT",
     country: "Italie",
     region: "Bologne",
     ink: "bordeaux",
@@ -456,6 +503,7 @@ export const places: DemoPlace[] = [
     label: "Feijoada",
     lat: -12.97,
     lon: -38.5,
+    countryCode: "BR",
     country: "Brésil",
     region: "Salvador",
     ink: "black",
@@ -465,6 +513,7 @@ export const places: DemoPlace[] = [
     label: "Bobotie",
     lat: -33.92,
     lon: 18.42,
+    countryCode: "ZA",
     country: "Afrique du Sud",
     region: "Le Cap",
     ink: "rust",
@@ -474,6 +523,7 @@ export const places: DemoPlace[] = [
     label: "ხინკალი",
     lat: 41.72,
     lon: 44.79,
+    countryCode: "GE",
     country: "Géorgie",
     region: "Tbilissi",
     ink: "purple",
@@ -483,6 +533,7 @@ export const places: DemoPlace[] = [
     label: "Hāngī",
     lat: -38.14,
     lon: 176.25,
+    countryCode: "NZ",
     country: "Nouvelle-Zélande",
     region: "Rotorua",
     ink: "green",

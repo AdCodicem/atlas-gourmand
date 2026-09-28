@@ -2,13 +2,16 @@ import type { CSSProperties } from "react";
 import { Stamp, type StampInk, type StampShape } from "../stamps/Stamp";
 import styles from "./ExplorerBadge.module.css";
 
-/** Badge « pays exploré » du profil — tampon gagné ou emplacement à découvrir. */
+/** The profile's "explored country" badge — a stamp earned, or a slot still to discover. */
 export interface ExplorerBadgeProps {
+  /** The country's identity: ISO 3166-1 alpha-2 code, any case (« VN ») */
+  countryCode: string;
+  /** Country as displayed, on the stamp and under it (« Việt Nam ») */
   country: string;
   region?: string;
-  /** Nombre de recettes goûtées (si explored) */
+  /** Number of recipes tasted (if explored) */
   count?: number;
-  /** false = emplacement verrouillé « ? à explorer » */
+  /** false = locked slot « ? à explorer » */
   explored?: boolean;
   ink?: StampInk;
   shape?: StampShape;
@@ -16,6 +19,7 @@ export interface ExplorerBadgeProps {
 }
 
 export function ExplorerBadge({
+  countryCode,
   country,
   region,
   count,
@@ -28,12 +32,13 @@ export function ExplorerBadge({
     <div className={`${styles.xbadge}${explored ? "" : ` ${styles.locked}`}`} style={style}>
       {explored ? (
         <Stamp
+          countryCode={countryCode}
           country={country}
           region={region}
           ink={ink}
           shape={shape}
           size={
-            shape === "rect" || shape === "oval" || shape === "trapeze" || shape === "banner"
+            shape === "rect" || shape === "oval" || shape === "trapezoid" || shape === "banner"
               ? 124
               : shape === "postage"
                 ? 80

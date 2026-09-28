@@ -7,63 +7,63 @@ import {
 } from "@atlas-gourmand/ui";
 
 const meta: Meta<typeof IngredientList> = {
-  title: "Recette/IngredientList",
+  title: "Recipe/IngredientList",
   component: IngredientList,
   parameters: {
     layout: "padded",
     docs: {
       description: {
         component:
-          "Liste d'ingrédients à quantités recalculées — arrondis intelligents " +
-          "(1,33 œuf → « 1 gros œuf », 666 g → 670 g, 1500 ml → 1,5 l), fractions ½ ¼ ⅓, pluriels français.\n\n" +
-          "**Catalogue.** Une ligne ne cite pas une denrée, elle la référence : `ref` pointe vers " +
-          "une entrée du `pantry` (`{ name, aisle, plural?, whole?, calibre? }`), qui fournit le nom " +
-          "et les accords. C'est cette clé, et non le nom écrit, qui réunit deux recettes dans la " +
-          "liste de courses — « gîte de bœuf » ici et « bœuf à fondue » ailleurs s'additionnent " +
-          'si les deux portent `ref: "gite-de-boeuf"`. La recette garde le dernier mot : un `name` ' +
-          "écrit sur la ligne l'emporte sur celui du catalogue (l'orthographe du carnet gagne), " +
-          "comme un `whole`/`calibre` posé sur place.\n\n" +
-          "**Commentaires.** Ce qui n'est pas la denrée sort du nom et s'écrit en italique à côté. " +
-          "`prep` porte le geste ou l'usage propres à cette recette (« à trancher fin », " +
-          "« pour le bò tái ») et ne suit jamais au panier — on n'achète pas du bœuf tranché fin. " +
-          "`note` porte le critère d'achat (« bien mûre », « le plus doux ») : il vaut pour la denrée " +
-          "elle-même, la liste de courses le reprend. Écrire « gîte de bœuf à trancher fin » dans le " +
-          "nom est un bug : la denrée devient introuvable pour le panier.\n\n" +
-          "**Unité facultative.** `unit` ne sert qu'aux vraies unités de mesure (g, ml, c. à s., botte…). " +
-          "Une denrée qui se compte à la pièce n'en porte pas : le nombre reste seul et c'est le nom qui " +
-          "s'accorde — « 2 citrons verts », pas « 2 citrons citron vert ». L'accord suit les règles " +
-          "françaises jusqu'à la première préposition ou parenthèse (« bâtons de cannelle ») ; " +
-          "`plural` reprend la main sur les appositions que la règle sur-accorderait " +
-          "(« piments oiseau »), et vit au catalogue puisqu'il est vrai de la denrée.\n\n" +
-          "**Denrées entières et calibres.** `whole: true` marque ce qui ne se coupe pas en " +
-          "deux : arrondi à l'entier, jamais moins d'une pièce, et rien d'autre — la badiane " +
-          "n'a pas de taille, « 4 anis étoilés » se suffit. `calibre` s'ajoute pour ce qui se " +
-          "vend en calibres : l'écart d'arrondi se rattrape alors sur la taille, « 1 gros œuf » " +
-          "quand on arrondit vers le bas, « 3 petits œufs » vers le haut, rien en deçà d'un " +
-          "sixième de pièce où la taille ne se verrait pas. `calibre` implique `whole` ; " +
-          '`calibre: "f"` accorde au féminin (« 1 grosse tomate »).\n\n' +
-          "**Catégories.** Passer des groupes `{ title, items }` au lieu d'une liste plate quand la recette " +
-          "comporte des sous-préparations (bouillon, sauce d'accompagnement, garniture de service). " +
-          "Le titre est manuscrit, en minuscules et introduit par « Pour… » — c'est une annotation du carnet, " +
-          "pas un label d'interface : pas de capitales, pas d'inclinaison. " +
-          "Le `note` optionnel accueille l'aparté du voyageur (« à lancer la veille »). " +
-          "Tous les groupes partagent le même `baseServings` : le stepper recalcule la recette entière, " +
-          "jamais une sous-préparation isolée.\n\n" +
-          "**Facultatif.** `optional: true` pose le micro-label FACULTATIF et une case à cocher : décoché, " +
-          "l'ingrédient passe en encre estompée et sort de `onSelectionChange` (la liste de courses peut suivre). " +
-          "Sur un `IngredientGroup`, une seule case couvre toute la sous-préparation — ne pas répéter " +
-          "`optional` sur chacune de ses lignes.\n\n" +
-          "**Variantes.** `alternatives: [{ ref, name?, qty?, unit?, note? }]` déplie une ligne par option, " +
-          "chacune avec sa quantité recalculée et sa nuance : le choix se fait informé, sans avoir à basculer " +
-          "pour découvrir ce qu'on obtient. La puce tombe dans la même gouttière que les cases FACULTATIF — " +
-          "une seule colonne de décision, on choisit à gauche et on lit à droite. " +
-          "La variante porte sa propre `ref` (c'est une autre denrée, elle ira au panier sous son nom) " +
-          "et peut porter sa propre quantité (½ c. à c. de Cayenne pour 1 c. à c. d'Espelette) " +
-          "ou hériter de celle de l'ingrédient ; `note` sert la nuance qui aide à choisir " +
-          "(« plus fort », « sans poisson »), jamais un jugement. Elle n'hérite ni du `plural` " +
-          "ni du `prep` de l'ingrédient : le nom a changé, le geste aussi. " +
-          "Un ingrédient à la fois `optional` et à variantes ne porte pas de case à cocher : " +
-          "« sans … » devient simplement la dernière option du groupe.",
+          "Ingredient list with rescaled quantities — intelligent rounding " +
+          "(1.33 eggs → « 1 gros œuf », 666 g → 670 g, 1500 ml → 1,5 l), ½ ¼ ⅓ fractions, French plurals.\n\n" +
+          "**Catalog.** A line doesn't name a foodstuff, it references it: `ref` points to " +
+          "an entry of the `pantry` (`{ name, aisle, plural?, whole?, caliber? }`), which supplies the name " +
+          "and the agreements. It is this key, not the written name, that brings two recipes together in the " +
+          "shopping list — « gîte de bœuf » here and « bœuf à fondue » elsewhere add up " +
+          'if both carry `ref: "beef-shank"`. The recipe keeps the last word: a `name` ' +
+          "written on the line wins over the catalog's (the journal's spelling wins), " +
+          "as does a `whole`/`caliber` set on the spot.\n\n" +
+          "**Comments.** Whatever isn't the foodstuff comes out of the name and is written in italics beside it. " +
+          "`prep` carries the gesture or use specific to this recipe (« à trancher fin » (to slice thin), " +
+          "« pour le bò tái » (for the bò tái)) and never follows into the basket — nobody buys thin-sliced beef. " +
+          "`note` carries the buying criterion (« bien mûre » (nice and ripe), « le plus doux » (the mildest)): it holds " +
+          "for the foodstuff itself, and the shopping list picks it up. Writing « gîte de bœuf à trancher fin » into the " +
+          "name is a bug: the foodstuff becomes unfindable for the basket.\n\n" +
+          "**Optional unit.** `unit` is only for actual units of measure (g, ml, c. à s., botte…). " +
+          "A foodstuff counted by the piece carries none: the number stands alone and it's the name that " +
+          "agrees — « 2 citrons verts », not « 2 citrons citron vert ». Agreement follows the French " +
+          "rules up to the first preposition or parenthesis (« bâtons de cannelle »); " +
+          "`plural` takes over for appositions the rule would over-agree " +
+          "(« piments oiseau »), and lives in the catalog since it is true of the foodstuff.\n\n" +
+          "**Whole foodstuffs and calibers.** `whole: true` marks what can't be cut in " +
+          "half: rounded to a whole number, never less than one piece, and nothing more — star anise " +
+          "has no size, « 4 anis étoilés » says it all. `caliber` is added for what is " +
+          "sold by caliber: the rounding gap is then made up on the size, « 1 gros œuf » (1 large egg) " +
+          "when rounding down, « 3 petits œufs » (3 small eggs) when rounding up, nothing under a " +
+          "sixth of a piece, where the size wouldn't show. `caliber` implies `whole`; " +
+          '`caliber: "f"` agrees in the feminine (« 1 grosse tomate »).\n\n' +
+          "**Categories.** Pass `{ title, items }` groups instead of a flat list when the recipe " +
+          "has sub-preparations (broth, side sauce, garnish for serving). " +
+          "The title is handwritten, lowercase and introduced by « Pour… » (For…) — it's an annotation in the journal, " +
+          "not a UI label: no uppercase, no tilt. " +
+          "The optional `note` holds the traveler's aside (« à lancer la veille » (start the day before)). " +
+          "All groups share the same `baseServings`: the stepper rescales the whole recipe, " +
+          "never an isolated sub-preparation.\n\n" +
+          "**Optional.** `optional: true` sets the FACULTATIF (optional) micro-label and a checkbox: unchecked, " +
+          "the ingredient switches to faded ink and drops out of `onSelectionChange` (the shopping list can follow). " +
+          "On an `IngredientGroup`, a single box covers the whole sub-preparation — don't repeat " +
+          "`optional` on each of its lines.\n\n" +
+          "**Alternatives.** `alternatives: [{ ref, name?, qty?, unit?, note? }]` unfolds one line per option, " +
+          "each with its rescaled quantity and its nuance: the choice is an informed one, without having to toggle " +
+          "to find out what you get. The bullet falls into the same gutter as the FACULTATIF boxes — " +
+          "a single decision column: you choose on the left and read on the right. " +
+          "The alternative carries its own `ref` (it's a different foodstuff, it will go into the basket under its own name) " +
+          "and can carry its own quantity (½ c. à c. of Cayenne for 1 c. à c. of Espelette) " +
+          "or inherit the ingredient's; `note` serves the nuance that helps choose " +
+          "(« plus fort » (hotter), « sans poisson » (fish-free)), never a judgment. It inherits neither the ingredient's " +
+          "`plural` nor its `prep`: the name has changed, and so has the gesture. " +
+          "An ingredient that is both `optional` and has alternatives carries no checkbox: " +
+          "« sans … » (without …) simply becomes the group's last option.",
       },
     },
   },
@@ -79,64 +79,64 @@ const meta: Meta<typeof IngredientList> = {
 export default meta;
 type Story = StoryObj<typeof IngredientList>;
 
-export const QuatrePersonnes: Story = { name: "Pour 4 (base)", args: { servings: 4 } };
-export const SixPersonnes: Story = { name: "Pour 6 (recalculée)", args: { servings: 6 } };
-export const DeuxPersonnes: Story = { name: "Pour 2 (fractions)", args: { servings: 2 } };
+export const ServesFour: Story = { name: "Serves 4 (base)", args: { servings: 4 } };
+export const ServesSix: Story = { name: "Serves 6 (rescaled)", args: { servings: 6 } };
+export const ServesTwo: Story = { name: "Serves 2 (fractions)", args: { servings: 2 } };
 
-export const Commentaires: Story = {
-  name: "Geste, usage et critère d'achat",
+export const Comments: Story = {
+  name: "Gesture, use and buying criterion",
   parameters: {
     docs: {
       description: {
         story:
-          "Le nom de la ligne ne dit que la denrée — c'est lui qui part au panier et qui s'y " +
-          "additionne. Tout le reste s'écrit en italique à côté : le geste et l'usage (`prep`, " +
-          "« à trancher fin », « pour le bò tái »), qui restent sur la page ; le critère d'achat " +
-          "(`note`, « bien mûr »), qui suit la denrée jusqu'au marché. Sur la dernière ligne les " +
-          "deux se suivent, le critère d'abord.",
+          "The line's name states only the foodstuff — it's what goes to the basket and adds up " +
+          "there. Everything else is written in italics beside it: the gesture and the use (`prep`, " +
+          "« à trancher fin », « pour le bò tái »), which stay on the page; the buying criterion " +
+          "(`note`, « bien mûr »), which follows the foodstuff all the way to the market. On the last line the " +
+          "two follow each other, the criterion first.",
       },
     },
   },
   args: {
     servings: 4,
     ingredients: [
-      { ref: "gite-de-boeuf", qty: 300, unit: "g", prep: "à trancher fin" },
-      { ref: "oeuf", qty: 1.33, prep: "pour le bò tái" },
-      { ref: "oignon", qty: 2, prep: "à griller à sec" },
-      { ref: "tomate", qty: 3, note: "bien mûre", prep: "en quartiers" },
+      { ref: "beef-shank", qty: 300, unit: "g", prep: "à trancher fin" },
+      { ref: "egg", qty: 1.33, prep: "pour le bò tái" },
+      { ref: "onion", qty: 2, prep: "à griller à sec" },
+      { ref: "tomato", qty: 3, note: "bien mûre", prep: "en quartiers" },
     ],
   },
 };
 
-export const SansUnite: Story = {
-  name: "Denrées comptées à la pièce",
+export const NoUnit: Story = {
+  name: "Foodstuffs counted by the piece",
   args: {
     servings: 6,
     ingredients: [
-      { ref: "citron-vert", qty: 2 },
-      { ref: "oignon", qty: 2 },
-      { ref: "baton-cannelle", qty: 1 },
-      { ref: "piment-oiseau", qty: 2 },
-      { ref: "oeuf", qty: 1.33, prep: "pour le bò tái" },
-      { ref: "gingembre", qty: 60, unit: "g" },
+      { ref: "lime", qty: 2 },
+      { ref: "onion", qty: 2 },
+      { ref: "cinnamon-stick", qty: 1 },
+      { ref: "birds-eye-chili", qty: 2 },
+      { ref: "egg", qty: 1.33, prep: "pour le bò tái" },
+      { ref: "ginger", qty: 60, unit: "g" },
     ],
   },
 };
 
-export const Calibres: Story = {
-  name: "Denrées entières et calibres",
+export const Calibers: Story = {
+  name: "Whole foodstuffs and calibers",
   parameters: {
     docs: {
       description: {
         story:
-          "Recette de base pour 4, servie à 5 : tout est multiplié par 1,25 et rien de tout cela " +
-          "ne se coupe. L'écart d'arrondi se lit alors sur la taille demandée — 1 œuf devient 1,25, " +
-          "donc « 1 gros œuf » ; 3 tomates deviennent 3,75, donc « 4 petites tomates ». " +
-          "Seulement au-delà d'un sixième de pièce : 4 oignons pour 5 tombent juste à 5, le nombre " +
-          "reste nu. La badiane n'a pas de calibre (`whole` sans `calibre`), ses 3,75 se servent en " +
-          "4 étoiles sans qualificatif. En bas, la cannelle et le citron vert rappellent qu'une " +
-          "denrée qu'on peut couper garde ses fractions. Aucune de ces lignes ne dit comment elle " +
-          "se compte : `whole` et `calibre` sont vrais de la denrée, ils vivent au catalogue.",
+          "A base recipe for 4, served to 5: everything is multiplied by 1.25 and none of it " +
+          "can be cut. The rounding gap then shows in the size asked for — 1 egg becomes 1.25, " +
+          "hence « 1 gros œuf »; 3 tomatoes become 3.75, hence « 4 petites tomates ». " +
+          "Only beyond a sixth of a piece: 4 onions for 5 land exactly on 5, the number " +
+          "stays bare. Star anise has no caliber (`whole` without `caliber`), its 3.75 are served as " +
+          "4 stars with no qualifier. At the bottom, the cinnamon and the lime are a reminder that a " +
+          "foodstuff you can cut keeps its fractions. None of these lines says how it is " +
+          "counted: `whole` and `caliber` are true of the foodstuff, they live in the catalog.",
       },
     },
   },
@@ -144,29 +144,29 @@ export const Calibres: Story = {
     baseServings: 4,
     servings: 5,
     ingredients: [
-      { ref: "oeuf", qty: 1 },
-      { ref: "tomate", qty: 3 },
-      { ref: "oignon", qty: 4, calibre: true },
-      { ref: "anis-etoile", qty: 3 },
-      { ref: "baton-cannelle", qty: 1 },
-      { ref: "citron-vert", qty: 2 },
-      { ref: "gingembre", qty: 60, unit: "g" },
+      { ref: "egg", qty: 1 },
+      { ref: "tomato", qty: 3 },
+      { ref: "onion", qty: 4, caliber: true },
+      { ref: "star-anise", qty: 3 },
+      { ref: "cinnamon-stick", qty: 1 },
+      { ref: "lime", qty: 2 },
+      { ref: "ginger", qty: 60, unit: "g" },
     ],
   },
 };
 
-export const Groupes: Story = {
-  name: "Par sous-préparation",
+export const Groups: Story = {
+  name: "By sub-preparation",
   args: { ingredients: DEMO_INGREDIENT_GROUPS, servings: 4 },
 };
 
-export const GroupesRecalcules: Story = {
-  name: "Par sous-préparation, pour 8",
+export const RescaledGroups: Story = {
+  name: "By sub-preparation, serves 8",
   args: { ingredients: DEMO_INGREDIENT_GROUPS, servings: 8 },
 };
 
-export const GroupesRepliables: Story = {
-  name: "Groupes repliables",
+export const CollapsibleGroups: Story = {
+  name: "Collapsible groups",
   args: {
     ingredients: [
       DEMO_INGREDIENT_GROUPS[0],
@@ -178,23 +178,23 @@ export const GroupesRepliables: Story = {
   },
 };
 
-export const GroupesSansCompte: Story = {
-  name: "Groupes sans compteur",
+export const GroupsWithoutCounts: Story = {
+  name: "Groups without counts",
   args: { ingredients: DEMO_INGREDIENT_GROUPS, servings: 4, showCounts: false },
 };
 
-export const Facultatifs: Story = {
-  name: "Ingrédients facultatifs",
+export const OptionalIngredients: Story = {
+  name: "Optional ingredients",
   args: {
     servings: 4,
     ingredients: [
-      { ref: "coriandre-basilic", qty: 1, unit: "botte" },
-      { ref: "germes-de-soja", qty: 150, unit: "g" },
-      { ref: "piment-oiseau", qty: 2, optional: true },
+      { ref: "cilantro-thai-basil", qty: 1, unit: "bunch" },
+      { ref: "bean-sprouts", qty: 150, unit: "g" },
+      { ref: "birds-eye-chili", qty: 2, optional: true },
       {
-        ref: "crevettes-sechees",
+        ref: "dried-shrimp",
         qty: 1,
-        unit: "c. à c.",
+        unit: "tsp",
         optional: true,
         defaultIncluded: false,
       },
@@ -202,48 +202,48 @@ export const Facultatifs: Story = {
   },
 };
 
-export const Variantes: Story = {
-  name: "Variantes au choix",
+export const Alternatives: Story = {
+  name: "Alternatives to choose from",
   args: {
     servings: 4,
     ingredients: [
       {
-        ref: "piment-espelette",
+        ref: "espelette-pepper",
         qty: 1,
-        unit: "c. à c.",
+        unit: "tsp",
         note: "le plus doux",
         alternatives: [
-          { ref: "piment-cayenne", qty: 0.5, unit: "c. à c.", note: "plus fort" },
-          { ref: "paprika-fume", qty: 2, unit: "c. à c.", note: "fumé, pas piquant" },
+          { ref: "cayenne-pepper", qty: 0.5, unit: "tsp", note: "plus fort" },
+          { ref: "smoked-paprika", qty: 2, unit: "tsp", note: "fumé, pas piquant" },
         ],
       },
       {
-        ref: "nuoc-mam",
+        ref: "fish-sauce",
         qty: 3,
-        unit: "c. à s.",
-        alternatives: [{ ref: "sauce-soja", note: "sans poisson" }],
+        unit: "tbsp",
+        alternatives: [{ ref: "soy-sauce", note: "sans poisson" }],
       },
-      { ref: "gingembre", qty: 60, unit: "g" },
+      { ref: "ginger", qty: 60, unit: "g" },
     ],
   },
 };
 
-export const GroupeFacultatif: Story = {
-  name: "Sous-préparation facultative",
+export const OptionalGroup: Story = {
+  name: "Optional sub-preparation",
   args: { ingredients: DEMO_INGREDIENT_GROUPS, servings: 4, collapsible: true },
 };
 
-export const FacultatifAVariantes: Story = {
-  name: "Facultatif à variantes",
+export const OptionalWithAlternatives: Story = {
+  name: "Optional with alternatives",
   args: {
     servings: 4,
     ingredients: [
-      { ref: "coriandre-basilic", qty: 1, unit: "botte" },
+      { ref: "cilantro-thai-basil", qty: 1, unit: "bunch" },
       {
-        ref: "piment-oiseau",
+        ref: "birds-eye-chili",
         qty: 2,
         optional: true,
-        alternatives: [{ ref: "piment-cayenne", qty: 0.5, unit: "c. à c.", note: "plus fort" }],
+        alternatives: [{ ref: "cayenne-pepper", qty: 0.5, unit: "tsp", note: "plus fort" }],
       },
     ],
   },

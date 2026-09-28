@@ -1,26 +1,20 @@
 import { useState } from "react";
-import {
-  AtlasMap,
-  Tag,
-  lookupCountry,
-  lookupCountryCode,
-  type AtlasView,
-} from "@atlas-gourmand/ui";
+import { AtlasMap, Tag, lookupCountry, type AtlasView } from "@atlas-gourmand/ui";
 import { places } from "./data";
 import s from "./site.module.css";
 
-/** Les recettes que le niveau courant de la carte laisse voir. */
+/** The recipes the map's current level lets you see. */
 function atLevel(view: AtlasView) {
   return places.filter((p) => {
     if (view.level === "world") return true;
-    const geo = lookupCountry(p.country);
+    const geo = lookupCountry(p.countryCode);
     if (view.level === "continent") return geo?.c === view.continent;
-    if (lookupCountryCode(p.country) !== lookupCountryCode(view.country ?? "")) return false;
+    if (p.countryCode.toLowerCase() !== view.countryCode?.toLowerCase()) return false;
     return view.level === "country" || p.region === view.region;
   });
 }
 
-export function Carte({ openRecipe }: { openRecipe: () => void }) {
+export function MapScreen({ openRecipe }: { openRecipe: () => void }) {
   const [view, setView] = useState<AtlasView>({ level: "world" });
   const [picked, setPicked] = useState<string>();
   const list = atLevel(view);
@@ -44,7 +38,7 @@ export function Carte({ openRecipe }: { openRecipe: () => void }) {
         }}
         selected={picked}
         onSelectPlace={(p) => setPicked(p.id)}
-        seed="la carte du carnet"
+        seed="journal-map"
         label="Carte des recettes d'Atlas Gourmand"
       />
 

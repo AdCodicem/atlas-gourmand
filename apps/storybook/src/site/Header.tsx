@@ -16,7 +16,7 @@ const ITEMS: Array<[ScreenId, string]> = [
 export function Header({ active, onNav }: { active: ScreenId; onNav: (s: ScreenId) => void }) {
   const [open, setOpen] = useState(false);
 
-  // Le tiroir se referme aussi à l'échap : c'est le seul panneau modal du site.
+  // The drawer also closes on Escape: it is the site's only modal panel.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {

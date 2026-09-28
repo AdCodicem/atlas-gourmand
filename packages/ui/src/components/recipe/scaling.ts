@@ -1,103 +1,132 @@
-// Logique de mise à l'échelle des ingrédients — arrondis intelligents, formats français.
+// Ingredient scaling logic — intelligent rounding, French formats.
 
-/** Ce qui, en plus de la quantité, décide de l'arrondi et de l'accord au nombre. */
+/** What, besides the quantity, decides the rounding and the agreement to the count. */
 export interface ScaleOptions {
-  /** Nom de l'ingrédient — accordé au nombre quand la quantité n'a pas d'unité */
+  /** Ingredient name — agreed to the count when the quantity has no unit */
   name?: string;
-  /** Pluriel écrit à la main quand l'accord automatique se trompe : « piments oiseau » */
+  /** Plural spelled out by hand when the automatic agreement gets it wrong: « piments oiseau » */
   plural?: string;
   /**
-   * Denrée qui ne se coupe pas en deux : arrondi à l'entier, jamais moins d'une pièce.
-   * Sans calibre le nombre reste nu — « 4 anis étoilés ».
+   * A foodstuff that can't be cut in two: rounded to a whole number, never below one piece.
+   * Without a caliber the number stands bare — « 4 anis étoilés ».
    */
   whole?: boolean;
   /**
-   * Denrée qui se vend en calibres : l'écart d'arrondi se rattrape sur la taille —
-   * « 1 gros œuf » quand on arrondit vers le bas, « 3 petits œufs » vers le haut.
-   * Implique `whole` ; `"f"` accorde le calibre au féminin (« 1 grosse tomate »).
+   * A foodstuff sold by caliber: the rounding gap is made up in the size —
+   * « 1 gros œuf » when rounding down, « 3 petits œufs » when rounding up.
+   * Implies `whole`; `"f"` agrees the caliber in the feminine (« 1 grosse tomate »).
    */
-  calibre?: boolean | "f";
+  caliber?: boolean | "f";
 }
 
-/** Rayon où la denrée s'achète — le panier le retient, il ne s'en sert pas encore pour trier. */
-export type Aisle =
-  "primeur" | "boucherie" | "poissonnerie" | "crèmerie" | "épicerie" | "boulangerie" | "cave";
+/** Aisle where the foodstuff is bought — the basket records it, but doesn't use it to sort yet. */
+export type Aisle = "produce" | "meat" | "seafood" | "dairy" | "grocery" | "bakery" | "wine";
+
+/** Metric units — the basket folds them into a base (g, ml); their symbols read the same in French. */
+export type MetricUnit = "g" | "kg" | "ml" | "cl" | "dl" | "l";
 
 /**
- * Une denrée du catalogue : ce qui est vrai d'elle quelle que soit la recette — son nom,
- * son accord, sa façon de se compter, son rayon. Les recettes n'en citent que la `ref`,
- * et c'est cette clé qui les réunit dans le panier.
+ * Kitchen units, keyed in English and written in French on the page (`UNIT_LABELS`).
+ * Everything here is counted in quarters — a spoon, a bunch or a clove splits into ¼ ½ ¾.
+ */
+export type KitchenUnit =
+  | "tbsp"
+  | "tsp"
+  | "bunch"
+  | "clove"
+  | "leaf"
+  | "branch"
+  | "stem"
+  | "sprig"
+  | "stick"
+  | "piece"
+  | "slice"
+  | "packet";
+
+/**
+ * A unit of measure. Something counted by the piece carries none: the number stands
+ * alone and the name agrees — « 2 citrons verts », never « 2 citrons citron vert ».
+ */
+export type Unit = MetricUnit | KitchenUnit;
+
+/**
+ * A foodstuff in the catalog: what is true of it whatever the recipe — its name, its
+ * agreement, how it's counted, its aisle. Recipes only cite its `ref`, and that key is
+ * what brings them together in the basket.
  */
 export interface Foodstuff extends ScaleOptions {
   name: string;
   aisle: Aisle;
 }
 
-/** Catalogue des denrées, indexé par `ref`. Vit du côté des données, pas du design system. */
+/** Foodstuff catalog, indexed by `ref`. Lives on the data side, not in the design system. */
 export type Pantry = Record<string, Foodstuff>;
 
-/** Variante proposée à la place d'un ingrédient — « ou du piment de Cayenne ». */
+/** An alternative offered in place of an ingredient — « ou du piment de Cayenne ». */
 export interface IngredientAlternative extends ScaleOptions {
-  /** Autre denrée, donc autre clé de catalogue — c'est elle qui ira au panier */
+  /** Another foodstuff, hence another catalog key — it's the one that goes into the basket */
   ref: string;
-  /** Nom écrit par la recette — hérité du catalogue s'il est absent */
+  /** Name written by the recipe — inherited from the catalog if absent */
   name?: string;
-  /** Quantité propre à la variante — reprend celle de l'ingrédient si absente */
+  /** The alternative's own quantity — takes the ingredient's if absent */
   qty?: number;
-  /** Unité propre à la variante — reprend celle de l'ingrédient si absente ("" pour l'ôter) */
-  unit?: string;
-  /** Geste propre à la variante — jamais hérité de l'ingrédient : la denrée a changé */
+  /** The alternative's own unit — takes the ingredient's if absent ("" to remove it) */
+  unit?: Unit | "";
+  /** The alternative's own gesture — never inherited from the ingredient: the foodstuff has changed */
   prep?: string;
-  /** Nuance affichée quand la variante est choisie : « plus fort », « sans poisson » */
+  /** Nuance shown when the alternative is chosen: « plus fort », « sans poisson » */
   note?: string;
 }
 
 export interface Ingredient extends ScaleOptions {
-  /** Clé de la denrée au catalogue — deux recettes qui la partagent s'additionnent au panier */
+  /** The foodstuff's catalog key — two recipes that share it add up in the basket */
   ref: string;
-  /** Nom écrit par la recette — hérité du catalogue s'il est absent, la recette a le dernier mot */
+  /** Name written by the recipe — inherited from the catalog if absent, the recipe has the last word */
   name?: string;
   qty: number;
   /**
-   * Unité de mesure (g, ml, c. à s., botte…). Absente, la quantité se compte en pièces :
-   * rien ne s'écrit à droite du nombre et c'est le nom qui s'accorde — « 2 citrons verts ».
+   * Unit of measure (`g`, `ml`, `tbsp`, `bunch`…), written in French on the page (« c. à s. »,
+   * « botte »). When absent, the quantity counts pieces: nothing is written to the right of the
+   * number and it's the name that agrees — « 2 citrons verts ».
    */
-  unit?: string;
+  unit?: Unit | "";
   /**
-   * Geste ou usage propres à cette recette : « à trancher fin », « pour le bò tái ».
-   * S'écrit en italique à côté du nom et ne suit jamais la denrée au panier —
-   * on n'achète pas du bœuf tranché fin, on achète du bœuf.
+   * Gesture or use specific to this recipe: « à trancher fin », « pour le bò tái ».
+   * Written in italics beside the name and never follows the foodstuff into the basket —
+   * you don't buy beef sliced thin, you buy beef.
    */
   prep?: string;
   /**
-   * Critère d'achat affiché à côté du nom : « bien mûre », « le plus doux ».
-   * Il porte sur la denrée elle-même : le panier le reprend.
+   * Buying criterion shown beside the name: « bien mûre », « le plus doux ».
+   * It concerns the foodstuff itself: the basket picks it up.
    */
   note?: string;
-  /** Facultatif : marqué FACULTATIF et décochable — décoché, il sort de la sélection */
+  /** Optional: flagged FACULTATIF (optional) and uncheckable — once unchecked, it leaves the selection */
   optional?: boolean;
-  /** Décoché au premier rendu (défaut true) — sans effet sans `optional` */
+  /** Checked on first render (default true) — no effect without `optional` */
   defaultIncluded?: boolean;
-  /** Variantes au choix — l'ingrédient lui-même reste la première option de la bascule */
+  /** Alternatives to choose from — the ingredient itself stays the first option of the switch */
   alternatives?: IngredientAlternative[];
 }
 
-/** Sous-préparation d'une recette — bouillon, sauce d'accompagnement, garniture de service. */
+/** A recipe's sub-preparation — broth, side sauce, garnish for serving. */
 export interface IngredientGroup {
-  /** Titre manuscrit, en minuscules : « Pour le bouillon », « Pour la sauce nuoc-mâm » */
+  /** English key, unique within the recipe (`"broth"`, `"dipping-sauce"`) — the title is only displayed */
+  id: string;
+  /** Handwritten title, in lowercase: « Pour le bouillon », « Pour la sauce nuoc-mâm » */
   title: string;
   items: Ingredient[];
-  /** Aparté sous le titre : « à lancer la veille », « se garde 3 jours au frais » */
+  /** Aside under the title: « à lancer la veille », « se garde 3 jours au frais » */
   note?: string;
-  /** Groupe ouvert au premier rendu (défaut true) — sans effet sans `collapsible` */
+  /** Group open on first render (default true) — no effect without `collapsible` */
   defaultOpen?: boolean;
-  /** Sous-préparation entière facultative : une seule case pour tout le groupe */
+  /** A whole optional sub-preparation: a single checkbox for the whole group */
   optional?: boolean;
-  /** Groupe décoché au premier rendu (défaut true) — sans effet sans `optional` */
+  /** Group checked on first render (default true) — no effect without `optional` */
   defaultIncluded?: boolean;
 }
 
-/** Ingrédient tel qu'il est retenu à l'écran : variante choisie substituée à l'ingrédient. */
+/** The ingredient as it stands on screen: the chosen alternative substituted for the ingredient. */
 export function resolveIngredient(ing: Ingredient, pick = 0): Ingredient {
   const alt = ing.alternatives?.[pick - 1];
   if (!alt) return ing;
@@ -107,20 +136,20 @@ export function resolveIngredient(ing: Ingredient, pick = 0): Ingredient {
     name: alt.name,
     qty: alt.qty ?? ing.qty,
     unit: alt.unit ?? ing.unit,
-    // Le nom a changé : un pluriel écrit à la main pour l'ingrédient ne lui vaut plus rien.
+    // The name has changed: a plural spelled out by hand for the ingredient no longer applies.
     plural: alt.plural,
     whole: alt.whole ?? ing.whole,
-    calibre: alt.calibre ?? ing.calibre,
-    // La denrée a changé, donc le geste aussi : on ne tranche pas fin de la sauce soja.
+    caliber: alt.caliber ?? ing.caliber,
+    // The foodstuff has changed, so the gesture has too: you don't slice soy sauce thin.
     prep: alt.prep,
     note: alt.note,
   };
 }
 
 /**
- * Ingrédient complété par le catalogue : le nom et les accords de la denrée descendent
- * dans la recette, qui garde le dernier mot sur chacun (« l'orthographe du carnet gagne »).
- * Sans catalogue, l'ingrédient se suffit ; à défaut de nom, la `ref` s'écrit telle quelle.
+ * The ingredient filled in from the catalog: the foodstuff's name and agreements flow down
+ * into the recipe, which keeps the last word on each ("the journal's spelling wins").
+ * Without a catalog, the ingredient is self-sufficient; lacking a name, the `ref` is written as is.
  */
 export function hydrateIngredient<T extends Ingredient>(
   ing: T,
@@ -132,14 +161,15 @@ export function hydrateIngredient<T extends Ingredient>(
     name: ing.name ?? f?.name ?? ing.ref,
     plural: ing.plural ?? f?.plural,
     whole: ing.whole ?? f?.whole,
-    calibre: ing.calibre ?? f?.calibre,
+    caliber: ing.caliber ?? f?.caliber,
   };
 }
 
 export interface ScaledQty {
   qty: string;
+  /** The unit as written on the page, in French and agreed to the count (« c. à s. », « bottes ») */
   unit: string;
-  /** Nom accordé au nombre — rendu dès que `name` est passé en option */
+  /** Name agreed to the count — returned whenever `name` is passed as an option */
   name?: string;
 }
 
@@ -152,23 +182,29 @@ const FRACTIONS: Array<[number, string]> = [
   [0.75, "¾"],
   [1, ""],
 ];
-const COUNTABLE = [
-  "gousse",
-  "feuille",
-  "branche",
-  "bâton",
-  "tige",
-  "brin",
-  "citron",
-  "oignon",
-  "botte",
-  "pièce",
-  "tranche",
-  "galette",
-  "tortilla",
-];
+/** French spelling of each unit, singular then plural — the code is English, the page is French. */
+const UNIT_LABELS: Record<Unit, [one: string, other: string]> = {
+  g: ["g", "g"],
+  kg: ["kg", "kg"],
+  ml: ["ml", "ml"],
+  cl: ["cl", "cl"],
+  dl: ["dl", "dl"],
+  l: ["l", "l"],
+  tbsp: ["c. à s.", "c. à s."],
+  tsp: ["c. à c.", "c. à c."],
+  bunch: ["botte", "bottes"],
+  clove: ["gousse", "gousses"],
+  leaf: ["feuille", "feuilles"],
+  branch: ["branche", "branches"],
+  stem: ["tige", "tiges"],
+  sprig: ["brin", "brins"],
+  stick: ["bâton", "bâtons"],
+  piece: ["pièce", "pièces"],
+  slice: ["tranche", "tranches"],
+  packet: ["sachet", "sachets"],
+};
 
-/** Mots après lesquels l'accord s'arrête : « bâtons de cannelle », « œufs (pour le bò tái) ». */
+/** Words after which the agreement stops: « bâtons de cannelle », « œufs (pour le bò tái) ». */
 const STOP_WORDS = new Set([
   "de",
   "du",
@@ -190,26 +226,26 @@ const STOP_WORDS = new Set([
   "la",
   "les",
 ]);
-/** Pluriels irréguliers qu'on croise en cuisine — le reste suit les règles générales. */
-const AL_EN_S = new Set(["bal", "carnaval", "festival", "récital", "régal", "chacal"]);
-const OU_EN_X = new Set(["bijou", "caillou", "chou", "genou", "hibou", "joujou", "pou"]);
-const EU_EN_S = new Set(["pneu", "bleu", "émeu", "landau", "sarrau"]);
+/** Irregular plurals you come across in cooking — the rest follow the general rules. */
+const AL_TAKES_S = new Set(["bal", "carnaval", "festival", "récital", "régal", "chacal"]);
+const OU_TAKES_X = new Set(["bijou", "caillou", "chou", "genou", "hibou", "joujou", "pou"]);
+const EU_TAKES_S = new Set(["pneu", "bleu", "émeu", "landau", "sarrau"]);
 
 function pluralWord(w: string): string {
   const l = w.toLocaleLowerCase("fr");
   if (/[sxz]$/.test(l)) return w;
-  if (/al$/.test(l) && !AL_EN_S.has(l)) return w.slice(0, -2) + "aux";
-  if (/(eau|au|eu)$/.test(l)) return EU_EN_S.has(l) ? w + "s" : w + "x";
-  if (/ou$/.test(l)) return OU_EN_X.has(l) ? w + "x" : w + "s";
+  if (/al$/.test(l) && !AL_TAKES_S.has(l)) return w.slice(0, -2) + "aux";
+  if (/(eau|au|eu)$/.test(l)) return EU_TAKES_S.has(l) ? w + "s" : w + "x";
+  if (/ou$/.test(l)) return OU_TAKES_X.has(l) ? w + "x" : w + "s";
   return w + "s";
 }
 
 /**
- * Accorde un nom d'ingrédient au nombre : chaque mot prend la marque du pluriel jusqu'à
- * la première préposition, élision ou parenthèse — « citron vert » → « citrons verts »,
+ * Agrees an ingredient name to the count: each word takes the plural mark up to the
+ * first preposition, elision or parenthesis — « citron vert » → « citrons verts »,
  * « bâton de cannelle » → « bâtons de cannelle », « œuf (pour le bò tái) » → « œufs
- * (pour le bò tái) ». `override` court-circuite la règle pour les appositions qu'elle
- * sur-accorderait (« piments oiseau »).
+ * (pour le bò tái) ». `override` short-circuits the rule for appositions it would
+ * over-agree (« piments oiseau »).
  */
 export function pluralName(name: string, count: number, override?: string): string {
   if (count < 2) return name;
@@ -245,41 +281,42 @@ function withFraction(v: number): string {
   if (fv === 0 || fv === 1) return w === 0 ? "0" : String(w);
   return w === 0 ? glyph : `${w} ${glyph}`;
 }
-function plural(unit: string, v: number): string {
-  if (!unit || v < 2) return unit;
-  if (/^(g|kg|ml|cl|l|c\. à s\.|c\. à c\.)$/.test(unit)) return unit;
-  return unit.endsWith("s") || unit.endsWith("x") ? unit : unit + "s";
+/** The unit as written on the page, agreed to the count — 1.5 stays singular in French. */
+function unitLabel(unit: Unit | "", v: number): string {
+  if (!unit) return "";
+  const [one, other] = UNIT_LABELS[unit];
+  return v < 2 ? one : other;
 }
 
-/** L'accord porte sur l'unité quand il y en a une, sur le nom de l'ingrédient sinon. */
-function agree(qty: string, unit: string, count: number, opts: ScaleOptions): ScaledQty {
-  const u = plural(unit, count);
+/** The agreement falls on the unit when there is one, on the ingredient name otherwise. */
+function agree(qty: string, unit: Unit | "", count: number, opts: ScaleOptions): ScaledQty {
+  const u = unitLabel(unit, count);
   if (opts.name === undefined) return { qty, unit: u };
   return { qty, unit: u, name: u ? opts.name : pluralName(opts.name, count, opts.plural) };
 }
 
-/** Met à l'échelle et formate une quantité. Retourne { qty, unit, name } affichables. */
+/** Scales and formats a quantity. Returns displayable { qty, unit, name }. */
 export function scaleQty(
   qty: number,
-  unit: string | undefined,
+  unit: Unit | "" | undefined,
   servings: number,
   baseServings: number,
   opts: ScaleOptions = {},
 ): ScaledQty {
   const v = (qty * servings) / baseServings;
-  const u = (unit || "").trim();
-  // Denrée indivisible : pas de demi-pièce, jamais moins d'une. Ce qui se vend en calibres
-  // rattrape l'écart sur la taille — au-delà d'un sixième de pièce, en deçà ça ne se voit pas.
-  if (opts.whole || opts.calibre) {
+  const u = unit || "";
+  // Indivisible foodstuff: no half piece, never less than one. What is sold by caliber makes
+  // up the gap in the size — beyond a sixth of a piece; below that it doesn't show.
+  if (opts.whole || opts.caliber) {
     const n = Math.floor(v + 1e-6);
     const frac = v - n;
     const rounded = frac < 0.6 ? n : n + 1;
     const c = Math.max(1, rounded);
-    // Sous la pièce on en sert une quand même : aucun calibre ne rattrape cet écart-là.
+    // Below one piece we serve one anyway: no caliber makes up that gap.
     const gap = rounded < 1 ? 0 : v - c;
-    const fem = opts.calibre === "f";
+    const fem = opts.caliber === "f";
     const size = gap > 0 ? (fem ? "grosse" : "gros") : fem ? "petite" : "petit";
-    const q = opts.calibre && Math.abs(gap) >= 0.15 ? `${c} ${plural(size, c)}` : String(c);
+    const q = opts.caliber && Math.abs(gap) >= 0.15 ? `${c} ${pluralName(size, c)}` : String(c);
     return agree(q, u, c, opts);
   }
   if (u === "g" || u === "ml") {
@@ -290,108 +327,111 @@ export function scaleQty(
     if (r >= 1000) return agree(frenchNum(r / 1000), u === "g" ? "kg" : "l", r / 1000, opts);
     return agree(frenchNum(r), u, r, opts);
   }
-  if (u === "c. à s." || u === "c. à c." || COUNTABLE.some((c) => u.startsWith(c)) || u === "") {
-    const r = Math.round(v * 4) / 4;
-    return agree(withFraction(r), u, r, opts);
-  }
-  return agree(frenchNum(v), u, v, opts);
+  // The other metric units keep one decimal; kitchen units and bare counts go by quarters.
+  if (u === "kg" || u === "cl" || u === "dl" || u === "l") return agree(frenchNum(v), u, v, opts);
+  const r = Math.round(v * 4) / 4;
+  return agree(withFraction(r), u, r, opts);
 }
 
 /**
- * Catalogue de démonstration. Les accords (`plural`, `whole`, `calibre`) y sont écrits une
- * fois pour toutes : l'anis étoilé ne se coupe pas, l'œuf se vend en calibres, le piment
- * oiseau ne s'accorde pas sur son apposition — c'est vrai de la denrée, pas de la recette.
+ * Demo catalog. The agreements (`plural`, `whole`, `caliber`) are written here once and
+ * for all: star anise can't be cut, eggs are sold by caliber, « piment oiseau » (bird's-eye
+ * chili) doesn't agree on its apposition — that's true of the foodstuff, not of the recipe.
  */
 export const DEMO_PANTRY: Pantry = {
-  "nouilles-banh-pho": { name: "nouilles de riz bánh phở", aisle: "épicerie" },
-  "plat-de-cote": { name: "plat de côte de bœuf", aisle: "boucherie" },
-  "os-a-moelle": { name: "os à moelle", aisle: "boucherie" },
-  "gite-de-boeuf": { name: "gîte de bœuf", aisle: "boucherie" },
-  eau: { name: "eau", aisle: "épicerie" },
-  oignon: { name: "oignon", aisle: "primeur" },
-  gingembre: { name: "gingembre frais", aisle: "primeur" },
-  "anis-etoile": { name: "anis étoilé", aisle: "épicerie", whole: true },
-  "baton-cannelle": { name: "bâton de cannelle", aisle: "épicerie" },
-  "nuoc-mam": { name: "nuoc-mâm", aisle: "épicerie" },
-  "sauce-soja": { name: "sauce soja claire", aisle: "épicerie" },
-  oeuf: { name: "œuf", aisle: "crèmerie", calibre: true },
-  tomate: { name: "tomate", aisle: "primeur", calibre: "f" },
-  "coriandre-basilic": { name: "coriandre & basilic thaï", aisle: "primeur" },
-  "germes-de-soja": { name: "germes de soja", aisle: "primeur" },
-  "citron-vert": { name: "citron vert", aisle: "primeur" },
-  "piment-oiseau": { name: "piment oiseau", aisle: "primeur", plural: "piments oiseau" },
-  "piment-cayenne": { name: "piment de Cayenne", aisle: "épicerie" },
-  "piment-espelette": { name: "piment d'Espelette", aisle: "épicerie" },
-  "paprika-fume": { name: "paprika fumé", aisle: "épicerie" },
-  "crevettes-sechees": { name: "crevettes séchées", aisle: "épicerie" },
-  "sauce-hoisin": { name: "sauce hoisin", aisle: "épicerie" },
-  sriracha: { name: "sriracha", aisle: "épicerie" },
+  "banh-pho-noodles": { name: "nouilles de riz bánh phở", aisle: "grocery" },
+  "beef-short-rib": { name: "plat de côte de bœuf", aisle: "meat" },
+  "marrow-bone": { name: "os à moelle", aisle: "meat" },
+  "beef-shank": { name: "gîte de bœuf", aisle: "meat" },
+  water: { name: "eau", aisle: "grocery" },
+  onion: { name: "oignon", aisle: "produce" },
+  ginger: { name: "gingembre frais", aisle: "produce" },
+  "star-anise": { name: "anis étoilé", aisle: "grocery", whole: true },
+  "cinnamon-stick": { name: "bâton de cannelle", aisle: "grocery" },
+  "fish-sauce": { name: "nuoc-mâm", aisle: "grocery" },
+  "soy-sauce": { name: "sauce soja claire", aisle: "grocery" },
+  egg: { name: "œuf", aisle: "dairy", caliber: true },
+  tomato: { name: "tomate", aisle: "produce", caliber: "f" },
+  "cilantro-thai-basil": { name: "coriandre & basilic thaï", aisle: "produce" },
+  "bean-sprouts": { name: "germes de soja", aisle: "produce" },
+  lime: { name: "citron vert", aisle: "produce" },
+  "birds-eye-chili": { name: "piment oiseau", aisle: "produce", plural: "piments oiseau" },
+  "cayenne-pepper": { name: "piment de Cayenne", aisle: "grocery" },
+  "espelette-pepper": { name: "piment d'Espelette", aisle: "grocery" },
+  "smoked-paprika": { name: "paprika fumé", aisle: "grocery" },
+  "dried-shrimp": { name: "crevettes séchées", aisle: "grocery" },
+  "hoisin-sauce": { name: "sauce hoisin", aisle: "grocery" },
+  sriracha: { name: "sriracha", aisle: "grocery" },
 };
 
-/** Jeu d'ingrédients de démonstration (Phở bò, base 4 personnes). */
+/** Demo ingredient set (Phở bò, base of 4 servings). */
 export const DEMO_INGREDIENTS: Ingredient[] = [
-  { ref: "nouilles-banh-pho", qty: 400, unit: "g" },
-  { ref: "plat-de-cote", qty: 800, unit: "g" },
-  { ref: "eau", qty: 2000, unit: "ml", prep: "pour le bouillon" },
-  { ref: "oignon", qty: 2 },
-  { ref: "gingembre", qty: 60, unit: "g" },
-  { ref: "anis-etoile", qty: 3 },
-  { ref: "nuoc-mam", qty: 3, unit: "c. à s." },
-  { ref: "oeuf", qty: 1.33, prep: "pour le bò tái" },
-  { ref: "coriandre-basilic", qty: 1, unit: "botte" },
+  { ref: "banh-pho-noodles", qty: 400, unit: "g" },
+  { ref: "beef-short-rib", qty: 800, unit: "g" },
+  { ref: "water", qty: 2000, unit: "ml", prep: "pour le bouillon" },
+  { ref: "onion", qty: 2 },
+  { ref: "ginger", qty: 60, unit: "g" },
+  { ref: "star-anise", qty: 3 },
+  { ref: "fish-sauce", qty: 3, unit: "tbsp" },
+  { ref: "egg", qty: 1.33, prep: "pour le bò tái" },
+  { ref: "cilantro-thai-basil", qty: 1, unit: "bunch" },
 ];
 
-/** Le même Phở bò découpé en sous-préparations (base 4 personnes). */
+/** The same Phở bò split into sub-preparations (base of 4 servings). */
 export const DEMO_INGREDIENT_GROUPS: IngredientGroup[] = [
   {
+    id: "broth",
     title: "Pour le bouillon",
     note: "À lancer la veille — il ne doit jamais bouillir, seulement frémir.",
     items: [
-      { ref: "os-a-moelle", qty: 1500, unit: "g" },
-      { ref: "plat-de-cote", qty: 800, unit: "g" },
-      { ref: "eau", qty: 2000, unit: "ml" },
-      { ref: "oignon", qty: 2, prep: "à griller à sec" },
-      { ref: "gingembre", qty: 60, unit: "g" },
-      { ref: "anis-etoile", qty: 3 },
-      { ref: "baton-cannelle", qty: 1 },
+      { ref: "marrow-bone", qty: 1500, unit: "g" },
+      { ref: "beef-short-rib", qty: 800, unit: "g" },
+      { ref: "water", qty: 2000, unit: "ml" },
+      { ref: "onion", qty: 2, prep: "à griller à sec" },
+      { ref: "ginger", qty: 60, unit: "g" },
+      { ref: "star-anise", qty: 3 },
+      { ref: "cinnamon-stick", qty: 1 },
       {
-        ref: "nuoc-mam",
+        ref: "fish-sauce",
         qty: 3,
-        unit: "c. à s.",
-        alternatives: [{ ref: "sauce-soja", note: "sans poisson" }],
+        unit: "tbsp",
+        alternatives: [{ ref: "soy-sauce", note: "sans poisson" }],
       },
     ],
   },
   {
+    id: "bowls",
     title: "Pour les bols",
     items: [
-      { ref: "nouilles-banh-pho", qty: 400, unit: "g" },
-      { ref: "gite-de-boeuf", qty: 300, unit: "g", prep: "à trancher fin" },
-      { ref: "oeuf", qty: 1.33, prep: "pour le bò tái" },
+      { ref: "banh-pho-noodles", qty: 400, unit: "g" },
+      { ref: "beef-shank", qty: 300, unit: "g", prep: "à trancher fin" },
+      { ref: "egg", qty: 1.33, prep: "pour le bò tái" },
     ],
   },
   {
+    id: "garnishes",
     title: "Pour le service",
     note: "Tout arrive cru sur la table, chacun compose son bol.",
     items: [
-      { ref: "coriandre-basilic", qty: 1, unit: "botte" },
-      { ref: "germes-de-soja", qty: 150, unit: "g" },
-      { ref: "citron-vert", qty: 2 },
+      { ref: "cilantro-thai-basil", qty: 1, unit: "bunch" },
+      { ref: "bean-sprouts", qty: 150, unit: "g" },
+      { ref: "lime", qty: 2 },
       {
-        ref: "piment-oiseau",
+        ref: "birds-eye-chili",
         qty: 2,
         optional: true,
-        alternatives: [{ ref: "piment-cayenne", qty: 0.5, unit: "c. à c.", note: "plus fort" }],
+        alternatives: [{ ref: "cayenne-pepper", qty: 0.5, unit: "tsp", note: "plus fort" }],
       },
     ],
   },
   {
+    id: "hot-sauce",
     title: "Pour la sauce piquante",
     note: "Les puristes de Hanoï s'en passent — c'est une habitude du Sud.",
     optional: true,
     items: [
-      { ref: "sauce-hoisin", qty: 2, unit: "c. à s." },
-      { ref: "sriracha", qty: 1, unit: "c. à s." },
+      { ref: "hoisin-sauce", qty: 2, unit: "tbsp" },
+      { ref: "sriracha", qty: 1, unit: "tbsp" },
     ],
   },
 ];

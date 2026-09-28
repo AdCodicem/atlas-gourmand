@@ -1,7 +1,7 @@
-/* ===== Waypoint — le point d'étape d'une recette =====
-   La feuille, le pli et l'épingle viennent de `map/sheet.module.css` : c'est
-   la même carte que la mappemonde, vue de plus près. Ici : le cadre posé sur
-   la page, et le relevé sous la vignette. */
+/* ===== Waypoint — a recipe's stopover =====
+   The sheet, the fold and the pin come from `map/sheet.module.css`: it's the
+   same map as the world map, seen up close. Here: the frame laid on the page,
+   and the reading under the vignette. */
 .root {
   container-type: inline-size;
   display: block;
@@ -18,16 +18,16 @@
   text-decoration: none;
 }
 
-/* La racine porte le conteneur ; la mise en page vit un cran plus bas, sinon
-   la requête de conteneur ne pourrait pas l'atteindre. */
+/* The root carries the container; the layout lives one level down, otherwise
+   the container query couldn't reach it. */
 .body {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
 }
 
-/* Cliquable : le repère se comporte alors comme une carte du carnet — il se
-   soulève au survol, s'enfonce à l'appui. */
+/* Clickable: the waypoint then behaves like a journal card — it lifts on
+   hover, sinks on press. */
 .live {
   cursor: pointer;
   transition:
@@ -54,7 +54,7 @@
   width: 100%;
 }
 
-/* L'épingle : sa pointe — le bas, au milieu — tombe exactement sur le lieu. */
+/* The pin: its point — bottom, center — lands exactly on the place. */
 .pin {
   position: absolute;
   width: 18px;
@@ -66,7 +66,7 @@
   transform: scale(1.14);
 }
 
-/* ===== Le relevé ===== */
+/* ===== The reading ===== */
 .legend {
   display: flex;
   flex-direction: column;
@@ -97,8 +97,8 @@
   color: var(--text-secondary);
 }
 
-/* Le relevé de position, en petites capitales espacées : c'est une mention,
-   pas une phrase — comme les codes portés par les tampons. */
+/* The position reading, in spaced small capitals: it's a notation, not a
+   sentence — like the codes carried by the stamps. */
 .coords {
   margin-top: var(--space-1);
   font-family: var(--font-body);
@@ -115,8 +115,8 @@
   color: var(--text-secondary);
 }
 
-/* Repère large — dans une colonne de contenu plutôt qu'une barre latérale :
-   la vignette passe à gauche et le relevé se range à côté. */
+/* Wide waypoint — in a content column rather than a sidebar: the vignette
+   moves to the left and the reading lines up beside it. */
 @container (min-width: 420px) {
   .body {
     flex-direction: row;

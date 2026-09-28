@@ -8,7 +8,7 @@ const meta: Meta<typeof Tag> = {
     docs: {
       description: {
         component:
-          "Étiquette pilule : métadonnées (pays, régime, difficulté) ou filtre cliquable (si `onClick`).",
+          "Pill label: metadata (country, diet, difficulty) or a clickable filter (when `onClick` is set).",
       },
     },
   },
@@ -17,8 +17,8 @@ const meta: Meta<typeof Tag> = {
 export default meta;
 type Story = StoryObj<typeof Tag>;
 
-export const Neutre: Story = {};
-export const Encres: Story = {
+export const Neutral: Story = {};
+export const Inks: Story = {
   render: () => (
     <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
       <Tag ink="red">Épicé</Tag>
@@ -33,10 +33,9 @@ export const Encres: Story = {
     </div>
   ),
 };
-export const Cliquable: Story = {
+export const Clickable: Story = {
   args: { onClick: () => {}, children: "Moins de 30 min" },
 };
-export const Selectionne: Story = {
-  name: "Sélectionné",
+export const Selected: Story = {
   args: { selected: true, onClick: () => {}, children: "Moins de 30 min" },
 };

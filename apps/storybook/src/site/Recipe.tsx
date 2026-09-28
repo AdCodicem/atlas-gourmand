@@ -20,10 +20,10 @@ import { ingredientGroups, pantry, steps, type CookedStamp } from "./data";
 import type { ScreenId } from "./Header";
 import s from "./site.module.css";
 
-/** La recette que cet écran montre — la maquette n’en ouvre qu’une. */
-export const RECIPE_ID = "pho";
+/** The recipe this screen shows — the mockup only ever opens one. */
+export const RECIPE_ID = "pho-bo";
 
-/** Nombre de personnes pour lequel cette recette est écrite. */
+/** Number of people this recipe is written for. */
 const BASE_SERVINGS = 4;
 
 export function Recipe({
@@ -85,9 +85,9 @@ export function Recipe({
         </div>
       </header>
 
-      {/* Une seule grille pour les quatre blocs : c'est elle qui glisse le sac à
-          dos entre le carnet de route et les étapes en mobile, et le remet en
-          colonne collante à droite dès 1024. */}
+      {/* A single grid for the four blocks: it is what slips the backpack (the
+          ingredients card) in between the travel journal and the steps on
+          mobile, and puts it back into a sticky column on the right from 1024 up. */}
       <div className={s.recipeLayout}>
         <div className={s.recipePhoto}>
           <Polaroid
@@ -107,10 +107,10 @@ export function Recipe({
             matin, le bouillon fumait plus que le trottoir — et personne ne parlait&nbsp;: on
             écoutait la soupe. Sa version se transmet de mère en fille depuis trois générations.
           </StoryCard>
-          {/* La carte postale du lieu, rapportée du voyage et glissée à côté
-              du récit : la brume qu'il raconte, imprimée. Le plat, c'est le
-              Polaroid de tête ; elle, elle montre l'endroit. Le trombone pince
-              l'angle extérieur, loin de la bande du Polaroid au-dessus. */}
+          {/* The postcard of the place, brought back from the trip and slipped
+              beside the story: the mist it tells of, in print. The dish is the
+              lead Polaroid; the postcard shows the place. The paperclip pinches
+              the outer corner, away from the Polaroid's tape above. */}
           <div className={s.recipePostcard}>
             <Photo
               image={hoanKiem}
@@ -124,11 +124,12 @@ export function Recipe({
               caption="la brume de mon premier matin"
             />
           </div>
-          {/* Le repère prolonge le récit : on vient de lire où, la carte le
-              montre — et l'ouvre en grand. */}
+          {/* The waypoint extends the story: you've just read where, the map
+              shows it — and opens it full size. */}
           <Waypoint
             className={s.recipeWaypoint}
             place="Hanoï"
+            countryCode="VN"
             country="Việt Nam"
             lat={21.03}
             lon={105.85}
@@ -188,10 +189,11 @@ export function Recipe({
           <RecipeSteps steps={steps} />
         </section>
 
-        {/* Le seul tampon de la page, et il se gagne : rien ne le montre avant
-            que la recette ait été faite. */}
+        {/* The page's only stamp, and it has to be earned: nothing shows it
+            before the recipe has been made. */}
         <section className={s.recipeStampAction}>
           <StampAction
+            countryCode="VN"
             country="Việt Nam"
             region="Hanoï"
             icon={<Icon icon={StampIcon} />}

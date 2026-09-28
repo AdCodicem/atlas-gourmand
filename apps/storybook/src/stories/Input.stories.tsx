@@ -10,7 +10,7 @@ const meta: Meta<typeof Input> = {
     layout: "padded",
     docs: {
       description: {
-        component: "Champ texte du carnet — cadre encre, fond crème, ombre inset.",
+        component: "Journal text field — ink frame, cream background, inset shadow.",
       },
     },
   },
@@ -20,7 +20,7 @@ export default meta;
 type Story = StoryObj<typeof Input>;
 
 export const Simple: Story = {};
-export const Complet: Story = {
+export const Complete: Story = {
   args: {
     label: "Destination",
     icon: <Icon icon={Search} />,

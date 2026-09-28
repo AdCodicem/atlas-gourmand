@@ -7,10 +7,10 @@ const config: StorybookConfig = {
   framework: { name: "@storybook/react-vite", options: {} },
   viteFinal: async (viteConfig) => {
     viteConfig.resolve ??= {};
-    // Pointe vers les sources de packages/ui pour du hot-reload sans étape de build.
+    // Points to the packages/ui sources for hot reload without a build step.
     viteConfig.resolve.alias = {
       ...(viteConfig.resolve.alias as Record<string, string>),
-      // Les alias les plus spécifiques d'abord : les sous-chemins opt-in.
+      // Most specific aliases first: the opt-in subpaths.
       "@atlas-gourmand/ui/country-maps": fileURLToPath(
         new URL("../../../packages/ui/src/country-maps.ts", import.meta.url),
       ),

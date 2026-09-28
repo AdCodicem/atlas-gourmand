@@ -1,8 +1,8 @@
 import type { Preview } from "@storybook/react-vite";
 import "@atlas-gourmand/tokens/index.css";
-// Silhouettes des pays du monde : tout pays sans motif dessiné reçoit sa carte.
+// World country silhouettes: any country without a drawn motif gets its map.
 import "@atlas-gourmand/ui/country-maps";
-// Frontières de la mappemonde : sans elles, AtlasMap et Waypoint n'ont que le quadrillage.
+// World map borders: without them, AtlasMap and Waypoint only have the grid.
 import "@atlas-gourmand/ui/world-map";
 import "./preview.css";
 
@@ -21,12 +21,12 @@ const preview: Preview = {
         order: [
           "Introduction",
           "Tokens",
-          ["Couleurs", "Typographie", "Espacement & rayons", "Effets & mouvement"],
+          ["Colors", "Typography", "Spacing & radii", "Effects & motion"],
           "Core",
-          "Tampons",
-          "Recette",
-          "Carte",
-          "Explorer",
+          "Stamps",
+          "Recipe",
+          "Map",
+          "Explore",
           "Site",
         ],
       },

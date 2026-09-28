@@ -2,19 +2,19 @@ import { useState, type CSSProperties } from "react";
 import styles from "./PortionCalculator.module.css";
 
 /**
- * Calculette de portions — stepper 1 à 16 personnes.
- * @startingPoint section="Recette" subtitle="Stepper de portions + liste d'ingrédients recalculée" viewport="700x420"
+ * Portion calculator — a stepper from 1 to 16 servings.
+ * @startingPoint section="Recipe" subtitle="Servings stepper + recomputed ingredient list" viewport="700x420"
  */
 export interface PortionCalculatorProps {
-  /** Mode contrôlé : nombre de personnes */
+  /** Controlled mode: number of servings */
   value?: number;
-  /** Mode non contrôlé (défaut 4) */
+  /** Uncontrolled mode (default 4) */
   defaultValue?: number;
-  /** Défaut 1 */
+  /** Default 1 */
   min?: number;
-  /** Défaut 16 */
+  /** Default 16 */
   max?: number;
-  /** Libellé (défaut « Explorateurs à table ») */
+  /** Label (default « Explorateurs à table ») */
   label?: string;
   onChange?: (servings: number) => void;
   style?: CSSProperties;

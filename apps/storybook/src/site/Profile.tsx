@@ -9,7 +9,7 @@ import {
 import { countries, recipes, type CookedStamp, type DemoRecipe } from "./data";
 import s from "./site.module.css";
 
-/** Les pays déjà tamponnés avant cette visite — les quatre badges du carnet. */
+/** The countries already stamped before this visit — the journal's four badges. */
 const EXPLORED = countries.slice(0, 4);
 
 export function Profile({
@@ -25,21 +25,23 @@ export function Profile({
   onRemove: (ref: string) => void;
   onClear: () => void;
 }) {
-  // Les tampons gagnés pendant la visite, la plus fraîche escale en tête.
+  // The stamps earned during the visit, the most recent stop first.
   const journal = cooked
     .map((c) => ({ stamp: c, recipe: recipes.find((r) => r.id === c.id) }))
     .filter((e): e is { stamp: CookedStamp; recipe: DemoRecipe } => !!e.recipe);
 
-  const madeIn = (country: string) => journal.filter((e) => e.recipe.country === country).length;
-  // Un pays ne compte en plus que s'il n'était pas déjà dans le carnet.
+  const madeIn = (code: string) => journal.filter((e) => e.recipe.countryCode === code).length;
+  // A country only adds to the count if it wasn't already in the journal.
   const newCountries = new Set(
-    journal.map((e) => e.recipe.country).filter((c) => !EXPLORED.some((e) => e.country === c)),
+    journal
+      .map((e) => e.recipe.countryCode)
+      .filter((cc) => !EXPLORED.some((e) => e.countryCode === cc)),
   );
 
-  const stats: Array<[string, string]> = [
-    [`${EXPLORED.length + newCountries.size} / 24`, "pays tamponnés"],
-    [`${8 + journal.length}`, "recettes goûtées"],
-    ["3", "listes de courses bouclées"],
+  const stats: Array<[string, string, string]> = [
+    ["countries", `${EXPLORED.length + newCountries.size} / 24`, "pays tamponnés"],
+    ["recipes", `${8 + journal.length}`, "recettes goûtées"],
+    ["lists", "3", "listes de courses bouclées"],
   ];
   return (
     <main className={s.container}>
@@ -48,8 +50,8 @@ export function Profile({
         <span className={s.profileSince}>explorateur depuis mars 2026</span>
       </header>
       <div className={s.statGrid}>
-        {stats.map(([n, l]) => (
-          <Card key={l} className={s.statTile}>
+        {stats.map(([id, n, l]) => (
+          <Card key={id} className={s.statTile}>
             <div className={s.statN}>{n}</div>
             <div className={s.statLabel}>{l}</div>
           </Card>
@@ -57,9 +59,9 @@ export function Profile({
       </div>
       <div className={s.profileLayout}>
         <section>
-          {/* Les tampons de la visite en cours : c'est là qu'atterrit le geste
-              qu'on vient de faire en bas d'une recette. Rien à montrer tant que
-              rien n'a été tamponné — le carnet n'affiche pas de page blanche. */}
+          {/* The stamps of the current visit: this is where the gesture just
+              made at the bottom of a recipe lands. Nothing to show as long as
+              nothing has been stamped — the journal doesn't display a blank page. */}
           {journal.length > 0 && (
             <>
               <h2 className={s.blockTitle}>Derniers tampons</h2>
@@ -68,6 +70,7 @@ export function Profile({
                   {journal.map(({ stamp, recipe }) => (
                     <li key={stamp.id} className={s.stampLogItem}>
                       <Stamp
+                        countryCode={recipe.countryCode}
                         country={recipe.country}
                         region={recipe.region}
                         ink={recipe.ink}
@@ -90,12 +93,16 @@ export function Profile({
           <Card style={{ backgroundImage: "var(--texture-paper)" }}>
             <div className={s.profileBadges}>
               {EXPLORED.map((c) => (
-                <ExplorerBadge key={c.country} {...c} count={(c.count ?? 0) + madeIn(c.country)} />
+                <ExplorerBadge
+                  key={c.countryCode}
+                  {...c}
+                  count={(c.count ?? 0) + madeIn(c.countryCode)}
+                />
               ))}
-              <ExplorerBadge country="Pérou" explored={false} />
-              <ExplorerBadge country="Japon" explored={false} />
-              <ExplorerBadge country="Thaïlande" explored={false} />
-              <ExplorerBadge country="Liban" explored={false} />
+              <ExplorerBadge countryCode="PE" country="Pérou" explored={false} />
+              <ExplorerBadge countryCode="JP" country="Japon" explored={false} />
+              <ExplorerBadge countryCode="TH" country="Thaïlande" explored={false} />
+              <ExplorerBadge countryCode="LB" country="Liban" explored={false} />
             </div>
           </Card>
           <h2 className={`${s.blockTitle} ${s.blockTitleGap}`}>À refaire très vite</h2>

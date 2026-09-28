@@ -11,49 +11,49 @@ export type PolaroidInk =
   "black" | "red" | "blue" | "green" | "purple" | "sepia" | "teal" | "rust" | "bordeaux";
 
 /**
- * Photo instantanée « collée dans le carnet » — cadre crème, légende au marqueur.
- * Deux formats de film, aux proportions exactes quelle que soit la largeur :
- * "instax" (portrait, film 54 × 86 mm, fenêtre 46 × 62) et "wide" (paysage,
- * film 108 × 86 mm, fenêtre 99 × 62) ; tous deux gardent la bande basse épaisse
- * où s'écrit la légende. Sans `image`, la fenêtre affiche le placeholder rayé
- * « [croquis : …] ». Objet « collé » : il accepte un `tilt` et une fixation
- * `attach` (scotch, agrafe, punaise, trombone), contrairement à l'UI fonctionnelle.
- * @startingPoint section="Core" subtitle="Photo instantanée, légende au marqueur, scotch, agrafe, punaise ou trombone — Instax et Wide" viewport="820x620"
+ * Instant photo "pasted into the journal" — cream frame, marker-pen caption.
+ * Two film formats, with exact proportions whatever the width: "instax"
+ * (portrait, 54 × 86 mm film, 46 × 62 window) and "wide" (landscape,
+ * 108 × 86 mm film, 99 × 62 window); both keep the thick bottom band where
+ * the caption is written. Without `image`, the window shows the striped
+ * « [croquis : …] » placeholder. A "pasted" object: it accepts a `tilt` and an
+ * `attach` fastener (tape, staple, pushpin, paperclip), unlike functional UI.
+ * @startingPoint section="Core" subtitle="Instant photo, marker-pen caption, tape, staple, pushpin or paperclip — Instax and Wide" viewport="820x620"
  */
 export interface PolaroidProps {
-  /** Format du film : "instax" (portrait, défaut) | "wide" (paysage) */
+  /** Film format: "instax" (portrait, default) | "wide" (landscape) */
   format?: PolaroidFormat;
-  /** URL du croquis/de la photo ; sinon placeholder rayé */
+  /** URL of the sketch/photo; otherwise the striped placeholder */
   image?: string;
-  /** Légende du placeholder quand pas d'image (défaut = caption) */
+  /** Placeholder caption when there is no image (default = caption) */
   imageNote?: string;
-  /** Texte alternatif de l'image (défaut : la légende ; "" si purement décorative) */
+  /** Image alt text (default: the caption; "" if purely decorative) */
   alt?: string;
-  /** Légende manuscrite au marqueur, dans la bande basse (minuscules, voix explorateur) */
+  /** Handwritten marker-pen caption, in the bottom band (lowercase, explorer voice) */
   caption?: ReactNode;
-  /** Encre du marqueur : "black" (charbon, défaut) ou l'une des 8 autres encres de tampon */
+  /** Marker ink: "black" (charcoal, default) or one of the 8 other stamp inks */
   ink?: PolaroidInk;
   /**
-   * Fixation « posée à la main » : "tape" (scotch, bords déchirés) | "staple" (agrafe) | "pin" (punaise)
-   * | "paperclip" (trombone, pincé sur le bord : il en dépasse d'un tiers) — aucune par défaut
+   * Fastener "laid down by hand": "tape" (torn edges) | "staple" | "pin" (pushpin)
+   * | "paperclip" (pinched on the edge: a third of it sticks out past it) — none by default
    */
   attach?: PolaroidAttach;
   /**
-   * Où la poser : un point unique ("top" | "top-left" | "top-right" | "bottom-left" | "bottom-right"),
-   * ou deux fixations avec "corners" (haut gauche + haut droite) | "diagonal" (haut gauche + bas droite) —
-   * défaut : "top" pour le scotch et la punaise, "top-left" pour l'agrafe et le trombone. Le trombone
-   * reste perpendiculaire au bord qu'il pince : debout sur le bord haut, même près de l'angle, retourné sur le bord bas.
+   * Where to place it: a single spot ("top" | "top-left" | "top-right" | "bottom-left" | "bottom-right"),
+   * or two fasteners with "corners" (top left + top right) | "diagonal" (top left + bottom right) —
+   * default: "top" for tape and pushpin, "top-left" for staple and paperclip. The paperclip stays
+   * perpendicular to the edge it grips: upright on the top edge, even near the corner, flipped on the bottom edge.
    */
   attachAt?: PolaroidAttachAt;
-  /** Teinte de la fixation — défaut : ambre jauni (scotch), acier sépia (agrafe), charbon (punaise), acier nu (trombone, qu'une encre gaine de plastique) */
+  /** Fastener tint — default: yellowed amber (tape), sepia steel (staple), charcoal (pushpin), bare steel (paperclip, which an ink coats in plastic) */
   attachInk?: PolaroidInk;
-  /** Finition du scotch — "translucent" (ruban jauni, laisse voir le papier, défaut) | "kraft" (papier crêpé mat, opaque). Sans effet sur staple/pin/paperclip. */
+  /** Tape finish — "translucent" (yellowed tape that lets the paper show through, default) | "kraft" (matte crepe paper, opaque). No effect on staple/pin/paperclip. */
   attachFinish?: PolaroidAttachFinish;
-  /** Angle de la fixation, en degrés — ajouté à l'angle naturel du point d'ancrage (0 en haut, ±45 dans les angles ; trombone : 0 en haut, 180 en bas) à la place de la petite inclinaison déterministe. Ex. 18 penche la punaise. */
+  /** Fastener angle, in degrees — added to the anchor spot's natural angle (0 at the top, ±45 in the corners; paperclip: 0 at the top, 180 at the bottom) instead of the small deterministic tilt. E.g. 18 leans the pushpin. */
   attachAngle?: number;
-  /** Largeur du cadre en px (défaut 260 en instax, 440 en wide) — la hauteur suit le format */
+  /** Frame width in px (default 260 for instax, 440 for wide) — the height follows the format */
   width?: number;
-  /** Rotation degrés — objet « collé dans le carnet », utiliser --tilt-1..3 (−3 à 2) */
+  /** Rotation in degrees — an object "pasted into the journal", use --tilt-1..3 (−3 to 2) */
   tilt?: number;
   style?: CSSProperties;
 }

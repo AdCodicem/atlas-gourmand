@@ -8,14 +8,20 @@ const meta: Meta<typeof Select> = {
     layout: "padded",
     docs: {
       description: {
-        component: "Liste déroulante native stylée carnet (chevron encre dessiné en CSS).",
+        component: "Native dropdown styled for the journal (ink chevron drawn in CSS).",
       },
     },
   },
-  args: { options: ["Plus récentes", "Temps de cuisson", "Difficulté"] },
+  args: {
+    options: [
+      { value: "newest", label: "Plus récentes" },
+      { value: "cook-time", label: "Temps de cuisson" },
+      { value: "difficulty", label: "Difficulté" },
+    ],
+  },
 };
 export default meta;
 type Story = StoryObj<typeof Select>;
 
 export const Simple: Story = {};
-export const AvecLabel: Story = { name: "Avec label", args: { label: "Trier par" } };
+export const WithLabel: Story = { name: "With label", args: { label: "Trier par" } };

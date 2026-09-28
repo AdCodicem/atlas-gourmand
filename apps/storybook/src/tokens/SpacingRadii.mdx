@@ -1,12 +1,12 @@
 import { Meta } from "@storybook/addon-docs/blocks";
 
-<Meta title="Tokens/Espacement & rayons" />
+<Meta title="Tokens/Spacing & radii" />
 
-# Espacement & rayons
+# Spacing & radii
 
-Base 4px. Conteneur max 1160px, padding 24px, cibles tactiles ≥ 44px (`--hit-target`).
+4px base. Max container 1160px, padding 24px, touch targets ≥ 44px (`--hit-target`).
 
-## Échelle d'espacement
+## Spacing scale
 
 <div style={{ display: "grid", gap: 8, padding: "16px 0" }}>
   {[
@@ -41,14 +41,14 @@ Base 4px. Conteneur max 1160px, padding 24px, cibles tactiles ≥ 44px (`--hit-t
   ))}
 </div>
 
-## Rayons
+## Radii
 
 <div style={{ display: "flex", gap: 24, padding: "16px 0", flexWrap: "wrap" }}>
   {[
-    ["--radius-sm", "6px", "inputs, chips carrés"],
-    ["--radius-md", "10px", "boutons, petites cartes"],
-    ["--radius-lg", "14px", "cartes recette"],
-    ["--radius-pill", "999px", "chips pilule"],
+    ["--radius-sm", "6px", "inputs, square chips"],
+    ["--radius-md", "10px", "buttons, small cards"],
+    ["--radius-lg", "14px", "recipe cards"],
+    ["--radius-pill", "999px", "pill chips"],
   ].map(([name, val, usage]) => (
     <div key={name} style={{ textAlign: "center" }}>
       <div

@@ -1,41 +1,41 @@
 /**
- * Relief de papier froissé, partagé par les objets collés dans le carnet — la
- * note de `StoryCard`, la feuille de carte d'`AtlasMap` et de `Waypoint`, le
- * tirage de `Photo`. Interne au paquet, jamais exporté.
+ * Crumpled-paper relief, shared by the objects pasted into the journal — the
+ * `StoryCard` note, the map sheet of `AtlasMap` and `Waypoint`, the `Photo`
+ * print. Internal to the package, never exported.
  *
- * `turbulence` (et non `fractalNoise`) parce que ses passages par zéro forment
- * justement des arêtes : ce sont les plis. Éclairé en rasant, il donne creux
- * sombres et crêtes claires, que la couche qui porte le filtre compose sur ce
- * qu'elle recouvre.
+ * `turbulence` (not `fractalNoise`) because its zero crossings form ridges,
+ * which is exactly what creases are. Lit at a grazing angle, it gives dark
+ * hollows and light crests, which the layer carrying the filter composites
+ * over whatever it covers.
  *
- * Deux dosages. Sur du papier (par défaut), la couche se multiplie :
- * `diffuseConstant` ramène la surface plane à ~1 pour que le papier non plié ne
- * soit pas assombri, `feComponentTransfer` remonte le plancher pour doser la
- * profondeur des plis. Sur une photo (`midtone`), un multiply seul se perd
- * dans l'image — les creux d'une photo sombre ne s'y voient pas, et un tirage
- * brillant prend la lumière sur ses arêtes : la surface plane est ramenée au
- * gris moyen, que la couche compose en `soft-light`, si bien que les crêtes
- * éclaircissent et les creux assombrissent autour des vraies couleurs.
+ * Two dosages. On paper (the default), the layer multiplies:
+ * `diffuseConstant` brings the flat surface back to ~1 so the unfolded paper
+ * isn't darkened, `feComponentTransfer` raises the floor to dose the depth of
+ * the creases. On a photo (`midtone`), a multiply alone gets lost in the
+ * picture — the hollows of a dark photo don't show, and a glossy print catches
+ * the light on its ridges: the flat surface is brought back to mid-gray, which
+ * the layer composites in `soft-light`, so the crests lighten and the hollows
+ * darken around the true colors.
  */
 
-/** Un froissage : taille des plis, relief, profondeur de l'ombre. */
+/** A crumple: crease size, relief, shadow depth. */
 export interface CrumpleSettings {
-  /** `baseFrequency` de la turbulence — plus bas, plis plus larges */
+  /** The turbulence's `baseFrequency` — lower means wider creases */
   freq: string;
   octaves: number;
-  /** `surfaceScale` : hauteur des arêtes sous la lumière rasante */
+  /** `surfaceScale`: height of the ridges under the grazing light */
   relief: number;
   /**
-   * Papier : part d'ombre gardée dans les creux, de 0 (aucune) à 1 (toute).
-   * `midtone` : gain autour du gris moyen (≈ 1, au-delà les plis se durcissent).
+   * Paper: share of shadow kept in the hollows, from 0 (none) to 1 (all of it).
+   * `midtone`: gain around mid-gray (≈ 1; above that the creases harden).
    */
   depth: number;
-  /** Relief centré sur le gris moyen, pour une couche en `soft-light` (photo) */
+  /** Relief centered on mid-gray, for a `soft-light` layer (photo) */
   midtone?: boolean;
 }
 
-/* Lumière plus rasante sur une photo : la surface plane y vaut sin(40°), que
-   le transfert ramène à 0,5. */
+/* More grazing light on a photo: the flat surface there is worth sin(40°),
+   which the transfer brings back to 0.5. */
 const MID_ELEVATION = 40;
 const MID_FLAT = Math.sin((MID_ELEVATION * Math.PI) / 180);
 

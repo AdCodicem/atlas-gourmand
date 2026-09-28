@@ -10,11 +10,11 @@ const meta: Meta<typeof Button> = {
     docs: {
       description: {
         component:
-          "Bouton d'action — primaire vermillon (**un seul par vue**), secondaire à cadre encre, ghost discret.\n\n" +
-          "Libellés à l'infinitif ou impératif tutoyé (« Ajouter au carnet »).\n\n" +
-          "`full` prend toute la largeur — et c'est **le seul bouton autorisé à passer sur deux lignes** : " +
-          "un libellé long (« Mettre ces 17 ingrédients dans la liste ») se replie au lieu de déborder d'une " +
-          "carte étroite. Partout ailleurs le libellé reste sur une ligne, quitte à devoir être raccourci.",
+          "Action button — vermilion primary (**only one per view**), secondary with an ink frame, understated ghost.\n\n" +
+          "Labels in the infinitive or the informal-*tu* imperative (« Ajouter au carnet »).\n\n" +
+          "`full` takes the full width — and it is **the only button allowed to wrap onto two lines**: " +
+          "a long label (« Mettre ces 17 ingrédients dans la liste ») wraps instead of overflowing a " +
+          "narrow card. Everywhere else the label stays on one line, even if that means shortening it.",
       },
     },
   },
@@ -23,19 +23,19 @@ const meta: Meta<typeof Button> = {
 export default meta;
 type Story = StoryObj<typeof Button>;
 
-export const Primaire: Story = {};
-export const Secondaire: Story = { args: { variant: "secondary", children: "Voir la recette" } };
+export const Primary: Story = {};
+export const Secondary: Story = { args: { variant: "secondary", children: "Voir la recette" } };
 export const Ghost: Story = { args: { variant: "ghost", children: "Plus tard" } };
-export const Petit: Story = {
+export const Small: Story = {
   args: { size: "sm", variant: "secondary", children: "Voir la recette" },
 };
-export const AvecIcone: Story = {
-  name: "Avec icône",
+export const WithIcon: Story = {
+  name: "With icon",
   args: { icon: <Icon icon={ShoppingCart} />, children: "Tout mettre dans la liste" },
 };
-export const Desactive: Story = { name: "Désactivé", args: { disabled: true } };
-export const PleineLargeur: Story = {
-  name: "Pleine largeur",
+export const Disabled: Story = { args: { disabled: true } };
+export const FullWidth: Story = {
+  name: "Full width",
   args: { full: true, children: "Ajouter au carnet" },
   parameters: { layout: "padded" },
 };

@@ -2,35 +2,36 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Waypoint } from "@atlas-gourmand/ui";
 
 const meta: Meta<typeof Waypoint> = {
-  title: "Recette/Waypoint",
+  title: "Recipe/Waypoint",
   component: Waypoint,
   parameters: {
     docs: {
       description: {
         component:
-          "Le point d'étape d'une recette : **où ce plat se mange**. Une vignette de la mappemonde cadrée sur le lieu, " +
-          "la punaise plantée à ses coordonnées réelles — penchée de l'angle que lui donne la graine du lieu, `angle` pour l'imposer —, et dessous le relevé — la ville, le pays, la latitude et la longitude " +
-          "en degrés et minutes, comme on les note dans un carnet de route.\n\n" +
-          "Sa place naturelle est la page recette, en tête de la colonne latérale ou sous le récit : c'est lui qui répond à " +
-          "« d'où ça vient ». Cliquable (`onClick` ou `href`), il ouvre `AtlasMap` au même endroit — c'est son usage normal.\n\n" +
-          "**La même carte que la mappemonde** : feuille, pli en huit, froissage léger et punaise sont partagés avec `AtlasMap` " +
-          "(`map/sheet.module.css`), à la façon du `field.module.css` d'Input et Select. La géographie vient donc aussi de " +
-          "`@atlas-gourmand/ui/world-map` ; sans cet import, la vignette montre le quadrillage et l'épingle reste juste. Le pays y prend l'encre de l'épingle (`ink`), et non la sienne : la vignette ne montre qu'un lieu, elle n'a pas à le situer dans un atlas colorié. " +
-          "Papier et punaise relèvent de la même règle que sur la mappemonde — la matière photoréaliste d'un objet collé dans le carnet, jamais une surface d'UI — " +
-          "et l'usure du papier s'efface de même sous `prefers-contrast: more`.\n\n" +
-          '**Cadrage** : `frame="region"` (défaut) ouvre une fenêtre autour du lieu, assez large pour que le trait de côte ' +
-          'reste lisible ; `frame="country"` recule jusqu\'au pays entier — utile quand le lieu ne dit rien à lui seul.\n\n' +
-          "**Voix** : le lieu garde sa langue et ses diacritiques (« Hanoï », « Náxos », « Hồ Chí Minh-Ville »). " +
-          "Le sur-titre est le seul texte en capitales — c'est un petit label, `--tracking-label`. " +
-          "`note` est l'aparté manuscrit, à la première personne et au présent : « le trottoir de la rue Bát Đàn, 6 h du matin », " +
-          "jamais une donnée touristique.\n\n" +
-          "**Responsive** : comme tous les composants, il suit son *conteneur*. En colonne étroite la vignette se met au-dessus " +
-          "du relevé ; dès 420px de large, elle passe à gauche et le relevé se range à côté.",
+          "A recipe's waypoint: **where this dish is eaten**. A vignette of the world map framed on the place, " +
+          "the pushpin stuck at its real coordinates — leaning at the angle the place's seed gives it, `angle` to force it —, and below it the reading — the city, the country, the latitude and longitude " +
+          "in degrees and minutes, the way you'd jot them down in a travel journal.\n\n" +
+          "Its natural place is the recipe page, at the top of the side column or below the story: it's what answers " +
+          '"where does this come from". Clickable (`onClick` or `href`), it opens `AtlasMap` at the same spot — that\'s its normal use.\n\n' +
+          "**The same map as the world map**: sheet, eight-panel fold, light crumple and pushpin are shared with `AtlasMap` " +
+          "(`map/sheet.module.css`), the way Input and Select share `field.module.css`. The geography therefore also comes from " +
+          "`@atlas-gourmand/ui/world-map`; without that import, the vignette shows the grid and the pin stays accurate. The country takes the pin's ink (`ink`) there, not its own: the vignette shows only one place, it doesn't need to situate it in a colored atlas. " +
+          "Paper and pushpin fall under the same rule as on the world map — the photoreal material of an object pasted into the journal, never a UI surface — " +
+          "and the paper's wear likewise fades out under `prefers-contrast: more`.\n\n" +
+          '**Framing**: `frame="region"` (default) opens a window around the place, wide enough for the coastline ' +
+          'to stay legible; `frame="country"` pulls back to the whole country — useful when the place alone means nothing.\n\n' +
+          "**Voice**: the place keeps its language and diacritics (« Hanoï », « Náxos », « Hồ Chí Minh-Ville »). " +
+          "The eyebrow is the only uppercase text — it's a small label, `--tracking-label`. " +
+          "`note` is the handwritten aside, in the first person and the present tense: « le trottoir de la rue Bát Đàn, 6 h du matin », " +
+          "never a tourist fact.\n\n" +
+          "**Responsive**: like every component, it follows its *container*. In a narrow column the vignette sits above " +
+          "the reading; from 420px wide, it moves to the left and the reading lines up beside it.",
       },
     },
   },
   args: {
     place: "Hanoï",
+    countryCode: "VN",
     country: "Việt Nam",
     lat: 21.03,
     lon: 105.85,
@@ -39,8 +40,7 @@ const meta: Meta<typeof Waypoint> = {
 export default meta;
 type Story = StoryObj<typeof Waypoint>;
 
-export const Defaut: Story = {
-  name: "Par défaut",
+export const Default: Story = {
   render: (args) => (
     <div style={{ maxWidth: 520 }}>
       <Waypoint {...args} />
@@ -48,14 +48,14 @@ export const Defaut: Story = {
   ),
 };
 
-export const EnColonne: Story = {
-  name: "En colonne latérale",
+export const SideColumn: Story = {
+  name: "In a side column",
   parameters: {
     docs: {
       description: {
         story:
-          "Dans une colonne de 300px : la vignette passe au-dessus du relevé. Même composant, même code — " +
-          "c'est la largeur du conteneur qui décide.",
+          "In a 300px column: the vignette moves above the reading. Same component, same code — " +
+          "the container's width decides.",
       },
     },
   },
@@ -66,14 +66,15 @@ export const EnColonne: Story = {
   ),
 };
 
-export const CadrePays: Story = {
-  name: "Cadré sur le pays",
+export const CountryFrame: Story = {
+  name: "Framed on the country",
   render: (args) => (
     <div style={{ maxWidth: 520 }}>
       <Waypoint
         {...args}
         frame="country"
         place="Náxos"
+        countryCode="GR"
         country="Grèce"
         lat={37.1}
         lon={25.53}
@@ -83,13 +84,13 @@ export const CadrePays: Story = {
   ),
 };
 
-export const Cliquable: Story = {
+export const Clickable: Story = {
   parameters: {
     docs: {
       description: {
         story:
-          "Avec `onClick` (ou `href`), le repère devient une vraie cible : il se soulève au survol comme une carte du " +
-          "carnet, et mène à la mappemonde ouverte sur ce lieu.",
+          "With `onClick` (or `href`), the waypoint becomes a real target: it lifts on hover like a journal " +
+          "card, and leads to the world map opened on this place.",
       },
     },
   },
@@ -98,6 +99,7 @@ export const Cliquable: Story = {
       <Waypoint
         {...args}
         place="Puebla"
+        countryCode="MX"
         country="Mexique"
         lat={19.04}
         lon={-98.2}
@@ -109,8 +111,8 @@ export const Cliquable: Story = {
   ),
 };
 
-export const SansRelevé: Story = {
-  name: "Sans relevé ni sur-titre",
+export const NoReading: Story = {
+  name: "No reading or eyebrow",
   render: (args) => (
     <div style={{ maxWidth: 420 }}>
       <Waypoint
@@ -118,6 +120,7 @@ export const SansRelevé: Story = {
         eyebrow=""
         coords={false}
         place="Lima"
+        countryCode="PE"
         country="Pérou"
         lat={-12.05}
         lon={-77.04}

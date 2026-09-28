@@ -31,7 +31,7 @@ export default tseslint.config(
       ...react.configs.flat.recommended.rules,
       ...react.configs.flat["jsx-runtime"].rules,
       ...reactHooks.configs.recommended.rules,
-      // Contenu français : apostrophes typographiques dans le JSX partout.
+      // French content: typographic apostrophes in JSX text everywhere.
       "react/no-unescaped-entities": "off",
     },
   },

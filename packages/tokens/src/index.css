@@ -1,4 +1,4 @@
-/* Atlas Gourmand — design tokens. Ordre d'import garanti : fonts → colors → typography → spacing → effects → base. */
+/* Atlas Gourmand — design tokens. Guaranteed import order: fonts → colors → typography → spacing → effects → base. */
 @import "./fonts.css";
 @import "./colors.css";
 @import "./typography.css";

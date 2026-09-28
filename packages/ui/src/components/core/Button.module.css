@@ -32,9 +32,9 @@
   padding: 0 14px;
   font-size: 13.5px;
 }
-/* Pleine largeur : le libellé peut être long (« Mettre ces 12 ingrédients dans
-   la liste ») et la carte étroite. C'est le seul bouton qui a le droit de
-   passer sur deux lignes — ailleurs, le nowrap protège la forme de la pilule. */
+/* Full width: the label can be long (« Mettre ces 12 ingrédients dans la
+   liste ») and the card narrow. This is the only button allowed to wrap onto
+   two lines — everywhere else, nowrap protects the pill shape. */
 .full {
   width: 100%;
   white-space: normal;

@@ -4,20 +4,20 @@ import { Clock } from "lucide-react";
 import { Icon } from "../icons";
 
 const meta: Meta<typeof RecipeCard> = {
-  title: "Recette/RecipeCard",
+  title: "Recipe/RecipeCard",
   component: RecipeCard,
   parameters: {
     docs: {
       description: {
         component:
-          "Carte recette (grilles de listing) : croquis en tête, tampon visa qui déborde sur le corps, " +
-          "**titre en langue d'origine** (diacritiques respectés), description française en dessous.\n\n" +
-          "La carte s'adapte à **sa colonne**, pas à l'écran : sous 300px de large le croquis s'aplatit et le " +
-          "titre passe en 17px, sous 240px le tampon se pose plus petit. Une carte glissée dans une barre " +
-          "latérale étroite se compacte donc même sur un grand écran.\n\n" +
-          "`cooked` marque une recette déjà réalisée : la mention manuscrite « fait ! » se pose dans le coin " +
-          "gauche du croquis, celui que le tampon laisse libre. C’est le reflet, dans les listings, du tampon " +
-          "gagné en fin de recette avec `StampAction` — jamais une étiquette d’interface.",
+          "Recipe card (listing grids): sketch on top, a visa stamp overlapping the body, " +
+          "**title in the original language** (diacritics preserved), French description below.\n\n" +
+          "The card adapts to **its column**, not to the screen: below 300px wide the sketch flattens and the " +
+          "title drops to 17px, below 240px the stamp sits smaller. A card slipped into a narrow " +
+          "sidebar therefore compacts even on a large screen.\n\n" +
+          "`cooked` marks a recipe already made: the handwritten « fait ! » note sits in the sketch's left " +
+          "corner, the one the stamp leaves free. It's the listings' echo of the stamp " +
+          "earned at the end of the recipe with `StampAction` — never a UI label.",
       },
     },
   },
@@ -31,6 +31,7 @@ const meta: Meta<typeof RecipeCard> = {
   args: {
     title: "Phở bò",
     subtitle: "Soupe de bœuf, bouillon d'épices du petit matin",
+    countryCode: "VN",
     country: "Việt Nam",
     region: "Hanoï",
     time: "3 h 30",
@@ -41,9 +42,9 @@ const meta: Meta<typeof RecipeCard> = {
 export default meta;
 type Story = StoryObj<typeof RecipeCard>;
 
-export const Ronde: Story = {};
-export const TamponRectangle: Story = {
-  name: "Tampon rectangle",
+export const Round: Story = {};
+export const RectangleStamp: Story = {
+  name: "Rectangle stamp",
   args: {
     title: "Bún chả",
     subtitle: "Porc grillé au charbon, vermicelles, herbes fraîches",
@@ -53,11 +54,12 @@ export const TamponRectangle: Story = {
     tags: [{ label: "Facile", ink: "green" }],
   },
 };
-export const TamponEcusson: Story = {
-  name: "Tampon écusson",
+export const HexStamp: Story = {
+  name: "Hex stamp",
   args: {
     title: "Mole poblano",
     subtitle: "Dinde mijotée, sauce cacao et piments séchés",
+    countryCode: "MX",
     country: "Mexique",
     region: "Puebla",
     ink: "purple",
@@ -66,14 +68,14 @@ export const TamponEcusson: Story = {
     tags: [{ label: "Épicé", ink: "red" }],
   },
 };
-export const DejaFaite: Story = {
-  name: "Déjà réalisée",
+export const AlreadyCooked: Story = {
+  name: "Already cooked",
   parameters: {
     docs: {
       description: {
         story:
-          "Le carnet a été tamponné : la carte le dit à la main, sans étiquette. Le tampon du croquis reste " +
-          "celui du pays — il situe la recette, il ne dit pas qu’elle est faite.",
+          "The journal has been stamped: the card says so by hand, without a label. The stamp on the sketch " +
+          "stays the country's — it situates the recipe, it doesn't say it has been made.",
       },
     },
   },

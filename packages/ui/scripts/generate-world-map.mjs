@@ -1,27 +1,27 @@
-// Génère src/components/map/world-map.generated.ts — les silhouettes de pays
-// de la mappemonde d'AtlasMap.
+// Generates src/components/map/world-map.generated.ts — the country outlines
+// of AtlasMap's world map.
 //
-// Usage :
+// Usage:
 //   node scripts/generate-world-map.mjs <countries-50m.json> <ne_50m_admin_0_countries.geojson>
 //
-// Deux sources ouvertes, toutes deux dérivées de Natural Earth 1:50m
-// (naturalearthdata.com, domaine public) :
-//   • world-atlas (https://github.com/topojson/world-atlas) pour la géométrie,
-//     en TopoJSON — c'est-à-dire en *arcs partagés* : la frontière entre le
-//     Viêt Nam et le Laos n'est qu'une seule polyligne, référencée par les deux
-//     pays. C'est sa raison d'être ici : simplifier chaque pays séparément,
-//     comme le ferait du GeoJSON, désaligne les frontières communes et laisse
-//     passer la couleur de la mer entre deux voisins dès qu'on zoome.
-//   • Natural Earth en GeoJSON pour les attributs que world-atlas ne porte
-//     pas : nom français, continent, code ISO 2, point d'ancrage du label.
-// Jointure sur le code ISO 3166-1 numérique.
+// Two open sources, both derived from Natural Earth 1:50m
+// (naturalearthdata.com, public domain):
+//   • world-atlas (https://github.com/topojson/world-atlas) for the geometry,
+//     in TopoJSON — that is, as *shared arcs*: the border between Viêt Nam and
+//     Laos is a single polyline, referenced by both countries. That is why it
+//     is used here: simplifying each country separately, as GeoJSON would,
+//     misaligns shared borders and lets the sea color show through between two
+//     neighbors as soon as you zoom in.
+//   • Natural Earth as GeoJSON for the attributes world-atlas doesn't carry:
+//     French name, continent, ISO 2 code, label anchor point.
+// Joined on the numeric ISO 3166-1 code.
 //
-// Chaque pays est découpé à l'antiméridien, projeté (Natural Earth I),
-// simplifié, débarrassé de ses îlots négligeables, puis quantifié dans SA
-// propre grille entière : les déplacements y tiennent en deux ou trois
-// chiffres, et la précision reste proportionnelle au pays — un micro-État garde
-// autant de détail au zoom qu'un continent. Le tracé est replacé dans le monde
-// par le `translate(x y) scale(k)` émis avec lui.
+// Each country is cut at the antimeridian, projected (Natural Earth I),
+// simplified, stripped of its negligible islets, then quantized into ITS own
+// integer grid: the deltas fit in two or three digits, and precision stays
+// proportional to the country — a micro-state keeps as much detail at full
+// zoom as a continent. The outline is placed back in the world by the
+// `translate(x y) scale(k)` emitted with it.
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -29,17 +29,17 @@ import { fileURLToPath } from "node:url";
 const [topoPath, nePath] = process.argv.slice(2);
 if (!topoPath || !nePath) {
   console.error(
-    "Usage : node scripts/generate-world-map.mjs <countries-50m.json> <ne_50m_admin_0_countries.geojson>",
+    "Usage: node scripts/generate-world-map.mjs <countries-50m.json> <ne_50m_admin_0_countries.geojson>",
   );
   process.exit(1);
 }
 
-/* ── Projection — miroir exact de src/components/map/projection.ts ──────────
-   Toute modification ici doit y être répercutée : projection.test.ts vérifie
-   que les épingles, projetées au runtime, tombent bien dans les cadres émis
-   ici. */
+/* ── Projection — exact mirror of src/components/map/projection.ts ──────────
+   Any change here must be carried over there: projection.test.ts checks that
+   the pins, projected at runtime, do land inside the frames emitted
+   here. */
 const WORLD_W = 1000;
-/** Tolérance de simplification, en fraction de la diagonale du pays. */
+/** Simplification tolerance, as a fraction of the country's diagonal. */
 const TOL = 0.0026;
 
 function neRaw(lambda, phi) {
@@ -58,7 +58,7 @@ function project(lon, lat) {
   return [WORLD_W / 2 + x * SCALE, WORLD_H / 2 - y * SCALE];
 }
 
-/* ── Géométrie ─────────────────────────────────────────────────────────── */
+/* ── Geometry ──────────────────────────────────────────────────────────── */
 function ringArea(pts) {
   let a = 0;
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
@@ -81,18 +81,18 @@ function bboxOf(pts, box) {
 const diagOf = (b) => Math.hypot(b[2] - b[0], b[3] - b[1]);
 
 /**
- * Découpe à l'antiméridien un anneau qui l'enjambe.
+ * Cuts a ring that straddles the antimeridian.
  *
- * Natural Earth coupe la plupart des pays à ±180°, mais pas tous : la Russie
- * n'a qu'un seul anneau, qui repart de −180 pour la Tchoukotka, et les Fidji de
- * même. Projeté tel quel, il traverse toute la carte en un long triangle
- * parasite dont l'aire écrase celle des vraies terres — l'écarter, comme on le
- * faisait, effaçait la Russie entière de la mappemonde.
+ * Natural Earth clips most countries at ±180°, but not all: Russia has a
+ * single ring, which restarts from −180 for Chukotka, and so does Fiji.
+ * Projected as-is, it crosses the whole map as a long stray triangle whose
+ * area dwarfs that of the real landmasses — dropping it, as we used to,
+ * erased the whole of Russia from the world map.
  *
- * On suit donc le fil : à chaque saut de plus de 180° on ajoute ±360, ce qui
- * rend la longitude continue quitte à sortir de la carte, puis on redécoupe en
- * fenêtres de 360° ramenées dans [−180, 180]. La Tchoukotka réapparaît au bord
- * gauche, comme dans un atlas.
+ * So we follow the thread: at every jump of more than 180° we add ±360, which
+ * makes the longitude continuous even if it runs off the map, then we cut it
+ * again into 360° windows brought back into [−180, 180]. Chukotka reappears at
+ * the left edge, as in an atlas.
  */
 function unwrap(ll) {
   const cont = [];
@@ -119,7 +119,7 @@ function unwrap(ll) {
   return out;
 }
 
-/** Sutherland–Hodgman contre un méridien : `dir` +1 garde l'est, −1 l'ouest. */
+/** Sutherland–Hodgman against a meridian: `dir` +1 keeps the east, −1 the west. */
 function clipX(pts, x0, dir) {
   if (!pts.length) return pts;
   const inside = (p) => dir * (p[0] - x0) >= 0;
@@ -139,11 +139,11 @@ function clipX(pts, x0, dir) {
 }
 
 /**
- * Douglas-Peucker itératif — les côtes canadiennes débordent la pile en
- * récursif. Les deux extrémités sont toujours conservées : sur un arc TopoJSON
- * ce sont les jonctions, les points par lesquels les pays voisins se tiennent.
- * Renvoie le masque des points gardés (`null` = tout garder) : la mesure se
- * fait sur l'arc projeté, la coupe s'applique à l'arc en degrés.
+ * Iterative Douglas-Peucker — the Canadian coastlines overflow the stack when
+ * recursive. Both endpoints are always kept: on a TopoJSON arc they are the
+ * junctions, the points by which neighboring countries hold on to each other.
+ * Returns the mask of kept points (`null` = keep everything): the measuring is
+ * done on the projected arc, the cut applies to the arc in degrees.
  */
 function simplifyMask(pts, tol) {
   if (pts.length < 3) return null;
@@ -190,9 +190,9 @@ const topo = JSON.parse(readFileSync(topoPath, "utf8"));
 const [sx, sy] = topo.transform.scale;
 const [tx, ty] = topo.transform.translate;
 
-/* Arcs déquantifiés, gardés en degrés : c'est là, et pas dans le plan projeté,
-   que l'antiméridien se découpe. La copie projetée ne sert qu'à mesurer — la
-   tolérance de simplification est en pixels du monde. */
+/* Dequantized arcs, kept in degrees: that is where, and not in the projected
+   plane, the antimeridian gets cut. The projected copy is only used for
+   measuring — the simplification tolerance is in world pixels. */
 const arcsLL = topo.arcs.map((deltas) => {
   let x = 0;
   let y = 0;
@@ -204,26 +204,26 @@ const arcsLL = topo.arcs.map((deltas) => {
 });
 const arcsXY = arcsLL.map((a) => a.map(([lon, lat]) => project(lon, lat)));
 
-/** Assemble un anneau à partir d'indices d'arcs (négatif = arc à rebours). */
+/** Assembles a ring from arc indices (negative = arc walked backward). */
 function ring(indices, source) {
   const pts = [];
   for (const i of indices) {
     const arc = i < 0 ? source[~i].slice().reverse() : source[i];
-    // Le dernier point d'un arc est le premier du suivant : on ne le pose
-    // qu'une fois, sinon la simplification voit des doublons.
+    // The last point of an arc is the first of the next one: we lay it down
+    // only once, otherwise simplification sees duplicates.
     for (let j = pts.length ? 1 : 0; j < arc.length; j++) pts.push(arc[j]);
   }
   return pts;
 }
 
-/** Les anneaux d'un polygone, découpés à l'antiméridien puis projetés. */
+/** A polygon's rings, cut at the antimeridian, then projected. */
 function worldRings(indices, source) {
   return unwrap(ring(indices, source)).map((r) => r.map(([lon, lat]) => project(lon, lat)));
 }
 
 const polysOf = (g) => (g.type === "Polygon" ? [g.arcs] : g.type === "MultiPolygon" ? g.arcs : []);
 
-/* ── Attributs Natural Earth, joints sur l'ISO numérique ───────────────── */
+/* ── Natural Earth attributes, joined on the numeric ISO ───────────────── */
 const CONTINENTS = {
   Africa: "africa",
   Asia: "asia",
@@ -232,10 +232,10 @@ const CONTINENTS = {
   "North America": "americas",
   "South America": "americas",
 };
-// L'ISO numérique ne suffit pas à lui seul : plusieurs entités le partagent
-// (les îles Ashmore portent celui de l'Australie, et écraseraient le continent
-// entier). Le nom anglais, identique des deux côtés puisque les deux jeux
-// dérivent de Natural Earth, tranche en premier.
+// The numeric ISO alone is not enough: several entities share one (the Ashmore
+// Islands carry Australia's, and would overwrite the whole continent). The
+// English name, identical on both sides since both datasets derive from
+// Natural Earth, decides first.
 const byName = new Map();
 const byIso = new Map();
 for (const f of JSON.parse(readFileSync(nePath, "utf8")).features) {
@@ -247,19 +247,19 @@ for (const f of JSON.parse(readFileSync(nePath, "utf8")).features) {
   }
 }
 
-/* ── Passe 1 : tolérance de chaque pays, puis de chaque arc ────────────── */
+/* ── Pass 1: tolerance of each country, then of each arc ───────────────── */
 const selected = [];
 for (const g of topo.objects.countries.geometries) {
   const p = byName.get(g.properties?.name) ?? byIso.get(String(Number(g.id)));
   const continent = p && CONTINENTS[p.CONTINENT];
-  if (!continent) continue; // Antarctique, « Seven seas », pays non joints
+  if (!continent) continue; // Antarctica, "Seven seas", unjoined countries
   const polys = polysOf(g);
   if (!polys.length) continue;
 
-  // La tolérance se règle sur la plus grande terre — celle qui a la plus
-  // grande *aire*, pas la plus grande emprise : une fois la Russie découpée à
-  // l'antiméridien, c'est le bloc eurasien qui doit la fixer, pas le morceau de
-  // Tchoukotka resté large à l'autre bout de la carte.
+  // The tolerance is set by the largest landmass — the one with the largest
+  // *area*, not the widest extent: once Russia is cut at the antimeridian, it
+  // is the Eurasian block that must set it, not the piece of Chukotka left
+  // wide at the other end of the map.
   let main = 0;
   let widest = 0;
   for (const poly of polys) {
@@ -285,15 +285,15 @@ for (const c of selected) {
     }
   }
 }
-// Chaque arc n'est simplifié qu'une fois, à la tolérance du plus petit pays qui
-// s'appuie dessus : les deux voisins reçoivent donc exactement la même ligne.
+// Each arc is simplified only once, at the tolerance of the smallest country
+// that rests on it: both neighbors therefore get exactly the same line.
 const thin = arcsLL.map((a, i) => {
   if (arcTol[i] === Infinity) return a;
   const keep = simplifyMask(arcsXY[i], arcTol[i]);
   return keep ? a.filter((_, j) => keep[j]) : a;
 });
 
-/* ── Passe 2 : émission ────────────────────────────────────────────────── */
+/* ── Pass 2: output ────────────────────────────────────────────────────── */
 const out = {};
 const dropped = [];
 
@@ -306,9 +306,9 @@ for (const { p, continent, polys, tol } of selected) {
 
   const areas = rings.map(ringArea);
   const biggest = Math.max(0, ...areas);
-  // Un îlot compte s'il pèse dans son pays (1 ‰ de la plus grande terre) ou
-  // s'il se voit à l'échelle du monde. Sans ça les archipels perdent leur
-  // forme — l'Indonésie et les Philippines ne sont que des îlots.
+  // An islet counts if it carries weight in its country (1 ‰ of the largest
+  // landmass) or if it shows at world scale. Without that, archipelagos lose
+  // their shape — Indonesia and the Philippines are nothing but islets.
   rings = rings.filter((_, i) => areas[i] >= Math.max(biggest * 0.001, 0.005));
   if (!rings.length) {
     dropped.push(p.NAME);
@@ -318,9 +318,9 @@ for (const { p, continent, polys, tol } of selected) {
   let full = [Infinity, Infinity, -Infinity, -Infinity];
   for (const r of rings) full = bboxOf(r, full);
 
-  // Cadre de caméra : les territoires lointains (Alaska, Guyane, Tchoukotka)
-  // ne doivent pas faire reculer la vue jusqu'au milieu de l'océan. On ne
-  // retient que les terres proches du point d'ancrage de Natural Earth.
+  // Camera frame: far-flung territories (Alaska, French Guiana, Chukotka) must
+  // not pull the view back out to the middle of the ocean. Only the landmasses
+  // close to Natural Earth's anchor point are kept.
   const anchor =
     p.LABEL_X != null && p.LABEL_Y != null
       ? project(p.LABEL_X, p.LABEL_Y)
@@ -344,12 +344,12 @@ for (const { p, continent, polys, tol } of selected) {
   }
   if (!cam) cam = full.slice();
 
-  // Grille locale entière : nombres entiers, déplacements relatifs, le signe
-  // « - » servant lui-même de séparateur — d'où l'absence de virgules. Son pas
-  // vaut le tiers de la tolérance de simplification : l'arrondi ne mange jamais
-  // le détail qu'elle a laissé, et il ne paie pas non plus pour une précision
-  // qu'elle a déjà jetée. Un territoire lointain sort alors de la grille du
-  // pays — ses coordonnées sont plus longues, mais elles sont une poignée.
+  // Local integer grid: whole numbers, relative deltas, the "-" sign itself
+  // doubling as the separator — hence no commas. Its step is a third of the
+  // simplification tolerance: rounding never eats the detail simplification
+  // kept, and never pays for precision it has already thrown away. A far-flung
+  // territory then falls outside the country's grid — its coordinates are
+  // longer, but there is only a handful of them.
   const k = tol / 3;
   let cx = 0;
   let cy = 0;
@@ -365,17 +365,17 @@ for (const { p, continent, polys, tol } of selected) {
       cx = ix;
       cy = iy;
     }
-    // `m` avale la première paire comme moveto, les suivantes comme linetos.
+    // `m` swallows the first pair as a moveto, the following ones as linetos.
     d += "m" + nums.map((v, i) => (v < 0 || i === 0 ? "" : " ") + v).join("") + "z";
-    // Après `z`, le point courant revient au début du sous-tracé.
+    // After `z`, the current point goes back to the start of the subpath.
     [cx, cy] = start;
   }
 
   const r3 = (n) => Math.round(n * 1000) / 1000;
   const iso = [p.ISO_A2_EH, p.ISO_A2].find((c) => /^[A-Z]{2}$/.test(c ?? ""));
   const code = iso ? iso.toLowerCase() : "x-" + p.NAME.toLowerCase().replace(/[^a-z]+/g, "-");
-  // Plusieurs entités partagent un même code ISO 2 (l'Australie et ses
-  // territoires de l'océan Indien) : le pays garde la clé, ses confettis non.
+  // Several entities share one ISO 2 code (Australia and its Indian Ocean
+  // territories): the country keeps the key, its confetti don't.
   const area = rings.reduce((t, r) => t + ringArea(r), 0);
   if (out[code] && out[code].a >= area) continue;
   out[code] = {
@@ -402,12 +402,12 @@ const body = codes
 
 writeFileSync(
   join(here, "../src/components/map/world-map.generated.ts"),
-  `// Fichier généré par scripts/generate-world-map.mjs — ne pas éditer à la main.
-// Frontières dérivées de Natural Earth 1:50m (naturalearthdata.com, domaine
-// public) via world-atlas. Tracés projetés en Natural Earth I, simplifiés le
-// long d'arcs partagés, puis quantifiés dans la grille entière propre à chaque
-// pays — son pas vaut le tiers de la tolérance de simplification. Le transform
-// translate(x y) scale(k) les replace dans le monde
+  `// Generated by scripts/generate-world-map.mjs — do not edit by hand.
+// Borders derived from Natural Earth 1:50m (naturalearthdata.com, public
+// domain) via world-atlas. Outlines projected in Natural Earth I, simplified
+// along shared arcs, then quantized into each country's own integer grid —
+// its step is a third of the simplification tolerance. The transform
+// translate(x y) scale(k) places them back in world space,
 // ${WORLD_W} × ${Math.round(WORLD_H * 100) / 100}.
 import type { WorldCountry } from "./geo";
 
@@ -418,5 +418,5 @@ ${body}
 `,
 );
 console.log(
-  `${codes.length} pays écrits, ${dropped.length} ignorés${dropped.length ? ` (${dropped.join(", ")})` : ""} — monde ${WORLD_W} × ${Math.round(WORLD_H * 100) / 100}`,
+  `${codes.length} countries written, ${dropped.length} skipped${dropped.length ? ` (${dropped.join(", ")})` : ""} — world ${WORLD_W} × ${Math.round(WORLD_H * 100) / 100}`,
 );

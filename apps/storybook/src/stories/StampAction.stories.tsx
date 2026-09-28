@@ -5,40 +5,41 @@ import { Stamp as StampIcon } from "lucide-react";
 import { Icon } from "../icons";
 
 const meta: Meta<typeof StampAction> = {
-  title: "Recette/StampAction",
+  title: "Recipe/StampAction",
   component: StampAction,
   parameters: {
     docs: {
       description: {
         component:
-          "**Le tampon se gagne.** C'est le dernier bloc d'une page recette : tant que le plat n'a pas été " +
-          "cuisiné, l'emplacement du carnet reste vide — un rectangle en pointillés — et l'invite occupe la " +
-          "place à côté. Au clic, le tampon du pays vient s'écraser dans l'emplacement (usure `heavy`, double " +
-          "frappe fantôme) pendant que la feuille encaisse le coup, puis la date s'écrit à la main.\n\n" +
-          "**Règle de page** : une recette qui porte ce bloc n'affiche aucun autre tampon — ni dans son " +
-          "en-tête, ni ailleurs. Un tampon déjà posé en haut de page viderait le geste de son sens ; le " +
-          "tampon du pays reste sur les cartes de listing, où il situe la recette au lieu de la valider.\n\n" +
-          "**Le geste ne s'annule pas** : un carnet ne se dé-tamponne pas. Le bouton ne revient jamais, et " +
-          "rouvrir une recette déjà tamponnée montre le tampon posé sans rejouer la frappe.\n\n" +
-          "**Bouton secondaire, toujours.** La page recette garde son unique primaire pour la liste de " +
-          "courses ; l'emplacement vide suffit à porter l'invitation.\n\n" +
-          "**Rien ne l'encadre.** Le bloc se pose à même la page — un cadre en ferait une carte de plus, " +
-          "et les pointillés de l'emplacement disent déjà qu'il manque quelque chose. Dans une page à deux " +
-          "colonnes, il ferme la colonne de lecture : posé en pleine largeur sous une colonne latérale plus " +
-          "haute, il passerait derrière elle.\n\n" +
-          "**Voix** : tutoiement et question courte (« Tu l'as faite ? »), jamais un ordre ni une promesse de " +
-          "récompense. L'annotation est manuscrite, au passé et à la première personne implicite : " +
-          "« goûtée le 4 septembre 2026 ». Elle vit à côté du tampon, jamais dessus — un tampon ne porte ni " +
-          "date ni mention, seulement le motif du pays.\n\n" +
-          "**Piloté ou non** : sans `stamped`, le composant garde son propre état — pratique pour une " +
-          "démo isolée. Avec `stamped`, c'est l'écran qui décide, et le même tampon peut alors nourrir le " +
-          "profil et marquer les `RecipeCard` (`cooked`) des listings.\n\n" +
-          "**Responsive** : le bloc suit son conteneur. Sous 420px de large, l'emplacement passe au-dessus " +
-          "de l'invite au lieu de se ranger à côté.",
+          "**The stamp is earned.** It's the last block of a recipe page: until the dish has been " +
+          "cooked, the journal's slot stays empty — a dotted rectangle — and the prompt takes the " +
+          "space beside it. On click, the country's stamp slams down into the slot (`heavy` wear, ghost double " +
+          "strike) while the sheet absorbs the blow, then the date is written by hand.\n\n" +
+          "**Page rule**: a recipe that carries this block shows no other stamp — not in its " +
+          "header, nor anywhere else. A stamp already sitting at the top of the page would empty the gesture of its meaning; the " +
+          "country stamp stays on the listing cards, where it situates the recipe instead of validating it.\n\n" +
+          "**The gesture can't be undone**: a journal doesn't get un-stamped. The button never comes back, and " +
+          "reopening an already-stamped recipe shows the stamp in place without replaying the strike.\n\n" +
+          "**Secondary button, always.** The recipe page keeps its only primary for the shopping " +
+          "list; the empty slot is enough to carry the invitation.\n\n" +
+          "**Nothing frames it.** The block sits directly on the page — a frame would make it one more card, " +
+          "and the slot's dotted outline already says something is missing. In a two-" +
+          "column page, it closes the reading column: laid full width below a taller side " +
+          "column, it would slip behind it.\n\n" +
+          "**Voice**: *tutoiement* (informal *tu*) and a short question (« Tu l'as faite ? »), never an order or a promise of " +
+          "reward. The annotation is handwritten, in the past tense and an implicit first person: " +
+          "« goûtée le 4 septembre 2026 ». It lives beside the stamp, never on it — a stamp carries neither a " +
+          "date nor a mention, only the country's motif.\n\n" +
+          "**Controlled or not**: without `stamped`, the component keeps its own state — handy for an " +
+          "isolated demo. With `stamped`, the screen decides, and the same stamp can then feed the " +
+          "profile and mark the listings' `RecipeCard`s (`cooked`).\n\n" +
+          "**Responsive**: the block follows its container. Below 420px wide, the slot moves above " +
+          "the prompt instead of sitting beside it.",
       },
     },
   },
   args: {
+    countryCode: "VN",
     country: "Việt Nam",
     region: "Hanoï",
     icon: <Icon icon={StampIcon} />,
@@ -47,12 +48,11 @@ const meta: Meta<typeof StampAction> = {
 export default meta;
 type Story = StoryObj<typeof StampAction>;
 
-export const Defaut: Story = {
-  name: "Par défaut",
+export const Default: Story = {
   parameters: {
     docs: {
       description: {
-        story: "Clique : le tampon tombe. Recharge la story pour retrouver le carnet vierge.",
+        story: "Click: the stamp comes down. Reload the story to get the blank journal back.",
       },
     },
   },
@@ -63,14 +63,14 @@ export const Defaut: Story = {
   ),
 };
 
-export const DejaTamponne: Story = {
-  name: "Déjà tamponné",
+export const AlreadyStamped: Story = {
+  name: "Already stamped",
   parameters: {
     docs: {
       description: {
         story:
-          "L'état d'arrivée, tel qu'on le retrouve en rouvrant la recette : le tampon est posé, la date " +
-          "est écrite, et rien n'invite plus à cliquer. Aucune animation ne rejoue.",
+          "The end state, as you find it when reopening the recipe: the stamp is in place, the date " +
+          "is written, and nothing invites a click anymore. No animation replays.",
       },
     },
   },
@@ -82,14 +82,14 @@ export const DejaTamponne: Story = {
   ),
 };
 
-export const EnColonne: Story = {
-  name: "En colonne étroite",
+export const NarrowColumn: Story = {
+  name: "In a narrow column",
   parameters: {
     docs: {
       description: {
         story:
-          "Dans une colonne de 320px, l'emplacement passe au-dessus de l'invite et le tampon se pose plus " +
-          "petit. Même composant, même code — c'est la largeur du conteneur qui décide.",
+          "In a 320px column, the slot moves above the prompt and the stamp sits " +
+          "smaller. Same component, same code — the container's width decides.",
       },
     },
   },
@@ -101,14 +101,14 @@ export const EnColonne: Story = {
   ),
 };
 
-export const Pilote: Story = {
-  name: "Piloté par l'écran",
+export const Controlled: Story = {
+  name: "Controlled by the screen",
   parameters: {
     docs: {
       description: {
         story:
-          "`stamped` + `onStamp` : l'écran tient l'état, le composant ne bascule que lorsqu'on le lui dit. " +
-          "C'est ce branchement qui permet au même geste d'incrémenter le carnet du profil.",
+          "`stamped` + `onStamp`: the screen holds the state, the component only flips when told to. " +
+          "This wiring is what lets the same gesture increment the profile's journal.",
       },
     },
   },
@@ -118,7 +118,7 @@ export const Pilote: Story = {
       <div style={{ maxWidth: 620 }}>
         <StampAction {...args} stamped={stamped} onStamp={() => setStamped(true)} />
         <p style={{ marginTop: 16, font: "15px var(--font-body)", color: "var(--text-muted)" }}>
-          état de l'écran : {stamped ? "tamponné" : "en attente"}
+          screen state: {stamped ? "stamped" : "waiting"}
         </p>
       </div>
     );

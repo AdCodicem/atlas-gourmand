@@ -7,10 +7,16 @@ import { WORLD_COUNTRIES } from "../../world-map";
 
 registerWorldMap(WORLD_COUNTRIES);
 
-const hanoi = { place: "Hanoï", country: "Việt Nam", lat: 21.03, lon: 105.85 } as const;
+const hanoi = {
+  place: "Hanoï",
+  countryCode: "VN",
+  country: "Việt Nam",
+  lat: 21.03,
+  lon: 105.85,
+} as const;
 
 describe("Waypoint", () => {
-  it("annonce le lieu, le pays et le relevé", () => {
+  it("announces the place, the country and the reading", () => {
     render(<Waypoint {...hanoi} />);
     expect(screen.getByText("Hanoï")).toBeInTheDocument();
     expect(screen.getByText("Việt Nam")).toBeInTheDocument();
@@ -18,23 +24,23 @@ describe("Waypoint", () => {
     expect(screen.getByText("D'où ça vient")).toBeInTheDocument();
   });
 
-  it("garde la graphie du carnet, jamais celle du jeu de données", () => {
+  it("keeps the journal's spelling, never the dataset's", () => {
     render(<Waypoint {...hanoi} />);
     expect(screen.queryByText("Viêt Nam")).not.toBeInTheDocument();
   });
 
-  it("nomme le pays à partir du jeu de données quand on lui donne un code", () => {
-    render(<Waypoint {...hanoi} country="VN" />);
+  it("names the country from the dataset when the content writes no name", () => {
+    render(<Waypoint {...hanoi} country={undefined} />);
     expect(screen.getByText("Viêt Nam")).toBeInTheDocument();
   });
 
-  it("se tait quand on lui retire le sur-titre et le relevé", () => {
+  it("stays silent when the eyebrow and the reading are removed", () => {
     render(<Waypoint {...hanoi} eyebrow="" coords={false} />);
     expect(screen.queryByText("D'où ça vient")).not.toBeInTheDocument();
     expect(screen.queryByText(/105°51′E/)).not.toBeInTheDocument();
   });
 
-  it("n'est un bouton que s'il mène quelque part", async () => {
+  it("is a button only if it leads somewhere", async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
     const { rerender } = render(<Waypoint {...hanoi} />);
@@ -45,17 +51,17 @@ describe("Waypoint", () => {
     expect(onClick).toHaveBeenCalledOnce();
   });
 
-  it("devient un lien quand on lui donne une destination", () => {
-    render(<Waypoint {...hanoi} href="/carte" />);
-    expect(screen.getByRole("link")).toHaveAttribute("href", "/carte");
+  it("becomes a link when given a destination", () => {
+    render(<Waypoint {...hanoi} href="/map" />);
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/map");
   });
 
-  it("porte l'aparté manuscrit sous le relevé", () => {
+  it("carries the handwritten aside under the reading", () => {
     render(<Waypoint {...hanoi} note="rue Bát Đàn, 6 h du matin" />);
     expect(screen.getByText("rue Bát Đàn, 6 h du matin")).toBeInTheDocument();
   });
 
-  it("plante l'épingle de travers, du même angle pour un même lieu", () => {
+  it("plants the pin askew, at the same angle for the same place", () => {
     const angle = (c: HTMLElement) =>
       c.querySelector("g[transform^='rotate(']")?.getAttribute("transform");
     const { container: a } = render(<Waypoint {...hanoi} />);
@@ -65,9 +71,9 @@ describe("Waypoint", () => {
     expect(angle(c)).toContain("rotate(-11 ");
   });
 
-  it("cadre plus large sur le pays que sur la région", () => {
-    // Le cadrage se lit dans l'échelle appliquée à la géographie : plus la
-    // fenêtre est large, moins la carte est agrandie.
+  it("frames wider on the country than on the region", () => {
+    // The framing shows in the scale applied to the geography: the wider the
+    // window, the less the map is magnified.
     const scale = (c: HTMLElement) =>
       Number(
         /scale\(([\d.]+)\)/.exec((c.querySelector("svg > g") as SVGGElement).style.transform)?.[1],

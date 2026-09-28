@@ -2,16 +2,16 @@ import { useId } from "react";
 import styles from "./attach.module.css";
 import { jitter } from "../../seed";
 
-/** Fixation « posée à la main » : scotch, agrafe, punaise ou trombone. */
+/** Fastener "laid down by hand": tape, staple, pushpin or paperclip. */
 export type Attach = "tape" | "staple" | "pin" | "paperclip";
-/** Un point d'ancrage isolé — "corners" et "diagonal" (deux fixations) s'y résolvent. */
+/** A single anchor spot — "corners" and "diagonal" (two fasteners) resolve into these. */
 export type AttachSpot = "top" | "top-left" | "top-right" | "bottom-left" | "bottom-right";
 export type AttachAt = AttachSpot | "corners" | "diagonal";
 export type AttachFinish = "translucent" | "kraft";
 export type AttachInk =
   "black" | "red" | "blue" | "green" | "purple" | "sepia" | "teal" | "rust" | "bordeaux";
 
-/** Point d'ancrage naturel de chaque fixation, quand `attachAt` n'est pas donné. */
+/** Each fastener's natural anchor spot, when `attachAt` isn't given. */
 export const ATTACH_AT: Record<Attach, AttachAt> = {
   tape: "top",
   staple: "top-left",
@@ -25,7 +25,7 @@ const SPOT_CLASS: Record<AttachSpot, string> = {
   "bottom-left": "atBottomLeft",
   "bottom-right": "atBottomRight",
 };
-/* Scotch et agrafe suivent la diagonale de l'angle ; la punaise, ronde, non. */
+/* Tape and staple follow the corner's diagonal; the pushpin, being round, doesn't. */
 const CORNER_ANGLE: Record<Exclude<AttachSpot, "top">, number> = {
   "top-left": -45,
   "top-right": 45,
@@ -33,33 +33,33 @@ const CORNER_ANGLE: Record<Exclude<AttachSpot, "top">, number> = {
   "bottom-right": -45,
 };
 
-/* Angle naturel d'une fixation à son point d'ancrage. Le trombone, lui, pince
-   toujours un bord à angle droit : debout sur le bord haut, même près de
-   l'angle, retourné sur le bord bas. */
+/* Natural angle of a fastener at its anchor spot. The paperclip, for its part,
+   always grips an edge at a right angle: upright on the top edge, even near
+   the corner, flipped on the bottom edge. */
 function naturalAngle(kind: Attach, spot: AttachSpot): number {
   if (kind === "paperclip") return spot.startsWith("bottom") ? 180 : 0;
   return spot === "top" || kind === "pin" ? 0 : CORNER_ANGLE[spot];
 }
 
 /*
- * Trombone Gem, dans son propre repère : l'origine est le point où son axe
- * croise le bord pincé, y positif vers l'objet ; il y mesure 24 unités de long
- * sur 6,6 de large, dont 8 — un tiers — dépassent du bord. Sa boîte (7 × 32)
- * est centrée sur ce point, vide au-delà de la pointe : c'est là qu'on l'ancre
- * et autour de lui qu'il tourne, si bien que la ligne du bord y reste une
- * droite passant par l'origine, quel que soit l'angle. Un seul fil, trois
- * coudes — le grand (bas) où se niche le petit, le moyen (haut). Glissé sur la feuille, il
- * s'ouvre en deux languettes : la grande (jambes extérieures, grand coude)
- * passe devant, la petite (jambes intérieures, petit coude) derrière, et le
- * coude moyen qui les relie enjambe le bord. Au-delà du bord on voit tout le
- * fil ; sur l'objet, seule la languette avant — c'est ce qui le fait lire
- * comme un trombone et non comme un autocollant.
+ * Gem paperclip, in its own coordinate frame: the origin is the point where
+ * its axis crosses the gripped edge, positive y toward the object; there it
+ * measures 24 units long by 6.6 wide, of which 8 — a third — stick out past
+ * the edge. Its box (7 × 32) is centered on that point, empty beyond the tip:
+ * that is where it gets anchored and what it rotates around, so the edge line
+ * stays a straight line through the origin whatever the angle. A single wire,
+ * three bends — the large one (bottom) with the small one nested inside, the
+ * middle one (top). Slid onto the sheet, it opens into two tongues: the large
+ * one (outer legs, large bend) goes in front, the small one (inner legs, small
+ * bend) behind, and the middle bend joining them straddles the edge. Beyond
+ * the edge the whole wire shows; on the object, only the front tongue — that
+ * is what makes it read as a paperclip rather than a sticker.
  */
 const CLIP_FRONT = "M2.95 -6.3V12.7A2.95 2.95 0 0 1 -2.95 12.7V-5.68A1.965 1.965 0 0 1 0.98 -5.68";
 const CLIP_BACK = "M0.98 -5.68V12.7A0.98 0.98 0 0 1 -0.98 12.7V-5.6";
-/* Fil rond, de l'ombre vers la lumière : bord sombre, corps, flanc éclairé,
-   filet de reflet — chaque ton plus étroit et décalé vers la lumière (largeur
-   et décalage en fractions du diamètre). */
+/* Round wire, from shadow to light: dark edge, body, lit flank, glint line —
+   each tone narrower and shifted toward the light (width and offset as
+   fractions of the diameter). */
 const WIRE_TONES = [
   { stroke: "var(--att-lo)", w: 1, o: 0 },
   { stroke: "var(--att-mid)", w: 0.64, o: 0.1 },
@@ -70,10 +70,10 @@ const WIRE_TONES = [
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 /**
- * Le trombone dessiné. `deg` est son angle total sur l'objet, `tilt` l'écart à
- * son angle naturel : la languette arrière est rognée sur la ligne du bord,
- * ramenée dans le repère du trombone (tournée de −tilt autour du point pincé),
- * et la lumière reste celle de la page, en haut à gauche, même retourné.
+ * The drawn paperclip. `deg` is its total angle on the object, `tilt` its
+ * deviation from its natural angle: the back tongue is clipped on the edge
+ * line, brought into the paperclip's frame (rotated by −tilt around the pinch
+ * point), and the light stays the page's, from the top left, even when flipped.
  */
 function Paperclip({
   uid,
@@ -87,18 +87,18 @@ function Paperclip({
   coated: boolean;
 }) {
   const cp = `att${uid.replace(/[^a-zA-Z0-9]/g, "")}b`;
-  /* Fil nu d'acier, ou gainé de plastique — un peu plus épais. */
+  /* Bare steel wire, or plastic-coated — a little thicker. */
   const d = coated ? 0.86 : 0.7;
-  /* Décalage (−k, −k) vers le haut gauche de la page, tourné de −deg pour
-     passer dans le repère du trombone. */
+  /* Offset (−k, −k) toward the top left of the page, rotated by −deg to move
+     into the paperclip's frame. */
   const a = (deg * Math.PI) / 180;
   const toward = (o: number) => {
     const k = -o * d;
     return `translate(${r2(k * (Math.cos(a) + Math.sin(a)))} ${r2(k * (Math.cos(a) - Math.sin(a)))})`;
   };
-  /* Chaque ton peint la languette arrière puis l'avant, avant le ton suivant :
-     à leur jonction, au bout du coude moyen, le bord sombre de l'une ne
-     recouvre donc jamais le reflet de l'autre — le fil reste d'un seul tenant. */
+  /* Each tone paints the back tongue then the front one, before the next tone:
+     at their junction, at the end of the middle bend, the dark edge of one
+     therefore never covers the glint of the other — the wire stays one piece. */
   return (
     <svg viewBox="-3.5 -16 7 32" focusable="false">
       <defs>
@@ -114,8 +114,8 @@ function Paperclip({
           strokeWidth={Math.round(w * d * 1000) / 1000}
           strokeLinecap="round"
         >
-          {/* Le rognage vit sur un groupe non décalé : chaque ton s'arrête
-              pile sur le bord, quel que soit son décalage vers la lumière. */}
+          {/* The clipping lives on an unshifted group: each tone stops exactly
+              on the edge, whatever its shift toward the light. */}
           <g clipPath={`url(#${cp})`}>
             <path d={CLIP_BACK} transform={o ? toward(o) : undefined} />
           </g>
@@ -126,7 +126,7 @@ function Paperclip({
   );
 }
 
-/** Les points d'ancrage effectifs — un seul, ou les deux d'un raccourci. */
+/** The effective anchor spots — a single one, or the two of a shorthand. */
 export function attachSpots(at: AttachAt): readonly AttachSpot[] {
   if (at === "corners") return ["top-left", "top-right"];
   if (at === "diagonal") return ["top-left", "bottom-right"];
@@ -134,13 +134,14 @@ export function attachSpots(at: AttachAt): readonly AttachSpot[] {
 }
 
 /**
- * Matière photoréaliste des fixations — règle des objets collés : seule la
- * matière d'un objet collé dans le carnet échappe à « pas de dégradés / pas de
- * transparence », jamais une surface d'UI (voir readme). D'où le scotch
- * translucide, le métal et le plastique portant un reflet subtil. Le scotch
- * kraft reste lui opaque — papier crêpé mat, stries transversales fines, rien
- * à voir avec la rayure diagonale du fond. Agrafe et punaise sont dessinées, dégradés à id unique ;
- * le trombone aussi, fil d'acier nu ou gainé de plastique (voir `Paperclip`).
+ * Photoreal material of the fasteners — the pasted-objects rule: only the
+ * material of an object pasted into the journal escapes "no gradients / no
+ * transparency", never a UI surface (see readme). Hence the translucent tape,
+ * and the metal and plastic carrying a subtle sheen. Kraft tape, for its part,
+ * stays opaque — matte crepe paper, fine crosswise striations, nothing like
+ * the background's diagonal stripe. Staple and pushpin are drawn, with
+ * uniquely-id'd gradients; so is the paperclip, bare steel wire or
+ * plastic-coated (see `Paperclip`).
  */
 function AttachMark({
   kind,
@@ -161,7 +162,7 @@ function AttachMark({
     return <span className={finish === "kraft" ? styles.tapeKraft : styles.tapeTranslucent} />;
   if (kind === "staple") {
     const g = `${uid}m`;
-    /* Vue de dessus : couronne métal, fentes sombres où le fil entre dans le papier. */
+    /* Top view: metal crown, dark slits where the wire goes into the paper. */
     return (
       <svg viewBox="0 0 52 14" focusable="false">
         <defs>
@@ -179,7 +180,7 @@ function AttachMark({
     );
   }
   const g = `${uid}d`;
-  /* Punaise : dôme plastique — lumière en haut à gauche, aiguille sous la tête. */
+  /* Pushpin: plastic dome — light from the top left, needle under the head. */
   return (
     <svg viewBox="0 0 24 26" focusable="false">
       <defs>
@@ -206,31 +207,31 @@ function AttachMark({
 
 export interface AttachmentsProps {
   kind: Attach;
-  /** Où la poser — défaut (`ATTACH_AT`) : le point naturel de la fixation */
+  /** Where to place it — default (`ATTACH_AT`): the fastener's natural spot */
   at?: AttachAt;
   /**
-   * Teinte — défaut : ambre jauni (scotch), acier sépia (agrafe), charbon
-   * (punaise), acier nu (trombone) ; une encre plastifie le trombone.
+   * Tint — default: yellowed amber (tape), sepia steel (staple), charcoal
+   * (pushpin), bare steel (paperclip); an ink plastic-coats the paperclip.
    */
   ink?: AttachInk;
-  /** Finition du scotch — sans effet sur agrafe, punaise et trombone */
+  /** Tape finish — no effect on staple, pushpin and paperclip */
   finish?: AttachFinish;
   /**
-   * Angle imposé, ajouté à l'angle naturel de l'ancrage (0 en haut, ±45 dans
-   * les angles ; le trombone : 0 sur le bord haut, 180 sur le bord bas), à la
-   * place du jitter
+   * Forced angle, added to the anchor's natural angle (0 at the top, ±45 in
+   * the corners; the paperclip: 0 on the top edge, 180 on the bottom edge),
+   * instead of the jitter
    */
   angle?: number;
-  /** Texte de graine : la même note penche toujours pareil */
+  /** Seed text: the same note always leans the same way */
   seed?: string;
 }
 
 /**
- * Les fixations elles-mêmes, en position absolue dans l'objet « collé ».
- * L'hôte doit être `position: relative` et poser `--att-unit`, l'unité de
- * dessin dont dérive toute leur géométrie — et `--att-edge` si son bord
- * dessiné ne tombe pas sur sa boîte de remplissage (−1px sous une bordure de
- * 1px) : le trombone s'y pince, sa languette arrière y disparaît.
+ * The fasteners themselves, absolutely positioned inside the "pasted" object.
+ * The host must be `position: relative` and set `--att-unit`, the drawing unit
+ * their whole geometry derives from — and `--att-edge` if its drawn edge
+ * doesn't sit on its padding box (−1px under a 1px border): the paperclip
+ * grips there, and its back tongue vanishes there.
  */
 export function Attachments({
   kind,

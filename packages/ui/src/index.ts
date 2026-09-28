@@ -80,6 +80,9 @@ export {
   type Pantry,
   type ScaleOptions,
   type ScaledQty,
+  type Unit,
+  type MetricUnit,
+  type KitchenUnit,
 } from "./components/recipe/scaling";
 export {
   AtlasMap,

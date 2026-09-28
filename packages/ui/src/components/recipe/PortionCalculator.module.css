@@ -2,8 +2,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  /* Le stepper ne se comprime jamais : c'est le libellé qui cède, puis la ligne
-     qui se coupe en deux quand la carte devient trop étroite. */
+  /* The stepper never shrinks: the label gives way first, then the line
+     breaks in two when the card gets too narrow. */
   flex-wrap: wrap;
   gap: 10px 16px;
   background: var(--surface-inset);
@@ -57,8 +57,8 @@
   color: var(--text-muted);
 }
 
-/* Au doigt, le ± est la commande la plus sollicitée de la page recette : elle
-   passe à la cible tactile pleine (--hit-target). */
+/* Under a finger, ± is the most-used control on the recipe page: it
+   gets the full touch target (--hit-target). */
 @media (pointer: coarse) {
   .btn {
     width: var(--hit-target);

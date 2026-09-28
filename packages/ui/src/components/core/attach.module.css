@@ -1,18 +1,18 @@
-/* ===== Fixations — « posé à la main » sur la page =====
-   Scotch, agrafe, punaise, trombone ; partagé par les objets collés (Polaroid,
-   StoryCard, Photo). Toute la géométrie dérive de `--att-unit`, l'unité de
-   dessin que pose le composant hôte (le millimètre de film pour le Polaroid,
-   une valeur fluide pour la note manuscrite).
+/* ===== Fasteners — "laid down by hand" on the page =====
+   Tape, staple, pushpin, paperclip; shared by the pasted objects (Polaroid,
+   StoryCard, Photo). The whole geometry derives from `--att-unit`, the drawing
+   unit the host component sets (the film millimeter for the Polaroid, a fluid
+   value for the handwritten note).
 
-   Règle des objets collés (readme, VISUAL FOUNDATIONS, « Transparence/blur ») :
-   seule la matière photoréaliste d'un objet collé dans le carnet a droit à la
-   transparence et aux dégradés — ici scotch translucide, reflets métal/plastique
-   en dégradés subtils, ombres portées neutres et douces. Jamais sur une surface UI. */
+   Pasted-objects rule (readme, VISUAL FOUNDATIONS, "Transparency/blur"): only
+   the photoreal material of an object pasted into the journal is entitled to
+   transparency and gradients — here translucent tape, metal/plastic sheen in
+   subtle gradients, soft neutral drop shadows. Never on a UI surface. */
 .att {
   position: absolute;
   pointer-events: none;
   color: var(--att-ink);
-  /* Relief de la matière : un ton clair, la teinte, un ton sombre. */
+  /* Relief of the material: a light tone, the tint, a dark tone. */
   --att-hi: color-mix(in oklch, var(--att-ink) 50%, var(--paper-0));
   --att-mid: var(--att-ink);
   --att-lo: color-mix(in oklch, var(--att-ink) 62%, var(--ink-900));
@@ -22,8 +22,9 @@
   width: 100%;
   height: 100%;
 }
-/* Dans les angles, l'écart le long du bord (x) et l'écart au bord (y) valent
-   `--att-inset` — sauf pour une fixation qui les distingue (le trombone). */
+/* In the corners, the offset along the edge (x) and the offset from the edge
+   (y) are both `--att-inset` — except for a fastener that tells them apart
+   (the paperclip). */
 .atTop {
   left: 50%;
   top: var(--att-top);
@@ -45,7 +46,7 @@
   top: calc(100% - var(--att-inset-y, var(--att-inset)));
 }
 
-/* Scotch : deux finitions, même découpe (bords déchirés, torn ends). */
+/* Tape: two finishes, same cut (torn edges, torn ends). */
 .tape {
   --att-ink: oklch(72% 0.085 85);
   --att-top: 0px;
@@ -87,9 +88,10 @@
     99% 0
   );
 }
-/* Ruban translucide jauni — le papier se voit au travers, reflet en travers,
-   lisière d'adhésif plus dense. La seule fixation qui laisse voir le papier au
-   travers — matière d'objet collé, voir la règle en tête de fichier. */
+/* Yellowed translucent tape — the paper shows through, a sheen across it,
+   a denser band of adhesive along the edges. The only fastener that lets the
+   paper show through — pasted-object material, see the rule at the top of the
+   file. */
 .tapeTranslucent {
   --tape-body: color-mix(in srgb, var(--att-ink) 45%, transparent);
   --tape-edge: color-mix(in srgb, var(--att-ink) 65%, transparent);
@@ -110,9 +112,10 @@
     ),
     linear-gradient(var(--tape-body), var(--tape-body));
 }
-/* Bande de papier kraft crêpé, mate et opaque — fines stries transversales à
-   deux pas légèrement désaccordés (le moiré fait le grain), bords plus denses,
-   centre à peine éclairci. Opaque : seul le translucide laisse voir le papier. */
+/* Strip of crepe kraft paper, matte and opaque — fine crosswise striations at
+   two slightly mismatched pitches (the moiré makes the grain), denser edges,
+   a barely lightened center. Opaque: only the translucent one lets the paper
+   show. */
 .tapeKraft {
   background:
     repeating-linear-gradient(92deg, rgba(43, 38, 32, 0.05) 0 1px, transparent 1px 4px),
@@ -127,7 +130,7 @@
     ),
     color-mix(in oklch, var(--att-ink) 55%, var(--paper-2));
 }
-/* Agrafe : fil d'acier — dégradé vertical, fentes d'entrée dans le papier. */
+/* Staple: steel wire — vertical gradient, entry slits in the paper. */
 .staple {
   --att-ink: var(--ink-500);
   --att-slit: color-mix(in srgb, var(--ink-900) 55%, transparent);
@@ -137,7 +140,7 @@
   height: calc(3.5 * var(--att-unit));
   filter: drop-shadow(0 1px 1.4px rgba(43, 38, 32, 0.3));
 }
-/* Punaise : dôme plastique brillant, aiguille acier, ombre un peu décalée. */
+/* Pushpin: glossy plastic dome, steel needle, slightly offset shadow. */
 .pin {
   --att-ink: var(--visa-black);
   --att-needle: color-mix(in oklch, var(--ink-500) 75%, var(--paper-0));
@@ -147,13 +150,13 @@
   height: calc(9.75 * var(--att-unit));
   filter: drop-shadow(1px 2px 2.2px rgba(43, 38, 32, 0.28));
 }
-/* Trombone : fil d'acier nu, pincé à cheval sur le bord. La boîte est centrée
-   sur le point où il croise le bord (voir attach.tsx) : c'est là qu'on
-   l'ancre, et c'est autour de lui qu'il tourne. Toujours perpendiculaire au
-   bord, près de l'angle il reste debout — d'où un écart au bord nul, à
-   `--att-edge` près : l'hôte dont le bord dessiné ne tombe pas sur sa boîte
-   de remplissage l'y pose (−1px pour une bordure de 1px, qui est au-delà),
-   sans quoi la languette arrière mordrait sur cette bordure. */
+/* Paperclip: bare steel wire, pinched astride the edge. The box is centered
+   on the point where it crosses the edge (see attach.tsx): that is where it
+   gets anchored, and what it rotates around. Always perpendicular to the edge,
+   it stays upright near the corner — hence a zero offset from the edge, give
+   or take `--att-edge`: a host whose drawn edge doesn't sit on its padding box
+   sets it (−1px for a 1px border, which lies beyond it), otherwise the back
+   tongue would bite into that border. */
 .paperclip {
   --att-ink: color-mix(in oklch, var(--ink-500) 78%, var(--ink-300));
   --att-glint: rgba(252, 249, 241, 0.78);
@@ -164,16 +167,16 @@
   height: calc(32 * var(--att-unit));
   filter: drop-shadow(0 1px 1px rgba(43, 38, 32, 0.32));
 }
-/* Retourné sur le bord bas : l'ombre, tournée avec lui, doit repartir vers le bas. */
+/* Flipped on the bottom edge: the shadow, rotated along with it, must point back down. */
 .paperclip.atBottomLeft,
 .paperclip.atBottomRight {
   filter: drop-shadow(0 -1px 1px rgba(43, 38, 32, 0.32));
 }
 
-/* ===== Encres de fixation (`attachInk`) — doivent rester après les fixations :
-   la classe d'encre posée sur une fixation l'emporte alors sur sa matière par
-   défaut (ambre du scotch, acier de l'agrafe, charbon de la punaise, acier nu
-   du trombone — qu'une encre gaine de plastique). ===== */
+/* ===== Fastener inks (`attachInk`) — must stay after the fasteners: the ink
+   class set on a fastener then wins over its default material (the tape's
+   amber, the staple's steel, the pushpin's charcoal, the paperclip's bare
+   steel — which an ink coats in plastic). ===== */
 .black {
   --att-ink: var(--visa-black);
 }

@@ -12,7 +12,7 @@ export type StampShape =
   | "triangle"
   | "diamond"
   | "octagon"
-  | "trapeze"
+  | "trapezoid"
   | "postage"
   | "banner";
 export type StampInk =
@@ -26,46 +26,48 @@ export const STAMP_SHAPES: StampShape[] = [
   "triangle",
   "diamond",
   "octagon",
-  "trapeze",
+  "trapezoid",
   "postage",
   "banner",
 ];
 
 /**
- * Tampon « visa » — signature visuelle du carnet. Chaque tampon porte
- * obligatoirement un motif illustré du pays : dessin de la bibliothèque
- * interne, sinon silhouette du pays (si `@atlas-gourmand/ui/country-maps`
- * est importé), sinon rose des vents. Les textes sont contraints dans les
- * bordures (réduction + compression), et suivent la bordure sur les formes
- * complexes (arcs inscrits, bords du triangle). L'usure de l'encre est
- * déterministe : la graine dérive du pays/région, deux tampons ne sont
- * jamais usés pareil mais chaque tampon est stable entre rendus.
- * @startingPoint section="Tampons" subtitle="10 formes × 9 encres, motif du pays, encre usée à 2 niveaux" viewport="820x560"
+ * "Visa" stamp — the journal's visual signature. Every stamp must carry
+ * an illustrated motif of the country: a drawing from the internal
+ * library, else the country's silhouette (if `@atlas-gourmand/ui/country-maps`
+ * is imported), else a compass rose. The texts are constrained inside the
+ * borders (downsizing + compression), and follow the border on complex
+ * shapes (inscribed arcs, edges of the triangle). The ink wear is
+ * deterministic: the seed derives from the country/region, no two stamps are
+ * ever worn alike, yet each stamp stays stable across renders.
+ * @startingPoint section="Stamps" subtitle="10 shapes × 9 inks, country motif, worn ink at 2 levels" viewport="820x560"
  */
 export interface StampProps {
-  /** Forme : "round" (défaut) | "rect" | "oval" | "hex" | "triangle" | "diamond" | "octagon" | "trapeze" | "postage" | "banner" */
+  /** Shape: "round" (default) | "rect" | "oval" | "hex" | "triangle" | "diamond" | "octagon" | "trapezoid" | "postage" | "banner" */
   shape?: StampShape;
-  /** Encre : "red" | "blue" | "green" | "purple" | "sepia" | "teal" | "rust" | "black" | "bordeaux" — une seule encre par tampon */
+  /** Ink: "red" | "blue" | "green" | "purple" | "sepia" | "teal" | "rust" | "black" | "bordeaux" — a single ink per stamp */
   ink?: StampInk;
-  /** Pays, en capitales sur le tampon (ex: "Việt Nam") */
+  /** The country's identity: ISO 3166-1 alpha-2 code, any case (e.g. "VN") — picks the motif */
+  countryCode: string;
+  /** Country as printed, in capitals on the stamp — the journal's spelling (e.g. "Việt Nam") */
   country: string;
-  /** Région/ville (ex: "Hanoï") */
+  /** Region/city (e.g. "Hanoï") */
   region?: string;
-  /** Motif illustré — id de la bibliothèque ; défaut : motif du pays, puis silhouette carte, puis rose des vents */
+  /** Illustrated motif — library id; default: the country's motif, then its map silhouette, then the compass rose */
   motif?: StampMotifId;
-  /** Code fictif façon visa (ex: "HAN · VN") — défaut dérivé du pays/région ; "" pour le masquer */
+  /** Fictional visa-style code (e.g. "HAN · VN") — defaults to one derived from the country/region; "" hides it */
   code?: string;
-  /** Rayon d'angle des formes à bords droits (rect, hex, triangle, diamond, octagon, trapeze, banner). Défaut selon la forme */
+  /** Corner radius of the straight-edged shapes (rect, hex, triangle, diamond, octagon, trapezoid, banner). Default depends on the shape */
   radius?: number;
-  /** Largeur souhaitée en px (défaut selon la forme) — plafonnée par la largeur du conteneur */
+  /** Desired width in px (default depends on the shape) — capped by the container's width */
   size?: number;
-  /** Rotation degrés — utiliser --tilt-1..3 (−3 à 2) */
+  /** Rotation in degrees — use --tilt-1..3 (−3 to 2) */
   tilt?: number;
-  /** Encre usée : true = "light" (défaut) | "heavy" (usure marquée + double frappe fantôme) | false = rendu net */
+  /** Worn ink: true = "light" (default) | "heavy" (heavy wear + ghost double strike) | false = clean render */
   worn?: boolean | "light" | "heavy";
-  /** Animation « coup de tampon » à l'apparition */
+  /** "Stamp strike" animation on appearance */
   animate?: boolean;
-  /** Remplace le motif illustré par un symbole custom (icône Lucide) — il reçoit la même usure d'encre */
+  /** Replaces the illustrated motif with a custom symbol (Lucide icon) — it gets the same ink wear */
   children?: ReactNode;
   style?: CSSProperties;
 }
@@ -100,9 +102,9 @@ const T: CSSProperties = {
 const T2: CSSProperties = { ...T, fontWeight: 600 };
 
 /**
- * Taille de police pour tenir dans `budget` px (≈ `factor` em/glyphe +
- * interlettrage) ; si l'estimation frôle le budget, `textLength` comprime le
- * rendu pour garantir zéro débordement quelle que soit la police chargée.
+ * Font size that fits within `budget` px (≈ `factor` em/glyph + letter-spacing);
+ * if the estimate comes close to the budget, `textLength` compresses the
+ * rendering to guarantee zero overflow whatever font is loaded.
  */
 function fitText(text: string, maxFs: number, budget: number, ls: number, factor = 0.72) {
   const n = Math.max(1, text.length);
@@ -151,7 +153,7 @@ function FitText({
   );
 }
 
-/** Texte le long d'un chemin (arc inscrit ou bord de forme), taille contrainte. */
+/** Text along a path (inscribed arc or shape edge), size constrained. */
 function PathText({
   id,
   d,
@@ -182,7 +184,7 @@ function PathText({
   );
 }
 
-/** Étoile pleine à 4 branches — séparateur d'anneau. */
+/** Solid 4-pointed star — ring separator. */
 const star = (x: number, y: number, r: number) => (
   <path
     d={`M${x} ${y - r} L${x + r * 0.28} ${y - r * 0.28} L${x + r} ${y} L${x + r * 0.28} ${y + r * 0.28} L${x} ${y + r} L${x - r * 0.28} ${y + r * 0.28} L${x - r} ${y} L${x - r * 0.28} ${y - r * 0.28} Z`}
@@ -191,7 +193,7 @@ const star = (x: number, y: number, r: number) => (
   />
 );
 
-/** Réglages d'usure par niveau : déplacement des traits, mouchetis, pression. */
+/** Wear settings per level: stroke displacement, speckle, pressure. */
 const WEAR = {
   light: { disp: 1.4, grain: [2.5, -0.35], press: [1.2, 0.25] },
   heavy: { disp: 2.2, grain: [3, -0.7], press: [1.6, -0.05] },
@@ -199,10 +201,10 @@ const WEAR = {
 } as const;
 
 /**
- * Filtre « encre usée » — trois bruits superposés, tous déterministes (la
- * graine dérive du pays/région) : déplacement des traits (bords rugueux,
- * bavure sans flou), mouchetis fin (le papier absorbe mal par endroits) et
- * nappes larges plus pâles (pression inégale du coup de tampon).
+ * "Worn ink" filter — three layered noises, all deterministic (the
+ * seed derives from the country/region): stroke displacement (rough edges,
+ * bleed without blur), fine speckle (the paper absorbs poorly in places) and
+ * broad paler patches (uneven pressure of the stamp strike).
  */
 function WearFilter({
   id,
@@ -213,7 +215,7 @@ function WearFilter({
   id: string;
   seed: number;
   level: keyof typeof WEAR;
-  /** px par unité du viewBox — ramène grain et bavure à l'échelle du rendu quand le filtre s'applique hors SVG (symbole custom, en pixels CSS) */
+  /** px per viewBox unit — brings grain and bleed back to the rendered scale when the filter applies outside the SVG (custom symbol, in CSS pixels) */
   k?: number;
 }) {
   const { disp, grain, press } = WEAR[level];
@@ -261,7 +263,7 @@ function WearFilter({
   );
 }
 
-/** Code fictif façon visa : 3 lettres de la ville · initiales du pays. */
+/** Fictional visa-style code: 3 letters of the city · the country's initials. */
 function defaultCode(country: string, region?: string): string {
   const up = (s: string) =>
     normalizeName(s)
@@ -281,7 +283,7 @@ function defaultCode(country: string, region?: string): string {
 
 const rnd = (v: number) => Math.round(v * 10) / 10;
 
-/** Polygone à angles arrondis (quadratiques aux sommets). */
+/** Polygon with rounded corners (quadratic curves at the vertices). */
 function roundedPolyPath(pts: Array<[number, number]>, r: number): string {
   if (r <= 0) return "M" + pts.map(([x, y]) => `${rnd(x)} ${rnd(y)}`).join("L") + "Z";
   const n = pts.length;
@@ -304,7 +306,7 @@ function roundedPolyPath(pts: Array<[number, number]>, r: number): string {
   return d + "Z";
 }
 
-/** Bord dentelé de timbre-poste (bosses demi-circulaires vers l'extérieur). */
+/** Scalloped postage-stamp edge (semicircular bumps pointing outward). */
 function scallopRect(
   x: number,
   y: number,
@@ -343,7 +345,7 @@ const DEFAULT_W: Record<StampShape, number> = {
   triangle: 175,
   diamond: 170,
   octagon: 165,
-  trapeze: 195,
+  trapezoid: 195,
   postage: 155,
   banner: 215,
 };
@@ -355,7 +357,7 @@ const VIEWBOX: Record<StampShape, [number, number]> = {
   triangle: [200, 170],
   diamond: [200, 200],
   octagon: [200, 200],
-  trapeze: [240, 170],
+  trapezoid: [240, 170],
   postage: [200, 240],
   banner: [260, 182],
 };
@@ -369,9 +371,9 @@ const DEFAULT_RADIUS: Record<StampShape, number> = {
   triangle: 4,
   diamond: 3,
   octagon: 3,
-  trapeze: 4,
+  trapezoid: 4,
 };
-/** Zone du motif par forme : translate(x y) scale(s) d'un repère 100×100. */
+/** Motif area per shape: translate(x y) scale(s) of a 100×100 frame. */
 const MOTIF_BOX: Record<StampShape, { x: number; y: number; s: number }> = {
   round: { x: 54, y: 54, s: 0.92 },
   rect: { x: 16, y: 23, s: 1.14 },
@@ -380,7 +382,7 @@ const MOTIF_BOX: Record<StampShape, { x: number; y: number; s: number }> = {
   triangle: { x: 74.5, y: 101, s: 0.51 },
   diamond: { x: 68, y: 53, s: 0.64 },
   octagon: { x: 57, y: 61, s: 0.86 },
-  trapeze: { x: 78, y: 29, s: 0.84 },
+  trapezoid: { x: 78, y: 29, s: 0.84 },
   postage: { x: 50, y: 73, s: 1 },
   banner: { x: 87, y: 25, s: 0.86 },
 };
@@ -388,6 +390,7 @@ const MOTIF_BOX: Record<StampShape, { x: number; y: number; s: number }> = {
 export function Stamp({
   shape = "round",
   ink = "red",
+  countryCode,
   country = "",
   region = "",
   motif,
@@ -405,9 +408,11 @@ export function Stamp({
   const cls = `${styles.stamp}${wornLevel ? ` ${styles.worn}` : ""}${animate ? ` ${styles.animate}` : ""}`;
   const cc = "currentColor";
 
-  const curatedId = motif ?? resolveCuratedMotifId(country);
-  const mapD = curatedId ? undefined : lookupCountryMap(country);
-  const motifId: StampMotifId = curatedId ?? "boussole";
+  // The code picks the motif; the printed name seeds the wear — it's content, and a
+  // stamp must wear the same way whatever the code that identifies its country.
+  const curatedId = motif ?? resolveCuratedMotifId(countryCode);
+  const mapD = curatedId ? undefined : lookupCountryMap(countryCode);
+  const motifId: StampMotifId = curatedId ?? "compass";
   const seed = hashStr(normalizeName(country + (region || "")));
   const codeText = code ?? defaultCode(country, region || undefined);
   const sub = [region, codeText].filter(Boolean).join(" · ");
@@ -418,7 +423,7 @@ export function Stamp({
   const rad = radius ?? DEFAULT_RADIUS[shape];
   const w = size || DEFAULT_W[shape];
   const h = Math.round(w * (vh / vw));
-  /** px par unité du viewBox — échelle de rendu du tampon. */
+  /** px per viewBox unit — the stamp's rendering scale. */
   const k = w / vw;
 
   const motifArt = () => {
@@ -426,7 +431,7 @@ export function Stamp({
     const tf = `translate(${box.x} ${box.y}) scale(${box.s})`;
     if (mapD) {
       return (
-        <g data-motif="carte-monde" transform={tf}>
+        <g data-motif="country-map" transform={tf}>
           <path
             d={mapD}
             fill={SOFT_INKS[ink] ?? "none"}
@@ -452,13 +457,13 @@ export function Stamp({
     );
   };
 
-  // Décalage/rotation de la double frappe fantôme — dérivés de la graine
-  // pour que chaque tampon rebondisse différemment.
+  // Offset/rotation of the ghost double strike — derived from the seed
+  // so that each stamp bounces differently.
   const ghostDx = 2.5 + (seed % 5);
   const ghostDy = -(1.5 + ((seed >> 3) % 4));
   const ghostRot = (((seed >> 5) % 7) - 3) * 0.4;
-  // Le symbole custom vit hors du SVG : sa rotation autour du centre du
-  // tampon se ramène à une rotation sur place + une translation, en px CSS.
+  // The custom symbol lives outside the SVG: its rotation around the stamp's
+  // center boils down to an in-place rotation + a translation, in CSS px.
   const gr = (ghostRot * Math.PI) / 180;
   const mx = box.x + 50 * box.s - vw / 2;
   const my = box.y + 50 * box.s - vh / 2;
@@ -466,8 +471,8 @@ export function Stamp({
   const childDy = (ghostDy + mx * Math.sin(gr) + my * Math.cos(gr) - my) * k;
 
   /**
-   * Symbole custom — hors SVG (React arbitraire), donc usé par filtre CSS :
-   * même graine et mêmes réglages que le tampon, à l'échelle pixel près.
+   * Custom symbol — outside the SVG (arbitrary React), so worn by a CSS filter:
+   * same seed and same settings as the stamp, save for the pixel scale.
    */
   const customSymbol = (variant: "ink" | "ghost") => (
     <span
@@ -497,8 +502,8 @@ export function Stamp({
       aria-label={`Tampon ${country}${region ? `, ${region}` : ""}`}
       data-shape={shape}
       style={{
-        // `size` est une taille souhaitée, pas un plancher : dans un conteneur
-        // plus étroit le tampon se réduit et le ratio du viewBox tient la hauteur.
+        // `size` is a desired size, not a floor: in a narrower container
+        // the stamp shrinks and the viewBox ratio holds the height.
         width: w,
         maxWidth: "100%",
         aspectRatio: `${vw} / ${vh}`,
@@ -773,7 +778,7 @@ export function Stamp({
     );
   }
 
-  if (shape === "trapeze") {
+  if (shape === "trapezoid") {
     const outer: Array<[number, number]> = [
       [52, 8],
       [188, 8],
@@ -851,7 +856,7 @@ export function Stamp({
     );
   }
 
-  // round (défaut)
+  // round (default)
   return wrap(
     <>
       <circle cx="100" cy="100" r="93" fill="none" stroke={cc} strokeWidth="3.5" />

@@ -9,16 +9,16 @@ import {
 } from "@atlas-gourmand/ui";
 
 const meta: Meta<typeof PortionCalculator> = {
-  title: "Recette/PortionCalculator",
+  title: "Recipe/PortionCalculator",
   component: PortionCalculator,
   parameters: {
     layout: "padded",
     docs: {
       description: {
         component:
-          "Stepper « pour combien de personnes » (1–16). À coupler avec `IngredientList` : passer la valeur en `servings`. " +
-          "Un seul stepper par recette, même quand les ingrédients sont découpés en sous-préparations — " +
-          "tout le bloc se recalcule d'un seul geste.",
+          '"How many people" stepper (1–16). Pair it with `IngredientList`: pass the value as `servings`. ' +
+          "A single stepper per recipe, even when the ingredients are split into sub-preparations — " +
+          "the whole block rescales in a single gesture.",
       },
     },
   },
@@ -28,9 +28,9 @@ type Story = StoryObj<typeof PortionCalculator>;
 
 export const Simple: Story = {};
 
-export const AvecIngredients: Story = {
-  name: "Avec liste d'ingrédients",
-  render: function AvecIngredients() {
+export const WithIngredients: Story = {
+  name: "With ingredient list",
+  render: function WithIngredients() {
     const [n, setN] = useState(4);
     return (
       <Card style={{ maxWidth: 420 }}>
@@ -42,9 +42,9 @@ export const AvecIngredients: Story = {
   },
 };
 
-export const AvecSousPreparations: Story = {
-  name: "Avec sous-préparations",
-  render: function AvecSousPreparations() {
+export const WithSubPreparations: Story = {
+  name: "With sub-preparations",
+  render: function WithSubPreparations() {
     const [n, setN] = useState(4);
     return (
       <Card style={{ maxWidth: 420 }}>

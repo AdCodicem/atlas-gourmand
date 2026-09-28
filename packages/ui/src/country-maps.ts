@@ -1,7 +1,7 @@
-// Point d'entrée opt-in `@atlas-gourmand/ui/country-maps` (~200 Ko de tracés).
-// L'importer enregistre les silhouettes des pays du monde auprès de `Stamp` :
-// tout pays sans motif dessiné main reçoit alors sa carte plutôt que la rose
-// des vents. Silhouettes dérivées de mapsicon (© djaiss, attribution requise).
+// Opt-in entry point `@atlas-gourmand/ui/country-maps` (~200 KB of paths).
+// Importing it registers the silhouettes of the world's countries with `Stamp`:
+// any country without a hand-drawn motif then gets its map instead of the compass
+// rose. Silhouettes derived from mapsicon (© djaiss, attribution required).
 import { COUNTRY_MAP_PATHS } from "./components/stamps/country-maps.generated";
 import { registerCountryMaps } from "./components/stamps/motifs";
 

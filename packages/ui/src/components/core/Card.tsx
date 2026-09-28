@@ -1,15 +1,15 @@
 import type { HTMLAttributes } from "react";
 import styles from "./Card.module.css";
 
-/** Carte papier — surface de base du carnet. */
+/** Paper card — the journal's base surface. */
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
-  /** Padding 24px (défaut true) */
+  /** 24px padding (default true) */
   padded?: boolean;
-  /** Lift au survol (cartes cliquables) */
+  /** Lift on hover (clickable cards) */
   hover?: boolean;
-  /** Variante pointillés « itinéraire » sur fond page */
+  /** "Itinerary" dotted-line variant on the page background */
   dashed?: boolean;
-  /** Rotation en degrés (objets « collés », ex: -3) */
+  /** Rotation in degrees ("pasted" objects, e.g. -3) */
   tilt?: number;
 }
 
@@ -23,7 +23,7 @@ export function Card({
   children,
   ...rest
 }: CardProps) {
-  // `className` se compose avec les classes de la carte au lieu de les remplacer.
+  // `className` composes with the card's classes instead of replacing them.
   const cls = `${styles.card}${padded ? ` ${styles.pad}` : ""}${hover ? ` ${styles.hover}` : ""}${
     dashed ? ` ${styles.dashed}` : ""
   }${className ? ` ${className}` : ""}`;

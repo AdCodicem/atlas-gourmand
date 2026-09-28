@@ -4,22 +4,22 @@ import { formatLine, type BasketLine } from "./basket";
 import styles from "./ShoppingList.module.css";
 
 /**
- * Liste de courses cochable — les articles cochés sont barrés.
+ * A shopping list you can check off — checked items are struck through.
  *
- * Elle affiche un panier déjà fusionné (`addToBasket`) : une ligne par denrée, quelles que
- * soient les recettes qui l'ont apportée, et les quantités additionnées. Rien n'est
- * recalculé ici — la mise à l'échelle a eu lieu à l'ajout, l'arrondi a lieu à l'affichage.
+ * It shows an already merged basket (`addToBasket`): one line per foodstuff, whichever
+ * recipes brought it in, with the quantities summed. Nothing is recomputed here — scaling
+ * happened at add time, rounding happens at display time.
  */
 export interface ShoppingListProps {
-  /** Défaut « Liste de courses » */
+  /** Default « Liste de courses » */
   title?: string;
-  /** Le panier fusionné — `BasketLine[]`, pas les ingrédients bruts d'une recette */
+  /** The merged basket — `BasketLine[]`, not a recipe's raw ingredients */
   items: BasketLine[];
-  /** Refs cochées à chaque changement */
+  /** Checked refs, on every change */
   onChange?: (checkedRefs: string[]) => void;
-  /** Pose un retrait sur chaque ligne — sans lui, la liste ne se dégarnit pas */
+  /** Puts a remove button on every line — without it, the list never thins out */
   onRemove?: (ref: string) => void;
-  /** Pose « Tout effacer » en pied de liste */
+  /** Puts « Tout effacer » (clear all) at the foot of the list */
   onClear?: () => void;
   style?: CSSProperties;
 }
@@ -40,8 +40,8 @@ export function ShoppingList({
     setChecked(next);
     onChange?.([...next]);
   };
-  // Une ligne retirée ne doit pas laisser sa coche derrière elle : au prochain
-  // ajout de la même denrée, elle reviendrait barrée d'avance.
+  // A removed line must not leave its check mark behind: the next time the same
+  // foodstuff is added, it would come back already struck through.
   const remove = (ref: string) => {
     if (checked.has(ref)) {
       const next = new Set(checked);
@@ -90,8 +90,8 @@ export function ShoppingList({
                     ))}
                   </span>{" "}
                   {name}
-                  {line.notes.map((n) => (
-                    <em key={n} className={styles.nuance}>
+                  {line.notes.map((n, i) => (
+                    <em key={i} className={styles.nuance}>
                       {" "}
                       {n}
                     </em>

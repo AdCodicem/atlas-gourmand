@@ -1,28 +1,28 @@
 :root {
-  /* ===== Base — papiers (fonds chauds, carnet) ===== */
-  --paper-0: #fcf9f1; /* crème claire — cartes */
-  --paper-1: #f5eedd; /* page — fond principal */
-  --paper-2: #ece0c6; /* kraft clair — insets, fonds de section */
-  --paper-3: #dfcfa9; /* kraft — bandeaux, séparateurs forts */
+  /* ===== Base — papers (warm backgrounds, travel journal) ===== */
+  --paper-0: #fcf9f1; /* light cream — cards */
+  --paper-1: #f5eedd; /* page — main background */
+  --paper-2: #ece0c6; /* light kraft — insets, section backgrounds */
+  --paper-3: #dfcfa9; /* kraft — bands, strong dividers */
 
-  /* ===== Base — encres (textes) ===== */
-  --ink-900: #2b2620; /* encre principale */
-  --ink-700: #4c4335; /* encre secondaire */
-  --ink-500: #7c6f5a; /* sépia atténué */
-  --ink-300: #b3a78c; /* estompé, filigranes */
+  /* ===== Base — inks (text) ===== */
+  --ink-900: #2b2620; /* main ink */
+  --ink-700: #4c4335; /* secondary ink */
+  --ink-500: #7c6f5a; /* muted sepia */
+  --ink-300: #b3a78c; /* faded, watermarks */
 
-  /* ===== Encres de tampon — même luminosité/chroma, teintes variées ===== */
-  --visa-red: oklch(52% 0.13 33); /* vermillon — accent principal */
-  --visa-blue: oklch(52% 0.1 240); /* bleu passeport */
-  --visa-green: oklch(52% 0.1 145); /* vert douane */
-  --visa-purple: oklch(52% 0.1 310); /* violet consulat */
-  --visa-sepia: oklch(52% 0.065 63); /* brun archive — vieux registres */
-  --visa-teal: oklch(52% 0.09 200); /* bleu pétrole — tampon maritime */
-  --visa-rust: oklch(54% 0.115 50); /* ocre rouille — terre cuite */
-  --visa-black: oklch(32% 0.012 60); /* charbon chaud — jamais de noir pur */
-  --visa-bordeaux: oklch(45% 0.105 10); /* rouge vin — plus sombre que le vermillon */
+  /* ===== Stamp inks — same lightness/chroma, varied hues ===== */
+  --visa-red: oklch(52% 0.13 33); /* vermilion — primary accent */
+  --visa-blue: oklch(52% 0.1 240); /* passport blue */
+  --visa-green: oklch(52% 0.1 145); /* customs green */
+  --visa-purple: oklch(52% 0.1 310); /* consulate purple */
+  --visa-sepia: oklch(52% 0.065 63); /* archive brown — old ledgers */
+  --visa-teal: oklch(52% 0.09 200); /* petrol blue — maritime stamp */
+  --visa-rust: oklch(54% 0.115 50); /* rust ocher — terracotta */
+  --visa-black: oklch(32% 0.012 60); /* warm charcoal — never pure black */
+  --visa-bordeaux: oklch(45% 0.105 10); /* wine red — darker than the vermilion */
 
-  /* Variantes claires (fonds de badge/chip teintés) */
+  /* Light variants (tinted badge/chip backgrounds) */
   --visa-red-soft: oklch(94% 0.025 33);
   --visa-blue-soft: oklch(94% 0.02 240);
   --visa-green-soft: oklch(94% 0.02 145);
@@ -33,16 +33,16 @@
   --visa-black-soft: oklch(94% 0.006 60);
   --visa-bordeaux-soft: oklch(94% 0.02 10);
 
-  /* ===== Lignes & bordures ===== */
-  --line-soft: #dccfae; /* filets discrets */
-  --line-ink: #4c4335; /* filets encre (cadres, inputs) */
+  /* ===== Lines & borders ===== */
+  --line-soft: #dccfae; /* subtle rules */
+  --line-ink: #4c4335; /* ink rules (frames, inputs) */
 
-  /* ===== Alias sémantiques ===== */
+  /* ===== Semantic aliases ===== */
   --surface-page: var(--paper-1);
   --surface-card: var(--paper-0);
   --surface-inset: var(--paper-2);
   --surface-band: var(--paper-3);
-  --surface-ink: var(--ink-900); /* blocs inversés (footer, tooltip) */
+  --surface-ink: var(--ink-900); /* inverted blocks (footer, tooltip) */
 
   --text-body: var(--ink-900);
   --text-secondary: var(--ink-700);

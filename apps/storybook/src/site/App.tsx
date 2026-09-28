@@ -8,7 +8,7 @@ import {
 import { Footer, Header, type ScreenId } from "./Header";
 import { Home } from "./Home";
 import { Recipe, RECIPE_ID } from "./Recipe";
-import { Carte } from "./Carte";
+import { MapScreen } from "./MapScreen";
 import { Explore } from "./Explore";
 import { Search } from "./Search";
 import { Profile } from "./Profile";
@@ -17,14 +17,14 @@ import s from "./site.module.css";
 
 export function App() {
   const [screen, setScreen] = useState<ScreenId>("home");
-  // Le carnet du visiteur : les recettes tamponnées, la plus fraîche en tête.
-  // C'est la seule donnée que les écrans se partagent — elle nourrit le bloc de
-  // fin de recette, les cartes de listing et le profil.
+  // The visitor's journal: the stamped recipes, most recent first.
+  // It is the only piece of data the screens share — it feeds the block at the
+  // end of a recipe, the listing cards and the profile.
   const [cooked, setCooked] = useState<CookedStamp[]>([]);
-  // La liste de courses : elle traverse les écrans comme le carnet, et elle arrive déjà
-  // garnie d'une visite précédente — c'est là que l'addition des recettes se voit.
+  // The shopping list: it travels across screens like the journal, and it arrives already
+  // filled from a previous visit — that is where the recipes adding up shows.
   const [basket, setBasket] = useState<BasketLine[]>(startingBasket);
-  // Chaque ajout s'additionne : repasser sur une recette y remet la même dose.
+  // Every add sums: going back over a recipe puts the same amount in again.
   const fill = (items: Ingredient[], servings: number, baseServings: number) =>
     setBasket((b) => addToBasket(b, items, { pantry, servings, baseServings }));
   const go = (id: ScreenId) => {
@@ -32,7 +32,7 @@ export function App() {
     window.scrollTo(0, 0);
   };
   const openRecipe = () => go("recipe");
-  // Un carnet ne se dé-tamponne pas : le deuxième clic ne change rien.
+  // A journal can't be un-stamped: the second click changes nothing.
   const stamp = (id: string) =>
     setCooked((c) => (c.some((e) => e.id === id) ? c : [{ id, date: stampDate() }, ...c]));
   const isCooked = (id: string) => cooked.some((e) => e.id === id);
@@ -48,7 +48,7 @@ export function App() {
           onAddToBasket={fill}
         />
       )}
-      {screen === "map" && <Carte openRecipe={openRecipe} />}
+      {screen === "map" && <MapScreen openRecipe={openRecipe} />}
       {screen === "explore" && <Explore go={go} />}
       {screen === "search" && <Search openRecipe={openRecipe} isCooked={isCooked} />}
       {screen === "profile" && (

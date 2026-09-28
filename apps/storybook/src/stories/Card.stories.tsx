@@ -9,9 +9,9 @@ const meta: Meta<typeof Card> = {
     docs: {
       description: {
         component:
-          "Carte papier crème, la surface de base. `dashed` pour les encadrés pointillés, `tilt` pour l'effet collé (objets du carnet uniquement).\n\n" +
-          "Le padding suit la largeur de la carte — 24px dès 400px de large, resserré jusqu'à 14px sur les " +
-          "petites tuiles. `className` se combine avec les classes de la carte (elle ne les remplace pas).",
+          "Cream paper card, the base surface. `dashed` for dotted callout boxes, `tilt` for the pasted effect (journal objects only).\n\n" +
+          "The padding follows the card's width — 24px from 400px wide, tightening down to 14px on " +
+          "small tiles. `className` is combined with the card's classes (it doesn't replace them).",
       },
     },
   },
@@ -21,11 +21,10 @@ export default meta;
 type Story = StoryObj<typeof Card>;
 
 export const Simple: Story = {};
-export const Survolable: Story = {
+export const Hoverable: Story = {
   args: { hover: true, children: "Survole-moi : la carte se soulève." },
 };
-export const Pointillee: Story = {
-  name: "Pointillée",
+export const Dashed: Story = {
   args: { dashed: true, tilt: -1.5, children: "Note en marge, collée dans le carnet." },
 };
-export const SansPadding: Story = { args: { padded: false, children: "Contenu bord à bord." } };
+export const NoPadding: Story = { args: { padded: false, children: "Contenu bord à bord." } };

@@ -1,15 +1,15 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import styles from "./IconButton.module.css";
 
-/** Bouton carré icône seule (favoris, fermer, stepper…). */
+/** Square icon-only button (favorites, close, stepper…). */
 export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** "ghost" (défaut) | "outline" cadre encre */
+  /** "ghost" (default) | "outline" ink frame */
   variant?: "ghost" | "outline";
-  /** "md" 44px (défaut) | "sm" 36px */
+  /** "md" 44px (default) | "sm" 36px */
   size?: "md" | "sm";
-  /** Libellé accessible (aria-label + title) — obligatoire */
+  /** Accessible label (aria-label + title) — required */
   label: string;
-  /** L'icône (SVG Lucide) */
+  /** The icon (Lucide SVG) */
   children: ReactNode;
 }
 

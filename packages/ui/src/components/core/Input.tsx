@@ -2,15 +2,15 @@ import type { CSSProperties, InputHTMLAttributes, ReactNode } from "react";
 import field from "./field.module.css";
 import styles from "./Input.module.css";
 
-/** Champ texte avec label capitales, icône optionnelle, hint. */
+/** Text field with an uppercase label, optional icon, hint. */
 export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "style"> {
-  /** Label au-dessus, rendu en capitales espacées */
+  /** Label above, rendered in letter-spaced capitals */
   label?: string;
-  /** Aide sous le champ */
+  /** Help text below the field */
   hint?: string;
-  /** Icône Lucide affichée à gauche dans le champ */
+  /** Lucide icon shown on the left inside the field */
   icon?: ReactNode;
-  /** Style du conteneur */
+  /** Container style */
   style?: CSSProperties;
 }
 

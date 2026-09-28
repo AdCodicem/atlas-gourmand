@@ -1,11 +1,11 @@
 .frame {
-  /* Le cadre sert de conteneur : toute la géométrie du film suit sa largeur. */
+  /* The frame acts as the container: the whole film geometry follows its width. */
   container-type: inline-size;
-  /* Unité de dessin des fixations (attach.module.css) : le mm de film. */
+  /* Drawing unit of the fasteners (attach.module.css): the film millimeter. */
   --att-unit: var(--pf-mm);
-  /* Le bord dessiné est la bordure de 1px, au-delà de la boîte de remplissage
-     où se placent les fixations : le trombone s'y pince, sa languette arrière
-     disparaît derrière le cadre au lieu d'en recouvrir le filet. */
+  /* The drawn edge is the 1px border, beyond the padding box where the
+     fasteners are placed: the paperclip grips there, and its back tongue
+     disappears behind the frame instead of covering its rule. */
   --att-edge: -1px;
   position: relative;
   box-sizing: border-box;
@@ -18,9 +18,9 @@
   box-shadow: var(--shadow-card);
 }
 
-/* ===== Formats de film — cotes réelles du film, --pf-mm valant 1 mm =====
-   instax : film 54 × 86 mm, fenêtre 46 × 62 (5 haut, 4 côtés, bande 15, 4 bas)
-   wide   : film 108 × 86 mm, fenêtre 99 × 62 (5 haut, 4,5 côtés, bande 14,5, 4,5 bas) */
+/* ===== Film formats — the film's real dimensions, with --pf-mm worth 1 mm =====
+   instax: 54 × 86 mm film, 46 × 62 window (5 top, 4 sides, 15 band, 4 bottom)
+   wide:   108 × 86 mm film, 99 × 62 window (5 top, 4.5 sides, 14.5 band, 4.5 bottom) */
 .instax {
   width: 260px;
   --pf-mm: 1.8519cqw;
@@ -42,7 +42,7 @@
   padding: calc(5 * var(--pf-mm)) var(--pf-side) var(--pf-side);
 }
 
-/* Fenêtre image — rayée « croquis à venir » tant qu'il n'y a pas d'image. */
+/* Image window — striped "sketch to come" as long as there is no image. */
 .window {
   position: relative;
   box-sizing: border-box;
@@ -74,7 +74,7 @@
   text-align: center;
 }
 
-/* Bande basse du film — toujours présente, même sans légende. */
+/* The film's bottom band — always present, even without a caption. */
 .band {
   box-sizing: border-box;
   min-height: var(--pf-band);
@@ -91,11 +91,11 @@
   line-height: 1.25;
   text-align: center;
   color: var(--pf-ink);
-  /* Épaisseur du feutre : Patrick Hand n'a qu'une graisse, le trait la gonfle. */
+  /* Felt-tip weight: Patrick Hand has a single weight, the stroke thickens it. */
   -webkit-text-stroke: 0.4px currentColor;
 }
 
-/* ===== Encres du marqueur de la légende ===== */
+/* ===== Caption marker inks ===== */
 .black {
   --pf-ink: var(--visa-black);
 }

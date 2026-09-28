@@ -9,68 +9,91 @@ import { WORLD_COUNTRIES } from "../../world-map";
 registerWorldMap(WORLD_COUNTRIES);
 
 const places: MapPlace[] = [
-  { id: "pho", label: "Phở bò", lat: 21.03, lon: 105.85, country: "Việt Nam", region: "Hanoï" },
-  { id: "buncha", label: "Bún chả", lat: 21.02, lon: 105.84, country: "Việt Nam", region: "Hanoï" },
   {
-    id: "banhmi",
+    id: "pho-bo",
+    label: "Phở bò",
+    lat: 21.03,
+    lon: 105.85,
+    countryCode: "VN",
+    country: "Việt Nam",
+    region: "Hanoï",
+  },
+  {
+    id: "bun-cha",
+    label: "Bún chả",
+    lat: 21.02,
+    lon: 105.84,
+    countryCode: "VN",
+    country: "Việt Nam",
+    region: "Hanoï",
+  },
+  {
+    id: "banh-mi",
     label: "Bánh mì",
     lat: 10.78,
     lon: 106.7,
+    countryCode: "VN",
     country: "Việt Nam",
     region: "Hồ Chí Minh-Ville",
   },
   {
-    id: "mole",
+    id: "mole-poblano",
     label: "Mole poblano",
     lat: 19.04,
     lon: -98.2,
+    countryCode: "MX",
     country: "Mexique",
     region: "Puebla",
   },
 ];
 
 describe("AtlasMap", () => {
-  it("épingle un pays par recette au niveau du monde, pas une recette", () => {
+  it("pins countries, not recipes, at world level", () => {
     render(<AtlasMap places={places} />);
-    // Trois recettes vietnamiennes, une seule punaise — et c'est le pays qui
-    // est nommé, puisque c'est lui qu'un clic ouvrira.
+    // Three Vietnamese recipes, a single pushpin — and it's the country that
+    // is named, since that's what a click will open.
     expect(screen.getByText("Việt Nam")).toBeInTheDocument();
     expect(screen.getByText("+2")).toBeInTheDocument();
     expect(screen.queryByText("Phở bò")).not.toBeInTheDocument();
   });
 
-  it("garde la graphie du carnet, jamais celle du jeu de données", () => {
+  it("keeps the journal's spelling, never the dataset's", () => {
     render(<AtlasMap places={places} />);
-    // Natural Earth écrit « Viêt Nam » ; le contenu écrit « Việt Nam ».
+    // Natural Earth writes « Viêt Nam »; the content writes « Việt Nam ».
     expect(screen.getByText("Việt Nam")).toBeInTheDocument();
     expect(screen.queryByText("Viêt Nam")).not.toBeInTheDocument();
   });
 
-  it("descend d'un cran à chaque clic, jusqu'à choisir la recette", async () => {
+  it("names a country from the dataset when no recipe writes its name", () => {
+    render(<AtlasMap places={[{ ...places[3], country: undefined }]} />);
+    expect(screen.getByText("Mexique")).toBeInTheDocument();
+  });
+
+  it("goes down one rung per click, until it picks the recipe", async () => {
     const user = userEvent.setup();
     const onSelect = vi.fn();
     render(<AtlasMap places={places} onSelectPlace={onSelect} />);
 
     await user.click(screen.getByRole("button", { name: /Việt Nam, 3 recettes/ }));
-    expect(screen.getByText("Asie")).toBeInTheDocument(); // fil d'Ariane
+    expect(screen.getByText("Asie")).toBeInTheDocument(); // breadcrumb
 
     await user.click(screen.getByRole("button", { name: /Việt Nam, 3 recettes/ }));
-    expect(screen.getByText("Hanoï")).toBeInTheDocument(); // les régions du pays
+    expect(screen.getByText("Hanoï")).toBeInTheDocument(); // the country's regions
 
     await user.click(screen.getByRole("button", { name: /Hanoï, 2 recettes/ }));
-    expect(screen.getByText("Phở bò")).toBeInTheDocument(); // les recettes de la région
+    expect(screen.getByText("Phở bò")).toBeInTheDocument(); // the region's recipes
     expect(onSelect).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole("button", { name: /Phở bò/ }));
-    expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: "pho" }));
+    expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: "pho-bo" }));
   });
 
-  it("le fil d'Ariane remonte les crans franchis", async () => {
+  it("the breadcrumb climbs back up the rungs passed", async () => {
     const user = userEvent.setup();
     render(
       <AtlasMap
         places={places}
-        defaultView={{ level: "region", continent: "asia", country: "Việt Nam", region: "Hanoï" }}
+        defaultView={{ level: "region", continent: "asia", countryCode: "VN", region: "Hanoï" }}
       />,
     );
     expect(screen.getByText("Phở bò")).toBeInTheDocument();
@@ -78,7 +101,7 @@ describe("AtlasMap", () => {
     expect(screen.getByText("Mexique")).toBeInTheDocument();
   });
 
-  it("en mode contrôlé, la vue ne bouge que si l'écran la fait bouger", async () => {
+  it("in controlled mode, the view only moves if the screen moves it", async () => {
     const user = userEvent.setup();
     const onViewChange = vi.fn();
     const view: AtlasView = { level: "world" };
@@ -86,41 +109,41 @@ describe("AtlasMap", () => {
 
     await user.click(screen.getByRole("button", { name: /Việt Nam, 3 recettes/ }));
     expect(onViewChange).toHaveBeenCalledWith({ level: "continent", continent: "asia" });
-    // La carte n'a pas navigué toute seule : elle montre toujours le monde.
+    // The map didn't navigate on its own: it still shows the world.
     expect(screen.getByText("Mexique")).toBeInTheDocument();
   });
 
-  it("ne montre que le continent demandé", () => {
+  it("shows only the requested continent", () => {
     render(<AtlasMap places={places} defaultView={{ level: "continent", continent: "asia" }} />);
     expect(screen.getByText("Việt Nam")).toBeInTheDocument();
     expect(screen.queryByText("Mexique")).not.toBeInTheDocument();
   });
 
-  it("compte les recettes que le cadre n'a pas prises", () => {
+  it("counts the recipes the frame left out", () => {
     render(<AtlasMap places={places} maxPins={1} />);
-    // Une seule épingle affichée sur deux pays : la recette mexicaine manque.
+    // A single pin shown for two countries: the Mexican recipe is missing.
     expect(screen.getByText(/1 autre recette/)).toBeInTheDocument();
   });
 
-  it("teinte les pays qui portent une recette, et seulement eux", () => {
+  it("tints the countries that carry a recipe, and only those", () => {
     const { container } = render(<AtlasMap places={places} />);
     expect(container.querySelectorAll("path[data-visited]")).toHaveLength(2);
   });
 
-  it("wear={false} retire le pli du papier", () => {
+  it("wear={false} removes the paper's fold", () => {
     const { container: worn } = render(<AtlasMap places={places} />);
     const { container: clean } = render(<AtlasMap places={places} wear={false} />);
     const fold = (c: HTMLElement) => c.querySelectorAll("span[aria-hidden]").length;
     expect(fold(worn)).toBeGreaterThan(fold(clean));
   });
 
-  it("gradue les bords de la feuille en degrés", () => {
+  it("graduates the edges of the sheet in degrees", () => {
     render(<AtlasMap places={places} />);
     expect(screen.getByText("60°N")).toBeInTheDocument();
     expect(screen.getByText("30°E")).toBeInTheDocument();
   });
 
-  it("plante chaque épingle de travers, toujours du même angle", () => {
+  it("plants each pin crooked, always at the same angle", () => {
     const rot = (c: HTMLElement) =>
       [...c.querySelectorAll("[data-side] g[transform]")].map((g) => g.getAttribute("transform"));
     const { container: a } = render(<AtlasMap places={places} />);
@@ -129,44 +152,44 @@ describe("AtlasMap", () => {
     expect(rot(a).some((t) => !t?.startsWith("rotate(0 "))).toBe(true);
   });
 
-  it("respecte l'angle imposé par la recette", () => {
+  it("honors the angle set by the recipe", () => {
     const { container } = render(
       <AtlasMap places={[{ ...places[3], angle: 14 }]} defaultView={{ level: "world" }} />,
     );
     expect(container.querySelector('g[transform^="rotate(14 "]')).toBeInTheDocument();
   });
 
-  it("ne tient la photo que là où l'épingle vaut une seule recette", () => {
-    const marked = places.map((p) => (p.id === "mole" ? { ...p, photo: true } : p));
-    // Au monde, l'épingle mexicaine vaut tout le pays : pas de photo.
+  it("holds the photo only where the pin stands for a single recipe", () => {
+    const marked = places.map((p) => (p.id === "mole-poblano" ? { ...p, photo: true } : p));
+    // At world level, the Mexican pin stands for the whole country: no photo.
     const { container: world } = render(<AtlasMap places={marked} />);
     expect(world.querySelectorAll("[data-photo]")).toHaveLength(0);
 
-    const { container: pays } = render(
-      <AtlasMap places={marked} defaultView={{ level: "country", country: "Mexique" }} />,
+    const { container: country } = render(
+      <AtlasMap places={marked} defaultView={{ level: "country", countryCode: "MX" }} />,
     );
-    expect(pays.querySelectorAll("[data-photo]")).toHaveLength(1);
+    expect(country.querySelectorAll("[data-photo]")).toHaveLength(1);
   });
 
-  it("ne tient pas de photo à une recette qui n'en porte pas", () => {
+  it("holds no photo for a recipe that has none", () => {
     const { container } = render(
-      <AtlasMap places={places} defaultView={{ level: "country", country: "Mexique" }} />,
+      <AtlasMap places={places} defaultView={{ level: "country", countryCode: "MX" }} />,
     );
     expect(container.querySelectorAll("[data-photo]")).toHaveLength(0);
   });
 
-  it("donne à chaque pays son encre, stable et variée", () => {
+  it("gives each country its ink, stable and varied", () => {
     expect(countryInk("vn")).toBe(countryInk("vn"));
     const codes = ["vn", "mx", "ma", "gr", "pe", "jp", "th", "lb", "et", "it", "br", "za"];
     expect(new Set(codes.map(countryInk)).size).toBeGreaterThanOrEqual(4);
   });
 
-  it("les plis sont déterministes : même graine, mêmes plis", () => {
+  it("folds are deterministic: same seed, same folds", () => {
     const pos = (c: HTMLElement) =>
       (c.firstElementChild as HTMLElement).style.getPropertyValue("--fold-2");
-    const { container: a } = render(<AtlasMap places={places} seed="carnet" />);
-    const { container: b } = render(<AtlasMap places={places} seed="carnet" />);
-    const { container: c } = render(<AtlasMap places={places} seed="autre" />);
+    const { container: a } = render(<AtlasMap places={places} seed="journal" />);
+    const { container: b } = render(<AtlasMap places={places} seed="journal" />);
+    const { container: c } = render(<AtlasMap places={places} seed="other" />);
     expect(pos(a)).toBe(pos(b));
     expect(pos(a)).not.toBe(pos(c));
   });

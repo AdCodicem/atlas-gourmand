@@ -4,32 +4,34 @@ import { Tag, type TagInk } from "../core/Tag";
 import styles from "./RecipeCard.module.css";
 
 /**
- * Carte recette de listing — croquis + tampon visa débordant.
- * @startingPoint section="Recette" subtitle="Carte de listing avec tampon" viewport="360x330"
+ * Listing recipe card — sketch + overhanging visa stamp.
+ * @startingPoint section="Recipe" subtitle="Listing card with a stamp" viewport="360x330"
  */
 export interface RecipeCardProps {
-  /** Nom du plat en langue d'origine (diacritiques respectés) */
+  /** Dish name in its original language (diacritics respected) */
   title: string;
-  /** Description française courte */
+  /** Short French description */
   subtitle?: string;
-  /** Pays pour le tampon */
+  /** The stamp country's identity: ISO 3166-1 alpha-2 code, any case (« VN ») */
+  countryCode: string;
+  /** Country as printed on the stamp (« Việt Nam ») */
   country: string;
   region?: string;
-  /** Encre du tampon (défaut "red") */
+  /** Stamp ink (default "red") */
   ink?: StampInk;
-  /** Forme du tampon (défaut "round") */
+  /** Stamp shape (default "round") */
   stampShape?: StampShape;
-  /** Ex: "45 min" */
+  /** E.g. "45 min" */
   time?: string;
-  /** Icône horloge Lucide pour time */
+  /** Lucide clock icon for time */
   timeIcon?: ReactNode;
-  /** Chaînes ou { label, ink } */
+  /** Strings or { label, ink } */
   tags?: Array<string | { label: string; ink?: TagInk }>;
-  /** URL du croquis ; sinon placeholder rayé */
+  /** Sketch URL; otherwise the striped placeholder */
   image?: string;
-  /** Légende du placeholder (défaut = title) */
+  /** Placeholder caption (default = title) */
   imageNote?: string;
-  /** Recette déjà réalisée — mention manuscrite « fait ! » dans le coin libre du croquis */
+  /** Recipe already cooked — handwritten « fait ! » (done!) mark in the sketch's free corner */
   cooked?: boolean;
   onClick?: () => void;
   style?: CSSProperties;
@@ -38,6 +40,7 @@ export interface RecipeCardProps {
 export function RecipeCard({
   title,
   subtitle,
+  countryCode,
   country,
   region,
   ink = "red",
@@ -62,6 +65,7 @@ export function RecipeCard({
         {cooked && <span className={styles.done}>fait !</span>}
         <span className={styles.stamp}>
           <Stamp
+            countryCode={countryCode}
             country={country}
             region={region}
             ink={ink}

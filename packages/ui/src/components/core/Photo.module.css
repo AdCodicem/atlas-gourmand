@@ -1,21 +1,22 @@
-/* ===== Photo collée dans le carnet — tirage, page arrachée, carte postale =====
-   La figure tient deux choses : l'objet collé (.object) et, dessous, la légende
-   manuscrite écrite sur la page (figcaption). Les fixations vivent sur l'objet,
-   jamais sur la figure — sinon « bottom-* » se poserait sous la légende.
+/* ===== Photo pasted into the journal — print, torn-out page, postcard =====
+   The figure holds two things: the pasted object (.object) and, below it, the
+   handwritten caption written on the page (figcaption). The fasteners live on
+   the object, never on the figure — otherwise `bottom-*` would land below the
+   caption.
 
-   L'objet empile ses couches dans cet ordre : la feuille (.sheet) porte l'ombre
-   portée, le papier (.paper) la découpe (`clip-path`) et la dentelure (`mask`),
-   la plaque (.plate) la déchirure de l'encre — entre les deux déchirures, la
-   frange crème. L'ordre compte : `clip-path` et `mask` s'appliquent APRÈS
-   `filter` sur un même élément, l'ombre serait rognée avec le papier (même
-   leçon que StoryCard).
+   The object stacks its layers in this order: the sheet (.sheet) carries the
+   drop shadow, the paper (.paper) the cut (`clip-path`) and the deckle
+   (`mask`), the plate (.plate) the ink's tear — between the two tears, the
+   cream fringe. The order matters: `clip-path` and `mask` apply AFTER `filter`
+   on one element, so the shadow would be clipped along with the paper (same
+   lesson as StoryCard).
 
-   Matière photoréaliste d'un objet collé — plis, fibres, jaunissement,
-   rousseurs, virage sépia : elle relève de la règle des objets collés (readme,
-   VISUAL FOUNDATIONS), jamais étendue à une surface d'UI. D'où les quelques
-   couleurs en dur ci-dessous, du même ordre que celles des fixations. */
+   Photoreal material of a pasted object — creases, fibers, yellowing, foxing,
+   sepia toning: it falls under the pasted-objects rule (readme, VISUAL
+   FOUNDATIONS), never extended to a UI surface. Hence the few hardcoded colors
+   below, of the same kind as the fasteners'. */
 .photo {
-  /* La légende se mesure à la figure ; l'objet, lui, est son propre conteneur. */
+  /* The caption sizes itself against the figure; the object is its own container. */
   container-type: inline-size;
   box-sizing: border-box;
   display: block;
@@ -25,23 +26,23 @@
 
 .object {
   position: relative;
-  /* Le composant réagit à son conteneur, jamais au viewport. Les mesures de la
-     photo vivent donc sur ses enfants : un conteneur ne se cible pas lui-même. */
+  /* The component reacts to its container, never to the viewport. The photo's
+     measurements therefore live on its children: a container can't target itself. */
   container-type: inline-size;
-  /* Unité de dessin des fixations (attach.module.css), fluide comme celle de
-     la note : un trombone de 24 unités fait 53 px sur une vignette, 77 en grand. */
+  /* Drawing unit of the fasteners (attach.module.css), fluid like the note's:
+     a 24-unit paperclip is 53 px on a thumbnail, 77 at large size. */
   --att-unit: clamp(2.2px, 0.8cqi, 3.2px);
 }
 
-/* Le trombone se pince sur le bord dessiné : sur un côté arraché ou gondolé,
-   ce bord rentre de quelques px (`--ph-grip`, moyenne tirée de la découpe). */
+/* The paperclip grips the drawn edge: on a torn or rippled side, that edge
+   sits a few px inside (`--ph-grip`, an average taken from the cut). */
 .photo[data-edge="crumpled"]:not([data-postcard]) .object > [data-attach],
 .photo[data-torn-side="top"] .object > [data-at^="top"],
 .photo[data-torn-side="bottom"] .object > [data-at^="bottom"] {
   --att-edge: var(--ph-grip, 0px);
 }
 
-/* Ombre neutre de papier posé, qui épouse la découpe de l'enfant. */
+/* Neutral shadow of paper laid down, hugging the child's cut. */
 .sheet {
   filter: drop-shadow(0 1px 1px rgba(43, 38, 32, 0.12))
     drop-shadow(0 4px 10px rgba(43, 38, 32, 0.11));
@@ -49,10 +50,10 @@
 
 .paper {
   position: relative;
-  /* Plis et vieillissement se composent dans la photo, pas sur la page. */
+  /* Creases and aging composite within the photo, not onto the page. */
   isolation: isolate;
-  /* Le papier sous l'encre : il ne se voit que dans la frange d'une page
-     arrachée et dans la marge d'une carte postale. */
+  /* The paper under the ink: it only shows in the fringe of a torn-out page
+     and in the margin of a postcard. */
   background: var(--paper-0);
 }
 
@@ -60,7 +61,7 @@
   position: relative;
 }
 
-/* L'image — rayée « croquis à venir » tant qu'il n'y en a pas. */
+/* The picture — striped "sketch to come" as long as there isn't one. */
 .print {
   position: relative;
   overflow: hidden;
@@ -75,7 +76,7 @@
   width: 100%;
   height: auto;
 }
-/* Proportions imposées : la photo est recadrée, jamais déformée. */
+/* Forced proportions: the photo is cropped, never distorted. */
 .fill .img {
   height: 100%;
   object-fit: cover;
@@ -91,25 +92,25 @@
   text-align: center;
 }
 
-/* ===== Page arrachée — les fibres de la frange =====
-   Couche sous la plaque, découpée (clip-path en ligne) entre le bord et la
-   déchirure de l'encre : les fibres ne se montrent que dans la frange, même
-   là où la déchirure traverse la marge d'une carte postale. */
-.fibres {
+/* ===== Torn-out page — the fringe's fibers =====
+   A layer under the plate, cut (inline clip-path) between the edge and the
+   ink's tear: the fibers only show in the fringe, even where the tear crosses
+   a postcard's margin. */
+.fibers {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background: var(--paper-0);
 }
 
-/* ===== Froissé — bords cassés, centre lisible =====
-   Le relief de StoryCard, recentré sur le gris et composé en `soft-light` :
-   multiplié seul, il se perdrait dans l'image (voir crumple.tsx). Il court
-   dans une bande le long des bords qui s'efface vers le centre : la photo
-   reste nette là où on la regarde. La bande se mesure à l'objet, plus large
-   en « heavy » — mais jamais plus de 28 % d'un côté (le % d'un dégradé suit
-   sa propre ligne : la hauteur de haut en bas), pour qu'une photo basse
-   garde son centre. */
+/* ===== Crumpled — broken edges, legible center =====
+   StoryCard's relief, re-centered on gray and composited in `soft-light`:
+   multiplied alone, it would get lost in the picture (see crumple.tsx). It
+   runs in a band along the edges that fades out toward the center: the photo
+   stays sharp where you look at it. The band is sized against the object,
+   wider in "heavy" — but never more than 28% of a side (a gradient's % follows
+   its own line: the height, top to bottom), so that a short photo keeps its
+   center. */
 .crumple {
   --band: clamp(18px, 15cqi, 52px);
   position: absolute;
@@ -118,8 +119,8 @@
   pointer-events: none;
   background: var(--surface-card);
   mix-blend-mode: soft-light;
-  /* Quatre dégradés additionnés : opaques au bord, nuls à `--band` du bord.
-     Seul l'alpha d'un masque compte, la teinte n'y joue aucun rôle. */
+  /* Four gradients added together: opaque at the edge, zero at `--band` from
+     the edge. Only a mask's alpha counts, the hue plays no part in it. */
   --fade: min(var(--band), 28%);
   mask:
     linear-gradient(to right, var(--ink-900), transparent var(--fade)),
@@ -131,14 +132,14 @@
   --band: clamp(26px, 26cqi, 90px);
 }
 
-/* ===== Vieille carte postale =====
-   a) couleurs passées, virage sépia ; b) marge crème à bords dentelés ;
-   c) bords jaunis et rousseurs ; d) coins arrondis et usés, grain du papier. */
+/* ===== Old postcard =====
+   a) faded colors, sepia toning; b) cream margin with deckled edges;
+   c) yellowed edges and foxing; d) rounded, worn corners, paper grain. */
 .photo[data-postcard] .paper {
-  /* Marge crème autour de l'image. */
+  /* Cream margin around the picture. */
   --pc-m: clamp(8px, 4.8cqi, 20px);
-  /* Crans de la dentelure : pas, rayon de l'encoche, centre au-delà du bord.
-     `--dk-k` (graine) les resserre ou les écarte d'une carte à l'autre. */
+  /* Deckle notches: pitch, notch radius, center beyond the edge. `--dk-k`
+     (seed) tightens or spreads them from one card to the next. */
   --dk-p: calc(clamp(7px, 3cqi, 12px) * var(--dk-k, 1));
   --dk-r: calc(0.62 * var(--dk-p));
   --dk-o: calc(0.3 * var(--dk-p));
@@ -167,7 +168,7 @@
       var(--dk-on) var(--dk-r)
     )
     right / 100% var(--dk-p) no-repeat round;
-  /* Taches de rousseur : couleur ici, taille et place tirées de la graine. */
+  /* Foxing spots: color here, size and position drawn from the seed. */
   --fox-1: rgba(139, 92, 38, 0.3);
   --fox-2: rgba(139, 92, 38, 0.16);
   --pc-ink: color-mix(in oklch, var(--visa-sepia) 45%, var(--visa-black));
@@ -188,8 +189,8 @@
   padding: var(--pc-m);
 }
 
-/* Arrachée : le côté déchiré perd sa marge et sa dentelure — l'image va
-   jusqu'à la déchirure, frange comprise ; ses deux coins restent vifs. */
+/* Torn: the torn side loses its margin and its deckle — the picture runs up
+   to the tear, fringe included; its two corners stay sharp. */
 .photo[data-postcard][data-torn-side="top"] .paper {
   --dk-top: linear-gradient(var(--dk-on), var(--dk-on));
   border-top-left-radius: 0;
@@ -223,8 +224,8 @@
   padding-left: 0;
 }
 
-/* Couleurs passées : virage sépia, saturation et contraste en baisse — le
-   contraste abaissé remonte aussi les noirs et ternit les blancs. */
+/* Faded colors: sepia toning, lowered saturation and contrast — the lowered
+   contrast also lifts the blacks and dulls the whites. */
 .photo[data-postcard] .print {
   filter: sepia(0.5) saturate(0.7) contrast(0.88);
 }
@@ -232,7 +233,7 @@
   filter: sepia(0.82) saturate(0.62) contrast(0.8);
 }
 
-/* Légende imprimée de la carte, coin bas gauche, dans la marge sous l'image. */
+/* The card's printed caption, bottom-left corner, in the margin below the picture. */
 .printed {
   display: block;
   margin: calc(0.45 * var(--pc-m)) 0 calc(-0.35 * var(--pc-m));
@@ -243,26 +244,26 @@
   line-height: 1.25;
   color: var(--pc-ink);
 }
-/* Arrachée par le bas : la légende remonte dans la marge haute. */
+/* Torn along the bottom: the caption moves up into the top margin. */
 .printedTop {
   margin: calc(-0.35 * var(--pc-m)) 0 calc(0.45 * var(--pc-m));
 }
 
-/* Jaunissement, rousseurs, arêtes frottées et grain : une couche par-dessus
-   toute la carte, image comprise — une carte vieillit d'un seul tenant. */
+/* Yellowing, foxing, rubbed edges and grain: one layer over the whole card,
+   picture included — a card ages as a single piece. */
 .age {
   position: absolute;
   inset: 0;
-  /* Les couches posées sur la carte reprennent ses coins arrondis : sous un
-     masque, Chrome ne rogne pas les enfants au rayon du parent, et le
-     jaunissement redessinerait un angle vif. */
+  /* The layers laid over the card take on its rounded corners: under a
+     mask, Chrome doesn't clip children to the parent's radius, and the
+     yellowing would redraw a sharp corner. */
   border-radius: inherit;
   pointer-events: none;
   background:
     var(--foxing, none),
     radial-gradient(135% 130% at 50% 50%, transparent 56%, rgba(150, 112, 44, 0.15) 100%),
     var(--texture-paper);
-  /* Arête frottée, plus claire, puis la tranche brunie juste en dedans. */
+  /* Rubbed edge, lighter, then the browned edge just inside it. */
   box-shadow:
     inset 0 0 0 1px rgba(252, 249, 241, 0.45),
     inset 0 0 6px rgba(150, 112, 44, 0.18);
@@ -278,7 +279,7 @@
     inset 0 0 14px rgba(150, 112, 44, 0.34);
 }
 
-/* Porte-filtres : hors flux, invisible, jamais lu. */
+/* Filter holder: out of the flow, invisible, never read out. */
 .defs {
   position: absolute;
   width: 0;
@@ -286,12 +287,12 @@
   overflow: hidden;
 }
 
-/* ===== Légende manuscrite — sur la page, sous l'objet collé ===== */
+/* ===== Handwritten caption — on the page, below the pasted object ===== */
 .caption {
   margin: var(--space-3) 0 0;
   text-align: center;
 }
-/* Une fixation sur le bord bas dépasse sous la photo d'un tiers de trombone. */
+/* A fastener on the bottom edge sticks out below the photo by a third of a paperclip. */
 .photo[data-attach-low] .caption {
   margin-top: calc(9 * clamp(2.2px, 0.8cqi, 3.2px));
 }
@@ -302,11 +303,11 @@
   font-size: clamp(17px, 6.4cqi, 23px);
   line-height: 1.25;
   color: var(--ph-ink);
-  /* Épaisseur du feutre : Patrick Hand n'a qu'une graisse, le trait la gonfle. */
+  /* Felt-tip weight: Patrick Hand has a single weight, the stroke thickens it. */
   -webkit-text-stroke: 0.4px currentColor;
 }
 
-/* ===== Encres du marqueur de la légende ===== */
+/* ===== Caption marker inks ===== */
 .black {
   --ph-ink: var(--visa-black);
 }
@@ -335,13 +336,12 @@
   --ph-ink: var(--visa-bordeaux);
 }
 
-/* Contraste renforcé : les textures s'effacent — plis, fibres, jaunissement,
-   rousseurs, virage sépia ; la photo retrouve ses vraies couleurs. Les
-   découpes restent (déchirure, frange, dentelure, coins), comme la note garde
-   sa déchirure. */
+/* Increased contrast: the textures drop out — creases, fibers, yellowing,
+   foxing, sepia toning; the photo gets its true colors back. The cuts stay
+   (tear, fringe, deckle, corners), just as the note keeps its tear. */
 @media (prefers-contrast: more) {
   .crumple,
-  .fibres,
+  .fibers,
   .age {
     display: none;
   }

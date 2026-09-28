@@ -5,7 +5,7 @@ import { latAtY, lonAtX, project, type Box } from "./projection";
 import { CrumpleFilter, type CrumpleSettings } from "../core/crumple";
 import { hashStr, jitter, seededRandom } from "../../seed";
 
-/** Les neuf encres du carnet, telles qu'une épingle ou un pays peut les porter. */
+/** The journal's nine inks, as a pin or a country can carry them. */
 export type MapInk =
   "red" | "blue" | "green" | "purple" | "sepia" | "teal" | "rust" | "black" | "bordeaux";
 
@@ -36,41 +36,41 @@ export const INK_CLASS: Record<MapInk, string> = {
 export const sheetStyles = styles;
 
 /**
- * Encres bonnes à teinter un pays : les neuf, moins le charbon. C'est la seule
- * qui sorte de la règle des 52 % de luminosité (readme) ; en trait ou en tête
- * d'épingle elle tient, mais étalée sur un pays entier elle vire à l'aplat gris
- * et écrase tout ce qu'on pose dessus.
+ * Inks fit to tint a country: all nine, minus charcoal. It is the only one
+ * that breaks the 52% lightness rule (readme); as a line or a pin head it holds
+ * up, but spread over a whole country it turns into a flat gray and crushes
+ * everything laid on top of it.
  */
 const COUNTRY_INKS = MAP_INKS.filter((i) => i !== "black");
 
 /**
- * L'encre d'un pays, tirée de son code ISO : deux pays voisins ne se teintent
- * pas pareil, et un pays donné garde sa couleur d'une session à l'autre comme
- * d'un écran à l'autre. Elle ne dit rien de ses recettes — l'épingle, elle,
- * porte l'encre de la sienne.
+ * A country's ink, drawn from its ISO code: two neighboring countries don't get
+ * the same tint, and a given country keeps its color from one session to the
+ * next as from one screen to the next. It says nothing about its recipes — the
+ * pin, for its part, carries its own recipe's ink.
  */
 export function countryInk(cc: string): MapInk {
   return COUNTRY_INKS[hashStr(cc) % COUNTRY_INKS.length];
 }
 
-/** Inclinaison d'une punaise plantée à la main : toujours la même pour un lieu. */
+/** Tilt of a pushpin planted by hand: always the same for a given place. */
 export function pinAngle(seed: string): number {
   return jitter(`${seed}pin`, 8);
 }
 
-/* ===== Quadrillage ======================================================= */
+/* ===== Graticule ========================================================= */
 
-/** Pas possibles du quadrillage, en degrés — du plus large au plus fin. */
+/** Possible graticule steps, in degrees — from widest to finest. */
 const STEPS = [30, 20, 10, 5, 2, 1] as const;
 
 const label = (v: number, pos: string, neg: string) =>
   v === 0 ? "0°" : `${Math.abs(v)}°${v < 0 ? neg : pos}`;
 
 /**
- * Méridiens et parallèles du cadrage courant. Les lignes de Natural Earth sont
- * courbes : chacune est échantillonnée, pas tracée d'un trait. Le pas se resserre
- * avec le zoom — au monde entier tous les 30°, sur une région tous les degrés —
- * pour qu'il y ait toujours de quoi se repérer, jamais de quoi encombrer.
+ * Meridians and parallels of the current framing. Natural Earth's lines are
+ * curved: each one is sampled, not drawn in a single stroke. The step tightens
+ * with the zoom — every 30° for the whole world, every degree on a region — so
+ * that there is always enough to get your bearings, never enough to clutter.
  */
 function graticule(camera: Camera) {
   const [vx, vy, vw, vh] = camera.viewBox;
@@ -78,9 +78,9 @@ function graticule(camera: Camera) {
   const wx1 = (vx + vw - camera.tx) / camera.scale;
   const north = Math.min(89, latAtY((vy - camera.ty) / camera.scale));
   const south = Math.max(-89, latAtY((vy + vh - camera.ty) / camera.scale));
-  // La longitude que couvre une abscisse dépend de la latitude où on la lit :
-  // on se règle sur le bord le plus proche du pôle, là où les méridiens se
-  // serrent, sinon la fenêtre serait tronquée d'un côté.
+  // The longitude an x covers depends on the latitude it is read at: we go by
+  // the edge closest to the pole, where the meridians converge, otherwise the
+  // window would be cut short on one side.
   const edge = Math.abs(north) > Math.abs(south) ? north : south;
   const west = Math.max(-180, lonAtX(wx0, edge));
   const east = Math.min(180, lonAtX(wx1, edge));
@@ -120,7 +120,7 @@ function graticule(camera: Camera) {
   return { meridians, parallels, north };
 }
 
-/** Élargit un cadre jusqu'au format d'affichage, sans jamais le rogner. */
+/** Widens a frame to the display aspect ratio, never cropping it. */
 export function fitBox(b: Box, ratio: number): Box {
   const [x, y, w, h] = b;
   if (w / h > ratio) {
@@ -132,16 +132,16 @@ export function fitBox(b: Box, ratio: number): Box {
 }
 
 export interface Camera {
-  /** Cadre fixe du `viewBox` — le monde entier, au format de la feuille */
+  /** Fixed frame of the `viewBox` — the whole world, at the sheet's aspect ratio */
   viewBox: Box;
   scale: number;
   tx: number;
   ty: number;
-  /** Repère monde → pourcentages de la feuille */
+  /** World space → percentages of the sheet */
   toSheet(pt: readonly [number, number]): [number, number];
 }
 
-/** Le déplacement qui amène `frame` au centre de `viewBox`. */
+/** The translation that brings `frame` to the center of `viewBox`. */
 export function cameraOf(viewBox: Box, frame: Box): Camera {
   const scale = viewBox[2] / frame[2];
   const tx = viewBox[0] + viewBox[2] / 2 - scale * (frame[0] + frame[2] / 2);
@@ -159,10 +159,10 @@ export function cameraOf(viewBox: Box, frame: Box): Camera {
 }
 
 /**
- * La géographie elle-même : les pays, puis le quadrillage par-dessus — sous les
- * terres il ne se verrait que sur la mer, et la carte perdrait ses repères dès
- * qu'on entre dans un continent. Décorative au sens de l'accessibilité : tout ce
- * qui se navigue au clavier est en HTML par-dessus.
+ * The geography itself: the countries, then the graticule on top — under the
+ * landmasses it would only show on the sea, and the map would lose its
+ * bearings as soon as you enter a continent. Decorative in the accessibility
+ * sense: everything keyboard-navigable is HTML laid on top.
  */
 export function MapCanvas({
   camera,
@@ -173,15 +173,15 @@ export function MapCanvas({
   onCountry,
 }: {
   camera: Camera;
-  /** Codes ISO2 des pays qui portent au moins une recette */
+  /** ISO2 codes of the countries that carry at least one recipe */
   visited?: ReadonlySet<string>;
-  /** Code ISO2 du pays au centre de la vue */
+  /** ISO2 code of the country at the center of the view */
   focus?: string;
-  /** Encre imposée à tous les pays visités — sinon chacun tient la sienne */
+  /** Ink forced on every visited country — otherwise each keeps its own */
   tint?: MapInk;
-  /** Taille des graduations en unités du `viewBox` — omise, elles ne sont pas écrites */
+  /** Size of the graduations in `viewBox` units — when omitted, they aren't written */
   degrees?: number;
-  /** Sans lui, les pays ne réagissent pas au clic */
+  /** Without it, countries don't react to clicks */
   onCountry?: (code: string) => void;
 }) {
   const { viewBox, scale, tx, ty } = camera;
@@ -219,9 +219,9 @@ export function MapCanvas({
         />
       </g>
 
-      {/* Les graduations se lisent le long des bords de la feuille — méridiens
-          en haut, parallèles à droite — et sont hors du cadrage, sans quoi elles
-          glisseraient avec la carte. */}
+      {/* The graduations read along the edges of the sheet — meridians along
+          the top, parallels on the right — and sit outside the camera group,
+          or they would slide along with the map. */}
       {degrees !== undefined && (
         <g className={styles.degrees} style={{ fontSize: `${degrees}px` }}>
           {grid.meridians.map(({ lon }) => {
@@ -240,8 +240,8 @@ export function MapCanvas({
             if (y < viewBox[1] + degrees * 2.4 || y > viewBox[1] + viewBox[3] - degrees)
               return null;
             return (
-              /* Les parallèles se lisent au bord DROIT : le coin bas-gauche est
-                 à la rose des vents. */
+              /* Parallels read along the RIGHT edge: the bottom-left corner
+                 belongs to the compass rose. */
               <text
                 key={`p${lat}`}
                 x={viewBox[0] + viewBox[2] - degrees * 0.5}
@@ -259,15 +259,15 @@ export function MapCanvas({
 }
 
 /**
- * La punaise, plantée dans le papier. Elle est ancrée par sa pointe : le petit
- * cercle d'ombre du bas marque le lieu au point près, la tête se lit au-dessus
- * sans le couvrir, et l'inclinaison tourne autour de la pointe — c'est la main
- * qui a poussé de travers, le lieu n'a pas bougé.
+ * The pushpin, planted in the paper. It is anchored by its point: the small
+ * shadow circle at the bottom marks the place to the exact point, the head
+ * reads above it without covering it, and the tilt rotates around the point —
+ * it's the hand that pushed it in crooked, the place hasn't moved.
  *
- * `clip` remplace la tête par une pince à mémo : de quoi tenir une photo.
- * Matière photoréaliste d'un objet posé dans le carnet — elle relève de la
- * règle des objets collés au même titre que les fixations de `Polaroid`,
- * `StoryCard` et `Photo` (readme, VISUAL FOUNDATIONS).
+ * `clip` replaces the head with a memo clip: something to hold a photo.
+ * Photoreal material of an object laid in the journal — it falls under the
+ * pasted-objects rule just like the fasteners of `Polaroid`, `StoryCard` and
+ * `Photo` (readme, VISUAL FOUNDATIONS).
  */
 export function PinMark({
   ink,
@@ -276,14 +276,14 @@ export function PinMark({
   className,
 }: {
   ink?: MapInk;
-  /** Angle d'accroche en degrés, autour de la pointe */
+  /** Hanging angle in degrees, around the point */
   angle?: number;
-  /** Pince à mémo au lieu de la tête ronde */
+  /** Memo clip instead of the round head */
   clip?: boolean;
   className?: string;
 }) {
-  /* useId() ponctue son identifiant : illisible dans un url(), on ne garde que
-     l'alphanumérique. */
+  /* useId() punctuates its identifier, which is unreadable inside a url():
+     only the alphanumerics are kept. */
   const uid = `pn${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   return (
     <span
@@ -306,7 +306,7 @@ export function PinMark({
             </radialGradient>
           )}
         </defs>
-        {/* L'ombre de contact reste plaquée au papier : elle ne tourne pas. */}
+        {/* The contact shadow stays pressed flat on the paper: it doesn't rotate. */}
         <ellipse className={styles.contact} cx="9" cy="23.3" rx="3" ry="1.05" />
         <g transform={`rotate(${angle} 9 23.3)`}>
           <path
@@ -314,8 +314,8 @@ export function PinMark({
             d={clip ? "M8.2 13.6 9 23.3 9.8 13.6Z" : "M8.2 12.2 9 23.3 9.8 12.2Z"}
           />
           {clip ? (
-            /* La pince déborde la boîte de l'épingle : c'est une mâchoire, elle
-               doit être plus large que la photo n'est étroite. */
+            /* The clip overhangs the pin's box: it is a jaw, and it has to be
+               wide enough to grip the photo. */
             <>
               <rect x="-2.4" y="6.2" width="22.8" height="8" rx="1.6" fill={`url(#${uid})`} />
               <path className={styles.slit} d="M-0.4 8.5H18.4" />
@@ -351,17 +351,17 @@ export function PinMark({
 }
 
 /**
- * La rose des vents, dans un coin de la feuille. Elle ne suit pas le zoom :
- * une rose est imprimée sur le papier, elle ne grandit pas quand on approche
- * la carte de ses yeux. Trait fin, quatre points principaux et quatre
- * intermédiaires, le nord seul nommé — de quoi orienter, pas de quoi décorer.
+ * The compass rose, in a corner of the sheet. It doesn't follow the zoom: a
+ * rose is printed on the paper, it doesn't grow when you bring the map closer
+ * to your eyes. Fine line, four cardinal points and four intercardinal ones,
+ * only north named — enough to get oriented, not enough to decorate.
  */
 export function CompassRose({ className }: { className?: string }) {
   return (
     <span className={[styles.rose, className].filter(Boolean).join(" ")} aria-hidden="true">
-      {/* Le cadre serre le dessin — du N aux pointes — pour que le coin de la
-          feuille soit vraiment le coin de la rose : une marge vide dans le
-          `viewBox` la ferait flotter loin du bord. */}
+      {/* The frame hugs the drawing — from the N to the tips — so that the
+          corner of the sheet really is the corner of the rose: an empty margin
+          in the `viewBox` would make it float away from the edge. */}
       <svg viewBox="8 3 48 57" focusable="false">
         <circle className={styles.roseRing} cx="32" cy="36" r="21.5" />
         <circle className={styles.roseRing} cx="32" cy="36" r="16.5" />
@@ -386,14 +386,14 @@ export function CompassRose({ className }: { className?: string }) {
   );
 }
 
-/* ===== Usure du papier =================================================== */
+/* ===== Paper wear ======================================================== */
 
-/** Usure du papier — `true` vaut "light". */
+/** Paper wear — `true` means "light". */
 export type MapWear = boolean | "light" | "heavy";
 
 /**
- * Les plis de la carte. Leur position dérive de la graine : une carte donnée
- * se plie toujours au même endroit, jamais d'aléatoire au rendu.
+ * The map's folds. Their position derives from the seed: a given map always
+ * folds in the same place, never any randomness at render time.
  */
 export function foldVars(seed: string): CSSProperties {
   const rng = seededRandom(hashStr(seed));
@@ -406,10 +406,9 @@ export function foldVars(seed: string): CSSProperties {
 }
 
 /**
- * Froissage — un seul curseur : amplitude du relief, profondeur de l'ombre.
- * Le relief est celui de `StoryCard` (`core/crumple.tsx`) : une carte qu'on
- * plie et replie ne garde pas que ses huit plis droits, elle se chiffonne
- * entre eux.
+ * Crumple — a single slider: relief amplitude, shadow depth. The relief is
+ * `StoryCard`'s (`core/crumple.tsx`): a map folded and refolded doesn't only
+ * keep its eight straight folds, it crumples between them.
  */
 const CRUMPLE: Record<"light" | "heavy", CrumpleSettings> = {
   light: { freq: "0.019 0.024", octaves: 4, relief: 1.5, depth: 0.3 },

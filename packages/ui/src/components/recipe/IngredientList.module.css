@@ -7,8 +7,8 @@
 .ing li {
   display: flex;
   align-items: baseline;
-  /* Pas de flex-wrap ici : un nom long doit se replier dans sa propre colonne,
-     sous lui-même, et non repartir sous la colonne des quantités. */
+  /* No flex-wrap here: a long name must wrap within its own column,
+     under itself, and not start over under the quantity column. */
   gap: 8px;
   padding: 9px 2px;
   border-bottom: 1px dashed var(--line-soft);
@@ -31,10 +31,10 @@
   color: var(--text-muted);
 }
 
-/* Carte étroite : la colonne des quantités se resserre au lieu de repousser
-   tous les noms d'ingrédients à la ligne. Le padding gauche est indispensable :
-   la gouttière des cases à cocher mord de quelques pixels sur cette colonne, et
-   sans lui une quantité qui remplit la colonne (« ½ c. à c. ») touche la puce. */
+/* Narrow card: the quantity column tightens instead of pushing every
+   ingredient name onto the next line. The left padding is essential:
+   the checkbox gutter bites a few pixels into this column, and without it
+   a quantity that fills the column (« ½ c. à c. ») touches the bullet. */
 @container (max-width: 300px) {
   .qty {
     min-width: 70px;
@@ -42,7 +42,7 @@
   }
 }
 
-/* ===== Groupes (sous-préparations) ===== */
+/* ===== Groups (sub-preparations) ===== */
 .groups {
   display: flex;
   flex-direction: column;
@@ -114,7 +114,7 @@
   transform: rotate(-90deg);
 }
 
-/* ===== Facultatifs & variantes ===== */
+/* ===== Optionals & alternatives ===== */
 .pick {
   display: flex;
   flex: none;
@@ -122,10 +122,10 @@
   align-items: center;
   align-self: center;
 }
-/* Dans une ligne d’ingrédient la gouttière vaut exactement une ligne de texte : la case se
-   centre sur le libellé (et non sur la rangée) et s’en rapproche — 12px ailleurs, 8px ici.
-   Calée en haut, pas au centre : sur une carte étroite un nom long passe à la ligne, et une
-   case centrée sur la rangée dériverait entre les deux lignes au lieu de tenir la première. */
+/* In an ingredient row the gutter is exactly one line of text tall: the box centers on the
+   label (not on the row) and moves closer to it — 12px elsewhere, 8px here.
+   Pinned to the top, not the center: on a narrow card a long name wraps, and a box centered
+   on the row would drift between the two lines instead of holding on to the first. */
 .ing li > .pick,
 .orow > .pick {
   height: 1lh;
@@ -146,7 +146,7 @@
   margin-left: 8px;
 }
 
-/* Variantes : une ligne par option, choix en gouttière (même colonne que les facultatifs) */
+/* Alternatives: one line per option, choice in the gutter (same column as the optionals) */
 .ing li.family {
   display: block;
   padding: 4px 2px;
@@ -210,7 +210,7 @@
   outline-offset: 2px;
 }
 
-/* Décoché : la ligne — ou la sous-préparation entière — passe en encre estompée */
+/* Unchecked: the line — or the whole sub-preparation — fades to a faint ink */
 .ing li.out,
 .out .ing li,
 .out .qty em,

@@ -21,33 +21,33 @@ const meta: Meta<typeof Photo> = {
     docs: {
       description: {
         component:
-          "Une image collée dans le carnet, sans le cadre du Polaroid : un tirage, une page de magazine arrachée, " +
-          "une vieille carte postale rapportée du voyage. S'utilise à côté d'un récit (`StoryCard`) ou d'un repère de lieu (`Waypoint`), " +
-          "pour montrer l'endroit plutôt que le plat — le plat, c'est le Polaroid. " +
-          "L'image garde ses proportions, sauf `ratio` qui la recadre ; `width` (300 px par défaut) reste bornée par la colonne. " +
-          "Sans `image`, le placeholder rayé « [croquis : …] » — l'imagerie de la marque reste le croquis de carnet.\n\n" +
-          "**Bords** (`edge`) : `cut` (coupé net, défaut), `crumpled` (bords froissés, centre lisible — les plis courent dans une bande " +
-          "le long des bords et s'effacent vers le centre, le contour gondole à peine) ou `torn` (page de magazine arrachée : " +
-          "un seul côté déchiré, les trois autres nets, et entre la déchirure de l'image et celle du papier une frange crème fibreuse). " +
-          '`edgeLevel="heavy"` élargit la bande froissée ou creuse la morsure. Un seul côté arraché, jamais deux : `tornSide` le choisit, ' +
-          "sinon la graine.\n\n" +
-          '**Vieille carte postale** (`postcard`, `true`/`"light"` ou `"heavy"`) : couleurs passées et virage sépia, marge crème aux bords ' +
-          "dentelés, bords jaunis et rousseurs, coins arrondis et usés. Elle se combine avec tout bord — arrachée, le côté déchiré remplace " +
-          "la dentelure ; froissée, les plis courent sur toute la carte, marge comprise (le carton se casse sans gondoler).\n\n" +
-          "**Deux légendes, deux voix.** `caption` est écrite à la main, au marqueur, _sur la page_ sous la photo — minuscules, " +
-          "voix de l'explorateur, comme notée le soir même : « le lac, avant que la ville se réveille ». `postcardCaption` est " +
-          "_imprimée_ sur la carte, dans la marge sous l'image, en petites capitales : le lieu d'abord, puis ce qu'on voit — " +
-          "« HÀ NỘI — Le lac Hoàn Kiếm ». Elle n'existe que sur une carte postale. Les noms de lieux gardent leurs diacritiques.\n\n" +
-          "**Fixations** : la même API que le Polaroid (`attach`, `attachAt`, `attachInk`, `attachFinish`, `attachAngle`) — le trombone " +
-          "pince le bord de la photo et en dépasse d'un tiers. Deux fixations au plus, du même type : `corners` ou `diagonal`. " +
-          "Elles se posent sur la photo, jamais sous la légende manuscrite. Laisser de la place au-dessus : le trombone dépasse du bord haut.\n\n" +
-          "Tout ce qui varie — côté arraché, dents, frange, ondulation, plis, crans, rousseurs — dérive d'une graine tirée du contenu " +
-          "(légendes, note, texte alternatif) : la même photo s'use toujours pareil. Ces effets sont réservés à `Photo` : le Polaroid " +
-          "n'a ni froissage ni vieillissement.\n\n" +
-          "Plis, fibres, jaunissement, rousseurs et virage relèvent de la règle des objets collés : seule la matière photoréaliste " +
-          "d'un objet collé dans le carnet échappe à « pas de dégradés, pas de transparence », jamais une surface d'UI. Ils disparaissent " +
-          "sous `prefers-contrast: more` — la photo retrouve ses vraies couleurs ; les découpes (déchirure, frange, dentelure, coins) restent. " +
-          "Objet « collé » : il accepte un `tilt` (−3 à 2°, tokens `--tilt-1..3`), réservé comme toujours aux objets collés.",
+          "A picture pasted into the journal, without the Polaroid frame: a print, a torn-out magazine page, " +
+          "an old postcard brought back from the trip. Use it beside a story (`StoryCard`) or a waypoint (`Waypoint`), " +
+          "to show the place rather than the dish — the dish is the Polaroid's job. " +
+          "The image keeps its proportions, unless `ratio` crops it; `width` (300 px by default) stays capped by the column. " +
+          "Without `image`, the striped « [croquis : …] » placeholder — the brand's imagery remains the notebook sketch.\n\n" +
+          "**Edges** (`edge`): `cut` (clean cut, default), `crumpled` (crumpled edges, legible center — the creases run in a band " +
+          "along the edges and fade toward the center, the outline barely ripples) or `torn` (torn-out magazine page: " +
+          "a single torn side, the other three clean, and between the image's tear and the paper's a fibrous cream fringe). " +
+          '`edgeLevel="heavy"` widens the crumpled band or deepens the bite. One torn side, never two: `tornSide` picks it, ' +
+          "otherwise the seed does.\n\n" +
+          '**Old postcard** (`postcard`, `true`/`"light"` or `"heavy"`): faded colors and sepia toning, a cream margin with ' +
+          "deckled edges, yellowed edges and foxing, rounded, worn corners. It combines with any edge — torn, the torn side replaces " +
+          "the deckle; crumpled, the creases run across the whole card, margin included (card stock cracks rather than ripples).\n\n" +
+          "**Two captions, two voices.** `caption` is handwritten, in marker, _on the page_ below the photo — lowercase, " +
+          "the explorer's voice, as if jotted down that same evening: « le lac, avant que la ville se réveille ». `postcardCaption` is " +
+          "_printed_ on the card, in the margin below the image, in small caps: the place first, then what you see — " +
+          "« HÀ NỘI — Le lac Hoàn Kiếm ». It only exists on a postcard. Place names keep their diacritics.\n\n" +
+          "**Fasteners**: the same API as the Polaroid (`attach`, `attachAt`, `attachInk`, `attachFinish`, `attachAngle`) — the paperclip " +
+          "grips the photo's edge and sticks out a third of its length. Two fasteners at most, of the same kind: `corners` or `diagonal`. " +
+          "They go on the photo, never under the handwritten caption. Leave room above: the paperclip sticks out past the top edge.\n\n" +
+          "Everything that varies — torn side, teeth, fringe, ripple, creases, notches, foxing — derives from a seed drawn from the content " +
+          "(captions, note, alt text): the same photo always wears the same way. These effects are reserved for `Photo`: the Polaroid " +
+          "gets neither crumpling nor aging.\n\n" +
+          "Creases, fibers, yellowing, foxing and toning fall under the pasted-objects rule: only the photoreal material " +
+          'of an object pasted into the journal escapes "no gradients, no transparency", never a UI surface. They disappear ' +
+          "under `prefers-contrast: more` — the photo gets its true colors back; the cuts (tear, fringe, deckle, corners) stay. " +
+          'A "pasted" object: it accepts a `tilt` (−3 to 2°, tokens `--tilt-1..3`), reserved as always for pasted objects.',
       },
     },
   },
@@ -60,7 +60,7 @@ const meta: Meta<typeof Photo> = {
 export default meta;
 type Story = StoryObj<typeof Photo>;
 
-/** Rangée de photos, avec la place au-dessus pour les fixations qui dépassent. */
+/** A row of photos, with room above for the fasteners that stick out. */
 function Row({ children, style }: { children: ReactNode; style?: CSSProperties }) {
   return (
     <div
@@ -78,10 +78,10 @@ function Row({ children, style }: { children: ReactNode; style?: CSSProperties }
   );
 }
 
-export const ParDefaut: Story = { name: "Par défaut" };
+export const Default: Story = {};
 
-export const SansImage: Story = {
-  name: "Sans image (croquis)",
+export const NoImage: Story = {
+  name: "No image (sketch)",
   args: {
     image: undefined,
     alt: undefined,
@@ -90,13 +90,13 @@ export const SansImage: Story = {
   },
 };
 
-export const Bords: Story = {
+export const Edges: Story = {
   parameters: {
     docs: {
       description: {
         story:
-          "Coupé net, froissé et arraché, en léger puis en appuyé. Le centre d'une photo froissée reste lisible ; " +
-          "une page arrachée ne l'est que d'un côté.",
+          "Clean cut, crumpled and torn, light then heavy. The center of a crumpled photo stays legible; " +
+          "a torn page is torn on one side only.",
       },
     },
   },
@@ -131,14 +131,14 @@ export const Bords: Story = {
   ),
 };
 
-export const PageArrachee: Story = {
-  name: "Page arrachée, quatre côtés",
+export const TornPage: Story = {
+  name: "Torn page, four sides",
   parameters: {
     docs: {
       description: {
         story:
-          "`tornSide` choisit le côté arraché ; sans lui, la graine décide. Entre la déchirure de l'image et celle du papier, " +
-          "la frange crème — plus large en « heavy ».",
+          "`tornSide` picks the torn side; without it, the seed decides. Between the image's tear and the paper's, " +
+          'the cream fringe — wider at "heavy".',
       },
     },
   },
@@ -160,14 +160,14 @@ export const PageArrachee: Story = {
   ),
 };
 
-export const CartePostale: Story = {
-  name: "Vieille carte postale",
+export const Postcard: Story = {
+  name: "Old postcard",
   parameters: {
     docs: {
       description: {
         story:
-          "Virage sépia, marge crème dentelée, bords jaunis, rousseurs et coins usés ; « heavy » a passé plus d'années " +
-          "au fond d'une boîte. La légende imprimée se lit dans la marge, sous l'image.",
+          'Sepia toning, a deckled cream margin, yellowed edges, foxing and worn corners; "heavy" has spent more years ' +
+          "at the bottom of a box. The printed caption reads in the margin, below the image.",
       },
     },
   },
@@ -195,13 +195,13 @@ export const CartePostale: Story = {
   ),
 };
 
-export const Combinaisons: Story = {
+export const Combinations: Story = {
   parameters: {
     docs: {
       description: {
         story:
-          "Carte postale arrachée : le côté déchiré remplace la dentelure, les trois autres la gardent. " +
-          "Carte postale froissée : les plis courent sur toute la bordure, marge comprise.",
+          "Torn postcard: the torn side replaces the deckle, the other three keep it. " +
+          "Crumpled postcard: the creases run across the whole border, margin included.",
       },
     },
   },
@@ -242,7 +242,7 @@ export const Combinaisons: Story = {
   ),
 };
 
-export const Fixations: Story = {
+export const Fasteners: Story = {
   render: () => (
     <Row style={{ gap: 40, paddingTop: 48 }}>
       <Photo
@@ -295,14 +295,14 @@ export const Fixations: Story = {
   ),
 };
 
-export const LegendeManuscrite: Story = {
-  name: "Légende manuscrite",
+export const HandwrittenCaption: Story = {
+  name: "Handwritten caption",
   parameters: {
     docs: {
       description: {
         story:
-          "Écrite sur la page, sous la photo — au marqueur, en minuscules, voix de l'explorateur. Neuf encres, " +
-          "charbon par défaut ; l'inclinaison est tirée du texte.",
+          "Written on the page, below the photo — in marker, lowercase, the explorer's voice. Nine inks, " +
+          "charcoal by default; the tilt is drawn from the text.",
       },
     },
   },
@@ -334,8 +334,8 @@ export const LegendeManuscrite: Story = {
   ),
 };
 
-export const ColonneEtroite: Story = {
-  name: "Colonne étroite (280 px)",
+export const NarrowColumn: Story = {
+  name: "Narrow column (280 px)",
   render: () => (
     <div style={{ width: 280, paddingTop: 36 }}>
       <Photo
@@ -351,8 +351,8 @@ export const ColonneEtroite: Story = {
   ),
 };
 
-export const Large: Story = {
-  name: "Large (600 px)",
+export const Wide: Story = {
+  name: "Wide (600 px)",
   render: () => (
     <div style={{ paddingTop: 44 }}>
       <Photo

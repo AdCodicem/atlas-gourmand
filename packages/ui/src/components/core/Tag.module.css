@@ -75,8 +75,8 @@
   border-color: var(--ink-900);
 }
 
-/* Filtre cliquable au doigt : la pilule garde ses 30px dessinés, sa zone
-   d'appui monte à 44px par-dessus les voisines — la forme ne change pas. */
+/* Filter tapped with a finger: the pill keeps its drawn 30px, its hit area
+   grows to 44px over its neighbors — the shape doesn't change. */
 @media (pointer: coarse) {
   .btn {
     position: relative;

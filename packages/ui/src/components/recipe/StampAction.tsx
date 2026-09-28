@@ -4,38 +4,40 @@ import { Stamp, type StampInk, type StampShape } from "../stamps/Stamp";
 import styles from "./StampAction.module.css";
 
 /**
- * Le tampon qui se gagne — bloc de fin de recette. Tant que le plat n'a pas été
- * cuisiné l'emplacement reste vide, en pointillés, et l'invite occupe la place ;
- * au clic le tampon du pays vient s'y écraser (usure « heavy », double frappe
- * fantôme) et la date s'écrit à la main juste à côté.
+ * The stamp you earn — the end-of-recipe block. Until the dish has been cooked
+ * the slot stays empty, dotted, and the prompt takes up the space; on click the
+ * country's stamp comes down onto it ("heavy" wear, ghost double strike) and
+ * the date is handwritten right beside it.
  *
- * Le geste ne s'annule pas : un carnet ne se dé-tamponne pas. C'est la seule
- * récompense de la page — d'où la règle de mise en page qui l'accompagne : la
- * recette n'affiche aucun autre tampon, sans quoi celui-ci ne se gagnerait plus.
- * @startingPoint section="Recette" subtitle="Le tampon qui se gagne en fin de recette" viewport="640x300"
+ * The gesture can't be undone: a journal doesn't get un-stamped. It's the page's
+ * only reward — hence the layout rule that goes with it: the recipe shows no other
+ * stamp, otherwise this one could no longer be earned.
+ * @startingPoint section="Recipe" subtitle="The stamp earned at the end of a recipe" viewport="640x300"
  */
 export interface StampActionProps {
-  /** Pays du tampon (ex: "Việt Nam") */
+  /** The stamp country's identity: ISO 3166-1 alpha-2 code, any case (e.g. "VN") */
+  countryCode: string;
+  /** Stamp country, as printed (e.g. "Việt Nam") */
   country: string;
-  /** Région/ville portée par le tampon (ex: "Hanoï") */
+  /** Region/city carried by the stamp (e.g. "Hanoï") */
   region?: string;
-  /** Encre du tampon (défaut "red") */
+  /** Stamp ink (default "red") */
   ink?: StampInk;
-  /** Forme du tampon (défaut "round") */
+  /** Stamp shape (default "round") */
   shape?: StampShape;
-  /** Invite au-dessus du bouton — défaut « Tu l'as faite ? » ; "" pour la masquer */
+  /** Prompt above the button — default « Tu l'as faite ? »; "" to hide it */
   prompt?: string;
-  /** Libellé du bouton — défaut « Tamponner mon carnet » */
+  /** Button label — default « Tamponner mon carnet » */
   label?: string;
-  /** Icône Lucide du bouton */
+  /** The button's Lucide icon */
   icon?: ReactNode;
-  /** Annotation manuscrite posée à côté du tampon — défaut « goûtée le <date du jour> » */
+  /** Handwritten annotation set beside the stamp — default « goûtée le <today's date> » */
   note?: string;
-  /** Déjà tamponné — piloté par le parent ; omis, le composant garde son propre état */
+  /** Already stamped — driven by the parent; when omitted, the component keeps its own state */
   stamped?: boolean;
-  /** Appelé au clic, une seule fois : le bouton ne revient pas */
+  /** Called on click, only once: the button doesn't come back */
   onStamp?: () => void;
-  /** Largeur souhaitée du tampon en px (défaut 150) */
+  /** Desired stamp width in px (default 150) */
   size?: number;
   style?: CSSProperties;
 }
@@ -46,10 +48,11 @@ const DATE_FR = new Intl.DateTimeFormat("fr-FR", {
   year: "numeric",
 });
 
-/** Le temps que l'invite se retire — l'annotation prend sa place ensuite. */
+/** The time the prompt takes to withdraw — the annotation takes its place afterwards. */
 const LEAVE_MS = 220;
 
 export function StampAction({
+  countryCode,
   country,
   region,
   ink = "red",
@@ -66,8 +69,8 @@ export function StampAction({
   const [own, setOwn] = useState(false);
   const done = stamped ?? own;
 
-  // La frappe ne joue qu'au passage : rouvrir une recette déjà tamponnée montre
-  // le tampon posé, sans rejouer le geste.
+  // The strike only plays on the transition: reopening an already stamped recipe shows
+  // the stamp in place, without replaying the gesture.
   const mounted = useRef(false);
   const [struck, setStruck] = useState(false);
   useEffect(() => {
@@ -86,8 +89,8 @@ export function StampAction({
     return () => clearTimeout(t);
   }, [struck]);
 
-  // La date se fige à l'affichage du bloc : le même rendu d'un bout à l'autre
-  // de la visite, et un parent qui veut la sienne passe `note`.
+  // The date freezes when the block is displayed: the same rendering from one end of
+  // the visit to the other, and a parent that wants its own passes `note`.
   const [defaultNote] = useState(() => `goûtée le ${DATE_FR.format(new Date())}`);
 
   const strike = () => {
@@ -102,9 +105,9 @@ export function StampAction({
       style={{ ["--sa-size" as string]: `${size}px`, ...style }}
     >
       <div className={styles.row}>
-        {/* L'emplacement et le tampon partagent la même case : le tampon, encore
-            invisible, donne sa taille au vide qui l'attend — la frappe ne
-            déplace donc rien autour d'elle. */}
+        {/* The slot and the stamp share the same cell: the stamp, still
+            invisible, gives its size to the empty space awaiting it — so the
+            strike moves nothing around it. */}
         <div className={styles.slot}>
           <span
             className={`${styles.print}${done ? "" : ` ${styles.waiting}`}${
@@ -113,6 +116,7 @@ export function StampAction({
             aria-hidden={done ? undefined : true}
           >
             <Stamp
+              countryCode={countryCode}
               country={country}
               region={region}
               ink={ink}
