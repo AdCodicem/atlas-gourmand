@@ -12,6 +12,7 @@ import { MapScreen } from "./MapScreen";
 import { Explore } from "./Explore";
 import { Search } from "./Search";
 import { Profile } from "./Profile";
+import { Conversions } from "./Conversions";
 import { pantry, stampDate, startingBasket, type CookedStamp } from "./data";
 import s from "./site.module.css";
 
@@ -51,6 +52,7 @@ export function App() {
       {screen === "map" && <MapScreen openRecipe={openRecipe} />}
       {screen === "explore" && <Explore go={go} />}
       {screen === "search" && <Search openRecipe={openRecipe} isCooked={isCooked} />}
+      {screen === "convert" && <Conversions />}
       {screen === "profile" && (
         <Profile
           openRecipe={openRecipe}

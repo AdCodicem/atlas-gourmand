@@ -166,7 +166,32 @@ export const pantry: Pantry = {
   "fish-sauce": { name: "nuoc-mâm", aisle: "grocery" },
   "soy-sauce": { name: "sauce soja claire", aisle: "grocery" },
   "banh-pho-noodles": { name: "nouilles de riz bánh phở", aisle: "grocery" },
-  egg: { name: "œuf", aisle: "dairy", caliber: true },
+  egg: {
+    name: "œuf",
+    aisle: "dairy",
+    caliber: true,
+    // Weighed in the shell, the middle of each size grade: M 53–63 g, L 63–73 g.
+    measures: [
+      {
+        id: "medium",
+        label: ["œuf moyen", "œufs moyens"],
+        name: "œuf moyen (calibre M)",
+        grams: 58,
+        approx: true,
+        namesFood: true,
+        note: "coquille comprise",
+      },
+      {
+        id: "large",
+        label: ["gros œuf", "gros œufs"],
+        name: "gros œuf (calibre L)",
+        grams: 68,
+        approx: true,
+        namesFood: true,
+        note: "coquille comprise",
+      },
+    ],
+  },
   "cilantro-thai-basil": { name: "coriandre & basilic thaï", aisle: "produce" },
   cilantro: { name: "coriandre", aisle: "produce" },
   "bean-sprouts": { name: "germes de soja", aisle: "produce" },
@@ -176,6 +201,61 @@ export const pantry: Pantry = {
   "hoisin-sauce": { name: "sauce hoisin", aisle: "grocery" },
   sriracha: { name: "sriracha", aisle: "grocery" },
   "giant-corn": { name: "maïs géant", aisle: "grocery" },
+  // The cupboard's basics: no demo recipe calls for them yet, but they are what readers
+  // weigh in the converter — a density (g/ml, as measured in the kitchen) and, for a few,
+  // measures only they know.
+  "wheat-flour": {
+    name: "farine de blé",
+    aisle: "grocery",
+    density: 0.53,
+    densityNote: "versée à la cuillère puis arasée, non tassée",
+  },
+  "caster-sugar": { name: "sucre en poudre", aisle: "grocery", density: 0.85 },
+  "icing-sugar": {
+    name: "sucre glace",
+    aisle: "grocery",
+    density: 0.51,
+    densityNote: "versé à la cuillère, non tassé",
+  },
+  butter: {
+    name: "beurre",
+    aisle: "dairy",
+    density: 0.96,
+    measures: [
+      { id: "stick", label: ["stick", "sticks"], name: "stick américain", grams: 113.4 },
+      { id: "knob", label: ["noix", "noix"], name: "noix de beurre", grams: 15, approx: true },
+      {
+        id: "hazelnut",
+        label: ["noisette", "noisettes"],
+        name: "noisette de beurre",
+        grams: 5,
+        approx: true,
+      },
+    ],
+  },
+  milk: { name: "lait entier", aisle: "dairy", density: 1.03 },
+  cream: { name: "crème liquide entière", aisle: "dairy", density: 1.0 },
+  "neutral-oil": { name: "huile neutre", aisle: "grocery", density: 0.92 },
+  honey: { name: "miel", aisle: "grocery", density: 1.42 },
+  "fine-salt": {
+    name: "sel fin",
+    aisle: "grocery",
+    density: 1.2,
+    measures: [{ id: "pinch", label: ["pincée", "pincées"], grams: 0.4, approx: true }],
+  },
+  "long-grain-rice": {
+    name: "riz long",
+    aisle: "grocery",
+    density: 0.8,
+    densityNote: "grains crus",
+  },
+  "cocoa-powder": {
+    name: "cacao en poudre non sucré",
+    aisle: "grocery",
+    density: 0.36,
+    densityNote: "versé à la cuillère, non tassé",
+  },
+  "rolled-oats": { name: "flocons d'avoine", aisle: "grocery", density: 0.38 },
 };
 
 export const ingredientGroups: IngredientGroup[] = [

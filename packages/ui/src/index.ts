@@ -65,6 +65,7 @@ export {
   type StoryCardCrumple,
 } from "./components/recipe/StoryCard";
 export { StampAction, type StampActionProps } from "./components/recipe/StampAction";
+export { UnitConverter, type UnitConverterProps } from "./components/recipe/UnitConverter";
 export {
   scaleQty,
   resolveIngredient,
@@ -84,6 +85,28 @@ export {
   type MetricUnit,
   type KitchenUnit,
 } from "./components/recipe/scaling";
+export {
+  convert,
+  formatConversion,
+  groupUnits,
+  isMeasureUnit,
+  parseQty,
+  resolveUnit,
+  targetUnits,
+  FAN_OFFSET_C,
+  GAS_MARKS,
+  MEASURE_GROUPS,
+  MEASURE_UNITS,
+  type Conversion,
+  type ConvertedPart,
+  type ConvertOptions,
+  type Dimension,
+  type FoodMeasure,
+  type MeasureGroup,
+  type MeasureUnit,
+  type MeasureUnitDef,
+  type ResolvedUnit,
+} from "./components/recipe/conversion";
 export {
   AtlasMap,
   type AtlasMapProps,

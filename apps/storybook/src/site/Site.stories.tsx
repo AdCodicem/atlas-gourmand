@@ -20,12 +20,16 @@ const meta: Meta<typeof App> = {
     docs: {
       description: {
         component:
-          "Interactive mockup of the site — Home, Recipe (Phở bò), Map, Explore, Search, Profile. " +
+          "Interactive mockup of the site — Home, Recipe (Phở bò), Map, Explore, Search, Conversions, Profile. " +
           "In-memory navigation through the shared Header (burger menu below 1024px). " +
           "Layout in `site.module.css`: mobile-first, switching at 480 / 768 / 1024 / 1280. " +
           "The Map screen drives `AtlasMap` (the list under the map follows the zoom level); Home shows " +
           "a read-only preview of it, and the recipe page slips the old postcard of the place beside the travel journal " +
-          "(`Photo`, held by a paperclip), with the `Waypoint` below.",
+          "(`Photo`, held by a paperclip), with the `Waypoint` below. The Conversions screen sets the " +
+          "`UnitConverter` over the pantry, above a memo of six tables computed by `convert` — " +
+          "French spoons and household measures, a spoon of each foodstuff in grams, the thermostat, " +
+          "then American, British and Australian measures; " +
+          "the recipe page links to it under its ingredient list.",
       },
     },
   },

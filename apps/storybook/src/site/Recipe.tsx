@@ -175,6 +175,16 @@ export function Recipe({
                   : `Mettre ces ${picked.length} ingrédients dans la liste`}
               </Button>
             </div>
+            <a
+              href="#"
+              className={s.asideLink}
+              onClick={(e) => {
+                e.preventDefault();
+                go("convert");
+              }}
+            >
+              Tu mesures en cups ou au verre à moutarde ? Le convertisseur
+            </a>
           </Card>
           <Card dashed tilt={-1} className={s.recipeTip}>
             <span className={s.tip}>

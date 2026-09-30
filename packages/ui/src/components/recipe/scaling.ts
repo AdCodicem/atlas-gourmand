@@ -1,5 +1,7 @@
 // Ingredient scaling logic — intelligent rounding, French formats.
 
+import type { FoodMeasure } from "./conversion";
+
 /** What, besides the quantity, decides the rounding and the agreement to the count. */
 export interface ScaleOptions {
   /** Ingredient name — agreed to the count when the quantity has no unit */
@@ -57,6 +59,15 @@ export type Unit = MetricUnit | KitchenUnit;
 export interface Foodstuff extends ScaleOptions {
   name: string;
   aisle: Aisle;
+  /**
+   * Grams per milliliter, as it is measured in the kitchen — the bridge the converter needs
+   * between a mass and a volume. For a powder, the loose density: spooned in, leveled off.
+   */
+  density?: number;
+  /** How that density was taken, shown beside a converted result: « non tassée, arasée » */
+  densityNote?: string;
+  /** Measures only this foodstuff knows — a stick of butter, a pinch of salt */
+  measures?: FoodMeasure[];
 }
 
 /** Foodstuff catalog, indexed by `ref`. Lives on the data side, not in the design system. */
@@ -350,7 +361,32 @@ export const DEMO_PANTRY: Pantry = {
   "cinnamon-stick": { name: "bâton de cannelle", aisle: "grocery" },
   "fish-sauce": { name: "nuoc-mâm", aisle: "grocery" },
   "soy-sauce": { name: "sauce soja claire", aisle: "grocery" },
-  egg: { name: "œuf", aisle: "dairy", caliber: true },
+  egg: {
+    name: "œuf",
+    aisle: "dairy",
+    caliber: true,
+    // Weighed in the shell, the middle of each size grade: M 53–63 g, L 63–73 g.
+    measures: [
+      {
+        id: "medium",
+        label: ["œuf moyen", "œufs moyens"],
+        name: "œuf moyen (calibre M)",
+        grams: 58,
+        approx: true,
+        namesFood: true,
+        note: "coquille comprise",
+      },
+      {
+        id: "large",
+        label: ["gros œuf", "gros œufs"],
+        name: "gros œuf (calibre L)",
+        grams: 68,
+        approx: true,
+        namesFood: true,
+        note: "coquille comprise",
+      },
+    ],
+  },
   tomato: { name: "tomate", aisle: "produce", caliber: "f" },
   "cilantro-thai-basil": { name: "coriandre & basilic thaï", aisle: "produce" },
   "bean-sprouts": { name: "germes de soja", aisle: "produce" },
@@ -362,6 +398,31 @@ export const DEMO_PANTRY: Pantry = {
   "dried-shrimp": { name: "crevettes séchées", aisle: "grocery" },
   "hoisin-sauce": { name: "sauce hoisin", aisle: "grocery" },
   sriracha: { name: "sriracha", aisle: "grocery" },
+  // What the converter weighs: a density, and the measures only one foodstuff knows.
+  "wheat-flour": {
+    name: "farine de blé",
+    aisle: "grocery",
+    density: 0.53,
+    densityNote: "versée à la cuillère puis arasée, non tassée",
+  },
+  "caster-sugar": { name: "sucre en poudre", aisle: "grocery", density: 0.85 },
+  butter: {
+    name: "beurre",
+    aisle: "dairy",
+    density: 0.96,
+    measures: [
+      { id: "stick", label: ["stick", "sticks"], name: "stick américain", grams: 113.4 },
+      { id: "knob", label: ["noix", "noix"], name: "noix de beurre", grams: 15, approx: true },
+    ],
+  },
+  milk: { name: "lait entier", aisle: "dairy", density: 1.03 },
+  honey: { name: "miel", aisle: "grocery", density: 1.42 },
+  "fine-salt": {
+    name: "sel fin",
+    aisle: "grocery",
+    density: 1.2,
+    measures: [{ id: "pinch", label: ["pincée", "pincées"], grams: 0.4, approx: true }],
+  },
 };
 
 /** Demo ingredient set (Phở bò, base of 4 servings). */

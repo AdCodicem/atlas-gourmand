@@ -1,0 +1,145 @@
+/* Same card as the shopping list: a tool you keep at hand, not an object pasted in the journal. */
+.converter {
+  container-type: inline-size;
+  background: var(--surface-card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: clamp(14px, 5%, 22px);
+  box-sizing: border-box;
+}
+.title {
+  font: 600 18px var(--font-display);
+  margin: 0 0 14px;
+}
+
+/* Narrow: the quantity beside its unit, the swap in front of the target, the foodstuff
+   under both. Wide: one sentence read left to right — quantity, unit, swap, target —
+   and the foodstuff (or the fan oven) under what it qualifies. */
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr);
+  grid-template-areas:
+    "qty from"
+    "swap to"
+    "extra extra";
+  gap: 14px 12px;
+  align-items: end;
+}
+.qty {
+  grid-area: qty;
+}
+.from {
+  grid-area: from;
+}
+.to {
+  grid-area: to;
+}
+.extra {
+  grid-area: extra;
+}
+.extra:empty {
+  display: none;
+}
+@container (min-width: 560px) {
+  .form {
+    grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas:
+      "qty from swap to"
+      "extra extra . .";
+  }
+}
+
+/* Swap: the pen stroke of the other small controls, framed like a field so it sits on
+   the same line as the selects. */
+.swap {
+  grid-area: swap;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  appearance: none;
+  background: none;
+  border: 1.5px solid var(--ink-300);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+.swap svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.swap:hover {
+  color: var(--text-body);
+  border-color: var(--ink-500);
+}
+.swap:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+/* In a column the swap is vertical: from above, to below. */
+@container (max-width: 559.98px) {
+  .swap svg {
+    transform: rotate(90deg);
+  }
+}
+
+/* The result reads like a data sheet: what was typed, then the conversion, then how the
+   density was taken. */
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 4.5em;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--line-soft);
+}
+.source {
+  font: var(--text-body-sm) var(--font-body);
+  color: var(--text-muted);
+}
+.value {
+  /* Sized off the card, not the viewport: a converter in a sidebar stays compact. */
+  font: 700 clamp(22px, 5cqi, 26px) / 1.25 var(--font-body);
+  color: var(--text-body);
+  font-variant-numeric: tabular-nums;
+}
+.value em {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.approx,
+.plus {
+  font-weight: 500;
+  color: var(--text-muted);
+}
+/* Read by a screen reader between the typed quantity and the result, never shown. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.part {
+  white-space: nowrap;
+}
+.note,
+.reason {
+  font: italic var(--text-body-sm) / 1.45 var(--font-display);
+  color: var(--text-muted);
+  max-width: 52ch;
+}
