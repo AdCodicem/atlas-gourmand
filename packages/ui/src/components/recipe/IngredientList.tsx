@@ -68,7 +68,19 @@ export interface IngredientListProps {
    * `scaleQty`, or poured as they are into `addToBasket` along with `servings`.
    */
   onSelectionChange?: (ingredients: Ingredient[]) => void;
+  /**
+   * Makes a foodstuff's name a link to its sheet: return a link for the refs that have
+   * one, `undefined` for the others. Plain lines only — a choice between alternatives is
+   * already a control, and a link inside it would be one control inside another.
+   */
+  foodstuffLink?: (ref: string) => FoodstuffLink | undefined;
   style?: CSSProperties;
+}
+
+/** Where a foodstuff's name leads: a page (`href`), an action (`onClick`), or both. */
+export interface FoodstuffLink {
+  href?: string;
+  onClick?: () => void;
 }
 
 /** What the user has checked/chosen, by "group:ingredient" line key. */
@@ -90,6 +102,7 @@ export function IngredientList({
   collapsible = false,
   showCounts = true,
   onSelectionChange,
+  foodstuffLink,
   style,
 }: IngredientListProps) {
   const uid = useId();
@@ -192,7 +205,19 @@ export function IngredientList({
     if (raw.alternatives?.length) return family(raw, k, ii, sel.picks[k] ?? 0, kept);
     const ing = named(raw);
     const s = scaleQty(ing.qty, ing.unit, servings, baseServings, ing);
-    const name = s.name ?? ing.name;
+    const label = s.name ?? ing.name;
+    const link = foodstuffLink?.(ing.ref);
+    const name = !link ? (
+      label
+    ) : link.href ? (
+      <a className={styles.link} href={link.href} onClick={link.onClick}>
+        {label}
+      </a>
+    ) : (
+      <button type="button" className={styles.link} onClick={link.onClick}>
+        {label}
+      </button>
+    );
     return (
       <li key={ii} className={kept ? undefined : styles.out}>
         {gutter && (

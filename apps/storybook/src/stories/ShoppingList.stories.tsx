@@ -41,7 +41,10 @@ const meta: Meta<typeof ShoppingList> = {
           "three thirds of a spoon make one spoon, not three quarters.\n\n" +
           "**Adding, removing.** Every add sums: going back to a recipe adds the " +
           "same amount again. `onRemove` puts the remove control at the end of each line and `onClear` the " +
-          "« tout effacer » (clear all) at the foot of the list — without them the list can only grow.",
+          "« tout effacer » (clear all) at the foot of the list — without them the list can only grow.\n\n" +
+          "**Where to find it.** `onOpen` adds an arrow to the lines whose foodstuff has a sheet in the cellar " +
+          "(`openable` says which): it opens the sheet on its « Où le trouver » section, where the partner addresses " +
+          "are. The name stays the checkbox's label — a link inside it would check the line instead of following it.",
       },
     },
   },

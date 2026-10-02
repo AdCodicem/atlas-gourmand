@@ -2,19 +2,51 @@ import { useState } from "react";
 import { FilterChips, Input, RecipeCard, Select } from "@atlas-gourmand/ui";
 import { Clock, Search as SearchIcon } from "lucide-react";
 import { Icon } from "../icons";
-import { recipes } from "./data";
+import { pantry, recipes } from "./data";
+import { ingredientSheets, INGREDIENT_CATEGORIES, utensilSheets } from "./cellarData";
+import { CellarEntry, type CellarView } from "./Cellar";
 import s from "./site.module.css";
 
+/** Search text, folded: no case, no diacritics — « ngo » finds « Ngò gai ». */
+const fold = (t: string) =>
+  t.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase();
+
 export function Search({
+  query,
+  onQuery,
   openRecipe,
+  openCellar,
   isCooked,
 }: {
+  query: string;
+  onQuery: (q: string) => void;
   openRecipe: () => void;
+  openCellar: (v: CellarView) => void;
   isCooked: (id: string) => boolean;
 }) {
   const [sel, setSel] = useState(["easy"]);
   const toggle = (id: string) =>
     setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+
+  const q = fold(query.trim());
+  const hit = (...texts: Array<string | undefined>) => texts.some((t) => t && fold(t).includes(q));
+  // The cellar's sheets answer for what they're called anywhere — their name, their local
+  // names, their species, the pantry's French name.
+  const ingredients = q
+    ? ingredientSheets.filter((i) =>
+        hit(i.name, pantry[i.ref]?.name, i.botany?.species, ...i.names.map((n) => n.name)),
+      )
+    : [];
+  const utensils = q
+    ? utensilSheets.filter((u) => hit(u.name, u.categoryLabel, ...u.names.map((n) => n.name)))
+    : [];
+  // A recipe matches on its own words, or because a sheet that matched calls for it.
+  const cited = new Set([...ingredients, ...utensils].flatMap((x) => x.recipes.map((m) => m.id)));
+  const found = q
+    ? recipes.filter((r) => cited.has(r.id) || hit(r.title, r.subtitle, r.country, r.region))
+    : recipes;
+  const sheets = ingredients.length + utensils.length;
+
   return (
     <main className={s.container}>
       <header className={s.searchHead}>
@@ -23,9 +55,14 @@ export function Search({
           <Input
             icon={<Icon icon={SearchIcon} />}
             placeholder="Un plat, un pays, un ingrédient…"
+            aria-label="Rechercher"
+            type="search"
+            value={query}
+            onChange={(e) => onQuery(e.target.value)}
             style={{ flex: "1 1 240px", minWidth: 0, maxWidth: 520 }}
           />
           <Select
+            aria-label="Trier"
             options={[
               { value: "newest", label: "Plus récentes" },
               { value: "cook-time", label: "Temps de cuisson" },
@@ -49,9 +86,47 @@ export function Search({
           />
         </div>
       </header>
-      <div className={s.resultCount}>6 recettes sur la carte</div>
+      <div className={s.resultCount} aria-live="polite">
+        {found.length === 0
+          ? "Aucune recette ne répond à ça pour l'instant"
+          : `${found.length} recette${found.length > 1 ? "s" : ""} sur la carte`}
+        {sheets > 0 && ` · ${sheets} fiche${sheets > 1 ? "s" : ""} au cellier`}
+      </div>
+      {sheets > 0 && (
+        <section className={s.searchCellar} aria-labelledby="search-cellar">
+          <h2 className={s.blockTitle} id="search-cellar">
+            Au cellier
+          </h2>
+          <div className={s.cellarGrid}>
+            {ingredients.map((i) => (
+              <CellarEntry
+                key={i.ref}
+                name={i.name}
+                lang={i.lang}
+                eyebrow={i.familyLabel ?? INGREDIENT_CATEGORIES[i.category]}
+                sub={i.botany ? <i>{i.botany.species}</i> : pantry[i.ref]?.name}
+                image={i.drawing.src}
+                imageNote={i.name}
+                onOpen={() => openCellar({ tab: "ingredients", item: i.ref })}
+              />
+            ))}
+            {utensils.map((u) => (
+              <CellarEntry
+                key={u.id}
+                name={u.name}
+                lang={u.lang}
+                eyebrow={u.categoryLabel}
+                sub={u.region}
+                image={u.sketch.src}
+                imageNote={u.name}
+                onOpen={() => openCellar({ tab: "utensils", item: u.id })}
+              />
+            ))}
+          </div>
+        </section>
+      )}
       <div className={s.cardGrid}>
-        {recipes.map((r) => (
+        {found.map((r) => (
           <RecipeCard
             key={r.id}
             {...r}

@@ -349,4 +349,33 @@ describe("IngredientList", () => {
     render(<IngredientList ingredients={[{ ref: "yuzu", name: "yuzu", qty: 2 }]} servings={4} />);
     expect(screen.getByText("yuzus")).toBeInTheDocument();
   });
+
+  it("leads a foodstuff that has a sheet to it — and only that one", async () => {
+    const user = userEvent.setup();
+    const open = vi.fn();
+    render(
+      <IngredientList
+        pantry={PANTRY}
+        ingredients={[
+          { ref: "cilantro", qty: 1, unit: "bunch" },
+          { ref: "lime", qty: 2 },
+        ]}
+        foodstuffLink={(ref) => (ref === "cilantro" ? { onClick: () => open(ref) } : undefined)}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "coriandre" }));
+    expect(open).toHaveBeenCalledWith("cilantro");
+    expect(screen.queryByRole("button", { name: /citrons verts/ })).not.toBeInTheDocument();
+  });
+
+  it("writes the sheet as a link when it has an address", () => {
+    render(
+      <IngredientList
+        pantry={PANTRY}
+        ingredients={[{ ref: "cilantro", qty: 1, unit: "bunch" }]}
+        foodstuffLink={() => ({ href: "#ngo" })}
+      />,
+    );
+    expect(screen.getByRole("link", { name: "coriandre" })).toHaveAttribute("href", "#ngo");
+  });
 });

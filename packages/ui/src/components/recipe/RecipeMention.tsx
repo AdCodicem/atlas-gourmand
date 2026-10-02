@@ -1,0 +1,76 @@
+import type { CSSProperties } from "react";
+import styles from "./RecipeMention.module.css";
+
+/**
+ * A recipe cited from another page — « Dans le carnet » on an ingredient's or
+ * a utensil's sheet.
+ *
+ * Smaller than `RecipeCard` and without its stamp: the country is written in
+ * capitals, the dish in its own language, and one line says the role the thing
+ * plays in that recipe (« Sur le plateau d'herbes, avec le basilic thaï ») —
+ * that line is what makes a list of mentions worth reading. The picture is
+ * shown flat, like `RecipeCard`'s thumbnail; without one, the striped
+ * « [croquis : …] » placeholder.
+ * @startingPoint section="Recipe" subtitle="Compact recipe link with the role of an ingredient" viewport="420x140"
+ */
+export interface RecipeMentionProps {
+  /** Dish name in its original language (diacritics respected) */
+  title: string;
+  /** BCP 47 language of the title when it isn't French (« vi » for Phở bò) */
+  lang?: string;
+  /** Country as the journal writes it (« Việt Nam ») */
+  country: string;
+  /** The role played in that recipe — one line, French */
+  note?: string;
+  /** Thumbnail URL; otherwise the striped placeholder */
+  image?: string;
+  /** Thumbnail alt text — default "" (the title already names the dish) */
+  imageAlt?: string;
+  /** Placeholder caption (default = title) */
+  imageNote?: string;
+  /** Link to the recipe */
+  href?: string;
+  /** Opens the recipe (when it isn't a link) */
+  onClick?: () => void;
+  className?: string;
+  style?: CSSProperties;
+}
+
+export function RecipeMention({
+  title,
+  lang,
+  country,
+  note,
+  image,
+  imageAlt = "",
+  imageNote,
+  href,
+  onClick,
+  className,
+  style,
+}: RecipeMentionProps) {
+  const Root = href ? "a" : "button";
+  return (
+    <Root
+      className={[styles.root, className].filter(Boolean).join(" ")}
+      style={style}
+      {...(href ? { href } : { type: "button" as const })}
+      onClick={onClick}
+    >
+      {image ? (
+        <img className={styles.thumb} src={image} alt={imageAlt} />
+      ) : (
+        <span className={styles.ph} aria-hidden="true">
+          [croquis : {imageNote || title}]
+        </span>
+      )}
+      <span className={styles.text}>
+        <span className={styles.country}>{country}</span>
+        <span className={styles.title} lang={lang}>
+          {title}
+        </span>
+        {note && <span className={styles.note}>{note}</span>}
+      </span>
+    </Root>
+  );
+}

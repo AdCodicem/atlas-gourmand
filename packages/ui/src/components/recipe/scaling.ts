@@ -388,7 +388,8 @@ export const DEMO_PANTRY: Pantry = {
     ],
   },
   tomato: { name: "tomate", aisle: "produce", caliber: "f" },
-  "cilantro-thai-basil": { name: "coriandre & basilic thaï", aisle: "produce" },
+  cilantro: { name: "coriandre", aisle: "produce" },
+  "thai-basil": { name: "basilic thaï", aisle: "produce" },
   "bean-sprouts": { name: "germes de soja", aisle: "produce" },
   lime: { name: "citron vert", aisle: "produce" },
   "birds-eye-chili": { name: "piment oiseau", aisle: "produce", plural: "piments oiseau" },
@@ -435,7 +436,8 @@ export const DEMO_INGREDIENTS: Ingredient[] = [
   { ref: "star-anise", qty: 3 },
   { ref: "fish-sauce", qty: 3, unit: "tbsp" },
   { ref: "egg", qty: 1.33, prep: "pour le bò tái" },
-  { ref: "cilantro-thai-basil", qty: 1, unit: "bunch" },
+  { ref: "cilantro", qty: 0.5, unit: "bunch" },
+  { ref: "thai-basil", qty: 0.5, unit: "bunch" },
 ];
 
 /** The same Phở bò split into sub-preparations (base of 4 servings). */
@@ -474,7 +476,8 @@ export const DEMO_INGREDIENT_GROUPS: IngredientGroup[] = [
     title: "Pour le service",
     note: "Tout arrive cru sur la table, chacun compose son bol.",
     items: [
-      { ref: "cilantro-thai-basil", qty: 1, unit: "bunch" },
+      { ref: "cilantro", qty: 0.5, unit: "bunch" },
+      { ref: "thai-basil", qty: 0.5, unit: "bunch" },
       { ref: "bean-sprouts", qty: 150, unit: "g" },
       { ref: "lime", qty: 2 },
       {

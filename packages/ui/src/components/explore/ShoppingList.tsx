@@ -21,6 +21,14 @@ export interface ShoppingListProps {
   onRemove?: (ref: string) => void;
   /** Puts « Tout effacer » (clear all) at the foot of the list */
   onClear?: () => void;
+  /**
+   * Puts an « où le trouver » button on the lines that have a sheet: it opens the
+   * foodstuff's sheet, where its addresses are. The name itself stays the checkbox's
+   * label — a link inside it would toggle the line.
+   */
+  onOpen?: (ref: string) => void;
+  /** Which refs have a sheet — default: all of them, as soon as `onOpen` is given */
+  openable?: (ref: string) => boolean;
   style?: CSSProperties;
 }
 
@@ -30,6 +38,8 @@ export function ShoppingList({
   onChange,
   onRemove,
   onClear,
+  onOpen,
+  openable = () => true,
   style,
 }: ShoppingListProps) {
   const [checked, setChecked] = useState<Set<string>>(() => new Set());
@@ -97,6 +107,20 @@ export function ShoppingList({
                     </em>
                   ))}
                 </Checkbox>
+                {onOpen && openable(line.ref) && (
+                  <button
+                    type="button"
+                    className={styles.open}
+                    aria-label={`Où trouver : ${name}`}
+                    title="Fiche et adresses"
+                    onClick={() => onOpen(line.ref)}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M7 17 17 7" />
+                      <path d="M7 7h10v10" />
+                    </svg>
+                  </button>
+                )}
                 {onRemove && (
                   <button
                     type="button"

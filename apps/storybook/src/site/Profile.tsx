@@ -18,12 +18,17 @@ export function Profile({
   basket,
   onRemove,
   onClear,
+  onOpen,
+  openable,
 }: {
   openRecipe: () => void;
   cooked: CookedStamp[];
   basket: BasketLine[];
   onRemove: (ref: string) => void;
   onClear: () => void;
+  /** Opens a foodstuff's sheet in the cellar, on its addresses */
+  onOpen: (ref: string) => void;
+  openable: (ref: string) => boolean;
 }) {
   // The stamps earned during the visit, the most recent stop first.
   const journal = cooked
@@ -118,7 +123,13 @@ export function Profile({
             ))}
           </div>
         </section>
-        <ShoppingList items={basket} onRemove={onRemove} onClear={onClear} />
+        <ShoppingList
+          items={basket}
+          onRemove={onRemove}
+          onClear={onClear}
+          onOpen={onOpen}
+          openable={openable}
+        />
       </div>
     </main>
   );

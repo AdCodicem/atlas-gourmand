@@ -19,6 +19,8 @@ export interface DemoRecipe {
    */
   slugs: { fr: string };
   title: string;
+  /** BCP 47 language of the title when it isn't French (« vi » for Phở bò) */
+  lang?: string;
   subtitle: string;
   /** ISO 3166-1 alpha-2 code — the country's identity */
   countryCode: string;
@@ -63,6 +65,7 @@ export function stampDate(d = new Date()): string {
 export const recipes: DemoRecipe[] = [
   {
     id: "pho-bo",
+    lang: "vi",
     slugs: { fr: "pho-bo" },
     title: "Phở bò",
     subtitle: "Soupe de bœuf, bouillon d'épices du petit matin",
@@ -77,6 +80,7 @@ export const recipes: DemoRecipe[] = [
   },
   {
     id: "bun-cha",
+    lang: "vi",
     slugs: { fr: "bun-cha" },
     title: "Bún chả",
     subtitle: "Porc grillé au charbon, vermicelles, herbes fraîches",
@@ -91,6 +95,7 @@ export const recipes: DemoRecipe[] = [
   },
   {
     id: "mole-poblano",
+    lang: "es",
     slugs: { fr: "mole-poblano" },
     title: "Mole poblano",
     subtitle: "Dinde mijotée, sauce cacao et piments séchés",
@@ -119,6 +124,7 @@ export const recipes: DemoRecipe[] = [
   },
   {
     id: "moussaka",
+    lang: "el",
     slugs: { fr: "moussaka" },
     title: "Μουσακάς",
     subtitle: "Moussaka : aubergines, agneau, béchamel dorée",
@@ -133,6 +139,7 @@ export const recipes: DemoRecipe[] = [
   },
   {
     id: "ceviche",
+    lang: "es",
     slugs: { fr: "ceviche-clasico" },
     title: "Ceviche clásico",
     subtitle: "Poisson cru au citron vert, leche de tigre",
@@ -144,6 +151,71 @@ export const recipes: DemoRecipe[] = [
     time: "30 min",
     tags: [{ label: "Sans gluten", ink: "green" }, { label: "Frais" }],
     sketch: "ceviche et maïs",
+  },
+  // The recipes the cellar's sheets cite, beyond the first six.
+  {
+    id: "recaito",
+    lang: "es",
+    slugs: { fr: "recaito" },
+    title: "Recaíto",
+    subtitle:
+      "Pâte verte crue de culantro, ail, oignon et ají dulce, la base de la cuisine portoricaine",
+    countryCode: "PR",
+    country: "Porto Rico",
+    region: "San Juan",
+    ink: "green",
+    stampShape: "oval",
+    time: "15 min",
+    tags: [{ label: "Cru", ink: "green" }],
+    sketch: "bocal de recaíto vert",
+  },
+  {
+    id: "chadon-beni-sauce",
+    lang: "en",
+    slugs: { fr: "sauce-chadon-beni" },
+    title: "Chadon beni sauce",
+    subtitle: "Sauce verte crue au culantro, à l'ail et au piment, versée sur les doubles",
+    countryCode: "TT",
+    country: "Trinité-et-Tobago",
+    region: "Port-d'Espagne",
+    ink: "teal",
+    stampShape: "diamond",
+    time: "10 min",
+    tags: [
+      { label: "Cru", ink: "green" },
+      { label: "Épicé", ink: "red" },
+    ],
+    sketch: "doubles nappés de sauce verte",
+  },
+  {
+    id: "larb-kai",
+    lang: "lo",
+    slugs: { fr: "larb-kai" },
+    title: "Larb kai",
+    subtitle: "Poulet haché au riz grillé, à la menthe et au citron vert, servi avec le riz gluant",
+    countryCode: "LA",
+    country: "Laos",
+    region: "Luang Prabang",
+    ink: "rust",
+    stampShape: "round",
+    time: "40 min",
+    tags: [{ label: "Facile", ink: "green" }],
+    sketch: "larb et panier de riz gluant",
+  },
+  {
+    id: "som-tam",
+    lang: "th",
+    slugs: { fr: "som-tam" },
+    title: "Som tam",
+    subtitle: "Salade de papaye verte pilée au mortier, piment, citron vert et sauce de poisson",
+    countryCode: "TH",
+    country: "Thaïlande",
+    region: "Isan",
+    ink: "purple",
+    stampShape: "rect",
+    time: "20 min",
+    tags: [{ label: "Épicé", ink: "red" }, { label: "Frais" }],
+    sketch: "mortier de terre et papaye râpée",
   },
 ];
 
@@ -162,6 +234,7 @@ export const pantry: Pantry = {
   "red-onion": { name: "oignon rouge", aisle: "produce" },
   ginger: { name: "gingembre frais", aisle: "produce" },
   "star-anise": { name: "anis étoilé", aisle: "grocery", whole: true },
+  "black-cardamom": { name: "cardamome noire", aisle: "grocery", whole: true },
   "cinnamon-stick": { name: "bâton de cannelle", aisle: "grocery" },
   "fish-sauce": { name: "nuoc-mâm", aisle: "grocery" },
   "soy-sauce": { name: "sauce soja claire", aisle: "grocery" },
@@ -192,8 +265,10 @@ export const pantry: Pantry = {
       },
     ],
   },
-  "cilantro-thai-basil": { name: "coriandre & basilic thaï", aisle: "produce" },
   cilantro: { name: "coriandre", aisle: "produce" },
+  "thai-basil": { name: "basilic thaï", aisle: "produce" },
+  culantro: { name: "ngò gai", aisle: "produce", plural: "ngò gai" },
+  scallion: { name: "ciboule", aisle: "produce" },
   "bean-sprouts": { name: "germes de soja", aisle: "produce" },
   lime: { name: "citron vert", aisle: "produce" },
   "birds-eye-chili": { name: "piment oiseau", aisle: "produce", plural: "piments oiseau" },
@@ -271,6 +346,7 @@ export const ingredientGroups: IngredientGroup[] = [
       { ref: "ginger", qty: 60, unit: "g", prep: "coupé en deux" },
       { ref: "star-anise", qty: 3 },
       { ref: "cinnamon-stick", qty: 1 },
+      { ref: "black-cardamom", qty: 1, prep: "écrasée" },
       {
         ref: "fish-sauce",
         qty: 3,
@@ -286,6 +362,7 @@ export const ingredientGroups: IngredientGroup[] = [
       { ref: "banh-pho-noodles", qty: 400, unit: "g" },
       { ref: "beef-shank", qty: 300, unit: "g", prep: "à trancher fin" },
       { ref: "egg", qty: 1.33, prep: "pour le bò tái" },
+      { ref: "scallion", qty: 4, prep: "émincées" },
     ],
   },
   {
@@ -293,7 +370,9 @@ export const ingredientGroups: IngredientGroup[] = [
     title: "Pour le service",
     note: "Tout arrive cru sur la table, chacun compose son bol.",
     items: [
-      { ref: "cilantro-thai-basil", qty: 1, unit: "bunch" },
+      { ref: "cilantro", qty: 0.5, unit: "bunch" },
+      { ref: "thai-basil", qty: 0.5, unit: "bunch" },
+      { ref: "culantro", qty: 0.5, unit: "bunch", optional: true },
       { ref: "bean-sprouts", qty: 150, unit: "g" },
       { ref: "lime", qty: 2, prep: "en quartiers" },
       {

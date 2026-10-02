@@ -65,13 +65,14 @@
   }
 }
 
-/* Full nav: it only reappears at 1024, where the 6 links fit without
-   squeezing the wordmark. */
+/* Full nav: it only reappears at 1024, where the 7 links fit without
+   squeezing the wordmark — on one line each, tighter until 1280. */
 .nav {
   display: none;
 }
 .navLink {
-  padding: 10px 14px;
+  padding: 10px 10px;
+  white-space: nowrap;
   border-radius: var(--radius-md);
   font: 500 15px var(--font-body);
   color: var(--text-secondary);
@@ -84,12 +85,26 @@
 }
 @media (min-width: 1024px) {
   .headerBar {
-    gap: 32px;
+    gap: 20px;
+  }
+  .brand {
+    white-space: nowrap;
   }
   .nav {
     display: flex;
-    gap: 4px;
+    gap: 2px;
     margin-left: auto;
+  }
+}
+@media (min-width: 1280px) {
+  .headerBar {
+    gap: 32px;
+  }
+  .nav {
+    gap: 4px;
+  }
+  .navLink {
+    padding: 10px 14px;
   }
 }
 
@@ -896,4 +911,383 @@
   margin: 12px 0 0;
   font: italic var(--text-body-sm) / 1.45 var(--font-display);
   color: var(--text-muted);
+}
+
+/* ===== Recipe — the utensils the recipe calls for ================= */
+.equipment {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font: 15px/1.45 var(--font-body);
+}
+.equipment li {
+  display: flex;
+  flex-direction: column;
+}
+/* A utensil with a sheet in the cellar: the same dotted underline as an
+   ingredient's name in the list above. */
+.equipmentLink {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline dotted var(--ink-300);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.equipmentLink:hover {
+  text-decoration-color: var(--text-body);
+}
+.equipmentFallback {
+  font: var(--text-hand-md) var(--font-hand);
+  color: var(--text-muted);
+}
+
+/* ===== Cellar — index ============================================= */
+.cellarTabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 18px;
+  border-bottom: 1.5px solid var(--border-soft);
+}
+/* On a sheet the tabs open the page: they need the room the index's heading gives them. */
+.cellarTabs:first-child {
+  margin-top: 24px;
+  margin-bottom: 0;
+}
+.cellarTab {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit-target);
+  padding: 0 16px;
+  margin-bottom: -1.5px;
+  border-bottom: 2px solid transparent;
+  font: 500 15px var(--font-body);
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.cellarTab[aria-current] {
+  font-weight: 600;
+  color: var(--text-body);
+  border-bottom-color: var(--text-body);
+}
+.cellarTab:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.cellarGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 16px;
+}
+@media (min-width: 768px) {
+  .cellarGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px 24px;
+  }
+}
+@media (min-width: 1024px) {
+  .cellarGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* A tile: the drawing cropped in a print frame, then what to call it. The
+   drawings keep their notes; the crop only shows the plant or the object. */
+.cellarEntry {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--text-body);
+  text-align: left;
+  cursor: pointer;
+}
+.cellarThumb {
+  display: block;
+  aspect-ratio: 4 / 5;
+  max-width: 100%;
+  margin-bottom: 10px;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(-45deg, rgba(43, 38, 32, 0.05) 0 6px, transparent 6px 14px),
+    var(--surface-inset);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-card);
+  transition:
+    box-shadow var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+}
+.cellarThumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cellarEntry:hover .cellarThumb {
+  box-shadow: var(--shadow-lift);
+  transform: translateY(-2px);
+}
+.cellarEntry:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+.cellarPh {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 12px;
+  box-sizing: border-box;
+  font:
+    12px ui-monospace,
+    monospace;
+  color: var(--text-muted);
+  text-align: center;
+}
+.cellarEyebrow {
+  font: 600 11.5px/1.4 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--text-muted);
+}
+.cellarName {
+  font: 600 20px/1.2 var(--font-display);
+}
+.cellarSub {
+  font: 13.5px/1.4 var(--font-body);
+  color: var(--text-secondary);
+}
+
+.searchCellar {
+  margin-bottom: 40px;
+}
+
+/* ===== Cellar — a sheet =========================================== */
+.sheetHead {
+  display: grid;
+  gap: 6px;
+  max-width: 46rem;
+  padding-block: 8px 28px;
+}
+.sheetEyebrow {
+  margin: 0;
+  font: 600 12px/1.4 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--text-muted);
+}
+.sheetLede {
+  margin: 0;
+  font: italic 19px/1.45 var(--font-display);
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+/* The object on the left (the drawing and its record), the field notes on
+   the right — the recipe page's grammar. One column until 1024. */
+.sheetGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 44px;
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .sheetGrid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 56px;
+  }
+}
+.sheetObject {
+  display: grid;
+  /* An explicit track: the implicit one would size to the drawing's
+     intrinsic width and the picture's max-width would never bite. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  width: 100%;
+  max-width: 480px;
+  margin-inline: auto;
+}
+/* The inventory card just catches the foot of the sketch, pushed to the
+   right — never over the place written at the bottom left of the drawing. */
+.inventoryCard {
+  width: min(100%, 25rem);
+  justify-self: end;
+  margin-top: -14px;
+  margin-right: 2%;
+}
+.sheetNotes {
+  display: grid;
+  gap: 28px;
+  min-width: 0;
+}
+
+.facts {
+  display: grid;
+  gap: 12px;
+  padding-top: 22px;
+  border-top: var(--border-dashed);
+}
+.facts:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.factsTitle {
+  margin: 0;
+  font: 600 var(--text-h3) / 1.25 var(--font-display);
+}
+.kv {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin: 0;
+}
+.kvRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+@media (min-width: 480px) {
+  .kvRow {
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    gap: 18px;
+  }
+}
+.kvRow dt {
+  padding-top: 2px;
+  font: 600 12px/1.6 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--text-muted);
+}
+.kvRow dd {
+  margin: 0;
+  font: 15px/1.6 var(--font-body);
+  text-wrap: pretty;
+}
+.names {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.names b {
+  font-weight: 600;
+}
+.names span {
+  color: var(--text-muted);
+}
+.steps {
+  margin: 0;
+  padding-left: 1.4em;
+  display: grid;
+  gap: 6px;
+  font: 15px/1.6 var(--font-body);
+}
+.steps li::marker {
+  font: 600 14px var(--font-display);
+  color: var(--text-muted);
+}
+
+/* The explorer's note beside the recipes that call for the thing. */
+.sheetRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 36px;
+  margin-top: 52px;
+  align-items: start;
+}
+@media (min-width: 768px) {
+  .sheetRow {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 48px;
+  }
+}
+.usedIn {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.usedInLabel {
+  margin: 0;
+  font: 600 12px/1.4 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--text-muted);
+}
+.seeAll {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--hit-target);
+  font: 600 14.5px var(--font-body);
+  color: var(--text-body);
+  text-decoration: underline;
+  text-decoration-color: var(--ink-300);
+  text-underline-offset: 4px;
+}
+.seeAll:hover {
+  text-decoration-color: var(--text-body);
+}
+
+/* ===== Cellar — where to find it ================================== */
+.buy {
+  margin-top: 56px;
+}
+.buyGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .buyGrid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 40px;
+  }
+}
+.buyWhere {
+  display: grid;
+  gap: 22px;
+}
+.whereText {
+  max-width: 34rem;
+  margin: 6px 0 0;
+  font: var(--text-hand-md) / 1.5 var(--font-hand);
+  color: var(--text-secondary);
+}
+.addForm {
+  display: grid;
+  gap: 14px;
+}
+.addTitle {
+  margin: 0;
+  font: 600 16px var(--font-body);
+}
+.addRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.addHint {
+  margin: 0;
+  font: 13.5px var(--font-body);
+  color: var(--text-muted);
+}
+.addDone {
+  min-height: 1.4em;
+  margin: 0;
+  font: var(--text-hand-md) var(--font-hand);
+  color: var(--positive);
 }

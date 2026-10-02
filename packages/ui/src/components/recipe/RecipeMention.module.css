@@ -1,0 +1,89 @@
+/* ===== RecipeMention — a recipe cited from another page ===== */
+.root {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 10px;
+  text-align: left;
+  font: inherit;
+  color: var(--text-body);
+  text-decoration: none;
+  background: var(--surface-card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  transition:
+    box-shadow var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+}
+
+.root:hover {
+  box-shadow: var(--shadow-lift);
+}
+
+.root:active {
+  transform: scale(0.98);
+}
+
+.root:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.thumb,
+.ph {
+  display: block;
+  width: 96px;
+  max-width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-md);
+}
+
+.thumb {
+  object-fit: cover;
+}
+
+.ph {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: 6px;
+  /* RecipeCard's sketch stripes, at thumbnail scale. */
+  background:
+    repeating-linear-gradient(-45deg, rgba(43, 38, 32, 0.05) 0 6px, transparent 6px 14px),
+    var(--surface-inset);
+  font:
+    10.5px / 1.35 ui-monospace,
+    monospace;
+  color: var(--text-muted);
+  text-align: center;
+  overflow: hidden;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.country {
+  font: var(--weight-semibold) 11.5px / 1.4 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-stamp);
+  color: var(--text-muted);
+}
+
+.title {
+  margin: 2px 0;
+  font: var(--weight-semibold) 20px / 1.2 var(--font-display);
+}
+
+.note {
+  font: var(--text-body-sm) / 1.45 var(--font-body);
+  color: var(--text-secondary);
+}

@@ -17,6 +17,8 @@ import { Clock, Pencil, ShoppingCart, Stamp as StampIcon } from "lucide-react";
 import { Icon } from "../icons";
 import hoanKiem from "../assets/photos/hoan-kiem.jpg";
 import { ingredientGroups, pantry, steps, type CookedStamp } from "./data";
+import { ingredientSheets, recipeEquipment, utensilSheets } from "./cellarData";
+import type { CellarView } from "./Cellar";
 import type { ScreenId } from "./Header";
 import s from "./site.module.css";
 
@@ -31,12 +33,16 @@ export function Recipe({
   stamped,
   onStamp,
   onAddToBasket,
+  openCellar,
 }: {
   go: (s: ScreenId) => void;
   stamped?: CookedStamp;
   onStamp: () => void;
   onAddToBasket: (items: Ingredient[], servings: number, baseServings: number) => void;
+  /** Opens a sheet of the cellar — an ingredient's name, a utensil */
+  openCellar: (v: CellarView) => void;
 }) {
+  const equipment = recipeEquipment[RECIPE_ID] ?? [];
   const [n, setN] = useState(BASE_SERVINGS);
   const [added, setAdded] = useState(false);
   const [picked, setPicked] = useState<Ingredient[]>(() =>
@@ -155,6 +161,11 @@ export function Recipe({
               baseServings={BASE_SERVINGS}
               servings={n}
               collapsible
+              foodstuffLink={(ref) =>
+                ingredientSheets.some((i) => i.ref === ref)
+                  ? { onClick: () => openCellar({ tab: "ingredients", item: ref }) }
+                  : undefined
+              }
               onSelectionChange={(next) => {
                 setPicked(next);
                 setAdded(false);
@@ -175,6 +186,32 @@ export function Recipe({
                   : `Mettre ces ${picked.length} ingrédients dans la liste`}
               </Button>
             </div>
+            {equipment.length > 0 && (
+              <>
+                <div className={s.asideLabel}>Les ustensiles</div>
+                <ul className={s.equipment}>
+                  {equipment.map((e) => {
+                    const sheet = e.ref ? utensilSheets.find((u) => u.id === e.ref) : undefined;
+                    return (
+                      <li key={e.name}>
+                        {sheet ? (
+                          <button
+                            type="button"
+                            className={s.equipmentLink}
+                            onClick={() => openCellar({ tab: "utensils", item: sheet.id })}
+                          >
+                            {e.name}
+                          </button>
+                        ) : (
+                          e.name
+                        )}
+                        {e.fallback && <span className={s.equipmentFallback}>{e.fallback}</span>}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
+            )}
             <a
               href="#"
               className={s.asideLink}

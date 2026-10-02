@@ -158,11 +158,53 @@ export function cameraOf(viewBox: Box, frame: Box): Camera {
   };
 }
 
+/* ===== Areas ============================================================== */
+
+/**
+ * A loosely drawn area — where a herb grows wild, where a utensil is in daily
+ * use. It is a range, not a list of countries: it spills over borders and onto
+ * the sea, and its edge is a wash, never a line.
+ */
+export interface MapArea {
+  /** English key, never displayed */
+  id: string;
+  /** What the area means, in French — the legend's line (« Origine : Mexique, Caraïbes ») */
+  label: string;
+  /** Wash ink — default: by position, green then teal, rust, purple */
+  ink?: MapInk;
+  /** Outline in degrees, `[lon, lat]`, 8 to 16 points drawn loosely around the range — never across the antimeridian */
+  points: ReadonlyArray<readonly [number, number]>;
+}
+
+/** Default wash inks, by an area's position in the list. */
+export const AREA_INKS: readonly MapInk[] = ["green", "teal", "rust", "purple"];
+
+/**
+ * A closed, cornerless outline through the projected points (Catmull-Rom as
+ * cubic Béziers): a range is drawn by hand, a polygon would read as a border.
+ */
+export function areaPath(points: MapArea["points"]): string {
+  const p = points.map(([lon, lat]) => project(lon, lat));
+  const n = p.length;
+  if (n < 3) return "";
+  const f = (v: number) => v.toFixed(2);
+  let d = `M${f(p[0][0])} ${f(p[0][1])}`;
+  for (let i = 0; i < n; i++) {
+    const [p0, p1, p2, p3] = [p[(i - 1 + n) % n], p[i], p[(i + 1) % n], p[(i + 2) % n]];
+    d +=
+      `C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ` +
+      `${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`;
+  }
+  return d + "Z";
+}
+
 /**
  * The geography itself: the countries, then the graticule on top — under the
  * landmasses it would only show on the sea, and the map would lose its
- * bearings as soon as you enter a continent. Decorative in the accessibility
- * sense: everything keyboard-navigable is HTML laid on top.
+ * bearings as soon as you enter a continent. Areas, when there are any, are
+ * washed over everything: the borders and the graticule read faintly through
+ * them, the way watercolor lies over a printed map. Decorative in the
+ * accessibility sense: everything keyboard-navigable is HTML laid on top.
  */
 export function MapCanvas({
   camera,
@@ -170,9 +212,12 @@ export function MapCanvas({
   focus,
   tint,
   degrees,
+  areas,
   onCountry,
 }: {
   camera: Camera;
+  /** Washed areas, laid over the countries and the graticule */
+  areas?: readonly MapArea[];
   /** ISO2 codes of the countries that carry at least one recipe */
   visited?: ReadonlySet<string>;
   /** ISO2 code of the country at the center of the view */
@@ -188,6 +233,14 @@ export function MapCanvas({
   const countries = hasWorldMap() ? Object.entries(worldMap()) : [];
   const grid = useMemo(() => graticule(camera), [camera]);
   const toVB = (pt: readonly [number, number]) => [pt[0] * scale + tx, pt[1] * scale + ty];
+  const blurId = `ar${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  const washes = useMemo(
+    () => (areas ?? []).map((a, i) => ({ ...a, d: areaPath(a.points), i })),
+    [areas],
+  );
+  // The wash is blurred in world units (the group is scaled by the camera):
+  // dividing by the scale keeps the same soft edge on the sheet at any zoom.
+  const blur = (viewBox[2] * 0.009) / scale;
 
   return (
     <svg className={styles.map} viewBox={viewBox.join(" ")} aria-hidden="true">
@@ -217,6 +270,24 @@ export function MapCanvas({
           d={[...grid.meridians, ...grid.parallels].map((l) => l.d).join("")}
           vectorEffect="non-scaling-stroke"
         />
+        {washes.length > 0 && (
+          <>
+            <defs>
+              <filter id={blurId} x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation={blur.toFixed(3)} />
+              </filter>
+            </defs>
+            <g className={styles.areas} filter={`url(#${blurId})`}>
+              {washes.map((a) => (
+                <path
+                  key={a.id}
+                  className={`${styles.area} ${INK_CLASS[a.ink ?? AREA_INKS[a.i % AREA_INKS.length]]}`}
+                  d={a.d}
+                />
+              ))}
+            </g>
+          </>
+        )}
       </g>
 
       {/* The graduations read along the edges of the sheet — meridians along

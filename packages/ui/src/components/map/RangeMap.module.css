@@ -1,0 +1,45 @@
+/* ===== RangeMap — areas washed on the map sheet =====
+   The sheet, its paper and its geography come from `sheet.module.css`; here
+   only the frame on the page and the legend. */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  margin: 0;
+}
+
+.sheet {
+  display: block;
+  width: 100%;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--text-body-sm) / 1.45 var(--font-body);
+  color: var(--text-secondary);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* The swatch is a dab of the same wash: soft-edged, never a framed square.
+   The ink classes come from the sheet, which sets `--pin-ink`. */
+.swatch {
+  flex: none;
+  width: 16px;
+  height: 12px;
+  border-radius: 50%;
+  --wash: color-mix(in oklch, var(--pin-ink) 50%, var(--surface-card));
+  background: var(--wash);
+  box-shadow: 0 0 3px 2px var(--wash);
+}

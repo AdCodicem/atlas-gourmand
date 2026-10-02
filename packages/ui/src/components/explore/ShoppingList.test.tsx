@@ -97,4 +97,16 @@ describe("ShoppingList", () => {
     // nothing to clear: the list footer isn't shown
     expect(screen.queryByRole("button", { name: "Tout effacer" })).not.toBeInTheDocument();
   });
+
+  it("opens the sheet of the lines that have one", async () => {
+    const user = userEvent.setup();
+    const onOpen = vi.fn();
+    render(
+      <ShoppingList items={BASKET} onOpen={onOpen} openable={(ref) => ref === "fish-sauce"} />,
+    );
+    const buttons = screen.getAllByRole("button", { name: /^Où trouver/ });
+    expect(buttons).toHaveLength(1);
+    await user.click(buttons[0]);
+    expect(onOpen).toHaveBeenCalledWith("fish-sauce");
+  });
 });

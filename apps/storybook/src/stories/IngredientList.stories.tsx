@@ -29,6 +29,10 @@ const meta: Meta<typeof IngredientList> = {
           "`note` carries the buying criterion (« bien mûre » (nice and ripe), « le plus doux » (the mildest)): it holds " +
           "for the foodstuff itself, and the shopping list picks it up. Writing « gîte de bœuf à trancher fin » into the " +
           "name is a bug: the foodstuff becomes unfindable for the basket.\n\n" +
+          "**To the cellar.** `foodstuffLink(ref)` turns a foodstuff's name into a link to its sheet — return " +
+          "`{ href }` or `{ onClick }` for the refs that have one, `undefined` for the others. A dotted underline " +
+          "in faded ink: the list must still read as a list. Plain lines only — a choice between alternatives is " +
+          "already a control.\n\n" +
           "**Optional unit.** `unit` is only for actual units of measure (g, ml, c. à s., botte…). " +
           "A foodstuff counted by the piece carries none: the number stands alone and it's the name that " +
           "agrees — « 2 citrons verts », not « 2 citrons citron vert ». Agreement follows the French " +
@@ -188,7 +192,8 @@ export const OptionalIngredients: Story = {
   args: {
     servings: 4,
     ingredients: [
-      { ref: "cilantro-thai-basil", qty: 1, unit: "bunch" },
+      { ref: "cilantro", qty: 0.5, unit: "bunch" },
+      { ref: "thai-basil", qty: 0.5, unit: "bunch" },
       { ref: "bean-sprouts", qty: 150, unit: "g" },
       { ref: "birds-eye-chili", qty: 2, optional: true },
       {
@@ -238,7 +243,8 @@ export const OptionalWithAlternatives: Story = {
   args: {
     servings: 4,
     ingredients: [
-      { ref: "cilantro-thai-basil", qty: 1, unit: "bunch" },
+      { ref: "cilantro", qty: 0.5, unit: "bunch" },
+      { ref: "thai-basil", qty: 0.5, unit: "bunch" },
       {
         ref: "birds-eye-chili",
         qty: 2,

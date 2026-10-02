@@ -50,6 +50,19 @@
   stroke-dasharray: 4 4.5;
 }
 
+/* Areas — a range washed onto the map like watercolor over print. Laid over
+   the countries AND the graticule: inside an area the borders and the grid only
+   show through faintly, outside it they're crisp. The wash is the map paper's
+   own material (readme, pasted objects): only it gets this translucency, and
+   the soft edge is the blur, never a stroke. */
+.areas {
+  opacity: 0.85;
+}
+
+.area {
+  fill: color-mix(in oklch, var(--pin-ink) 50%, var(--surface-card));
+}
+
 /* Degree graduations, along the edges of the sheet. */
 .degrees {
   fill: var(--text-muted);

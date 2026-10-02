@@ -1,0 +1,164 @@
+/* ===== Carousel — cards that scroll sideways ===== */
+@property --carousel-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --carousel-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.track {
+  position: relative;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.item {
+  min-width: 0;
+}
+
+/* ===== The strip =====
+   One column per card, scrolled sideways with stops: the first card on the
+   left edge, the last on the right, the others centered — the arrows land on
+   the same stops (Carousel.tsx, `rest`). No scrollbar: the arrows and the
+   dots say there is more. */
+.strip .list {
+  grid-auto-flow: column;
+  grid-auto-columns: var(--carousel-item);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  /* The strip fades out on the side that still has cards: a card cut by the
+     edge dissolves into the paper instead of stopping short. */
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--carousel-fade-start),
+    #000 calc(100% - var(--carousel-fade-end)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--carousel-fade-start),
+    #000 calc(100% - var(--carousel-fade-end)),
+    transparent 100%
+  );
+  transition:
+    --carousel-fade-start var(--duration-base) var(--ease-out),
+    --carousel-fade-end var(--duration-base) var(--ease-out);
+}
+
+.strip .list::-webkit-scrollbar {
+  display: none;
+}
+
+.strip .item {
+  scroll-snap-align: center;
+}
+.strip .item:first-child {
+  scroll-snap-align: start;
+}
+.strip .item:last-child {
+  scroll-snap-align: end;
+}
+
+.moreStart .list {
+  --carousel-fade-start: 28px;
+}
+.moreEnd .list {
+  --carousel-fade-end: 28px;
+}
+
+/* ===== Arrows — level with the cards, gone at either end ===== */
+.arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: var(--hit-target);
+  height: var(--hit-target);
+  padding: 0;
+  border: 1.5px solid var(--border-ink);
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  color: var(--text-body);
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out);
+}
+.arrow:hover {
+  background: var(--surface-inset);
+}
+.arrow:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.arrow:disabled {
+  visibility: hidden;
+}
+.arrow svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.prev {
+  left: -6px;
+}
+.next {
+  right: -6px;
+}
+
+/* ===== Dots — beneath, decorative; the position is announced in words ===== */
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-300);
+  transition: background var(--duration-fast) var(--ease-out);
+}
+.dot.on {
+  background: var(--ink-900);
+}
+.live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strip .list {
+    transition: none;
+  }
+}

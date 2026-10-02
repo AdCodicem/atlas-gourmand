@@ -5,6 +5,13 @@ export { Select, type SelectProps } from "./components/core/Select";
 export { Checkbox, type CheckboxProps } from "./components/core/Checkbox";
 export { Tag, type TagProps, type TagInk } from "./components/core/Tag";
 export { Card, type CardProps } from "./components/core/Card";
+export { Carousel, type CarouselProps } from "./components/core/Carousel";
+export {
+  CatalogCard,
+  type CatalogCardProps,
+  type CatalogCardVariant,
+  type CatalogRow,
+} from "./components/core/CatalogCard";
 export {
   Polaroid,
   type PolaroidProps,
@@ -48,7 +55,12 @@ export {
   PortionCalculator,
   type PortionCalculatorProps,
 } from "./components/recipe/PortionCalculator";
-export { IngredientList, type IngredientListProps } from "./components/recipe/IngredientList";
+export {
+  IngredientList,
+  type IngredientListProps,
+  type FoodstuffLink,
+} from "./components/recipe/IngredientList";
+export { RecipeMention, type RecipeMentionProps } from "./components/recipe/RecipeMention";
 export {
   RecipeSteps,
   type RecipeStepsProps,
@@ -116,6 +128,8 @@ export {
   type MapInk,
   type MapWear,
 } from "./components/map/AtlasMap";
+export { RangeMap, type RangeMapProps, type RangeMapFrame } from "./components/map/RangeMap";
+export { type MapArea } from "./components/map/sheet";
 export {
   CONTINENT_IDS,
   CONTINENT_LABELS,
@@ -144,6 +158,11 @@ export {
 } from "./components/explore/FilterChips";
 export { ExplorerBadge, type ExplorerBadgeProps } from "./components/explore/ExplorerBadge";
 export { ShoppingList, type ShoppingListProps } from "./components/explore/ShoppingList";
+export {
+  AddressBook,
+  type AddressBookProps,
+  type PartnerOffer,
+} from "./components/explore/AddressBook";
 export {
   addToBasket,
   removeFromBasket,

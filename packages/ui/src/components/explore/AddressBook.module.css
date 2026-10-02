@@ -1,0 +1,223 @@
+/* ===== AddressBook — partner offers in a spiral-bound address book =====
+   The root carries the container; the entries switch to one column when the
+   book is narrow, not when the screen is. */
+.book {
+  container-type: inline-size;
+  position: relative;
+  box-sizing: border-box;
+  background: var(--surface-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  /* Room on the left for the coils: the entries never run under them. */
+  padding: var(--space-4) var(--space-5) var(--space-4) 50px;
+  color: var(--text-body);
+}
+
+/* ===== The spiral binding =====
+   A column of wire coils threaded through punched holes, past the left edge.
+   Each layer is a token color painted through a mask tile (46 × 22, the sheet's
+   edge at x = 14): the hole in the paper, the wire behind the sheet (visible
+   only past its edge), the wire in front of it. Drawing the shapes as masks
+   keeps every color a token. */
+.spiral {
+  position: absolute;
+  top: var(--space-4);
+  bottom: var(--space-4);
+  left: -14px;
+  width: 46px;
+  pointer-events: none;
+}
+
+.holes,
+.back,
+.front {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-size: 46px 22px;
+  mask-size: 46px 22px;
+  -webkit-mask-repeat: repeat-y;
+  mask-repeat: repeat-y;
+  -webkit-mask-position: center top;
+  mask-position: center top;
+}
+
+.holes {
+  background: var(--surface-page);
+  --hole: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='22'%3E%3Cellipse cx='31' cy='12' rx='4.2' ry='3.4'/%3E%3C/svg%3E");
+  -webkit-mask-image: var(--hole);
+  mask-image: var(--hole);
+  box-shadow: none;
+}
+
+.back {
+  background: var(--ink-700);
+  --wire: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='22'%3E%3Cpath d='M9 6Q2 9 5 15Q8 18 14 17' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  -webkit-mask-image: var(--wire);
+  mask-image: var(--wire);
+}
+
+.front {
+  background: var(--ink-500);
+  --wire: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='22'%3E%3Cpath d='M31 12Q20 3 9 6' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E");
+  -webkit-mask-image: var(--wire);
+  mask-image: var(--wire);
+}
+
+.title {
+  margin: 0 0 var(--space-1);
+  font: var(--text-hand-lg) var(--font-hand);
+  font-weight: var(--weight-regular);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  padding-block: 14px;
+  border-top: var(--border-dashed);
+}
+
+.entry:first-child {
+  border-top: 0;
+}
+
+.main {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.main p {
+  margin: 0;
+}
+
+.partner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font: var(--weight-semibold) 17px / 1.3 var(--font-display);
+}
+
+/* The paid-link label: small capitals in a pill, sober but never hidden. */
+.paid {
+  font: var(--weight-semibold) 10px / 1 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-stamp);
+  color: var(--text-secondary);
+  border: 1px solid var(--text-muted);
+  border-radius: var(--radius-pill);
+  padding: 4px 7px 3px;
+}
+
+.product {
+  font: var(--text-body-md) / 1.45 var(--font-body);
+}
+
+.details {
+  font: var(--text-body-sm) / 1.45 var(--font-body);
+  color: var(--text-muted);
+}
+
+.note {
+  font: var(--text-hand-md) var(--font-hand);
+  color: var(--text-secondary);
+}
+
+.side {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+}
+
+.price {
+  font: var(--text-hand-lg) / 1 var(--font-hand);
+  white-space: nowrap;
+}
+
+.link svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* ===== Kind of offer — a small capital label in a stamp ink ===== */
+.kind {
+  font: var(--weight-semibold) 10.5px / 1 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-stamp);
+  padding: 4px 7px 3px;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+.neutral {
+  background: var(--surface-inset);
+  color: var(--text-secondary);
+}
+.red {
+  background: var(--visa-red-soft);
+  color: var(--visa-red);
+}
+.blue {
+  background: var(--visa-blue-soft);
+  color: var(--visa-blue);
+}
+.green {
+  background: var(--visa-green-soft);
+  color: var(--visa-green);
+}
+.purple {
+  background: var(--visa-purple-soft);
+  color: var(--visa-purple);
+}
+.sepia {
+  background: var(--visa-sepia-soft);
+  color: var(--visa-sepia);
+}
+.teal {
+  background: var(--visa-teal-soft);
+  color: var(--visa-teal);
+}
+.rust {
+  background: var(--visa-rust-soft);
+  color: var(--visa-rust);
+}
+.black {
+  background: var(--visa-black-soft);
+  color: var(--visa-black);
+}
+.bordeaux {
+  background: var(--visa-bordeaux-soft);
+  color: var(--visa-bordeaux);
+}
+
+.disclosure {
+  margin: 10px 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-soft);
+  font: 12.5px / 1.5 var(--font-body);
+  color: var(--text-muted);
+}
+
+/* A narrow book: the kind, the price and the link go on one line under the
+   entry, the link pushed to the right. */
+@container (max-width: 480px) {
+  .entry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .side {
+    grid-template-columns: auto auto 1fr;
+    justify-items: start;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .link {
+    justify-self: end;
+  }
+}

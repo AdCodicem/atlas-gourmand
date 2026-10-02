@@ -13,6 +13,8 @@ import { Explore } from "./Explore";
 import { Search } from "./Search";
 import { Profile } from "./Profile";
 import { Conversions } from "./Conversions";
+import { Cellar, type CellarView } from "./Cellar";
+import { ingredientSheets } from "./cellarData";
 import { pantry, stampDate, startingBasket, type CookedStamp } from "./data";
 import s from "./site.module.css";
 
@@ -33,13 +35,30 @@ export function App() {
     window.scrollTo(0, 0);
   };
   const openRecipe = () => go("recipe");
+  // The cellar remembers its tab and the sheet open in it, like a book left open.
+  const [cellar, setCellar] = useState<CellarView>({ tab: "ingredients" });
+  const openCellar = (v: CellarView) => {
+    setCellar(v);
+    go("cellar");
+  };
+  const [query, setQuery] = useState("");
+  const openSearch = (q: string) => {
+    setQuery(q);
+    go("search");
+  };
+  // The menu entry always lands on the index, on the tab last read.
+  const nav = (id: ScreenId) => {
+    if (id === "cellar") setCellar((c) => ({ tab: c.tab }));
+    go(id);
+  };
+  const hasSheet = (ref: string) => ingredientSheets.some((i) => i.ref === ref);
   // A journal can't be un-stamped: the second click changes nothing.
   const stamp = (id: string) =>
     setCooked((c) => (c.some((e) => e.id === id) ? c : [{ id, date: stampDate() }, ...c]));
   const isCooked = (id: string) => cooked.some((e) => e.id === id);
   return (
     <div className={s.site}>
-      <Header active={screen === "recipe" ? "search" : screen} onNav={go} />
+      <Header active={screen === "recipe" ? "search" : screen} onNav={nav} />
       {screen === "home" && <Home go={go} openRecipe={openRecipe} isCooked={isCooked} />}
       {screen === "recipe" && (
         <Recipe
@@ -47,11 +66,29 @@ export function App() {
           stamped={cooked.find((c) => c.id === RECIPE_ID)}
           onStamp={() => stamp(RECIPE_ID)}
           onAddToBasket={fill}
+          openCellar={openCellar}
         />
       )}
       {screen === "map" && <MapScreen openRecipe={openRecipe} />}
       {screen === "explore" && <Explore go={go} />}
-      {screen === "search" && <Search openRecipe={openRecipe} isCooked={isCooked} />}
+      {screen === "cellar" && (
+        <Cellar
+          view={cellar}
+          onView={openCellar}
+          openRecipe={openRecipe}
+          openSearch={openSearch}
+          onAddToBasket={fill}
+        />
+      )}
+      {screen === "search" && (
+        <Search
+          query={query}
+          onQuery={setQuery}
+          openRecipe={openRecipe}
+          openCellar={openCellar}
+          isCooked={isCooked}
+        />
+      )}
       {screen === "convert" && <Conversions />}
       {screen === "profile" && (
         <Profile
@@ -60,6 +97,8 @@ export function App() {
           basket={basket}
           onRemove={(ref) => setBasket((b) => removeFromBasket(b, ref))}
           onClear={() => setBasket([])}
+          onOpen={(ref) => openCellar({ tab: "ingredients", item: ref, section: "buy" })}
+          openable={hasSheet}
         />
       )}
       <Footer />
