@@ -1,5 +1,6 @@
 import { useId, useState, type CSSProperties } from "react";
 import { Checkbox } from "../core/Checkbox";
+import { Peek, type PeekSheet } from "../core/Peek";
 import {
   hydrateIngredient,
   resolveIngredient,
@@ -70,8 +71,9 @@ export interface IngredientListProps {
   onSelectionChange?: (ingredients: Ingredient[]) => void;
   /**
    * Makes a foodstuff's name a link to its sheet: return a link for the refs that have
-   * one, `undefined` for the others. Plain lines only — a choice between alternatives is
-   * already a control, and a link inside it would be one control inside another.
+   * one, `undefined` for the others — with a `peek`, the name also shows a preview card.
+   * Plain lines only — a choice between alternatives is already a control, and a link
+   * inside it would be one control inside another.
    */
   foodstuffLink?: (ref: string) => FoodstuffLink | undefined;
   style?: CSSProperties;
@@ -81,6 +83,12 @@ export interface IngredientListProps {
 export interface FoodstuffLink {
   href?: string;
   onClick?: () => void;
+  /**
+   * A quick look before the page: the name becomes a `Peek` — it carries the sheet's sign,
+   * and its card comes out on hover, focus or a first tap. `href`/`onClick` stay the
+   * destination, for the name as for the card's link.
+   */
+  peek?: PeekSheet;
 }
 
 /** What the user has checked/chosen, by "group:ingredient" line key. */
@@ -209,6 +217,14 @@ export function IngredientList({
     const link = foodstuffLink?.(ing.ref);
     const name = !link ? (
       label
+    ) : link.peek ? (
+      <Peek
+        {...link.peek}
+        href={link.href ?? link.peek.href}
+        onOpen={link.onClick ?? link.peek.onOpen}
+      >
+        {label}
+      </Peek>
     ) : link.href ? (
       <a className={styles.link} href={link.href} onClick={link.onClick}>
         {label}

@@ -1,0 +1,443 @@
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FocusEvent,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
+import { createPortal } from "react-dom";
+import { jitter } from "../../seed";
+import styles from "./Peek.module.css";
+
+/** What the card previews: it picks the sign beside the word and the wording of the foot link. */
+export type PeekKind = "ingredient" | "utensil" | "preparation";
+
+/** One line of the card: a printed field name, a handwritten answer. */
+export interface PeekRow {
+  /** Printed field name, in capitals on the card (« Si tu n'en as pas ») */
+  label: string;
+  /** Handwritten answer — a few words written for the preview, not a sentence lifted from the page */
+  value: ReactNode;
+}
+
+/** The card's content and where its full page is — what a host hands over for one word. */
+export interface PeekSheet {
+  /**
+   * "ingredient" (default) | "utensil" | "preparation". A preparation — a base recipe another
+   * recipe calls for — carries a mortar and pestle in place of the little card, and its foot
+   * link reads « Voir la recette ».
+   */
+  kind?: PeekKind;
+  /** Header, left: where the card comes out of (« Cellier · herbe », « Carnet · recette de base ») */
+  heading: string;
+  /** Header, right, written as is (« n° 027 », « Objet n° 017 », « Việt Nam ») */
+  reference?: string;
+  /** Name in its original language (« Ngò gai ») */
+  name: string;
+  /** BCP 47 language of the name when it isn't French (« vi ») */
+  lang?: string;
+  /** One or two sentences under the name — the full page's own lede */
+  lede?: string;
+  /** Thumbnail URL, shown flat; otherwise the striped « [croquis : …] » placeholder */
+  image?: string;
+  /** Placeholder caption (default = name) */
+  imageNote?: string;
+  /** Two or three answers, a line or two each */
+  rows?: PeekRow[];
+  /** Foot link — default « Voir la fiche », « Voir la recette » for a preparation */
+  linkLabel?: string;
+  /** Address of the full page */
+  href?: string;
+  /** Opens the full page (when it isn't a link, or on top of it) */
+  onOpen?: () => void;
+}
+
+/** The index card on its own, laid on the page — what `Peek` pulls out of a word. */
+export interface PeekCardProps extends PeekSheet {
+  /** Rotation in degrees (use --tilt-1..3, −3 to 2) — default: drawn from the name */
+  tilt?: number;
+  className?: string;
+  style?: CSSProperties;
+}
+
+/**
+ * A quick look at something that has its own page — an ingredient or a utensil of the
+ * cellar, a base recipe of the journal — without leaving the one being read.
+ *
+ * The word is underlined in dotted ink and followed by a small sign; stopping on it pulls a
+ * ruled index card out of the file: where it comes from and its number, a flat thumbnail,
+ * the name in its language, the lede, then printed field names answered by hand, and one
+ * link to the full page. With a mouse the card opens on hover and a click still goes to the
+ * page; with a keyboard it opens on focus and closes on Escape; under a finger the first tap
+ * opens the card and its link goes to the page. Only one card is out at a time.
+ * @startingPoint section="Core" subtitle="Index card pulled out of a word on hover" viewport="420x460"
+ */
+export interface PeekProps extends PeekSheet {
+  /** The word the card comes out of, as the page writes it — unused by `variant="icon"` */
+  children?: ReactNode;
+  /** "word" (default): the word and its sign | "icon": the sign alone, at the end of a line */
+  variant?: "word" | "icon";
+  /** Accessible name of the `icon` trigger — default « Aperçu : {name} » */
+  label?: string;
+  /** Rotation of the card in degrees (use --tilt-1..3, −3 to 2) — default: drawn from the name */
+  tilt?: number;
+  className?: string;
+  style?: CSSProperties;
+}
+
+/** Hover long enough to mean it; once a card is out, the next word answers at once. */
+const OPEN_DELAY = 320;
+const SWITCH_DELAY = 90;
+/** Time to carry the pointer from the word onto its card. */
+const CLOSE_DELAY = 220;
+/** Clear space kept between the card and the edge of the screen. */
+const EDGE = 6;
+
+/** One card out at a time: the one that opens puts the previous one back. */
+let putBack: (() => void) | null = null;
+
+/** The little card (lucide's square-menu) and the mortar — drawn on the same grid and pen line. */
+function Sign({ kind }: { kind: PeekKind }) {
+  return (
+    <svg className={styles.signIcon} viewBox="0 0 24 24" aria-hidden="true">
+      {kind === "preparation" ? (
+        <>
+          <path d="M3 11h18" />
+          <path d="M5 11a7 7 0 0 0 14 0" />
+          <path d="M10 17.7 9 21h6l-1-3.3" />
+          <rect width="4" height="10" x="14" y="1" rx="2" transform="rotate(35 16 6)" />
+        </>
+      ) : (
+        <>
+          <rect width="18" height="18" x="3" y="3" rx="2" />
+          <path d="M7 8h10" />
+          <path d="M7 12h10" />
+          <path d="M7 16h10" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+// Spans all the way down: the card may come out of a word set in a paragraph.
+export function PeekCard({
+  kind = "ingredient",
+  heading,
+  reference,
+  name,
+  lang,
+  lede,
+  image,
+  imageNote,
+  rows = [],
+  linkLabel,
+  href,
+  onOpen,
+  tilt,
+  className,
+  style,
+}: PeekCardProps) {
+  const angle = tilt ?? jitter(name, 1.6);
+  const toPage = (
+    <>
+      {linkLabel ?? (kind === "preparation" ? "Voir la recette" : "Voir la fiche")}
+      <svg className={styles.arrow} viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 12h14" />
+        <path d="m12 5 7 7-7 7" />
+      </svg>
+    </>
+  );
+  return (
+    <span
+      className={[styles.card, styles[kind], className].filter(Boolean).join(" ")}
+      style={{ ...(angle ? { transform: `rotate(${angle}deg)` } : null), ...style }}
+    >
+      <span className={styles.head}>
+        <span>{heading}</span>
+        {reference && <span>{reference}</span>}
+      </span>
+      <span className={styles.top}>
+        {image ? (
+          <img className={styles.thumb} src={image} alt="" />
+        ) : (
+          <span className={styles.ph} aria-hidden="true">
+            [croquis : {imageNote || name}]
+          </span>
+        )}
+        <span className={styles.id}>
+          <span className={styles.name} lang={lang}>
+            {name}
+          </span>
+          {lede && <span className={styles.lede}>{lede}</span>}
+        </span>
+      </span>
+      {rows.length > 0 && (
+        <span className={styles.rows}>
+          {rows.map((row) => (
+            <span key={row.label} className={styles.row}>
+              <span className={styles.field}>{row.label}</span>{" "}
+              <span className={styles.answer}>{row.value}</span>
+            </span>
+          ))}
+        </span>
+      )}
+      {(href || onOpen) && (
+        <span className={styles.foot}>
+          {href ? (
+            <a className={styles.link} href={href} onClick={onOpen}>
+              {toPage}
+            </a>
+          ) : (
+            <button type="button" className={styles.link} onClick={onOpen}>
+              {toPage}
+            </button>
+          )}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** Lays the card beside its word: above when there is room, below otherwise, never off screen. */
+function place(trigger: HTMLElement, pop: HTMLElement, at: { x: number; y: number }) {
+  const boxes = Array.from(trigger.getClientRects());
+  // A word that wraps has one box per line: the card goes to the one under the pointer.
+  const box =
+    boxes.find(
+      (b) => at.x >= b.left && at.x <= b.right && at.y >= b.top - 2 && at.y <= b.bottom + 2,
+    ) ??
+    boxes[0] ??
+    trigger.getBoundingClientRect();
+  const vw = document.documentElement.clientWidth;
+  const vh = window.innerHeight;
+  const w = pop.offsetWidth;
+  const h = pop.offsetHeight;
+  const left = Math.min(Math.max(EDGE, box.left + box.width / 2 - w / 2), vw - w - EDGE);
+  const fitsAbove = box.top - h >= EDGE;
+  const fitsBelow = box.bottom + h <= vh - EDGE;
+  const above = fitsAbove || (!fitsBelow && box.top > vh - box.bottom);
+  const top = above
+    ? Math.max(EDGE, box.top - h)
+    : Math.min(box.bottom, Math.max(EDGE, vh - h - EDGE));
+  pop.style.left = `${left}px`;
+  pop.style.top = `${top}px`;
+  // It slides in from the side of its word.
+  pop.style.setProperty("--peek-from", above ? "6px" : "-6px");
+}
+
+export function Peek({
+  children,
+  variant = "word",
+  label,
+  tilt,
+  className,
+  style,
+  ...sheet
+}: PeekProps) {
+  const { kind = "ingredient", name, href, onOpen } = sheet;
+  const popId = useId();
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const popRef = useRef<HTMLSpanElement | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+  // What last touched the word: a finger has no hover, so its tap is read differently.
+  const pointer = useRef({ type: "mouse", x: -1, y: -1 });
+  // A press focuses the word before it clicks it: that focus must not open the card.
+  const pressing = useRef(false);
+  const quietFocus = useRef(false);
+
+  const wait = (then: () => void, ms: number) => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(then, ms);
+  };
+  const stay = () => clearTimeout(timer.current);
+  const show = useCallback(() => {
+    clearTimeout(timer.current);
+    setOpen(true);
+  }, []);
+  const hide = useCallback(() => {
+    clearTimeout(timer.current);
+    setOpen(false);
+  }, []);
+  const within = useCallback(
+    (node: EventTarget | null) =>
+      node instanceof Node &&
+      (!!triggerRef.current?.contains(node) || !!popRef.current?.contains(node)),
+    [],
+  );
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  useEffect(() => {
+    if (!open) return;
+    if (putBack && putBack !== hide) putBack();
+    putBack = hide;
+    return () => {
+      if (putBack === hide) putBack = null;
+    };
+  }, [open, hide]);
+
+  // The top layer keeps the card clear of any clipping or container ancestor, and in the
+  // document right after its word, so Tab goes from one to the other. Without it the card
+  // is carried to the end of the body instead.
+  const topLayer =
+    typeof HTMLElement !== "undefined" && typeof HTMLElement.prototype.showPopover === "function";
+
+  useLayoutEffect(() => {
+    const pop = popRef.current;
+    const trigger = triggerRef.current;
+    if (!open || !pop || !trigger) return;
+    if (topLayer && !pop.matches(":popover-open")) pop.showPopover();
+    place(trigger, pop, pointer.current);
+  }, [open, topLayer]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPress = (e: Event) => {
+      if (!within(e.target)) hide();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      const back = popRef.current?.contains(document.activeElement);
+      hide();
+      if (back) {
+        quietFocus.current = true;
+        triggerRef.current?.focus();
+        quietFocus.current = false;
+      }
+    };
+    // The card is laid against the viewport: once the page moves, it no longer sits by its word.
+    document.addEventListener("pointerdown", onPress, true);
+    document.addEventListener("keydown", onKey);
+    window.addEventListener("scroll", hide, { capture: true, passive: true });
+    window.addEventListener("resize", hide);
+    return () => {
+      document.removeEventListener("pointerdown", onPress, true);
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener("scroll", hide, { capture: true });
+      window.removeEventListener("resize", hide);
+    };
+  }, [open, hide, within]);
+
+  const leads = !!href || !!onOpen;
+  const visit = () => {
+    hide();
+    onOpen?.();
+  };
+
+  const triggerProps = {
+    ref: (el: HTMLElement | null) => {
+      triggerRef.current = el;
+    },
+    "aria-haspopup": "dialog" as const,
+    "aria-expanded": open,
+    "aria-controls": open ? popId : undefined,
+    onPointerEnter: (e: PointerEvent) => {
+      const type = e.pointerType || "mouse";
+      pointer.current = { type, x: e.clientX, y: e.clientY };
+      if (type !== "mouse") return;
+      if (open) stay();
+      else wait(show, putBack ? SWITCH_DELAY : OPEN_DELAY);
+    },
+    onPointerLeave: (e: PointerEvent) => {
+      if ((e.pointerType || "mouse") !== "mouse") return;
+      if (open) wait(hide, CLOSE_DELAY);
+      else stay();
+    },
+    onPointerDown: (e: PointerEvent) => {
+      pointer.current = { type: e.pointerType || "mouse", x: e.clientX, y: e.clientY };
+      pressing.current = true;
+    },
+    onPointerUp: () => {
+      pressing.current = false;
+    },
+    onPointerCancel: () => {
+      pressing.current = false;
+    },
+    onFocus: () => {
+      if (pressing.current || quietFocus.current) return;
+      pointer.current = { ...pointer.current, x: -1, y: -1 };
+      show();
+    },
+    onBlur: (e: FocusEvent) => {
+      if (open && !within(e.relatedTarget)) wait(hide, CLOSE_DELAY);
+    },
+    onClick: (e: MouseEvent) => {
+      pressing.current = false;
+      // A finger's first tap takes the card out; the card's own link goes to the page.
+      // `detail` is 0 when the click comes from the keyboard, whatever was touched before.
+      const tapped = pointer.current.type !== "mouse" && e.detail !== 0;
+      if (tapped || !leads) {
+        e.preventDefault();
+        if (open) hide();
+        else show();
+        return;
+      }
+      visit();
+    },
+  };
+
+  const pop = open && (
+    <span
+      ref={popRef}
+      id={popId}
+      className={styles.pop}
+      role="dialog"
+      aria-label={`Aperçu : ${name}`}
+      {...(topLayer ? { popover: "manual" } : null)}
+      onPointerEnter={stay}
+      onPointerLeave={(e) => {
+        if ((e.pointerType || "mouse") === "mouse") wait(hide, CLOSE_DELAY);
+      }}
+      onBlur={(e) => {
+        if (!within(e.relatedTarget)) wait(hide, CLOSE_DELAY);
+      }}
+    >
+      <PeekCard {...sheet} tilt={tilt} onOpen={leads ? visit : undefined} />
+    </span>
+  );
+
+  const root = [styles.root, variant === "icon" ? styles.iconRoot : null, className]
+    .filter(Boolean)
+    .join(" ");
+  // The sign never starts a line of its own: a word joiner ties it to the last word.
+  const sign = (
+    <span className={styles.sign} aria-hidden="true">
+      {"⁠"}
+      <Sign kind={kind} />
+    </span>
+  );
+
+  return (
+    <span className={root} style={style}>
+      {variant === "icon" ? (
+        <button
+          type="button"
+          className={styles.icon}
+          aria-label={label ?? `Aperçu : ${name}`}
+          {...triggerProps}
+        >
+          <Sign kind={kind} />
+        </button>
+      ) : href ? (
+        <a className={styles.word} href={href} {...triggerProps}>
+          {children}
+          {sign}
+        </a>
+      ) : (
+        <button type="button" className={styles.word} {...triggerProps}>
+          {children}
+          {sign}
+        </button>
+      )}
+      {pop &&
+        (topLayer || typeof document === "undefined" ? pop : createPortal(pop, document.body))}
+    </span>
+  );
+}

@@ -31,6 +31,7 @@ import {
   type UtensilSheet,
 } from "./cellarData";
 import { pantry, recipes } from "./data";
+import { linked, type PeekNav } from "./peeks";
 import { useMedia } from "./useMedia";
 import s from "./site.module.css";
 
@@ -391,6 +392,8 @@ function IngredientPage({
   onAddToBasket: (items: Ingredient[], servings: number, baseServings: number) => void;
 }) {
   const plant = sheet.nature === "plant" && sheet.botany;
+  // A sheet that cites another one gives a quick look at it before sending the reader there.
+  const nav: PeekNav = { openCellar: onView, openRecipe };
   return (
     <>
       <Tabs tab="ingredients" onView={onView} />
@@ -455,9 +458,11 @@ function IngredientPage({
             title="En cuisine"
             rows={[
               ["Saveur", sheet.taste],
-              ["Usages", sheet.uses],
+              ["Usages", linked(sheet.uses, nav)],
               ...(sheet.substitute
-                ? ([["Si tu n'en as pas", sheet.substitute]] as Array<[string, string]>)
+                ? ([["Si tu n'en as pas", linked(sheet.substitute, nav)]] as Array<
+                    [string, ReactNode]
+                  >)
                 : []),
             ]}
           />

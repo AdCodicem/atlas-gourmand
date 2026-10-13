@@ -2,6 +2,7 @@
 // Pure logic: no rounding happens here. Exact numbers are summed and it's the display,
 // at the very end, that rounds — otherwise three half-spoons would come to two.
 
+import { convert } from "../recipe/conversion";
 import {
   hydrateIngredient,
   scaleQty,
@@ -59,6 +60,20 @@ function clone(basket: BasketLine[]): BasketLine[] {
   }));
 }
 
+/**
+ * One making of a preparation — a base recipe another recipe calls for as an ingredient:
+ * what it takes, and how much it gives.
+ */
+export interface Batch {
+  /** What one batch takes, as its own recipe writes it — never scaled by the servings */
+  items: Ingredient[];
+  /**
+   * What one batch gives (« 250 ml »), in a unit the calling line can be measured against.
+   * Without it, or when the two don't compare, a line calls for one batch.
+   */
+  yield?: { qty: number; unit: Unit };
+}
+
 /** What decides the scale and the name of the foodstuffs being added. */
 export interface BasketOptions {
   /** Catalog: it provides the basket name, the aisle and the foodstuff's agreements */
@@ -67,6 +82,24 @@ export interface BasketOptions {
   servings?: number;
   /** Number of servings the recipe is written for */
   baseServings?: number;
+  /**
+   * What is made, not bought, by `ref`: a line that cites one never enters the basket —
+   * the ingredients of whole batches are poured in its place.
+   */
+  preparations?: Record<string, Batch>;
+}
+
+/**
+ * How many makings a line calls for. Nobody makes two spoonfuls of garlic vinegar: it is
+ * a whole batch, and a second one only when the line asks for more than the first gives.
+ */
+function batchesFor(qty: number, unit: Unit | "", batch: Batch): number {
+  if (!batch.yield || !unit) return 1;
+  // Here a spoon is a volume: it isn't being summed, only measured against the jar.
+  const need = convert(qty, unit, batch.yield.unit);
+  if (!need.ok || !(batch.yield.qty > 0)) return 1;
+  // A hair over a whole batch is the arithmetic of scaling, not one more jar.
+  return Math.max(1, Math.ceil(need.value / batch.yield.qty - 1e-9));
 }
 
 /**
@@ -74,43 +107,57 @@ export interface BasketOptions {
  * clicking again doubles the quantity, like placing an order a second time. Grouping is
  * by `ref`, never by name — « gîte de bœuf » in one recipe and in another are the same
  * foodstuff even if they don't write it the same way.
+ *
+ * A line that cites a preparation (`preparations`) is made, not bought: it leaves no line
+ * of its own, and what its batches take is poured instead — whole batches, each add its
+ * own, like everything else here.
  */
 export function addToBasket(
   basket: BasketLine[],
   items: Ingredient[],
   opts: BasketOptions = {},
 ): BasketLine[] {
-  const { pantry, servings = 1, baseServings = 1 } = opts;
-  const factor = servings / baseServings;
+  const { pantry, servings = 1, baseServings = 1, preparations } = opts;
   const next = clone(basket);
   const byRef = new Map(next.map((l) => [l.ref, l]));
-  for (const raw of items) {
-    const ing = hydrateIngredient(raw, pantry);
-    const food = pantry?.[ing.ref];
-    let line = byRef.get(ing.ref);
-    if (!line) {
-      line = {
-        ref: ing.ref,
-        name: food?.name ?? ing.name,
-        amounts: [],
-        notes: [],
-        aisle: food?.aisle,
-      };
-      next.push(line);
-      byRef.set(ing.ref, line);
+  // `making` is the chain of preparations being poured: one that calls for itself, a slip
+  // of the data, is then taken for an ordinary foodstuff instead of pouring forever.
+  const pour = (list: Ingredient[], factor: number, making: string[]) => {
+    for (const raw of list) {
+      const batch = preparations?.[raw.ref];
+      if (batch && !making.includes(raw.ref)) {
+        const count = batchesFor(raw.qty * factor, raw.unit || "", batch);
+        pour(batch.items, count, [...making, raw.ref]);
+        continue;
+      }
+      const ing = hydrateIngredient(raw, pantry);
+      const food = pantry?.[ing.ref];
+      let line = byRef.get(ing.ref);
+      if (!line) {
+        line = {
+          ref: ing.ref,
+          name: food?.name ?? ing.name,
+          amounts: [],
+          notes: [],
+          aisle: food?.aisle,
+        };
+        next.push(line);
+        byRef.set(ing.ref, line);
+      }
+      // The foodstuff's agreements are used to write the total quantity — the first recipe
+      // that brings them sets them, the following ones don't contradict them.
+      line.plural = line.plural ?? ing.plural;
+      line.whole = line.whole ?? ing.whole;
+      line.caliber = line.caliber ?? ing.caliber;
+      const add = toBase(ing.qty * factor, ing.unit || "");
+      const slot = line.amounts.find((a) => a.unit === add.unit);
+      if (slot) slot.qty += add.qty;
+      else line.amounts.push(add);
+      // The gesture (`prep`) stays on the recipe page: you don't buy beef sliced thin.
+      if (ing.note && !line.notes.includes(ing.note)) line.notes.push(ing.note);
     }
-    // The foodstuff's agreements are used to write the total quantity — the first recipe
-    // that brings them sets them, the following ones don't contradict them.
-    line.plural = line.plural ?? ing.plural;
-    line.whole = line.whole ?? ing.whole;
-    line.caliber = line.caliber ?? ing.caliber;
-    const add = toBase(ing.qty * factor, ing.unit || "");
-    const slot = line.amounts.find((a) => a.unit === add.unit);
-    if (slot) slot.qty += add.qty;
-    else line.amounts.push(add);
-    // The gesture (`prep`) stays on the recipe page: you don't buy beef sliced thin.
-    if (ing.note && !line.notes.includes(ing.note)) line.notes.push(ing.note);
-  }
+  };
+  pour(items, servings / baseServings, []);
   return next;
 }
 

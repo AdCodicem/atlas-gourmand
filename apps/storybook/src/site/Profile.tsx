@@ -5,6 +5,7 @@ import {
   ShoppingList,
   Stamp,
   type BasketLine,
+  type PeekSheet,
 } from "@atlas-gourmand/ui";
 import { countries, recipes, type CookedStamp, type DemoRecipe } from "./data";
 import s from "./site.module.css";
@@ -18,17 +19,15 @@ export function Profile({
   basket,
   onRemove,
   onClear,
-  onOpen,
-  openable,
+  peek,
 }: {
   openRecipe: () => void;
   cooked: CookedStamp[];
   basket: BasketLine[];
   onRemove: (ref: string) => void;
   onClear: () => void;
-  /** Opens a foodstuff's sheet in the cellar, on its addresses */
-  onOpen: (ref: string) => void;
-  openable: (ref: string) => boolean;
+  /** A quick look at the lines that have a sheet — its link opens the sheet on its addresses */
+  peek: (ref: string) => PeekSheet | undefined;
 }) {
   // The stamps earned during the visit, the most recent stop first.
   const journal = cooked
@@ -123,13 +122,7 @@ export function Profile({
             ))}
           </div>
         </section>
-        <ShoppingList
-          items={basket}
-          onRemove={onRemove}
-          onClear={onClear}
-          onOpen={onOpen}
-          openable={openable}
-        />
+        <ShoppingList items={basket} onRemove={onRemove} onClear={onClear} peek={peek} />
       </div>
     </main>
   );

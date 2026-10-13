@@ -1,6 +1,7 @@
 import { addToBasket } from "@atlas-gourmand/ui";
 import type {
   BasketLine,
+  Batch,
   IngredientGroup,
   MapInk,
   Pantry,
@@ -217,6 +218,22 @@ export const recipes: DemoRecipe[] = [
     tags: [{ label: "Épicé", ink: "red" }, { label: "Frais" }],
     sketch: "mortier de terre et papaye râpée",
   },
+  // A base recipe: other recipes call for it as an ingredient (`preparations`).
+  {
+    id: "dam-toi",
+    lang: "vi",
+    slugs: { fr: "dam-toi" },
+    title: "Dấm tỏi",
+    subtitle: "Vinaigre de riz à l'ail et au piment, celui des tables de phở à Hanoï",
+    countryCode: "VN",
+    country: "Việt Nam",
+    region: "Hanoï",
+    ink: "teal",
+    stampShape: "oval",
+    time: "10 min",
+    tags: [{ label: "Condiment" }],
+    sketch: "bocal d'ail au vinaigre",
+  },
 ];
 
 /**
@@ -238,6 +255,11 @@ export const pantry: Pantry = {
   "cinnamon-stick": { name: "bâton de cannelle", aisle: "grocery" },
   "fish-sauce": { name: "nuoc-mâm", aisle: "grocery" },
   "soy-sauce": { name: "sauce soja claire", aisle: "grocery" },
+  // Made at home, not bought: a preparation (`preparations`) — the journal has its recipe,
+  // and the basket takes what a jar of it needs instead.
+  "garlic-vinegar": { name: "dấm tỏi", aisle: "grocery" },
+  "rice-vinegar": { name: "vinaigre de riz", aisle: "grocery" },
+  garlic: { name: "ail", aisle: "produce" },
   "banh-pho-noodles": { name: "nouilles de riz bánh phở", aisle: "grocery" },
   egg: {
     name: "œuf",
@@ -333,6 +355,56 @@ export const pantry: Pantry = {
   "rolled-oats": { name: "flocons d'avoine", aisle: "grocery", density: 0.38 },
 };
 
+/**
+ * A base recipe of the journal that other recipes call for as an ingredient — a condiment, a
+ * paste, a broth made ahead. A recipe's line cites its pantry `ref` like any foodstuff; this
+ * record says which recipe makes it, what its preview card answers and what one making takes.
+ */
+export interface Preparation {
+  /** Pantry ref — what a recipe's line cites */
+  ref: string;
+  /** Recipe id (`recipes`) — the page that tells how to make it */
+  recipe: string;
+  /** The name with its article, to open a sentence about it (« le dấm tỏi ») — data, never guessed */
+  the: string;
+  /** What one making fills, with its article (« un bocal ») */
+  vessel: string;
+  /** Resting time after the making, as the journal writes it (« trois jours de repos ») */
+  rest?: string;
+  /** How long it keeps, in one handwritten line */
+  keeps: string;
+  /**
+   * One making: what it takes and what it gives. The shopping list pours it in place of the
+   * line that cites the preparation — a whole jar, never two spoonfuls of it — and the
+   * preview card lists what is in it.
+   */
+  batch: Batch;
+}
+
+export const preparations: Preparation[] = [
+  {
+    ref: "garlic-vinegar",
+    recipe: "dam-toi",
+    the: "le dấm tỏi",
+    vessel: "un bocal",
+    rest: "trois jours de repos",
+    keeps: "un mois au frais, bocal fermé",
+    batch: {
+      yield: { qty: 250, unit: "ml" },
+      items: [
+        { ref: "garlic", qty: 10, unit: "clove" },
+        { ref: "birds-eye-chili", qty: 2 },
+        { ref: "rice-vinegar", qty: 250, unit: "ml" },
+      ],
+    },
+  },
+];
+
+/** The batches by pantry ref, as `addToBasket` takes them. */
+export const batches: Record<string, Batch> = Object.fromEntries(
+  preparations.map((p) => [p.ref, p.batch]),
+);
+
 export const ingredientGroups: IngredientGroup[] = [
   {
     id: "broth",
@@ -375,6 +447,7 @@ export const ingredientGroups: IngredientGroup[] = [
       { ref: "culantro", qty: 0.5, unit: "bunch", optional: true },
       { ref: "bean-sprouts", qty: 150, unit: "g" },
       { ref: "lime", qty: 2, prep: "en quartiers" },
+      { ref: "garlic-vinegar", qty: 2, unit: "tbsp", optional: true },
       {
         ref: "birds-eye-chili",
         qty: 2,
@@ -411,22 +484,26 @@ export const startingBasket: BasketLine[] = addToBasket(
   { pantry },
 );
 
-export const steps: RecipeStep[] = [
+/**
+ * The phở's steps. A body may cite what has a sheet or a recipe as « [[ref|texte]] » — a
+ * pantry ref, a utensil id — and the page turns the mark into a preview (`peeks.tsx`).
+ */
+export const steps: Array<RecipeStep & { body: string }> = [
   {
     title: "Le bouillon",
-    body: "Fais griller à sec oignons et gingembre coupés en deux, jusqu'à ce qu'ils noircissent légèrement. Ajoute-les à l'eau avec les os, l'anis et la cannelle. Trois heures de frémissement, pas une ébullition.",
+    body: "Fais griller à sec oignons et gingembre coupés en deux, jusqu'à ce qu'ils noircissent légèrement. Ajoute-les à l'eau avec les os, [[star-anise|l'anis étoilé]], [[cinnamon-stick|la cannelle]] et [[black-cardamom|la cardamome noire]]. Trois heures de frémissement, pas une ébullition.",
   },
   {
     title: "L'écume",
-    body: "Écume régulièrement : un bouillon de phở se juge à sa clarté. Sale au nuoc-mâm en fin de cuisson seulement.",
+    body: "Écume régulièrement : un bouillon de phở se juge à sa clarté. Sale au [[fish-sauce|nuoc-mâm]] en fin de cuisson seulement.",
   },
   {
     title: "Les nouilles",
-    body: "Trente secondes dans l'eau chaude pour les bánh phở, pas plus. Égoutte et répartis dans les bols chauds.",
+    body: "Trente secondes dans l'eau chaude pour les bánh phở, pas plus, une portion à la fois dans le [[noodle-basket|vợt trụng]]. Égoutte et répartis dans les bols chauds.",
   },
   {
     title: "Le dressage",
-    body: "Tranches de bœuf cru posées sur les nouilles — le bouillon brûlant les saisit. Herbes, citron vert, et sers sans attendre.",
+    body: "Tranches de bœuf cru posées sur les nouilles — le bouillon brûlant les saisit. [[scallion|Ciboule]], [[cilantro|coriandre]], citron vert, un filet de [[garlic-vinegar|dấm tỏi]] si tu en as, et sers sans attendre.",
   },
 ];
 

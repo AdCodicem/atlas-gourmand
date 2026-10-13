@@ -127,6 +127,8 @@ export interface IngredientSheet {
   /** French family name, as an eyebrow (« Apiacées ») — none for what isn't a plant */
   familyLabel?: string;
   lede: string;
+  /** What the preview card answers — a few words written for it, never a sentence of the sheet */
+  peek: { substitute?: string; where: string };
   /** What it is made of: a plant gets « Botanique », the rest « Origine et fabrication » */
   nature: "plant" | "fermented" | "animal";
   botany?: { species: string; authority: string; family: string; habit: string; part: string };
@@ -135,7 +137,9 @@ export interface IngredientSheet {
   areas: MapArea[];
   frame: RangeMapFrame;
   taste: string;
+  /** May cite another sheet as « [[ref|texte]] » — the page turns it into a preview (`peeks.tsx`) */
   uses: string;
+  /** May cite another sheet as « [[ref|texte]] » */
   substitute?: string;
   season: string;
   choose: string;
@@ -170,6 +174,8 @@ export interface UtensilSheet {
   /** Eyebrow: where it lives (« Laos, Isan ») */
   region: string;
   lede: string;
+  /** What the preview card answers — a few words written for it, never a sentence of the sheet */
+  peek: { fallback: string; where: string };
   names: CellarName[];
   history: string;
   areas: MapArea[];
@@ -244,6 +250,10 @@ export const ingredientSheets: IngredientSheet[] = [
     category: "herb",
     familyLabel: "Apiacées",
     lede: "La coriandre longue. Une herbe d'Amérique tropicale, qui a fini sur le plateau d'herbes du phở.",
+    peek: {
+      substitute: "la coriandre, en doublant la dose",
+      where: "épiceries asiatiques et antillaises, au frais",
+    },
     nature: "plant",
     botany: {
       species: "Eryngium foetidum",
@@ -314,7 +324,8 @@ export const ingredientSheets: IngredientSheet[] = [
     taste:
       "Plus puissante que la coriandre, avec la même note verte et citronnée. Elle tient à la cuisson et au séchage, là où la coriandre s'éteint.",
     uses: "Mixée crue dans les sauces vertes des Caraïbes et dans le recaíto. En Asie du Sud-Est, ciselée sur les soupes et les salades.",
-    substitute: "La coriandre, en doublant la dose et en l'ajoutant au dernier moment.",
+    substitute:
+      "[[cilantro|La coriandre]], en doublant la dose et en l'ajoutant au dernier moment.",
     season:
       "Toute l'année en importation. Au jardin, l'été, à mi-ombre : en plein soleil, elle monte vite en fleurs.",
     choose: "Des feuilles d'un vert franc, fermes, sans tige florale au centre de la rosette.",
@@ -383,6 +394,10 @@ export const ingredientSheets: IngredientSheet[] = [
     category: "herb",
     familyLabel: "Lamiacées",
     lede: "Le basilic thaï. Des tiges violettes, des fleurs mauves et un parfum d'anis qui tient tête au bouillon chaud.",
+    peek: {
+      substitute: "du basilic commun, moins anisé",
+      where: "épiceries asiatiques, en botte au frais",
+    },
     nature: "plant",
     botany: {
       species: "Ocimum basilicum var. thyrsiflora",
@@ -487,6 +502,7 @@ export const ingredientSheets: IngredientSheet[] = [
     category: "herb",
     familyLabel: "Apiacées",
     lede: "La coriandre. Au Việt Nam, elle tombe hachée sur le bol de phở avec la ciboule, au Nord comme au Sud.",
+    peek: { substitute: "le ngò gai, moitié moins", where: "partout, au rayon frais" },
     nature: "plant",
     botany: {
       species: "Coriandrum sativum",
@@ -531,7 +547,7 @@ export const ingredientSheets: IngredientSheet[] = [
     taste:
       "Verte et citronnée. Certains lui trouvent un goût de savon : c'est génétique, affaire d'un récepteur sensible aux aldéhydes.",
     uses: "Toujours crue, ajoutée au dernier moment : la chaleur l'éteint. Au Pérou, où on l'appelle culantro, elle parfume le ceviche.",
-    substitute: "Le ngò gai, plus puissant : divise la dose par deux.",
+    substitute: "Le [[culantro|ngò gai]], plus puissant : divise la dose par deux.",
     season:
       "Toute l'année. Au jardin, au printemps et à l'automne : la chaleur la fait monter en graines.",
     choose: "Une botte d'un vert vif, sans feuilles jaunies ni tiges molles.",
@@ -593,6 +609,10 @@ export const ingredientSheets: IngredientSheet[] = [
     category: "herb",
     familyLabel: "Amaryllidacées",
     lede: "La ciboule. Pas de bulbe, des feuilles creuses, et une poignée émincée sur presque tous les bols du Việt Nam.",
+    peek: {
+      substitute: "la cébette, ou le vert d'un oignon nouveau",
+      where: "partout, au rayon frais",
+    },
     nature: "plant",
     botany: {
       species: "Allium fistulosum",
@@ -709,6 +729,10 @@ export const ingredientSheets: IngredientSheet[] = [
     category: "spice",
     familyLabel: "Schisandracées",
     lede: "La badiane. Une étoile à huit branches, cueillie verte dans les montagnes de Lạng Sơn, qui donne au bouillon du phở sa note douce.",
+    peek: {
+      substitute: "anis vert ou fenouil, dans une mousseline",
+      where: "épiceries asiatiques, magasins d'épices",
+    },
     nature: "plant",
     botany: {
       species: "Illicium verum",
@@ -808,6 +832,10 @@ export const ingredientSheets: IngredientSheet[] = [
     category: "spice",
     familyLabel: "Lauracées",
     lede: "La cannelle du Việt Nam. Une écorce épaisse de casse, plus puissante et plus sucrée que la cannelle de Ceylan.",
+    peek: {
+      substitute: "la cannelle de Ceylan, un peu plus",
+      where: "épiceries asiatiques, sous le nom de cassia",
+    },
     nature: "plant",
     botany: {
       species: "Cinnamomum cassia",
@@ -866,7 +894,7 @@ export const ingredientSheets: IngredientSheet[] = [
     frame: "fit",
     taste:
       "Chaude, sucrée, presque piquante. Bien plus franche que la cannelle de Ceylan, plus fine et florale.",
-    uses: "Un bâton suffit pour le bouillon du phở, avec la badiane. Le Mexique, lui, cuisine à la cannelle de Ceylan : c'est elle qu'il faut au mole.",
+    uses: "Un bâton suffit pour le bouillon du phở, avec [[star-anise|la badiane]]. Le Mexique, lui, cuisine à la cannelle de Ceylan : c'est elle qu'il faut au mole.",
     substitute: "La cannelle de Ceylan, plus douce : prévois-en un peu plus.",
     season: "Épice sèche, disponible toute l'année.",
     choose:
@@ -925,6 +953,10 @@ export const ingredientSheets: IngredientSheet[] = [
     category: "spice",
     familyLabel: "Zingibéracées",
     lede: "La cardamome noire du phở. Un gros fruit ridé, séché au feu de bois dans les montagnes du Nord.",
+    peek: {
+      substitute: "la cardamome noire de l'Inde",
+      where: "épiceries asiatiques, sous le nom de tsaoko",
+    },
     nature: "plant",
     botany: {
       species: "Lanxangia tsao-ko",
@@ -962,7 +994,7 @@ export const ingredientSheets: IngredientSheet[] = [
     frame: "fit",
     taste:
       "Fumé, résineux, avec une fraîcheur presque mentholée. Rien à voir avec la cardamome verte.",
-    uses: "Fendue, grillée à sec, puis plongée dans le bouillon du phở avec la badiane et la cannelle.",
+    uses: "Fendue, grillée à sec, puis plongée dans le bouillon du phở avec [[star-anise|la badiane]] et [[cinnamon-stick|la cannelle]].",
     substitute: "La cardamome noire de l'Inde, Amomum subulatum, plus petite et fumée elle aussi.",
     season:
       "Récoltée d'août à octobre et séchée au feu sur place. Sèche, on la trouve toute l'année.",
@@ -1010,6 +1042,10 @@ export const ingredientSheets: IngredientSheet[] = [
     of: "du nước mắm",
     category: "condiment",
     lede: "La sauce de poisson. Des anchois et du sel, rien d'autre, et un an de patience dans des cuves de bois.",
+    peek: {
+      substitute: "la sauce soja claire, sans poisson",
+      where: "épiceries asiatiques, appellation Phú Quốc",
+    },
     nature: "fermented",
     making:
       "Des anchois frais, les cá cơm, sont mêlés à du sel, environ trois parts de poisson pour une de sel. À Phú Quốc, ils fermentent douze à dix-huit mois dans de grandes cuves de bois cerclées de rotin, puis on soutire le jus.",
@@ -1115,6 +1151,10 @@ export const utensilSheets: UtensilSheet[] = [
     categoryLabel: "Cuisson vapeur",
     region: "Laos, Isan",
     lede: "Le panier conique et sa marmite. Le riz gluant cuit dans la vapeur, sans jamais toucher l'eau.",
+    peek: {
+      fallback: "un panier vapeur tapissé d'un linge humide",
+      where: "épiceries asiatiques, souvent en kit avec la marmite",
+    },
     names: [
       { name: "huad", lang: "lo", gloss: "le panier conique" },
       { name: "mo nueng", lang: "lo", gloss: "la marmite à vapeur" },
@@ -1213,6 +1253,10 @@ export const utensilSheets: UtensilSheet[] = [
     categoryLabel: "Mortier",
     region: "Mexique",
     lede: "Le mortier de pierre volcanique. Trois pieds, un pilon de la même pierre, et des salsas qui gardent leur mâche.",
+    peek: {
+      fallback: "un mortier en granit, ou un mixeur par à-coups",
+      where: "épiceries mexicaines, boutiques d'ustensiles",
+    },
     names: [
       { name: "molcajete", lang: "es", gloss: "le mortier" },
       { name: "tejolote", lang: "es", gloss: "le pilon, du nahuatl texolotl" },
@@ -1306,6 +1350,10 @@ export const utensilSheets: UtensilSheet[] = [
     categoryLabel: "Mijotage",
     region: "Maroc",
     lede: "Le plat de terre au couvercle conique. Il mijote à feu doux, et la vapeur retombe sur la viande.",
+    peek: {
+      fallback: "une cocotte en fonte, à feu très doux",
+      where: "épiceries orientales, magasins d'ustensiles",
+    },
     names: [
       { name: "ṭajin", lang: "ar", gloss: "l'ustensile et le plat qu'on y cuit" },
       { name: "kanoun", lang: "ar", gloss: "le brasero de terre où il mijote" },
@@ -1402,6 +1450,10 @@ export const utensilSheets: UtensilSheet[] = [
     categoryLabel: "Mortier",
     region: "Isan, Laos",
     lede: "Le mortier de terre et son pilon de bois. On n'y broie pas, on meurtrit : c'est l'outil du som tam.",
+    peek: {
+      fallback: "un saladier solide et un rouleau à pâtisserie",
+      where: "épiceries asiatiques bien fournies",
+    },
     names: [
       { name: "krok din", lang: "th", gloss: "le mortier de terre" },
       { name: "sak mai", lang: "th", gloss: "le pilon de bois" },
@@ -1491,6 +1543,10 @@ export const utensilSheets: UtensilSheet[] = [
     categoryLabel: "Cuisson vapeur",
     region: "Maghreb",
     lede: "La marmite et son panier percé. Le bouillon cuit en bas, la semoule gonfle en haut, dans sa vapeur.",
+    peek: {
+      fallback: "une passoire métallique sur un faitout",
+      where: "épiceries orientales, magasins d'ustensiles",
+    },
     names: [
       { name: "keskes", lang: "ar", gloss: "le panier percé du haut" },
       { name: "taseksut", lang: "ber" },
@@ -1583,6 +1639,10 @@ export const utensilSheets: UtensilSheet[] = [
     categoryLabel: "Blanchiment",
     region: "Việt Nam",
     lede: "Le petit panier à long manche du marchand de phở. Une portion de nouilles, une ou deux secondes dans l'eau bouillante, et le bol est prêt.",
+    peek: {
+      fallback: "une petite passoire à manche",
+      where: "épiceries asiatiques, rayon ustensiles",
+    },
     names: [
       { name: "vợt trụng", lang: "vi", gloss: "l'épuisette à ébouillanter" },
       { name: "vợt trụng bánh phở", lang: "vi", gloss: "celle des nouilles de phở" },

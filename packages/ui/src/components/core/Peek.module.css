@@ -1,0 +1,295 @@
+/* ===== Peek — an index card pulled out of a word =====
+   The root wraps the word and its card in one inline box, so a host's flex row
+   or adjacency rule sees a single child whether the card is out or not. */
+.root {
+  display: inline;
+}
+.iconRoot {
+  display: inline-flex;
+}
+
+/* ===== The word =====
+   The dotted underline of a name that has a sheet, in faded ink: the text must
+   still read as text, not as a page of links. */
+.word {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  text-decoration: underline dotted var(--ink-300);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  border-radius: 2px;
+}
+.word:hover,
+.word[aria-expanded="true"] {
+  text-decoration-style: solid;
+  text-decoration-color: var(--text-body);
+}
+.word:focus-visible,
+.icon:focus-visible,
+.link:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* The sign rides beside the word, outside its underline. */
+.sign {
+  display: inline-block;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.signIcon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sign .signIcon {
+  width: 0.95em;
+  height: 0.95em;
+  margin-left: 0.25em;
+  vertical-align: -0.12em;
+  stroke: var(--text-muted);
+}
+.word:hover .signIcon,
+.word[aria-expanded="true"] .signIcon {
+  stroke: var(--text-body);
+}
+
+/* ===== The sign alone — at the end of a line whose name is already a control ===== */
+.icon {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  appearance: none;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+.icon .signIcon {
+  width: 16px;
+  height: 16px;
+}
+.icon:hover,
+.icon[aria-expanded="true"] {
+  color: var(--text-body);
+}
+
+/* Under a finger the hit area grows, never the drawing. */
+@media (pointer: coarse) {
+  .word {
+    padding-block: 8px;
+  }
+  .icon::after {
+    content: "";
+    position: absolute;
+    inset: 50% 50%;
+    width: var(--hit-target);
+    height: var(--hit-target);
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* ===== The card's place =====
+   Laid against the viewport — in the top layer where the browser has one — and
+   placed by the script. It is an overlay: the screen is its container, which is
+   why its width reads the viewport. The padding keeps the tilted corners inside
+   the hover area and bridges the gap to the word. */
+.pop {
+  position: fixed;
+  inset: auto;
+  z-index: 40;
+  display: block;
+  box-sizing: border-box;
+  width: min(364px, calc(100vw - 12px));
+  margin: 0;
+  padding: 10px;
+  border: 0;
+  background: none;
+  overflow: visible;
+  animation: lift var(--duration-fast) var(--ease-out);
+}
+@keyframes lift {
+  from {
+    opacity: 0;
+    transform: translateY(var(--peek-from, 6px));
+  }
+}
+
+/* ===== The card — a ruled index card pasted beside the word =====
+   It sets its own type: the word it comes out of may be faded, italic or struck. */
+.card {
+  --rule: 24px;
+  --rule-ink: color-mix(in oklch, var(--visa-blue) 22%, var(--surface-card));
+  display: block;
+  box-sizing: border-box;
+  max-width: 344px;
+  padding: 0 var(--space-4) 10px;
+  background: var(--surface-card);
+  box-shadow: var(--shadow-lift);
+  font: var(--weight-regular) var(--text-body-md) / 1.5 var(--font-body);
+  letter-spacing: normal;
+  text-transform: none;
+  text-align: left;
+  text-decoration: none;
+  white-space: normal;
+  color: var(--text-body);
+  cursor: auto;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  height: 36px;
+  margin-inline: calc(-1 * var(--space-4));
+  padding-inline: var(--space-4);
+  border-bottom: 1.5px solid var(--visa-red);
+  font: var(--weight-semibold) 10.5px / 1.3 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-stamp);
+}
+.head span:last-child:not(:first-child) {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.top {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+  padding-block: var(--space-3);
+}
+/* A plate is taller than wide; a sketch or a dish is cropped square. */
+.thumb,
+.ph {
+  display: block;
+  width: 76px;
+  aspect-ratio: 3 / 4;
+}
+.utensil .thumb,
+.utensil .ph,
+.preparation .thumb,
+.preparation .ph {
+  aspect-ratio: 1;
+}
+.thumb {
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+.ph {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: 5px;
+  /* RecipeCard's sketch stripes, at thumbnail scale. */
+  background:
+    repeating-linear-gradient(-45deg, rgba(43, 38, 32, 0.05) 0 6px, transparent 6px 14px),
+    var(--surface-inset);
+  font:
+    9.5px / 1.35 ui-monospace,
+    monospace;
+  color: var(--text-muted);
+  text-align: center;
+  overflow: hidden;
+}
+.id {
+  display: block;
+  min-width: 0;
+}
+.name {
+  display: block;
+  margin-bottom: 3px;
+  font: var(--weight-semibold) 21px / 1.15 var(--font-display);
+}
+.lede {
+  display: block;
+  font: italic 14px / 1.42 var(--font-display);
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+/* The handwriting sits on the ruling: every line of every row is one rule
+   tall, and the ruling is pulled up so the baseline lands on it. */
+.rows {
+  display: block;
+  margin-inline: calc(-1 * var(--space-4));
+  padding-inline: var(--space-4);
+  border-top: 1px solid var(--rule-ink);
+  background: repeating-linear-gradient(
+      to bottom,
+      transparent 0 calc(var(--rule) - 1px),
+      var(--rule-ink) calc(var(--rule) - 1px) var(--rule)
+    )
+    0 -4px;
+}
+/* Patrick Hand reads small: never under 17px. */
+.row {
+  display: block;
+  font: 17px / var(--rule) var(--font-hand);
+}
+.field {
+  margin-right: 3px;
+  font: var(--weight-semibold) 10px / 1 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--text-muted);
+}
+
+.foot {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 10px;
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  appearance: none;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  font: var(--weight-semibold) var(--text-body-sm) / 1.3 var(--font-body);
+  color: var(--text-body);
+  cursor: pointer;
+  text-decoration: underline var(--ink-300);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.link:hover {
+  text-decoration-color: var(--text-body);
+}
+.arrow {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pop {
+    animation: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .card {
+    --rule-ink: var(--border-soft);
+    outline: 1px solid var(--border-ink);
+  }
+}

@@ -109,4 +109,24 @@ describe("ShoppingList", () => {
     await user.click(buttons[0]);
     expect(onOpen).toHaveBeenCalledWith("fish-sauce");
   });
+
+  it("ends a line that has a preview on the little card, whose link opens the sheet", async () => {
+    const user = userEvent.setup();
+    const onOpen = vi.fn();
+    render(
+      <ShoppingList
+        items={BASKET}
+        onOpen={onOpen}
+        peek={(ref) =>
+          ref === "fish-sauce" ? { heading: "Cellier · condiment", name: "Nước mắm" } : undefined
+        }
+      />,
+    );
+    // the preview replaces the arrow on its line; the other line keeps the arrow
+    expect(screen.getAllByRole("button", { name: /^Où trouver/ })).toHaveLength(1);
+    await user.hover(screen.getByRole("button", { name: "Aperçu et adresses : nuoc-mâm" }));
+    expect(await screen.findByRole("dialog", { name: "Aperçu : Nước mắm" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Voir la fiche" }));
+    expect(onOpen).toHaveBeenCalledWith("fish-sauce");
+  });
 });

@@ -1,5 +1,6 @@
 import { Fragment, useState, type CSSProperties } from "react";
 import { Checkbox } from "../core/Checkbox";
+import { Peek, type PeekSheet } from "../core/Peek";
 import { formatLine, type BasketLine } from "./basket";
 import styles from "./ShoppingList.module.css";
 
@@ -29,6 +30,14 @@ export interface ShoppingListProps {
   onOpen?: (ref: string) => void;
   /** Which refs have a sheet — default: all of them, as soon as `onOpen` is given */
   openable?: (ref: string) => boolean;
+  /**
+   * A quick look at the lines that have a sheet: return its card for those, `undefined`
+   * for the others. The line then ends on the little card instead of the arrow — a `Peek`
+   * whose card comes out on hover, focus or a first tap, and whose link opens the sheet
+   * (`onOpen` when the card names no destination of its own). Never on the name: it checks
+   * the line.
+   */
+  peek?: (ref: string) => PeekSheet | undefined;
   style?: CSSProperties;
 }
 
@@ -40,6 +49,7 @@ export function ShoppingList({
   onClear,
   onOpen,
   openable = () => true,
+  peek,
   style,
 }: ShoppingListProps) {
   const [checked, setChecked] = useState<Set<string>>(() => new Set());
@@ -78,6 +88,7 @@ export function ShoppingList({
         <ul>
           {items.map((line) => {
             const { amounts, name } = formatLine(line);
+            const sheet = peek?.(line.ref);
             return (
               <li key={line.ref}>
                 <Checkbox
@@ -107,19 +118,30 @@ export function ShoppingList({
                     </em>
                   ))}
                 </Checkbox>
-                {onOpen && openable(line.ref) && (
-                  <button
-                    type="button"
-                    className={styles.open}
-                    aria-label={`Où trouver : ${name}`}
-                    title="Fiche et adresses"
-                    onClick={() => onOpen(line.ref)}
-                  >
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M7 17 17 7" />
-                      <path d="M7 7h10v10" />
-                    </svg>
-                  </button>
+                {sheet ? (
+                  <Peek
+                    variant="icon"
+                    className={styles.peek}
+                    label={`Aperçu et adresses : ${name}`}
+                    {...sheet}
+                    onOpen={sheet.onOpen ?? (onOpen && (() => onOpen(line.ref)))}
+                  />
+                ) : (
+                  onOpen &&
+                  openable(line.ref) && (
+                    <button
+                      type="button"
+                      className={styles.open}
+                      aria-label={`Où trouver : ${name}`}
+                      title="Fiche et adresses"
+                      onClick={() => onOpen(line.ref)}
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M7 17 17 7" />
+                        <path d="M7 7h10v10" />
+                      </svg>
+                    </button>
+                  )
                 )}
                 {onRemove && (
                   <button

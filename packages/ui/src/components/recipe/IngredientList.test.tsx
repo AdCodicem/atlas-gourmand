@@ -378,4 +378,29 @@ describe("IngredientList", () => {
     );
     expect(screen.getByRole("link", { name: "coriandre" })).toHaveAttribute("href", "#ngo");
   });
+
+  it("gives a quick look at the sheet before leading to it", async () => {
+    const user = userEvent.setup();
+    const open = vi.fn();
+    render(
+      <IngredientList
+        pantry={PANTRY}
+        ingredients={[{ ref: "cilantro", qty: 1, unit: "bunch" }]}
+        foodstuffLink={(ref) => ({
+          onClick: () => open(ref),
+          peek: {
+            heading: "Cellier · herbe",
+            name: "Ngò rí",
+            rows: [{ label: "Où le trouver", value: "partout, au rayon frais" }],
+          },
+        })}
+      />,
+    );
+    await user.tab();
+    expect(screen.getByRole("dialog", { name: "Aperçu : Ngò rí" })).toHaveTextContent(
+      "partout, au rayon frais",
+    );
+    await user.click(screen.getByRole("button", { name: "coriandre" }));
+    expect(open).toHaveBeenCalledWith("cilantro");
+  });
 });

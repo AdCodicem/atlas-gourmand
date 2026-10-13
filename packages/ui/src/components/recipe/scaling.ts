@@ -361,6 +361,8 @@ export const DEMO_PANTRY: Pantry = {
   "cinnamon-stick": { name: "bâton de cannelle", aisle: "grocery" },
   "fish-sauce": { name: "nuoc-mâm", aisle: "grocery" },
   "soy-sauce": { name: "sauce soja claire", aisle: "grocery" },
+  "rice-vinegar": { name: "vinaigre de riz", aisle: "grocery" },
+  garlic: { name: "ail", aisle: "produce" },
   egg: {
     name: "œuf",
     aisle: "dairy",

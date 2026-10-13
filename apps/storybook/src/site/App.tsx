@@ -14,8 +14,8 @@ import { Search } from "./Search";
 import { Profile } from "./Profile";
 import { Conversions } from "./Conversions";
 import { Cellar, type CellarView } from "./Cellar";
-import { ingredientSheets } from "./cellarData";
-import { pantry, stampDate, startingBasket, type CookedStamp } from "./data";
+import { batches, pantry, stampDate, startingBasket, type CookedStamp } from "./data";
+import { peekOf } from "./peeks";
 import s from "./site.module.css";
 
 export function App() {
@@ -27,9 +27,12 @@ export function App() {
   // The shopping list: it travels across screens like the journal, and it arrives already
   // filled from a previous visit — that is where the recipes adding up shows.
   const [basket, setBasket] = useState<BasketLine[]>(startingBasket);
-  // Every add sums: going back over a recipe puts the same amount in again.
+  // Every add sums: going back over a recipe puts the same amount in again. A preparation
+  // isn't bought: what a batch of it takes goes in instead.
   const fill = (items: Ingredient[], servings: number, baseServings: number) =>
-    setBasket((b) => addToBasket(b, items, { pantry, servings, baseServings }));
+    setBasket((b) =>
+      addToBasket(b, items, { pantry, servings, baseServings, preparations: batches }),
+    );
   const go = (id: ScreenId) => {
     setScreen(id);
     window.scrollTo(0, 0);
@@ -51,7 +54,6 @@ export function App() {
     if (id === "cellar") setCellar((c) => ({ tab: c.tab }));
     go(id);
   };
-  const hasSheet = (ref: string) => ingredientSheets.some((i) => i.ref === ref);
   // A journal can't be un-stamped: the second click changes nothing.
   const stamp = (id: string) =>
     setCooked((c) => (c.some((e) => e.id === id) ? c : [{ id, date: stampDate() }, ...c]));
@@ -97,8 +99,13 @@ export function App() {
           basket={basket}
           onRemove={(ref) => setBasket((b) => removeFromBasket(b, ref))}
           onClear={() => setBasket([])}
-          onOpen={(ref) => openCellar({ tab: "ingredients", item: ref, section: "buy" })}
-          openable={hasSheet}
+          // From the shopping list, a sheet opens where its addresses are.
+          peek={(ref) =>
+            peekOf(ref, {
+              openCellar: (v) => openCellar({ ...v, section: "buy" }),
+              openRecipe,
+            })
+          }
         />
       )}
       <Footer />

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addToBasket, formatLine, removeFromBasket } from "./basket";
+import { addToBasket, formatLine, removeFromBasket, type Batch } from "./basket";
 import { DEMO_PANTRY, type Ingredient, type Pantry } from "../recipe/scaling";
 
 const opts = { pantry: DEMO_PANTRY };
@@ -164,5 +164,98 @@ describe("addToBasket — what the foodstuff takes along with it", () => {
     const pantry: Pantry = {};
     const basket = addToBasket([], [{ ref: "yuzu", name: "yuzu", qty: 2 }], { pantry });
     expect(written(basket, "yuzu")).toMatchObject({ qty: "2", name: "yuzus" });
+  });
+});
+
+describe("addToBasket — preparations", () => {
+  /** Dấm tỏi: a 250 ml jar of rice vinegar with garlic and chili. */
+  const JAR: Batch = {
+    yield: { qty: 250, unit: "ml" },
+    items: [
+      { ref: "garlic", qty: 10, unit: "clove" },
+      { ref: "birds-eye-chili", qty: 2 },
+      { ref: "rice-vinegar", qty: 250, unit: "ml" },
+    ],
+  };
+  const made = { ...opts, preparations: { "garlic-vinegar": JAR } };
+  const spoonfuls = (qty: number): Ingredient[] => [{ ref: "garlic-vinegar", qty, unit: "tbsp" }];
+
+  it("pours what a whole batch takes in place of the line — nobody makes two spoonfuls", () => {
+    const basket = addToBasket([], spoonfuls(2), made);
+    expect(basket.map((l) => l.ref)).toEqual(["garlic", "birds-eye-chili", "rice-vinegar"]);
+    expect(written(basket, "garlic").qty).toBe("10 gousses");
+    expect(written(basket, "rice-vinegar").qty).toBe("250 ml");
+  });
+
+  it("keeps to one batch however many servings, as long as the jar covers them", () => {
+    // 2 c. à s. for 4 becomes 6 c. à s. for 12: 90 ml, still one 250 ml jar
+    const basket = addToBasket([], spoonfuls(2), { ...made, servings: 12, baseServings: 4 });
+    expect(written(basket, "rice-vinegar").qty).toBe("250 ml");
+  });
+
+  it("makes a second batch only when the line asks for more than the first gives", () => {
+    // 20 c. à s. is 300 ml: more than a jar, so two
+    const basket = addToBasket([], spoonfuls(20), made);
+    expect(written(basket, "rice-vinegar").qty).toBe("500 ml");
+    expect(written(basket, "garlic").qty).toBe("20 gousses");
+    // exactly a jar's worth stays one jar, even through the scaling's arithmetic
+    const exact: Ingredient[] = [{ ref: "garlic-vinegar", qty: 0.25 / 3, unit: "l" }];
+    const one = addToBasket([], exact, { ...made, servings: 3 });
+    expect(written(one, "rice-vinegar").qty).toBe("250 ml");
+  });
+
+  it("calls for one batch when the line can't be measured against what it gives", () => {
+    // counted by the piece, or a batch that states no yield: there is nothing to compare
+    const pieces = addToBasket([], [{ ref: "garlic-vinegar", qty: 3 }], made);
+    expect(written(pieces, "rice-vinegar").qty).toBe("250 ml");
+    const open = addToBasket([], spoonfuls(40), {
+      ...opts,
+      preparations: { "garlic-vinegar": { items: JAR.items } },
+    });
+    expect(written(open, "rice-vinegar").qty).toBe("250 ml");
+  });
+
+  it("sums what the batch takes with what the recipes already brought", () => {
+    const pho: Ingredient[] = [{ ref: "birds-eye-chili", qty: 2 }, ...spoonfuls(2)];
+    const basket = addToBasket([], pho, made);
+    expect(written(basket, "birds-eye-chili")).toMatchObject({ qty: "4", name: "piments oiseau" });
+    // every add pours its own batch, like everything else in the basket
+    expect(written(addToBasket(basket, pho, made), "rice-vinegar").qty).toBe("500 ml");
+  });
+
+  it("pours a preparation made of another one, down to what is bought", () => {
+    const preparations = {
+      ...made.preparations,
+      // a dipping sauce that starts from the garlic vinegar
+      "dipping-sauce": {
+        items: [
+          { ref: "garlic-vinegar", qty: 4, unit: "tbsp" as const },
+          { ref: "fish-sauce", qty: 3, unit: "tbsp" as const },
+        ],
+      },
+    };
+    const basket = addToBasket([], [{ ref: "dipping-sauce", qty: 1 }], { ...opts, preparations });
+    expect(basket.map((l) => l.ref)).toEqual([
+      "garlic",
+      "birds-eye-chili",
+      "rice-vinegar",
+      "fish-sauce",
+    ]);
+  });
+
+  it("takes a preparation that calls for itself as a foodstuff instead of pouring forever", () => {
+    const preparations = {
+      starter: { items: [{ ref: "starter", name: "levain", qty: 50, unit: "g" as const }] },
+    };
+    const basket = addToBasket([], [{ ref: "starter", qty: 100, unit: "g" }], { preparations });
+    expect(written(basket, "starter")).toMatchObject({ qty: "50 g", name: "levain" });
+  });
+
+  it("buys it like any foodstuff when nothing says it is made", () => {
+    const basket = addToBasket(
+      [],
+      [{ ref: "garlic-vinegar", name: "dấm tỏi", qty: 2, unit: "tbsp" }],
+    );
+    expect(written(basket, "garlic-vinegar")).toMatchObject({ qty: "2 c. à s.", name: "dấm tỏi" });
   });
 });

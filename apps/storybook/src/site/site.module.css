@@ -644,6 +644,12 @@
 .asideCta {
   margin-top: 16px;
 }
+/* What the button does that its label can't say: an aside in the journal's italics. */
+.asideHint {
+  margin: 10px 2px 0;
+  font: italic 14px/1.45 var(--font-display);
+  color: var(--text-muted);
+}
 .tip {
   font: 19px var(--font-hand);
   color: var(--text-secondary);
@@ -925,24 +931,6 @@
 .equipment li {
   display: flex;
   flex-direction: column;
-}
-/* A utensil with a sheet in the cellar: the same dotted underline as an
-   ingredient's name in the list above. */
-.equipmentLink {
-  align-self: flex-start;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-  text-decoration: underline dotted var(--ink-300);
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 3px;
-}
-.equipmentLink:hover {
-  text-decoration-color: var(--text-body);
 }
 .equipmentFallback {
   font: var(--text-hand-md) var(--font-hand);

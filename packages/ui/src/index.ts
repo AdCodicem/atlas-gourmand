@@ -13,6 +13,15 @@ export {
   type CatalogRow,
 } from "./components/core/CatalogCard";
 export {
+  Peek,
+  PeekCard,
+  type PeekProps,
+  type PeekCardProps,
+  type PeekSheet,
+  type PeekRow,
+  type PeekKind,
+} from "./components/core/Peek";
+export {
   Polaroid,
   type PolaroidProps,
   type PolaroidFormat,
@@ -170,4 +179,5 @@ export {
   type BasketAmount,
   type BasketLine,
   type BasketOptions,
+  type Batch,
 } from "./components/explore/basket";

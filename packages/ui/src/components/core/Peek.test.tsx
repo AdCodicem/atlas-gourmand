@@ -1,0 +1,208 @@
+import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { Peek, PeekCard, type PeekSheet } from "./Peek";
+
+const NGO_GAI: PeekSheet = {
+  heading: "Cellier · herbe",
+  reference: "n° 027",
+  name: "Ngò gai",
+  lang: "vi",
+  lede: "La coriandre longue.",
+  rows: [
+    { label: "Si tu n'en as pas", value: "la coriandre, en doublant la dose" },
+    { label: "Où le trouver", value: "épiceries asiatiques et antillaises, au frais" },
+  ],
+};
+
+const DAM_TOI: PeekSheet = {
+  kind: "preparation",
+  heading: "Carnet · recette de base",
+  reference: "Việt Nam",
+  name: "Dấm tỏi",
+  lang: "vi",
+  imageNote: "bocal d'ail au vinaigre",
+  rows: [{ label: "Se garde", value: "un mois au frais, bocal fermé" }],
+};
+
+/** A finger's tap. jsdom has no PointerEvent: a mouse event wears the pointer type React reads. */
+function tap(el: Element) {
+  for (const type of ["pointerdown", "pointerup"]) {
+    const press = new MouseEvent(type, { bubbles: true });
+    Object.defineProperty(press, "pointerType", { value: "touch" });
+    fireEvent(el, press);
+  }
+  fireEvent.click(el, { detail: 1 });
+}
+
+describe("Peek", () => {
+  it("takes the card out when the pointer stops on the word, and puts it back when it leaves", async () => {
+    const user = userEvent.setup();
+    render(
+      <p>
+        Une poignée de{" "}
+        <Peek {...NGO_GAI} onOpen={vi.fn()}>
+          ngò gai
+        </Peek>
+        .
+      </p>,
+    );
+    const word = screen.getByRole("button", { name: "ngò gai" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(word).toHaveAttribute("aria-expanded", "false");
+
+    await user.hover(word);
+    const card = await screen.findByRole("dialog", { name: "Aperçu : Ngò gai" });
+    expect(card).toHaveTextContent("Cellier · herbe");
+    expect(card).toHaveTextContent("n° 027");
+    expect(card).toHaveTextContent("la coriandre, en doublant la dose");
+    expect(screen.getByText("Ngò gai")).toHaveAttribute("lang", "vi");
+    expect(word).toHaveAttribute("aria-expanded", "true");
+
+    await user.unhover(word);
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("opens on keyboard focus and closes on Escape, the word keeping the focus", async () => {
+    const user = userEvent.setup();
+    render(
+      <Peek {...NGO_GAI} onOpen={vi.fn()}>
+        ngò gai
+      </Peek>,
+    );
+    await user.tab();
+    expect(screen.getByRole("dialog", { name: "Aperçu : Ngò gai" })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "ngò gai" })).toHaveFocus();
+  });
+
+  it("still goes to the page on a mouse click, and on Enter", async () => {
+    const user = userEvent.setup();
+    const onOpen = vi.fn();
+    render(
+      <Peek {...NGO_GAI} onOpen={onOpen}>
+        ngò gai
+      </Peek>,
+    );
+    await user.click(screen.getByRole("button", { name: "ngò gai" }));
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await user.keyboard("{Enter}");
+    expect(onOpen).toHaveBeenCalledTimes(2);
+  });
+
+  it("opens the card on a finger's first tap, and leaves the page to the card's link", async () => {
+    const user = userEvent.setup();
+    const onOpen = vi.fn();
+    render(
+      <Peek {...NGO_GAI} onOpen={onOpen}>
+        ngò gai
+      </Peek>,
+    );
+    const word = screen.getByRole("button", { name: "ngò gai" });
+    tap(word);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(onOpen).not.toHaveBeenCalled();
+    // a second tap on the word puts the card back
+    tap(word);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    tap(word);
+
+    await user.click(screen.getByRole("button", { name: "Voir la fiche" }));
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("puts the card back when something else is pressed", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <Peek {...NGO_GAI} onOpen={vi.fn()}>
+          ngò gai
+        </Peek>
+        <button type="button">ailleurs</button>
+      </>,
+    );
+    await user.tab();
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "ailleurs" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("keeps a single card out at a time", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <Peek {...NGO_GAI} onOpen={vi.fn()}>
+          ngò gai
+        </Peek>
+        <Peek {...DAM_TOI} href="#dam-toi">
+          dấm tỏi
+        </Peek>
+      </>,
+    );
+    await user.tab();
+    expect(screen.getByRole("dialog", { name: "Aperçu : Ngò gai" })).toBeInTheDocument();
+    await user.tab();
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
+    expect(screen.getByRole("dialog", { name: "Aperçu : Dấm tỏi" })).toBeInTheDocument();
+  });
+
+  it("writes a preparation as a link to its recipe, with the striped sketch for want of a picture", async () => {
+    const user = userEvent.setup();
+    render(
+      <Peek {...DAM_TOI} href="#dam-toi">
+        dấm tỏi
+      </Peek>,
+    );
+    expect(screen.getByRole("link", { name: "dấm tỏi" })).toHaveAttribute("href", "#dam-toi");
+    await user.tab();
+    expect(screen.getByRole("link", { name: "Voir la recette" })).toHaveAttribute(
+      "href",
+      "#dam-toi",
+    );
+    expect(screen.getByText("[croquis : bocal d'ail au vinaigre]")).toBeInTheDocument();
+  });
+
+  it("only shows and hides the card when there is no page to go to", async () => {
+    const user = userEvent.setup();
+    render(<Peek {...NGO_GAI}>ngò gai</Peek>);
+    const word = screen.getByRole("button", { name: "ngò gai" });
+    await user.click(word);
+    const card = screen.getByRole("dialog");
+    expect(card).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Voir la fiche" })).not.toBeInTheDocument();
+    await user.click(word);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("stands as a sign alone at the end of a line, named for what it shows", async () => {
+    const user = userEvent.setup();
+    const onOpen = vi.fn();
+    render(
+      <Peek variant="icon" label="Aperçu et adresses : ngò gai" {...NGO_GAI} onOpen={onOpen} />,
+    );
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Aperçu et adresses : ngò gai" })).toHaveFocus();
+    expect(screen.getByRole("dialog", { name: "Aperçu : Ngò gai" })).toBeInTheDocument();
+  });
+});
+
+describe("PeekCard", () => {
+  it("lies on the page with a tilt that never changes for a given name", () => {
+    const { container, rerender } = render(<PeekCard {...NGO_GAI} />);
+    const tilt = (container.firstChild as HTMLElement).style.transform;
+    expect(tilt).toMatch(/^rotate\(-?\d/);
+    rerender(<PeekCard {...NGO_GAI} lede="La coriandre longue, en plus fort." />);
+    expect((container.firstChild as HTMLElement).style.transform).toBe(tilt);
+    rerender(<PeekCard {...NGO_GAI} tilt={-3} />);
+    expect((container.firstChild as HTMLElement).style.transform).toBe("rotate(-3deg)");
+  });
+
+  it("carries no link without a page to go to", () => {
+    render(<PeekCard {...NGO_GAI} />);
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  });
+});

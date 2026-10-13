@@ -3,6 +3,7 @@ import {
   Button,
   Card,
   IngredientList,
+  Peek,
   Photo,
   PortionCalculator,
   Polaroid,
@@ -16,9 +17,10 @@ import {
 import { Clock, Pencil, ShoppingCart, Stamp as StampIcon } from "lucide-react";
 import { Icon } from "../icons";
 import hoanKiem from "../assets/photos/hoan-kiem.jpg";
-import { ingredientGroups, pantry, steps, type CookedStamp } from "./data";
-import { ingredientSheets, recipeEquipment, utensilSheets } from "./cellarData";
+import { ingredientGroups, pantry, preparations, steps, type CookedStamp } from "./data";
+import { recipeEquipment } from "./cellarData";
 import type { CellarView } from "./Cellar";
+import { linked, peekOf, type PeekNav } from "./peeks";
 import type { ScreenId } from "./Header";
 import s from "./site.module.css";
 
@@ -43,11 +45,15 @@ export function Recipe({
   openCellar: (v: CellarView) => void;
 }) {
   const equipment = recipeEquipment[RECIPE_ID] ?? [];
+  // What a preview's link opens: a sheet of the cellar, or — the mockup has one — this recipe.
+  const nav: PeekNav = { openCellar, openRecipe: () => go("recipe") };
   const [n, setN] = useState(BASE_SERVINGS);
   const [added, setAdded] = useState(false);
   const [picked, setPicked] = useState<Ingredient[]>(() =>
     ingredientGroups.flatMap((g) => g.items),
   );
+  // The preparations still in the selection: made at home, poured as a batch by the basket.
+  const made = preparations.filter((p) => picked.some((i) => i.ref === p.ref));
   return (
     <main className={s.container}>
       <nav className={s.crumbs}>
@@ -161,11 +167,10 @@ export function Recipe({
               baseServings={BASE_SERVINGS}
               servings={n}
               collapsible
-              foodstuffLink={(ref) =>
-                ingredientSheets.some((i) => i.ref === ref)
-                  ? { onClick: () => openCellar({ tab: "ingredients", item: ref }) }
-                  : undefined
-              }
+              foodstuffLink={(ref) => {
+                const peek = peekOf(ref, nav);
+                return peek && { peek };
+              }}
               onSelectionChange={(next) => {
                 setPicked(next);
                 setAdded(false);
@@ -185,26 +190,24 @@ export function Recipe({
                   ? "Dans ta liste de courses ✓"
                   : `Mettre ces ${picked.length} ingrédients dans la liste`}
               </Button>
+              {/* A preparation in the selection isn't bought: the reader is told what
+                  the button will put in the list in its place. */}
+              {made.map((p) => (
+                <p key={p.ref} className={s.asideHint}>
+                  {p.the.charAt(0).toUpperCase() + p.the.slice(1)} se fait maison : ta liste reçoit
+                  de quoi en faire {p.vessel}.
+                </p>
+              ))}
             </div>
             {equipment.length > 0 && (
               <>
                 <div className={s.asideLabel}>Les ustensiles</div>
                 <ul className={s.equipment}>
                   {equipment.map((e) => {
-                    const sheet = e.ref ? utensilSheets.find((u) => u.id === e.ref) : undefined;
+                    const peek = e.ref ? peekOf(e.ref, nav) : undefined;
                     return (
                       <li key={e.name}>
-                        {sheet ? (
-                          <button
-                            type="button"
-                            className={s.equipmentLink}
-                            onClick={() => openCellar({ tab: "utensils", item: sheet.id })}
-                          >
-                            {e.name}
-                          </button>
-                        ) : (
-                          e.name
-                        )}
+                        {peek ? <Peek {...peek}>{e.name}</Peek> : e.name}
                         {e.fallback && <span className={s.equipmentFallback}>{e.fallback}</span>}
                       </li>
                     );
@@ -233,7 +236,7 @@ export function Recipe({
 
         <section className={s.recipeSteps}>
           <h2 className={s.blockTitle}>La route à suivre</h2>
-          <RecipeSteps steps={steps} />
+          <RecipeSteps steps={steps.map((step) => ({ ...step, body: linked(step.body, nav) }))} />
         </section>
 
         {/* The page's only stamp, and it has to be earned: nothing shows it

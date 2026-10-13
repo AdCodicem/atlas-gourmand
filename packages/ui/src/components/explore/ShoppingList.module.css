@@ -112,8 +112,16 @@
   }
 }
 
-.open + .remove {
+.open + .remove,
+.peek + .remove {
   margin-left: 0;
+}
+
+/* A line with a preview ends on the little card: same place as the arrow, and
+   it keeps the row's one free margin whether its card is out or not. */
+.peek {
+  margin-left: auto;
+  flex: none;
 }
 
 .foot {

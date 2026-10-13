@@ -1,0 +1,122 @@
+import type { ReactNode } from "react";
+import { Peek, type PeekSheet } from "@atlas-gourmand/ui";
+import { ingredientSheets, INGREDIENT_CATEGORIES, utensilSheets } from "./cellarData";
+import { pantry, preparations, recipes } from "./data";
+import type { CellarView } from "./Cellar";
+
+/*
+ * Previews — the index card a word pulls out when the reader stops on it.
+ *
+ * Three things have one: a foodstuff with a sheet in the cellar, a utensil of the cellar,
+ * and a preparation — a base recipe of the journal another recipe calls for. One key finds
+ * them all (a pantry ref or a utensil id), so the ingredient list, the shopping list and
+ * the running texts ask the same question the same way.
+ */
+
+/** Where a preview's link leads: a sheet of the cellar, or a recipe of the journal. */
+export interface PeekNav {
+  openCellar: (v: CellarView) => void;
+  /** The mockup only ever opens one recipe */
+  openRecipe: () => void;
+}
+
+/** The preview of whatever answers to this key — `undefined` when nothing has a page. */
+export function peekOf(ref: string, nav: PeekNav): PeekSheet | undefined {
+  const ingredient = ingredientSheets.find((i) => i.ref === ref);
+  if (ingredient) {
+    const family = INGREDIENT_CATEGORIES[ingredient.category].replace(/s$/, "").toLowerCase();
+    return {
+      kind: "ingredient",
+      heading: `Cellier · ${family}`,
+      reference: `n° ${ingredient.record.number}`,
+      name: ingredient.name,
+      lang: ingredient.lang,
+      lede: ingredient.lede,
+      image: ingredient.drawing.src,
+      rows: [
+        ...(ingredient.peek.substitute
+          ? [{ label: "Si tu n'en as pas", value: ingredient.peek.substitute }]
+          : []),
+        { label: "Où le trouver", value: ingredient.peek.where },
+      ],
+      onOpen: () => nav.openCellar({ tab: "ingredients", item: ingredient.ref }),
+    };
+  }
+
+  const utensil = utensilSheets.find((u) => u.id === ref);
+  if (utensil)
+    return {
+      kind: "utensil",
+      heading: "Cellier · ustensile",
+      reference: `Objet n° ${utensil.record.number}`,
+      name: utensil.name,
+      lang: utensil.lang,
+      lede: utensil.lede,
+      image: utensil.sketch.src,
+      rows: [
+        { label: "Si tu n'en as pas", value: utensil.peek.fallback },
+        { label: "Où le trouver", value: utensil.peek.where },
+      ],
+      onOpen: () => nav.openCellar({ tab: "utensils", item: utensil.id }),
+    };
+
+  const preparation = preparations.find((p) => p.ref === ref);
+  const recipe = preparation && recipes.find((r) => r.id === preparation.recipe);
+  if (preparation && recipe)
+    return {
+      kind: "preparation",
+      heading: "Carnet · recette de base",
+      reference: recipe.country,
+      name: recipe.title,
+      lang: recipe.lang,
+      lede: recipe.subtitle,
+      imageNote: recipe.sketch,
+      rows: [
+        {
+          label: "Temps",
+          value: preparation.rest ? `${recipe.time}, puis ${preparation.rest}` : recipe.time,
+        },
+        {
+          // What one batch takes, by its catalog names: the card never says more than the recipe.
+          label: "Dedans",
+          value: preparation.batch.items
+            .map((item) => item.name ?? pantry[item.ref]?.name ?? item.ref)
+            .join(", "),
+        },
+        { label: "Se garde", value: preparation.keeps },
+      ],
+      onOpen: nav.openRecipe,
+    };
+
+  return undefined;
+}
+
+/** « [[ref|texte]] » — how a text of the data cites something that has a page. */
+const MARK = /\[\[([a-z0-9-]+)\|([^\]]+)\]\]/g;
+
+/**
+ * A text of the data with its marks turned into previews. A mark whose key has no page
+ * reads as its plain words: the text never shows its brackets.
+ */
+export function linked(text: string, nav: PeekNav): ReactNode {
+  const parts: ReactNode[] = [];
+  let last = 0;
+  for (const mark of text.matchAll(MARK)) {
+    const [whole, ref, words] = mark;
+    const at = mark.index ?? 0;
+    const sheet = peekOf(ref, nav);
+    parts.push(
+      text.slice(last, at),
+      sheet ? (
+        <Peek key={at} {...sheet}>
+          {words}
+        </Peek>
+      ) : (
+        words
+      ),
+    );
+    last = at + whole.length;
+  }
+  if (last === 0) return text;
+  return [...parts, text.slice(last)];
+}

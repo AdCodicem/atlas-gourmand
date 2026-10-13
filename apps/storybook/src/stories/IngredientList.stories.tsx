@@ -32,7 +32,9 @@ const meta: Meta<typeof IngredientList> = {
           "**To the cellar.** `foodstuffLink(ref)` turns a foodstuff's name into a link to its sheet — return " +
           "`{ href }` or `{ onClick }` for the refs that have one, `undefined` for the others. A dotted underline " +
           "in faded ink: the list must still read as a list. Plain lines only — a choice between alternatives is " +
-          "already a control.\n\n" +
+          "already a control. Add a `peek` (a `PeekSheet`) and the name becomes a `Peek`: it carries the sheet's sign — " +
+          "a mortar for a preparation, a base recipe the journal makes rather than buys — and its card comes out on " +
+          "hover, focus or a first tap, `href`/`onClick` staying the destination.\n\n" +
           "**Optional unit.** `unit` is only for actual units of measure (g, ml, c. à s., botte…). " +
           "A foodstuff counted by the piece carries none: the number stands alone and it's the name that " +
           "agrees — « 2 citrons verts », not « 2 citrons citron vert ». Agreement follows the French " +
@@ -252,5 +254,62 @@ export const OptionalWithAlternatives: Story = {
         alternatives: [{ ref: "cayenne-pepper", qty: 0.5, unit: "tsp", note: "plus fort" }],
       },
     ],
+  },
+};
+
+export const WithPreviews: Story = {
+  name: "With a quick look at the sheets",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`foodstuffLink` returns a `peek` for what has a page: the coriander carries the little card of a " +
+          "cellar sheet, the dấm tỏi the mortar of a preparation — a base recipe to make ahead, not a foodstuff " +
+          "to buy. The lime has neither: it stays plain text.",
+      },
+    },
+  },
+  args: {
+    servings: 4,
+    ingredients: [
+      { ref: "cilantro", qty: 0.5, unit: "bunch" },
+      { ref: "lime", qty: 2, prep: "en quartiers" },
+      { ref: "garlic-vinegar", name: "dấm tỏi", qty: 2, unit: "tbsp", optional: true },
+    ],
+    foodstuffLink: (ref) =>
+      ref === "cilantro"
+        ? {
+            onClick: () => {},
+            peek: {
+              heading: "Cellier · herbe",
+              reference: "n° 029",
+              name: "Ngò rí",
+              lang: "vi",
+              lede: "La coriandre. Au Việt Nam, elle tombe hachée sur le bol de phở avec la ciboule, au Nord comme au Sud.",
+              rows: [
+                { label: "Si tu n'en as pas", value: "le ngò gai, moitié moins" },
+                { label: "Où le trouver", value: "partout, au rayon frais" },
+              ],
+            },
+          }
+        : ref === "garlic-vinegar"
+          ? {
+              onClick: () => {},
+              peek: {
+                kind: "preparation",
+                heading: "Carnet · recette de base",
+                reference: "Việt Nam",
+                name: "Dấm tỏi",
+                lang: "vi",
+                lede: "Vinaigre de riz à l'ail et au piment, celui des tables de phở à Hanoï",
+                imageNote: "bocal d'ail au vinaigre",
+                rows: [
+                  { label: "Temps", value: "10 min, puis trois jours de repos" },
+                  { label: "Dedans", value: "ail, piment oiseau, vinaigre de riz" },
+                  { label: "Se garde", value: "un mois au frais, bocal fermé" },
+                ],
+              },
+            }
+          : undefined,
   },
 };

@@ -42,9 +42,18 @@ const meta: Meta<typeof ShoppingList> = {
           "**Adding, removing.** Every add sums: going back to a recipe adds the " +
           "same amount again. `onRemove` puts the remove control at the end of each line and `onClear` the " +
           "« tout effacer » (clear all) at the foot of the list — without them the list can only grow.\n\n" +
+          "**Made, not bought.** A line that cites a preparation — a base recipe another recipe calls for, like " +
+          "the garlic vinegar of a phở — never enters the list: `addToBasket` takes `preparations` (`{ items, yield? }` " +
+          "by `ref`) and pours what a **whole batch** takes in its place. Nobody makes two spoonfuls of dấm tỏi: it is " +
+          "a jar, and a second one only when the line asks for more than the first gives. What the batch takes adds up " +
+          "with what the recipes already brought.\n\n" +
           "**Where to find it.** `onOpen` adds an arrow to the lines whose foodstuff has a sheet in the cellar " +
           "(`openable` says which): it opens the sheet on its « Où le trouver » section, where the partner addresses " +
-          "are. The name stays the checkbox's label — a link inside it would check the line instead of following it.",
+          "are. The name stays the checkbox's label — a link inside it would check the line instead of following it.\n\n" +
+          "**A quick look first.** `peek(ref)` returns a `PeekSheet` for the lines that have a sheet: the line then " +
+          "ends on the **little card** instead of the arrow — a `Peek` whose card comes out on hover, focus or a first " +
+          "tap, and whose link opens the sheet. The arrow said « you are leaving this page »; the card says « there " +
+          "is a sheet on this ». Never on the name: it checks the line.",
       },
     },
   },
@@ -91,6 +100,82 @@ export const Doubled: Story = {
     },
   },
   args: { items: addToBasket(addToBasket([], PHO, opts), PHO, opts) },
+};
+
+export const WithAPreparation: Story = {
+  name: "A preparation, poured as a batch",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The phở with its optional « 2 c. à s. dấm tỏi ». The list shows no dấm tỏi: it got a jar's worth instead — " +
+          "ten cloves of garlic, 250 ml of rice vinegar, and two chilies that join the two the phở already asked for.",
+      },
+    },
+  },
+  args: {
+    items: addToBasket(
+      [],
+      [...PHO, { ref: "birds-eye-chili", qty: 2 }, { ref: "garlic-vinegar", qty: 2, unit: "tbsp" }],
+      {
+        ...opts,
+        preparations: {
+          "garlic-vinegar": {
+            yield: { qty: 250, unit: "ml" },
+            items: [
+              { ref: "garlic", qty: 10, unit: "clove" },
+              { ref: "birds-eye-chili", qty: 2 },
+              { ref: "rice-vinegar", qty: 250, unit: "ml" },
+            ],
+          },
+        },
+      },
+    ),
+  },
+};
+
+export const WithPreviews: Story = {
+  name: "With a quick look at the sheets",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Star anise and nuoc-mâm have a sheet in the cellar: their line ends on the little card. Hover it, " +
+          "focus it or tap it — the card's link is what opens the sheet.",
+      },
+    },
+  },
+  args: {
+    // No arrow on the other lines: `onOpen` alone would give every line one.
+    openable: () => false,
+    onOpen: () => {},
+    peek: (ref) =>
+      ref === "star-anise"
+        ? {
+            heading: "Cellier · épice",
+            reference: "n° 031",
+            name: "Hồi",
+            lang: "vi",
+            lede: "La badiane. Une étoile à huit branches, cueillie verte dans les montagnes de Lạng Sơn.",
+            rows: [
+              { label: "Si tu n'en as pas", value: "anis vert ou fenouil, dans une mousseline" },
+              { label: "Où le trouver", value: "épiceries asiatiques, magasins d'épices" },
+            ],
+          }
+        : ref === "fish-sauce"
+          ? {
+              heading: "Cellier · condiment",
+              reference: "n° 034",
+              name: "Nước mắm",
+              lang: "vi",
+              lede: "La sauce de poisson. Des anchois et du sel, rien d'autre, et un an de patience dans des cuves de bois.",
+              rows: [
+                { label: "Si tu n'en as pas", value: "la sauce soja claire, sans poisson" },
+                { label: "Où le trouver", value: "épiceries asiatiques, appellation Phú Quốc" },
+              ],
+            }
+          : undefined,
+  },
 };
 
 export const Empty: Story = {
