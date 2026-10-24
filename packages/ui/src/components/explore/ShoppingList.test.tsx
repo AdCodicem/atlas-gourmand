@@ -129,4 +129,33 @@ describe("ShoppingList", () => {
     await user.click(screen.getByRole("button", { name: "Voir la fiche" }));
     expect(onOpen).toHaveBeenCalledWith("fish-sauce");
   });
+  it("forgets every check mark when the list is cleared", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(<ShoppingList items={BASKET} onChange={onChange} onClear={() => {}} />);
+    await user.click(screen.getByLabelText("400 g nouilles de riz bánh phở"));
+    await user.click(screen.getByRole("button", { name: "Tout effacer" }));
+    expect(onChange).toHaveBeenLastCalledWith([]);
+  });
+
+  it("shows the checks its parent holds, and only reports the changes", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <ShoppingList items={BASKET} checked={["fish-sauce"]} onChange={onChange} />,
+    );
+    expect(screen.getByText("1 / 2 dans le panier")).toBeInTheDocument();
+    await user.click(screen.getByLabelText("400 g nouilles de riz bánh phở"));
+    expect(onChange).toHaveBeenLastCalledWith(["fish-sauce", "banh-pho-noodles"]);
+    // Nothing moves until the parent says so.
+    expect(screen.getByText("1 / 2 dans le panier")).toBeInTheDocument();
+    rerender(
+      <ShoppingList
+        items={BASKET}
+        checked={["fish-sauce", "banh-pho-noodles"]}
+        onChange={onChange}
+      />,
+    );
+    expect(screen.getByText("2 / 2 dans le panier")).toBeInTheDocument();
+  });
 });

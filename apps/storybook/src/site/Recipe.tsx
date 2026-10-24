@@ -14,7 +14,7 @@ import {
   Waypoint,
   type Ingredient,
 } from "@atlas-gourmand/ui";
-import { Clock, Pencil, ShoppingCart, Stamp as StampIcon } from "lucide-react";
+import { Clock, Pencil, ShoppingBasket, Stamp as StampIcon } from "lucide-react";
 import { Icon } from "../icons";
 import hoanKiem from "../assets/photos/hoan-kiem.jpg";
 import { ingredientGroups, pantry, preparations, steps, type CookedStamp } from "./data";
@@ -179,7 +179,7 @@ export function Recipe({
             <div className={s.asideCta}>
               <Button
                 full
-                icon={<Icon icon={ShoppingCart} />}
+                icon={<Icon icon={ShoppingBasket} />}
                 variant={added ? "secondary" : "primary"}
                 onClick={() => {
                   onAddToBasket(picked, n, BASE_SERVINGS);

@@ -1,0 +1,86 @@
+import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { BasketDrawer } from "./BasketDrawer";
+import { addToBasket } from "./basket";
+import { DEMO_PANTRY } from "../recipe/scaling";
+
+const BASKET = addToBasket(
+  [],
+  [
+    { ref: "banh-pho-noodles", qty: 400, unit: "g" },
+    { ref: "fish-sauce", qty: 3, unit: "tbsp" },
+  ],
+  { pantry: DEMO_PANTRY },
+);
+
+describe("BasketDrawer", () => {
+  it("shows the list only while it is open", () => {
+    const { rerender, container } = render(
+      <BasketDrawer open={false} onClose={() => {}} items={BASKET} />,
+    );
+    const dialog = container.querySelector("dialog")!;
+    expect(dialog).not.toHaveAttribute("open");
+    expect(screen.queryByText("Liste de courses")).toBeNull();
+    rerender(<BasketDrawer open onClose={() => {}} items={BASKET} />);
+    expect(dialog).toHaveAttribute("open");
+    expect(dialog).toHaveAccessibleName("Liste de courses");
+    expect(screen.getByText("0 / 2 dans le panier")).toBeInTheDocument();
+  });
+
+  it("closes from its cross, from Escape and from a press outside the paper", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    const { container } = render(<BasketDrawer open onClose={onClose} items={BASKET} />);
+    await user.click(screen.getByRole("button", { name: "Fermer la liste", hidden: true }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    const dialog = container.querySelector("dialog")!;
+    const cancel = new Event("cancel", { cancelable: true });
+    fireEvent(dialog, cancel);
+    expect(onClose).toHaveBeenCalledTimes(2);
+    expect(cancel.defaultPrevented).toBe(true);
+
+    // On the backdrop the target is the dialog itself; inside, it is the paper.
+    fireEvent.click(dialog);
+    expect(onClose).toHaveBeenCalledTimes(3);
+    fireEvent.click(screen.getByText("0 / 2 dans le panier"));
+    expect(onClose).toHaveBeenCalledTimes(3);
+  });
+
+  it("keeps the checks its parent holds across a closing", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <BasketDrawer open onClose={() => {}} items={BASKET} checked={[]} onChange={onChange} />,
+    );
+    await user.click(screen.getByLabelText("400 g nouilles de riz bánh phở"));
+    expect(onChange).toHaveBeenLastCalledWith(["banh-pho-noodles"]);
+    rerender(
+      <BasketDrawer
+        open={false}
+        onClose={() => {}}
+        items={BASKET}
+        checked={["banh-pho-noodles"]}
+        onChange={onChange}
+      />,
+    );
+    rerender(
+      <BasketDrawer
+        open
+        onClose={() => {}}
+        items={BASKET}
+        checked={["banh-pho-noodles"]}
+        onChange={onChange}
+      />,
+    );
+    expect(screen.getByText("1 / 2 dans le panier")).toBeInTheDocument();
+  });
+
+  it("holds the page still while it is open", () => {
+    const { rerender } = render(<BasketDrawer open onClose={() => {}} items={BASKET} />);
+    expect(document.documentElement.style.overflow).toBe("hidden");
+    rerender(<BasketDrawer open={false} onClose={() => {}} items={BASKET} />);
+    expect(document.documentElement.style.overflow).toBe("");
+  });
+});

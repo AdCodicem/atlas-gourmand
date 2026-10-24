@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Button } from "@atlas-gourmand/ui";
-import { ShoppingCart } from "lucide-react";
+import { ShoppingBasket } from "lucide-react";
 import { Icon } from "../icons";
 
 const meta: Meta<typeof Button> = {
@@ -31,7 +31,7 @@ export const Small: Story = {
 };
 export const WithIcon: Story = {
   name: "With icon",
-  args: { icon: <Icon icon={ShoppingCart} />, children: "Tout mettre dans la liste" },
+  args: { icon: <Icon icon={ShoppingBasket} />, children: "Tout mettre dans la liste" },
 };
 export const Disabled: Story = { args: { disabled: true } };
 export const FullWidth: Story = {

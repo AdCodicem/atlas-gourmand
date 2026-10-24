@@ -16,6 +16,12 @@ export interface ShoppingListProps {
   title?: string;
   /** The merged basket — `BasketLine[]`, not a recipe's raw ingredients */
   items: BasketLine[];
+  /**
+   * The checked refs, when the parent holds them — so that two lists showing the same
+   * basket (a page and the header's drawer) agree, and a list that unmounts doesn't forget.
+   * Without it the list keeps its own.
+   */
+  checked?: string[];
   /** Checked refs, on every change */
   onChange?: (checkedRefs: string[]) => void;
   /** Puts a remove button on every line — without it, the list never thins out */
@@ -44,6 +50,7 @@ export interface ShoppingListProps {
 export function ShoppingList({
   title = "Liste de courses",
   items = [],
+  checked: held,
   onChange,
   onRemove,
   onClear,
@@ -52,24 +59,31 @@ export function ShoppingList({
   peek,
   style,
 }: ShoppingListProps) {
-  const [checked, setChecked] = useState<Set<string>>(() => new Set());
+  const [own, setOwn] = useState<Set<string>>(() => new Set());
+  const checked = held ? new Set(held) : own;
+  const setChecked = (next: Set<string>) => {
+    if (!held) setOwn(next);
+    onChange?.([...next]);
+  };
   const toggle = (ref: string) => {
     const next = new Set(checked);
     if (next.has(ref)) next.delete(ref);
     else next.add(ref);
     setChecked(next);
-    onChange?.([...next]);
   };
   // A removed line must not leave its check mark behind: the next time the same
-  // foodstuff is added, it would come back already struck through.
+  // foodstuff is added, it would come back already struck through. Same for a cleared list.
   const remove = (ref: string) => {
     if (checked.has(ref)) {
       const next = new Set(checked);
       next.delete(ref);
       setChecked(next);
-      onChange?.([...next]);
     }
     onRemove?.(ref);
+  };
+  const clear = () => {
+    if (checked.size > 0) setChecked(new Set());
+    onClear?.();
   };
   const done = items.filter((l) => checked.has(l.ref)).length;
   return (
@@ -163,7 +177,7 @@ export function ShoppingList({
       )}
       {onClear && items.length > 0 && (
         <footer className={styles.foot}>
-          <button type="button" className={styles.clear} onClick={onClear}>
+          <button type="button" className={styles.clear} onClick={clear}>
             Tout effacer
           </button>
         </footer>

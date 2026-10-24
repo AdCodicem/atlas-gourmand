@@ -1,11 +1,12 @@
 import { useState } from "react";
 import {
   addToBasket,
+  BasketDrawer,
   removeFromBasket,
   type BasketLine,
   type Ingredient,
 } from "@atlas-gourmand/ui";
-import { Footer, Header, type ScreenId } from "./Header";
+import { BASKET_DRAWER_ID, Footer, Header, type ScreenId } from "./Header";
 import { Home } from "./Home";
 import { Recipe, RECIPE_ID } from "./Recipe";
 import { MapScreen } from "./MapScreen";
@@ -27,13 +28,21 @@ export function App() {
   // The shopping list: it travels across screens like the journal, and it arrives already
   // filled from a previous visit — that is where the recipes adding up shows.
   const [basket, setBasket] = useState<BasketLine[]>(startingBasket);
+  // What's already been checked off, shared by the two places the list shows — the
+  // header's drawer and the profile: a line checked in one is checked in the other.
+  const [checked, setChecked] = useState<string[]>([]);
+  // The list's drawer opens from the header's basket, over whatever page is shown.
+  const [basketOpen, setBasketOpen] = useState(false);
   // Every add sums: going back over a recipe puts the same amount in again. A preparation
   // isn't bought: what a batch of it takes goes in instead.
   const fill = (items: Ingredient[], servings: number, baseServings: number) =>
     setBasket((b) =>
       addToBasket(b, items, { pantry, servings, baseServings, preparations: batches }),
     );
+  // Changing page puts the drawer away: a sheet opened from one of its lines is read
+  // without the list over it.
   const go = (id: ScreenId) => {
+    setBasketOpen(false);
     setScreen(id);
     window.scrollTo(0, 0);
   };
@@ -58,9 +67,29 @@ export function App() {
   const stamp = (id: string) =>
     setCooked((c) => (c.some((e) => e.id === id) ? c : [{ id, date: stampDate() }, ...c]));
   const isCooked = (id: string) => cooked.some((e) => e.id === id);
+  // Both lists check, remove and clear the same basket. From either, a sheet opens
+  // where its addresses are.
+  const list = {
+    items: basket,
+    checked,
+    onChange: setChecked,
+    onRemove: (ref: string) => setBasket((b) => removeFromBasket(b, ref)),
+    onClear: () => setBasket([]),
+    peek: (ref: string) =>
+      peekOf(ref, {
+        openCellar: (v) => openCellar({ ...v, section: "buy" }),
+        openRecipe,
+      }),
+  };
   return (
     <div className={s.site}>
-      <Header active={screen === "recipe" ? "search" : screen} onNav={nav} />
+      <Header
+        active={screen === "recipe" ? "search" : screen}
+        onNav={nav}
+        basketCount={basket.length}
+        basketOpen={basketOpen}
+        onBasket={() => setBasketOpen((o) => !o)}
+      />
       {screen === "home" && <Home go={go} openRecipe={openRecipe} isCooked={isCooked} />}
       {screen === "recipe" && (
         <Recipe
@@ -92,23 +121,14 @@ export function App() {
         />
       )}
       {screen === "convert" && <Conversions />}
-      {screen === "profile" && (
-        <Profile
-          openRecipe={openRecipe}
-          cooked={cooked}
-          basket={basket}
-          onRemove={(ref) => setBasket((b) => removeFromBasket(b, ref))}
-          onClear={() => setBasket([])}
-          // From the shopping list, a sheet opens where its addresses are.
-          peek={(ref) =>
-            peekOf(ref, {
-              openCellar: (v) => openCellar({ ...v, section: "buy" }),
-              openRecipe,
-            })
-          }
-        />
-      )}
+      {screen === "profile" && <Profile openRecipe={openRecipe} cooked={cooked} list={list} />}
       <Footer />
+      <BasketDrawer
+        id={BASKET_DRAWER_ID}
+        open={basketOpen}
+        onClose={() => setBasketOpen(false)}
+        {...list}
+      />
     </div>
   );
 }

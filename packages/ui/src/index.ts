@@ -167,6 +167,8 @@ export {
 } from "./components/explore/FilterChips";
 export { ExplorerBadge, type ExplorerBadgeProps } from "./components/explore/ExplorerBadge";
 export { ShoppingList, type ShoppingListProps } from "./components/explore/ShoppingList";
+export { BasketButton, type BasketButtonProps } from "./components/explore/BasketButton";
+export { BasketDrawer, type BasketDrawerProps } from "./components/explore/BasketDrawer";
 export {
   AddressBook,
   type AddressBookProps,

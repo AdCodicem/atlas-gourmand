@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Menu, ShoppingCart, X } from "lucide-react";
+import { Menu, ShoppingBasket, X } from "lucide-react";
+import { BasketButton } from "@atlas-gourmand/ui";
 import { Icon } from "../icons";
 import s from "./site.module.css";
 
@@ -16,10 +17,27 @@ const ITEMS: Array<[ScreenId, string]> = [
   ["profile", "Ton carnet"],
 ];
 
-export function Header({ active, onNav }: { active: ScreenId; onNav: (s: ScreenId) => void }) {
+/** The id of the basket's drawer, which the basket button controls. */
+export const BASKET_DRAWER_ID = "ag-basket-drawer";
+
+export function Header({
+  active,
+  onNav,
+  basketCount,
+  basketOpen,
+  onBasket,
+}: {
+  active: ScreenId;
+  onNav: (s: ScreenId) => void;
+  /** Lines in the shopping list — the basket's dot */
+  basketCount: number;
+  basketOpen: boolean;
+  /** The basket was pressed: the list's drawer opens over whatever page is shown */
+  onBasket: () => void;
+}) {
   const [open, setOpen] = useState(false);
 
-  // The drawer also closes on Escape: it is the site's only modal panel.
+  // The menu also closes on Escape, like the basket's drawer.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -63,9 +81,19 @@ export function Header({ active, onNav }: { active: ScreenId; onNav: (s: ScreenI
             </a>
           ))}
         </nav>
-        <span className={s.cart}>
-          <Icon icon={ShoppingCart} size={20} />
-        </span>
+        <BasketButton
+          className={s.basket}
+          count={basketCount}
+          icon={<Icon icon={ShoppingBasket} size={20} />}
+          aria-haspopup="dialog"
+          aria-expanded={basketOpen}
+          aria-controls={BASKET_DRAWER_ID}
+          // One panel at a time: the list comes in, the menu folds away.
+          onClick={() => {
+            setOpen(false);
+            onBasket();
+          }}
+        />
         <button
           type="button"
           className={s.burger}
