@@ -84,3 +84,51 @@
   stroke-linejoin: round;
   fill: none;
 }
+
+/* « Faire les courses »: the way to the shopping page, the same list walked aisle by aisle. */
+.shop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--border-ink);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  color: var(--text-body);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out);
+}
+.shop:hover {
+  background: var(--surface-inset);
+}
+.shop:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.shopText {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.shopTitle {
+  font: var(--weight-semibold) 14.5px/1.3 var(--font-body);
+}
+.shopHint {
+  font: 13px/1.35 var(--font-body);
+  color: var(--text-muted);
+}
+.shop svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}

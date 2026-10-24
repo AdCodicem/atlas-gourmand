@@ -5,6 +5,7 @@ import {
   removeFromBasket,
   type BasketLine,
   type Ingredient,
+  type StoreLayout,
 } from "@atlas-gourmand/ui";
 import { BASKET_DRAWER_ID, Footer, Header, type ScreenId } from "./Header";
 import { Home } from "./Home";
@@ -15,7 +16,8 @@ import { Search } from "./Search";
 import { Profile } from "./Profile";
 import { Conversions } from "./Conversions";
 import { Cellar, type CellarView } from "./Cellar";
-import { batches, pantry, stampDate, startingBasket, type CookedStamp } from "./data";
+import { Shopping } from "./Shopping";
+import { batches, pantry, stampDate, startingBasket, stores, type CookedStamp } from "./data";
 import { peekOf } from "./peeks";
 import s from "./site.module.css";
 
@@ -33,6 +35,12 @@ export function App() {
   const [checked, setChecked] = useState<string[]>([]);
   // The list's drawer opens from the header's basket, over whatever page is shown.
   const [basketOpen, setBasketOpen] = useState(false);
+  // The visitor's stores as they arranged them, and the one they shop in: they travel with the
+  // basket, so the shopping page finds them as it left them. Kept for the visit only.
+  const [layouts, setLayouts] = useState<Record<string, StoreLayout>>(() =>
+    Object.fromEntries(stores.map((st) => [st.layout.id, st.layout])),
+  );
+  const [storeId, setStoreId] = useState(stores[0].layout.id);
   // Every add sums: going back over a recipe puts the same amount in again. A preparation
   // isn't bought: what a batch of it takes goes in instead.
   const fill = (items: Ingredient[], servings: number, baseServings: number) =>
@@ -122,11 +130,24 @@ export function App() {
       )}
       {screen === "convert" && <Conversions />}
       {screen === "profile" && <Profile openRecipe={openRecipe} cooked={cooked} list={list} />}
+      {screen === "shopping" && (
+        <Shopping
+          items={basket}
+          checked={checked}
+          onChecked={setChecked}
+          layouts={layouts}
+          onLayout={(l) => setLayouts((all) => ({ ...all, [l.id]: l }))}
+          storeId={storeId}
+          onStore={setStoreId}
+          peek={list.peek}
+        />
+      )}
       <Footer />
       <BasketDrawer
         id={BASKET_DRAWER_ID}
         open={basketOpen}
         onClose={() => setBasketOpen(false)}
+        onShop={() => go("shopping")}
         {...list}
       />
     </div>

@@ -1,4 +1,4 @@
-import { addToBasket } from "@atlas-gourmand/ui";
+import { addToBasket, AISLES, storeLayout, WORLD_ZONES } from "@atlas-gourmand/ui";
 import type {
   BasketLine,
   Batch,
@@ -8,6 +8,7 @@ import type {
   RecipeStep,
   StampInk,
   StampShape,
+  StoreLayout,
   TagInk,
 } from "@atlas-gourmand/ui";
 
@@ -238,29 +239,35 @@ export const recipes: DemoRecipe[] = [
 
 /**
  * The journal's pantry: one entry per foodstuff, and that entry is what carries the name, the
- * agreements and the aisle. Recipes only cite the `ref` — that is what lets the beef of the
- * phở and that of another recipe end up on the same basket line.
+ * agreements, the supermarket aisle and the world zone it is bought in (tap water: never).
+ * Recipes only cite the `ref` — that is what lets the beef of the phở and that of another
+ * recipe end up on the same basket line.
  */
 export const pantry: Pantry = {
   "marrow-bone": { name: "os à moelle", aisle: "meat" },
   "beef-short-rib": { name: "plat de côte de bœuf", aisle: "meat" },
   "beef-shank": { name: "gîte de bœuf", aisle: "meat" },
   "sea-bass-fillet": { name: "filet de bar", aisle: "seafood" },
-  water: { name: "eau", aisle: "grocery" },
+  water: { name: "eau", aisle: "drinks", bought: false },
   onion: { name: "oignon", aisle: "produce" },
   "red-onion": { name: "oignon rouge", aisle: "produce" },
   ginger: { name: "gingembre frais", aisle: "produce" },
-  "star-anise": { name: "anis étoilé", aisle: "grocery", whole: true },
-  "black-cardamom": { name: "cardamome noire", aisle: "grocery", whole: true },
-  "cinnamon-stick": { name: "bâton de cannelle", aisle: "grocery" },
-  "fish-sauce": { name: "nuoc-mâm", aisle: "grocery" },
-  "soy-sauce": { name: "sauce soja claire", aisle: "grocery" },
+  "star-anise": { name: "anis étoilé", aisle: "spices", zone: "east-asia", whole: true },
+  "black-cardamom": {
+    name: "cardamome noire",
+    aisle: "world",
+    zone: "southeast-asia",
+    whole: true,
+  },
+  "cinnamon-stick": { name: "bâton de cannelle", aisle: "spices" },
+  "fish-sauce": { name: "nuoc-mâm", aisle: "world", zone: "southeast-asia" },
+  "soy-sauce": { name: "sauce soja claire", aisle: "sauces", zone: "east-asia" },
   // Made at home, not bought: a preparation (`preparations`) — the journal has its recipe,
   // and the basket takes what a jar of it needs instead.
-  "garlic-vinegar": { name: "dấm tỏi", aisle: "grocery" },
-  "rice-vinegar": { name: "vinaigre de riz", aisle: "grocery" },
+  "garlic-vinegar": { name: "dấm tỏi", aisle: "sauces" },
+  "rice-vinegar": { name: "vinaigre de riz", aisle: "world", zone: "east-asia" },
   garlic: { name: "ail", aisle: "produce" },
-  "banh-pho-noodles": { name: "nouilles de riz bánh phở", aisle: "grocery" },
+  "banh-pho-noodles": { name: "nouilles de riz bánh phở", aisle: "world", zone: "southeast-asia" },
   egg: {
     name: "œuf",
     aisle: "dairy",
@@ -288,29 +295,34 @@ export const pantry: Pantry = {
     ],
   },
   cilantro: { name: "coriandre", aisle: "produce" },
-  "thai-basil": { name: "basilic thaï", aisle: "produce" },
-  culantro: { name: "ngò gai", aisle: "produce", plural: "ngò gai" },
+  "thai-basil": { name: "basilic thaï", aisle: "produce", zone: "southeast-asia" },
+  culantro: { name: "ngò gai", aisle: "world", zone: "southeast-asia", plural: "ngò gai" },
   scallion: { name: "ciboule", aisle: "produce" },
   "bean-sprouts": { name: "germes de soja", aisle: "produce" },
   lime: { name: "citron vert", aisle: "produce" },
-  "birds-eye-chili": { name: "piment oiseau", aisle: "produce", plural: "piments oiseau" },
-  "cayenne-pepper": { name: "piment de Cayenne", aisle: "grocery" },
-  "hoisin-sauce": { name: "sauce hoisin", aisle: "grocery" },
-  sriracha: { name: "sriracha", aisle: "grocery" },
-  "giant-corn": { name: "maïs géant", aisle: "grocery" },
+  "birds-eye-chili": {
+    name: "piment oiseau",
+    aisle: "produce",
+    zone: "southeast-asia",
+    plural: "piments oiseau",
+  },
+  "cayenne-pepper": { name: "piment de Cayenne", aisle: "spices" },
+  "hoisin-sauce": { name: "sauce hoisin", aisle: "world", zone: "east-asia" },
+  sriracha: { name: "sriracha", aisle: "sauces", zone: "southeast-asia" },
+  "giant-corn": { name: "maïs géant", aisle: "world", zone: "south-america" },
   // The cupboard's basics: no demo recipe calls for them yet, but they are what readers
   // weigh in the converter — a density (g/ml, as measured in the kitchen) and, for a few,
   // measures only they know.
   "wheat-flour": {
     name: "farine de blé",
-    aisle: "grocery",
+    aisle: "baking",
     density: 0.53,
     densityNote: "versée à la cuillère puis arasée, non tassée",
   },
-  "caster-sugar": { name: "sucre en poudre", aisle: "grocery", density: 0.85 },
+  "caster-sugar": { name: "sucre en poudre", aisle: "baking", density: 0.85 },
   "icing-sugar": {
     name: "sucre glace",
-    aisle: "grocery",
+    aisle: "baking",
     density: 0.51,
     densityNote: "versé à la cuillère, non tassé",
   },
@@ -332,27 +344,27 @@ export const pantry: Pantry = {
   },
   milk: { name: "lait entier", aisle: "dairy", density: 1.03 },
   cream: { name: "crème liquide entière", aisle: "dairy", density: 1.0 },
-  "neutral-oil": { name: "huile neutre", aisle: "grocery", density: 0.92 },
-  honey: { name: "miel", aisle: "grocery", density: 1.42 },
+  "neutral-oil": { name: "huile neutre", aisle: "oils", density: 0.92 },
+  honey: { name: "miel", aisle: "breakfast", density: 1.42 },
   "fine-salt": {
     name: "sel fin",
-    aisle: "grocery",
+    aisle: "spices",
     density: 1.2,
     measures: [{ id: "pinch", label: ["pincée", "pincées"], grams: 0.4, approx: true }],
   },
   "long-grain-rice": {
     name: "riz long",
-    aisle: "grocery",
+    aisle: "starches",
     density: 0.8,
     densityNote: "grains crus",
   },
   "cocoa-powder": {
     name: "cacao en poudre non sucré",
-    aisle: "grocery",
+    aisle: "baking",
     density: 0.36,
     densityNote: "versé à la cuillère, non tassé",
   },
-  "rolled-oats": { name: "flocons d'avoine", aisle: "grocery", density: 0.38 },
+  "rolled-oats": { name: "flocons d'avoine", aisle: "breakfast", density: 0.38 },
 };
 
 /**
@@ -483,6 +495,50 @@ export const startingBasket: BasketLine[] = addToBasket(
   ],
   { pantry },
 );
+
+/** A store the visitor shops in, and what it is in a few handwritten words. */
+export interface DemoStore {
+  layout: StoreLayout;
+  note: string;
+}
+
+/**
+ * The visitor's stores — fictional, like the partners. The supermarket is walked in the default
+ * order; the market only has five stalls, the rest is found elsewhere; the Asian grocery files
+ * the world by zone, shows its produce and frozen aisles, and keeps the Thai herbs with the
+ * fresh produce.
+ */
+const STALLS = ["bakery", "produce", "dairy", "seafood", "meat"] as const;
+const ASIAN = ["produce", "southeast-asia", "east-asia", "south-asia", "frozen"] as const;
+export const stores: DemoStore[] = [
+  {
+    layout: storeLayout({ id: "supermarket", name: "Mon supermarché", kind: "classic" }),
+    note: "supermarché : les produits du monde en un rayon",
+  },
+  {
+    layout: storeLayout({
+      id: "market",
+      name: "Le marché du samedi",
+      kind: "classic",
+      order: [...STALLS],
+      hidden: AISLES.filter((a) => !(STALLS as readonly string[]).includes(a)),
+    }),
+    note: "cinq étals, le reste se prend ailleurs",
+  },
+  {
+    layout: storeLayout({
+      id: "asian-grocery",
+      name: "L'épicerie asiatique",
+      kind: "world",
+      order: [...ASIAN],
+      hidden: [...WORLD_ZONES, ...AISLES].filter(
+        (s) => s !== "world" && !(ASIAN as readonly string[]).includes(s),
+      ),
+      moves: { "thai-basil": "produce", culantro: "produce", "birds-eye-chili": "produce" },
+    }),
+    note: "épicerie du monde : une zone, un rayon",
+  },
+];
 
 /**
  * The phở's steps. A body may cite what has a sheet or a recipe as « [[ref|texte]] » — a

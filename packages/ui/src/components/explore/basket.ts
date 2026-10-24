@@ -6,13 +6,13 @@ import { convert } from "../recipe/conversion";
 import {
   hydrateIngredient,
   scaleQty,
-  type Aisle,
   type Ingredient,
   type Pantry,
   type ScaleOptions,
   type ScaledQty,
   type Unit,
 } from "../recipe/scaling";
+import type { Aisle, WorldZone } from "./aisles";
 
 /** A quantity of a foodstuff, in a unit that doesn't convert into the others ("" counts pieces). */
 export interface BasketAmount {
@@ -29,7 +29,10 @@ export interface BasketLine extends ScaleOptions {
   amounts: BasketAmount[];
   /** Buying criteria brought in by the recipes, without duplicates */
   notes: string[];
+  /** Its supermarket aisle, from the catalog — what `walk` files it under */
   aisle?: Aisle;
+  /** Its world zone, from the catalog — its aisle in a world grocery */
+  zone?: WorldZone;
 }
 
 /**
@@ -110,7 +113,8 @@ function batchesFor(qty: number, unit: Unit | "", batch: Batch): number {
  *
  * A line that cites a preparation (`preparations`) is made, not bought: it leaves no line
  * of its own, and what its batches take is poured instead — whole batches, each add its
- * own, like everything else here.
+ * own, like everything else here. A foodstuff that is never bought (`bought: false`, tap
+ * water) leaves no line at all.
  */
 export function addToBasket(
   basket: BasketLine[],
@@ -132,6 +136,8 @@ export function addToBasket(
       }
       const ing = hydrateIngredient(raw, pantry);
       const food = pantry?.[ing.ref];
+      // Tap water is in the recipe, never on the list.
+      if (food?.bought === false) continue;
       let line = byRef.get(ing.ref);
       if (!line) {
         line = {
@@ -140,6 +146,7 @@ export function addToBasket(
           amounts: [],
           notes: [],
           aisle: food?.aisle,
+          zone: food?.zone,
         };
         next.push(line);
         byRef.set(ing.ref, line);

@@ -76,6 +76,7 @@ function Demo({ start }: { start: BasketLine[] }) {
         onChange={setChecked}
         onRemove={(ref) => setBasket((b) => removeFromBasket(b, ref))}
         onClear={() => setBasket([])}
+        onShop={() => setOpen(false)}
       />
     </div>
   );
@@ -101,7 +102,10 @@ const meta: Meta<typeof BasketDrawer> = {
           "**A modal dialog.** Focus goes into it on opening, stays there, and goes back to the basket button on " +
           "closing. Escape, the cross (« Fermer la liste ») or a press anywhere outside close it; Escape first " +
           "puts back a card a line has out. The page stops scrolling while it is open. In the mockup, changing " +
-          "page puts it away — a sheet opened from one of its lines is read without the list over it.",
+          "page puts it away — a sheet opened from one of its lines is read without the list over it.\n\n" +
+          "**To the shopping page.** With `onShop`, « Faire les courses » sits under the title: the parent puts " +
+          "the drawer away and opens the page that walks the same basket through the visitor's store, aisle by " +
+          "aisle (`AisleRoute`). The drawer itself stays a flat list.",
       },
     },
   },

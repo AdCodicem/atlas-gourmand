@@ -1,7 +1,8 @@
-import { Fragment, useState, type CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { Checkbox } from "../core/Checkbox";
 import { Peek, type PeekSheet } from "../core/Peek";
 import { formatLine, type BasketLine } from "./basket";
+import { LineText } from "./LineText";
 import styles from "./ShoppingList.module.css";
 
 /**
@@ -101,7 +102,7 @@ export function ShoppingList({
       ) : (
         <ul>
           {items.map((line) => {
-            const { amounts, name } = formatLine(line);
+            const { name } = formatLine(line);
             const sheet = peek?.(line.ref);
             return (
               <li key={line.ref}>
@@ -110,27 +111,7 @@ export function ShoppingList({
                   checked={checked.has(line.ref)}
                   onChange={() => toggle(line.ref)}
                 >
-                  <span className={styles.qty}>
-                    {amounts.map((a, i) => (
-                      <Fragment key={a.unit || i}>
-                        {i > 0 && " + "}
-                        {a.qty}
-                        {a.unit && (
-                          <>
-                            {" "}
-                            <em>{a.unit}</em>
-                          </>
-                        )}
-                      </Fragment>
-                    ))}
-                  </span>{" "}
-                  {name}
-                  {line.notes.map((n, i) => (
-                    <em key={i} className={styles.nuance}>
-                      {" "}
-                      {n}
-                    </em>
-                  ))}
+                  <LineText line={line} />
                 </Checkbox>
                 {sheet ? (
                   <Peek

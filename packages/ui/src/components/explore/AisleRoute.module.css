@@ -1,0 +1,255 @@
+/* The shopping list walked through a store. A gutter on the left carries the route — an
+   open door, a dotted pen line through one circle per stop, a flag — and the aisles read
+   down the right, their titles handwritten like the journal's group titles. */
+.route {
+  min-width: 0;
+}
+.trail {
+  position: relative;
+  padding-left: 46px;
+}
+/* The route's own layer: it covers the trail and takes no room, so drawing it can never move
+   what it was measured from. */
+.path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.path path {
+  fill: none;
+  stroke: var(--ink-500);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-dasharray: 4 7;
+}
+
+/* The door the route leaves from and the flag it ends on, centered on the route's axis
+   (the door's middle, the flag's pole). */
+.start,
+.finish {
+  margin: 0 0 0 -46px;
+  line-height: 0;
+  color: var(--text-body);
+}
+.start {
+  padding-bottom: 14px;
+}
+.finish {
+  padding-top: 16px;
+}
+.endSign {
+  width: 26px;
+  height: 26px;
+}
+.start .endSign {
+  margin-left: 2px;
+}
+.finish .endSign {
+  margin-left: 11px;
+}
+
+.aisle {
+  position: relative;
+  padding-bottom: 22px;
+}
+.aisle + .aisle {
+  padding-top: 6px;
+}
+.folded {
+  padding-bottom: 10px;
+}
+
+/* A stop on the route: the aisle's sign in a circle, on the paper of the page so the
+   dotted line passes behind it. */
+.stop {
+  position: absolute;
+  left: -46px;
+  top: 0;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid var(--border-ink);
+  border-radius: 50%;
+  background: var(--surface-page);
+  color: var(--text-body);
+}
+.aisle + .aisle .stop {
+  top: 6px;
+}
+.stop svg {
+  width: 17px;
+  height: 17px;
+}
+.done .stop {
+  color: var(--text-muted);
+}
+
+.title {
+  margin: 0;
+  font: 400 var(--text-hand-lg) var(--font-hand);
+  line-height: 30px;
+  color: var(--text-body);
+}
+.done .title {
+  color: var(--text-muted);
+}
+.toggle {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.toggle:focus-visible,
+.takenToggle:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.name {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.count {
+  margin-left: auto;
+  font: var(--weight-semibold) 12px/1 var(--font-body);
+  letter-spacing: var(--tracking-label);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+.chev {
+  flex: none;
+  align-self: center;
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+[aria-expanded="false"] > .chev {
+  transform: rotate(-90deg);
+}
+
+/* « Autres » isn't on the route: after the flag, behind a dashed rule. */
+.others {
+  margin-top: 26px;
+  padding-top: 16px;
+  border-top: var(--border-dashed);
+}
+.others .title {
+  color: var(--text-secondary);
+}
+.othersSign svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  color: var(--text-secondary);
+}
+
+/* A supermarket's « produits du monde »: a small heading per zone, its outline beside it. */
+.zone {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  font: var(--weight-semibold) 10.5px/1.4 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-stamp);
+  color: var(--text-muted);
+}
+.zoneSign svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+}
+
+.lines {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+.lines li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 3px 0;
+  border-bottom: 1px dashed var(--line-soft);
+}
+.lines li:last-child {
+  border-bottom: none;
+}
+.peek {
+  margin-left: auto;
+  flex: none;
+}
+
+/* The aisle's « Déjà pris »: what was taken stays in its aisle, below what is left. */
+.taken {
+  margin-top: 2px;
+}
+.takenToggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 2px;
+  border: none;
+  border-top: 1px dashed var(--line-soft);
+  background: none;
+  font: var(--weight-semibold) 11px/1.3 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--text-muted);
+  text-align: left;
+  cursor: pointer;
+}
+.takenSign {
+  width: 16px;
+  height: 16px;
+}
+
+.empty {
+  font: italic 14px/1.45 var(--font-display);
+  color: var(--text-muted);
+  margin: 2px 0 0;
+  max-width: 42ch;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chev {
+    transition: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .path path {
+    stroke: var(--ink-900);
+  }
+}
+@media (pointer: coarse) {
+  .lines li,
+  .takenToggle {
+    min-height: var(--hit-target);
+  }
+}

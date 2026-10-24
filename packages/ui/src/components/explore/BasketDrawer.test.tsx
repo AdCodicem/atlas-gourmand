@@ -28,6 +28,16 @@ describe("BasketDrawer", () => {
     expect(screen.getByText("0 / 2 dans le panier")).toBeInTheDocument();
   });
 
+  it("leads to the shopping page from under its title, only when asked to", async () => {
+    const user = userEvent.setup();
+    const onShop = vi.fn();
+    const { rerender } = render(<BasketDrawer open onClose={() => {}} items={BASKET} />);
+    expect(screen.queryByRole("button", { name: /Faire les courses/, hidden: true })).toBeNull();
+    rerender(<BasketDrawer open onClose={() => {}} onShop={onShop} items={BASKET} />);
+    await user.click(screen.getByRole("button", { name: /Faire les courses/, hidden: true }));
+    expect(onShop).toHaveBeenCalledTimes(1);
+  });
+
   it("closes from its cross, from Escape and from a press outside the paper", async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();

@@ -4,8 +4,9 @@ import { BasketButton } from "@atlas-gourmand/ui";
 import { Icon } from "../icons";
 import s from "./site.module.css";
 
+// « shopping » has no menu entry: the shopping page is reached from the basket's drawer.
 export type ScreenId =
-  "home" | "recipe" | "map" | "explore" | "cellar" | "search" | "convert" | "profile";
+  "home" | "recipe" | "map" | "explore" | "cellar" | "search" | "convert" | "profile" | "shopping";
 
 const ITEMS: Array<[ScreenId, string]> = [
   ["home", "Accueil"],

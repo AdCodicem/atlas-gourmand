@@ -14,6 +14,9 @@ import styles from "./BasketDrawer.module.css";
  * A modal dialog: focus stays inside while it is open and goes back to the basket button when it
  * closes; Escape, the cross or a press anywhere outside close it. The page behind keeps
  * its look — no scrim, paper is opaque — and stops scrolling.
+ *
+ * The drawer stays a flat list. With `onShop`, a link under its title opens the shopping page,
+ * where the same basket is sorted by the aisles of the visitor's store (`AisleRoute`).
  */
 export interface BasketDrawerProps extends Omit<ShoppingListProps, "style"> {
   open: boolean;
@@ -23,6 +26,11 @@ export interface BasketDrawerProps extends Omit<ShoppingListProps, "style"> {
   id?: string;
   /** The cross's accessible name, default « Fermer la liste » */
   closeLabel?: string;
+  /**
+   * Puts « Faire les courses » under the title: the parent puts the drawer away and opens the
+   * page that walks the list through a store, aisle by aisle.
+   */
+  onShop?: () => void;
 }
 
 export function BasketDrawer({
@@ -30,6 +38,7 @@ export function BasketDrawer({
   onClose,
   id,
   closeLabel = "Fermer la liste",
+  onShop,
   title = "Liste de courses",
   ...list
 }: BasketDrawerProps) {
@@ -103,6 +112,18 @@ export function BasketDrawer({
             </svg>
           </button>
         </div>
+        {open && onShop && (
+          <button type="button" className={styles.shop} onClick={onShop}>
+            <span className={styles.shopText}>
+              <span className={styles.shopTitle}>Faire les courses</span>
+              <span className={styles.shopHint}>rayon par rayon, dans l'ordre de ton magasin</span>
+            </span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </button>
+        )}
         {open && <ShoppingList {...list} title={title} />}
       </div>
     </dialog>

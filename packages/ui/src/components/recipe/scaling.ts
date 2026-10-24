@@ -1,5 +1,6 @@
 // Ingredient scaling logic — intelligent rounding, French formats.
 
+import type { Aisle, WorldZone } from "../explore/aisles";
 import type { FoodMeasure } from "./conversion";
 
 /** What, besides the quantity, decides the rounding and the agreement to the count. */
@@ -20,9 +21,6 @@ export interface ScaleOptions {
    */
   caliber?: boolean | "f";
 }
-
-/** Aisle where the foodstuff is bought — the basket records it, but doesn't use it to sort yet. */
-export type Aisle = "produce" | "meat" | "seafood" | "dairy" | "grocery" | "bakery" | "wine";
 
 /** Metric units — the basket folds them into a base (g, ml); their symbols read the same in French. */
 export type MetricUnit = "g" | "kg" | "ml" | "cl" | "dl" | "l";
@@ -58,7 +56,19 @@ export type Unit = MetricUnit | KitchenUnit;
  */
 export interface Foodstuff extends ScaleOptions {
   name: string;
+  /**
+   * Its aisle in a French supermarket (`AISLES`). Only what is found nowhere but a world
+   * grocery is filed under `world` — the nuoc-mâm, not the star anise.
+   */
   aisle: Aisle;
+  /**
+   * The culinary zone a world grocery files it under (`WORLD_ZONES`): star anise sits with the
+   * spices at the supermarket, in « Asie de l'Est » at the Asian grocery. In a supermarket's
+   * « produits du monde », its heading.
+   */
+  zone?: WorldZone;
+  /** `false` for what is never bought — tap water: it never enters the basket */
+  bought?: false;
   /**
    * Grams per milliliter, as it is measured in the kitchen — the bridge the converter needs
    * between a mass and a volume. For a powder, the loose density: spooned in, leveled off.
@@ -348,20 +358,21 @@ export function scaleQty(
  * Demo catalog. The agreements (`plural`, `whole`, `caliber`) are written here once and
  * for all: star anise can't be cut, eggs are sold by caliber, « piment oiseau » (bird's-eye
  * chili) doesn't agree on its apposition — that's true of the foodstuff, not of the recipe.
+ * So are the aisle and the zone it is bought in, and tap water, which is never bought.
  */
 export const DEMO_PANTRY: Pantry = {
-  "banh-pho-noodles": { name: "nouilles de riz bánh phở", aisle: "grocery" },
+  "banh-pho-noodles": { name: "nouilles de riz bánh phở", aisle: "world", zone: "southeast-asia" },
   "beef-short-rib": { name: "plat de côte de bœuf", aisle: "meat" },
   "marrow-bone": { name: "os à moelle", aisle: "meat" },
   "beef-shank": { name: "gîte de bœuf", aisle: "meat" },
-  water: { name: "eau", aisle: "grocery" },
+  water: { name: "eau", aisle: "drinks", bought: false },
   onion: { name: "oignon", aisle: "produce" },
   ginger: { name: "gingembre frais", aisle: "produce" },
-  "star-anise": { name: "anis étoilé", aisle: "grocery", whole: true },
-  "cinnamon-stick": { name: "bâton de cannelle", aisle: "grocery" },
-  "fish-sauce": { name: "nuoc-mâm", aisle: "grocery" },
-  "soy-sauce": { name: "sauce soja claire", aisle: "grocery" },
-  "rice-vinegar": { name: "vinaigre de riz", aisle: "grocery" },
+  "star-anise": { name: "anis étoilé", aisle: "spices", zone: "east-asia", whole: true },
+  "cinnamon-stick": { name: "bâton de cannelle", aisle: "spices" },
+  "fish-sauce": { name: "nuoc-mâm", aisle: "world", zone: "southeast-asia" },
+  "soy-sauce": { name: "sauce soja claire", aisle: "sauces", zone: "east-asia" },
+  "rice-vinegar": { name: "vinaigre de riz", aisle: "world", zone: "east-asia" },
   garlic: { name: "ail", aisle: "produce" },
   egg: {
     name: "œuf",
@@ -391,24 +402,29 @@ export const DEMO_PANTRY: Pantry = {
   },
   tomato: { name: "tomate", aisle: "produce", caliber: "f" },
   cilantro: { name: "coriandre", aisle: "produce" },
-  "thai-basil": { name: "basilic thaï", aisle: "produce" },
+  "thai-basil": { name: "basilic thaï", aisle: "produce", zone: "southeast-asia" },
   "bean-sprouts": { name: "germes de soja", aisle: "produce" },
   lime: { name: "citron vert", aisle: "produce" },
-  "birds-eye-chili": { name: "piment oiseau", aisle: "produce", plural: "piments oiseau" },
-  "cayenne-pepper": { name: "piment de Cayenne", aisle: "grocery" },
-  "espelette-pepper": { name: "piment d'Espelette", aisle: "grocery" },
-  "smoked-paprika": { name: "paprika fumé", aisle: "grocery" },
-  "dried-shrimp": { name: "crevettes séchées", aisle: "grocery" },
-  "hoisin-sauce": { name: "sauce hoisin", aisle: "grocery" },
-  sriracha: { name: "sriracha", aisle: "grocery" },
+  "birds-eye-chili": {
+    name: "piment oiseau",
+    aisle: "produce",
+    zone: "southeast-asia",
+    plural: "piments oiseau",
+  },
+  "cayenne-pepper": { name: "piment de Cayenne", aisle: "spices" },
+  "espelette-pepper": { name: "piment d'Espelette", aisle: "spices" },
+  "smoked-paprika": { name: "paprika fumé", aisle: "spices" },
+  "dried-shrimp": { name: "crevettes séchées", aisle: "world", zone: "southeast-asia" },
+  "hoisin-sauce": { name: "sauce hoisin", aisle: "world", zone: "east-asia" },
+  sriracha: { name: "sriracha", aisle: "sauces", zone: "southeast-asia" },
   // What the converter weighs: a density, and the measures only one foodstuff knows.
   "wheat-flour": {
     name: "farine de blé",
-    aisle: "grocery",
+    aisle: "baking",
     density: 0.53,
     densityNote: "versée à la cuillère puis arasée, non tassée",
   },
-  "caster-sugar": { name: "sucre en poudre", aisle: "grocery", density: 0.85 },
+  "caster-sugar": { name: "sucre en poudre", aisle: "baking", density: 0.85 },
   butter: {
     name: "beurre",
     aisle: "dairy",
@@ -419,10 +435,10 @@ export const DEMO_PANTRY: Pantry = {
     ],
   },
   milk: { name: "lait entier", aisle: "dairy", density: 1.03 },
-  honey: { name: "miel", aisle: "grocery", density: 1.42 },
+  honey: { name: "miel", aisle: "breakfast", density: 1.42 },
   "fine-salt": {
     name: "sel fin",
-    aisle: "grocery",
+    aisle: "spices",
     density: 1.2,
     measures: [{ id: "pinch", label: ["pincée", "pincées"], grams: 0.4, approx: true }],
   },

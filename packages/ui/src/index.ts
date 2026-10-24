@@ -94,7 +94,6 @@ export {
   DEMO_INGREDIENTS,
   DEMO_INGREDIENT_GROUPS,
   DEMO_PANTRY,
-  type Aisle,
   type Foodstuff,
   type Ingredient,
   type IngredientAlternative,
@@ -169,6 +168,9 @@ export { ExplorerBadge, type ExplorerBadgeProps } from "./components/explore/Exp
 export { ShoppingList, type ShoppingListProps } from "./components/explore/ShoppingList";
 export { BasketButton, type BasketButtonProps } from "./components/explore/BasketButton";
 export { BasketDrawer, type BasketDrawerProps } from "./components/explore/BasketDrawer";
+export { AisleRoute, type AisleRouteProps } from "./components/explore/AisleRoute";
+export { AisleArranger, type AisleArrangerProps } from "./components/explore/AisleArranger";
+export { ShelfSign, type ShelfSignProps, type DrawnSign } from "./components/explore/signs";
 export {
   AddressBook,
   type AddressBookProps,
@@ -183,3 +185,38 @@ export {
   type BasketOptions,
   type Batch,
 } from "./components/explore/basket";
+export {
+  AISLES,
+  AISLE_LABELS,
+  OTHERS,
+  WORLD_ZONES,
+  ZONE_LABELS,
+  fileLine,
+  homeShelf,
+  isZone,
+  moveLine,
+  moveShelf,
+  moveZone,
+  orderOnShelf,
+  setLineOrder,
+  setShelfOrder,
+  setZoneOrder,
+  shelfLabel,
+  shelfOf,
+  shelvesOf,
+  standOf,
+  storeLayout,
+  toggleShelf,
+  unfileLine,
+  visibleShelves,
+  walk,
+  zoneGroups,
+  zonedShelf,
+  type Aisle,
+  type Shelf,
+  type ShelfStop,
+  type Stand,
+  type StoreKind,
+  type StoreLayout,
+  type WorldZone,
+} from "./components/explore/aisles";

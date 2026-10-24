@@ -78,14 +78,14 @@ describe("addToBasket — units", () => {
     const basket = addToBasket(
       [],
       [
-        { ref: "water", qty: 1, unit: "l" },
-        { ref: "water", qty: 25, unit: "cl" },
-        { ref: "water", qty: 5, unit: "dl" },
+        { ref: "milk", qty: 1, unit: "l" },
+        { ref: "milk", qty: 25, unit: "cl" },
+        { ref: "milk", qty: 5, unit: "dl" },
       ],
       opts,
     );
     expect(basket[0].amounts).toEqual([{ qty: 1750, unit: "ml" }]);
-    expect(written(basket, "water").qty).toBe("1,8 l");
+    expect(written(basket, "milk").qty).toBe("1,8 l");
   });
 
   it("lets what doesn't convert sit side by side", () => {
@@ -158,6 +158,23 @@ describe("addToBasket — what the foodstuff takes along with it", () => {
   it("keeps the foodstuff's aisle", () => {
     const basket = addToBasket([], [{ ref: "lime", qty: 2 }], opts);
     expect(basket[0].aisle).toBe("produce");
+  });
+
+  it("keeps the foodstuff's world zone, for a world grocery", () => {
+    const basket = addToBasket([], [{ ref: "star-anise", qty: 3 }], opts);
+    expect(basket[0]).toMatchObject({ aisle: "spices", zone: "east-asia" });
+  });
+
+  it("never puts what isn't bought on the list — tap water", () => {
+    const basket = addToBasket(
+      [],
+      [
+        { ref: "water", qty: 2000, unit: "ml" },
+        { ref: "onion", qty: 2 },
+      ],
+      opts,
+    );
+    expect(basket.map((l) => l.ref)).toEqual(["onion"]);
   });
 
   it("does without a catalog when the recipe writes everything itself", () => {

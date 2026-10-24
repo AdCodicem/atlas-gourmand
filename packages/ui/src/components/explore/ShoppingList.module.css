@@ -38,24 +38,6 @@
   border-bottom: none;
 }
 
-/* The quantity opens the line as on the recipe page — the unit stays understated.
-   No fixed column here: a shopping list reads like a sentence you check off,
-   and the name must be able to wrap without leaving an empty gutter in front of it. */
-.qty {
-  font-weight: 700;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.qty em {
-  font-style: normal;
-  font-weight: 500;
-  color: var(--text-muted);
-}
-.nuance {
-  font: italic 13.5px var(--font-display);
-  color: var(--text-muted);
-  margin-left: 2px;
-}
 .empty {
   font: italic 14px/1.45 var(--font-display);
   color: var(--text-muted);

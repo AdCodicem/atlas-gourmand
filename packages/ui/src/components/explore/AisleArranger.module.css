@@ -1,0 +1,371 @@
+/* The store's aisles as cards on a strip, from the door to the back: a grip, the number of
+   the stop, the aisle's sign and name, up and down, the eye. An open aisle shows its lines,
+   which have grips of their own. */
+.arranger {
+  min-width: 0;
+}
+.dragging {
+  user-select: none;
+  cursor: grabbing;
+}
+.rows {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.row {
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  transition:
+    box-shadow var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+/* An aisle this store hasn't keeps its place, struck through on bare paper. */
+.hidden {
+  background: transparent;
+  border-style: dashed;
+}
+.hidden .name {
+  color: var(--text-muted);
+  text-decoration: line-through var(--ink-300);
+}
+.hidden .sign {
+  color: var(--text-faint);
+}
+.liftedRow,
+.liftedBlock,
+.liftedLine {
+  border-color: var(--border-ink);
+  box-shadow: var(--shadow-lift);
+  pointer-events: none;
+}
+/* A folded aisle a line is held over: it will take the line at its end. */
+.drop {
+  border-color: var(--border-ink);
+  box-shadow: inset 0 0 0 1.5px var(--border-ink);
+  background: var(--surface-inset);
+}
+/* Where the carried row, zone or line would land. */
+.rowSlot,
+.zoneSlot,
+.lineSlot {
+  box-sizing: border-box;
+  border: 1.5px dashed var(--ink-500);
+  border-radius: var(--radius-md);
+  background: var(--surface-inset);
+}
+.zoneSlot,
+.lineSlot {
+  margin-block: 4px;
+  border-radius: var(--radius-sm);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 48px;
+  padding: 4px 6px 4px 2px;
+}
+.grip {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-muted);
+  cursor: grab;
+  touch-action: none;
+}
+.grip:hover {
+  color: var(--text-body);
+  background: var(--surface-inset);
+}
+.grip svg,
+.iconButton svg {
+  width: 18px;
+  height: 18px;
+}
+.num {
+  flex: none;
+  width: 24px;
+  font: var(--text-hand-md) var(--font-hand);
+  color: var(--text-secondary);
+  text-align: center;
+}
+.open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.chev {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+.open[aria-expanded="true"] .chev {
+  transform: rotate(90deg);
+}
+.sign {
+  flex: none;
+  display: inline-flex;
+  color: var(--text-secondary);
+}
+.sign svg {
+  width: 20px;
+  height: 20px;
+}
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.name {
+  font: var(--weight-semibold) 14.5px/1.3 var(--font-body);
+}
+.count {
+  font: 12.5px/1.3 var(--font-body);
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.iconButton {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.iconButton:hover,
+.iconButton[aria-expanded="true"] {
+  background: var(--surface-inset);
+  color: var(--text-body);
+}
+.iconButton:disabled {
+  opacity: 0.35;
+  cursor: default;
+  background: none;
+}
+.grip:focus-visible,
+.open:focus-visible,
+.iconButton:focus-visible,
+.menuItem:focus-visible,
+.reset:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* An open aisle's lines. */
+.body {
+  border-top: 1px dashed var(--line-soft);
+  padding: 0 10px 8px;
+}
+.lines,
+.zones {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.line {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  border-bottom: 1px dashed var(--line-soft);
+  background: var(--surface-card);
+}
+.line:last-child {
+  border-bottom: none;
+}
+.liftedLine {
+  padding-inline: 4px 10px;
+  border: 1px solid var(--border-ink);
+  border-radius: var(--radius-sm);
+}
+.line .grip {
+  width: 30px;
+  height: 34px;
+}
+.lineText {
+  flex: 1;
+  min-width: 0;
+}
+.moved {
+  margin-left: 6px;
+  font: 16px/1 var(--font-hand);
+  color: var(--visa-blue);
+  white-space: nowrap;
+}
+.nothing {
+  padding-block: 8px;
+  font: var(--text-hand-md) var(--font-hand);
+  color: var(--text-muted);
+}
+
+/* A supermarket's « produits du monde »: one block per zone, moved by its own grip. */
+.zoneBlock {
+  box-sizing: border-box;
+  background: var(--surface-card);
+}
+.liftedBlock {
+  border: 1px solid var(--border-ink);
+  border-radius: var(--radius-sm);
+}
+.zoneBar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 6px;
+}
+.zoneSign {
+  display: inline-flex;
+  color: var(--text-muted);
+}
+.zoneSign svg {
+  width: 16px;
+  height: 16px;
+}
+.zoneName {
+  font: var(--weight-semibold) 10.5px/1.4 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-stamp);
+  color: var(--text-muted);
+}
+.zoneBlock .lines {
+  padding-left: 12px;
+}
+
+/* « Changer de rayon »: the store's aisles, in the order of the route. */
+.menuWrap {
+  position: relative;
+  flex: none;
+}
+.menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 10;
+  box-sizing: border-box;
+  width: min(290px, 80vw);
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-lift);
+}
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: 14px/1.3 var(--font-body);
+  color: var(--text-body);
+  text-align: left;
+  cursor: pointer;
+}
+.menuItem:hover {
+  background: var(--surface-inset);
+}
+.menuItem[aria-checked="true"] {
+  font-weight: var(--weight-semibold);
+}
+.menuReset {
+  margin-bottom: 4px;
+  border-bottom: 1px dashed var(--line-soft);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  color: var(--visa-blue);
+}
+.menuNum {
+  flex: none;
+  width: 22px;
+  font: 17px/1 var(--font-hand);
+  color: var(--text-muted);
+  text-align: center;
+}
+.menuSign {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+}
+.menuReset .menuSign {
+  margin-left: 0;
+}
+
+.foot {
+  margin: 16px 0 0;
+}
+.reset {
+  padding: 0;
+  border: none;
+  background: none;
+  font: var(--weight-semibold) 13.5px/1.3 var(--font-body);
+  color: var(--text-secondary);
+  text-decoration: underline var(--ink-300);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.reset:hover {
+  color: var(--text-body);
+  text-decoration-color: var(--text-body);
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .chev {
+    transition: none;
+  }
+}
+/* Under a finger the grip — the one thing dragged — reaches the touch target. The buttons
+   keep their size: grown, five of them would crush the aisle's name on a phone. */
+@media (pointer: coarse) {
+  .grip {
+    min-height: var(--hit-target);
+  }
+}

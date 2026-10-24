@@ -5,7 +5,7 @@ import { IngredientList } from "./IngredientList";
 import type { IngredientGroup, Pantry } from "./scaling";
 
 const PANTRY: Pantry = {
-  "banh-pho-noodles": { name: "nouilles de riz bánh phở", aisle: "grocery" },
+  "banh-pho-noodles": { name: "nouilles de riz bánh phở", aisle: "world" },
   "marrow-bone": { name: "os à moelle", aisle: "meat" },
   "beef-shank": { name: "gîte de bœuf", aisle: "meat" },
   ginger: { name: "gingembre frais", aisle: "produce" },
@@ -13,12 +13,12 @@ const PANTRY: Pantry = {
   lime: { name: "citron vert", aisle: "produce" },
   egg: { name: "œuf", aisle: "dairy", caliber: true },
   "birds-eye-chili": { name: "piment oiseau", aisle: "produce", plural: "piments oiseau" },
-  "cayenne-pepper": { name: "piment de Cayenne", aisle: "grocery" },
-  "espelette-pepper": { name: "piment d'Espelette", aisle: "grocery" },
-  "fish-sauce": { name: "nuoc-mâm", aisle: "grocery" },
-  "soy-sauce": { name: "sauce soja claire", aisle: "grocery" },
-  "hoisin-sauce": { name: "sauce hoisin", aisle: "grocery" },
-  sriracha: { name: "sriracha", aisle: "grocery" },
+  "cayenne-pepper": { name: "piment de Cayenne", aisle: "spices" },
+  "espelette-pepper": { name: "piment d'Espelette", aisle: "spices" },
+  "fish-sauce": { name: "nuoc-mâm", aisle: "world" },
+  "soy-sauce": { name: "sauce soja claire", aisle: "sauces" },
+  "hoisin-sauce": { name: "sauce hoisin", aisle: "world" },
+  sriracha: { name: "sriracha", aisle: "sauces" },
 };
 
 const GROUPS: IngredientGroup[] = [
