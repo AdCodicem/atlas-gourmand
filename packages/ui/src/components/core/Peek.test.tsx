@@ -205,4 +205,25 @@ describe("PeekCard", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
+
+  it("lays a gesture's drawing in the square frame, or across the card when it is long", () => {
+    const gesture: PeekSheet = {
+      kind: "technique",
+      heading: "Encyclopédie · couper",
+      name: "Julienne",
+      rows: [
+        { label: "Outil", value: "un couteau d'office" },
+        { label: "Mesure", value: "2 mm de côté, 5 cm de long" },
+      ],
+    };
+    const drawing = <svg role="img" aria-label="Bâtonnet" />;
+    const { container, rerender } = render(<PeekCard {...gesture} visual={drawing} />);
+    expect(screen.getByRole("img", { name: "Bâtonnet" }).parentElement?.className).toMatch(
+      /visual/,
+    );
+    expect(container.textContent).not.toContain("[croquis");
+    rerender(<PeekCard {...gesture} visual={drawing} visualWide />);
+    expect(screen.getByRole("img", { name: "Bâtonnet" }).parentElement?.className).toMatch(/band/);
+    expect(screen.getByText("Outil")).toBeInTheDocument();
+  });
 });

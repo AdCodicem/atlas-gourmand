@@ -15,6 +15,15 @@
     transparent 2px 5px
   );
 
+  /* ===== Graph paper — what a cut gauge is drawn on: a 5 mm grid ruled in
+     passport blue, like the bristol card. Hard-stop lines, not a gradient. Use as
+     background-image with background-size: var(--graph-step) var(--graph-step). ===== */
+  --graph-ink: color-mix(in oklch, var(--visa-blue) 22%, var(--surface-card));
+  --graph-step: 5mm;
+  --texture-graph:
+    linear-gradient(var(--graph-ink) 1px, transparent 1px),
+    linear-gradient(90deg, var(--graph-ink) 1px, transparent 1px);
+
   /* ===== Motion — restrained, no bounce ===== */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-fast: 120ms;

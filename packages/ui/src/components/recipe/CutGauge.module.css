@@ -1,0 +1,80 @@
+/* A workshop sketch in ink: the outline in the frame ink, the dimensions in faded sepia,
+   the numbers by hand. No ground of its own — the host lays the graph paper
+   (--texture-graph), so a plate of several cuts shares one grid. */
+.root {
+  display: inline-block;
+  flex: none;
+  /* Life size, always: a host narrower than the piece cuts it, it never shrinks. */
+  max-width: none;
+  overflow: visible;
+  vertical-align: middle;
+}
+
+.paper {
+  fill: var(--surface-card);
+}
+.line {
+  fill: none;
+  stroke: var(--border-ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.paper.line {
+  fill: var(--surface-card);
+}
+.hatch {
+  stroke: var(--text-muted);
+  stroke-width: 0.9;
+}
+/* The bevel's hatching is lighter: a whole side, not a cut face. */
+.faint {
+  opacity: 0.45;
+}
+.tolerance {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1;
+  stroke-dasharray: 2.5 2.5;
+}
+.dim {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1;
+}
+.rappel {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+/* Patrick Hand reads small: never under 17px. */
+.hand {
+  fill: var(--text-secondary);
+  font: 17px var(--font-hand);
+}
+/* Over the hatching a number keeps a ring of paper around its letters. */
+.halo {
+  paint-order: stroke;
+  stroke: var(--surface-card);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.view {
+  fill: var(--text-muted);
+  font: var(--weight-semibold) 9px var(--font-body);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+@media (prefers-contrast: more) {
+  .hatch,
+  .dim,
+  .rappel,
+  .tolerance {
+    stroke: var(--text-body);
+  }
+  .faint {
+    opacity: 1;
+  }
+}

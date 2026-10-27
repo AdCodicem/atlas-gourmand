@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Peek, PeekCard, type PeekSheet } from "@atlas-gourmand/ui";
+import { CutGauge, Peek, PeekCard, type PeekSheet } from "@atlas-gourmand/ui";
 import culantroPlate from "../assets/drawings/culantro.jpg";
 import cilantroPlate from "../assets/drawings/cilantro.jpg";
 import starAnisePlate from "../assets/drawings/star-anise.jpg";
@@ -91,6 +91,35 @@ const DAM_TOI: PeekSheet = {
   onOpen: () => {},
 };
 
+const JULIENNE: PeekSheet = {
+  kind: "technique",
+  heading: "Encyclopédie · couper",
+  reference: "Geste n° G-01",
+  name: "Julienne",
+  lede: "Des bâtonnets fins comme des allumettes, tous de la même taille : ils cuisent ensemble et croquent pareil.",
+  visual: <CutGauge shape="stick" section={[1, 2]} length={[40, 50]} />,
+  visualWide: true,
+  rows: [
+    { label: "Outil", value: "un couteau d'office, une mandoline" },
+    { label: "Mesure", value: "1 à 2 mm de côté, 5 cm de long" },
+  ],
+  onOpen: () => {},
+};
+
+const ECUMER: PeekSheet = {
+  kind: "technique",
+  heading: "Encyclopédie · cuire",
+  reference: "Geste n° G-12",
+  name: "Écumer",
+  lede: "Retirer la mousse grise qui monte d'un bouillon. C'est elle qui le troublerait.",
+  imageNote: "écumer",
+  rows: [
+    { label: "Outil", value: "une écumoire et un bol d'eau froide" },
+    { label: "Mesure", value: "les 20 premières minutes, puis de temps en temps" },
+  ],
+  onOpen: () => {},
+};
+
 const meta: Meta<typeof Peek> = {
   title: "Core/Peek",
   component: Peek,
@@ -102,7 +131,8 @@ const meta: Meta<typeof Peek> = {
           "**A quick look at something that has its own page** — a foodstuff or a utensil of the encyclopedia, a base " +
           "recipe of the journal — without leaving the page being read. The word is underlined in dotted, faded ink " +
           "and followed by a small **sign**; stopping on it pulls a ruled index card out of the file.\n\n" +
-          "**The sign.** A little card for what has a sheet in the encyclopedia; a **mortar and pestle** for a " +
+          "**The sign.** A little card for what has a sheet in the encyclopedia; a **knife slicing** (lucide's " +
+          '`slice`) for a `kind="technique"`, a gesture of the encyclopedia, cut or cooking; a **mortar and pestle** for a ' +
           '`kind="preparation"`, a base recipe another recipe calls for — it tells, right on the line, that this one ' +
           "isn't bought but made. The mortar is the one icon of the design system that doesn't come from Lucide, " +
           "which has none: it is drawn on the same 24 grid, with the same 1.75 pen line. Only what has a page gets " +
@@ -115,7 +145,8 @@ const meta: Meta<typeof Peek> = {
           "locked onto the ruling. One link at the foot: « Voir la fiche », « Voir la recette » for a preparation.\n\n" +
           "**Content.** The answers are **written for the card**: a few words, a line or two, the way a hand would " +
           "note them — « la coriandre, en doublant la dose », not the sheet's first sentence. An ingredient and a " +
-          "utensil answer « Si tu n'en as pas » and « Où le trouver »; a preparation answers « Temps », « Dedans » " +
+          "utensil answer « Si tu n'en as pas » and « Où le trouver »; a gesture « Outil » and « Mesure »; a " +
+          "preparation « Temps », « Dedans » " +
           "and « Se garde ». Two or three rows: it is a quick look, the page keeps the rest.\n\n" +
           "**Behavior.** *Mouse*: the card comes out after a third of a second of hover and stays while the pointer " +
           "travels onto it; a click on the word still goes to the page. *Keyboard*: it opens on focus, Tab goes on " +
@@ -196,6 +227,27 @@ export const Preparation: Story = {
   ),
 };
 
+export const Gesture: Story = {
+  name: "A gesture (knife slicing)",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A gesture of the encyclopedia. `visual` takes a drawing in place of the thumbnail: a cut's `CutGauge`, " +
+          "life size on graph paper — in the square frame when it fits, across the card with its dimensions " +
+          "(`visualWide`) when it is longer, the card widening to hold it. A gesture that isn't a cut has a sketch.",
+      },
+    },
+  },
+  args: { ...JULIENNE, children: "en julienne" },
+  render: (args) => (
+    <p style={prose}>
+      Taille la papaye verte <Peek {...args} />, puis <Peek {...ECUMER}>écume</Peek> le bouillon
+      pendant qu'elle dégorge.
+    </p>
+  ),
+};
+
 export const AsALink: Story = {
   name: "As a link",
   parameters: {
@@ -259,7 +311,8 @@ export const Cards: StoryObj<typeof PeekCard> = {
       description: {
         story:
           "`PeekCard` laid on the page: an ingredient with its plate, a preparation, a utensil with its sketch, " +
-          "and an ingredient without a picture — the striped placeholder stands in.",
+          "an ingredient without a picture — the striped placeholder stands in —, and two gestures: a cut with " +
+          "its gauge across the card, a cooking with its sketch.",
       },
     },
   },
@@ -269,6 +322,8 @@ export const Cards: StoryObj<typeof PeekCard> = {
       <PeekCard {...DAM_TOI} />
       <PeekCard {...VOT_TRUNG} />
       <PeekCard {...THAO_QUA} />
+      <PeekCard {...JULIENNE} />
+      <PeekCard {...ECUMER} />
     </div>
   ),
 };

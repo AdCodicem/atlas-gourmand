@@ -1388,3 +1388,227 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* ===== Encyclopedia — gestures ===================================== */
+/* Graph paper, the ground a cut gauge is drawn on: the gauge draws none of its own. */
+.graphPaper {
+  background-color: var(--surface-card);
+  background-image: var(--texture-graph);
+  background-size: var(--graph-step) var(--graph-step);
+  background-position: -1px -1px;
+}
+
+/* The anchors float under the site's header once the page goes past them: one line
+   that scrolls sideways on a phone rather than three rows, the section in view in ink. */
+.anchors {
+  position: sticky;
+  top: calc(var(--ag-header-h) + 1.5px);
+  z-index: 10;
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  padding-block: 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  background: var(--surface-page);
+  transition: box-shadow var(--duration-base) var(--ease-out);
+}
+.anchors::-webkit-scrollbar {
+  display: none;
+}
+.anchorsStuck {
+  box-shadow:
+    0 1px 0 var(--border-soft),
+    0 8px 12px -10px rgba(43, 38, 32, 0.25);
+}
+.anchor {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  font: 500 13.5px/1.25 var(--font-body);
+  color: var(--text-body);
+  text-decoration: none;
+}
+.anchor:hover {
+  border-color: var(--ink-500);
+}
+.anchor:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.anchor svg {
+  color: var(--text-muted);
+}
+.anchor[aria-current] {
+  border-color: var(--border-ink);
+  background: var(--surface-ink);
+  color: var(--text-on-ink);
+}
+.anchor[aria-current] svg {
+  color: inherit;
+}
+
+/* One section per action; a section lands just under the floating anchors. */
+.gestureSection {
+  scroll-margin-top: calc(var(--ag-header-h) + 72px);
+}
+.gestureSection + .gestureSection {
+  margin-top: 44px;
+  padding-top: 28px;
+  border-top: var(--border-dashed);
+}
+.gestureSectionTitle {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 18px;
+  font: 600 var(--text-h2) / 1.2 var(--font-display);
+}
+.gestureSectionTitle span {
+  font: 600 12px/1 var(--font-body);
+  letter-spacing: var(--tracking-label);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The comparison plate: every cut life size on one sheet of graph paper.
+   space-evenly, line by line: a piece alone on its line is centered. */
+.cutPlate {
+  margin-bottom: 28px;
+}
+.cutPlateHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 10px;
+}
+.cutPlateTitle {
+  margin: 0;
+  font: 600 var(--text-h3) / 1.25 var(--font-display);
+}
+.cutPlateScale {
+  margin: 0;
+  font: var(--text-hand-md) var(--font-hand);
+  color: var(--text-secondary);
+}
+.cutPlateSheet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-evenly;
+  gap: 22px 30px;
+  padding: 20px 18px 16px;
+  border: 1px solid var(--border-soft);
+}
+.cutPiece {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  text-align: center;
+  color: var(--text-body);
+  cursor: pointer;
+}
+.cutPiece:hover .cutPieceName {
+  text-decoration: underline;
+  text-decoration-color: var(--ink-300);
+  text-underline-offset: 3px;
+}
+.cutPiece:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.cutPieceName {
+  font: 600 14px/1.2 var(--font-body);
+}
+.cutPieceMeasure {
+  font: var(--text-hand-md) / 1.1 var(--font-hand);
+  color: var(--text-secondary);
+}
+
+/* A gauge in a tile: centered on its graph paper, life size, cut by the frame.
+   A cut too long for one column takes two at the same height (--column is measured). */
+.gestureGrid {
+  grid-auto-flow: row dense;
+}
+.graphPaper.encyclopediaThumb {
+  display: flex;
+  justify-content: safe center;
+  align-items: safe center;
+}
+.gestureWide {
+  grid-column: span 2;
+}
+.gestureWide .encyclopediaThumb {
+  aspect-ratio: auto;
+  height: calc(var(--column) * 1.25);
+}
+
+/* On a sheet: the gauge with its dimensions, centered, the scale said under it. */
+.gaugeSheet {
+  margin: 0;
+  padding: 18px 16px 14px;
+  overflow-x: auto;
+  border: 1px solid var(--border-soft);
+  text-align: center;
+}
+.gaugeSheet svg {
+  display: block;
+  margin-inline: auto;
+}
+.gaugeLife {
+  margin-top: 8px;
+  font: var(--weight-semibold) 10.5px/1.3 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--text-muted);
+}
+
+/* « Le piège »: the common mistake, set apart in the journal's italic. */
+.trap {
+  display: grid;
+  gap: 2px;
+  margin-top: 6px;
+}
+.trapText {
+  margin: 0;
+  font: italic 16px/1.5 var(--font-display);
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+.toolNote {
+  font: 14px/1.45 var(--font-body);
+  color: var(--text-muted);
+}
+
+/* « Les gestes » opens the recipe's steps: what it will ask you to do, before you start. */
+.recipeGestures {
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: var(--border-dashed);
+}
+.recipeGestures .asideLabel {
+  margin-top: 0;
+}
+.recipeGestureList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 15px/1.6 var(--font-body);
+}

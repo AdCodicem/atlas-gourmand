@@ -88,6 +88,15 @@ export {
 export { StampAction, type StampActionProps } from "./components/recipe/StampAction";
 export { UnitConverter, type UnitConverterProps } from "./components/recipe/UnitConverter";
 export {
+  CutGauge,
+  CUT_MM,
+  cutGaugeSize,
+  formatCutMeasure,
+  type CutGaugeProps,
+  type CutShape,
+  type CutMeasure,
+} from "./components/recipe/CutGauge";
+export {
   scaleQty,
   resolveIngredient,
   hydrateIngredient,

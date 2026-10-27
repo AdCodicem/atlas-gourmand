@@ -542,24 +542,24 @@ export const stores: DemoStore[] = [
 
 /**
  * The phở's steps. A body may cite what has a sheet or a recipe as « [[ref|texte]] » — a
- * pantry ref, a utensil id — and the page turns the mark into a preview (`peeks.tsx`).
+ * pantry ref, a utensil or gesture id — and the page turns the mark into a preview (`peeks.tsx`).
  */
 export const steps: Array<RecipeStep & { body: string }> = [
   {
     title: "Le bouillon",
-    body: "Fais griller à sec oignons et gingembre coupés en deux, jusqu'à ce qu'ils noircissent légèrement. Ajoute-les à l'eau avec les os, [[star-anise|l'anis étoilé]], [[cinnamon-stick|la cannelle]] et [[black-cardamom|la cardamome noire]]. Trois heures de frémissement, pas une ébullition.",
+    body: "Fais [[dry-toast|griller à sec]] oignons et gingembre coupés en deux, jusqu'à ce qu'ils noircissent légèrement. Ajoute-les à l'eau avec les os, [[star-anise|l'anis étoilé]], [[cinnamon-stick|la cannelle]] et [[black-cardamom|la cardamome noire]]. Trois heures de [[simmer|frémissement]], pas une ébullition.",
   },
   {
     title: "L'écume",
-    body: "Écume régulièrement : un bouillon de phở se juge à sa clarté. Sale au [[fish-sauce|nuoc-mâm]] en fin de cuisson seulement.",
+    body: "[[skim|Écume]] régulièrement : un bouillon de phở se juge à sa clarté. Sale au [[fish-sauce|nuoc-mâm]] en fin de cuisson seulement.",
   },
   {
     title: "Les nouilles",
-    body: "Trente secondes dans l'eau chaude pour les bánh phở, pas plus, une portion à la fois dans le [[noodle-basket|vợt trụng]]. Égoutte et répartis dans les bols chauds.",
+    body: "Trente secondes dans l'eau bouillante pour [[blanch|blanchir]] les bánh phở, pas plus, une portion à la fois dans le [[noodle-basket|vợt trụng]]. Égoutte et répartis dans les bols chauds.",
   },
   {
     title: "Le dressage",
-    body: "Tranches de bœuf cru posées sur les nouilles — le bouillon brûlant les saisit. [[scallion|Ciboule]], [[cilantro|coriandre]], citron vert, un filet de [[garlic-vinegar|dấm tỏi]] si tu en as, et sers sans attendre.",
+    body: "Tranches de bœuf cru [[slice-against-grain|taillées contre le fil]], posées sur les nouilles — le bouillon brûlant les saisit. [[scallion|Ciboule]] [[slice-thin|émincée]], [[cilantro|coriandre]], citron vert, un filet de [[garlic-vinegar|dấm tỏi]] si tu en as, et sers sans attendre.",
   },
 ];
 

@@ -181,8 +181,40 @@
 .utensil .thumb,
 .utensil .ph,
 .preparation .thumb,
-.preparation .ph {
+.preparation .ph,
+.technique .thumb,
+.technique .ph {
   aspect-ratio: 1;
+}
+/* A cut's gauge, life size on graph paper: the frame cuts it, never shrinks it — and
+   when it overflows, `safe` keeps its start in view, the face before the side. */
+.visual,
+.band {
+  overflow: hidden;
+  border: 1px solid var(--border-soft);
+  background-color: var(--surface-card);
+  background-image: var(--texture-graph);
+  background-size: var(--graph-step) var(--graph-step);
+}
+.visual {
+  display: flex;
+  justify-content: safe center;
+  align-items: safe center;
+  width: 76px;
+  aspect-ratio: 1;
+}
+/* A cut longer than the frame takes the card's full width, under the header. */
+.band {
+  display: flex;
+  justify-content: safe center;
+  margin-top: var(--space-3);
+}
+.topWide {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* A julienne with its dimensions is a little over 8 cm: the card makes room for it. */
+.wideCard {
+  max-width: 384px;
 }
 .thumb {
   object-fit: cover;

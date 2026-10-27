@@ -18,7 +18,7 @@ import { Clock, Pencil, ShoppingBasket, Stamp as StampIcon } from "lucide-react"
 import { Icon } from "../icons";
 import hoanKiem from "../assets/photos/hoan-kiem.jpg";
 import { ingredientGroups, pantry, preparations, steps, type CookedStamp } from "./data";
-import { recipeEquipment } from "./encyclopediaData";
+import { recipeEquipment, recipeTechniques } from "./encyclopediaData";
 import type { EncyclopediaView } from "./Encyclopedia";
 import { linked, peekOf, type PeekNav } from "./peeks";
 import type { ScreenId } from "./Header";
@@ -45,6 +45,7 @@ export function Recipe({
   openEncyclopedia: (v: EncyclopediaView) => void;
 }) {
   const equipment = recipeEquipment[RECIPE_ID] ?? [];
+  const techniques = recipeTechniques[RECIPE_ID] ?? [];
   // What a preview's link opens: a sheet of the encyclopedia, or — the mockup has one — this recipe.
   const nav: PeekNav = { openEncyclopedia, openRecipe: () => go("recipe") };
   const [n, setN] = useState(BASE_SERVINGS);
@@ -236,6 +237,24 @@ export function Recipe({
 
         <section className={s.recipeSteps}>
           <h2 className={s.blockTitle}>La route à suivre</h2>
+          {/* What the recipe will ask you to do, in the order it asks — before you start. */}
+          {techniques.length > 0 && (
+            <div className={s.recipeGestures}>
+              <p className={s.asideLabel}>Les gestes</p>
+              <ul className={s.recipeGestureList}>
+                {techniques.map((id) => {
+                  const peek = peekOf(id, nav);
+                  return (
+                    peek && (
+                      <li key={id}>
+                        <Peek {...peek}>{peek.name}</Peek>
+                      </li>
+                    )
+                  );
+                })}
+              </ul>
+            </div>
+          )}
           <RecipeSteps steps={steps.map((step) => ({ ...step, body: linked(step.body, nav) }))} />
         </section>
 

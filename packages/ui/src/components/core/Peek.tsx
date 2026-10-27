@@ -16,7 +16,7 @@ import { jitter } from "../../seed";
 import styles from "./Peek.module.css";
 
 /** What the card previews: it picks the sign beside the word and the wording of the foot link. */
-export type PeekKind = "ingredient" | "utensil" | "preparation";
+export type PeekKind = "ingredient" | "utensil" | "preparation" | "technique";
 
 /** One line of the card: a printed field name, a handwritten answer. */
 export interface PeekRow {
@@ -29,9 +29,10 @@ export interface PeekRow {
 /** The card's content and where its full page is — what a host hands over for one word. */
 export interface PeekSheet {
   /**
-   * "ingredient" (default) | "utensil" | "preparation". A preparation — a base recipe another
-   * recipe calls for — carries a mortar and pestle in place of the little card, and its foot
-   * link reads « Voir la recette ».
+   * "ingredient" (default) | "utensil" | "preparation" | "technique". A preparation — a base
+   * recipe another recipe calls for — carries a mortar and pestle in place of the little card,
+   * and its foot link reads « Voir la recette ». A technique — a gesture of the encyclopedia,
+   * a cut or a cooking — carries a knife slicing (lucide's `slice`).
    */
   kind?: PeekKind;
   /** Header, left: where the card comes out of (« Encyclopédie · herbe », « Carnet · recette de base ») */
@@ -48,6 +49,13 @@ export interface PeekSheet {
   image?: string;
   /** Placeholder caption (default = name) */
   imageNote?: string;
+  /**
+   * A drawing in place of the thumbnail — a cut's `CutGauge`, life size — laid on graph paper
+   * in the square frame, cut by its edge rather than shrunk
+   */
+  visual?: ReactNode;
+  /** Lays `visual` across the card's full width, under the header — for a cut longer than the frame */
+  visualWide?: boolean;
   /** Two or three answers, a line or two each */
   rows?: PeekRow[];
   /** Foot link — default « Voir la fiche », « Voir la recette » for a preparation */
@@ -102,11 +110,16 @@ const EDGE = 6;
 /** One card out at a time: the one that opens puts the previous one back. */
 let putBack: (() => void) | null = null;
 
-/** The little card (lucide's square-menu) and the mortar — drawn on the same grid and pen line. */
+/**
+ * The little card (lucide's square-menu), the knife slicing (lucide's slice) and the mortar —
+ * drawn on the same grid and pen line.
+ */
 function Sign({ kind }: { kind: PeekKind }) {
   return (
     <svg className={styles.signIcon} viewBox="0 0 24 24" aria-hidden="true">
-      {kind === "preparation" ? (
+      {kind === "technique" ? (
+        <path d="M11 16.586V19a1 1 0 0 1-1 1H2L18.37 3.63a1 1 0 1 1 3 3l-9.663 9.663a1 1 0 0 1-1.414 0L8 14" />
+      ) : kind === "preparation" ? (
         <>
           <path d="M3 11h18" />
           <path d="M5 11a7 7 0 0 0 14 0" />
@@ -135,6 +148,8 @@ export function PeekCard({
   lede,
   image,
   imageNote,
+  visual,
+  visualWide = false,
   rows = [],
   linkLabel,
   href,
@@ -155,15 +170,31 @@ export function PeekCard({
   );
   return (
     <span
-      className={[styles.card, styles[kind], className].filter(Boolean).join(" ")}
+      className={[
+        styles.card,
+        styles[kind],
+        visual && visualWide ? styles.wideCard : null,
+        className,
+      ]
+        .filter(Boolean)
+        .join(" ")}
       style={{ ...(angle ? { transform: `rotate(${angle}deg)` } : null), ...style }}
     >
       <span className={styles.head}>
         <span>{heading}</span>
         {reference && <span>{reference}</span>}
       </span>
-      <span className={styles.top}>
-        {image ? (
+      {visual && visualWide && <span className={styles.band}>{visual}</span>}
+      <span
+        className={[styles.top, visual && visualWide ? styles.topWide : null]
+          .filter(Boolean)
+          .join(" ")}
+      >
+        {visual ? (
+          visualWide ? null : (
+            <span className={styles.visual}>{visual}</span>
+          )
+        ) : image ? (
           <img className={styles.thumb} src={image} alt="" />
         ) : (
           <span className={styles.ph} aria-hidden="true">
