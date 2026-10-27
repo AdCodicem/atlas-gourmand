@@ -10,7 +10,7 @@ const meta: Meta<typeof CatalogCard> = {
     docs: {
       description: {
         component:
-          "**The explorer's record of something collected** — a foodstuff or an object of the cellar. " +
+          "**The explorer's record of something collected** — a foodstuff or an object of the encyclopedia. " +
           "Printed field names in small capitals, values **written by hand** (`--font-hand`, never under 17px); " +
           "a scientific name (`latin`) is set in italic serif instead, as a botanist would print it.\n\n" +
           '**Two papers.** `variant="label"` is the technical sheet set under a botanical drawing: a double ink rule, ' +

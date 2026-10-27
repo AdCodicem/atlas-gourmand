@@ -29,7 +29,7 @@ const meta: Meta<typeof IngredientList> = {
           "`note` carries the buying criterion (« bien mûre » (nice and ripe), « le plus doux » (the mildest)): it holds " +
           "for the foodstuff itself, and the shopping list picks it up. Writing « gîte de bœuf à trancher fin » into the " +
           "name is a bug: the foodstuff becomes unfindable for the basket.\n\n" +
-          "**To the cellar.** `foodstuffLink(ref)` turns a foodstuff's name into a link to its sheet — return " +
+          "**To the encyclopedia.** `foodstuffLink(ref)` turns a foodstuff's name into a link to its sheet — return " +
           "`{ href }` or `{ onClick }` for the refs that have one, `undefined` for the others. A dotted underline " +
           "in faded ink: the list must still read as a list. Plain lines only — a choice between alternatives is " +
           "already a control. Add a `peek` (a `PeekSheet`) and the name becomes a `Peek`: it carries the sheet's sign — " +
@@ -264,7 +264,7 @@ export const WithPreviews: Story = {
       description: {
         story:
           "`foodstuffLink` returns a `peek` for what has a page: the coriander carries the little card of a " +
-          "cellar sheet, the dấm tỏi the mortar of a preparation — a base recipe to make ahead, not a foodstuff " +
+          "encyclopedia sheet, the dấm tỏi the mortar of a preparation — a base recipe to make ahead, not a foodstuff " +
           "to buy. The lime has neither: it stays plain text.",
       },
     },
@@ -281,7 +281,7 @@ export const WithPreviews: Story = {
         ? {
             onClick: () => {},
             peek: {
-              heading: "Cellier · herbe",
+              heading: "Encyclopédie · herbe",
               reference: "n° 029",
               name: "Ngò rí",
               lang: "vi",

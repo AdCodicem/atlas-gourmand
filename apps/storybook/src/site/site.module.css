@@ -931,19 +931,19 @@
   color: var(--text-muted);
 }
 
-/* ===== Cellar — index ============================================= */
-.cellarTabs {
+/* ===== Encyclopedia — index ============================================= */
+.encyclopediaTabs {
   display: flex;
   gap: 4px;
   margin-bottom: 18px;
   border-bottom: 1.5px solid var(--border-soft);
 }
 /* On a sheet the tabs open the page: they need the room the index's heading gives them. */
-.cellarTabs:first-child {
+.encyclopediaTabs:first-child {
   margin-top: 24px;
   margin-bottom: 0;
 }
-.cellarTab {
+.encyclopediaTab {
   display: inline-flex;
   align-items: center;
   min-height: var(--hit-target);
@@ -954,36 +954,36 @@
   color: var(--text-muted);
   text-decoration: none;
 }
-.cellarTab[aria-current] {
+.encyclopediaTab[aria-current] {
   font-weight: 600;
   color: var(--text-body);
   border-bottom-color: var(--text-body);
 }
-.cellarTab:focus-visible {
+.encyclopediaTab:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
-.cellarGrid {
+.encyclopediaGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px 16px;
 }
 @media (min-width: 768px) {
-  .cellarGrid {
+  .encyclopediaGrid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 32px 24px;
   }
 }
 @media (min-width: 1024px) {
-  .cellarGrid {
+  .encyclopediaGrid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
 /* A tile: the drawing cropped in a print frame, then what to call it. The
    drawings keep their notes; the crop only shows the plant or the object. */
-.cellarEntry {
+.encyclopediaEntry {
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -995,7 +995,7 @@
   text-align: left;
   cursor: pointer;
 }
-.cellarThumb {
+.encyclopediaThumb {
   display: block;
   aspect-ratio: 4 / 5;
   max-width: 100%;
@@ -1010,21 +1010,21 @@
     box-shadow var(--duration-base) var(--ease-out),
     transform var(--duration-base) var(--ease-out);
 }
-.cellarThumb img {
+.encyclopediaThumb img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.cellarEntry:hover .cellarThumb {
+.encyclopediaEntry:hover .encyclopediaThumb {
   box-shadow: var(--shadow-lift);
   transform: translateY(-2px);
 }
-.cellarEntry:focus-visible {
+.encyclopediaEntry:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 4px;
 }
-.cellarPh {
+.encyclopediaPh {
   display: grid;
   place-items: center;
   height: 100%;
@@ -1036,25 +1036,25 @@
   color: var(--text-muted);
   text-align: center;
 }
-.cellarEyebrow {
+.encyclopediaEyebrow {
   font: 600 11.5px/1.4 var(--font-body);
   text-transform: uppercase;
   letter-spacing: var(--tracking-label);
   color: var(--text-muted);
 }
-.cellarName {
+.encyclopediaName {
   font: 600 20px/1.2 var(--font-display);
 }
-.cellarSub {
+.encyclopediaSub {
   font: 13.5px/1.4 var(--font-body);
   color: var(--text-secondary);
 }
 
-.searchCellar {
+.searchEncyclopedia {
   margin-bottom: 40px;
 }
 
-/* ===== Cellar — a sheet =========================================== */
+/* ===== Encyclopedia — a sheet =========================================== */
 .sheetHead {
   display: grid;
   gap: 6px;
@@ -1223,7 +1223,7 @@
   text-decoration-color: var(--text-body);
 }
 
-/* ===== Cellar — where to find it ================================== */
+/* ===== Encyclopedia — where to find it ================================== */
 .buy {
   margin-top: 56px;
 }

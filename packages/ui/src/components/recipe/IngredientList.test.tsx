@@ -389,7 +389,7 @@ describe("IngredientList", () => {
         foodstuffLink={(ref) => ({
           onClick: () => open(ref),
           peek: {
-            heading: "Cellier · herbe",
+            heading: "Encyclopédie · herbe",
             name: "Ngò rí",
             rows: [{ label: "Où le trouver", value: "partout, au rayon frais" }],
           },

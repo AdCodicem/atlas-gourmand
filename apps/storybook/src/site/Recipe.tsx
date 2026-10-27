@@ -18,8 +18,8 @@ import { Clock, Pencil, ShoppingBasket, Stamp as StampIcon } from "lucide-react"
 import { Icon } from "../icons";
 import hoanKiem from "../assets/photos/hoan-kiem.jpg";
 import { ingredientGroups, pantry, preparations, steps, type CookedStamp } from "./data";
-import { recipeEquipment } from "./cellarData";
-import type { CellarView } from "./Cellar";
+import { recipeEquipment } from "./encyclopediaData";
+import type { EncyclopediaView } from "./Encyclopedia";
 import { linked, peekOf, type PeekNav } from "./peeks";
 import type { ScreenId } from "./Header";
 import s from "./site.module.css";
@@ -35,18 +35,18 @@ export function Recipe({
   stamped,
   onStamp,
   onAddToBasket,
-  openCellar,
+  openEncyclopedia,
 }: {
   go: (s: ScreenId) => void;
   stamped?: CookedStamp;
   onStamp: () => void;
   onAddToBasket: (items: Ingredient[], servings: number, baseServings: number) => void;
-  /** Opens a sheet of the cellar — an ingredient's name, a utensil */
-  openCellar: (v: CellarView) => void;
+  /** Opens a sheet of the encyclopedia — an ingredient's name, a utensil */
+  openEncyclopedia: (v: EncyclopediaView) => void;
 }) {
   const equipment = recipeEquipment[RECIPE_ID] ?? [];
-  // What a preview's link opens: a sheet of the cellar, or — the mockup has one — this recipe.
-  const nav: PeekNav = { openCellar, openRecipe: () => go("recipe") };
+  // What a preview's link opens: a sheet of the encyclopedia, or — the mockup has one — this recipe.
+  const nav: PeekNav = { openEncyclopedia, openRecipe: () => go("recipe") };
   const [n, setN] = useState(BASE_SERVINGS);
   const [added, setAdded] = useState(false);
   const [picked, setPicked] = useState<Ingredient[]>(() =>

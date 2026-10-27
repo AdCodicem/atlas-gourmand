@@ -118,7 +118,9 @@ describe("ShoppingList", () => {
         items={BASKET}
         onOpen={onOpen}
         peek={(ref) =>
-          ref === "fish-sauce" ? { heading: "Cellier · condiment", name: "Nước mắm" } : undefined
+          ref === "fish-sauce"
+            ? { heading: "Encyclopédie · condiment", name: "Nước mắm" }
+            : undefined
         }
       />,
     );

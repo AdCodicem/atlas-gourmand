@@ -17,7 +17,7 @@ const meta: Meta<typeof BasketButton> = {
           "**The dot.** Empty, the basket stands bare. Past nine it reads « 9+ »; its accessible name keeps the exact " +
           "count (« Liste de courses (12) »), and says « (vide) » when there is none. The dot is not a button: it " +
           "doesn't count toward the one vermilion button a view allows.\n\n" +
-          "**The pulse.** When the count grows — a recipe or a cellar sheet just added to the list — the dot " +
+          "**The pulse.** When the count grows — a recipe or an encyclopedia sheet just added to the list — the dot " +
           "pulses once, the stamp's landing made small: scaled down to rest, no bounce, nothing under " +
           "`prefers-reduced-motion`. Not on the first render (a basket filled on a previous visit hasn't just " +
           "changed), not when a line is removed: that is the reader's own gesture.\n\n" +

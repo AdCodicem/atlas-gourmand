@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { Peek, PeekCard, type PeekSheet } from "./Peek";
 
 const NGO_GAI: PeekSheet = {
-  heading: "Cellier · herbe",
+  heading: "Encyclopédie · herbe",
   reference: "n° 027",
   name: "Ngò gai",
   lang: "vi",
@@ -53,7 +53,7 @@ describe("Peek", () => {
 
     await user.hover(word);
     const card = await screen.findByRole("dialog", { name: "Aperçu : Ngò gai" });
-    expect(card).toHaveTextContent("Cellier · herbe");
+    expect(card).toHaveTextContent("Encyclopédie · herbe");
     expect(card).toHaveTextContent("n° 027");
     expect(card).toHaveTextContent("la coriandre, en doublant la dose");
     expect(screen.getByText("Ngò gai")).toHaveAttribute("lang", "vi");

@@ -15,7 +15,7 @@ import { Explore } from "./Explore";
 import { Search } from "./Search";
 import { Profile } from "./Profile";
 import { Conversions } from "./Conversions";
-import { Cellar, type CellarView } from "./Cellar";
+import { Encyclopedia, type EncyclopediaView } from "./Encyclopedia";
 import { Shopping } from "./Shopping";
 import { batches, pantry, stampDate, startingBasket, stores, type CookedStamp } from "./data";
 import { peekOf } from "./peeks";
@@ -55,11 +55,11 @@ export function App() {
     window.scrollTo(0, 0);
   };
   const openRecipe = () => go("recipe");
-  // The cellar remembers its tab and the sheet open in it, like a book left open.
-  const [cellar, setCellar] = useState<CellarView>({ tab: "ingredients" });
-  const openCellar = (v: CellarView) => {
-    setCellar(v);
-    go("cellar");
+  // The encyclopedia remembers its tab and the sheet open in it, like a book left open.
+  const [encyclopedia, setEncyclopedia] = useState<EncyclopediaView>({ tab: "ingredients" });
+  const openEncyclopedia = (v: EncyclopediaView) => {
+    setEncyclopedia(v);
+    go("encyclopedia");
   };
   const [query, setQuery] = useState("");
   const openSearch = (q: string) => {
@@ -68,7 +68,7 @@ export function App() {
   };
   // The menu entry always lands on the index, on the tab last read.
   const nav = (id: ScreenId) => {
-    if (id === "cellar") setCellar((c) => ({ tab: c.tab }));
+    if (id === "encyclopedia") setEncyclopedia((c) => ({ tab: c.tab }));
     go(id);
   };
   // A journal can't be un-stamped: the second click changes nothing.
@@ -85,7 +85,7 @@ export function App() {
     onClear: () => setBasket([]),
     peek: (ref: string) =>
       peekOf(ref, {
-        openCellar: (v) => openCellar({ ...v, section: "buy" }),
+        openEncyclopedia: (v) => openEncyclopedia({ ...v, section: "buy" }),
         openRecipe,
       }),
   };
@@ -105,15 +105,15 @@ export function App() {
           stamped={cooked.find((c) => c.id === RECIPE_ID)}
           onStamp={() => stamp(RECIPE_ID)}
           onAddToBasket={fill}
-          openCellar={openCellar}
+          openEncyclopedia={openEncyclopedia}
         />
       )}
       {screen === "map" && <MapScreen openRecipe={openRecipe} />}
       {screen === "explore" && <Explore go={go} />}
-      {screen === "cellar" && (
-        <Cellar
-          view={cellar}
-          onView={openCellar}
+      {screen === "encyclopedia" && (
+        <Encyclopedia
+          view={encyclopedia}
+          onView={openEncyclopedia}
           openRecipe={openRecipe}
           openSearch={openSearch}
           onAddToBasket={fill}
@@ -124,7 +124,7 @@ export function App() {
           query={query}
           onQuery={setQuery}
           openRecipe={openRecipe}
-          openCellar={openCellar}
+          openEncyclopedia={openEncyclopedia}
           isCooked={isCooked}
         />
       )}

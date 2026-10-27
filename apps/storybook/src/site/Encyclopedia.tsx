@@ -24,22 +24,22 @@ import {
   INGREDIENT_CATEGORIES,
   offersOf,
   utensilSheets,
-  type CellarMention,
-  type CellarName,
+  type EncyclopediaMention,
+  type EncyclopediaName,
   type IngredientCategory,
   type IngredientSheet,
   type UtensilSheet,
-} from "./cellarData";
+} from "./encyclopediaData";
 import { pantry, recipes } from "./data";
 import { linked, type PeekNav } from "./peeks";
 import { useMedia } from "./useMedia";
 import s from "./site.module.css";
 
-export type CellarTab = "ingredients" | "utensils";
+export type EncyclopediaTab = "ingredients" | "utensils";
 
-/** Where the reader is in the cellar: a tab, and possibly one sheet (and a section of it). */
-export interface CellarView {
-  tab: CellarTab;
+/** Where the reader is in the encyclopedia: a tab, and possibly one sheet (and a section of it). */
+export interface EncyclopediaView {
+  tab: EncyclopediaTab;
   /** Pantry ref or utensil id */
   item?: string;
   /** Opens the sheet on its addresses — what the shopping list asks for */
@@ -52,15 +52,15 @@ const RECIPE_PHOTOS: Record<string, string> = { "pho-bo": phoBo };
 /** Mentions on a sheet: three at most, from indispensable to garnish. */
 const MENTIONS_SHOWN = 3;
 
-export function Cellar({
+export function Encyclopedia({
   view,
   onView,
   openRecipe,
   openSearch,
   onAddToBasket,
 }: {
-  view: CellarView;
-  onView: (v: CellarView) => void;
+  view: EncyclopediaView;
+  onView: (v: EncyclopediaView) => void;
   openRecipe: () => void;
   openSearch: (query: string) => void;
   onAddToBasket: (items: Ingredient[], servings: number, baseServings: number) => void;
@@ -93,7 +93,7 @@ export function Cellar({
           openSearch={openSearch}
         />
       ) : (
-        <CellarIndex tab={view.tab} onView={onView} />
+        <EncyclopediaIndex tab={view.tab} onView={onView} />
       )}
     </main>
   );
@@ -111,17 +111,17 @@ function link(onClick: () => void) {
   };
 }
 
-function Tabs({ tab, onView }: { tab: CellarTab; onView: (v: CellarView) => void }) {
-  const tabs: Array<[CellarTab, string]> = [
+function Tabs({ tab, onView }: { tab: EncyclopediaTab; onView: (v: EncyclopediaView) => void }) {
+  const tabs: Array<[EncyclopediaTab, string]> = [
     ["ingredients", "Ingrédients"],
     ["utensils", "Ustensiles"],
   ];
   return (
-    <nav className={s.cellarTabs} aria-label="Le cellier">
+    <nav className={s.encyclopediaTabs} aria-label="L'encyclopédie">
       {tabs.map(([id, label]) => (
         <a
           key={id}
-          className={s.cellarTab}
+          className={s.encyclopediaTab}
           aria-current={tab === id ? "page" : undefined}
           {...link(() => onView({ tab: id }))}
         >
@@ -138,14 +138,14 @@ function Crumbs({
   lang,
   onView,
 }: {
-  tab: CellarTab;
+  tab: EncyclopediaTab;
   name: string;
   lang?: string;
-  onView: (v: CellarView) => void;
+  onView: (v: EncyclopediaView) => void;
 }) {
   return (
     <nav className={s.crumbs} aria-label="Fil d'Ariane">
-      <a {...link(() => onView({ tab: "ingredients" }))}>Le cellier</a> /{" "}
+      <a {...link(() => onView({ tab: "ingredients" }))}>L'encyclopédie</a> /{" "}
       <a {...link(() => onView({ tab }))}>{tab === "ingredients" ? "Ingrédients" : "Ustensiles"}</a>{" "}
       / <span lang={lang}>{name}</span>
     </nav>
@@ -154,7 +154,13 @@ function Crumbs({
 
 /* ===== Index ============================================================ */
 
-function CellarIndex({ tab, onView }: { tab: CellarTab; onView: (v: CellarView) => void }) {
+function EncyclopediaIndex({
+  tab,
+  onView,
+}: {
+  tab: EncyclopediaTab;
+  onView: (v: EncyclopediaView) => void;
+}) {
   const [picked, setPicked] = useState<string[]>([]);
   const toggle = (id: string) =>
     setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
@@ -173,7 +179,7 @@ function CellarIndex({ tab, onView }: { tab: CellarTab; onView: (v: CellarView) 
   return (
     <>
       <header className={s.pageHead}>
-        <h1 className={s.h1Page}>Le cellier</h1>
+        <h1 className={s.h1Page}>L'encyclopédie</h1>
         <p className={s.lead}>
           Ce que les recettes du carnet demandent, vu de près : d'où ça vient, comment on s'en sert,
           où le trouver.
@@ -187,12 +193,12 @@ function CellarIndex({ tab, onView }: { tab: CellarTab; onView: (v: CellarView) 
         onToggle={toggle}
         style={{ marginBottom: 24 }}
       />
-      <div className={s.cellarGrid}>
+      <div className={s.encyclopediaGrid}>
         {tab === "ingredients"
           ? ingredientSheets
               .filter((i) => keep(i.category))
               .map((i) => (
-                <CellarEntry
+                <EncyclopediaEntry
                   key={i.ref}
                   name={i.name}
                   lang={i.lang}
@@ -206,7 +212,7 @@ function CellarIndex({ tab, onView }: { tab: CellarTab; onView: (v: CellarView) 
           : utensilSheets
               .filter((u) => keep(u.category))
               .map((u) => (
-                <CellarEntry
+                <EncyclopediaEntry
                   key={u.id}
                   name={u.name}
                   lang={u.lang}
@@ -222,8 +228,8 @@ function CellarIndex({ tab, onView }: { tab: CellarTab; onView: (v: CellarView) 
   );
 }
 
-/** A tile of the cellar: the drawing, cropped, and what to call it. Also used by the search. */
-export function CellarEntry({
+/** A tile of the encyclopedia: the drawing, cropped, and what to call it. Also used by the search. */
+export function EncyclopediaEntry({
   name,
   lang,
   eyebrow,
@@ -241,19 +247,19 @@ export function CellarEntry({
   onOpen: () => void;
 }) {
   return (
-    <button type="button" className={s.cellarEntry} onClick={onOpen}>
-      <span className={s.cellarThumb}>
+    <button type="button" className={s.encyclopediaEntry} onClick={onOpen}>
+      <span className={s.encyclopediaThumb}>
         {image ? (
           <img src={image} alt="" />
         ) : (
-          <span className={s.cellarPh}>[croquis : {imageNote}]</span>
+          <span className={s.encyclopediaPh}>[croquis : {imageNote}]</span>
         )}
       </span>
-      <span className={s.cellarEyebrow}>{eyebrow}</span>
-      <span className={s.cellarName} lang={lang}>
+      <span className={s.encyclopediaEyebrow}>{eyebrow}</span>
+      <span className={s.encyclopediaName} lang={lang}>
         {name}
       </span>
-      {sub && <span className={s.cellarSub}>{sub}</span>}
+      {sub && <span className={s.encyclopediaSub}>{sub}</span>}
     </button>
   );
 }
@@ -299,7 +305,7 @@ function Facts({ title, rows }: { title: string; rows: Array<[string, ReactNode]
   );
 }
 
-function Names({ names }: { names: CellarName[] }) {
+function Names({ names }: { names: EncyclopediaName[] }) {
   return (
     <ul className={s.names}>
       {names.map((n) => (
@@ -329,7 +335,7 @@ function UsedIn({
   openRecipe,
   openSearch,
 }: {
-  mentions: CellarMention[];
+  mentions: EncyclopediaMention[];
   name: string;
   /** « du ngò gai », « un huad » — what the see-all link says */
   of: string;
@@ -339,7 +345,7 @@ function UsedIn({
   const wide = useMedia("(min-width: 768px)");
   const found = mentions
     .map((m) => ({ m, r: recipes.find((r) => r.id === m.id) }))
-    .filter((x): x is { m: CellarMention; r: (typeof recipes)[number] } => !!x.r);
+    .filter((x): x is { m: EncyclopediaMention; r: (typeof recipes)[number] } => !!x.r);
   if (found.length === 0) return null;
   return (
     <section className={s.usedIn} aria-labelledby="used-in">
@@ -386,14 +392,14 @@ function IngredientPage({
   onAddToBasket,
 }: {
   sheet: IngredientSheet;
-  onView: (v: CellarView) => void;
+  onView: (v: EncyclopediaView) => void;
   openRecipe: () => void;
   openSearch: (query: string) => void;
   onAddToBasket: (items: Ingredient[], servings: number, baseServings: number) => void;
 }) {
   const plant = sheet.nature === "plant" && sheet.botany;
   // A sheet that cites another one gives a quick look at it before sending the reader there.
-  const nav: PeekNav = { openCellar: onView, openRecipe };
+  const nav: PeekNav = { openEncyclopedia: onView, openRecipe };
   return (
     <>
       <Tabs tab="ingredients" onView={onView} />
@@ -601,7 +607,7 @@ function UtensilPage({
   openSearch,
 }: {
   sheet: UtensilSheet;
-  onView: (v: CellarView) => void;
+  onView: (v: EncyclopediaView) => void;
   openRecipe: () => void;
   openSearch: (query: string) => void;
 }) {

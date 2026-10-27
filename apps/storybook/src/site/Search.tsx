@@ -3,8 +3,8 @@ import { FilterChips, Input, RecipeCard, Select } from "@atlas-gourmand/ui";
 import { Clock, Search as SearchIcon } from "lucide-react";
 import { Icon } from "../icons";
 import { pantry, recipes } from "./data";
-import { ingredientSheets, INGREDIENT_CATEGORIES, utensilSheets } from "./cellarData";
-import { CellarEntry, type CellarView } from "./Cellar";
+import { ingredientSheets, INGREDIENT_CATEGORIES, utensilSheets } from "./encyclopediaData";
+import { EncyclopediaEntry, type EncyclopediaView } from "./Encyclopedia";
 import s from "./site.module.css";
 
 /** Search text, folded: no case, no diacritics — « ngo » finds « Ngò gai ». */
@@ -15,13 +15,13 @@ export function Search({
   query,
   onQuery,
   openRecipe,
-  openCellar,
+  openEncyclopedia,
   isCooked,
 }: {
   query: string;
   onQuery: (q: string) => void;
   openRecipe: () => void;
-  openCellar: (v: CellarView) => void;
+  openEncyclopedia: (v: EncyclopediaView) => void;
   isCooked: (id: string) => boolean;
 }) {
   const [sel, setSel] = useState(["easy"]);
@@ -30,7 +30,7 @@ export function Search({
 
   const q = fold(query.trim());
   const hit = (...texts: Array<string | undefined>) => texts.some((t) => t && fold(t).includes(q));
-  // The cellar's sheets answer for what they're called anywhere — their name, their local
+  // The encyclopedia's sheets answer for what they're called anywhere — their name, their local
   // names, their species, the pantry's French name.
   const ingredients = q
     ? ingredientSheets.filter((i) =>
@@ -90,16 +90,16 @@ export function Search({
         {found.length === 0
           ? "Aucune recette ne répond à ça pour l'instant"
           : `${found.length} recette${found.length > 1 ? "s" : ""} sur la carte`}
-        {sheets > 0 && ` · ${sheets} fiche${sheets > 1 ? "s" : ""} au cellier`}
+        {sheets > 0 && ` · ${sheets} fiche${sheets > 1 ? "s" : ""} dans l'encyclopédie`}
       </div>
       {sheets > 0 && (
-        <section className={s.searchCellar} aria-labelledby="search-cellar">
-          <h2 className={s.blockTitle} id="search-cellar">
-            Au cellier
+        <section className={s.searchEncyclopedia} aria-labelledby="search-encyclopedia">
+          <h2 className={s.blockTitle} id="search-encyclopedia">
+            Dans l'encyclopédie
           </h2>
-          <div className={s.cellarGrid}>
+          <div className={s.encyclopediaGrid}>
             {ingredients.map((i) => (
-              <CellarEntry
+              <EncyclopediaEntry
                 key={i.ref}
                 name={i.name}
                 lang={i.lang}
@@ -107,11 +107,11 @@ export function Search({
                 sub={i.botany ? <i>{i.botany.species}</i> : pantry[i.ref]?.name}
                 image={i.drawing.src}
                 imageNote={i.name}
-                onOpen={() => openCellar({ tab: "ingredients", item: i.ref })}
+                onOpen={() => openEncyclopedia({ tab: "ingredients", item: i.ref })}
               />
             ))}
             {utensils.map((u) => (
-              <CellarEntry
+              <EncyclopediaEntry
                 key={u.id}
                 name={u.name}
                 lang={u.lang}
@@ -119,7 +119,7 @@ export function Search({
                 sub={u.region}
                 image={u.sketch.src}
                 imageNote={u.name}
-                onOpen={() => openCellar({ tab: "utensils", item: u.id })}
+                onOpen={() => openEncyclopedia({ tab: "utensils", item: u.id })}
               />
             ))}
           </div>

@@ -1,21 +1,21 @@
 import type { ReactNode } from "react";
 import { Peek, type PeekSheet } from "@atlas-gourmand/ui";
-import { ingredientSheets, INGREDIENT_CATEGORIES, utensilSheets } from "./cellarData";
+import { ingredientSheets, INGREDIENT_CATEGORIES, utensilSheets } from "./encyclopediaData";
 import { pantry, preparations, recipes } from "./data";
-import type { CellarView } from "./Cellar";
+import type { EncyclopediaView } from "./Encyclopedia";
 
 /*
  * Previews — the index card a word pulls out when the reader stops on it.
  *
- * Three things have one: a foodstuff with a sheet in the cellar, a utensil of the cellar,
+ * Three things have one: a foodstuff with a sheet in the encyclopedia, a utensil of the encyclopedia,
  * and a preparation — a base recipe of the journal another recipe calls for. One key finds
  * them all (a pantry ref or a utensil id), so the ingredient list, the shopping list and
  * the running texts ask the same question the same way.
  */
 
-/** Where a preview's link leads: a sheet of the cellar, or a recipe of the journal. */
+/** Where a preview's link leads: a sheet of the encyclopedia, or a recipe of the journal. */
 export interface PeekNav {
-  openCellar: (v: CellarView) => void;
+  openEncyclopedia: (v: EncyclopediaView) => void;
   /** The mockup only ever opens one recipe */
   openRecipe: () => void;
 }
@@ -27,7 +27,7 @@ export function peekOf(ref: string, nav: PeekNav): PeekSheet | undefined {
     const family = INGREDIENT_CATEGORIES[ingredient.category].replace(/s$/, "").toLowerCase();
     return {
       kind: "ingredient",
-      heading: `Cellier · ${family}`,
+      heading: `Encyclopédie · ${family}`,
       reference: `n° ${ingredient.record.number}`,
       name: ingredient.name,
       lang: ingredient.lang,
@@ -39,7 +39,7 @@ export function peekOf(ref: string, nav: PeekNav): PeekSheet | undefined {
           : []),
         { label: "Où le trouver", value: ingredient.peek.where },
       ],
-      onOpen: () => nav.openCellar({ tab: "ingredients", item: ingredient.ref }),
+      onOpen: () => nav.openEncyclopedia({ tab: "ingredients", item: ingredient.ref }),
     };
   }
 
@@ -47,7 +47,7 @@ export function peekOf(ref: string, nav: PeekNav): PeekSheet | undefined {
   if (utensil)
     return {
       kind: "utensil",
-      heading: "Cellier · ustensile",
+      heading: "Encyclopédie · ustensile",
       reference: `Objet n° ${utensil.record.number}`,
       name: utensil.name,
       lang: utensil.lang,
@@ -57,7 +57,7 @@ export function peekOf(ref: string, nav: PeekNav): PeekSheet | undefined {
         { label: "Si tu n'en as pas", value: utensil.peek.fallback },
         { label: "Où le trouver", value: utensil.peek.where },
       ],
-      onOpen: () => nav.openCellar({ tab: "utensils", item: utensil.id }),
+      onOpen: () => nav.openEncyclopedia({ tab: "utensils", item: utensil.id }),
     };
 
   const preparation = preparations.find((p) => p.ref === ref);

@@ -6,13 +6,21 @@ import s from "./site.module.css";
 
 // « shopping » has no menu entry: the shopping page is reached from the basket's drawer.
 export type ScreenId =
-  "home" | "recipe" | "map" | "explore" | "cellar" | "search" | "convert" | "profile" | "shopping";
+  | "home"
+  | "recipe"
+  | "map"
+  | "explore"
+  | "encyclopedia"
+  | "search"
+  | "convert"
+  | "profile"
+  | "shopping";
 
 const ITEMS: Array<[ScreenId, string]> = [
   ["home", "Accueil"],
   ["map", "Carte"],
   ["explore", "Explorer"],
-  ["cellar", "Le cellier"],
+  ["encyclopedia", "L'encyclopédie"],
   ["search", "Recherche"],
   ["convert", "Conversions"],
   ["profile", "Ton carnet"],

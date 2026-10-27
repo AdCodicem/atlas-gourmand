@@ -224,7 +224,7 @@
   color: var(--text-faint);
 }
 
-/* A foodstuff that has a sheet in the cellar: its name leads there. A dotted
+/* A foodstuff that has a sheet in the encyclopedia: its name leads there. A dotted
    underline in faded ink — the list must still read as a list, not as a page
    of links. */
 .link {

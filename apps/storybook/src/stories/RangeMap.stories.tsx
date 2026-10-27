@@ -9,7 +9,7 @@ const meta: Meta<typeof RangeMap> = {
       description: {
         component:
           "**Where something comes from, and where it lives** — a herb's wild range and the lands that grow it, " +
-          "the country a utensil is used in every day. The geography section of a cellar sheet.\n\n" +
+          "the country a utensil is used in every day. The geography section of an encyclopedia sheet.\n\n" +
           "**A range, not a list of countries.** Each area is drawn loosely in degrees (`[lon, lat]`, 8 to 16 points, " +
           "never across the antimeridian) and washed onto the map like watercolor: it spills over borders and onto the " +
           "sea, its edge is a **blur**, never a line. The wash lies **over the countries and the graticule** — inside an " +

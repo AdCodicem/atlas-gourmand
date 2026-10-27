@@ -34,7 +34,7 @@ export interface PeekSheet {
    * link reads « Voir la recette ».
    */
   kind?: PeekKind;
-  /** Header, left: where the card comes out of (« Cellier · herbe », « Carnet · recette de base ») */
+  /** Header, left: where the card comes out of (« Encyclopédie · herbe », « Carnet · recette de base ») */
   heading: string;
   /** Header, right, written as is (« n° 027 », « Objet n° 017 », « Việt Nam ») */
   reference?: string;
@@ -68,7 +68,7 @@ export interface PeekCardProps extends PeekSheet {
 
 /**
  * A quick look at something that has its own page — an ingredient or a utensil of the
- * cellar, a base recipe of the journal — without leaving the one being read.
+ * encyclopedia, a base recipe of the journal — without leaving the one being read.
  *
  * The word is underlined in dotted ink and followed by a small sign; stopping on it pulls a
  * ruled index card out of the file: where it comes from and its number, a flat thumbnail,

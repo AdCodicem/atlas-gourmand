@@ -6,7 +6,7 @@ import starAnisePlate from "../assets/drawings/star-anise.jpg";
 import noodleBasketSketch from "../assets/sketches/noodle-basket.jpg";
 
 const NGO_GAI: PeekSheet = {
-  heading: "Cellier · herbe",
+  heading: "Encyclopédie · herbe",
   reference: "n° 027",
   name: "Ngò gai",
   lang: "vi",
@@ -20,7 +20,7 @@ const NGO_GAI: PeekSheet = {
 };
 
 const NGO_RI: PeekSheet = {
-  heading: "Cellier · herbe",
+  heading: "Encyclopédie · herbe",
   reference: "n° 029",
   name: "Ngò rí",
   lang: "vi",
@@ -34,7 +34,7 @@ const NGO_RI: PeekSheet = {
 };
 
 const HOI: PeekSheet = {
-  heading: "Cellier · épice",
+  heading: "Encyclopédie · épice",
   reference: "n° 031",
   name: "Hồi",
   lang: "vi",
@@ -48,7 +48,7 @@ const HOI: PeekSheet = {
 };
 
 const THAO_QUA: PeekSheet = {
-  heading: "Cellier · épice",
+  heading: "Encyclopédie · épice",
   reference: "n° 033",
   name: "Thảo quả",
   lang: "vi",
@@ -62,7 +62,7 @@ const THAO_QUA: PeekSheet = {
 
 const VOT_TRUNG: PeekSheet = {
   kind: "utensil",
-  heading: "Cellier · ustensile",
+  heading: "Encyclopédie · ustensile",
   reference: "Objet n° 017",
   name: "Vợt trụng",
   lang: "vi",
@@ -99,17 +99,17 @@ const meta: Meta<typeof Peek> = {
     docs: {
       description: {
         component:
-          "**A quick look at something that has its own page** — a foodstuff or a utensil of the cellar, a base " +
+          "**A quick look at something that has its own page** — a foodstuff or a utensil of the encyclopedia, a base " +
           "recipe of the journal — without leaving the page being read. The word is underlined in dotted, faded ink " +
           "and followed by a small **sign**; stopping on it pulls a ruled index card out of the file.\n\n" +
-          "**The sign.** A little card for what has a sheet in the cellar; a **mortar and pestle** for a " +
+          "**The sign.** A little card for what has a sheet in the encyclopedia; a **mortar and pestle** for a " +
           '`kind="preparation"`, a base recipe another recipe calls for — it tells, right on the line, that this one ' +
           "isn't bought but made. The mortar is the one icon of the design system that doesn't come from Lucide, " +
           "which has none: it is drawn on the same 24 grid, with the same 1.75 pen line. Only what has a page gets " +
           "a sign and an underline — the onion and the water stay plain text.\n\n" +
           "**The card.** It is a pasted object, like the bristol `CatalogCard`: blue ruling, a red header rule, a tilt " +
           "drawn from the name (the same card always leans the same way) and a lifted shadow. Header: where it comes " +
-          "out of and its number (« Cellier · herbe », « n° 027 »). Then a **flat** thumbnail — the botanical plate, the " +
+          "out of and its number (« Encyclopédie · herbe », « n° 027 »). Then a **flat** thumbnail — the botanical plate, the " +
           "sketch, or the striped « [croquis : …] » placeholder —, the name in its own language, and the full page's " +
           "lede. Below, printed field names answered **by hand** (`--font-hand`, never under 17px), the handwriting " +
           "locked onto the ruling. One link at the foot: « Voir la fiche », « Voir la recette » for a preparation.\n\n" +
@@ -162,7 +162,7 @@ export const Step: Story = {
     docs: {
       description: {
         story:
-          "A recipe step that cites three things of the cellar and one preparation. Moving from one word to the " +
+          "A recipe step that cites three things of the encyclopedia and one preparation. Moving from one word to the " +
           "next changes card almost at once.",
       },
     },

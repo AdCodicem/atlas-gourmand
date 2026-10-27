@@ -154,7 +154,7 @@ export const recipes: DemoRecipe[] = [
     tags: [{ label: "Sans gluten", ink: "green" }, { label: "Frais" }],
     sketch: "ceviche et maïs",
   },
-  // The recipes the cellar's sheets cite, beyond the first six.
+  // The recipes the encyclopedia's sheets cite, beyond the first six.
   {
     id: "recaito",
     lang: "es",

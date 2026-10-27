@@ -47,7 +47,7 @@ const meta: Meta<typeof ShoppingList> = {
           "by `ref`) and pours what a **whole batch** takes in its place. Nobody makes two spoonfuls of dấm tỏi: it is " +
           "a jar, and a second one only when the line asks for more than the first gives. What the batch takes adds up " +
           "with what the recipes already brought.\n\n" +
-          "**Where to find it.** `onOpen` adds an arrow to the lines whose foodstuff has a sheet in the cellar " +
+          "**Where to find it.** `onOpen` adds an arrow to the lines whose foodstuff has a sheet in the encyclopedia " +
           "(`openable` says which): it opens the sheet on its « Où le trouver » section, where the partner addresses " +
           "are. The name stays the checkbox's label — a link inside it would check the line instead of following it.\n\n" +
           "**A quick look first.** `peek(ref)` returns a `PeekSheet` for the lines that have a sheet: the line then " +
@@ -140,7 +140,7 @@ export const WithPreviews: Story = {
     docs: {
       description: {
         story:
-          "Star anise and nuoc-mâm have a sheet in the cellar: their line ends on the little card. Hover it, " +
+          "Star anise and nuoc-mâm have a sheet in the encyclopedia: their line ends on the little card. Hover it, " +
           "focus it or tap it — the card's link is what opens the sheet.",
       },
     },
@@ -152,7 +152,7 @@ export const WithPreviews: Story = {
     peek: (ref) =>
       ref === "star-anise"
         ? {
-            heading: "Cellier · épice",
+            heading: "Encyclopédie · épice",
             reference: "n° 031",
             name: "Hồi",
             lang: "vi",
@@ -164,7 +164,7 @@ export const WithPreviews: Story = {
           }
         : ref === "fish-sauce"
           ? {
-              heading: "Cellier · condiment",
+              heading: "Encyclopédie · condiment",
               reference: "n° 034",
               name: "Nước mắm",
               lang: "vi",

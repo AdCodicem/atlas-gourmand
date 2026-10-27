@@ -14,7 +14,7 @@ import couscoussierSketch from "../assets/sketches/couscoussier.jpg";
 import noodleBasketSketch from "../assets/sketches/noodle-basket.jpg";
 
 /*
- * The cellar — « Le cellier »: the journal's sheets on the foodstuffs and the
+ * The encyclopedia — « L'encyclopédie »: the journal's sheets on the foodstuffs and the
  * utensils its recipes call for.
  *
  * An ingredient sheet IS a pantry entry, seen up close: it is keyed by the
@@ -25,7 +25,7 @@ import noodleBasketSketch from "../assets/sketches/noodle-basket.jpg";
  */
 
 /** A name the thing goes by somewhere — in its own language and spelling. */
-export interface CellarName {
+export interface EncyclopediaName {
   name: string;
   /** BCP 47 language of the name (« vi », « th », « es ») */
   lang?: string;
@@ -36,14 +36,14 @@ export interface CellarName {
 }
 
 /** The explorer's handwritten aside — first person, the only place it speaks as « je ». */
-export interface CellarNote {
+export interface EncyclopediaNote {
   title: string;
   text: string;
   signature?: string;
 }
 
 /** A recipe of the journal that calls for the thing, and the role it plays there. */
-export interface CellarMention {
+export interface EncyclopediaMention {
   /** Recipe id (`recipes`, data.ts) */
   id: string;
   /** One line — what the thing does in that recipe */
@@ -51,7 +51,7 @@ export interface CellarMention {
 }
 
 /** What a partner sells — the shop by id, the rest as `AddressBook` shows it. */
-export interface CellarOffer {
+export interface EncyclopediaOffer {
   /** Partner id (`partners`) */
   partner: string;
   product: string;
@@ -95,7 +95,7 @@ export const OFFER_KINDS: Record<OfferKind, { label: string; ink: TagInk }> = {
 };
 
 /** A drawing of the thing: an image whose notes are part of the drawing. */
-export interface CellarDrawing {
+export interface EncyclopediaDrawing {
   /** Image URL (imported through Vite); without it, the striped placeholder */
   src?: string;
   /** Alt text — it carries the drawing's notes, which a screen reader can't read in the image */
@@ -112,7 +112,7 @@ export const INGREDIENT_CATEGORIES: Record<IngredientCategory, string> = {
   condiment: "Condiments",
 };
 
-/** One sheet of the cellar's ingredient side. */
+/** One sheet of the encyclopedia's ingredient side. */
 export interface IngredientSheet {
   /** Pantry ref — the sheet IS this foodstuff */
   ref: string;
@@ -133,7 +133,7 @@ export interface IngredientSheet {
   nature: "plant" | "fermented" | "animal";
   botany?: { species: string; authority: string; family: string; habit: string; part: string };
   making?: string;
-  names: CellarName[];
+  names: EncyclopediaName[];
   areas: MapArea[];
   frame: RangeMapFrame;
   taste: string;
@@ -144,23 +144,23 @@ export interface IngredientSheet {
   season: string;
   choose: string;
   keep: string;
-  note: CellarNote;
+  note: EncyclopediaNote;
   /** The technical sheet under the drawing: the journal's record of where it was bought */
   record: { number: string; place: string; date: string };
-  drawing: CellarDrawing;
+  drawing: EncyclopediaDrawing;
   buy: {
     where: string;
     /** Units offered when adding it to the list by hand — `""` counts pieces */
     units: Array<Unit | "">;
     defaultQty: number;
     defaultUnit: Unit | "";
-    offers: CellarOffer[];
+    offers: EncyclopediaOffer[];
   };
   /** Ordered from indispensable to garnish — three at most are shown */
-  recipes: CellarMention[];
+  recipes: EncyclopediaMention[];
 }
 
-/** One sheet of the cellar's utensil side. */
+/** One sheet of the encyclopedia's utensil side. */
 export interface UtensilSheet {
   id: string;
   slugs: { fr: string };
@@ -176,7 +176,7 @@ export interface UtensilSheet {
   lede: string;
   /** What the preview card answers — a few words written for it, never a sentence of the sheet */
   peek: { fallback: string; where: string };
-  names: CellarName[];
+  names: EncyclopediaName[];
   history: string;
   areas: MapArea[];
   frame: RangeMapFrame;
@@ -186,7 +186,7 @@ export interface UtensilSheet {
   care: { before: string; after: string; store: string };
   /** « Si tu n'en as pas » */
   fallback: string;
-  note?: CellarNote;
+  note?: EncyclopediaNote;
   /** The bristol inventory card: the journal's record of the object */
   record: {
     number: string;
@@ -196,14 +196,14 @@ export interface UtensilSheet {
     state: string;
   };
   /** A semi-technical sketch whose handwritten notes are part of the drawing */
-  sketch: CellarDrawing;
-  buy: { where: string; offers: CellarOffer[] };
-  recipes: CellarMention[];
+  sketch: EncyclopediaDrawing;
+  buy: { where: string; offers: EncyclopediaOffer[] };
+  recipes: EncyclopediaMention[];
 }
 
-/** An item a recipe needs to be cooked — a utensil of the cellar when it has a `ref`. */
+/** An item a recipe needs to be cooked — a utensil of the encyclopedia when it has a `ref`. */
 export interface EquipmentItem {
-  /** Utensil id when the cellar has a sheet on it */
+  /** Utensil id when the encyclopedia has a sheet on it */
   ref?: string;
   /** French name as the recipe writes it */
   name: string;
@@ -212,7 +212,7 @@ export interface EquipmentItem {
 }
 
 /** The address book's offers for a sheet, ready for `AddressBook`. */
-export function offersOf(slug: string, offers: CellarOffer[]): PartnerOffer[] {
+export function offersOf(slug: string, offers: EncyclopediaOffer[]): PartnerOffer[] {
   return offers.map((o, i) => ({
     id: `${o.partner}-${i}`,
     partner: partners[o.partner] ?? o.partner,
@@ -226,7 +226,7 @@ export function offersOf(slug: string, offers: CellarOffer[]): PartnerOffer[] {
   }));
 }
 
-/* ===== The cellar's content =============================================
+/* ===== The encyclopedia's content =============================================
    Facts checked against sources (botanical references, encyclopedias, the
    trade's own sites); the journal's records — markets, dates, prices paid,
    anecdotes — are the explorer's, and fictional. */
@@ -1730,7 +1730,7 @@ export const utensilSheets: UtensilSheet[] = [
   },
 ];
 
-/** What each recipe needs to be cooked — the cellar's utensils carry a `ref`. */
+/** What each recipe needs to be cooked — the encyclopedia's utensils carry a `ref`. */
 export const recipeEquipment: Record<string, EquipmentItem[]> = {
   "pho-bo": [
     {

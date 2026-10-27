@@ -10,7 +10,7 @@ const meta: Meta<typeof AddressBook> = {
     docs: {
       description: {
         component:
-          "**Where to buy it** — the partner offers of a cellar sheet, laid out as the journal's address book, " +
+          "**Where to buy it** — the partner offers of an encyclopedia sheet, laid out as the journal's address book, " +
           "bound with a wire spiral down its left edge.\n\n" +
           "**One entry per offer**: the shop (fictional partners in the demo — never a real brand), what it sells of the " +
           "thing, the delivery, the kind of offer as a small capital label in a stamp ink (« Frais », « Surgelé », " +
