@@ -4,10 +4,12 @@ import { BasketButton } from "@atlas-gourmand/ui";
 import { Icon } from "../icons";
 import s from "./site.module.css";
 
-// « shopping » has no menu entry: the shopping page is reached from the basket's drawer.
+// « shopping » has no menu entry: the shopping page is reached from the basket's drawer;
+// « cook », the cooking mode, from the recipe's « Je cuisine » — it replaces the whole page.
 export type ScreenId =
   | "home"
   | "recipe"
+  | "cook"
   | "map"
   | "explore"
   | "encyclopedia"

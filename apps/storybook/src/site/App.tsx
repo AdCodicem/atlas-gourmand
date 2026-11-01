@@ -17,6 +17,7 @@ import { Profile } from "./Profile";
 import { Conversions } from "./Conversions";
 import { Encyclopedia, type EncyclopediaView } from "./Encyclopedia";
 import { Shopping } from "./Shopping";
+import { CookingMode } from "./CookingMode";
 import { batches, pantry, stampDate, startingBasket, stores, type CookedStamp } from "./data";
 import { peekOf } from "./peeks";
 import s from "./site.module.css";
@@ -61,6 +62,12 @@ export function App() {
     setEncyclopedia(v);
     go("encyclopedia");
   };
+  // What the cooking mode cooks: the lines picked on the recipe page and the servings.
+  const [cook, setCook] = useState<{ picked: Ingredient[]; servings: number }>();
+  const openCook = (picked: Ingredient[], servings: number) => {
+    setCook({ picked, servings });
+    go("cook");
+  };
   const [query, setQuery] = useState("");
   const openSearch = (q: string) => {
     setQuery(q);
@@ -89,6 +96,20 @@ export function App() {
         openRecipe,
       }),
   };
+  // The cooking mode takes the whole window: no header, no footer, nothing but the recipe.
+  if (screen === "cook")
+    return (
+      <CookingMode
+        recipeId={RECIPE_ID}
+        title="Phở bò"
+        picked={cook?.picked}
+        servings={cook?.servings ?? 4}
+        baseServings={4}
+        stamped={cooked.find((c) => c.id === RECIPE_ID)}
+        onStamp={() => stamp(RECIPE_ID)}
+        onExit={() => go("recipe")}
+      />
+    );
   return (
     <div className={s.site}>
       <Header
@@ -106,6 +127,7 @@ export function App() {
           onStamp={() => stamp(RECIPE_ID)}
           onAddToBasket={fill}
           openEncyclopedia={openEncyclopedia}
+          onCook={openCook}
         />
       )}
       {screen === "map" && <MapScreen openRecipe={openRecipe} />}

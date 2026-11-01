@@ -14,10 +14,10 @@ import {
   Waypoint,
   type Ingredient,
 } from "@atlas-gourmand/ui";
-import { Clock, Pencil, ShoppingBasket, Stamp as StampIcon } from "lucide-react";
+import { ChefHat, Clock, Pencil, ShoppingBasket, Stamp as StampIcon } from "lucide-react";
 import { Icon } from "../icons";
 import hoanKiem from "../assets/photos/hoan-kiem.jpg";
-import { ingredientGroups, pantry, preparations, steps, type CookedStamp } from "./data";
+import { carnetTip, ingredientGroups, pantry, preparations, steps, type CookedStamp } from "./data";
 import { recipeEquipment, recipeTechniques } from "./encyclopediaData";
 import type { EncyclopediaView } from "./Encyclopedia";
 import { linked, peekOf, type PeekNav } from "./peeks";
@@ -36,6 +36,7 @@ export function Recipe({
   onStamp,
   onAddToBasket,
   openEncyclopedia,
+  onCook,
 }: {
   go: (s: ScreenId) => void;
   stamped?: CookedStamp;
@@ -43,6 +44,8 @@ export function Recipe({
   onAddToBasket: (items: Ingredient[], servings: number, baseServings: number) => void;
   /** Opens a sheet of the encyclopedia — an ingredient's name, a utensil */
   openEncyclopedia: (v: EncyclopediaView) => void;
+  /** « Je cuisine »: the cooking mode, with the lines picked here and the servings */
+  onCook: (picked: Ingredient[], servings: number) => void;
 }) {
   const equipment = recipeEquipment[RECIPE_ID] ?? [];
   const techniques = recipeTechniques[RECIPE_ID] ?? [];
@@ -95,6 +98,16 @@ export function Recipe({
             bouillon brûlant.
           </p>
           <div className={s.recipeNote}>difficulté : ça se mérite, mais ça se fait !</div>
+          {/* The way into the cooking mode: secondary — the page's vermilion button fills the basket. */}
+          <div className={s.recipeCook}>
+            <Button
+              variant="secondary"
+              icon={<Icon icon={ChefHat} />}
+              onClick={() => onCook(picked, n)}
+            >
+              Je cuisine
+            </Button>
+          </div>
         </div>
       </header>
 
@@ -229,8 +242,7 @@ export function Recipe({
           </Card>
           <Card dashed tilt={-1} className={s.recipeTip}>
             <span className={s.tip}>
-              Astuce du carnet : ajoute l'anis étoilé en fin de cuisson, jamais avant — il devient
-              amer.
+              Astuce du carnet : {carnetTip.charAt(0).toLowerCase() + carnetTip.slice(1)}
             </span>
           </Card>
         </div>

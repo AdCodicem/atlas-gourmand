@@ -95,3 +95,9 @@
     padding-bottom: 26px;
   }
 }
+
+/* The image the gesture needs: right under the instruction, at its measure. */
+.figure {
+  margin-top: 12px;
+  max-width: 60ch;
+}

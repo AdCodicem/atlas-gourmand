@@ -129,6 +129,11 @@ const MARK = /\[\[([a-z0-9-]+)\|([^\]]+)\]\]/g;
  * A text of the data with its marks turned into previews. A mark whose key has no page
  * reads as its plain words: the text never shows its brackets.
  */
+/** The text with its marks read as their plain words — where nothing opens a preview (the cooking mode). */
+export function plain(text: string): string {
+  return text.replace(MARK, (_whole, _ref, words: string) => words);
+}
+
 export function linked(text: string, nav: PeekNav): ReactNode {
   const parts: ReactNode[] = [];
   let last = 0;

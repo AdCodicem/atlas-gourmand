@@ -2,6 +2,7 @@ import { addToBasket, AISLES, storeLayout, WORLD_ZONES } from "@atlas-gourmand/u
 import type {
   BasketLine,
   Batch,
+  CutGaugeProps,
   IngredientGroup,
   MapInk,
   Pantry,
@@ -560,6 +561,88 @@ export const steps: Array<RecipeStep & { body: string }> = [
   {
     title: "Le dressage",
     body: "Tranches de bœuf cru [[slice-against-grain|taillées contre le fil]], posées sur les nouilles — le bouillon brûlant les saisit. [[scallion|Ciboule]] [[slice-thin|émincée]], [[cilantro|coriandre]], citron vert, un filet de [[garlic-vinegar|dấm tỏi]] si tu en as, et sers sans attendre.",
+  },
+];
+
+/** The journal's tip for the phở, written once: on the recipe page and on its step in the cooking mode. */
+export const carnetTip = "Ajoute l'anis étoilé en fin de cuisson, jamais avant — il devient amer.";
+
+/** A cut the cooking mode draws life size, by its gesture's id. */
+export interface CookCut {
+  /** The gesture's sheet (`techniqueSheets`) */
+  technique: string;
+  /** What it is done to, in the step's words (« le bœuf », « la ciboule ») */
+  what: string;
+  gauge: Pick<CutGaugeProps, "shape" | "section" | "length" | "thickness" | "angle">;
+}
+
+/**
+ * What the cooking mode adds to a step, index for index with `steps`: its timer (a structured
+ * duration, never read out of the text), what it uses (pantry refs, scaled from the selection
+ * the cook made on the recipe page), the journal's tip when it belongs to that step, and the
+ * cuts it asks for, drawn life size.
+ */
+export interface CookStep {
+  timer?: { seconds: number; label: string };
+  uses: string[];
+  tip?: string;
+  cuts?: CookCut[];
+}
+
+/** The two slices of the phở, as a gauge draws them: a plate of the slice's face and thickness. */
+export const phoCuts: Record<string, CookCut> = {
+  "slice-against-grain": {
+    technique: "slice-against-grain",
+    what: "le bœuf",
+    gauge: { shape: "plate", section: 40, thickness: [1, 2] },
+  },
+  "slice-thin": {
+    technique: "slice-thin",
+    what: "la ciboule",
+    gauge: { shape: "plate", section: 10, thickness: [2, 3] },
+  },
+};
+
+/** The lines of the ingredient list whose `prep` is a cut: the mise en place shows its gauge. */
+export const prepCuts: Record<string, string> = {
+  "beef-shank": "slice-against-grain",
+  scallion: "slice-thin",
+};
+
+export const cookSteps: CookStep[] = [
+  {
+    timer: { seconds: 3 * 3600, label: "3 h" },
+    uses: [
+      "marrow-bone",
+      "beef-short-rib",
+      "water",
+      "onion",
+      "ginger",
+      "star-anise",
+      "cinnamon-stick",
+      "black-cardamom",
+    ],
+    tip: carnetTip,
+  },
+  { uses: ["fish-sauce", "soy-sauce"] },
+  { timer: { seconds: 30, label: "30 s" }, uses: ["banh-pho-noodles"] },
+  {
+    uses: [
+      "beef-shank",
+      "egg",
+      "scallion",
+      "cilantro",
+      "thai-basil",
+      "culantro",
+      "bean-sprouts",
+      "lime",
+      "garlic-vinegar",
+      "birds-eye-chili",
+      "cayenne-pepper",
+      "hoisin-sauce",
+      "sriracha",
+    ],
+    cuts: [phoCuts["slice-against-grain"], phoCuts["slice-thin"]],
   },
 ];
 

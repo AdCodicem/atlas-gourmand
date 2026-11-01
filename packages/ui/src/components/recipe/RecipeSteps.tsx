@@ -12,6 +12,12 @@ export interface RecipeStep {
   /** Handwritten aside: what was learned on the spot, never one more instruction */
   note?: string;
   /**
+   * An image the gesture needs to be understood (the fold of a dumpling, the color a roux
+   * should reach): part of the instruction, shown right under it — and kept in the cooking
+   * mode, where `aside` is not.
+   */
+  figure?: ReactNode;
+  /**
    * Object pasted onto the step — the gesture shown in a photo (`Polaroid`), the anecdote
    * that deserves its own sheet (`StoryCard`). Laid under the instruction, outside its
    * measure: it carries its own width.
@@ -52,6 +58,7 @@ export function RecipeSteps({ steps = [], start = 1, style }: RecipeStepsProps) 
             )}
             {/* `body` accepts JSX (an emphasis, a link): never a <p>. */}
             <div className={styles.text}>{step.body}</div>
+            {step.figure && <div className={styles.figure}>{step.figure}</div>}
             {step.note && <p className={styles.note}>{step.note}</p>}
             {step.aside && <div className={styles.aside}>{step.aside}</div>}
           </div>
