@@ -24,6 +24,7 @@ pnpm workspaces (Node ≥ 20, `packageManager: pnpm`):
 - `pnpm install` — install all workspace deps
 - `pnpm build` — build all packages (`packages/ui` → Vite library mode: ESM + CJS + `index.d.ts` + `dist/styles.css`)
 - `pnpm test` — Vitest (jsdom + Testing Library) in `packages/ui`
+- `pnpm test:stories` — every story rendered in headless Chromium (Vitest browser mode + `@storybook/addon-vitest`), play functions included. Needs Playwright's browser once per Playwright version: `pnpm --filter atlas-gourmand-storybook exec playwright install chromium`
 - `pnpm typecheck` — strict TS check of `packages/ui` and `apps/storybook`. The Storybook half resolves `@atlas-gourmand/ui` through the package's built `dist/index.d.ts` (unlike the dev server, which aliases the source): after changing a public type, run `pnpm --filter @atlas-gourmand/ui build` first, or it fails on stale types
 - `pnpm lint` / `pnpm format` — ESLint flat config / Prettier
 - `pnpm storybook` — Storybook dev server on :6006 (aliases `@atlas-gourmand/ui` to source for hot reload — no pre-build needed)
