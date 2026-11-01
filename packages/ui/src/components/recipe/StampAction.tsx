@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Button } from "../core/Button";
 import { Stamp, type StampInk, type StampShape } from "../stamps/Stamp";
 import styles from "./StampAction.module.css";
@@ -70,24 +70,24 @@ export function StampAction({
   const done = stamped ?? own;
 
   // The strike only plays on the transition: reopening an already stamped recipe shows
-  // the stamp in place, without replaying the gesture.
-  const mounted = useRef(false);
+  // the stamp in place, without replaying the gesture. The transition is caught during
+  // render, against the last `done` seen, so the stamp and the leaving prompt come in
+  // the same frame.
+  const [seen, setSeen] = useState(done);
   const [struck, setStruck] = useState(false);
-  useEffect(() => {
-    if (!mounted.current) {
-      mounted.current = true;
-      return;
-    }
-    if (done) setStruck(true);
-  }, [done]);
-
   const [leaving, setLeaving] = useState(false);
+  if (done !== seen) {
+    setSeen(done);
+    if (done) {
+      setStruck(true);
+      setLeaving(true);
+    }
+  }
   useEffect(() => {
-    if (!struck) return;
-    setLeaving(true);
+    if (!leaving) return;
     const t = setTimeout(() => setLeaving(false), LEAVE_MS);
     return () => clearTimeout(t);
-  }, [struck]);
+  }, [leaving]);
 
   // The date freezes when the block is displayed: the same rendering from one end of
   // the visit to the other, and a parent that wants its own passes `note`.

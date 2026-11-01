@@ -174,6 +174,7 @@ export function IngredientList({
             <span className={styles.dot} />
           </span>
           {qtyCell(s)}
+          {/* Not rendered between flex items, but the radio's name needs it: « 2 piments oiseau ». */}{" "}
           <span>
             {s.name ?? o.name}
             {nuances(o)}

@@ -202,7 +202,12 @@ function EncyclopediaIndex({
   const [picked, setPicked] = useState<string[]>([]);
   const toggle = (id: string) =>
     setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
-  useEffect(() => setPicked([]), [tab]);
+  // Another tab, other categories: the filter starts empty, from the same render.
+  const [pickedTab, setPickedTab] = useState(tab);
+  if (pickedTab !== tab) {
+    setPickedTab(tab);
+    setPicked([]);
+  }
 
   const categories =
     tab === "ingredients"

@@ -88,7 +88,9 @@ describe("StoryCard", () => {
     const { container } = render(<StoryCard>{STORY}</StoryCard>);
     const id = container.querySelector("filter")?.getAttribute("id") ?? "";
     expect(id).toMatch(/^sc[a-zA-Z0-9]+$/);
-    expect(container.innerHTML).toContain(`url(#${id})`);
+    // CSSOM serializes a url() quoted, as browsers do: the value was parsed, not just kept.
+    const crumple = container.querySelector<HTMLElement>("[style*=filter]");
+    expect(crumple?.style.filter).toBe(`url("#${id}")`);
   });
 
   it("puts no fastener by default, tape at the top otherwise", () => {

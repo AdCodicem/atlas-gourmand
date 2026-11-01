@@ -131,37 +131,40 @@ export function AisleRoute({
   // shown changes or the list is resized — never on the render its own drawing causes.
   const [path, setPath] = useState<string | null>(null);
   const draw = useRef<() => void>(() => {});
-  draw.current = () => {
-    const root = trail.current;
-    if (!root) return;
-    const marks = [...root.querySelectorAll<HTMLElement>("[data-stop]")];
-    const start = root.querySelector<HTMLElement>("[data-start]");
-    const finish = root.querySelector<HTMLElement>("[data-finish]");
-    if (!marks.length || !start || !finish) return setPath(null);
-    // Not laid out (a hidden tab, a test DOM): nothing to measure.
-    if (!root.getBoundingClientRect().height) return;
-    const box = root.getBoundingClientRect();
-    const mid = (el: HTMLElement) => {
-      const r = el.getBoundingClientRect();
-      return { x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2 };
+  // Refreshed after each render, before the effect below calls it: never written during render.
+  useLayoutEffect(() => {
+    draw.current = () => {
+      const root = trail.current;
+      if (!root) return;
+      const marks = [...root.querySelectorAll<HTMLElement>("[data-stop]")];
+      const start = root.querySelector<HTMLElement>("[data-start]");
+      const finish = root.querySelector<HTMLElement>("[data-finish]");
+      if (!marks.length || !start || !finish) return setPath(null);
+      // Not laid out (a hidden tab, a test DOM): nothing to measure.
+      if (!root.getBoundingClientRect().height) return;
+      const box = root.getBoundingClientRect();
+      const mid = (el: HTMLElement) => {
+        const r = el.getBoundingClientRect();
+        return { x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2 };
+      };
+      const x0 = mid(marks[0]).x;
+      const pts = [
+        { x: x0, y: start.getBoundingClientRect().bottom - box.top - 2 },
+        ...marks.map(mid),
+        { x: x0, y: finish.getBoundingClientRect().top - box.top + 1 },
+      ];
+      let d = `M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1];
+        const b = pts[i];
+        const h = (b.y - a.y) / 3;
+        const w1 = ((hashStr(`${layout.id}:${i}`) % 17) - 8) * 1.1;
+        const w2 = ((hashStr(`${i}:${layout.id}`) % 17) - 8) * 1.1;
+        d += ` C${(a.x + w1).toFixed(1)} ${(a.y + h).toFixed(1)} ${(b.x + w2).toFixed(1)} ${(b.y - h).toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+      }
+      setPath(d);
     };
-    const x0 = mid(marks[0]).x;
-    const pts = [
-      { x: x0, y: start.getBoundingClientRect().bottom - box.top - 2 },
-      ...marks.map(mid),
-      { x: x0, y: finish.getBoundingClientRect().top - box.top + 1 },
-    ];
-    let d = `M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
-    for (let i = 1; i < pts.length; i++) {
-      const a = pts[i - 1];
-      const b = pts[i];
-      const h = (b.y - a.y) / 3;
-      const w1 = ((hashStr(`${layout.id}:${i}`) % 17) - 8) * 1.1;
-      const w2 = ((hashStr(`${i}:${layout.id}`) % 17) - 8) * 1.1;
-      d += ` C${(a.x + w1).toFixed(1)} ${(a.y + h).toFixed(1)} ${(b.x + w2).toFixed(1)} ${(b.y - h).toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
-    }
-    setPath(d);
-  };
+  });
   useLayoutEffect(() => draw.current(), [items, layout, held, folded, autoFolded, takenOpen]);
   useEffect(() => {
     const root = trail.current;

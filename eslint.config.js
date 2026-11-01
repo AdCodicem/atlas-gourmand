@@ -26,7 +26,8 @@ export default tseslint.config(
     files: ["**/*.{ts,tsx}"],
     plugins: { react, "react-hooks": reactHooks },
     languageOptions: { globals: { ...globals.browser } },
-    settings: { react: { version: "detect" } },
+    // ESLint 10 dropped context.getFilename(), which eslint-plugin-react's "detect" still calls.
+    settings: { react: { version: "18.3" } },
     rules: {
       ...react.configs.flat.recommended.rules,
       ...react.configs.flat["jsx-runtime"].rules,

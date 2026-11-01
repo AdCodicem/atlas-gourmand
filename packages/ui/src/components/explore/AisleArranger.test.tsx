@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { describe, expect, it } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -23,7 +23,9 @@ const SUPER = storeLayout({ id: "super", name: "Mon supermarché", kind: "classi
 let latest: StoreLayout = SUPER;
 function Harness({ initial = SUPER }: { initial?: StoreLayout }) {
   const [layout, setLayout] = useState(initial);
-  latest = layout;
+  useEffect(() => {
+    latest = layout;
+  });
   return (
     <AisleArranger
       items={BASKET}

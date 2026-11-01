@@ -296,6 +296,7 @@ describe("Photo", () => {
     expect(crumple).toBeNull();
     const id = figure.querySelector("filter")?.getAttribute("id") ?? "";
     expect(id).toMatch(/^ph[a-zA-Z0-9]+$/);
-    expect(fibers?.style.filter).toBe(`url(#${id})`);
+    // CSSOM serializes a url() quoted, as browsers do.
+    expect(fibers?.style.filter).toBe(`url("#${id}")`);
   });
 });

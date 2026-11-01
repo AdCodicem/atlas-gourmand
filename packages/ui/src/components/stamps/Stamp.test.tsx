@@ -43,7 +43,7 @@ describe("Stamp", () => {
       </Stamp>,
     );
     expect(marks(container)).toHaveLength(1);
-    expect(marks(container)[0].getAttribute("style")).toContain(`filter: url(#`);
+    expect(marks(container)[0].getAttribute("style")).toContain(`filter: url("#`);
     const { container: heavy } = render(
       <Stamp countryCode="VN" country="Việt Nam" worn="heavy">
         {sym}
@@ -51,7 +51,7 @@ describe("Stamp", () => {
     );
     expect(heavy.querySelectorAll("filter")).toHaveLength(4); // stamp + symbol, ink + ghost
     expect(marks(heavy)).toHaveLength(2);
-    expect(marks(heavy).every((m) => m.getAttribute("style")?.includes("filter: url(#"))).toBe(
+    expect(marks(heavy).every((m) => m.getAttribute("style")?.includes('filter: url("#'))).toBe(
       true,
     );
     const { container: clean } = render(

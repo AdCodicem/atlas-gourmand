@@ -9,7 +9,7 @@ export default defineConfig({
       tsconfigPath: "./tsconfig.json",
       include: ["src"],
       exclude: ["src/**/*.test.*"],
-      rollupTypes: true,
+      bundleTypes: true,
     }),
   ],
   build: {
