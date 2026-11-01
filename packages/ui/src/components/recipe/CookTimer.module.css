@@ -47,8 +47,12 @@
 
 /* The countdown is a button that reads as text: tapping it opens the adjuster. The dotted
    underline is the journal's sign for « there is more here ». */
+/* A button centers its text by itself, a span doesn't: both are flex boxes, so the countdown
+   sits in the middle of its 44 px whether it can be tapped or not. */
 .time {
+  display: inline-flex;
   flex: 0 0 auto;
+  align-items: center;
   min-height: var(--hit-target);
   padding: 0;
   border: none;
