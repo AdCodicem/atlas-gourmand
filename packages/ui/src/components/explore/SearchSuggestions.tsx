@@ -31,8 +31,10 @@ export interface SuggestionGroup {
 /**
  * What the words typed in a search field could mean, as you type: an ingredient (« avec », or
  * « sans » in a red pill), a protein, a place, a course, a recipe — each a filter in one
- * click, with what it would show. The last line keeps the words as they are, to search the
- * whole text. Laid under the field by its host (`position: absolute` on a positioned parent).
+ * click, with what it would show. A line keeps the words as they are, to search the whole text;
+ * `filters` closes the list with a way to the full search and its filters — the only line when
+ * nothing is typed yet. Laid under the field by its host (`position: absolute` on a positioned
+ * parent).
  * @startingPoint section="Explore" subtitle="Suggestions under a search field: filters to pick as you type" viewport="560x420"
  */
 export interface SearchSuggestionsProps {
@@ -41,6 +43,8 @@ export interface SearchSuggestionsProps {
   query: string;
   /** Searches the words as they are (Enter does it too, on the field) */
   onFree: () => void;
+  /** A last line to the full search, with its filters — default label « Recherche avancée » */
+  filters?: { label?: string; onOpen: () => void };
   /** The list's accessible name — default « Suggestions » */
   label?: string;
   id?: string;
@@ -52,13 +56,15 @@ export function SearchSuggestions({
   groups,
   query,
   onFree,
+  filters,
   label = "Suggestions",
   id,
   className,
   style,
 }: SearchSuggestionsProps) {
   const shown = groups.filter((g) => g.items.length > 0);
-  if (!shown.length) return null;
+  const free = query.trim().length > 0;
+  if (!shown.length && !free && !filters) return null;
   return (
     <div
       id={id}
@@ -96,17 +102,42 @@ export function SearchSuggestions({
           ))}
         </div>
       ))}
-      <button type="button" className={styles.free} onClick={onFree}>
-        {/* Tabler's search */}
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" />
-          <path d="M21 21l-6 -6" />
-        </svg>
-        <span>Chercher « {query.trim()} » dans tout le texte</span>
-        <span className={styles.key} aria-hidden="true">
-          Entrée
-        </span>
-      </button>
+      {free && (
+        <button type="button" className={styles.free} onClick={onFree}>
+          {/* Tabler's search */}
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" />
+            <path d="M21 21l-6 -6" />
+          </svg>
+          <span>Chercher « {query.trim()} » dans tout le texte</span>
+          <span className={styles.key} aria-hidden="true">
+            Entrée
+          </span>
+        </button>
+      )}
+      {filters && (
+        <button type="button" className={styles.free} onClick={filters.onOpen}>
+          {/* Tabler's adjustments-horizontal */}
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+            <path d="M4 6l8 0" />
+            <path d="M16 6l4 0" />
+            <path d="M6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+            <path d="M4 12l2 0" />
+            <path d="M10 12l10 0" />
+            <path d="M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+            <path d="M4 18l11 0" />
+            <path d="M19 18l1 0" />
+          </svg>
+          <span>{filters.label ?? "Recherche avancée"}</span>
+          {/* Tabler's arrow-right */}
+          <svg className={styles.arrow} viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12l14 0" />
+            <path d="M13 18l6 -6" />
+            <path d="M13 6l6 6" />
+          </svg>
+        </button>
+      )}
     </div>
   );
 }

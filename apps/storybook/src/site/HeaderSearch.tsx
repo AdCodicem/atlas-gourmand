@@ -1,0 +1,125 @@
+import { useState } from "react";
+import { foldText, Input, SearchSuggestions, type FacetSelection } from "@atlas-gourmand/ui";
+import { IconSearch, IconX } from "@tabler/icons-react";
+import { Icon } from "../icons";
+import { suggestionGroups, useSearchFacets } from "./searchSuggest";
+import s from "./site.module.css";
+
+/**
+ * The menu's search field — the site's only way into the search. As you type, the same
+ * suggestions as the Search screen's; picking one, or Enter, opens the Search screen with that
+ * filter ticked, or with the words typed. The list always ends on « Recherche avancée »,
+ * the way to the full faceted search — the list's only line while nothing is typed, and Enter on
+ * an empty field goes there too.
+ */
+export function HeaderSearch({
+  sel,
+  isCooked,
+  onPick,
+  onSubmit,
+  onFilters,
+  openRecipe,
+  onClose,
+  autoFocus,
+}: {
+  /** The Search screen's selection, so the counts tell what a pick would show there */
+  sel: FacetSelection;
+  isCooked: (id: string) => boolean;
+  /** A suggestion was picked: the change to make to the selection */
+  onPick: (change: (cur: FacetSelection) => FacetSelection) => void;
+  /** Enter, or « Chercher « … » dans tout le texte »: the words as they are */
+  onSubmit: (text: string) => void;
+  /** « Recherche avancée », or Enter on an empty field: the Search screen as it is */
+  onFilters: () => void;
+  openRecipe: () => void;
+  /** Folds the field back into its magnifier — none in the burger menu, where it stays open */
+  onClose?: () => void;
+  autoFocus?: boolean;
+}) {
+  const [text, setText] = useState("");
+  // the list shows while the field (or the list itself) has the focus
+  const [focused, setFocused] = useState(false);
+  const [listOff, setListOff] = useState(false);
+  const { facets } = useSearchFacets(isCooked);
+  const done = () => {
+    setText("");
+    setListOff(false);
+  };
+  const submit = () => {
+    if (text.trim()) onSubmit(text);
+    else onFilters();
+    done();
+  };
+  const groups = suggestionGroups({
+    q: foldText(text.trim()),
+    sel,
+    facets,
+    pick: (change) => {
+      onPick(change);
+      done();
+    },
+    openRecipe: () => {
+      openRecipe();
+      done();
+    },
+  });
+  // In the burger menu the way to the filters is a line of the menu: the list waits for words.
+  const showList = focused && !listOff && (onClose !== undefined || text.trim().length > 0);
+
+  return (
+    <div
+      className={s.headerSearchField}
+      onFocus={() => setFocused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
+      }}
+    >
+      <Input
+        icon={<Icon icon={IconSearch} />}
+        type="search"
+        aria-label="Rechercher une recette"
+        placeholder="Un plat, un pays, un ingrédient…"
+        autoComplete="off"
+        autoFocus={autoFocus}
+        value={text}
+        onChange={(e) => {
+          setText(e.target.value);
+          setListOff(false);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") submit();
+          else if (e.key === "Escape") {
+            // first the list, then the field itself
+            if (showList) setListOff(true);
+            else onClose?.();
+          }
+        }}
+        style={{ flex: "1 1 auto", minWidth: 0 }}
+      />
+      {onClose && (
+        <button
+          type="button"
+          className={s.headerSearchClose}
+          aria-label="Fermer la recherche"
+          onClick={onClose}
+        >
+          <Icon icon={IconX} size={20} />
+        </button>
+      )}
+      {showList && (
+        <SearchSuggestions
+          className={s.headerSuggest}
+          groups={groups}
+          query={text}
+          onFree={submit}
+          filters={{
+            onOpen: () => {
+              onFilters();
+              done();
+            },
+          }}
+        />
+      )}
+    </div>
+  );
+}

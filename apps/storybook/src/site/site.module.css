@@ -65,7 +65,7 @@
   }
 }
 
-/* Full nav: it only reappears at 1024, where the 7 links fit without
+/* Full nav: it only reappears at 1024, where the 6 links fit without
    squeezing the wordmark — on one line each, tighter until 1280. */
 .nav {
   display: none;
@@ -134,6 +134,92 @@
   .burger {
     display: none;
   }
+}
+
+/* The menu's search. Wide, a magnifier beside the basket unfolds the field over the links — the
+   header keeps its width and its height; narrow, the field heads the burger menu. */
+.searchToggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--hit-target);
+  height: var(--hit-target);
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out);
+}
+.searchToggle:hover {
+  background: var(--surface-inset);
+}
+/* On the Search screen (and a recipe opened from it), the magnifier stands for the menu entry it
+   replaced: filled like an active link. */
+.searchToggleOn {
+  background: var(--surface-inset);
+  color: var(--text-body);
+}
+.searchToggle:focus-visible,
+.headerSearchClose:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+/* Beside the basket, the two read as one pair of tools: the bar's gap is taken back on the right,
+   leaving 4px between their hit areas. */
+@media (min-width: 1024px) {
+  .searchToggle {
+    display: inline-flex;
+    margin-left: -12px;
+    margin-right: -16px;
+  }
+}
+@media (min-width: 1280px) {
+  .searchToggle {
+    margin-right: -28px;
+  }
+}
+.headerSearch {
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+  margin-left: auto;
+}
+.headerSearchField {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  max-width: 560px;
+}
+.headerSearchClose {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--hit-target);
+  height: var(--hit-target);
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-md);
+  color: var(--text-body);
+  cursor: pointer;
+}
+.headerSuggest {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 25;
+}
+.drawerSearch {
+  padding-block: 12px 0;
+}
+.drawerFilters {
+  gap: 10px;
+  border-bottom: 1px dashed var(--line-soft);
 }
 
 /* Navigation drawer — opaque paper, no scrim and no blur. */

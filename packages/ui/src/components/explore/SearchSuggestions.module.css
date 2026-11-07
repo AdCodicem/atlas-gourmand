@@ -105,6 +105,16 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* Nothing typed yet: the way to the full search is the only line, with no rule above it. */
+.root:has(> .free:first-child) {
+  padding-top: 0;
+}
+.root > .free:first-child {
+  border-top: 0;
+}
+.arrow {
+  margin-left: auto;
+}
 .key {
   margin-left: auto;
   font-size: 12px;

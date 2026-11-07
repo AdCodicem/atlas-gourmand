@@ -13,7 +13,9 @@ const meta: Meta<typeof SearchSuggestions> = {
           "what it would show: an ingredient (« avec », or « sans » in a small red pill), a protein (« poulet » " +
           "calls up Volaille), a place with where it belongs, a course, a recipe set in the display face. Picking " +
           "one ticks it and empties the field.\n\n" +
-          "The last line keeps the words as they are, to search the whole text — Enter does the same.",
+          "A line keeps the words as they are, to search the whole text — Enter does the same. `filters` closes the " +
+          "list with « Recherche avancée », the way to the full faceted search: the header's field always " +
+          "offers it, and it is the list's only line while nothing is typed (`NothingTyped`).",
       },
     },
   },
@@ -34,6 +36,7 @@ export const Typing: Story = {
   args: {
     query: "por",
     onFree: noop,
+    filters: { onOpen: noop },
     groups: [
       {
         id: "ingredient",
@@ -86,4 +89,9 @@ export const Typing: Story = {
       },
     ],
   },
+};
+
+export const NothingTyped: Story = {
+  name: "Nothing typed",
+  args: { query: "", onFree: noop, groups: [], filters: { onOpen: noop } },
 };

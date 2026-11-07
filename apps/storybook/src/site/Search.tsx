@@ -1,4 +1,12 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type Dispatch,
+  type ReactNode,
+  type SetStateAction,
+} from "react";
 import {
   ActiveFilters,
   Button,
@@ -20,25 +28,22 @@ import {
   TermFacet,
   toggleValue,
   treeState,
-  indexTree,
   type ActiveFilterGroup,
   type FacetOption,
   type FacetSelection,
   type FacetTreeItem,
-  type SuggestionGroup,
   type TermChoice,
   type TreeNode,
 } from "@atlas-gourmand/ui";
 import { IconSearch, IconX } from "@tabler/icons-react";
 import { Icon } from "../icons";
-import { pantry, recipes, regionCoords, SEARCH_CONTINENTS, type DemoRecipe } from "./data";
+import { pantry, recipes, regionCoords, type DemoRecipe } from "./data";
 import { ingredientSheets, INGREDIENT_CATEGORIES, utensilSheets } from "./encyclopediaData";
 import { EncyclopediaEntry, type EncyclopediaView } from "./Encyclopedia";
 import { FACET_ICONS, PlaceOutline, repeat, SIGNS } from "./facetIcons";
 import {
   AND_PANELS,
   COST_LABEL,
-  currentSeason,
   EASE_LABEL,
   EMPTY,
   formatMinutes,
@@ -47,18 +52,23 @@ import {
   placeLabel,
   placeTag,
   PLACE_TREE,
-  PROTEIN_WORDS,
   queryHit,
   SEASON_NAME,
-  searchFacets,
   sortRecipes,
   SPICE_LABEL,
   tagLabel,
   VALUES,
   type PanelId,
-  type SearchContext,
   type SortId,
 } from "./searchModel";
+import {
+  INGREDIENTS,
+  ingredientName,
+  PLACE_INDEX,
+  PLACE_KEYS,
+  suggestionGroups,
+  useSearchFacets,
+} from "./searchSuggest";
 import { useMedia } from "./useMedia";
 import s from "./site.module.css";
 
@@ -74,29 +84,25 @@ const SORTS: Array<{ value: SortId; label: string; icon: ReactNode }> = [
   { value: "discovery", label: "Découverte", icon: <Icon icon={SIGNS.discovery} /> },
 ];
 
-/** Every ingredient the recipes call for, by its pantry name. */
-const INGREDIENTS = [...new Set(recipes.flatMap((r) => r.facets.ingredients))]
-  .map((ref) => ({ value: ref, label: pantry[ref]?.name ?? ref }))
-  .sort((a, b) => a.label.localeCompare(b.label, "fr"));
-const ingredientName = (ref: string) => pantry[ref]?.name ?? ref;
-const PLACE_INDEX = indexTree(PLACE_TREE);
-const PLACE_KEYS = [...PLACE_INDEX.children.keys()];
-
 export function Search({
   query,
   onQuery,
+  sel,
+  setSel,
   openRecipe,
   openEncyclopedia,
   isCooked,
 }: {
   query: string;
   onQuery: (q: string) => void;
+  /** The selection, held by App: the header's suggestions tick filters here too */
+  sel: FacetSelection;
+  setSel: Dispatch<SetStateAction<FacetSelection>>;
   openRecipe: () => void;
   openEncyclopedia: (v: EncyclopediaView) => void;
   isCooked: (id: string) => boolean;
 }) {
   const wide = useMedia("(min-width: 1024px)");
-  const [sel, setSel] = useState<FacetSelection>(EMPTY);
   const [sort, setSort] = useState<SortId>("relevance");
   const [open, setOpen] = useState<PanelId[]>(["course", "time", "ingredients", "place"]);
   const [placeOpen, setPlaceOpen] = useState<string[]>(["c:asia"]);
@@ -104,11 +110,7 @@ export function Search({
   const [drawer, setDrawer] = useState(false);
 
   /* ----- the reader, the facets, the query ----- */
-  const ctx: SearchContext = useMemo(() => {
-    const tasted = new Set(recipes.filter((r) => isCooked(r.id)).map((r) => r.countryCode));
-    return { isCooked, tasted, season: currentSeason() };
-  }, [isCooked]);
-  const facets = useMemo(() => searchFacets(ctx), [ctx]);
+  const { ctx, facets } = useSearchFacets(isCooked);
   const q = foldText(query.trim());
   const hit = (...texts: Array<string | undefined>) =>
     texts.some((t) => t && foldText(t).includes(q));
@@ -147,8 +149,6 @@ export function Search({
     onQuery("");
     setSuggesting(false);
   };
-  const add = (facet: string, v: string) => (cur: FacetSelection) =>
-    (cur[facet] ?? []).includes(v) ? cur : { ...cur, [facet]: [...(cur[facet] ?? []), v] };
 
   /* ----- a facet's values, with their counts and signs ----- */
   const options = (
@@ -461,110 +461,7 @@ export function Search({
   const active = selectionSize(sel);
 
   /* ----- suggestions under the field ----- */
-  const suggestions: SuggestionGroup[] = !(suggesting && q)
-    ? []
-    : (() => {
-        const taken = new Set([...sel.with, ...sel.without]);
-        const ing = INGREDIENTS.filter(
-          (x) => !taken.has(x.value) && foldText(x.label).includes(q),
-        ).slice(0, 3);
-        const ingCount = count(
-          "with",
-          ing.map((x) => x.value),
-          null,
-        );
-        const pr = VALUES.protein.filter(
-          ([v, l]) =>
-            foldText(l).includes(q) || PROTEIN_WORDS[v].some((w) => foldText(w).startsWith(q)),
-        );
-        const prCount = count(
-          "protein",
-          pr.map(([v]) => v),
-          null,
-        );
-        const places = PLACE_KEYS.filter(
-          (k) => k[0] !== "n" && foldText(placeLabel(k)).includes(q),
-        ).slice(0, 3);
-        const placeCount = count("place", places, null);
-        const courses = VALUES.course.filter(([, l]) => foldText(l).includes(q));
-        const courseCount = count(
-          "course",
-          courses.map(([v]) => v),
-          null,
-        );
-        const named = recipes
-          .filter((r) => [r.title, r.native, r.subtitle].some((t) => t && foldText(t).includes(q)))
-          .slice(0, 3);
-        const continent = (cc: string) =>
-          SEARCH_CONTINENTS.find((c) => PLACE_INDEX.parent.get(`k:${cc}`) === `c:${c.id}`)?.label;
-        return [
-          {
-            id: "ingredient",
-            title: "Ingrédient",
-            items: ing.map((x) => ({
-              id: x.value,
-              label: x.label,
-              withPrefix: true,
-              count: ingCount[x.value],
-              onPick: () => pick(add("with", x.value)),
-              alt: {
-                label: "sans",
-                ariaLabel: `Exclure ${x.label}`,
-                onPick: () => pick(add("without", x.value)),
-              },
-            })),
-          },
-          {
-            id: "protein",
-            title: "Protéine principale",
-            items: pr.map(([v, l]) => ({
-              id: v,
-              label: l,
-              count: prCount[v],
-              onPick: () => pick(add("protein", v)),
-            })),
-          },
-          {
-            id: "place",
-            title: "Pays et région",
-            items: places.map((k) => ({
-              id: k,
-              label: placeLabel(k),
-              lang: k === "k:VN" ? "vi" : undefined,
-              sub:
-                k[0] === "r"
-                  ? placeLabel(`k:${k.slice(2).split("|")[0]}`)
-                  : k[0] === "k"
-                    ? continent(k.slice(2))
-                    : undefined,
-              count: placeCount[k],
-              onPick: () => pick(add("place", k)),
-            })),
-          },
-          {
-            id: "course",
-            title: "Au menu",
-            items: courses.map(([v, l]) => ({
-              id: v,
-              label: l,
-              count: courseCount[v],
-              onPick: () => pick(add("course", v)),
-            })),
-          },
-          {
-            id: "recipe",
-            title: "Recette",
-            items: named.map((r) => ({
-              id: r.id,
-              label: r.title,
-              lang: r.lang,
-              title: true,
-              sub: r.country,
-              onPick: openRecipe,
-            })),
-          },
-        ];
-      })();
+  const suggestions = suggesting ? suggestionGroups({ q, sel, facets, pick, openRecipe }) : [];
 
   /* ----- the phone's drawer ----- */
   const dialog = useRef<HTMLDialogElement>(null);

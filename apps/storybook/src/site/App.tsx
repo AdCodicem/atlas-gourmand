@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   addToBasket,
+  type FacetSelection,
   BasketDrawer,
   removeFromBasket,
   type BasketLine,
@@ -13,6 +14,8 @@ import { Recipe, RECIPE_ID } from "./Recipe";
 import { MapScreen } from "./MapScreen";
 import { Explore } from "./Explore";
 import { Search } from "./Search";
+import { HeaderSearch } from "./HeaderSearch";
+import { EMPTY } from "./searchModel";
 import { Profile } from "./Profile";
 import { Conversions } from "./Conversions";
 import { Encyclopedia, type EncyclopediaView } from "./Encyclopedia";
@@ -69,6 +72,9 @@ export function App() {
     go("cook");
   };
   const [query, setQuery] = useState("");
+  // What the search keeps ticked: held here so the header's field can tick a filter and open
+  // the Search screen on it, and so the filters survive a visit to a recipe.
+  const [searchSel, setSearchSel] = useState<FacetSelection>(EMPTY);
   const openSearch = (q: string) => {
     setQuery(q);
     go("search");
@@ -118,6 +124,32 @@ export function App() {
         basketCount={basket.length}
         basketOpen={basketOpen}
         onBasket={() => setBasketOpen((o) => !o)}
+        search={({ onDone, onClose, autoFocus }) => (
+          <HeaderSearch
+            sel={searchSel}
+            isCooked={isCooked}
+            onClose={onClose}
+            autoFocus={autoFocus}
+            onPick={(change) => {
+              onDone();
+              setSearchSel(change);
+              setQuery("");
+              go("search");
+            }}
+            onSubmit={(text) => {
+              onDone();
+              openSearch(text);
+            }}
+            onFilters={() => {
+              onDone();
+              go("search");
+            }}
+            openRecipe={() => {
+              onDone();
+              openRecipe();
+            }}
+          />
+        )}
       />
       {screen === "home" && <Home go={go} openRecipe={openRecipe} isCooked={isCooked} />}
       {screen === "recipe" && (
@@ -145,6 +177,8 @@ export function App() {
         <Search
           query={query}
           onQuery={setQuery}
+          sel={searchSel}
+          setSel={setSearchSel}
           openRecipe={openRecipe}
           openEncyclopedia={openEncyclopedia}
           isCooked={isCooked}
