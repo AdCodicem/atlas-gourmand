@@ -509,10 +509,13 @@
   flex: none;
   width: 296px;
 }
+/* The row keeps its height whether « Tout effacer » is there or not: baseline-aligned, the link
+   would make it taller as it appears, and the whole page would shift by as much. */
 .asideHead {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  min-height: 32px;
   margin-bottom: 8px;
 }
 .asideTitle {
