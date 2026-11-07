@@ -11,7 +11,8 @@ const meta: Meta<typeof RecipeCard> = {
       description: {
         component:
           "Recipe card (listing grids): sketch on top, a visa stamp overlapping the body, " +
-          "**title in the original language** (diacritics preserved), French description below.\n\n" +
+          "**the dish's name** — its French name when French has one, its own otherwise, diacritics preserved, " +
+          "and its own script below when that script isn't Latin (`native`) — French description below.\n\n" +
           "The card adapts to **its column**, not to the screen: below 300px wide the sketch flattens and the " +
           "title drops to 17px, below 240px the stamp sits smaller. A card slipped into a narrow " +
           "sidebar therefore compacts even on a large screen.\n\n" +
@@ -80,4 +81,37 @@ export const AlreadyCooked: Story = {
     },
   },
   args: { cooked: true },
+};
+export const NativeScript: Story = {
+  name: "Native script, search meta",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The title is the dish's French name when French has one, otherwise its own in Latin letters " +
+          "(`lang` says which, « ko-Latn » here). When the dish's own script isn't Latin, `native` writes it " +
+          "under the title, in italics (« 비빔밥 »). The search writes its own `meta`: the total time, the time " +
+          "at the stove, the cost in coins, the heat in flames, the ease.",
+      },
+    },
+  },
+  args: {
+    title: "Bibimbap",
+    lang: "ko-Latn",
+    native: "비빔밥",
+    nativeLang: "ko",
+    subtitle: "Riz, légumes sautés un à un, bœuf mariné et œuf au plat",
+    countryCode: "KR",
+    country: "Corée du Sud",
+    region: undefined,
+    ink: "red",
+    stampShape: "round",
+    time: "1 h",
+    tags: [],
+    meta: (
+      <span style={{ font: "12.5px var(--font-body)", color: "var(--text-secondary)" }}>
+        45 min aux fourneaux · Moyen
+      </span>
+    ),
+  },
 };

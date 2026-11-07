@@ -1,0 +1,118 @@
+.root {
+  padding: 4px 0 0;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-lift);
+  overflow: hidden;
+  font-family: var(--font-body);
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 0;
+}
+.title {
+  padding: 4px 12px;
+  font: var(--weight-semibold) 12px var(--font-body);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+}
+.pick {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  text-align: left;
+  font: 15px var(--font-body);
+  color: var(--text-body);
+  cursor: pointer;
+}
+.pick:hover {
+  background: var(--surface-page);
+}
+.pick:focus-visible,
+.alt:focus-visible,
+.free:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+.with {
+  font-size: 13px;
+  font-weight: var(--weight-semibold);
+  color: var(--visa-green);
+}
+.recipe {
+  font-family: var(--font-display);
+  font-weight: var(--weight-semibold);
+}
+.sub {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.count {
+  margin-left: auto;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.alt {
+  flex: none;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in oklch, var(--visa-red) 30%, var(--visa-red-soft));
+  border-radius: var(--radius-pill);
+  background: var(--visa-red-soft);
+  font: var(--weight-medium) 13px var(--font-body);
+  color: var(--visa-red);
+  cursor: pointer;
+}
+.free {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-top: 1px solid var(--border-soft);
+  background: none;
+  text-align: left;
+  font: 14px var(--font-body);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.free svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.key {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+@media (pointer: coarse) {
+  .pick {
+    min-height: var(--hit-target);
+  }
+}

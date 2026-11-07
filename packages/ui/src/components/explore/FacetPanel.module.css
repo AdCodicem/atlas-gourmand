@@ -1,0 +1,110 @@
+.panel {
+  border-top: 1px solid var(--border-soft);
+}
+.heading {
+  position: relative;
+  margin: 0;
+}
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font: var(--weight-semibold) 12.5px var(--font-body);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.toggle:focus-visible,
+.clear:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.badge {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  box-sizing: border-box;
+  border-radius: var(--radius-pill);
+  background: var(--surface-ink);
+  color: var(--text-on-ink);
+  font: var(--weight-semibold) 12px / 22px var(--font-body);
+  letter-spacing: 0;
+  text-align: center;
+}
+/* Room for the « Effacer » link, laid over the heading's button rather than inside it. */
+.room {
+  flex: none;
+  width: 58px;
+}
+.chevron {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--text-muted);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+.chevron[data-open] {
+  transform: rotate(180deg);
+}
+.clear {
+  position: absolute;
+  right: 26px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 32px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: var(--weight-medium) 13px var(--font-body);
+  letter-spacing: 0;
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 0 18px;
+}
+.body[hidden] {
+  display: none;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (pointer: coarse) {
+  .clear {
+    height: var(--hit-target);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}

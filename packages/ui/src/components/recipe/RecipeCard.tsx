@@ -8,8 +8,14 @@ import styles from "./RecipeCard.module.css";
  * @startingPoint section="Recipe" subtitle="Listing card with a stamp" viewport="360x330"
  */
 export interface RecipeCardProps {
-  /** Dish name in its original language (diacritics respected) */
+  /** Dish name — its French name when French has one, otherwise its own, diacritics respected */
   title: string;
+  /** BCP 47 language of the title when it isn't French (« vi », « ko-Latn ») */
+  lang?: string;
+  /** The name in its own script, under the title, when that script differs (« 비빔밥 ») */
+  native?: string;
+  /** BCP 47 language of `native` */
+  nativeLang?: string;
   /** Short French description */
   subtitle?: string;
   /** The stamp country's identity: ISO 3166-1 alpha-2 code, any case (« VN ») */
@@ -31,6 +37,8 @@ export interface RecipeCardProps {
   image?: string;
   /** Placeholder caption (default = title) */
   imageNote?: string;
+  /** More at the end of the meta line — times, cost, heat, ease written by the page */
+  meta?: ReactNode;
   /** Recipe already cooked — handwritten « fait ! » (done!) mark in the sketch's free corner */
   cooked?: boolean;
   onClick?: () => void;
@@ -39,6 +47,9 @@ export interface RecipeCardProps {
 
 export function RecipeCard({
   title,
+  lang,
+  native,
+  nativeLang,
   subtitle,
   countryCode,
   country,
@@ -50,6 +61,7 @@ export function RecipeCard({
   image,
   imageNote,
   cooked,
+  meta,
   timeIcon,
   onClick,
   style,
@@ -76,7 +88,14 @@ export function RecipeCard({
         </span>
       </div>
       <div className={styles.body}>
-        <h3 className={styles.title}>{title}</h3>
+        <h3 className={styles.title} lang={lang}>
+          {title}
+        </h3>
+        {native && (
+          <p className={styles.native} lang={nativeLang} dir="auto">
+            {native}
+          </p>
+        )}
         {subtitle && <p className={styles.sub}>{subtitle}</p>}
         <div className={styles.meta}>
           {time && (
@@ -94,6 +113,7 @@ export function RecipeCard({
               {typeof t === "string" ? t : t.label}
             </Tag>
           ))}
+          {meta}
         </div>
       </div>
     </button>

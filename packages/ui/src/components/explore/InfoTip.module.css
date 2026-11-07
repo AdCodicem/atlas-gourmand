@@ -1,0 +1,54 @@
+.tip {
+  position: relative;
+  display: inline-flex;
+}
+.sign {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: -4px 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text-muted);
+  cursor: help;
+}
+.sign svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sign:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+/* Ink on paper, like the footer: an inverted block, not a floating glass panel. */
+.bubble {
+  display: none;
+  position: absolute;
+  z-index: 8;
+  top: calc(100% + 6px);
+  left: -8px;
+  width: max-content;
+  max-width: 230px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-ink);
+  color: var(--text-on-ink);
+  font: var(--weight-regular) 13px / 1.45 var(--font-body);
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: left;
+  box-shadow: var(--shadow-card);
+}
+.tip:hover .bubble,
+.tip:focus-within .bubble {
+  display: block;
+}

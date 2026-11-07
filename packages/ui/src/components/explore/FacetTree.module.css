@@ -1,0 +1,60 @@
+.line {
+  display: flex;
+  align-items: center;
+}
+.chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.chevron svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+.chevron svg[data-open] {
+  transform: rotate(90deg);
+}
+.chevron:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+.spacer {
+  flex: none;
+  width: 28px;
+}
+/* A country's outline reads at 20px, a little larger than a value's sign. */
+.sign svg {
+  width: 20px;
+  height: 20px;
+}
+
+@media (pointer: coarse) {
+  .chevron {
+    width: 36px;
+    height: var(--hit-target);
+  }
+  .spacer {
+    width: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron svg {
+    transition: none;
+  }
+}

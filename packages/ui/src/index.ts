@@ -163,6 +163,7 @@ export {
   type MapWear,
 } from "./components/map/AtlasMap";
 export { RangeMap, type RangeMapProps, type RangeMapFrame } from "./components/map/RangeMap";
+export { FacetMap, type FacetMapProps, type FacetMapPin } from "./components/map/FacetMap";
 export { type MapArea } from "./components/map/sheet";
 export {
   CONTINENT_IDS,
@@ -196,6 +197,58 @@ export { BasketButton, type BasketButtonProps } from "./components/explore/Baske
 export { BasketDrawer, type BasketDrawerProps } from "./components/explore/BasketDrawer";
 export { AisleRoute, type AisleRouteProps } from "./components/explore/AisleRoute";
 export { AisleArranger, type AisleArrangerProps } from "./components/explore/AisleArranger";
+export { FacetPanel, type FacetPanelProps } from "./components/explore/FacetPanel";
+export {
+  FacetOptions,
+  type FacetOptionsProps,
+  type FacetOption,
+  type FacetOptionGroup,
+} from "./components/explore/FacetOptions";
+export { FacetTree, type FacetTreeProps, type FacetTreeItem } from "./components/explore/FacetTree";
+export {
+  TermFacet,
+  type TermFacetProps,
+  type TermOption,
+  type TermChoice,
+} from "./components/explore/TermFacet";
+export {
+  ActiveFilters,
+  type ActiveFiltersProps,
+  type ActiveFilter,
+  type ActiveFilterGroup,
+} from "./components/explore/ActiveFilters";
+export { SortMenu, type SortMenuProps, type SortOption } from "./components/explore/SortMenu";
+export {
+  SearchSuggestions,
+  type SearchSuggestionsProps,
+  type Suggestion,
+  type SuggestionGroup,
+} from "./components/explore/SearchSuggestions";
+export { InfoTip, type InfoTipProps } from "./components/explore/InfoTip";
+export { holdStill } from "./components/explore/holdStill";
+export {
+  ancestorsOf,
+  clearFacets,
+  countValues,
+  filterByFacets,
+  foldText,
+  indexTree,
+  matchesFacets,
+  relaxations,
+  removeValue,
+  selectionSize,
+  tally,
+  toggleTreeValue,
+  toggleValue,
+  treeState,
+  type FacetDef,
+  type FacetMode,
+  type FacetSelection,
+  type ItemFilter,
+  type Relaxation,
+  type TreeIndex,
+  type TreeNode,
+} from "./components/explore/facets";
 export { ShelfSign, type ShelfSignProps, type DrawnSign } from "./components/explore/signs";
 export {
   AddressBook,

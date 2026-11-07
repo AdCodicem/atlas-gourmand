@@ -478,16 +478,258 @@
   font: 600 clamp(26px, 3.8vw, 34px) var(--font-display);
   margin-bottom: 18px;
 }
-.searchBar {
+/* The field, and what the words typed could mean laid right under it. */
+.searchField {
+  position: relative;
+  max-width: 560px;
+}
+.searchField input {
+  height: 48px;
+}
+.suggestPop {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 6;
+}
+
+/* Column of facets beside the results from 1024; below, a drawer opened from the toolbar. */
+.searchBody {
+  display: block;
+}
+@media (min-width: 1024px) {
+  .searchBody {
+    display: flex;
+    align-items: flex-start;
+    gap: 40px;
+  }
+}
+.searchAside {
+  flex: none;
+  width: 296px;
+}
+.asideHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.asideTitle {
+  font: 600 22px/1.2 var(--font-display);
+}
+.searchResults {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.textLink {
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  font: var(--weight-medium) 13.5px var(--font-body);
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.textLink:focus-visible,
+.filterButton:focus-visible,
+.drawerClose:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* On a phone the toolbar is one steady bar held under the header as the results scroll: the
+   filters button and the sort, two equal halves of the same height — nothing drifts or wraps. */
+.searchToolbar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 calc(-1 * var(--container-pad)) 12px;
+  padding: 8px var(--container-pad);
+  background: var(--surface-page);
+  border-bottom: 1px solid var(--border-soft);
+}
+@media (min-width: 1024px) {
+  .searchToolbar {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    margin: 0 0 12px;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+}
+.sortRight {
+  margin-left: auto;
+}
+.filterButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: var(--hit-target);
+  padding: 0 14px;
+  border: 1.5px solid var(--border-ink);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  font: var(--weight-semibold) 14.5px var(--font-body);
+  color: var(--text-body);
+  cursor: pointer;
+}
+.searchCount {
+  margin: 0;
+  font: 13.5px var(--font-body);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.countAlone {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+.activeFilters {
+  margin-bottom: 20px;
+}
+
+/* Nothing passes: a filter less, and the road opens again. */
+.zero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding: 28px;
+  border: var(--border-dashed);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+}
+.zeroLead {
+  font: 24px/1.25 var(--font-hand);
+  color: var(--text-body);
+}
+.zeroText {
+  font: 15px var(--font-body);
+  color: var(--text-secondary);
+}
+.zeroActions {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 12px;
+  gap: 8px;
 }
-.resultCount {
-  margin-bottom: 14px;
+
+/* A card's meta line, written by the search: times, cost, heat, ease. */
+.cardMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font: 12.5px var(--font-body);
+  color: var(--text-secondary);
+}
+.metaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.metaMuted {
+  color: var(--text-muted);
+}
+.metaSigns {
+  display: inline-flex;
+  gap: 1px;
+}
+.metaHot {
+  color: var(--accent);
+}
+.metaHot svg + svg,
+.flames svg + svg {
+  margin-left: -3px;
+}
+.metaEasy {
+  color: var(--positive);
+}
+.flames {
+  display: inline-flex;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The phone's filters: a full-screen sheet of page paper — paper is opaque, no scrim. */
+.filterDrawer {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--surface-page);
+  color: var(--text-body);
+}
+.filterDrawer[open] {
+  display: flex;
+  flex-direction: column;
+}
+.filterDrawer::backdrop {
+  background: none;
+}
+.drawerHead {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 60px;
+  padding: 0 8px 0 16px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.drawerTitle {
+  font: 600 22px var(--font-display);
+}
+.drawerCount {
   font: 13.5px var(--font-body);
   color: var(--text-muted);
+}
+.drawerClose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--hit-target);
+  height: var(--hit-target);
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--text-body);
+  cursor: pointer;
+}
+.drawerBody {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-anchor: none;
+  padding: 0 16px;
+}
+.drawerFoot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border-soft);
 }
 
 /* ===== Recipe ===================================================== */

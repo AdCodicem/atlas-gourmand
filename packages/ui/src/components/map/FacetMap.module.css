@@ -1,0 +1,21 @@
+.sheet {
+  width: 100%;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+}
+/* The pins travel with the camera: same duration, same easing as the geography under them. */
+.pin {
+  position: absolute;
+  width: 18px;
+  height: 24px;
+  transform: translate(-50%, -100%);
+  transition:
+    left var(--duration-base) var(--ease-out),
+    top var(--duration-base) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pin {
+    transition: none;
+  }
+}

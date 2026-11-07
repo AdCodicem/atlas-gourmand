@@ -1,0 +1,141 @@
+.root {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 13.5px var(--font-body);
+  color: var(--text-secondary);
+}
+.button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  max-width: 220px;
+  min-width: 0;
+  padding: 0 10px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--border-ink);
+  border-radius: var(--radius-sm);
+  background: var(--surface-card);
+  font: 14px var(--font-body);
+  color: var(--text-body);
+  cursor: pointer;
+}
+.button:focus-visible,
+.item:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.sign {
+  flex: none;
+  display: inline-flex;
+}
+.sign svg {
+  width: 18px;
+  height: 18px;
+}
+.current {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+.chevron {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--text-muted);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+.chevron[data-open] {
+  transform: rotate(180deg);
+}
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  width: 220px;
+  max-width: calc(100vw - 32px);
+  padding: 6px;
+  box-sizing: border-box;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-lift);
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: 14.5px var(--font-body);
+  color: var(--text-body);
+  text-align: left;
+  cursor: pointer;
+}
+.item:hover,
+.item[aria-checked="true"] {
+  background: var(--surface-inset);
+}
+.itemLabel {
+  flex: 1 1 auto;
+}
+.check {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Half of a phone's toolbar: the button fills it, the word goes to the screen reader only. */
+.wide {
+  display: flex;
+  min-width: 0;
+}
+.wide .word {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.wide .button {
+  width: 100%;
+  max-width: none;
+  height: var(--hit-target);
+  border-radius: var(--radius-md);
+  font-weight: var(--weight-semibold);
+  font-size: 14.5px;
+}
+
+@media (pointer: coarse) {
+  .item {
+    min-height: var(--hit-target);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}

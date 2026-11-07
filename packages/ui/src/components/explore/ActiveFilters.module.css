@@ -1,0 +1,105 @@
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-body);
+}
+.group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+/* Across facets it is always « ET »: a rule says it without a word. */
+.group:not([data-last]) {
+  padding-right: 10px;
+  margin-right: 4px;
+  border-right: 1px solid var(--border-soft);
+}
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.join {
+  font: var(--weight-semibold) 11px var(--font-body);
+  letter-spacing: var(--tracking-label);
+  color: var(--text-muted);
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 10px 0 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-pill);
+  background: var(--surface-inset);
+  font: var(--weight-medium) 13px var(--font-body);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.tag[data-tone="with"] {
+  border-color: color-mix(in oklch, var(--visa-green) 30%, var(--visa-green-soft));
+  background: var(--visa-green-soft);
+  color: var(--visa-green);
+}
+.tag[data-tone="without"] {
+  border-color: color-mix(in oklch, var(--visa-red) 30%, var(--visa-red-soft));
+  background: var(--visa-red-soft);
+  color: var(--visa-red);
+}
+.remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-right: -6px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.remove svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+.remove:focus-visible,
+.clear:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+.clear {
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  font: var(--weight-medium) 13.5px var(--font-body);
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.end {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+@media (pointer: coarse) {
+  .remove {
+    position: relative;
+  }
+  .remove::after {
+    content: "";
+    position: absolute;
+    inset: -11px;
+  }
+}
