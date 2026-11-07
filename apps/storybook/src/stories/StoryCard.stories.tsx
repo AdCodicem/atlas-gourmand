@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { StoryCard } from "@atlas-gourmand/ui";
-import { NotebookPen } from "lucide-react";
+import { IconNotebook } from "@tabler/icons-react";
 import { Icon } from "../icons";
 
 const STORY =
@@ -40,7 +40,7 @@ const meta: Meta<typeof StoryCard> = {
     ),
   ],
   args: {
-    icon: <Icon icon={NotebookPen} size={22} />,
+    icon: <Icon icon={IconNotebook} size={22} />,
     place: "Hà Nội, mars 2026",
     children: STORY,
   },

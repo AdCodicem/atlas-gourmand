@@ -32,7 +32,7 @@ export interface PeekSheet {
    * "ingredient" (default) | "utensil" | "preparation" | "technique". A preparation — a base
    * recipe another recipe calls for — carries a mortar and pestle in place of the little card,
    * and its foot link reads « Voir la recette ». A technique — a gesture of the encyclopedia,
-   * a cut or a cooking — carries a knife slicing (lucide's `slice`).
+   * a cut or a cooking — carries a knife slicing (Tabler's `slice`).
    */
   kind?: PeekKind;
   /** Header, left: where the card comes out of (« Encyclopédie · herbe », « Carnet · recette de base ») */
@@ -111,14 +111,14 @@ const EDGE = 6;
 let putBack: (() => void) | null = null;
 
 /**
- * The little card (lucide's square-menu), the knife slicing (lucide's slice) and the mortar —
- * drawn on the same grid and pen line.
+ * The little card (Tabler's notes), the knife slicing (Tabler's slice) and the mortar — drawn
+ * on the same grid and pen line.
  */
 function Sign({ kind }: { kind: PeekKind }) {
   return (
     <svg className={styles.signIcon} viewBox="0 0 24 24" aria-hidden="true">
       {kind === "technique" ? (
-        <path d="M11 16.586V19a1 1 0 0 1-1 1H2L18.37 3.63a1 1 0 1 1 3 3l-9.663 9.663a1 1 0 0 1-1.414 0L8 14" />
+        <path d="M3 19l15 -15l3 3l-6 6l2 2a14 14 0 0 1 -14 4" />
       ) : kind === "preparation" ? (
         <>
           <path d="M3 11h18" />
@@ -128,10 +128,10 @@ function Sign({ kind }: { kind: PeekKind }) {
         </>
       ) : (
         <>
-          <rect width="18" height="18" x="3" y="3" rx="2" />
-          <path d="M7 8h10" />
-          <path d="M7 12h10" />
-          <path d="M7 16h10" />
+          <path d="M5 5a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z" />
+          <path d="M9 7l6 0" />
+          <path d="M9 11l6 0" />
+          <path d="M9 15l4 0" />
         </>
       )}
     </svg>
@@ -163,8 +163,9 @@ export function PeekCard({
     <>
       {linkLabel ?? (kind === "preparation" ? "Voir la recette" : "Voir la fiche")}
       <svg className={styles.arrow} viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M5 12h14" />
-        <path d="m12 5 7 7-7 7" />
+        <path d="M5 12l14 0" />
+        <path d="M13 18l6 -6" />
+        <path d="M13 6l6 6" />
       </svg>
     </>
   );

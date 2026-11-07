@@ -23,7 +23,7 @@ export interface RecipeCardProps {
   stampShape?: StampShape;
   /** E.g. "45 min" */
   time?: string;
-  /** Lucide clock icon for time */
+  /** Clock icon for time */
   timeIcon?: ReactNode;
   /** Strings or { label, ink } */
   tags?: Array<string | { label: string; ink?: TagInk }>;

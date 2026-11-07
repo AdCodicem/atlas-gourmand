@@ -25,7 +25,7 @@ Signature features:
 - The voice of an explorer who shares: first-person anecdotes in the travel journals (« J'ai goûté ce phở un matin de brume sur le trottoir de la rue Bát Đàn… »).
 - **Dish names in their original language, diacritics respected**: Phở bò, Bún chả, Mole poblano, Χωριάτικη. French translation/description below.
 - Case: sentence case (no Title Case). CAPITALS are reserved for stamps and small labels (`letter-spacing: var(--tracking-stamp)`).
-- No emoji. "Travel" glyphs come from Lucide icons, never from emoji.
+- No emoji. "Travel" glyphs come from Tabler icons, never from emoji.
 - Concrete, sensory microcopy, never gimmicky: « 45 min · plutôt facile · pour 4 à 6 » rather than decorative stats.
 - An ingredient list is written the way you'd dictate it: « 2 citrons verts », « 1 bâton de cannelle ». The unit only measures (g, ml, c. à s., botte…) and never repeats the name — what is counted by the piece carries none, and it is the name that agrees with the number. What can't be cut is served in whole pieces, never less than one; when the foodstuff comes in size grades, the size absorbs the rounding gap — « 1 gros œuf », « 3 petits œufs ».
 - An ingredient's name says only the foodstuff. The gesture and the use (« à trancher fin », « pour le bò tái ») are written in italics beside it, never in the name: it's the foodstuff you look for at the market, and two recipes that call for the same beef must add up in the shopping list. The buying criterion (« bien mûre », « le plus doux »), on the other hand, follows the foodstuff all the way to the basket.
@@ -56,10 +56,11 @@ Signature features:
 
 ## ICONOGRAPHY
 
-- **Lucide** (CDN, 1.75px stroke): a fine, regular line, close to a pen drawing. Travel/cooking icons: `map-pin`, `compass`, `stamp`, `clock`, `users`, `flame`, `notebook-pen`, `luggage`, `search`, `heart`, `shopping-basket`, `check`.
+- **Tabler Icons** (MIT, 1.75px stroke): a fine, regular line, close to a pen drawing. Travel/cooking icons: `map-pin`, `compass`, `rubber-stamp`, `clock`, `users`, `flame`, `notebook`, `luggage`, `search`, `heart`, `check`.
+- A few **Lucide** icons (ISC, same stroke) are kept where they were preferred to Tabler's drawing: `shopping-basket`, the basket.
 - ⚠️ **Deliberate substitution** (no icon set provided) — replaceable if the client supplies its own pictograms.
-- Drawn exceptions, only where Lucide has nothing: the **mortar and pestle** that marks a preparation (a base recipe another recipe calls for) beside its name (`Peek`); the **salt shaker** and the **squeeze bottle** of the « sel, poivre et épices » and « sauces et condiments » aisles; the **outlines of the world's culinary zones**, traced from the map's Natural Earth borders (`ShelfSign`). All on the same 24 grid, with the same 1.75px line.
-- No icon font, no emoji, no decorative Unicode. Loading: `<script src="https://unpkg.com/lucide@latest"></script>` + `lucide.createIcons()`, or inline SVG copies from the library.
+- Drawn exceptions, only where neither Tabler nor Lucide has one: the **mortar and pestle** that marks a preparation (a base recipe another recipe calls for) beside its name (`Peek`); the **salt shaker** and the **squeeze bottle** of the « sel, poivre et épices » and « sauces et condiments » aisles; the **outlines of the world's culinary zones**, traced from the map's Natural Earth borders (`ShelfSign`). All on the same 24 grid, with the same 1.75px line.
+- No icon font, no emoji, no decorative Unicode. Loading: `@tabler/icons-react` (and `lucide-react` for the picks) in React, or inline SVG copies from the libraries.
 - No logo (see above): typographic wordmark only.
 
 ## Index
@@ -82,13 +83,14 @@ pnpm + TypeScript monorepo. Getting started: `pnpm install`, then `pnpm storyboo
 ## Caveats
 
 - Fonts via Google Fonts (no local binaries) — supply .woff2 files if self-hosting is required.
-- Lucide icons = substitution; sketch illustrations = placeholders to be replaced by real drawings.
+- Tabler icons = substitution; sketch illustrations = placeholders to be replaced by real drawings.
 - Demo photos = public domain (CC0), for the mockup only: the packages ship no image, the product supplies its own.
 - The utensils' sketches in `apps/storybook/src/assets/sketches/` are stand-ins, drawn for the mockup: the real semi-technical drawings, hand-annotated, are still to be commissioned. Black cardamom has no public-domain plate yet: its sheet keeps the striped placeholder.
 - Partner shops are fictional and link to `example.com`; the encyclopedia's facts were checked against the sources listed by the content brief, but a real launch needs an editor's pass.
 
 ## Credits
 
+- Icons from [Tabler Icons](https://tabler.io/icons) (MIT, © Paweł Kuna), a few from [Lucide](https://lucide.dev) (ISC); `packages/ui` carries inline copies of some of their shapes.
 - Stamp country silhouettes derived from [mapsicon](https://github.com/djaiss/mapsicon) (© djaiss — free to use with attribution, resale prohibited).
 - World map borders derived from [Natural Earth](https://www.naturalearthdata.com/) 1:50m (public domain, no attribution required — it is given here as a courtesy), via [world-atlas](https://github.com/topojson/world-atlas) for the shared-arc topology. The outlines of the world's culinary zones on the shopping aisles are traced from the same borders.
 - Demo photos for the Storybook mockup (`apps/storybook/src/assets/photos/`, never shipped in the packages), all from [Wikimedia Commons](https://commons.wikimedia.org/) under CC0 (public domain, no attribution required — it is given here as a courtesy):

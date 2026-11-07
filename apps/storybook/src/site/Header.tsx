@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Menu, ShoppingBasket, X } from "lucide-react";
+import { IconMenu2, IconX } from "@tabler/icons-react";
+import { ShoppingBasket } from "lucide-react";
 import { BasketButton } from "@atlas-gourmand/ui";
 import { Icon } from "../icons";
 import s from "./site.module.css";
@@ -113,7 +114,7 @@ export function Header({
           aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
           onClick={() => setOpen((o) => !o)}
         >
-          <Icon icon={open ? X : Menu} size={22} />
+          <Icon icon={open ? IconX : IconMenu2} size={22} />
         </button>
       </div>
       {open && (

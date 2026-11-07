@@ -306,7 +306,7 @@ export function IngredientList({
                   onClick={() => setToggled({ ...toggled, [group.id]: !open })}
                 >
                   <svg className={styles.chev} viewBox="0 0 24 24" aria-hidden="true">
-                    <polyline points="6 9 12 15 18 9"></polyline>
+                    <path d="M6 9l6 6l6 -6" />
                   </svg>
                   <span className={styles.title}>{group.title}</span>
                 </button>

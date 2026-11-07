@@ -49,7 +49,7 @@ export interface AisleRouteProps {
   onChange: (checkedRefs: string[]) => void;
   /**
    * An aisle's sign, for its stop on the route and the zone headings of « produits du
-   * monde » — a Lucide icon at the pen line, or a `ShelfSign`. `"others"` for « Autres ».
+   * monde » — an icon at the pen line, or a `ShelfSign`. `"others"` for « Autres ».
    */
   icon?: (shelf: Stand) => ReactNode;
   /** A quick look at the lines that have a sheet, as in `ShoppingList` */

@@ -67,7 +67,7 @@ export interface StampProps {
   worn?: boolean | "light" | "heavy";
   /** "Stamp strike" animation on appearance */
   animate?: boolean;
-  /** Replaces the illustrated motif with a custom symbol (Lucide icon) — it gets the same ink wear */
+  /** Replaces the illustrated motif with a custom symbol (an icon) — it gets the same ink wear */
   children?: ReactNode;
   style?: CSSProperties;
 }

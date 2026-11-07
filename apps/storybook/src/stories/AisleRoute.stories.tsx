@@ -77,7 +77,7 @@ const meta: Meta<typeof AisleRoute> = {
           "the door to the back, in the order the visitor gave **that** store (`StoreLayout`, arranged with " +
           "`AisleArranger`). The shopping page shows it; the basket's drawer stays a flat `ShoppingList`.\n\n" +
           "**The route.** A dotted pen line runs down the margin from an open door to a flag, through a circle " +
-          "per stop that carries the aisle's sign (`icon` — Lucide where it has one, `ShelfSign` for the salt " +
+          "per stop that carries the aisle's sign (`icon` — Tabler where it has one, `ShelfSign` for the salt " +
           "shaker, the squeeze bottle and the world zones' outlines). Only aisles with something to take are " +
           "stops: an empty aisle doesn't break the route. What the store doesn't have comes after the flag, " +
           "off the route, under « Autres ».\n\n" +

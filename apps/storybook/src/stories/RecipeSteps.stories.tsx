@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Polaroid, RecipeSteps, StoryCard, type RecipeStep } from "@atlas-gourmand/ui";
-import { NotebookPen } from "lucide-react";
+import { IconNotebook } from "@tabler/icons-react";
 import { Icon } from "../icons";
 
 const ROUTE: RecipeStep[] = [
@@ -128,7 +128,7 @@ export const PastedObjects: Story = {
         aside: (
           <StoryCard
             title="Ce qu'on m'a montré"
-            icon={<Icon icon={NotebookPen} size={22} />}
+            icon={<Icon icon={IconNotebook} size={22} />}
             place="Hà Nội, mars 2026"
             attach="pin"
             style={{ maxWidth: 440 }}

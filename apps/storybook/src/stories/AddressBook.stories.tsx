@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { ExternalLink } from "lucide-react";
+import { IconExternalLink } from "@tabler/icons-react";
 import { AddressBook } from "@atlas-gourmand/ui";
 import { Icon } from "../icons";
 
@@ -27,7 +27,7 @@ const meta: Meta<typeof AddressBook> = {
     },
   },
   args: {
-    linkIcon: <Icon icon={ExternalLink} size={17} />,
+    linkIcon: <Icon icon={IconExternalLink} size={17} />,
     offers: [
       {
         id: "fresh",

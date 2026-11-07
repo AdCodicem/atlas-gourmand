@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { IconButton } from "@atlas-gourmand/ui";
-import { Heart, X } from "lucide-react";
+import { IconHeart, IconX } from "@tabler/icons-react";
 import { Icon } from "../icons";
 
 const meta: Meta<typeof IconButton> = {
@@ -14,7 +14,7 @@ const meta: Meta<typeof IconButton> = {
       },
     },
   },
-  args: { label: "Ajouter aux favoris", children: <Icon icon={Heart} /> },
+  args: { label: "Ajouter aux favoris", children: <Icon icon={IconHeart} /> },
 };
 export default meta;
 type Story = StoryObj<typeof IconButton>;
@@ -22,6 +22,6 @@ type Story = StoryObj<typeof IconButton>;
 export const Ghost: Story = {};
 export const Outline: Story = { args: { variant: "outline" } };
 export const Small: Story = {
-  args: { size: "sm", label: "Fermer", children: <Icon icon={X} /> },
+  args: { size: "sm", label: "Fermer", children: <Icon icon={IconX} /> },
 };
 export const Disabled: Story = { args: { disabled: true } };

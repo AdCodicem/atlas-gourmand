@@ -24,7 +24,7 @@ Never hardcode a color, font, radius, or spacing value, and never invent a utili
 - **French, tutoiement** (informal "tu"), first-person explorer/travel-journal voice for any recipe or narrative copy you write.
 - Dish names stay in their original language with correct diacritics (e.g. _Phở bò_, _Bún chả_); put the French description below, never translate the dish name itself.
 - **Sentence case everywhere** except stamps and small labels, which are UPPERCASE with letter-spacing (components handle this internally — don't re-uppercase body text yourself).
-- **No emoji, ever.** Icons come only from `lucide-react`, stroke width 1.75, for any icon you place outside a component's own icon slot.
+- **No emoji, ever.** Icons come from `@tabler/icons-react` (plus the few `lucide-react` icons picked by name, such as the basket), stroke width 1.75, for any icon you place outside a component's own icon slot.
 - **At most one primary button per view** — `Button` with `variant="primary"` (the `--accent` red) is reserved for the single most important action on screen; every other action is `secondary` or `ghost`.
 - **No pure white/black, no gradients, no colored/blurred shadows, no transparency** — this is opaque cream paper with sepia ink. Shadows are always the neutral `--shadow-*` tokens.
 - **Tilt tokens are for "pasted into the journal" objects only** — stamps, polaroids, sticky notes. Never apply `--tilt-*` to functional chrome (buttons, inputs, nav bars, cards-as-containers).

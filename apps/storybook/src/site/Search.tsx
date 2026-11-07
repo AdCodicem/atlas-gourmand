@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { FilterChips, Input, RecipeCard, Select } from "@atlas-gourmand/ui";
-import { Clock, Search as SearchIcon } from "lucide-react";
+import { IconClock, IconSearch } from "@tabler/icons-react";
 import { Icon } from "../icons";
 import { pantry, recipes } from "./data";
 import { ingredientSheets, INGREDIENT_CATEGORIES, utensilSheets } from "./encyclopediaData";
@@ -53,7 +53,7 @@ export function Search({
         <h1 className={s.h1Search}>Où va-t-on aujourd'hui ?</h1>
         <div className={s.searchBar}>
           <Input
-            icon={<Icon icon={SearchIcon} />}
+            icon={<Icon icon={IconSearch} />}
             placeholder="Un plat, un pays, un ingrédient…"
             aria-label="Rechercher"
             type="search"
@@ -132,7 +132,7 @@ export function Search({
             {...r}
             imageNote={r.sketch}
             cooked={isCooked(r.id)}
-            timeIcon={<Icon icon={Clock} size={14} />}
+            timeIcon={<Icon icon={IconClock} size={14} />}
             onClick={openRecipe}
           />
         ))}

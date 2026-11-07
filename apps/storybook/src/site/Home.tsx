@@ -1,5 +1,5 @@
 import { AtlasMap, Button, ExplorerBadge, Input, RecipeCard, Stamp } from "@atlas-gourmand/ui";
-import { Clock, Search } from "lucide-react";
+import { IconClock, IconSearch } from "@tabler/icons-react";
 import { Icon } from "../icons";
 import { countries, places, recipes } from "./data";
 import type { ScreenId } from "./Header";
@@ -26,7 +26,7 @@ export function Home({
           </p>
           <div className={s.heroSearch}>
             <Input
-              icon={<Icon icon={Search} />}
+              icon={<Icon icon={IconSearch} />}
               placeholder="Un plat, un pays, une envie…"
               style={{ flex: "1 1 200px", minWidth: 0 }}
             />
@@ -67,7 +67,7 @@ export function Home({
               {...r}
               imageNote={r.sketch}
               cooked={isCooked(r.id)}
-              timeIcon={<Icon icon={Clock} size={14} />}
+              timeIcon={<Icon icon={IconClock} size={14} />}
               onClick={openRecipe}
             />
           ))}

@@ -51,34 +51,35 @@ const svg = {
   "aria-hidden": true,
 } as const;
 
-/* Inline copies of Lucide's shapes, at the brand's stroke: pause, play, rotate-ccw, timer, square. */
+/* Inline copies of Tabler's shapes, at the brand's stroke: player-pause, player-play, rotate,
+   stopwatch, player-stop. */
 const PauseSign = () => (
   <svg {...svg}>
-    <rect x="14" y="4" width="4" height="16" rx="1" />
-    <rect x="6" y="4" width="4" height="16" rx="1" />
+    <path d="M6 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z" />
+    <path d="M14 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z" />
   </svg>
 );
 const PlaySign = () => (
   <svg {...svg}>
-    <polygon points="6 3 20 12 6 21 6 3" />
+    <path d="M7 4v16l13 -8z" />
   </svg>
 );
 const ResetSign = () => (
   <svg {...svg}>
-    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-    <path d="M3 3v5h5" />
+    <path d="M19.95 11a8 8 0 1 0 -.5 4m.5 5v-5h-5" />
   </svg>
 );
 const TimerSign = () => (
   <svg {...svg}>
-    <line x1="10" x2="14" y1="2" y2="2" />
-    <line x1="12" x2="15" y1="14" y2="11" />
-    <circle cx="12" cy="14" r="8" />
+    <path d="M5 13a7 7 0 1 0 14 0a7 7 0 0 0 -14 0z" />
+    <path d="M14.5 10.5l-2.5 2.5" />
+    <path d="M17 8l1 -1" />
+    <path d="M14 3h-4" />
   </svg>
 );
 const StopSign = () => (
   <svg {...svg}>
-    <rect width="18" height="18" x="3" y="3" rx="2" />
+    <path d="M5 7a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z" />
   </svg>
 );
 

@@ -76,7 +76,7 @@ const meta: Meta<typeof AisleArranger> = {
           "dropped on a folded aisle, it goes at its end. Held 0.6 s over a folded aisle, a line opens it; moving " +
           "on to another aisle folds it again, unless it was open when the drag began.\n\n" +
           "**The grip is never on a button.** It only sits where it really drags. The page's « Ranger mes " +
-          "rayons » button carries Lucide's `route`.",
+          "rayons » button carries Tabler's `route`.",
       },
     },
   },

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Stamp, STAMP_MOTIFS, STAMP_MOTIF_IDS } from "@atlas-gourmand/ui";
-import { Utensils } from "lucide-react";
+import { IconToolsKitchen2 } from "@tabler/icons-react";
 import { Icon } from "../icons";
 
 const meta: Meta<typeof Stamp> = {
@@ -20,7 +20,7 @@ const meta: Meta<typeof Stamp> = {
           "**Mandatory motif**: every stamp carries a line illustration of the country (internal library — culinary, monument, " +
           "map, nature), resolved automatically from `countryCode`. With no drawn motif, the country's silhouette takes over " +
           "(import `@atlas-gourmand/ui/country-maps`, 241 countries, `-soft` ink fill), otherwise a compass rose. `motif` forces a specific " +
-          "id, `children` slips in a custom symbol (Lucide icon, stroke 1.75) — which gets the same ink wear as " +
+          "id, `children` slips in a custom symbol (Tabler icon, stroke 1.75) — which gets the same ink wear as " +
           "the rest of the stamp, double strike included. The motif is **the dominant element**: " +
           "it fills the whole heart of the stamp, and the texts arrange themselves around it, along the borders.\n\n" +
           "**Constrained texts**: reduced size, then SVG compression (`textLength`), so they never overflow the borders; on " +
@@ -340,7 +340,7 @@ export const CornerRadius: Story = {
 };
 export const CustomSymbol: Story = {
   name: "Custom symbol",
-  args: { children: <Icon icon={Utensils} /> },
+  args: { children: <Icon icon={IconToolsKitchen2} /> },
 };
 export const InkSwatches: Story = {
   name: "Ink swatches",

@@ -107,8 +107,8 @@ export function BasketDrawer({
         <div className={styles.bar}>
           <button type="button" className={styles.close} aria-label={closeLabel} onClick={onClose}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M18 6 6 18" />
-              <path d="m6 6 12 12" />
+              <path d="M18 6l-12 12" />
+              <path d="M6 6l12 12" />
             </svg>
           </button>
         </div>
@@ -119,8 +119,9 @@ export function BasketDrawer({
               <span className={styles.shopHint}>rayon par rayon, dans l'ordre de ton magasin</span>
             </span>
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 12h14" />
-              <path d="m12 5 7 7-7 7" />
+              <path d="M5 12l14 0" />
+              <path d="M13 18l6 -6" />
+              <path d="M13 6l6 6" />
             </svg>
           </button>
         )}

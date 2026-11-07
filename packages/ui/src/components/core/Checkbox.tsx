@@ -37,7 +37,7 @@ export function Checkbox({
       />
       <span className={styles.box}>
         <svg viewBox="0 0 24 24">
-          <polyline points="20 6 9 17 4 12"></polyline>
+          <path d="M5 12l5 5l10 -10" />
         </svg>
       </span>
       {children != null && <span className={styles.text}>{children}</span>}

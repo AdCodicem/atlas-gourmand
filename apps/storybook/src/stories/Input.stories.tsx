@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Input } from "@atlas-gourmand/ui";
-import { Search } from "lucide-react";
+import { IconSearch } from "@tabler/icons-react";
 import { Icon } from "../icons";
 
 const meta: Meta<typeof Input> = {
@@ -23,7 +23,7 @@ export const Simple: Story = {};
 export const Complete: Story = {
   args: {
     label: "Destination",
-    icon: <Icon icon={Search} />,
+    icon: <Icon icon={IconSearch} />,
     hint: "Ex : bún chả, Mexique",
   },
 };

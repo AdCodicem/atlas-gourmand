@@ -8,7 +8,7 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   label?: string;
   /** Help text below the field */
   hint?: string;
-  /** Lucide icon shown on the left inside the field */
+  /** Icon shown on the left inside the field */
   icon?: ReactNode;
   /** Container style */
   style?: CSSProperties;

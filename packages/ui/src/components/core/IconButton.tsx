@@ -9,7 +9,7 @@ export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
   size?: "md" | "sm";
   /** Accessible label (aria-label + title) — required */
   label: string;
-  /** The icon (Lucide SVG) */
+  /** The icon (an SVG element) */
   children: ReactNode;
 }
 

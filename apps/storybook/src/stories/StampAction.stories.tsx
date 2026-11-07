@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { StampAction } from "@atlas-gourmand/ui";
-import { Stamp as StampIcon } from "lucide-react";
+import { IconRubberStamp } from "@tabler/icons-react";
 import { Icon } from "../icons";
 
 const meta: Meta<typeof StampAction> = {
@@ -42,7 +42,7 @@ const meta: Meta<typeof StampAction> = {
     countryCode: "VN",
     country: "Việt Nam",
     region: "Hanoï",
-    icon: <Icon icon={StampIcon} />,
+    icon: <Icon icon={IconRubberStamp} />,
   },
 };
 export default meta;

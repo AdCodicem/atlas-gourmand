@@ -14,7 +14,8 @@ import {
   Waypoint,
   type Ingredient,
 } from "@atlas-gourmand/ui";
-import { ChefHat, Clock, Pencil, ShoppingBasket, Stamp as StampIcon } from "lucide-react";
+import { IconChefHat, IconClock, IconPencil, IconRubberStamp } from "@tabler/icons-react";
+import { ShoppingBasket } from "lucide-react";
 import { Icon } from "../icons";
 import hoanKiem from "../assets/photos/hoan-kiem.jpg";
 import { carnetTip, ingredientGroups, pantry, preparations, steps, type CookedStamp } from "./data";
@@ -88,7 +89,7 @@ export function Recipe({
           <Tag ink="blue">Việt Nam · Hanoï</Tag>
           <Tag>Réconfort</Tag>
           <Tag>
-            <Icon icon={Clock} size={13} /> 3 h 30
+            <Icon icon={IconClock} size={13} /> 3 h 30
           </Tag>
         </div>
         <div className={s.recipeTitleBlock}>
@@ -102,7 +103,7 @@ export function Recipe({
           <div className={s.recipeCook}>
             <Button
               variant="secondary"
-              icon={<Icon icon={ChefHat} />}
+              icon={<Icon icon={IconChefHat} />}
               onClick={() => onCook(picked, n)}
             >
               Je cuisine
@@ -128,7 +129,7 @@ export function Recipe({
         </div>
 
         <div className={s.recipeStory}>
-          <StoryCard icon={<Icon icon={Pencil} size={22} />} place="Hà Nội, mars 2026">
+          <StoryCard icon={<Icon icon={IconPencil} size={22} />} place="Hà Nội, mars 2026">
             J'ai goûté ce phở un matin de brume, rue Bát Đàn. La patronne servait depuis 4 h du
             matin, le bouillon fumait plus que le trottoir — et personne ne parlait&nbsp;: on
             écoutait la soupe. Sa version se transmet de mère en fille depuis trois générations.
@@ -277,7 +278,7 @@ export function Recipe({
             countryCode="VN"
             country="Việt Nam"
             region="Hanoï"
-            icon={<Icon icon={StampIcon} />}
+            icon={<Icon icon={IconRubberStamp} />}
             stamped={!!stamped}
             note={stamped ? `goûtée le ${stamped.date}` : undefined}
             onStamp={onStamp}

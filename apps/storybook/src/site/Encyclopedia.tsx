@@ -26,7 +26,13 @@ import {
   type Ingredient,
   type Unit,
 } from "@atlas-gourmand/ui";
-import { ArrowDown, ArrowRight, ExternalLink, Pencil, Plus } from "lucide-react";
+import {
+  IconArrowDown,
+  IconArrowRight,
+  IconExternalLink,
+  IconPencil,
+  IconPlus,
+} from "@tabler/icons-react";
 import { Icon } from "../icons";
 import phoBo from "../assets/photos/pho-bo.jpg";
 import {
@@ -413,7 +419,7 @@ function UsedIn({
         {found.length > 1
           ? `Voir les ${found.length} recettes ${which}`
           : `Chercher d'autres recettes ${which}`}
-        <Icon icon={ArrowRight} size={17} />
+        <Icon icon={IconArrowRight} size={17} />
       </a>
     </section>
   );
@@ -524,7 +530,7 @@ function IngredientPage({
         <StoryCard
           title={sheet.note.title}
           place={sheet.note.signature}
-          icon={<Icon icon={Pencil} size={22} />}
+          icon={<Icon icon={IconPencil} size={22} />}
           attach="tape"
           tilt={-1.2}
         >
@@ -553,7 +559,7 @@ function IngredientPage({
           </div>
           <AddressBook
             offers={offersOf(sheet.slugs.fr, sheet.buy.offers)}
-            linkIcon={<Icon icon={ExternalLink} size={17} />}
+            linkIcon={<Icon icon={IconExternalLink} size={17} />}
           />
         </div>
       </section>
@@ -623,7 +629,7 @@ function AddToList({
             style={{ flex: "1.4 1 130px", minWidth: 0 }}
           />
         </div>
-        <Button type="submit" full icon={<Icon icon={Plus} />}>
+        <Button type="submit" full icon={<Icon icon={IconPlus} />}>
           Ajouter à ta liste
         </Button>
         <p className={s.addHint}>Elle s'additionne à ce que tes recettes y ont déjà mis.</p>
@@ -720,7 +726,7 @@ function UtensilPage({
       <div className={s.sheetRow}>
         <StoryCard
           title="Si tu n'en as pas"
-          icon={<Icon icon={Pencil} size={22} />}
+          icon={<Icon icon={IconPencil} size={22} />}
           attach="tape"
           tilt={-1.2}
           place={sheet.note?.signature}
@@ -749,7 +755,7 @@ function UtensilPage({
           </div>
           <AddressBook
             offers={offersOf(sheet.slugs.fr, sheet.buy.offers)}
-            linkIcon={<Icon icon={ExternalLink} size={17} />}
+            linkIcon={<Icon icon={IconExternalLink} size={17} />}
           />
         </div>
       </section>
@@ -821,7 +827,7 @@ function GesturesIndex({ onView }: { onView: (v: EncyclopediaView) => void }) {
             }}
           >
             {TECHNIQUE_FAMILIES[family]}
-            <Icon icon={ArrowDown} size={14} />
+            <Icon icon={IconArrowDown} size={14} />
           </a>
         ))}
       </nav>
@@ -1041,7 +1047,7 @@ function TechniquePage({
             <StoryCard
               title={sheet.note.title}
               place={sheet.note.signature}
-              icon={<Icon icon={Pencil} size={22} />}
+              icon={<Icon icon={IconPencil} size={22} />}
               attach="tape"
               tilt={-1.2}
             >

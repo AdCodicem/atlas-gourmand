@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Route } from "lucide-react";
+import { IconCheck, IconRoute } from "@tabler/icons-react";
 import {
   AisleArranger,
   AisleRoute,
@@ -71,7 +71,7 @@ export function Shopping({
           <div>
             <Button
               variant="secondary"
-              icon={<Icon icon={mode === "shop" ? Route : Check} size={18} />}
+              icon={<Icon icon={mode === "shop" ? IconRoute : IconCheck} size={18} />}
               aria-pressed={mode === "arrange"}
               onClick={() => setMode((m) => (m === "shop" ? "arrange" : "shop"))}
             >

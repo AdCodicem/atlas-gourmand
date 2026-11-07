@@ -1,83 +1,66 @@
 import type { CSSProperties } from "react";
 import type { WorldZone } from "./aisles";
 
-/** An icon as Lucide stores it: its shapes on the 24 grid. */
+/** An icon as the icon libraries store it: its shapes on the 24 grid. */
 type Shape =
   | ["path", { d: string }]
   | ["circle", { cx: string; cy: string; r: string }]
   | ["rect", Record<string, string>];
 
 /**
- * Copies of the Lucide shapes the shopping components draw for themselves — the door and the
+ * Copies of the Tabler shapes the shopping components draw for themselves — the door and the
  * flag of the route, the grip, the chevrons, the eye, the basket… — at the brand's pen line.
- * `packages/ui` doesn't depend on lucide-react: like `ShoppingList`'s cross, they are inline.
+ * `packages/ui` depends on no icon library: like `ShoppingList`'s cross, they are inline. The basket
+ * stays Lucide's shopping-basket, the one the user picked for the header.
  */
 export const PEN = {
   door: [
-    ["path", { d: "M11 20H2" }],
-    [
-      "path",
-      {
-        d: "M11 4.562v16.157a1 1 0 0 0 1.242.97L19 20V5.562a2 2 0 0 0-1.515-1.94l-4-1A2 2 0 0 0 11 4.561z",
-      },
-    ],
-    ["path", { d: "M11 4H8a2 2 0 0 0-2 2v14" }],
-    ["path", { d: "M14 12h.01" }],
-    ["path", { d: "M22 20h-3" }],
+    ["path", { d: "M13 12v.01" }],
+    ["path", { d: "M3 21h18" }],
+    ["path", { d: "M5 21v-16a2 2 0 0 1 2 -2h6m4 10.5v7.5" }],
+    ["path", { d: "M21 7h-7m3 -3l-3 3l3 3" }],
   ],
   flag: [
-    [
-      "path",
-      {
-        d: "M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528",
-      },
-    ],
+    ["path", { d: "M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9z" }],
+    ["path", { d: "M5 21v-7" }],
   ],
   grip: [
-    ["circle", { cx: "9", cy: "12", r: "1" }],
-    ["circle", { cx: "9", cy: "5", r: "1" }],
-    ["circle", { cx: "9", cy: "19", r: "1" }],
-    ["circle", { cx: "15", cy: "12", r: "1" }],
-    ["circle", { cx: "15", cy: "5", r: "1" }],
-    ["circle", { cx: "15", cy: "19", r: "1" }],
+    ["path", { d: "M8 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" }],
+    ["path", { d: "M8 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" }],
+    ["path", { d: "M8 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" }],
+    ["path", { d: "M14 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" }],
+    ["path", { d: "M14 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" }],
+    ["path", { d: "M14 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" }],
   ],
-  down: [["path", { d: "m6 9 6 6 6-6" }]],
-  up: [["path", { d: "m18 15-6-6-6 6" }]],
-  right: [["path", { d: "m9 18 6-6-6-6" }]],
+  down: [["path", { d: "M6 9l6 6l6 -6" }]],
+  up: [["path", { d: "M6 15l6 -6l6 6" }]],
+  right: [["path", { d: "M9 6l6 6l-6 6" }]],
   eye: [
+    ["path", { d: "M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" }],
     [
       "path",
-      {
-        d: "M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0",
-      },
+      { d: "M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" },
     ],
-    ["circle", { cx: "12", cy: "12", r: "3" }],
   ],
   eyeOff: [
+    ["path", { d: "M10.585 10.587a2 2 0 0 0 2.829 2.828" }],
     [
       "path",
       {
-        d: "M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49",
+        d: "M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87",
       },
     ],
-    ["path", { d: "M14.084 14.158a3 3 0 0 1-4.242-4.242" }],
-    [
-      "path",
-      {
-        d: "M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143",
-      },
-    ],
-    ["path", { d: "m2 2 20 20" }],
+    ["path", { d: "M3 3l18 18" }],
   ],
   swap: [
-    ["path", { d: "m16 3 4 4-4 4" }],
-    ["path", { d: "M20 7H4" }],
-    ["path", { d: "m8 21-4-4 4-4" }],
-    ["path", { d: "M4 17h16" }],
+    ["path", { d: "M21 17l-18 0" }],
+    ["path", { d: "M6 10l-3 -3l3 -3" }],
+    ["path", { d: "M3 7l18 0" }],
+    ["path", { d: "M18 20l3 -3l-3 -3" }],
   ],
   undo: [
-    ["path", { d: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" }],
-    ["path", { d: "M3 3v5h5" }],
+    ["path", { d: "M9 14l-4 -4l4 -4" }],
+    ["path", { d: "M5 10h11a4 4 0 1 1 0 8h-1" }],
   ],
   basket: [
     ["path", { d: "m15 11-1 9" }],
@@ -88,11 +71,11 @@ export const PEN = {
     ["path", { d: "m5 11 4-7" }],
     ["path", { d: "m9 11 1 9" }],
   ],
-  check: [["path", { d: "M20 6 9 17l-5-5" }]],
+  check: [["path", { d: "M5 12l5 5l10 -10" }]],
 } satisfies Record<string, Shape[]>;
 
 /**
- * Signs Lucide doesn't have, drawn here on the same 24 grid with the same pen line — like
+ * Signs Tabler and Lucide don't have, drawn here on the same 24 grid with the same pen line — like
  * `Peek`'s mortar and pestle: a salt shaker for « sel, poivre et épices », a squeeze bottle for
  * « sauces et condiments ».
  */
@@ -177,7 +160,7 @@ export function Pen({ shape, className }: { shape: keyof typeof PEN; className?:
 }
 
 export interface ShelfSignProps {
-  /** A world zone (its outline), or one of the signs Lucide lacks */
+  /** A world zone (its outline), or one of the signs the icon sets lack */
   sign: WorldZone | DrawnSign;
   /** Width and height in px, default 24 */
   size?: number;
@@ -186,8 +169,8 @@ export interface ShelfSignProps {
 }
 
 /**
- * The aisle signs `packages/ui` draws itself, at the pen line of Lucide: a world zone's
- * outline, the salt shaker, the squeeze bottle. The other aisles take a Lucide icon on the
+ * The aisle signs `packages/ui` draws itself, at the icons' pen line: a world zone's
+ * outline, the salt shaker, the squeeze bottle. The other aisles take a Tabler icon on the
  * site's side; all of them reach `AisleRoute` and `AisleArranger` through their `icon` prop.
  */
 export function ShelfSign({ sign, size = 24, className, style }: ShelfSignProps) {

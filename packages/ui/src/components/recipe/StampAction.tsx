@@ -29,7 +29,7 @@ export interface StampActionProps {
   prompt?: string;
   /** Button label — default « Tamponner mon carnet » */
   label?: string;
-  /** The button's Lucide icon */
+  /** The button's icon */
   icon?: ReactNode;
   /** Handwritten annotation set beside the stamp — default « goûtée le <today's date> » */
   note?: string;

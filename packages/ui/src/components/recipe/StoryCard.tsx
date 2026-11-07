@@ -30,7 +30,7 @@ export type StoryCardCrumple = boolean | "light" | "heavy";
 export interface StoryCardProps {
   /** Default « Carnet de route » */
   title?: string;
-  /** Lucide icon (e.g. notebook-pen, compass) */
+  /** Icon (e.g. notebook, compass) */
   icon?: ReactNode;
   /** Place/date signature, rendered « — … » in handwriting on the last line */
   place?: string;

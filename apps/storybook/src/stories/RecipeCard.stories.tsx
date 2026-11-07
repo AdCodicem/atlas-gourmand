@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { RecipeCard } from "@atlas-gourmand/ui";
-import { Clock } from "lucide-react";
+import { IconClock } from "@tabler/icons-react";
 import { Icon } from "../icons";
 
 const meta: Meta<typeof RecipeCard> = {
@@ -35,7 +35,7 @@ const meta: Meta<typeof RecipeCard> = {
     country: "Việt Nam",
     region: "Hanoï",
     time: "3 h 30",
-    timeIcon: <Icon icon={Clock} size={14} />,
+    timeIcon: <Icon icon={IconClock} size={14} />,
     tags: [{ label: "Réconfort" }],
   },
 };

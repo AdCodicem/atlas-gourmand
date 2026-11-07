@@ -23,20 +23,20 @@ import {
   type KitchenTimer,
 } from "@atlas-gourmand/ui";
 import {
-  Check,
-  ChevronDown,
-  ChevronUp,
-  Ellipsis,
-  ListChecks,
-  LogOut,
-  Moon,
-  PanelLeftClose,
-  PanelLeftOpen,
-  RotateCcw,
-  Stamp as StampIcon,
-  Sun,
-  Timer,
-} from "lucide-react";
+  IconCheck,
+  IconChevronDown,
+  IconChevronUp,
+  IconDots,
+  IconLayoutSidebarLeftCollapse,
+  IconLayoutSidebarLeftExpand,
+  IconListCheck,
+  IconLogout,
+  IconMoon,
+  IconRotate,
+  IconRubberStamp,
+  IconStopwatch,
+  IconSun,
+} from "@tabler/icons-react";
 import { Icon } from "../icons";
 import {
   cookSteps,
@@ -400,7 +400,7 @@ export function CookingMode({
                     onClick={() => toggleReady(ing.ref)}
                   >
                     <span className={s.cookBox} aria-hidden="true">
-                      {isReady && <Icon icon={Check} size={18} strokeWidth={2.5} />}
+                      {isReady && <Icon icon={IconCheck} size={18} strokeWidth={2.5} />}
                     </span>
                     <span className={s.cookQty}>
                       {q.qty}
@@ -483,7 +483,7 @@ export function CookingMode({
             .filter((l): l is Ingredient => !!l);
           const badge = (
             <span className={s.cookBadge} aria-hidden="true">
-              {isDone ? <Icon icon={Check} size={18} strokeWidth={2.5} /> : i + 1}
+              {isDone ? <Icon icon={IconCheck} size={18} strokeWidth={2.5} /> : i + 1}
             </span>
           );
           return (
@@ -513,7 +513,7 @@ export function CookingMode({
                     <h3 className={s.cookStepTitle}>{step.title}</h3>
                     <span className={s.cookTag}>faite</span>
                     <Icon
-                      icon={ChevronDown}
+                      icon={IconChevronDown}
                       size={22}
                       className={s.cookChevron}
                       data-open={open || undefined}
@@ -554,7 +554,7 @@ export function CookingMode({
                     )}
                     {cook.timer && !timer && (
                       <button type="button" className={s.cookLaunch} onClick={() => launch(i)}>
-                        <Icon icon={Timer} size={22} />
+                        <Icon icon={IconStopwatch} size={22} />
                         Lancer le minuteur · {cook.timer.label}
                       </button>
                     )}
@@ -575,7 +575,7 @@ export function CookingMode({
                     )}
                     {isCurrent && (
                       <Button full onClick={() => finish(i)} style={{ marginTop: 16 }}>
-                        <Icon icon={Check} size={22} strokeWidth={2} />
+                        <Icon icon={IconCheck} size={22} strokeWidth={2} />
                         C'est fait
                       </Button>
                     )}
@@ -605,7 +605,7 @@ export function CookingMode({
             country="Việt Nam"
             region="Hanoï"
             prompt=""
-            icon={<Icon icon={StampIcon} />}
+            icon={<Icon icon={IconRubberStamp} />}
             stamped={!!stamped}
             note={stamped ? `goûtée le ${stamped.date}` : undefined}
             onStamp={onStamp}
@@ -656,7 +656,7 @@ export function CookingMode({
 
   const ingHead = (
     <div className={s.cookIngHead}>
-      <Icon icon={ListChecks} size={22} />
+      <Icon icon={IconListCheck} size={22} />
       <h2 className={s.cookH2}>Ingrédients</h2>
       <span className={s.cookCount}>{counter}</span>
       <span className={s.cookSpacer} />
@@ -669,7 +669,7 @@ export function CookingMode({
           title="Replier les ingrédients"
           onClick={() => setColFolded(true)}
         >
-          <Icon icon={PanelLeftClose} size={24} />
+          <Icon icon={IconLayoutSidebarLeftCollapse} size={24} />
         </button>
       ) : (
         sheetStarted && (
@@ -679,7 +679,7 @@ export function CookingMode({
             aria-label="Fermer les ingrédients"
             onClick={() => setSheetOpen(false)}
           >
-            <Icon icon={ChevronDown} size={24} />
+            <Icon icon={IconChevronDown} size={24} />
           </button>
         )
       )}
@@ -703,8 +703,8 @@ export function CookingMode({
             aria-label="Déplier les ingrédients"
             onClick={() => setColFolded(false)}
           >
-            <Icon icon={PanelLeftOpen} size={24} />
-            <Icon icon={ListChecks} size={22} />
+            <Icon icon={IconLayoutSidebarLeftExpand} size={24} />
+            <Icon icon={IconListCheck} size={22} />
             <span className={s.cookStripLabel}>
               Ingrédients <span className={s.cookCount}>{counter}</span>
             </span>
@@ -716,7 +716,7 @@ export function CookingMode({
               aria-label="Déplier les minuteurs"
               onClick={() => setTimersAway(false)}
             >
-              <Icon icon={Timer} size={22} />
+              <Icon icon={IconStopwatch} size={22} />
               {awayChips}
             </button>
           )}
@@ -739,7 +739,7 @@ export function CookingMode({
               aria-label="Déplier les minuteurs"
               onClick={() => setTimersAway(false)}
             >
-              <Icon icon={Timer} size={22} />
+              <Icon icon={IconStopwatch} size={22} />
               <span className={s.cookChips}>{awayChips}</span>
             </button>
           )}
@@ -795,7 +795,7 @@ export function CookingMode({
           aria-label="Écran toujours allumé"
           onClick={() => patch({ wake: !session.wake })}
         >
-          <Icon icon={session.wake ? Sun : Moon} size={18} />
+          <Icon icon={session.wake ? IconSun : IconMoon} size={18} />
           {session.wake ? "écran allumé" : "veille auto"}
         </button>
         <button
@@ -823,7 +823,7 @@ export function CookingMode({
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((o) => !o)}
         >
-          <Icon icon={Ellipsis} size={24} />
+          <Icon icon={IconDots} size={24} />
         </button>
         <button
           type="button"
@@ -832,14 +832,14 @@ export function CookingMode({
           title="Quitter le mode cuisine"
           onClick={onExit}
         >
-          <Icon icon={LogOut} size={24} />
+          <Icon icon={IconLogout} size={24} />
         </button>
       </div>
       {/* Outside the bar, which clips its height as it slides. */}
       {barOpen && menuOpen && (
         <div className={s.cookMenu}>
           <button type="button" className={s.cookMenuItem} onClick={restart}>
-            <Icon icon={RotateCcw} size={20} />
+            <Icon icon={IconRotate} size={20} />
             Recommencer la recette
           </button>
           <p className={s.cookMenuNote}>Efface les coches, les étapes faites et les minuteurs.</p>
@@ -865,7 +865,7 @@ export function CookingMode({
               title="Replier les minuteurs"
               onClick={() => setTimersAway(true)}
             >
-              <Icon icon={PanelLeftClose} size={24} />
+              <Icon icon={IconLayoutSidebarLeftCollapse} size={24} />
             </button>
           )}
           {sheetStarted && (
@@ -875,10 +875,10 @@ export function CookingMode({
               aria-expanded={sheetOpen}
               onClick={() => setSheetOpen((o) => !o)}
             >
-              <Icon icon={ListChecks} size={22} />
+              <Icon icon={IconListCheck} size={22} />
               Ingrédients <span className={s.cookCount}>{counter}</span>
               <span className={s.cookSpacer} />
-              <Icon icon={ChevronUp} size={20} />
+              <Icon icon={IconChevronUp} size={20} />
             </button>
           )}
           {timerRows.length > 0 && <div className={s.cookDockRows}>{timerRows}</div>}

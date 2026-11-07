@@ -43,8 +43,8 @@ export interface CarouselProps {
 }
 
 const ARROW = {
-  prev: "m15 18-6-6 6-6",
-  next: "m9 18 6-6-6-6",
+  prev: "M15 6l-6 6l6 6",
+  next: "M9 6l6 6l-6 6",
 };
 
 export function Carousel({

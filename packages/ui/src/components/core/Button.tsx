@@ -10,7 +10,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "primary" | "secondary" | "ghost";
   /** "md" 44px (default) | "sm" 36px */
   size?: "md" | "sm";
-  /** Lucide icon (18px SVG element) placed before the label */
+  /** Icon (18px SVG element) placed before the label */
   icon?: ReactNode;
   /** Full width — the only variant allowed to wrap onto two lines when the label is long */
   full?: boolean;

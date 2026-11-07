@@ -132,8 +132,8 @@ export function ShoppingList({
                       onClick={() => onOpen(line.ref)}
                     >
                       <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M7 17 17 7" />
-                        <path d="M7 7h10v10" />
+                        <path d="M17 7l-10 10" />
+                        <path d="M8 7l9 0l0 9" />
                       </svg>
                     </button>
                   )
@@ -146,8 +146,8 @@ export function ShoppingList({
                     onClick={() => remove(line.ref)}
                   >
                     <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <line x1="6" y1="6" x2="18" y2="18" />
-                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <path d="M18 6l-12 12" />
+                      <path d="M6 6l12 12" />
                     </svg>
                   </button>
                 )}

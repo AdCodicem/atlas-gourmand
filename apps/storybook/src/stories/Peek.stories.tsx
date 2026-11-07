@@ -131,11 +131,11 @@ const meta: Meta<typeof Peek> = {
           "**A quick look at something that has its own page** — a foodstuff or a utensil of the encyclopedia, a base " +
           "recipe of the journal — without leaving the page being read. The word is underlined in dotted, faded ink " +
           "and followed by a small **sign**; stopping on it pulls a ruled index card out of the file.\n\n" +
-          "**The sign.** A little card for what has a sheet in the encyclopedia; a **knife slicing** (lucide's " +
+          "**The sign.** A little card for what has a sheet in the encyclopedia; a **knife slicing** (Tabler's " +
           '`slice`) for a `kind="technique"`, a gesture of the encyclopedia, cut or cooking; a **mortar and pestle** for a ' +
           '`kind="preparation"`, a base recipe another recipe calls for — it tells, right on the line, that this one ' +
-          "isn't bought but made. The mortar is the one icon of the design system that doesn't come from Lucide, " +
-          "which has none: it is drawn on the same 24 grid, with the same 1.75 pen line. Only what has a page gets " +
+          "isn't bought but made. No icon set has a mortar, " +
+          "so it is drawn on the same 24 grid, with the same 1.75 pen line. Only what has a page gets " +
           "a sign and an underline — the onion and the water stay plain text.\n\n" +
           "**The card.** It is a pasted object, like the bristol `CatalogCard`: blue ruling, a red header rule, a tilt " +
           "drawn from the name (the same card always leans the same way) and a lifted shadow. Header: where it comes " +

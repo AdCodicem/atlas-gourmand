@@ -185,8 +185,8 @@ export function TimerDial({ value, step, onApply, onCancel, className, style }: 
             strokeLinejoin="round"
             aria-hidden="true"
           >
-            <path d="M18 6 6 18" />
-            <path d="m6 6 12 12" />
+            <path d="M18 6l-12 12" />
+            <path d="M6 6l12 12" />
           </svg>
         </button>
       </div>

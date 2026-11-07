@@ -42,7 +42,7 @@ export interface AddressBookProps {
   offers: PartnerOffer[];
   /** Link label — default « Voir l'offre » */
   linkLabel?: string;
-  /** Lucide icon after the link label (an external-link arrow, 17px) */
+  /** Icon after the link label (an external-link arrow, 17px) */
   linkIcon?: ReactNode;
   /**
    * Transparency sentence at the foot, shown as soon as one offer is sponsored —
