@@ -1,12 +1,13 @@
-import { foldText, type FacetDef, type FacetSelection, type TreeNode } from "@atlas-gourmand/ui";
 import {
-  countryContinent,
-  pantry,
-  recipes,
-  SEARCH_CONTINENTS,
-  type DemoRecipe,
-  type Season,
-} from "./data";
+  foldText,
+  WORLD_ZONES,
+  ZONE_LABELS,
+  type FacetDef,
+  type FacetSelection,
+  type TreeNode,
+  type WorldZone,
+} from "@atlas-gourmand/ui";
+import { countryZone, pantry, recipes, type DemoRecipe, type Season } from "./data";
 
 /* ===== Values and their French labels ===== */
 
@@ -175,17 +176,17 @@ export const SEASON_NAME: Record<Season, string> = {
   winter: "hiver",
 };
 
-/* ===== Places: continent › country › region ===== */
+/* ===== Places: zone › country › region ===== */
 
 /**
- * Keys of the « Pays et région » tree: `c:asia`, `k:VN`, `r:VN|Hanoï`, and `n:KR` for a country's
+ * Keys of the « Pays et région » tree: `z:southeast-asia`, `k:VN`, `r:VN|Hanoï`, and `n:KR` for a country's
  * recipes that name no region — the box that keeps ticking every region from ticking the country.
  */
 export function placeHit(r: DemoRecipe, key: string): boolean {
   const body = key.slice(2);
   switch (key[0]) {
-    case "c":
-      return countryContinent[r.countryCode] === body;
+    case "z":
+      return countryZone[r.countryCode] === body;
     case "k":
       return r.countryCode === body;
     case "n":
@@ -200,7 +201,7 @@ const countryName = (cc: string) => recipes.find((r) => r.countryCode === cc)?.c
 /** A place's name in the tree. */
 export function placeLabel(key: string): string {
   const body = key.slice(2);
-  if (key[0] === "c") return SEARCH_CONTINENTS.find((c) => c.id === body)?.label ?? body;
+  if (key[0] === "z") return ZONE_LABELS[body as WorldZone] ?? body;
   if (key[0] === "k") return countryName(body);
   if (key[0] === "n") return "Sans région précise";
   return body.split("|")[1];
@@ -211,14 +212,17 @@ export function placeTag(key: string): string {
   return key[0] === "n" ? `${countryName(key.slice(2))}, sans région précise` : placeLabel(key);
 }
 
-/** The tree, built from the recipes: continents in their order, countries and regions alphabetical. */
-export const PLACE_TREE: TreeNode[] = SEARCH_CONTINENTS.map(({ id }) => {
-  const inside = recipes.filter((r) => countryContinent[r.countryCode] === id);
+/**
+ * The tree, built from the recipes: the aisles' culinary zones in their order (those with a recipe),
+ * countries and regions alphabetical.
+ */
+export const PLACE_TREE: TreeNode[] = WORLD_ZONES.map((id) => {
+  const inside = recipes.filter((r) => countryZone[r.countryCode] === id);
   const codes = [...new Set(inside.map((r) => r.countryCode))].sort((a, b) =>
     foldText(countryName(a)).localeCompare(foldText(countryName(b))),
   );
   return {
-    value: `c:${id}`,
+    value: `z:${id}`,
     children: codes.map((cc) => {
       const mine = inside.filter((r) => r.countryCode === cc);
       const regions = [...new Set(mine.flatMap((r) => (r.region ? [r.region] : [])))].sort((a, b) =>

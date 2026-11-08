@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { AtlasMap, Tag, lookupCountry, type AtlasView } from "@atlas-gourmand/ui";
+import { IconWorld } from "@tabler/icons-react";
+import { Icon } from "../icons";
 import { places } from "./data";
 import s from "./site.module.css";
 
@@ -81,7 +83,9 @@ export function MapScreen({ openRecipe }: { openRecipe: () => void }) {
             <span className={s.handLg}>
               rien ne t'oblige à rester : le monde tient sur une feuille pliée.
             </span>
-            <Tag onClick={() => setView({ level: "world" })}>Revenir au monde</Tag>
+            <Tag icon={<Icon icon={IconWorld} />} onClick={() => setView({ level: "world" })}>
+              Revenir au monde
+            </Tag>
           </div>
         )}
       </section>

@@ -21,7 +21,7 @@ const preview: Preview = {
         order: [
           "Introduction",
           "Tokens",
-          ["Colors", "Typography", "Spacing & radii", "Effects & motion"],
+          ["Colors", "Typography", "Spacing & radii", "Effects & motion", "Icons"],
           "Core",
           "Stamps",
           "Recipe",

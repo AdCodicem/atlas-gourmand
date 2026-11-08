@@ -1,7 +1,10 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { AtlasMap, Tag, type AtlasView } from "@atlas-gourmand/ui";
+import { IconWorld } from "@tabler/icons-react";
+import { Icon } from "../icons";
 import { places } from "../site/data";
+import { tagSign } from "../site/facetIcons";
 
 const meta: Meta<typeof AtlasMap> = {
   title: "Map/AtlasMap",
@@ -145,14 +148,30 @@ export const Controlled: Story = {
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {(
             [
-              ["world", "Monde", { level: "world" }],
-              ["americas", "Amériques", { level: "continent", continent: "americas" }],
-              ["japan", "Japon", { level: "country", continent: "asia", countryCode: "JP" }],
-              ["italy", "Italie", { level: "country", continent: "europe", countryCode: "IT" }],
-            ] as Array<[string, string, AtlasView]>
-          ).map(([id, label, v]) => (
+              ["world", "Monde", { level: "world" }, <Icon key="world" icon={IconWorld} />],
+              [
+                "americas",
+                "Amériques",
+                { level: "continent", continent: "americas" },
+                <Icon key="americas" icon={IconWorld} />,
+              ],
+              [
+                "japan",
+                "Japon",
+                { level: "country", continent: "asia", countryCode: "JP" },
+                tagSign("k:JP"),
+              ],
+              [
+                "italy",
+                "Italie",
+                { level: "country", continent: "europe", countryCode: "IT" },
+                tagSign("k:IT"),
+              ],
+            ] as Array<[string, string, AtlasView, ReactNode]>
+          ).map(([id, label, v, icon]) => (
             <Tag
               key={id}
+              icon={icon}
               selected={
                 view.level === v.level &&
                 (view.countryCode ?? view.continent) === (v.countryCode ?? v.continent)

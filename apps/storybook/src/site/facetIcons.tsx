@@ -61,7 +61,8 @@ import {
   Wheat,
 } from "lucide-react";
 import { Icon, type IconComponent } from "../icons";
-import { DRAWN_SIGNS, PLACE_OUTLINES, type DrawnSignName } from "./facetSigns";
+import { COUNTRY_OUTLINES, ZONE_OUTLINES, type WorldZone } from "@atlas-gourmand/ui";
+import { DRAWN_SIGNS, type DrawnSignName } from "./facetSigns";
 
 /** A sign the facets draw themselves — neither Tabler nor Lucide has it. */
 export function DrawnSign({ name }: { name: DrawnSignName }) {
@@ -89,9 +90,12 @@ function Pen({ paths }: { paths: readonly string[] }) {
   );
 }
 
-/** A country's or a continent's outline, for the « Pays et région » tree. */
+/**
+ * A place's outline — a world zone (`southeast-asia`) or a country (`VN`) — read from the package's
+ * one table of place signs, the one `ShelfSign` draws the aisles' zones from.
+ */
 export function PlaceOutline({ id }: { id: string }) {
-  const d = PLACE_OUTLINES[id];
+  const d = id in ZONE_OUTLINES ? ZONE_OUTLINES[id as WorldZone] : COUNTRY_OUTLINES[id];
   return d ? <Pen paths={[d]} /> : null;
 }
 
@@ -125,13 +129,33 @@ export function OffSign({ children }: { children: ReactNode }) {
   );
 }
 
-/** An icon nested in a drawn sign keeps the 24 grid, whatever size its host gives svgs. */
-const nested = (icon: IconComponent) => <Icon icon={icon} style={{ width: 24, height: 24 }} />;
-const off = (base: ReactNode) => <OffSign>{base}</OffSign>;
-const i = (icon: IconComponent) => <Icon icon={icon} />;
+/**
+ * What a facet value's sign is made of: an icon of either set, a drawn sign, or one of them struck
+ * through. Kept as data so the icons page can tell the sets apart; `renderSign` draws it.
+ */
+export type FacetSign =
+  | { kind: "icon"; icon: IconComponent }
+  | { kind: "drawn"; name: DrawnSignName }
+  | { kind: "off"; base: FacetSign };
+
+const i = (icon: IconComponent): FacetSign => ({ kind: "icon", icon });
+const d = (name: DrawnSignName): FacetSign => ({ kind: "drawn", name });
+const off = (base: FacetSign): FacetSign => ({ kind: "off", base });
+
+/** Draws a sign. An icon nested in a struck one keeps the 24 grid, whatever size its host gives svgs. */
+export function renderSign(sign: FacetSign, nested = false): ReactNode {
+  switch (sign.kind) {
+    case "icon":
+      return <Icon icon={sign.icon} style={nested ? { width: 24, height: 24 } : undefined} />;
+    case "drawn":
+      return <DrawnSign name={sign.name} />;
+    case "off":
+      return <OffSign>{renderSign(sign.base, true)}</OffSign>;
+  }
+}
 
 /** One sign per facet value, keyed `facet:value`. */
-export const FACET_ICONS: Record<string, ReactNode> = {
+export const FACET_SIGNS: Record<string, FacetSign> = {
   // Au menu
   "course:starter": i(IconToolsKitchen3),
   "course:main": i(IconToolsKitchen2),
@@ -143,16 +167,7 @@ export const FACET_ICONS: Record<string, ReactNode> = {
   "course:breakfast": i(Croissant),
   "course:drink": i(IconGlassFull),
   // the preparation's sign is the journal's mortar and pestle, as Peek draws it
-  "course:preparation": (
-    <Pen
-      paths={[
-        "M3 11h18",
-        "M5 11a7 7 0 0 0 14 0",
-        "M10 17.7 9 21h6l-1-3.3",
-        "M19.36 4.69 15.92 9.6a2 2 0 0 1-3.28-2.29l3.44-4.91a2 2 0 0 1 3.28 2.29Z",
-      ]}
-    />
-  ),
+  "course:preparation": d("mortar"),
   // Esprit
   "spirit:traditional": i(IconBook2),
   "spirit:revisited": i(IconWand),
@@ -164,10 +179,10 @@ export const FACET_ICONS: Record<string, ReactNode> = {
   "spirit:street": i(IconBuildingStore),
   "spirit:festive": i(IconConfetti),
   // Protéine principale
-  "protein:poultry": <DrawnSign name="hen" />,
+  "protein:poultry": d("hen"),
   "protein:pork": i(IconPig),
-  "protein:beef": <DrawnSign name="cow" />,
-  "protein:lamb": <DrawnSign name="sheep" />,
+  "protein:beef": d("cow"),
+  "protein:lamb": d("sheep"),
   "protein:fish": i(IconFish),
   "protein:seafood": i(Shrimp),
   "protein:egg": i(IconEgg),
@@ -177,25 +192,25 @@ export const FACET_ICONS: Record<string, ReactNode> = {
   // Régime et allergies
   "diet:vegetarian": i(LeafyGreen),
   "diet:vegan": i(Vegan),
-  "diet:no-gluten": off(nested(Wheat)),
-  "diet:no-milk": off(nested(IconMilk)),
-  "diet:no-pork": off(nested(IconPig)),
-  "diet:no-nuts": off(nested(Nut)),
-  "diet:no-peanut": off(<DrawnSign name="peanut" />),
-  "diet:no-egg": off(nested(IconEgg)),
-  "diet:no-fish": off(nested(IconFish)),
-  "diet:no-shellfish": off(nested(Shrimp)),
-  "diet:no-soy": off(nested(Bean)),
-  "diet:no-sesame": off(<DrawnSign name="sesame" />),
-  "diet:no-celery": off(<DrawnSign name="celery" />),
+  "diet:no-gluten": off(i(Wheat)),
+  "diet:no-milk": off(i(IconMilk)),
+  "diet:no-pork": off(i(IconPig)),
+  "diet:no-nuts": off(i(Nut)),
+  "diet:no-peanut": off(d("peanut")),
+  "diet:no-egg": off(i(IconEgg)),
+  "diet:no-fish": off(i(IconFish)),
+  "diet:no-shellfish": off(i(Shrimp)),
+  "diet:no-soy": off(i(Bean)),
+  "diet:no-sesame": off(d("sesame")),
+  "diet:no-celery": off(d("celery")),
   // Cuisson
   "cooking:raw": i(IconFlameOff),
   "cooking:simmered": i(CookingPot),
-  "cooking:baked": <DrawnSign name="oven" />,
+  "cooking:baked": d("oven"),
   "cooking:grilled": i(IconGrill),
   "cooking:sauteed": i(IconFlame),
   "cooking:fried": i(IconEggFried),
-  "cooking:steamed": <DrawnSign name="steamer" />,
+  "cooking:steamed": d("steamer"),
   "cooking:boiled": i(IconDroplets),
   // Saison
   "season:now": i(IconCalendar),
@@ -208,7 +223,7 @@ export const FACET_ICONS: Record<string, ReactNode> = {
   "occasion:comfort": i(IconArmchair),
   "occasion:aperitif": i(IconGlassCocktail),
   "occasion:sharing": i(IconUsers),
-  "occasion:picnic": <DrawnSign name="picnic" />,
+  "occasion:picnic": d("picnic"),
   // À l'avance
   "ahead:better-next-day": i(IconSunrise),
   "ahead:keeps": i(IconFridge),
@@ -219,6 +234,11 @@ export const FACET_ICONS: Record<string, ReactNode> = {
   "journal:done": i(IconRubberStamp),
   "journal:new": i(IconCompass),
 };
+
+/** The facet signs, drawn. */
+export const FACET_ICONS: Record<string, ReactNode> = Object.fromEntries(
+  Object.entries(FACET_SIGNS).map(([key, sign]) => [key, renderSign(sign)]),
+);
 
 /** The same sign, `n` times — coins for a cost, flames for the heat, hats for the ease. */
 export function repeat(icon: IconComponent, n: number, size = 15): ReactNode {
@@ -235,3 +255,15 @@ export const SIGNS = {
   relevance: IconTarget,
   discovery: IconCompass,
 } satisfies Record<string, IconComponent>;
+
+/**
+ * The sign a `Tag` carries — every tag has one: the sign of the notion it names, read from the
+ * search, so a notion keeps one sign across the site. `key` is a facet value (`occasion:comfort`),
+ * a place of the « Pays et région » tree (`z:east-asia`, `k:VN`) or one of `SIGNS` (`heat`, `ease`).
+ */
+export function tagSign(key: string): ReactNode {
+  if (key in FACET_ICONS) return FACET_ICONS[key];
+  if (key.startsWith("z:") || key.startsWith("k:")) return <PlaceOutline id={key.slice(2)} />;
+  if (key in SIGNS) return <Icon icon={SIGNS[key as keyof typeof SIGNS]} />;
+  throw new Error(`tagSign: no sign for « ${key} »`);
+}

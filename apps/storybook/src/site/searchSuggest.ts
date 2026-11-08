@@ -7,7 +7,7 @@ import {
   type FacetSelection,
   type SuggestionGroup,
 } from "@atlas-gourmand/ui";
-import { pantry, recipes, SEARCH_CONTINENTS, type DemoRecipe } from "./data";
+import { pantry, recipes, type DemoRecipe } from "./data";
 import {
   currentSeason,
   placeLabel,
@@ -91,8 +91,10 @@ export function suggestionGroups({
   const named = recipes
     .filter((r) => [r.title, r.native, r.subtitle].some((t) => t && foldText(t).includes(q)))
     .slice(0, 3);
-  const continent = (cc: string) =>
-    SEARCH_CONTINENTS.find((c) => PLACE_INDEX.parent.get(`k:${cc}`) === `c:${c.id}`)?.label;
+  const zone = (cc: string) => {
+    const parent = PLACE_INDEX.parent.get(`k:${cc}`);
+    return parent ? placeLabel(parent) : undefined;
+  };
   return [
     {
       id: "ingredient",
@@ -131,7 +133,7 @@ export function suggestionGroups({
           k[0] === "r"
             ? placeLabel(`k:${k.slice(2).split("|")[0]}`)
             : k[0] === "k"
-              ? continent(k.slice(2))
+              ? zone(k.slice(2))
               : undefined,
         count: placeCount[k],
         onPick: () => pick(addValue("place", k)),

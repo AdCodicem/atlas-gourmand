@@ -14,7 +14,9 @@ const meta: Meta<typeof FacetTree> = {
     docs: {
       description: {
         component:
-          "A facet whose values nest — continent › country › region, in « Pays et région ».\n\n" +
+          "A facet whose values nest — zone › country › region, in « Pays et région ».\n\n" +
+          "The zones are the aisles' culinary zones (`WORLD_ZONES`): the search and the shopping split the " +
+          "world alike.\n\n" +
           "**Ticking.** A value covers what is under it; ticking every child of a value ticks the value instead; " +
           "unticking a region of a ticked country keeps the other regions (`toggleTreeValue`). A box reads ticked " +
           "through an ancestor and « partly » (a dash) through a descendant.\n\n" +
@@ -23,8 +25,8 @@ const meta: Meta<typeof FacetTree> = {
           "« Corée du Sud, sans région précise ». Without it, ticking every region would tick the country and " +
           "silently take in the region-less recipes.\n\n" +
           "**Unfolding.** A chevron unfolds a row's children, shown only when one of them leads somewhere. A row " +
-          "leading nowhere folds away like a `FacetOptions` value. Each continent and country carries its outline " +
-          "(drawn on the 24 grid).\n\n" +
+          "leading nowhere folds away like a `FacetOptions` value. Each zone and country carries its outline " +
+          "(`ZONE_OUTLINES`, `COUNTRY_OUTLINES`: a zone's is its aisle's sign).\n\n" +
           "Under the tree, a `FacetMap` shows where the search goes — it reads, it doesn't click.",
       },
     },
@@ -42,21 +44,11 @@ type Story = StoryObj<typeof FacetTree>;
 
 const ITEMS: FacetTreeItem[] = [
   {
-    value: "c:asia",
-    label: "Asie",
-    count: 13,
-    icon: <PlaceOutline id="c:asia" />,
+    value: "z:southeast-asia",
+    label: "Asie du Sud-Est",
+    count: 11,
+    icon: <PlaceOutline id="southeast-asia" />,
     children: [
-      {
-        value: "k:KR",
-        label: "Corée du Sud",
-        count: 2,
-        icon: <PlaceOutline id="KR" />,
-        children: [
-          { value: "r:KR|Séoul", label: "Séoul", count: 1 },
-          { value: "n:KR", label: "Sans région précise", count: 1 },
-        ],
-      },
       {
         value: "k:TH",
         label: "Thaïlande",
@@ -78,10 +70,28 @@ const ITEMS: FacetTreeItem[] = [
     ],
   },
   {
-    value: "c:europe",
+    value: "z:east-asia",
+    label: "Asie de l'Est",
+    count: 2,
+    icon: <PlaceOutline id="east-asia" />,
+    children: [
+      {
+        value: "k:KR",
+        label: "Corée du Sud",
+        count: 2,
+        icon: <PlaceOutline id="KR" />,
+        children: [
+          { value: "r:KR|Séoul", label: "Séoul", count: 1 },
+          { value: "n:KR", label: "Sans région précise", count: 1 },
+        ],
+      },
+    ],
+  },
+  {
+    value: "z:europe",
     label: "Europe",
     count: 7,
-    icon: <PlaceOutline id="c:europe" />,
+    icon: <PlaceOutline id="europe" />,
     children: [
       {
         value: "k:IT",
@@ -93,10 +103,10 @@ const ITEMS: FacetTreeItem[] = [
     ],
   },
   {
-    value: "c:middle-east",
-    label: "Moyen-Orient",
+    value: "z:middle-east",
+    label: "Maghreb et Moyen-Orient",
     count: 0,
-    icon: <PlaceOutline id="c:mideast" />,
+    icon: <PlaceOutline id="middle-east" />,
     children: [],
   },
 ];
@@ -119,7 +129,7 @@ export const PlacesAndMap: Story = {
           items={ITEMS}
           selected={sel}
           onChange={setSel}
-          defaultExpanded={["c:asia", "k:KR", "k:TH"]}
+          defaultExpanded={["z:southeast-asia", "z:east-asia", "k:KR", "k:TH"]}
           sayCount={(n) => `${n} recette${n > 1 ? "s" : ""}`}
         />
         <FacetMap

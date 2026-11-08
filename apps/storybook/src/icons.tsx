@@ -40,7 +40,7 @@ export function Icon({ icon: I, ...props }: { icon: IconComponent } & IconProps)
 }
 
 /** The aisles Tabler has a sign for; spices and sauces are drawn by `ShelfSign`. */
-const AISLE_ICONS: Record<Exclude<Aisle, "spices" | "sauces">, IconComponent> = {
+export const AISLE_ICONS: Record<Exclude<Aisle, "spices" | "sauces">, IconComponent> = {
   produce: IconCarrot,
   bakery: IconBread,
   meat: IconMeat,

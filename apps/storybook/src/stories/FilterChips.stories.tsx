@@ -1,13 +1,19 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { FilterChips } from "@atlas-gourmand/ui";
+import { tagSign } from "../site/facetIcons";
 
 const OPTIONS = [
-  { id: "under-30-min", label: "Moins de 30 min" },
-  { id: "easy", label: "Facile" },
-  { id: "veg", label: "Végétarien", ink: "green" as const },
-  { id: "gluten-free", label: "Sans gluten", ink: "green" as const },
-  { id: "spicy", label: "Épicé", ink: "red" as const },
+  { id: "under-30-min", label: "Moins de 30 min", icon: tagSign("total") },
+  { id: "easy", label: "Facile", icon: tagSign("ease") },
+  { id: "veg", label: "Végétarien", ink: "green" as const, icon: tagSign("diet:vegetarian") },
+  {
+    id: "gluten-free",
+    label: "Sans gluten",
+    ink: "green" as const,
+    icon: tagSign("diet:no-gluten"),
+  },
+  { id: "spicy", label: "Épicé", ink: "red" as const, icon: tagSign("heat") },
 ];
 
 const meta: Meta<typeof FilterChips> = {
@@ -17,7 +23,9 @@ const meta: Meta<typeof FilterChips> = {
     layout: "padded",
     docs: {
       description: {
-        component: "Multi-select filter chips (country, difficulty, time, diet).",
+        component:
+          "Multi-select filter chips (country, difficulty, time, diet). Each chip is a `Tag` and carries its sign, " +
+          "the one the search gives the same notion.",
       },
     },
   },

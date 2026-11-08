@@ -13,10 +13,18 @@ export type TagInk =
   | "black"
   | "bordeaux";
 
-/** Pill chip/label — neutral or tinted with a stamp ink. Clickable if onClick. */
+/**
+ * Pill chip/label — neutral or tinted with a stamp ink. Clickable if onClick. Every tag carries an
+ * icon: the sign of the notion it names, before its words.
+ */
 export interface TagProps {
   /** Tint: "neutral" (default) | one of the 9 stamp inks ("red", "blue", "green", "purple", "sepia", "teal", "rust", "black", "bordeaux") */
   ink?: TagInk;
+  /**
+   * The sign before the words — the design rule gives every tag one (an icon at stroke 1.75, or a
+   * drawn sign), sized to the tag's text. Typed optional, but a tag without one is a slip
+   */
+  icon?: ReactNode;
   /** Selected state (ink background) — for filters */
   selected?: boolean;
   onClick?: () => void;
@@ -24,19 +32,25 @@ export interface TagProps {
   style?: CSSProperties;
 }
 
-export function Tag({ ink = "neutral", selected, onClick, children, style }: TagProps) {
+export function Tag({ ink = "neutral", icon, selected, onClick, children, style }: TagProps) {
   const cls = `${styles.tag} ${styles[ink]}${selected ? ` ${styles.selected}` : ""}${
     onClick ? ` ${styles.btn}` : ""
   }`;
+  const content = (
+    <>
+      {icon && <span className={styles.icon}>{icon}</span>}
+      {children}
+    </>
+  );
   if (onClick)
     return (
       <button className={cls} style={style} onClick={onClick}>
-        {children}
+        {content}
       </button>
     );
   return (
     <span className={cls} style={style}>
-      {children}
+      {content}
     </span>
   );
 }

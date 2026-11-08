@@ -31,8 +31,8 @@ export interface RecipeCardProps {
   time?: string;
   /** Clock icon for time */
   timeIcon?: ReactNode;
-  /** Strings or { label, ink } */
-  tags?: Array<string | { label: string; ink?: TagInk }>;
+  /** `{ label, ink, icon }` — every tag carries its sign (see `Tag`); a bare string is a tag without one */
+  tags?: Array<string | { label: string; ink?: TagInk; icon?: ReactNode }>;
   /** Sketch URL; otherwise the striped placeholder */
   image?: string;
   /** Placeholder caption (default = title) */
@@ -108,6 +108,7 @@ export function RecipeCard({
             <Tag
               key={i}
               ink={typeof t === "string" ? "neutral" : (t.ink ?? "neutral")}
+              icon={typeof t === "string" ? undefined : t.icon}
               style={{ height: 24, fontSize: 12 }}
             >
               {typeof t === "string" ? t : t.label}

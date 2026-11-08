@@ -11,7 +11,10 @@ import type {
   StampShape,
   StoreLayout,
   TagInk,
+  WorldZone,
 } from "@atlas-gourmand/ui";
+import type { ReactNode } from "react";
+import { tagSign } from "./facetIcons";
 
 export interface DemoRecipe {
   /** Canonical English id — every reference (stamps, basket, map) goes through it; never displayed */
@@ -42,7 +45,8 @@ export interface DemoRecipe {
   ink: StampInk;
   stampShape: StampShape;
   time: string;
-  tags: Array<{ label: string; ink?: TagInk }>;
+  /** Each tag carries the sign of the notion it names (`tagSign`) — no tag goes without one */
+  tags: Array<{ label: string; ink?: TagInk; icon: ReactNode }>;
   sketch: string;
   /** What the search sorts and filters it by */
   facets: RecipeFacets;
@@ -131,7 +135,6 @@ export interface RecipeFacets {
 export interface DemoCountry {
   countryCode: string;
   country: string;
-  continent: string;
   region?: string;
   count?: number;
   ink?: StampInk;
@@ -169,7 +172,7 @@ export const recipes: DemoRecipe[] = [
     ink: "red",
     stampShape: "round",
     time: "3 h 30",
-    tags: [{ label: "Réconfort" }],
+    tags: [{ label: "Réconfort", icon: tagSign("occasion:comfort") }],
     sketch: "bol de phở fumant",
     facets: {
       courses: ["soup", "main"],
@@ -211,7 +214,7 @@ export const recipes: DemoRecipe[] = [
     ink: "blue",
     stampShape: "rect",
     time: "40 min",
-    tags: [{ label: "Facile", ink: "green" }],
+    tags: [{ label: "Facile", ink: "green", icon: tagSign("ease") }],
     sketch: "brochettes sur braises",
     facets: {
       courses: ["main"],
@@ -252,7 +255,7 @@ export const recipes: DemoRecipe[] = [
     ink: "purple",
     stampShape: "octagon",
     time: "2 h",
-    tags: [{ label: "Épicé", ink: "red" }],
+    tags: [{ label: "Épicé", ink: "red", icon: tagSign("heat") }],
     sketch: "marmite de mole",
     facets: {
       courses: ["main"],
@@ -294,7 +297,7 @@ export const recipes: DemoRecipe[] = [
     ink: "green",
     stampShape: "oval",
     time: "2 h 30",
-    tags: [{ label: "Mijoté" }],
+    tags: [{ label: "Mijoté", icon: tagSign("cooking:simmered") }],
     sketch: "tajine en terre cuite",
     facets: {
       courses: ["main"],
@@ -335,7 +338,7 @@ export const recipes: DemoRecipe[] = [
     ink: "blue",
     stampShape: "diamond",
     time: "1 h 30",
-    tags: [{ label: "Au four" }],
+    tags: [{ label: "Au four", icon: tagSign("cooking:baked") }],
     sketch: "plat gratiné",
     facets: {
       courses: ["main"],
@@ -375,7 +378,10 @@ export const recipes: DemoRecipe[] = [
     ink: "red",
     stampShape: "rect",
     time: "30 min",
-    tags: [{ label: "Sans gluten", ink: "green" }, { label: "Frais" }],
+    tags: [
+      { label: "Sans gluten", ink: "green", icon: tagSign("diet:no-gluten") },
+      { label: "Cru", icon: tagSign("cooking:raw") },
+    ],
     sketch: "ceviche et maïs",
     facets: {
       courses: ["starter"],
@@ -408,7 +414,7 @@ export const recipes: DemoRecipe[] = [
     ink: "green",
     stampShape: "oval",
     time: "15 min",
-    tags: [{ label: "Cru", ink: "green" }],
+    tags: [{ label: "Cru", ink: "green", icon: tagSign("cooking:raw") }],
     sketch: "bocal de recaíto vert",
     facets: {
       courses: ["preparation"],
@@ -440,8 +446,8 @@ export const recipes: DemoRecipe[] = [
     stampShape: "diamond",
     time: "10 min",
     tags: [
-      { label: "Cru", ink: "green" },
-      { label: "Épicé", ink: "red" },
+      { label: "Cru", ink: "green", icon: tagSign("cooking:raw") },
+      { label: "Épicé", ink: "red", icon: tagSign("heat") },
     ],
     sketch: "doubles nappés de sauce verte",
     facets: {
@@ -476,7 +482,7 @@ export const recipes: DemoRecipe[] = [
     ink: "rust",
     stampShape: "round",
     time: "40 min",
-    tags: [{ label: "Facile", ink: "green" }],
+    tags: [{ label: "Facile", ink: "green", icon: tagSign("ease") }],
     sketch: "larb et panier de riz gluant",
     facets: {
       courses: ["main", "salad"],
@@ -509,7 +515,10 @@ export const recipes: DemoRecipe[] = [
     ink: "purple",
     stampShape: "rect",
     time: "20 min",
-    tags: [{ label: "Épicé", ink: "red" }, { label: "Frais" }],
+    tags: [
+      { label: "Épicé", ink: "red", icon: tagSign("heat") },
+      { label: "Cru", icon: tagSign("cooking:raw") },
+    ],
     sketch: "mortier de terre et papaye râpée",
     facets: {
       courses: ["salad", "starter"],
@@ -551,7 +560,7 @@ export const recipes: DemoRecipe[] = [
     ink: "teal",
     stampShape: "oval",
     time: "10 min",
-    tags: [{ label: "Condiment" }],
+    tags: [{ label: "Condiment", icon: tagSign("course:preparation") }],
     sketch: "bocal d'ail au vinaigre",
     facets: {
       courses: ["preparation"],
@@ -1557,7 +1566,7 @@ export const pantry: Pantry = {
   "corn-tortilla": { name: "tortilla de maïs", aisle: "world", zone: "central-america" },
   lamb: { name: "agneau", aisle: "meat" },
   raisin: { name: "raisin sec", aisle: "baking" },
-  "ras-el-hanout": { name: "ras el-hanout", aisle: "spices", zone: "middle-east" },
+  "ras-el-hanout": { name: "ras el-hanout", aisle: "spices", zone: "maghreb" },
   saffron: { name: "safran", aisle: "spices" },
   eggplant: { name: "aubergine", aisle: "produce" },
   cheese: { name: "fromage", aisle: "dairy" },
@@ -1580,7 +1589,7 @@ export const pantry: Pantry = {
   ghee: { name: "ghee", aisle: "world", zone: "south-asia" },
   cumin: { name: "cumin", aisle: "spices" },
   turmeric: { name: "curcuma", aisle: "spices" },
-  harissa: { name: "harissa", aisle: "sauces", zone: "middle-east" },
+  harissa: { name: "harissa", aisle: "sauces", zone: "maghreb" },
   olive: { name: "olive", aisle: "canned" },
   paprika: { name: "paprika", aisle: "spices" },
   "black-bean": { name: "haricot noir", aisle: "starches", zone: "south-america" },
@@ -1924,7 +1933,6 @@ export const countries: DemoCountry[] = [
     count: 4,
     ink: "red",
     shape: "round",
-    continent: "asia",
   },
   {
     countryCode: "MX",
@@ -1933,7 +1941,6 @@ export const countries: DemoCountry[] = [
     count: 2,
     ink: "purple",
     shape: "octagon",
-    continent: "americas",
   },
   {
     countryCode: "MA",
@@ -1942,7 +1949,6 @@ export const countries: DemoCountry[] = [
     count: 1,
     ink: "green",
     shape: "postage",
-    continent: "africa",
   },
   {
     countryCode: "GR",
@@ -1951,14 +1957,13 @@ export const countries: DemoCountry[] = [
     count: 1,
     ink: "blue",
     shape: "diamond",
-    continent: "europe",
   },
-  { countryCode: "PE", country: "Pérou", continent: "americas" },
-  { countryCode: "JP", country: "Japon", continent: "asia" },
-  { countryCode: "TH", country: "Thaïlande", continent: "asia" },
-  { countryCode: "LB", country: "Liban", continent: "asia" },
-  { countryCode: "ET", country: "Éthiopie", continent: "africa" },
-  { countryCode: "IT", country: "Italie", continent: "europe" },
+  { countryCode: "PE", country: "Pérou" },
+  { countryCode: "JP", country: "Japon" },
+  { countryCode: "TH", country: "Thaïlande" },
+  { countryCode: "LB", country: "Liban" },
+  { countryCode: "ET", country: "Éthiopie" },
+  { countryCode: "IT", country: "Italie" },
 ];
 
 /**
@@ -2188,42 +2193,63 @@ export const places: DemoPlace[] = [
 
 /* ===== The search's geography ===== */
 
-/** The continents of the « Pays et région » tree, in the order it lists them. */
-export type SearchContinent = "asia" | "middle-east" | "africa" | "europe" | "americas";
-
-export const SEARCH_CONTINENTS: Array<{ id: SearchContinent; label: string }> = [
-  { id: "asia", label: "Asie" },
-  { id: "middle-east", label: "Moyen-Orient" },
-  { id: "africa", label: "Afrique" },
-  { id: "europe", label: "Europe" },
-  { id: "americas", label: "Amériques" },
-];
-
-/** Each recipe country's continent, by ISO code. */
-export const countryContinent: Record<string, SearchContinent> = {
-  VN: "asia",
-  LA: "asia",
-  TH: "asia",
-  KR: "asia",
-  JP: "asia",
-  CN: "asia",
-  IN: "asia",
+/**
+ * Each country's culinary zone, by ISO code — the aisles' split of the world (`WORLD_ZONES`), which
+ * the search's « Pays et région » tree and the passport's filters take as their first level.
+ */
+export const countryZone: Record<string, WorldZone> = {
+  VN: "southeast-asia",
+  LA: "southeast-asia",
+  TH: "southeast-asia",
+  KR: "east-asia",
+  JP: "east-asia",
+  CN: "east-asia",
+  IN: "south-asia",
+  PK: "south-asia",
+  NP: "south-asia",
+  BD: "south-asia",
+  BT: "south-asia",
+  KZ: "central-asia",
+  UZ: "central-asia",
+  TM: "central-asia",
+  KG: "central-asia",
+  TJ: "central-asia",
+  GE: "central-asia",
+  AM: "central-asia",
+  AZ: "central-asia",
   LB: "middle-east",
-  MA: "africa",
-  TN: "africa",
+  MA: "maghreb",
+  DZ: "maghreb",
+  TN: "maghreb",
+  LY: "maghreb",
   NG: "africa",
   ET: "africa",
   GR: "europe",
   IT: "europe",
   ES: "europe",
   PT: "europe",
-  MX: "americas",
-  PE: "americas",
-  PR: "americas",
-  TT: "americas",
-  AR: "americas",
-  BR: "americas",
-  US: "americas",
+  PL: "europe",
+  UA: "europe",
+  RU: "europe",
+  US: "north-america",
+  MX: "central-america",
+  PR: "caribbean",
+  TT: "caribbean",
+  CU: "caribbean",
+  HT: "caribbean",
+  JM: "caribbean",
+  GP: "caribbean",
+  MQ: "caribbean",
+  PE: "south-america",
+  AR: "south-america",
+  BR: "south-america",
+  AU: "oceania",
+  NZ: "oceania",
+  FJ: "oceania",
+  NC: "oceania",
+  PF: "oceania",
+  WS: "oceania",
+  TO: "oceania",
 };
 
 /** Where the regions the recipes name lie, by `countryCode|region` — the pins of the search's map. */

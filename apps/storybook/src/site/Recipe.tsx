@@ -14,9 +14,10 @@ import {
   Waypoint,
   type Ingredient,
 } from "@atlas-gourmand/ui";
-import { IconChefHat, IconClock, IconPencil, IconRubberStamp } from "@tabler/icons-react";
+import { IconChefHat, IconPencil, IconRubberStamp } from "@tabler/icons-react";
 import { ShoppingBasket } from "lucide-react";
 import { Icon } from "../icons";
+import { tagSign } from "./facetIcons";
 import hoanKiem from "../assets/photos/hoan-kiem.jpg";
 import { carnetTip, ingredientGroups, pantry, preparations, steps, type CookedStamp } from "./data";
 import { recipeEquipment, recipeTechniques } from "./encyclopediaData";
@@ -86,11 +87,11 @@ export function Recipe({
 
       <header className={s.recipeHead}>
         <div className={s.recipeTags}>
-          <Tag ink="blue">Việt Nam · Hanoï</Tag>
-          <Tag>Réconfort</Tag>
-          <Tag>
-            <Icon icon={IconClock} size={13} /> 3 h 30
+          <Tag ink="blue" icon={tagSign("k:VN")}>
+            Việt Nam · Hanoï
           </Tag>
+          <Tag icon={tagSign("occasion:comfort")}>Réconfort</Tag>
+          <Tag icon={tagSign("total")}>3 h 30</Tag>
         </div>
         <div className={s.recipeTitleBlock}>
           <h1 className={s.h1Recipe}>Phở bò</h1>

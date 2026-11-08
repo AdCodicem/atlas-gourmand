@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { RecipeCard } from "@atlas-gourmand/ui";
 import { IconClock } from "@tabler/icons-react";
 import { Icon } from "../icons";
+import { tagSign } from "../site/facetIcons";
 
 const meta: Meta<typeof RecipeCard> = {
   title: "Recipe/RecipeCard",
@@ -37,7 +38,7 @@ const meta: Meta<typeof RecipeCard> = {
     region: "Hanoï",
     time: "3 h 30",
     timeIcon: <Icon icon={IconClock} size={14} />,
-    tags: [{ label: "Réconfort" }],
+    tags: [{ label: "Réconfort", icon: tagSign("occasion:comfort") }],
   },
 };
 export default meta;
@@ -52,7 +53,7 @@ export const RectangleStamp: Story = {
     ink: "blue",
     stampShape: "rect",
     time: "40 min",
-    tags: [{ label: "Facile", ink: "green" }],
+    tags: [{ label: "Facile", ink: "green", icon: tagSign("ease") }],
   },
 };
 export const HexStamp: Story = {
@@ -66,7 +67,7 @@ export const HexStamp: Story = {
     ink: "purple",
     stampShape: "hex",
     time: "2 h",
-    tags: [{ label: "Épicé", ink: "red" }],
+    tags: [{ label: "Épicé", ink: "red", icon: tagSign("heat") }],
   },
 };
 export const AlreadyCooked: Story = {

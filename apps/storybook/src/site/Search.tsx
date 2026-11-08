@@ -105,7 +105,7 @@ export function Search({
   const wide = useMedia("(min-width: 1024px)");
   const [sort, setSort] = useState<SortId>("relevance");
   const [open, setOpen] = useState<PanelId[]>(["course", "time", "ingredients", "place"]);
-  const [placeOpen, setPlaceOpen] = useState<string[]>(["c:asia"]);
+  const [placeOpen, setPlaceOpen] = useState<string[]>(["z:southeast-asia"]);
   const [suggesting, setSuggesting] = useState(false);
   const [drawer, setDrawer] = useState(false);
 
@@ -177,8 +177,8 @@ export function Search({
       lang: node.value === "k:VN" ? "vi" : undefined,
       count: c[node.value],
       icon:
-        node.value[0] === "c" || node.value[0] === "k" ? (
-          <PlaceOutline id={node.value.replace(/^k:/, "")} />
+        node.value[0] === "z" || node.value[0] === "k" ? (
+          <PlaceOutline id={node.value.slice(2)} />
         ) : undefined,
       children: node.children?.map(item),
     });

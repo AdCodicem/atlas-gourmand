@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Tag, type TagInk } from "../core/Tag";
 import styles from "./FilterChips.module.css";
 
@@ -8,6 +8,8 @@ export interface FilterChipOption {
   /** Displayed text */
   label: string;
   ink?: TagInk;
+  /** The filter's sign — every tag carries one (see `Tag`) */
+  icon?: ReactNode;
 }
 
 /** A row of multi-select filters (country, difficulty, time, diet). */
@@ -36,6 +38,7 @@ export function FilterChips({
         <Tag
           key={opt.id}
           ink={opt.ink ?? "neutral"}
+          icon={opt.icon}
           selected={selected.includes(opt.id)}
           onClick={() => onToggle?.(opt.id)}
         >

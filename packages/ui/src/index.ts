@@ -250,6 +250,7 @@ export {
   type TreeNode,
 } from "./components/explore/facets";
 export { ShelfSign, type ShelfSignProps, type DrawnSign } from "./components/explore/signs";
+export { COUNTRY_OUTLINES, ZONE_OUTLINES } from "./components/explore/outlines";
 export {
   AddressBook,
   type AddressBookProps,

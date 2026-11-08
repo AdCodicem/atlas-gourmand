@@ -10,6 +10,16 @@
   box-sizing: border-box;
   white-space: nowrap;
 }
+/* The sign follows the tag's text size, whatever size the icon was given. */
+.icon {
+  display: inline-flex;
+  flex: none;
+  margin-left: -2px;
+}
+.icon svg {
+  width: 1.15em;
+  height: 1.15em;
+}
 .btn {
   cursor: pointer;
   transition:

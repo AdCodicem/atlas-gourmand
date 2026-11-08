@@ -37,12 +37,16 @@ export const WORLD_ZONES = [
   "southeast-asia",
   "east-asia",
   "south-asia",
+  "central-asia",
   "middle-east",
+  "maghreb",
   "africa",
   "north-america",
   "central-america",
+  "caribbean",
   "south-america",
   "europe",
+  "oceania",
 ] as const;
 export type WorldZone = (typeof WORLD_ZONES)[number];
 
@@ -69,14 +73,21 @@ export const AISLE_LABELS: Record<Aisle, string> = {
 export const ZONE_LABELS: Record<WorldZone, string> = {
   "southeast-asia": "Asie du Sud-Est",
   "east-asia": "Asie de l'Est",
-  "south-asia": "Inde",
-  "middle-east": "Maghreb et Moyen-Orient",
+  "south-asia": "Asie du Sud",
+  // the Caucasus included: plov, shashlik, tandyr bread, one cooking along the old Silk Road
+  "central-asia": "Asie centrale et Caucase",
+  "middle-east": "Moyen-Orient",
+  maghreb: "Maghreb",
+  // sub-Saharan Africa: the Maghreb has its own aisle
   africa: "Afrique",
   "north-america": "Amérique du Nord",
-  // Mexico and the Caribbean included, as the shelves do
-  "central-america": "Amérique centrale",
+  "central-america": "Mexique et Amérique centrale",
+  // the Antilles' shelf, apart from the Tex-Mex one, as in a French store
+  caribbean: "Caraïbes",
   "south-america": "Amérique du Sud",
   europe: "Europe",
+  // Polynesia included
+  oceania: "Océanie",
 };
 
 /** What a store files lines under: an aisle, or a zone in a store that splits the world. */

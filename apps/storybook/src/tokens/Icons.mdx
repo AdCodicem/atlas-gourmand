@@ -1,0 +1,124 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { Tag } from "@atlas-gourmand/ui";
+import { IconFilter, IconGallery, StrokeDemo } from "./IconGallery";
+import {
+  COPY_GROUPS,
+  DRAWN_GROUPS,
+  LUCIDE_GROUPS,
+  OFF_GROUPS,
+  TABLER_GROUPS,
+  countIcons,
+} from "./iconCatalog";
+import { tagSign } from "../site/facetIcons";
+
+<Meta title="Tokens/Icons" />
+
+# Icons
+
+Every sign on the site is a pen line on a 24 grid, at stroke 1.75 — never an emoji. They come from
+three places, in this order of preference:
+
+1. **Tabler** (`@tabler/icons-react`) — the default set: {countIcons(TABLER_GROUPS)} icons in use.
+2. **Lucide** (`lucide-react`) — {countIcons(LUCIDE_GROUPS)} icons, each picked by name where
+   Tabler's drawing read worse or doesn't exist.
+3. **Drawn** — the signs neither set has, drawn on the same grid with the same pen:
+   {countIcons(DRAWN_GROUPS)} of them.
+
+Click a card to copy its snippet. The field filters every gallery on the page, by name or by what
+the icon signals on the site.
+
+<IconFilter />
+
+## The `Icon` wrapper
+
+Always render an icon through `Icon` (`apps/storybook/src/icons.tsx`): it takes either set and fixes
+the stroke width at 1.75, the brand's pen line. Never change that width.
+
+```tsx
+import { IconChefHat } from "@tabler/icons-react";
+import { Icon } from "../icons";
+
+<Button icon={<Icon icon={IconChefHat} />}>Je cuisine</Button>;
+```
+
+<StrokeDemo />
+
+- `Icon` is `aria-hidden`: the accessible name belongs to the button or the link, never to the sign.
+- `packages/ui` depends on no icon library. A component takes its icons as `ReactNode` props; the
+  few signs it draws itself are inline copies (see the last section).
+- Both sets read `strokeWidth`, and Tabler's own `stroke` prop is a width too — leave both alone.
+
+## Every tag carries an icon
+
+A `Tag` always has its `icon`, before its words: the sign of the notion it names. On the site that
+sign is the one the search gives the same notion — `tagSign(key)` reads it from a facet value, a
+place of the « Pays et région » tree, or the heat and ease signs — so a notion keeps one sign
+everywhere. The icon follows the tag's text size.
+
+<div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "12px 0" }}>
+  <Tag icon={tagSign("occasion:comfort")}>Réconfort</Tag>
+  <Tag ink="green" icon={tagSign("ease")}>
+    Facile
+  </Tag>
+  <Tag ink="red" icon={tagSign("heat")}>
+    Épicé
+  </Tag>
+  <Tag ink="blue" icon={tagSign("k:VN")}>
+    Việt Nam · Hanoï
+  </Tag>
+  <Tag icon={tagSign("cooking:raw")}>Cru</Tag>
+</div>
+
+```tsx
+<Tag ink="red" icon={tagSign("heat")}>
+  Épicé
+</Tag>
+```
+
+## Getting a new icon
+
+1. **Tabler first.** Look it up at [tabler.io/icons](https://tabler.io/icons) and import it.
+2. **Lucide only when you pick it.** If Tabler's drawing reads worse or Tabler has none, a Lucide icon
+   can replace it — but only one the user has chosen by name. Lucide is never the default.
+3. **Drawn only when both lack it, and on request.** Same 24 grid, same pen line, round caps and
+   joins. Path data, not an illustration: a drawn sign must still read at 20 px.
+
+## Tabler — the default
+
+Grouped by where the site uses them; an icon used in several places appears in each.
+
+<IconGallery groups={TABLER_GROUPS} />
+
+## Lucide — picked by name
+
+Each beside Tabler's drawing of the same thing, the one it was preferred to — or a note where Tabler has none. Beware the false friends: Tabler's `IconNut` is a nut of nuts and bolts, its `IconCooker` a rice cooker.
+
+<IconGallery groups={LUCIDE_GROUPS} />
+
+## Drawn
+
+The facets' animals and objects, Peek's mortar, the aisle signs `ShelfSign` draws, and the
+outlines of the places. A place has one sign wherever it shows: the culinary zones split the world
+alike for the aisles, the search's « Pays et région » tree and the passport, and their outlines and
+the countries' live in one table of `packages/ui` (`ZONE_OUTLINES`, `COUNTRY_OUTLINES`) that
+`ShelfSign` and the site's `PlaceOutline` both draw from. They are not drawn by hand:
+`scripts/trace-outline.mjs` traces them from the map's own Natural Earth borders, reprojected
+around each place so nothing is sheared, at 48 points.
+
+<IconGallery groups={DRAWN_GROUPS} />
+
+## « Sans … »
+
+A « Sans … » is its sign struck through: `OffSign` cuts one slash across it, from top left to bottom
+right, with a gap on one side — like Tabler's own « -off » icons. It works on any sign, Tabler,
+Lucide or drawn; the sign inside keeps its 24 grid.
+
+<IconGallery groups={OFF_GROUPS} />
+
+## Inline copies in `packages/ui`
+
+The signs the components draw for themselves, so the package depends on no icon library: copies of
+Tabler's shapes at the same stroke — shown here from Tabler — and Lucide's basket, the header's.
+Under each, the components that carry the copy. A click copies the icon's name.
+
+<IconGallery groups={COPY_GROUPS} />
