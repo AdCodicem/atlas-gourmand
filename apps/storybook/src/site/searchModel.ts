@@ -126,6 +126,23 @@ const label = (list: ReadonlyArray<readonly [string, string]>, v: string) =>
   list.find((x) => x[0] === v)?.[1] ?? v;
 
 /** The facets of the column, in its order, with their titles. */
+/** A diet's name, by its key — the search's « Régime et allergies » wording. */
+export function dietLabel(key: string): string {
+  return [...VALUES.diet, ...VALUES.allergy].find(([k]) => k === key)?.[1] ?? key;
+}
+
+/** The diets a reader can declare in their profile, in the order the profile lists them. */
+export const PROFILE_DIETS = [
+  "vegetarian",
+  "vegan",
+  "no-pork",
+  "no-fish",
+  "no-shellfish",
+  "no-gluten",
+  "no-milk",
+  "no-peanut",
+] as const;
+
 export const PANELS = [
   ["course", "Au menu"],
   ["spirit", "Esprit"],

@@ -2,64 +2,148 @@ import { useState } from "react";
 import {
   Button,
   Card,
+  defaultChoice,
+  dietChoice,
   IngredientList,
   Peek,
   Photo,
   PortionCalculator,
   Polaroid,
+  RecipeMention,
   RecipeSteps,
   StampAction,
   StoryCard,
   Tag,
   Waypoint,
   type Ingredient,
+  type IngredientChoice,
 } from "@atlas-gourmand/ui";
-import { IconChefHat, IconPencil, IconRubberStamp } from "@tabler/icons-react";
+import {
+  IconChefHat,
+  IconClock,
+  IconPencil,
+  IconRubberStamp,
+  IconVersions,
+} from "@tabler/icons-react";
 import { ShoppingBasket } from "lucide-react";
 import { Icon } from "../icons";
-import { tagSign } from "./facetIcons";
-import hoanKiem from "../assets/photos/hoan-kiem.jpg";
-import { carnetTip, ingredientGroups, pantry, preparations, steps, type CookedStamp } from "./data";
-import { recipeEquipment, recipeTechniques } from "./encyclopediaData";
+import { optionSign, tagSign } from "./facetIcons";
+import { pantry, preparations, recipes, type CookedStamp } from "./data";
 import type { EncyclopediaView } from "./Encyclopedia";
 import { linked, peekOf, type PeekNav } from "./peeks";
+import {
+  adaptRecipe,
+  familyOf,
+  hasPage,
+  openingChoice,
+  recipePage,
+  type AdaptedRecipe,
+} from "./recipePages";
+import { dietLabel } from "./searchModel";
 import type { ScreenId } from "./Header";
 import s from "./site.module.css";
 
-/** The recipe this screen shows — the mockup only ever opens one. */
-export const RECIPE_ID = "pho-bo";
+/** The recipe a card opens when it has no page of its own — the mockup's example. */
+export const EXAMPLE_RECIPE = "pho-bo";
 
-/** Number of people this recipe is written for. */
-const BASE_SERVINGS = 4;
+/** « Une déclinaison du Phở bò » — the dish named with its article, in its language. */
+function du(title: string) {
+  return /^[aeiouyhéèêâîôûœ]/i.test(title) ? "de l'" : "du ";
+}
+
+/** Two choices are the same when they keep and swap the same lines. */
+function sameChoice(a: IngredientChoice, b: IngredientChoice) {
+  const norm = (c: IngredientChoice) =>
+    JSON.stringify(
+      [
+        Object.entries(c.picks).filter(([, v]) => v),
+        Object.entries(c.off).filter(([, v]) => v),
+        Object.entries(c.groupsOff).filter(([, v]) => v),
+      ].map((e) => e.sort()),
+    );
+  return norm(a) === norm(b);
+}
 
 export function Recipe({
+  recipeId,
   go,
+  openRecipe,
   stamped,
   onStamp,
   onAddToBasket,
   openEncyclopedia,
   onCook,
+  diets,
+  storedChoice,
+  onChoice,
 }: {
+  recipeId: string;
   go: (s: ScreenId) => void;
+  /** Opens a recipe's page — a sister in the family line or the vignettes */
+  openRecipe: (id: string) => void;
   stamped?: CookedStamp;
   onStamp: () => void;
   onAddToBasket: (items: Ingredient[], servings: number, baseServings: number) => void;
   /** Opens a sheet of the encyclopedia — an ingredient's name, a utensil */
   openEncyclopedia: (v: EncyclopediaView) => void;
-  /** « Je cuisine »: the cooking mode, with the lines picked here and the servings */
-  onCook: (picked: Ingredient[], servings: number) => void;
+  /** « Je cuisine »: the cooking mode, with what the reader chose here and the servings */
+  onCook: (adapted: AdaptedRecipe, servings: number) => void;
+  /** The diets of the reader's profile: they pick the alternatives when nothing is stored */
+  diets: readonly string[];
+  /** What the reader left chosen on this recipe, last time */
+  storedChoice?: IngredientChoice;
+  onChoice: (choice: IngredientChoice) => void;
 }) {
-  const equipment = recipeEquipment[RECIPE_ID] ?? [];
-  const techniques = recipeTechniques[RECIPE_ID] ?? [];
-  // What a preview's link opens: a sheet of the encyclopedia, or — the mockup has one — this recipe.
-  const nav: PeekNav = { openEncyclopedia, openRecipe: () => go("recipe") };
-  const [n, setN] = useState(BASE_SERVINGS);
+  const card = recipes.find((r) => r.id === recipeId)!;
+  const page = recipePage(recipeId);
+  const family = familyOf(recipeId);
+  const mother = family[0];
+  const isDaughter = mother.id !== recipeId;
+  const motherPage = recipePage(mother.id);
+  // What a preview's link opens: a sheet of the encyclopedia, or a recipe of the journal.
+  const nav: PeekNav = { openEncyclopedia, openRecipe: () => openRecipe(EXAMPLE_RECIPE) };
+  const [n, setN] = useState(page.baseServings);
   const [added, setAdded] = useState(false);
-  const [picked, setPicked] = useState<Ingredient[]>(() =>
-    ingredientGroups.flatMap((g) => g.items),
+
+  const opening = openingChoice(page, diets, storedChoice);
+  const choice = storedChoice ?? opening.choice;
+  const adapted = adaptRecipe(page, choice);
+  const { picked } = adapted;
+  const setChoice = (c: IngredientChoice) => {
+    onChoice(c);
+    setAdded(false);
+  };
+
+  // The diet note: what the profile adapted, or what it couldn't — and a sister that suits.
+  const fromDiets = dietChoice(page.ingredients, diets, pantry, defaultChoice(page.ingredients));
+  const adaptedByDiets =
+    diets.length > 0 &&
+    !sameChoice(fromDiets.choice, defaultChoice(page.ingredients)) &&
+    sameChoice(choice, fromDiets.choice);
+  const { conflicts } = dietChoice(page.ingredients, diets, pantry, choice);
+  const conflictDiets = [...new Set(conflicts.flatMap((c) => c.diets))];
+  const suits = family.find(
+    (r) =>
+      r.id !== recipeId &&
+      hasPage(r.id) &&
+      dietChoice(recipePage(r.id).ingredients, diets, pantry).conflicts.length === 0,
   );
+  const swapped = Object.entries(adapted.swaps).flatMap(([ref, alt]) =>
+    alt
+      ? [`${alt.name ?? pantry[alt.ref]?.name ?? alt.ref} plutôt que ${pantry[ref]?.name ?? ref}`]
+      : [],
+  );
+
   // The preparations still in the selection: made at home, poured as a batch by the basket.
   const made = preparations.filter((p) => picked.some((i) => i.ref === p.ref));
+
+  const sisterLink = (id: string, title: string) => (
+    <button type="button" className={s.familyLink} lang={card.lang} onClick={() => openRecipe(id)}>
+      {title}
+    </button>
+  );
+  const sisters = family.filter((r) => r.id !== recipeId && r.id !== mother.id);
+
   return (
     <main className={s.container}>
       <nav className={s.crumbs}>
@@ -80,32 +164,78 @@ export function Recipe({
             go("explore");
           }}
         >
-          Việt Nam
+          {card.country}
         </a>{" "}
-        / <span>Phở bò</span>
+        / <span lang={card.lang}>{card.title}</span>
       </nav>
 
       <header className={s.recipeHead}>
         <div className={s.recipeTags}>
-          <Tag ink="blue" icon={tagSign("k:VN")}>
-            Việt Nam · Hanoï
+          <Tag ink="blue" icon={tagSign(`k:${card.countryCode}`)}>
+            {card.country}
+            {card.region ? ` · ${card.region}` : ""}
           </Tag>
-          <Tag icon={tagSign("occasion:comfort")}>Réconfort</Tag>
-          <Tag icon={tagSign("total")}>3 h 30</Tag>
+          {card.tags.map((t) => (
+            <Tag key={t.label} ink={t.ink} icon={t.icon}>
+              {t.label}
+            </Tag>
+          ))}
+          <Tag icon={tagSign("total")}>{card.time}</Tag>
+          {/* What the reader's choice now meets, and the recipe as written doesn't. */}
+          {adapted.newlyMet.map((d) => (
+            <Tag key={d} ink="green" icon={tagSign(`diet:${d}`)}>
+              {dietLabel(d)}
+            </Tag>
+          ))}
         </div>
         <div className={s.recipeTitleBlock}>
-          <h1 className={s.h1Recipe}>Phở bò</h1>
-          <p className={s.recipeLead}>
-            La soupe qui réveille Hanoï — bouillon clair mijoté toute la nuit, bœuf saisi par le
-            bouillon brûlant.
-          </p>
-          <div className={s.recipeNote}>difficulté : ça se mérite, mais ça se fait !</div>
+          <h1 className={s.h1Recipe} lang={card.lang}>
+            {card.title}
+          </h1>
+          <p className={s.recipeLead}>{page.lead}</p>
+          <div className={s.recipeNote}>{page.difficulty}</div>
+          {/* The family, in one line: the sisters a click away, the mother named on a daughter. */}
+          {family.length > 1 && (
+            <nav className={s.recipeFamily} aria-label={`La famille du ${motherPage.family?.name}`}>
+              <Icon icon={IconVersions} size={16} className={s.recipeFamilySign} />
+              <span>
+                {isDaughter ? (
+                  <>
+                    Une déclinaison {du(mother.title)}
+                    {sisterLink(mother.id, mother.title)} — {page.short}.
+                    {sisters.length > 0 && <> Ses sœurs : </>}
+                  </>
+                ) : (
+                  <>Se décline aussi en </>
+                )}
+                {sisters.map((r, i) => (
+                  <span key={r.id}>
+                    {sisterLink(r.id, r.title)}, {recipePage(r.id).short}
+                    {i < sisters.length - 1 ? " · " : "."}
+                  </span>
+                ))}
+              </span>
+            </nav>
+          )}
+          {page.changes && (
+            <div className={s.recipeChanges}>
+              <p className={s.recipeChangesTitle}>
+                Ce qui change par rapport au{" "}
+                <span lang={mother.lang}>{mother.title.toLowerCase()}</span>
+              </p>
+              <ul>
+                {page.changes.map((c) => (
+                  <li key={c}>{c}</li>
+                ))}
+              </ul>
+            </div>
+          )}
           {/* The way into the cooking mode: secondary — the page's vermilion button fills the basket. */}
           <div className={s.recipeCook}>
             <Button
               variant="secondary"
               icon={<Icon icon={IconChefHat} />}
-              onClick={() => onCook(picked, n)}
+              onClick={() => onCook(adapted, n)}
             >
               Je cuisine
             </Button>
@@ -123,46 +253,45 @@ export function Recipe({
             width={520}
             tilt={-1.5}
             attach="tape"
-            caption="premier bol, avant même d'avoir posé le sac"
-            imageNote="bol de phở, baguettes, herbes"
+            caption={page.photo.caption}
+            imageNote={page.photo.imageNote}
             style={{ marginInline: "auto" }}
           />
         </div>
 
         <div className={s.recipeStory}>
-          <StoryCard icon={<Icon icon={IconPencil} size={22} />} place="Hà Nội, mars 2026">
-            J'ai goûté ce phở un matin de brume, rue Bát Đàn. La patronne servait depuis 4 h du
-            matin, le bouillon fumait plus que le trottoir — et personne ne parlait&nbsp;: on
-            écoutait la soupe. Sa version se transmet de mère en fille depuis trois générations.
+          <StoryCard icon={<Icon icon={IconPencil} size={22} />} place={page.story.place}>
+            {page.story.text}
           </StoryCard>
           {/* The postcard of the place, brought back from the trip and slipped
-              beside the story: the mist it tells of, in print. The dish is the
-              lead Polaroid; the postcard shows the place. The paperclip pinches
+              beside the story: the mist it tells of, in print. The paperclip pinches
               the outer corner, away from the Polaroid's tape above. */}
-          <div className={s.recipePostcard}>
-            <Photo
-              image={hoanKiem}
-              alt="La tour de la Tortue au milieu du lac Hoàn Kiếm, dans la brume du matin"
-              postcard
-              postcardCaption="HÀ NỘI — Le lac Hoàn Kiếm"
-              attach="paperclip"
-              attachAt="top-right"
-              tilt={2}
-              width={300}
-              caption="la brume de mon premier matin"
-            />
-          </div>
+          {page.postcard && (
+            <div className={s.recipePostcard}>
+              <Photo
+                image={page.postcard.image}
+                alt={page.postcard.alt}
+                postcard
+                postcardCaption={page.postcard.printed}
+                attach="paperclip"
+                attachAt="top-right"
+                tilt={2}
+                width={300}
+                caption={page.postcard.caption}
+              />
+            </div>
+          )}
           {/* The waypoint extends the story: you've just read where, the map
               shows it — and opens it full size. */}
           <Waypoint
             className={s.recipeWaypoint}
-            place="Hanoï"
-            countryCode="VN"
-            country="Việt Nam"
-            lat={21.03}
-            lon={105.85}
-            ink="red"
-            note="rue Bát Đàn, le bouillon fume depuis 4 h du matin"
+            place={page.place.label}
+            countryCode={card.countryCode}
+            country={card.country}
+            lat={page.place.lat}
+            lon={page.place.lon}
+            ink={card.ink}
+            note={page.place.note}
             onClick={() => go("map")}
           />
         </div>
@@ -177,19 +306,68 @@ export function Recipe({
               }}
             />
             <div className={s.asideLabel}>Dans le sac à dos</div>
+            {adaptedByDiets && (
+              <div className={s.dietNote} data-kind="adapted" role="status">
+                <span className={s.dietNoteSign}>{tagSign(`diet:${diets[0]}`)}</span>
+                <div>
+                  <p className={s.dietNoteTitle}>
+                    Adaptée à ton profil : {diets.map((d) => dietLabel(d).toLowerCase()).join(", ")}
+                  </p>
+                  {swapped.length > 0 && <p>{swapped.join(" · ")}.</p>}
+                  <button
+                    type="button"
+                    className={s.dietNoteLink}
+                    onClick={() => setChoice(defaultChoice(page.ingredients))}
+                  >
+                    Voir la recette du carnet, sans adaptation
+                  </button>
+                </div>
+              </div>
+            )}
+            {conflicts.length > 0 && (
+              <div className={s.dietNote} data-kind="conflict" role="status">
+                <span className={s.dietNoteSign}>{tagSign(`diet:${conflictDiets[0]}`)}</span>
+                <div>
+                  <p className={s.dietNoteTitle}>
+                    Pas adaptable à ton profil :{" "}
+                    {conflictDiets.map((d) => dietLabel(d).toLowerCase()).join(", ")}
+                  </p>
+                  <p>
+                    Rien ne remplace ici{" "}
+                    {conflicts.map((c, i) => (
+                      <span key={c.key}>
+                        {i > 0 && (i === conflicts.length - 1 ? " ni " : ", ")}
+                        {c.name}
+                      </span>
+                    ))}
+                    .
+                  </p>
+                  {suits && (
+                    <RecipeMention
+                      className={s.dietNoteSuggest}
+                      title={suits.title}
+                      lang={suits.lang}
+                      country={suits.country}
+                      note={`Sa déclinaison qui te convient : ${suits.subtitle.toLowerCase()}`}
+                      imageNote={suits.sketch}
+                      onClick={() => openRecipe(suits.id)}
+                    />
+                  )}
+                </div>
+              </div>
+            )}
             <IngredientList
-              ingredients={ingredientGroups}
+              ingredients={page.ingredients}
               pantry={pantry}
-              baseServings={BASE_SERVINGS}
+              baseServings={page.baseServings}
               servings={n}
               collapsible
+              choice={choice}
+              onChoiceChange={setChoice}
+              optionIcon={optionSign}
               foodstuffLink={(ref) => {
                 const peek = peekOf(ref, nav);
                 return peek && { peek };
-              }}
-              onSelectionChange={(next) => {
-                setPicked(next);
-                setAdded(false);
               }}
             />
             <div className={s.asideCta}>
@@ -198,7 +376,7 @@ export function Recipe({
                 icon={<Icon icon={ShoppingBasket} />}
                 variant={added ? "secondary" : "primary"}
                 onClick={() => {
-                  onAddToBasket(picked, n, BASE_SERVINGS);
+                  onAddToBasket(picked, n, page.baseServings);
                   setAdded(true);
                 }}
               >
@@ -215,11 +393,11 @@ export function Recipe({
                 </p>
               ))}
             </div>
-            {equipment.length > 0 && (
+            {adapted.equipment.length > 0 && (
               <>
                 <div className={s.asideLabel}>Les ustensiles</div>
                 <ul className={s.equipment}>
-                  {equipment.map((e) => {
+                  {adapted.equipment.map((e) => {
                     const peek = e.ref ? peekOf(e.ref, nav) : undefined;
                     return (
                       <li key={e.name}>
@@ -244,7 +422,7 @@ export function Recipe({
           </Card>
           <Card dashed tilt={-1} className={s.recipeTip}>
             <span className={s.tip}>
-              Astuce du carnet : {carnetTip.charAt(0).toLowerCase() + carnetTip.slice(1)}
+              Astuce du carnet : {page.tip.charAt(0).toLowerCase() + page.tip.slice(1)}
             </span>
           </Card>
         </div>
@@ -252,11 +430,11 @@ export function Recipe({
         <section className={s.recipeSteps}>
           <h2 className={s.blockTitle}>La route à suivre</h2>
           {/* What the recipe will ask you to do, in the order it asks — before you start. */}
-          {techniques.length > 0 && (
+          {adapted.techniques.length > 0 && (
             <div className={s.recipeGestures}>
               <p className={s.asideLabel}>Les gestes</p>
               <ul className={s.recipeGestureList}>
-                {techniques.map((id) => {
+                {adapted.techniques.map(({ id }) => {
                   const peek = peekOf(id, nav);
                   return (
                     peek && (
@@ -269,16 +447,25 @@ export function Recipe({
               </ul>
             </div>
           )}
-          <RecipeSteps steps={steps.map((step) => ({ ...step, body: linked(step.body, nav) }))} />
+          {/* The steps follow the choice: a removed optional takes its words and its step with it,
+              an alternative is cited in its own words — and nothing marks the change. */}
+          <RecipeSteps
+            steps={adapted.steps.map((step) => ({
+              title: step.title,
+              body: linked(step.body, nav),
+            }))}
+          />
         </section>
 
         {/* The page's only stamp, and it has to be earned: nothing shows it
-            before the recipe has been made. */}
+            before the recipe has been made. Each declination earns its own, in its own ink. */}
         <section className={s.recipeStampAction}>
           <StampAction
-            countryCode="VN"
-            country="Việt Nam"
-            region="Hanoï"
+            countryCode={card.countryCode}
+            country={card.country}
+            region={card.region}
+            ink={card.ink}
+            shape={card.stampShape}
             icon={<Icon icon={IconRubberStamp} />}
             stamped={!!stamped}
             note={stamped ? `goûtée le ${stamped.date}` : undefined}
@@ -286,6 +473,43 @@ export function Recipe({
           />
         </section>
       </div>
+
+      {/* The family again, at the foot of the recipe: a vignette per sister. */}
+      {family.length > 1 && (
+        <nav
+          className={s.familyStrip}
+          aria-label={`La famille du ${motherPage.family?.name}, en vignettes`}
+        >
+          <h2 className={s.familyTitle}>
+            La famille du <span lang={motherPage.family?.lang}>{motherPage.family?.name}</span>
+          </h2>
+          <ul className={s.familyCards}>
+            {family.map((r) => (
+              <li key={r.id}>
+                <button
+                  type="button"
+                  className={s.familyCard}
+                  aria-current={r.id === recipeId ? "page" : undefined}
+                  onClick={() => openRecipe(r.id)}
+                >
+                  <span className={s.familyThumb} aria-hidden="true" />
+                  <span className={s.familyText}>
+                    <span className={s.familyName} lang={r.lang}>
+                      {r.title}
+                    </span>
+                    <span className={s.familyMeta}>
+                      <span>{recipePage(r.id).short} ·</span>
+                      <Icon icon={IconClock} size={14} className={s.familyClock} />
+                      <span>{r.time}</span>
+                    </span>
+                    {r.id === mother.id && <span className={s.familyOrigin}>l'originale</span>}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </main>
   );
 }

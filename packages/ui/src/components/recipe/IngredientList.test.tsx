@@ -77,7 +77,7 @@ describe("IngredientList", () => {
     expect(screen.getByText("citrons verts de Menton")).toBeInTheDocument();
   });
 
-  it("writes the gesture and the buying criterion in italics, beside the name", () => {
+  it("writes the buying criterion and the gesture as a comment, behind a dash", () => {
     render(
       <IngredientList
         pantry={PANTRY}
@@ -93,15 +93,11 @@ describe("IngredientList", () => {
     // the name stays the bare foodstuff — it's what will end up in the basket
     expect(screen.getByText("gîte de bœuf")).toBeInTheDocument();
     expect(screen.getByText("œuf")).toBeInTheDocument();
-    // the comment, for its part, lives in its own <em>
-    expect(screen.getByText("à trancher fin", { selector: "em" })).toBeInTheDocument();
-    expect(screen.getByText("pour le bò tái", { selector: "em" })).toBeInTheDocument();
+    // the comment lives in its own <em>, the space inside it
+    expect(screen.getByText("– à trancher fin", { selector: "em" })).toBeInTheDocument();
+    expect(screen.getByText("– pour le bò tái", { selector: "em" })).toBeInTheDocument();
     // buying criterion first, gesture second
-    const line = screen.getByText(/citrons verts/).closest("li")!;
-    expect([...line.querySelectorAll("em")].map((e) => e.textContent?.trim())).toEqual([
-      "bien mûr",
-      "en quartiers",
-    ]);
+    expect(screen.getByText("– bien mûr, en quartiers", { selector: "em" })).toBeInTheDocument();
   });
 
   it("writes no unit after the number when the ingredient carries none", () => {
@@ -176,7 +172,7 @@ describe("IngredientList", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
-  it("flags optionals and removes them from the selection when unchecked", async () => {
+  it("writes optionals « facultatif » and removes them with a button", async () => {
     const user = userEvent.setup();
     const onSelectionChange = vi.fn();
     render(
@@ -189,18 +185,17 @@ describe("IngredientList", () => {
         onSelectionChange={onSelectionChange}
       />,
     );
-    expect(screen.getByText("facultatif")).toBeInTheDocument();
-    const box = screen.getByRole("checkbox", { name: "piment oiseau" });
-    expect(box).toBeChecked();
-    // only the optional one gets a checkbox
-    expect(screen.getAllByRole("checkbox")).toHaveLength(1);
-    await user.click(box);
-    expect(box).not.toBeChecked();
+    expect(screen.getByText("facultatif", { selector: "em" })).toBeInTheDocument();
+    // only the optional one gets a button
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    await user.click(screen.getByRole("button", { name: "Retirer : piment oiseau" }));
     // the selection comes out already named: the catalog has been applied
     expect(onSelectionChange).toHaveBeenLastCalledWith([
       { ref: "lime", name: "citron vert", qty: 2 },
     ]);
-    await user.click(box);
+    // struck, not gone: its button puts it back
+    expect(screen.getByText("piments oiseau").closest("li")?.className).toMatch(/out/);
+    await user.click(screen.getByRole("button", { name: "Rajouter : piment oiseau" }));
     expect(onSelectionChange).toHaveBeenLastCalledWith([
       expect.objectContaining({ ref: "lime" }),
       expect.objectContaining({ ref: "birds-eye-chili", plural: "piments oiseau" }),
@@ -214,10 +209,10 @@ describe("IngredientList", () => {
         ingredients={[{ ref: "birds-eye-chili", qty: 2, optional: true, defaultIncluded: false }]}
       />,
     );
-    expect(screen.getByRole("checkbox", { name: "piment oiseau" })).not.toBeChecked();
+    expect(screen.getByRole("button", { name: "Rajouter : piment oiseau" })).toBeInTheDocument();
   });
 
-  it("lays out each alternative on its own line, quantity and nuance included", async () => {
+  it("writes each alternative under the line: its type, what it takes, what it changes", async () => {
     const user = userEvent.setup();
     const onSelectionChange = vi.fn();
     render(
@@ -228,8 +223,17 @@ describe("IngredientList", () => {
             ref: "espelette-pepper",
             qty: 1,
             unit: "tsp",
-            note: "le plus doux",
-            alternatives: [{ ref: "cayenne-pepper", qty: 0.5, unit: "tsp", note: "plus fort" }],
+            comment: "doux et fruité",
+            alternatives: [
+              {
+                ref: "cayenne-pepper",
+                qty: 0.5,
+                unit: "tsp",
+                sense: "taste",
+                label: "Plus fort",
+                comment: "une chaleur qui dure",
+              },
+            ],
           },
         ]}
         baseServings={4}
@@ -237,29 +241,23 @@ describe("IngredientList", () => {
         onSelectionChange={onSelectionChange}
       />,
     );
-    // both options, their quantities and their nuances are readable without clicking anything
-    const espelette = screen.getByRole("radio", { name: /Espelette/ });
-    const cayenne = screen.getByRole("radio", { name: /Cayenne/ });
-    expect(espelette).toBeChecked();
-    expect(screen.getByText("le plus doux")).toBeInTheDocument();
-    expect(screen.getByText("plus fort")).toBeInTheDocument();
-    expect(screen.getByText(/^2/)).toBeInTheDocument(); // 1 c. à c. ×2
-    expect(screen.getByText(/^1/)).toBeInTheDocument(); // ½ c. à c. ×2
-    await user.click(cayenne);
-    expect(cayenne).toBeChecked();
-    expect(espelette).not.toBeChecked();
+    // readable without clicking anything: the type, the quantity scaled, the comment
+    const take = screen.getByRole("button", { name: "Prendre : 1 c. à c. piment de Cayenne" });
+    expect(take).toHaveTextContent(
+      "Plus fort : 1 c. à c. piment de Cayenne – une chaleur qui dure",
+    );
+    await user.click(take);
     expect(onSelectionChange).toHaveBeenLastCalledWith([
-      expect.objectContaining({
-        ref: "cayenne-pepper",
-        name: "piment de Cayenne",
-        qty: 0.5,
-        unit: "tsp",
-      }),
+      expect.objectContaining({ ref: "cayenne-pepper", name: "piment de Cayenne", qty: 0.5 }),
     ]);
+    // the line now reads the alternative, and the recipe's own goes under it with its comment
+    expect(screen.getByText("piment de Cayenne")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Prendre : 2 c. à c. piment d'Espelette" }),
+    ).toHaveTextContent("La recette : 2 c. à c. piment d'Espelette – doux et fruité");
   });
 
-  it("inherits the ingredient's quantity when the alternative gives none", async () => {
-    const user = userEvent.setup();
+  it("writes the sense's own type when the alternative names none", () => {
     render(
       <IngredientList
         pantry={PANTRY}
@@ -268,50 +266,58 @@ describe("IngredientList", () => {
             ref: "fish-sauce",
             qty: 3,
             unit: "tbsp",
-            alternatives: [{ ref: "soy-sauce", note: "sans poisson" }],
+            alternatives: [{ ref: "soy-sauce", sense: "fallback" }],
           },
         ]}
       />,
     );
-    await user.click(screen.getByRole("radio", { name: /sauce soja claire/ }));
-    expect(screen.getAllByText(/^3/)).toHaveLength(2); // both options carry 3 c. à s.
-    expect(screen.getAllByText("c. à s.", { selector: "em" })).toHaveLength(2);
+    // the alternative inherits the ingredient's quantity
+    expect(screen.getByRole("button", { name: /Prendre/ })).toHaveTextContent(
+      "À défaut : 3 c. à s. sauce soja claire",
+    );
   });
 
-  it("offers « sans … » (without …) when an ingredient with alternatives is also optional", async () => {
-    const user = userEvent.setup();
-    const onSelectionChange = vi.fn();
+  it("draws the site's sign before each option", () => {
     render(
       <IngredientList
         pantry={PANTRY}
         ingredients={[
-          { ref: "lime", qty: 2 },
           {
-            ref: "birds-eye-chili",
-            qty: 2,
-            optional: true,
-            alternatives: [{ ref: "cayenne-pepper", qty: 0.5, unit: "tsp" }],
+            ref: "fish-sauce",
+            qty: 3,
+            unit: "tbsp",
+            alternatives: [{ ref: "soy-sauce", sense: "diet", label: "Sans poisson" }],
           },
         ]}
-        onSelectionChange={onSelectionChange}
+        optionIcon={(alt) => <i data-testid="sign">{alt?.sense ?? "original"}</i>}
       />,
     );
-    // no checkbox: opting out is one option of the radio group
-    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
-    const none = screen.getByRole("radio", { name: "sans piment oiseau" });
-    expect(screen.getByRole("radio", { name: /^2 piments oiseau$/ })).toBeChecked();
-    await user.click(none);
-    expect(none).toBeChecked();
-    expect(onSelectionChange).toHaveBeenLastCalledWith([expect.objectContaining({ ref: "lime" })]);
-    // going back to an alternative brings the ingredient back in
-    await user.click(screen.getByRole("radio", { name: /Cayenne/ }));
-    expect(onSelectionChange).toHaveBeenLastCalledWith([
-      expect.objectContaining({ ref: "lime" }),
-      expect.objectContaining({ ref: "cayenne-pepper" }),
-    ]);
+    expect(screen.getByTestId("sign")).toHaveTextContent("diet");
   });
 
-  it("unchecks a whole sub-preparation with a single box", async () => {
+  it("follows the choice it is given, and reports every change", async () => {
+    const user = userEvent.setup();
+    const onChoiceChange = vi.fn();
+    render(
+      <IngredientList
+        pantry={PANTRY}
+        ingredients={[
+          { ref: "fish-sauce", qty: 3, unit: "tbsp", alternatives: [{ ref: "soy-sauce" }] },
+        ]}
+        choice={{ picks: { ":fish-sauce": 1 }, off: {}, groupsOff: {} }}
+        onChoiceChange={onChoiceChange}
+      />,
+    );
+    expect(screen.getByText("sauce soja claire")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /nuoc-mâm/ }));
+    expect(onChoiceChange).toHaveBeenLastCalledWith({
+      picks: { ":fish-sauce": 0 },
+      off: {},
+      groupsOff: {},
+    });
+  });
+
+  it("removes a whole sub-preparation with a single button", async () => {
     const user = userEvent.setup();
     const onSelectionChange = vi.fn();
     render(
@@ -332,17 +338,18 @@ describe("IngredientList", () => {
         onSelectionChange={onSelectionChange}
       />,
     );
-    // a single box for the whole group, none on its lines
-    const box = screen.getByRole("checkbox", { name: "Pour la sauce piquante" });
-    expect(screen.getAllByRole("checkbox")).toHaveLength(1);
-    await user.click(box);
-    expect(box).not.toBeChecked();
+    // a single button for the whole group, none on its lines
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    await user.click(screen.getByRole("button", { name: "Retirer : pour la sauce piquante" }));
     expect(onSelectionChange).toHaveBeenLastCalledWith([
       expect.objectContaining({ ref: "marrow-bone" }),
       expect.objectContaining({ ref: "ginger" }),
     ]);
-    // the lines stay readable, only faded
+    // the lines stay readable, struck
     expect(screen.getByText("sauce hoisin")).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Rajouter : pour la sauce piquante" }),
+    ).toBeInTheDocument();
   });
 
   it("without a catalog, the ingredient is self-sufficient", () => {

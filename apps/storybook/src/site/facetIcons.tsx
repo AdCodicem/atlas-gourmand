@@ -2,6 +2,9 @@ import { useId, type ReactNode } from "react";
 import {
   IconAdjustmentsHorizontal,
   IconArmchair,
+  IconArrowsExchange,
+  IconBook,
+  IconLifebuoy,
   IconArrowsJoin,
   IconBook2,
   IconBuildingStore,
@@ -61,7 +64,13 @@ import {
   Wheat,
 } from "lucide-react";
 import { Icon, type IconComponent } from "../icons";
-import { COUNTRY_OUTLINES, ZONE_OUTLINES, type WorldZone } from "@atlas-gourmand/ui";
+import {
+  COUNTRY_OUTLINES,
+  ZONE_OUTLINES,
+  type AlternativeSense,
+  type IngredientAlternative,
+  type WorldZone,
+} from "@atlas-gourmand/ui";
 import { DRAWN_SIGNS, type DrawnSignName } from "./facetSigns";
 
 /** A sign the facets draw themselves — neither Tabler nor Lucide has it. */
@@ -267,3 +276,25 @@ export function tagSign(key: string): ReactNode {
   if (key in SIGNS) return <Icon icon={SIGNS[key as keyof typeof SIGNS]} />;
   throw new Error(`tagSign: no sign for « ${key} »`);
 }
+
+/**
+ * The sign written before an alternative under an ingredient line, by why it is offered: two
+ * arrows for « Ou », a lifebuoy for « À défaut », the sliders for « Selon ton goût », and for a
+ * diet the very sign the search gives it (the fish struck through for « Sans poisson »). The
+ * recipe's own, once an alternative has taken its place, gets the open book of the journal.
+ */
+export function optionSign(alt: IngredientAlternative | null): ReactNode {
+  if (!alt) return <Icon icon={IconBook} />;
+  const sense = alt.sense ?? "choice";
+  if (sense === "diet" && alt.diet && `diet:${alt.diet}` in FACET_ICONS)
+    return FACET_ICONS[`diet:${alt.diet}`];
+  return <Icon icon={SENSE_SIGNS[sense]} />;
+}
+
+/** The sign of each sense, when no diet lends its own. */
+export const SENSE_SIGNS = {
+  choice: IconArrowsExchange,
+  fallback: IconLifebuoy,
+  diet: IconArrowsExchange,
+  taste: IconAdjustmentsHorizontal,
+} satisfies Record<AlternativeSense, IconComponent>;

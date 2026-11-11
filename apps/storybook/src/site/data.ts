@@ -2,11 +2,8 @@ import { addToBasket, AISLES, storeLayout, WORLD_ZONES } from "@atlas-gourmand/u
 import type {
   BasketLine,
   Batch,
-  CutGaugeProps,
-  IngredientGroup,
   MapInk,
   Pantry,
-  RecipeStep,
   StampInk,
   StampShape,
   StoreLayout,
@@ -50,6 +47,12 @@ export interface DemoRecipe {
   sketch: string;
   /** What the search sorts and filters it by */
   facets: RecipeFacets;
+  /**
+   * The recipe it declines, by id — a declination has its own page, card and stamp, and is
+   * written as what it changes to its mother (`recipePages.ts`). One level only: a mother is
+   * never a declination.
+   */
+  mother?: string;
 }
 
 /** The courses a dish is served as (« Au menu »). */
@@ -200,6 +203,126 @@ export const recipes: DemoRecipe[] = [
       seasons: [],
       occasions: ["comfort", "sharing"],
       ahead: ["better-next-day", "keeps", "freezes", "batch"],
+    },
+  },
+  {
+    id: "pho-ga",
+    mother: "pho-bo",
+    lang: "vi",
+    slugs: { fr: "pho-ga" },
+    title: "Phở gà",
+    subtitle: "Soupe de poulet, bouillon clair au gingembre",
+    countryCode: "VN",
+    country: "Việt Nam",
+    region: "Hanoï",
+    ink: "teal",
+    stampShape: "round",
+    time: "1 h 45",
+    tags: [{ label: "Réconfort", icon: tagSign("occasion:comfort") }],
+    sketch: "bol de phở gà, feuilles de combava",
+    facets: {
+      courses: ["soup", "main"],
+      spirit: ["traditional"],
+      minutes: { total: 105, active: 25 },
+      ease: 2,
+      cost: 2,
+      protein: "poultry",
+      ingredients: [
+        "chicken",
+        "onion",
+        "ginger",
+        "star-anise",
+        "cinnamon-stick",
+        "fish-sauce",
+        "banh-pho-noodles",
+        "makrut-lime-leaf",
+        "cilantro",
+        "lime",
+      ],
+      pork: false,
+      allergens: ["fish"],
+      spice: 1,
+      cooking: ["simmered"],
+      seasons: [],
+      occasions: ["comfort", "weeknight"],
+      ahead: ["better-next-day", "keeps", "freezes"],
+    },
+  },
+  {
+    id: "pho-chay",
+    mother: "pho-bo",
+    lang: "vi",
+    slugs: { fr: "pho-chay" },
+    title: "Phở chay",
+    subtitle: "Soupe végétarienne, bouillon de champignons et de radis blanc",
+    countryCode: "VN",
+    country: "Việt Nam",
+    region: "Huế",
+    ink: "green",
+    stampShape: "round",
+    time: "1 h 15",
+    tags: [{ label: "Végétarien", ink: "green", icon: tagSign("diet:vegetarian") }],
+    sketch: "bol de phở chay, tofu doré",
+    facets: {
+      courses: ["soup", "main"],
+      spirit: ["traditional"],
+      minutes: { total: 75, active: 25 },
+      ease: 2,
+      cost: 1,
+      protein: "legumes",
+      ingredients: [
+        "daikon",
+        "carrot",
+        "shiitake",
+        "onion",
+        "ginger",
+        "star-anise",
+        "soy-sauce",
+        "tofu",
+        "banh-pho-noodles",
+        "cilantro",
+        "lime",
+      ],
+      diet: "vegetarian",
+      pork: false,
+      allergens: ["soy", "gluten"],
+      spice: 1,
+      cooking: ["simmered"],
+      seasons: [],
+      occasions: ["comfort", "weeknight"],
+      ahead: ["keeps", "freezes"],
+    },
+  },
+  {
+    id: "pho-cuon",
+    mother: "pho-bo",
+    lang: "vi",
+    slugs: { fr: "pho-cuon" },
+    title: "Phở cuốn",
+    subtitle: "Feuilles de nouilles roulées sur du bœuf sauté",
+    countryCode: "VN",
+    country: "Việt Nam",
+    region: "Hanoï",
+    ink: "rust",
+    stampShape: "round",
+    time: "40 min",
+    tags: [{ label: "À partager", icon: tagSign("occasion:sharing") }],
+    sketch: "rouleaux de phở cuốn, sauce à tremper",
+    facets: {
+      courses: ["starter", "main"],
+      spirit: ["street"],
+      minutes: { total: 40, active: 30 },
+      ease: 2,
+      cost: 2,
+      protein: "beef",
+      ingredients: ["rice-noodle-sheet", "beef", "garlic", "fish-sauce", "lettuce", "mint", "lime"],
+      pork: false,
+      allergens: ["fish"],
+      spice: 1,
+      cooking: ["sauteed"],
+      seasons: ["spring", "summer"],
+      occasions: ["sharing", "aperitif"],
+      ahead: [],
     },
   },
   {
@@ -1638,6 +1761,12 @@ export const pantry: Pantry = {
   "coarse-salt": { name: "gros sel", aisle: "spices" },
   gochugaru: { name: "gochugaru", aisle: "world", zone: "east-asia" },
   daikon: { name: "radis blanc", aisle: "produce" },
+  apple: { name: "pomme", aisle: "produce", caliber: "f" },
+  "rice-noodle-sheet": {
+    name: "nouilles de riz en feuilles",
+    aisle: "world",
+    zone: "southeast-asia",
+  },
   mango: { name: "mangue", aisle: "produce" },
   yogurt: { name: "yaourt nature", aisle: "dairy" },
   "green-cardamom": { name: "cardamome verte", aisle: "spices" },
@@ -1646,6 +1775,73 @@ export const pantry: Pantry = {
   strawberry: { name: "fraise", aisle: "produce" },
   "kidney-bean": { name: "haricot rouge", aisle: "canned" },
 };
+
+/*
+ * The diets each foodstuff breaks, by the search's keys (`VALUES.diet`, `VALUES.allergy`) — what
+ * lets a diet declared once in the profile pick the right alternative in every recipe, and a page
+ * say which diets the reader's selection now meets. Listed by diet, then folded onto the pantry.
+ */
+const MEAT = [
+  "marrow-bone",
+  "beef-short-rib",
+  "beef-shank",
+  "beef",
+  "pork",
+  "turkey",
+  "lamb",
+  "chicken",
+  "smoked-pork-belly",
+  "sausage",
+  "pork-ribs",
+  "pork-bone",
+  "chicken-carcass",
+  "pork-belly",
+];
+const FISH = ["sea-bass-fillet", "fish-sauce", "white-fish", "salt-cod"];
+const SHELLFISH = ["dried-shrimp", "shrimp"];
+const BREAKERS: Record<string, string[]> = {
+  vegetarian: [...MEAT, ...FISH, ...SHELLFISH],
+  vegan: [
+    ...MEAT,
+    ...FISH,
+    ...SHELLFISH,
+    "egg",
+    "butter",
+    "milk",
+    "cream",
+    "cheese",
+    "ghee",
+    "yogurt",
+    "pecorino",
+    "honey",
+  ],
+  "no-pork": ["pork", "smoked-pork-belly", "sausage", "pork-ribs", "pork-bone", "pork-belly"],
+  "no-fish": FISH,
+  "no-shellfish": SHELLFISH,
+  "no-egg": ["egg"],
+  "no-milk": ["butter", "milk", "cream", "cheese", "ghee", "yogurt", "pecorino"],
+  // soy sauce, hoisin, gochujang and doubanjiang are brewed with wheat
+  "no-gluten": [
+    "wheat-flour",
+    "puff-pastry",
+    "spaghetti",
+    "bread",
+    "ramen-noodles",
+    "soy-sauce",
+    "hoisin-sauce",
+    "gochujang",
+    "doubanjiang",
+  ],
+  "no-soy": ["soy-sauce", "tofu", "hoisin-sauce", "doubanjiang", "gochujang"],
+  "no-peanut": ["peanut"],
+  "no-nuts": ["almond"],
+  "no-sesame": ["sesame-seeds", "tahini"],
+  "no-celery": ["celery"],
+};
+for (const [diet, refs] of Object.entries(BREAKERS))
+  for (const ref of refs)
+    if (pantry[ref])
+      pantry[ref] = { ...pantry[ref], breaks: [...(pantry[ref].breaks ?? []), diet] };
 
 /**
  * A base recipe of the journal that other recipes call for as an ingredient — a condiment, a
@@ -1696,69 +1892,6 @@ export const preparations: Preparation[] = [
 export const batches: Record<string, Batch> = Object.fromEntries(
   preparations.map((p) => [p.ref, p.batch]),
 );
-
-export const ingredientGroups: IngredientGroup[] = [
-  {
-    id: "broth",
-    title: "Pour le bouillon",
-    note: "À lancer la veille — il ne doit jamais bouillir, seulement frémir.",
-    items: [
-      { ref: "marrow-bone", qty: 1500, unit: "g" },
-      { ref: "beef-short-rib", qty: 800, unit: "g" },
-      { ref: "water", qty: 2000, unit: "ml" },
-      { ref: "onion", qty: 2, prep: "à griller à sec" },
-      { ref: "ginger", qty: 60, unit: "g", prep: "coupé en deux" },
-      { ref: "star-anise", qty: 3 },
-      { ref: "cinnamon-stick", qty: 1 },
-      { ref: "black-cardamom", qty: 1, prep: "écrasée" },
-      {
-        ref: "fish-sauce",
-        qty: 3,
-        unit: "tbsp",
-        alternatives: [{ ref: "soy-sauce", note: "sans poisson" }],
-      },
-    ],
-  },
-  {
-    id: "bowls",
-    title: "Pour les bols",
-    items: [
-      { ref: "banh-pho-noodles", qty: 400, unit: "g" },
-      { ref: "beef-shank", qty: 300, unit: "g", prep: "à trancher fin" },
-      { ref: "egg", qty: 1.33, prep: "pour le bò tái" },
-      { ref: "scallion", qty: 4, prep: "émincées" },
-    ],
-  },
-  {
-    id: "garnishes",
-    title: "Pour le service",
-    note: "Tout arrive cru sur la table, chacun compose son bol.",
-    items: [
-      { ref: "cilantro", qty: 0.5, unit: "bunch" },
-      { ref: "thai-basil", qty: 0.5, unit: "bunch" },
-      { ref: "culantro", qty: 0.5, unit: "bunch", optional: true },
-      { ref: "bean-sprouts", qty: 150, unit: "g" },
-      { ref: "lime", qty: 2, prep: "en quartiers" },
-      { ref: "garlic-vinegar", qty: 2, unit: "tbsp", optional: true },
-      {
-        ref: "birds-eye-chili",
-        qty: 2,
-        optional: true,
-        alternatives: [{ ref: "cayenne-pepper", qty: 0.5, unit: "tsp", note: "plus fort" }],
-      },
-    ],
-  },
-  {
-    id: "hot-sauce",
-    title: "Pour la sauce piquante",
-    note: "Les puristes de Hanoï s'en passent — c'est une habitude du Sud.",
-    optional: true,
-    items: [
-      { ref: "hoisin-sauce", qty: 2, unit: "tbsp" },
-      { ref: "sriracha", qty: 1, unit: "tbsp" },
-    ],
-  },
-];
 
 /**
  * What the basket already holds on arrival: the ceviche from a previous visit.
@@ -1817,111 +1950,6 @@ export const stores: DemoStore[] = [
       moves: { "thai-basil": "produce", culantro: "produce", "birds-eye-chili": "produce" },
     }),
     note: "épicerie du monde : une zone, un rayon",
-  },
-];
-
-/**
- * The phở's steps. A body may cite what has a sheet or a recipe as « [[ref|texte]] » — a
- * pantry ref, a utensil or gesture id — and the page turns the mark into a preview (`peeks.tsx`).
- */
-export const steps: Array<RecipeStep & { body: string }> = [
-  {
-    title: "Le bouillon",
-    body: "Fais [[dry-toast|griller à sec]] oignons et gingembre coupés en deux, jusqu'à ce qu'ils noircissent légèrement. Ajoute-les à l'eau avec les os, [[star-anise|l'anis étoilé]], [[cinnamon-stick|la cannelle]] et [[black-cardamom|la cardamome noire]]. Trois heures de [[simmer|frémissement]], pas une ébullition.",
-  },
-  {
-    title: "L'écume",
-    body: "[[skim|Écume]] régulièrement : un bouillon de phở se juge à sa clarté. Sale au [[fish-sauce|nuoc-mâm]] en fin de cuisson seulement.",
-  },
-  {
-    title: "Les nouilles",
-    body: "Trente secondes dans l'eau bouillante pour [[blanch|blanchir]] les bánh phở, pas plus, une portion à la fois dans le [[noodle-basket|vợt trụng]]. Égoutte et répartis dans les bols chauds.",
-  },
-  {
-    title: "Le dressage",
-    body: "Tranches de bœuf cru [[slice-against-grain|taillées contre le fil]], posées sur les nouilles — le bouillon brûlant les saisit. [[scallion|Ciboule]] [[slice-thin|émincée]], [[cilantro|coriandre]], citron vert, un filet de [[garlic-vinegar|dấm tỏi]] si tu en as, et sers sans attendre.",
-  },
-];
-
-/** The journal's tip for the phở, written once: on the recipe page and on its step in the cooking mode. */
-export const carnetTip = "Ajoute l'anis étoilé en fin de cuisson, jamais avant — il devient amer.";
-
-/** A cut the cooking mode draws life size, by its gesture's id. */
-export interface CookCut {
-  /** The gesture's sheet (`techniqueSheets`) */
-  technique: string;
-  /** What it is done to, in the step's words (« le bœuf », « la ciboule ») */
-  what: string;
-  gauge: Pick<CutGaugeProps, "shape" | "section" | "length" | "thickness" | "angle">;
-}
-
-/**
- * What the cooking mode adds to a step, index for index with `steps`: its timer (a structured
- * duration, never read out of the text), what it uses (pantry refs, scaled from the selection
- * the cook made on the recipe page), the journal's tip when it belongs to that step, and the
- * cuts it asks for, drawn life size.
- */
-export interface CookStep {
-  timer?: { seconds: number; label: string };
-  uses: string[];
-  tip?: string;
-  cuts?: CookCut[];
-}
-
-/** The two slices of the phở, as a gauge draws them: a plate of the slice's face and thickness. */
-export const phoCuts: Record<string, CookCut> = {
-  "slice-against-grain": {
-    technique: "slice-against-grain",
-    what: "le bœuf",
-    gauge: { shape: "plate", section: 40, thickness: [1, 2] },
-  },
-  "slice-thin": {
-    technique: "slice-thin",
-    what: "la ciboule",
-    gauge: { shape: "plate", section: 10, thickness: [2, 3] },
-  },
-};
-
-/** The lines of the ingredient list whose `prep` is a cut: the mise en place shows its gauge. */
-export const prepCuts: Record<string, string> = {
-  "beef-shank": "slice-against-grain",
-  scallion: "slice-thin",
-};
-
-export const cookSteps: CookStep[] = [
-  {
-    timer: { seconds: 3 * 3600, label: "3 h" },
-    uses: [
-      "marrow-bone",
-      "beef-short-rib",
-      "water",
-      "onion",
-      "ginger",
-      "star-anise",
-      "cinnamon-stick",
-      "black-cardamom",
-    ],
-    tip: carnetTip,
-  },
-  { uses: ["fish-sauce", "soy-sauce"] },
-  { timer: { seconds: 30, label: "30 s" }, uses: ["banh-pho-noodles"] },
-  {
-    uses: [
-      "beef-shank",
-      "egg",
-      "scallion",
-      "cilantro",
-      "thai-basil",
-      "culantro",
-      "bean-sprouts",
-      "lime",
-      "garlic-vinegar",
-      "birds-eye-chili",
-      "cayenne-pepper",
-      "hoisin-sauce",
-      "sriracha",
-    ],
-    cuts: [phoCuts["slice-against-grain"], phoCuts["slice-thin"]],
   },
 ];
 
@@ -1995,6 +2023,36 @@ export const places: DemoPlace[] = [
     region: "Hanoï",
     ink: "red",
     photo: true,
+  },
+  {
+    id: "pho-ga",
+    label: "Phở gà",
+    lat: 21.0306,
+    lon: 105.8484,
+    countryCode: "VN",
+    country: "Việt Nam",
+    region: "Hanoï",
+    ink: "teal",
+  },
+  {
+    id: "pho-chay",
+    label: "Phở chay",
+    lat: 16.4537,
+    lon: 107.5629,
+    countryCode: "VN",
+    country: "Việt Nam",
+    region: "Huế",
+    ink: "green",
+  },
+  {
+    id: "pho-cuon",
+    label: "Phở cuốn",
+    lat: 21.0453,
+    lon: 105.838,
+    countryCode: "VN",
+    country: "Việt Nam",
+    region: "Hanoï",
+    ink: "rust",
   },
   {
     id: "bun-cha",

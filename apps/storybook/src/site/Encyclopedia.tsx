@@ -87,7 +87,7 @@ export function Encyclopedia({
 }: {
   view: EncyclopediaView;
   onView: (v: EncyclopediaView) => void;
-  openRecipe: () => void;
+  openRecipe: (id?: string) => void;
   openSearch: (query: string) => void;
   onAddToBasket: (items: Ingredient[], servings: number, baseServings: number) => void;
 }) {
@@ -382,7 +382,7 @@ function UsedIn({
   name: string;
   /** « avec du ngò gai », « où l'on écume » — what the see-all link says after « recettes » */
   which: string;
-  openRecipe: () => void;
+  openRecipe: (id?: string) => void;
   openSearch: (query: string) => void;
 }) {
   const wide = useMedia("(min-width: 768px)");
@@ -390,6 +390,17 @@ function UsedIn({
     .map((m) => ({ m, r: recipes.find((r) => r.id === m.id) }))
     .filter((x): x is { m: EncyclopediaMention; r: (typeof recipes)[number] } => !!x.r);
   if (found.length === 0) return null;
+  // Each declination counts as a recipe, but the few shown come from different families:
+  // never the phở bò and the phở gà side by side.
+  const families = new Set<string>();
+  const shown = found
+    .filter(({ r }) => {
+      const family = r.mother ?? r.id;
+      if (families.has(family)) return false;
+      families.add(family);
+      return true;
+    })
+    .slice(0, MENTIONS_SHOWN);
   return (
     <section className={s.usedIn} aria-labelledby="used-in">
       <p className={s.usedInLabel} id="used-in">
@@ -402,7 +413,7 @@ function UsedIn({
         nextLabel="Recette suivante"
         position={(i, n) => `Recette ${i} sur ${n}`}
       >
-        {found.slice(0, MENTIONS_SHOWN).map(({ m, r }) => (
+        {shown.map(({ m, r }) => (
           <RecipeMention
             key={r.id}
             title={r.title}
@@ -411,7 +422,7 @@ function UsedIn({
             note={m.role}
             image={RECIPE_PHOTOS[r.id]}
             imageNote={r.sketch}
-            onClick={openRecipe}
+            onClick={() => openRecipe(r.id)}
           />
         ))}
       </Carousel>
@@ -436,7 +447,7 @@ function IngredientPage({
 }: {
   sheet: IngredientSheet;
   onView: (v: EncyclopediaView) => void;
-  openRecipe: () => void;
+  openRecipe: (id?: string) => void;
   openSearch: (query: string) => void;
   onAddToBasket: (items: Ingredient[], servings: number, baseServings: number) => void;
 }) {
@@ -651,7 +662,7 @@ function UtensilPage({
 }: {
   sheet: UtensilSheet;
   onView: (v: EncyclopediaView) => void;
-  openRecipe: () => void;
+  openRecipe: (id?: string) => void;
   openSearch: (query: string) => void;
 }) {
   return (
@@ -961,7 +972,7 @@ function TechniquePage({
 }: {
   sheet: TechniqueSheet;
   onView: (v: EncyclopediaView) => void;
-  openRecipe: () => void;
+  openRecipe: (id?: string) => void;
   openSearch: (query: string) => void;
 }) {
   const nav: PeekNav = { openEncyclopedia: onView, openRecipe };

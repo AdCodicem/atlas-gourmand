@@ -1737,31 +1737,6 @@ export const utensilSheets: UtensilSheet[] = [
   },
 ];
 
-/** What each recipe needs to be cooked — the encyclopedia's utensils carry a `ref`. */
-export const recipeEquipment: Record<string, EquipmentItem[]> = {
-  "pho-bo": [
-    {
-      name: "Grande marmite, 8 l environ",
-      fallback:
-        "Si tu n'en as pas, prends ta plus grande cocotte et rajoute de l'eau chaude en cours de cuisson.",
-    },
-    {
-      name: "Poêle en fonte, pour griller oignons et gingembre",
-      fallback:
-        "Si tu n'en as pas, passe-les directement sur la flamme du gaz, ou sous le gril du four.",
-    },
-    {
-      name: "Passoire fine",
-      fallback: "Si tu n'en as pas, tapisse une passoire ordinaire d'un linge propre.",
-    },
-    {
-      ref: "noodle-basket",
-      name: "Vợt trụng, le panier à nouilles",
-      fallback: "Si tu n'en as pas, une petite passoire à manche fait l'affaire.",
-    },
-  ],
-};
-
 /* ===== Gestures — « Gestes », the techniques the recipes call for ==========
    A sheet per gesture: a cut, a way of cooking, of binding, of pounding, of
    keeping. A cut is drawn by its `CutGauge`, life size; the rest by a sketch of
@@ -2524,8 +2499,3 @@ export const techniqueSheets: TechniqueSheet[] = [
     recipes: [{ id: "dam-toi", role: "L'ail et le piment, trois jours dans le vinaigre de riz." }],
   },
 ];
-
-/** What each recipe asks you to do, in the order it asks — the « Les gestes » block. */
-export const recipeTechniques: Record<string, string[]> = {
-  "pho-bo": ["dry-toast", "simmer", "skim", "blanch", "slice-against-grain", "slice-thin"],
-};

@@ -5,6 +5,7 @@ import {
   DEMO_INGREDIENT_GROUPS,
   DEMO_PANTRY,
 } from "@atlas-gourmand/ui";
+import { optionSign } from "../site/facetIcons";
 
 const meta: Meta<typeof IngredientList> = {
   title: "Recipe/IngredientList",
@@ -23,18 +24,19 @@ const meta: Meta<typeof IngredientList> = {
           'if both carry `ref: "beef-shank"`. The recipe keeps the last word: a `name` ' +
           "written on the line wins over the catalog's (the journal's spelling wins), " +
           "as does a `whole`/`caliber` set on the spot.\n\n" +
-          "**Comments.** Whatever isn't the foodstuff comes out of the name and is written in italics beside it. " +
-          "`prep` carries the gesture or use specific to this recipe (« à trancher fin » (to slice thin), " +
-          "« pour le bò tái » (for the bò tái)) and never follows into the basket — nobody buys thin-sliced beef. " +
-          "`note` carries the buying criterion (« bien mûre » (nice and ripe), « le plus doux » (the mildest)): it holds " +
-          "for the foodstuff itself, and the shopping list picks it up. Writing « gîte de bœuf à trancher fin » into the " +
-          "name is a bug: the foodstuff becomes unfindable for the basket.\n\n" +
+          "**Comments.** Whatever isn't the foodstuff comes out of the name and is written after it as the journal " +
+          "comments it — behind a dash, in Lora italics, in faded ink. `prep` carries the gesture or use specific to " +
+          "this recipe (« à trancher fin » (to slice thin), « pour le bò tái » (for the bò tái)) and never follows into " +
+          "the basket — nobody buys thin-sliced beef. `note` carries the buying criterion (« bien mûre » (nice and " +
+          "ripe)): it holds for the foodstuff itself, and the shopping list picks it up; it comes first. Writing « gîte " +
+          "de bœuf à trancher fin » into the name is a bug: the foodstuff becomes unfindable for the basket. No " +
+          "quantity column: each line reads as one sentence from the left edge — the quantity, then the name.\n\n" +
           "**To the encyclopedia.** `foodstuffLink(ref)` turns a foodstuff's name into a link to its sheet — return " +
           "`{ href }` or `{ onClick }` for the refs that have one, `undefined` for the others. A dotted underline " +
-          "in faded ink: the list must still read as a list. Plain lines only — a choice between alternatives is " +
-          "already a control. Add a `peek` (a `PeekSheet`) and the name becomes a `Peek`: it carries the sheet's sign — " +
-          "a mortar for a preparation, a base recipe the journal makes rather than buys — and its card comes out on " +
-          "hover, focus or a first tap, `href`/`onClick` staying the destination.\n\n" +
+          "in faded ink: the list must still read as a list. Only the line's own name: an alternative written under " +
+          "it is a button that takes it. Add a `peek` (a `PeekSheet`) and the name becomes a `Peek`: it carries the " +
+          "sheet's sign — a mortar for a preparation, a base recipe the journal makes rather than buys — and its card " +
+          "comes out on hover, focus or a first tap, `href`/`onClick` staying the destination.\n\n" +
           "**Optional unit.** `unit` is only for actual units of measure (g, ml, c. à s., botte…). " +
           "A foodstuff counted by the piece carries none: the number stands alone and it's the name that " +
           "agrees — « 2 citrons verts », not « 2 citrons citron vert ». Agreement follows the French " +
@@ -55,21 +57,25 @@ const meta: Meta<typeof IngredientList> = {
           "The optional `note` holds the traveler's aside (« à lancer la veille » (start the day before)). " +
           "All groups share the same `baseServings`: the stepper rescales the whole recipe, " +
           "never an isolated sub-preparation.\n\n" +
-          "**Optional.** `optional: true` sets the FACULTATIF (optional) micro-label and a checkbox: unchecked, " +
-          "the ingredient switches to faded ink and drops out of `onSelectionChange` (the shopping list can follow). " +
-          "On an `IngredientGroup`, a single box covers the whole sub-preparation — don't repeat " +
-          "`optional` on each of its lines.\n\n" +
-          "**Alternatives.** `alternatives: [{ ref, name?, qty?, unit?, note? }]` unfolds one line per option, " +
-          "each with its rescaled quantity and its nuance: the choice is an informed one, without having to toggle " +
-          "to find out what you get. The bullet falls into the same gutter as the FACULTATIF boxes — " +
-          "a single decision column: you choose on the left and read on the right. " +
-          "The alternative carries its own `ref` (it's a different foodstuff, it will go into the basket under its own name) " +
-          "and can carry its own quantity (½ c. à c. of Cayenne for 1 c. à c. of Espelette) " +
-          "or inherit the ingredient's; `note` serves the nuance that helps choose " +
-          "(« plus fort » (hotter), « sans poisson » (fish-free)), never a judgment. It inherits neither the ingredient's " +
-          "`plural` nor its `prep`: the name has changed, and so has the gesture. " +
-          "An ingredient that is both `optional` and has alternatives carries no checkbox: " +
-          "« sans … » (without …) simply becomes the group's last option.",
+          "**Optional.** `optional: true` writes « facultatif » after the name, in the comments' italics and in " +
+          "lowercase, and gives the line one round button at its end — its sign alone, × to remove, + to put back " +
+          "(the words are its accessible name and its tooltip). Removed, the line is struck in faint ink and drops out " +
+          "of the selection; it stays in the list, where its button brings it back. On an `IngredientGroup`, a single " +
+          "button covers the whole sub-preparation — don't repeat `optional` on each of its lines. No checkbox gutter.\n\n" +
+          "**Alternatives.** The line shows what is chosen; every other choice is written under it, full width, as a " +
+          "margin note: « [sign] Type : quantité ingrédient – préparation – commentaire ». The type says why it is offered " +
+          "(`sense`): `choice` « Ou » (as good as the original), `fallback` « À défaut » (when the original can't be " +
+          "found, and the dish shows it), `diet` (its `label` names the diet: « Sans poisson »), `taste` (its `label` " +
+          "says which way: « Plus doux », « Plus fort »). The type is in sentence case, the ingredient dotted-underlined " +
+          "from the start — no hover needed to see it is a choice — and `comment` says what it changes to the dish. A " +
+          "click takes it: it moves onto the line, and the recipe's own goes under it as « La recette : … – » its own " +
+          "`comment`. The alternative carries its own `ref` (another foodstuff, bought under its own name), its own " +
+          "quantity or the ingredient's; it inherits neither `plural`, `prep` nor `note`. `optionIcon(alt)` draws the sign " +
+          "(`null` for the recipe's own) — the design system ships none; the site gives each sense its own and a diet " +
+          "the sign the search gives it. `rewrites` tells the steps how to cite it (see the site's step marks).\n\n" +
+          "**Choice.** What the reader chose is plain data — `IngredientChoice` `{ picks, off, groupsOff }` keyed by " +
+          "`lineKey(group, ref)`. Pass `choice` + `onChoiceChange` to hold it (per recipe, seeded from a diet with " +
+          "`dietChoice`); `selectIngredients` gives the lines it keeps, `choiceSwaps` what the steps must follow.",
       },
     },
   },
@@ -80,7 +86,12 @@ const meta: Meta<typeof IngredientList> = {
       </div>
     ),
   ],
-  args: { ingredients: DEMO_INGREDIENTS, pantry: DEMO_PANTRY, baseServings: 4 },
+  args: {
+    ingredients: DEMO_INGREDIENTS,
+    pantry: DEMO_PANTRY,
+    baseServings: 4,
+    optionIcon: optionSign,
+  },
 };
 export default meta;
 type Story = StoryObj<typeof IngredientList>;
@@ -218,19 +229,48 @@ export const Alternatives: Story = {
         ref: "espelette-pepper",
         qty: 1,
         unit: "tsp",
-        note: "le plus doux",
+        comment: "doux et fruité",
         alternatives: [
-          { ref: "cayenne-pepper", qty: 0.5, unit: "tsp", note: "plus fort" },
-          { ref: "smoked-paprika", qty: 2, unit: "tsp", note: "fumé, pas piquant" },
+          {
+            ref: "cayenne-pepper",
+            qty: 0.5,
+            unit: "tsp",
+            sense: "taste",
+            label: "Plus fort",
+            comment: "une chaleur qui dure",
+          },
+          {
+            ref: "smoked-paprika",
+            qty: 2,
+            unit: "tsp",
+            sense: "choice",
+            comment: "fumé, pas piquant",
+          },
         ],
       },
       {
         ref: "fish-sauce",
         qty: 3,
         unit: "tbsp",
-        alternatives: [{ ref: "soy-sauce", note: "sans poisson" }],
+        comment: "le sel profond du bouillon",
+        alternatives: [
+          {
+            ref: "soy-sauce",
+            sense: "diet",
+            label: "Sans poisson",
+            diet: "no-fish",
+            comment: "plus sucrée, sale un peu plus",
+          },
+        ],
       },
-      { ref: "ginger", qty: 60, unit: "g" },
+      {
+        ref: "ginger",
+        qty: 60,
+        unit: "g",
+        alternatives: [
+          { ref: "galangal", name: "galanga", sense: "fallback", comment: "plus résineux" },
+        ],
+      },
     ],
   },
 };
@@ -251,7 +291,16 @@ export const OptionalWithAlternatives: Story = {
         ref: "birds-eye-chili",
         qty: 2,
         optional: true,
-        alternatives: [{ ref: "cayenne-pepper", qty: 0.5, unit: "tsp", note: "plus fort" }],
+        alternatives: [
+          {
+            ref: "cayenne-pepper",
+            qty: 0.5,
+            unit: "tsp",
+            sense: "taste",
+            label: "Plus fort",
+            comment: "une chaleur qui dure",
+          },
+        ],
       },
     ],
   },

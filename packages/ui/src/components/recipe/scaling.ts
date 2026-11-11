@@ -78,12 +78,36 @@ export interface Foodstuff extends ScaleOptions {
   densityNote?: string;
   /** Measures only this foodstuff knows — a stick of butter, a pinch of salt */
   measures?: FoodMeasure[];
+  /**
+   * The diets this foodstuff breaks, by the site's keys (`"no-fish"`, `"vegetarian"`…): the
+   * nuoc-mâm breaks « sans poisson », the beef « végétarien ». It is what lets a diet declared
+   * once pick the right alternative in every recipe (`dietChoice`), and what tells a page which
+   * diets the reader's selection now meets (`dietsMet`).
+   */
+  breaks?: string[];
 }
 
 /** Foodstuff catalog, indexed by `ref`. Lives on the data side, not in the design system. */
 export type Pantry = Record<string, Foodstuff>;
 
-/** An alternative offered in place of an ingredient — « ou du piment de Cayenne ». */
+/**
+ * Why an alternative is offered — what it tells the reader, and the sign it is written with:
+ * - `choice`: as good as the original, either will do (« Ou : menthe »);
+ * - `fallback`: when the original can't be found, and the dish shows it (« À défaut : … »);
+ * - `diet`: for a diet — its `label` names it (« Sans poisson : sauce soja claire »);
+ * - `taste`: to turn the dish up or down — its `label` says which way (« Plus doux : … »).
+ */
+export type AlternativeSense = "choice" | "fallback" | "diet" | "taste";
+
+/** The type written before an alternative when it carries no `label` of its own. */
+export const SENSE_LABELS: Record<AlternativeSense, string> = {
+  choice: "Ou",
+  fallback: "À défaut",
+  diet: "Pour un régime",
+  taste: "Selon ton goût",
+};
+
+/** An alternative offered in place of an ingredient — « À défaut : 3 cardamomes vertes ». */
 export interface IngredientAlternative extends ScaleOptions {
   /** Another foodstuff, hence another catalog key — it's the one that goes into the basket */
   ref: string;
@@ -95,8 +119,28 @@ export interface IngredientAlternative extends ScaleOptions {
   unit?: Unit | "";
   /** The alternative's own gesture — never inherited from the ingredient: the foodstuff has changed */
   prep?: string;
-  /** Nuance shown when the alternative is chosen: « plus fort », « sans poisson » */
+  /** The alternative's own buying criterion — never inherited either: « bien ferme » */
   note?: string;
+  /** Why it is offered (default `choice`) */
+  sense?: AlternativeSense;
+  /**
+   * The type written before it, in sentence case — « Sans poisson », « Plus doux ». Defaults
+   * to the sense's own (`SENSE_LABELS`); a `diet` or a `taste` alternative always names its own.
+   */
+  label?: string;
+  /** What it changes to the dish, a few words: « plus sucrée, sale un peu plus » */
+  comment?: string;
+  /**
+   * The diet it serves, by the site's key (`"no-fish"`) — only for the sign the site draws
+   * beside it; which diet a foodstuff breaks is the catalog's `breaks`.
+   */
+  diet?: string;
+  /**
+   * How the steps cite it, by the words they cite the ingredient with: the mark
+   * « [[fish-sauce|au nuoc-mâm]] » reads « à la sauce soja claire » with
+   * `{ "au nuoc-mâm": "à la sauce soja claire" }`. A mark it doesn't list reads its name.
+   */
+  rewrites?: Record<string, string>;
 }
 
 export interface Ingredient extends ScaleOptions {
@@ -122,11 +166,16 @@ export interface Ingredient extends ScaleOptions {
    * It concerns the foodstuff itself: the basket picks it up.
    */
   note?: string;
-  /** Optional: flagged FACULTATIF (optional) and uncheckable — once unchecked, it leaves the selection */
+  /**
+   * What the original brings, a few words — written beside it once an alternative has taken
+   * its place: « La recette : 3 c. à s. nuoc-mâm – le sel profond du bouillon ».
+   */
+  comment?: string;
+  /** Optional: written « facultatif » and removable — once removed, it leaves the selection */
   optional?: boolean;
-  /** Checked on first render (default true) — no effect without `optional` */
+  /** Kept on first render (default true) — no effect without `optional` */
   defaultIncluded?: boolean;
-  /** Alternatives to choose from — the ingredient itself stays the first option of the switch */
+  /** Alternatives to choose from — the ingredient itself stays the first option */
   alternatives?: IngredientAlternative[];
 }
 
@@ -141,7 +190,7 @@ export interface IngredientGroup {
   note?: string;
   /** Group open on first render (default true) — no effect without `collapsible` */
   defaultOpen?: boolean;
-  /** A whole optional sub-preparation: a single checkbox for the whole group */
+  /** A whole optional sub-preparation: removed and put back as one */
   optional?: boolean;
   /** Group checked on first render (default true) — no effect without `optional` */
   defaultIncluded?: boolean;
@@ -164,7 +213,88 @@ export function resolveIngredient(ing: Ingredient, pick = 0): Ingredient {
     // The foodstuff has changed, so the gesture has too: you don't slice soy sauce thin.
     prep: alt.prep,
     note: alt.note,
+    comment: alt.comment,
   };
+}
+
+/**
+ * What the reader has chosen in a recipe's list, by line key (`lineKey`) — the alternative
+ * picked (0 = the recipe's own), the optionals removed, the optional groups removed. Plain
+ * data: a page can keep it, store it per recipe and seed it from a diet (`dietChoice`).
+ */
+export interface IngredientChoice {
+  picks: Record<string, number>;
+  off: Record<string, boolean>;
+  groupsOff: Record<string, boolean>;
+}
+
+/** A line's key in a choice: its group's id and its ref — stable whatever the order. */
+export function lineKey(groupId: string, ref: string): string {
+  return `${groupId}:${ref}`;
+}
+
+/** A flat list reads as one untitled group. */
+export function asGroups(list: Ingredient[] | IngredientGroup[]): IngredientGroup[] {
+  if (list.length > 0 && "items" in list[0]) return list as IngredientGroup[];
+  return [{ id: "", title: "", items: list as Ingredient[] }];
+}
+
+/** The choice a list starts with: every alternative on the recipe's own, `defaultIncluded` applied. */
+export function defaultChoice(list: Ingredient[] | IngredientGroup[]): IngredientChoice {
+  const choice: IngredientChoice = { picks: {}, off: {}, groupsOff: {} };
+  for (const g of asGroups(list)) {
+    if (g.optional && g.defaultIncluded === false) choice.groupsOff[g.id] = true;
+    for (const ing of g.items)
+      if (ing.optional && ing.defaultIncluded === false) choice.off[lineKey(g.id, ing.ref)] = true;
+  }
+  return choice;
+}
+
+/**
+ * The lines a choice keeps, as they will be cooked and bought: alternatives substituted,
+ * removed optionals and groups left out, names filled in from the catalog. Base quantities —
+ * scale them with `scaleQty`, or pour them as they are into `addToBasket`.
+ */
+export function selectIngredients(
+  list: Ingredient[] | IngredientGroup[],
+  choice: IngredientChoice,
+  pantry?: Pantry,
+): Array<Ingredient & { name: string }> {
+  const kept: Array<Ingredient & { name: string }> = [];
+  for (const g of asGroups(list)) {
+    if (g.optional && choice.groupsOff[g.id]) continue;
+    for (const ing of g.items) {
+      const k = lineKey(g.id, ing.ref);
+      if (ing.optional && choice.off[k]) continue;
+      kept.push(hydrateIngredient(resolveIngredient(ing, choice.picks[k] ?? 0), pantry));
+    }
+  }
+  return kept;
+}
+
+/**
+ * How each line of the recipe stands in a choice — what the steps need to follow it: `null`
+ * when it is out (an optional removed, or its group), the alternative that took its place when
+ * one did, `undefined` (absent from the map) when it stays as written. Keyed twice: by line key
+ * (`lineKey`), exact, and by ref — where a ref sits in two groups, the later group speaks for it.
+ */
+export function choiceSwaps(
+  list: Ingredient[] | IngredientGroup[],
+  choice: IngredientChoice,
+): Record<string, IngredientAlternative | null> {
+  const swaps: Record<string, IngredientAlternative | null> = {};
+  for (const g of asGroups(list)) {
+    const groupOut = !!(g.optional && choice.groupsOff[g.id]);
+    for (const ing of g.items) {
+      const k = lineKey(g.id, ing.ref);
+      if (groupOut || (ing.optional && choice.off[k])) swaps[ing.ref] = swaps[k] = null;
+      else {
+        const alt = ing.alternatives?.[(choice.picks[k] ?? 0) - 1];
+        if (alt) swaps[ing.ref] = swaps[k] = alt;
+      }
+    }
+  }
+  return swaps;
 }
 
 /**
@@ -354,6 +484,10 @@ export function scaleQty(
   return agree(withFraction(r), u, r, opts);
 }
 
+/** The diets a meat breaks, and a fish — the demo catalog's keys. */
+const MEAT = ["vegetarian", "vegan"];
+const FISH = ["no-fish", "vegetarian", "vegan"];
+
 /**
  * Demo catalog. The agreements (`plural`, `whole`, `caliber`) are written here once and
  * for all: star anise can't be cut, eggs are sold by caliber, « piment oiseau » (bird's-eye
@@ -362,15 +496,15 @@ export function scaleQty(
  */
 export const DEMO_PANTRY: Pantry = {
   "banh-pho-noodles": { name: "nouilles de riz bánh phở", aisle: "world", zone: "southeast-asia" },
-  "beef-short-rib": { name: "plat de côte de bœuf", aisle: "meat" },
-  "marrow-bone": { name: "os à moelle", aisle: "meat" },
-  "beef-shank": { name: "gîte de bœuf", aisle: "meat" },
+  "beef-short-rib": { name: "plat de côte de bœuf", aisle: "meat", breaks: MEAT },
+  "marrow-bone": { name: "os à moelle", aisle: "meat", breaks: MEAT },
+  "beef-shank": { name: "gîte de bœuf", aisle: "meat", breaks: MEAT },
   water: { name: "eau", aisle: "drinks", bought: false },
   onion: { name: "oignon", aisle: "produce" },
   ginger: { name: "gingembre frais", aisle: "produce" },
   "star-anise": { name: "anis étoilé", aisle: "spices", zone: "east-asia", whole: true },
   "cinnamon-stick": { name: "bâton de cannelle", aisle: "spices" },
-  "fish-sauce": { name: "nuoc-mâm", aisle: "world", zone: "southeast-asia" },
+  "fish-sauce": { name: "nuoc-mâm", aisle: "world", zone: "southeast-asia", breaks: FISH },
   "soy-sauce": { name: "sauce soja claire", aisle: "sauces", zone: "east-asia" },
   "rice-vinegar": { name: "vinaigre de riz", aisle: "world", zone: "east-asia" },
   garlic: { name: "ail", aisle: "produce" },
@@ -476,7 +610,16 @@ export const DEMO_INGREDIENT_GROUPS: IngredientGroup[] = [
         ref: "fish-sauce",
         qty: 3,
         unit: "tbsp",
-        alternatives: [{ ref: "soy-sauce", note: "sans poisson" }],
+        comment: "le sel profond du bouillon",
+        alternatives: [
+          {
+            ref: "soy-sauce",
+            sense: "diet",
+            label: "Sans poisson",
+            diet: "no-fish",
+            comment: "plus sucrée, sale un peu plus",
+          },
+        ],
       },
     ],
   },
@@ -502,7 +645,16 @@ export const DEMO_INGREDIENT_GROUPS: IngredientGroup[] = [
         ref: "birds-eye-chili",
         qty: 2,
         optional: true,
-        alternatives: [{ ref: "cayenne-pepper", qty: 0.5, unit: "tsp", note: "plus fort" }],
+        alternatives: [
+          {
+            ref: "cayenne-pepper",
+            qty: 0.5,
+            unit: "tsp",
+            sense: "taste",
+            label: "Plus fort",
+            comment: "une chaleur qui dure",
+          },
+        ],
       },
     ],
   },

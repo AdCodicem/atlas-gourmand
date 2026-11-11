@@ -73,6 +73,13 @@
   flex: 1;
   padding: 16px 16px 14px;
 }
+.kicker {
+  margin: 0 64px 2px 0;
+  font: 600 var(--text-caption) var(--font-body);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
 .title {
   font: 600 19px/1.25 var(--font-display);
   color: var(--text-body);

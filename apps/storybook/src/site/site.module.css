@@ -684,6 +684,93 @@
   justify-content: flex-end;
   margin-bottom: 12px;
 }
+/* « Regrouper les déclinaisons »: a reading preference, under the toolbar, out of the way. */
+.searchGroup {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+  font: var(--text-body-sm) var(--font-body);
+}
+
+/* ===== A family in the results: its card, its sisters folded beneath ===== */
+.familyResult {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.familyFold {
+  margin-top: -6px;
+  padding-top: 6px;
+  border: 1px solid var(--border-soft);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: var(--surface-card);
+}
+.familyFoldToggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: var(--hit-target);
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  font: 500 var(--text-body-sm) var(--font-body);
+  color: var(--text-secondary);
+  text-align: left;
+  cursor: pointer;
+}
+.familyFoldToggle span {
+  flex: 1 1 auto;
+}
+.familyFoldToggle:focus-visible,
+.familyFoldRow:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+.familyFoldChevron {
+  flex: none;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+.familyFoldChevron[data-open] {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .familyFoldChevron {
+    transition: none;
+  }
+}
+.familyFoldList {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 8px;
+}
+.familyFoldRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 6px 16px;
+  border: 0;
+  background: none;
+  color: var(--text-body);
+  text-align: left;
+  cursor: pointer;
+}
+.familyFoldRow:hover .familyFoldName {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.familyFoldThumb {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: repeating-linear-gradient(45deg, var(--paper-2) 0 5px, var(--paper-1) 5px 10px);
+}
+.familyFoldName {
+  font: 600 15.5px/1.3 var(--font-display);
+}
 .activeFilters {
   margin-bottom: 20px;
 }
@@ -867,6 +954,208 @@
 }
 .recipeCook {
   margin-top: 16px;
+}
+
+/* ===== The family: a line under the lead, vignettes at the foot ===== */
+/* The family line: the sisters a click away, the mother named on a daughter. */
+.recipeFamily {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 14px;
+  padding-block: 10px;
+  border-block: 1px solid var(--line-soft);
+  max-width: 64ch;
+  font: var(--text-body-md) / 1.6 var(--font-body);
+  color: var(--text-secondary);
+}
+.recipeFamilySign {
+  flex: none;
+  align-self: center;
+  color: var(--text-muted);
+}
+.familyLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 15px var(--font-display);
+  color: var(--text-body);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--ink-300);
+  text-underline-offset: 4px;
+}
+.familyLink:hover {
+  text-decoration-color: var(--text-body);
+}
+.familyLink:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+/* What a declination changes from its mother: written by hand, in the inset paper. */
+.recipeChanges {
+  margin-top: 14px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background: var(--surface-inset);
+  max-width: 64ch;
+}
+.recipeChangesTitle {
+  margin: 0;
+  font: 600 var(--text-caption) var(--font-body);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.recipeChanges ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font: var(--text-body-md) / 1.55 var(--font-body);
+}
+.familyStrip {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line-soft);
+}
+.familyTitle {
+  margin: 0 0 12px;
+  font: 21px var(--font-hand);
+  color: var(--text-secondary);
+}
+.familyCards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+@media (min-width: 480px) {
+  .familyCards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .familyCards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+/* Contents set at the top: the four titles fall on one line whatever each card adds below. */
+.familyCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 10px;
+  border: 1.5px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
+  color: var(--text-body);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.familyCard[aria-current="page"] {
+  border-color: var(--border-ink);
+  box-shadow: none;
+  cursor: default;
+}
+.familyCard:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.familyThumb {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-sm);
+  background: repeating-linear-gradient(45deg, var(--paper-2) 0 6px, var(--paper-1) 6px 12px);
+}
+.familyText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.familyName {
+  font: 600 17px/1.3 var(--font-display);
+}
+.familyMeta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  font: 13px/16px var(--font-body);
+  color: var(--text-secondary);
+}
+.familyClock {
+  display: block;
+  flex: none;
+}
+.familyOrigin {
+  margin-top: 4px;
+  font: 600 11px/14px var(--font-body);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ===== The diet note, at the head of the ingredients ===== */
+.dietNote {
+  display: flex;
+  gap: 10px;
+  margin: 4px 0 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  font: var(--text-body-sm) / 1.5 var(--font-body);
+  color: var(--text-body);
+}
+.dietNote[data-kind="adapted"] {
+  background: var(--visa-green-soft);
+}
+.dietNote[data-kind="conflict"] {
+  background: var(--visa-rust-soft);
+}
+.dietNote p {
+  margin: 0;
+}
+.dietNoteSign {
+  display: inline-flex;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+}
+.dietNoteSign svg {
+  width: 100%;
+  height: 100%;
+}
+.dietNote[data-kind="adapted"] .dietNoteSign,
+.dietNote[data-kind="adapted"] .dietNoteTitle {
+  color: color-mix(in oklch, var(--visa-green) 80%, var(--ink-900));
+}
+.dietNote[data-kind="conflict"] .dietNoteSign,
+.dietNote[data-kind="conflict"] .dietNoteTitle {
+  color: color-mix(in oklch, var(--visa-rust) 80%, var(--ink-900));
+}
+.dietNoteTitle {
+  font-weight: 600;
+}
+.dietNoteLink {
+  margin-top: 4px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  font: 500 var(--text-body-sm) var(--font-body);
+  color: var(--text-secondary);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dietNoteSuggest {
+  margin-top: 10px;
 }
 
 /* Mobile order: photo → travel journal → servings/ingredients → steps → tip →
@@ -1068,9 +1357,19 @@
   gap: 6px;
   text-align: center;
 }
+/* The dish's name, handwritten beside its stamp with the date: two stamps of one place,
+   two inks, and the name says which dish earned which. */
 .stampLogTitle {
-  font: 600 15px var(--font-display);
+  font: 19px/1.2 var(--font-hand);
   color: var(--text-body);
+}
+.profileDiets p {
+  margin: 0;
+}
+.profileDiets .profileDietsHint {
+  margin-top: 10px;
+  font: italic 14px/1.45 var(--font-display);
+  color: var(--text-muted);
 }
 .stampLogDate {
   font: 16px var(--font-hand);

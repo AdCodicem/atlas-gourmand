@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
+  choiceSwaps,
+  defaultChoice,
   hydrateIngredient,
+  lineKey,
   pluralName,
+  selectIngredients,
   resolveIngredient,
   scaleQty,
   type Ingredient,
+  type IngredientGroup,
   type Pantry,
 } from "./scaling";
 
@@ -261,5 +266,86 @@ describe("hydrateIngredient — the recipe and the catalog", () => {
     };
     expect(resolveIngredient(ing, 1).prep).toBeUndefined();
     expect(resolveIngredient(ing, 0).prep).toBe("à trancher fin");
+  });
+});
+
+describe("choices — what the reader keeps", () => {
+  const groups: IngredientGroup[] = [
+    {
+      id: "broth",
+      title: "Pour le bouillon",
+      items: [
+        {
+          ref: "fish-sauce",
+          qty: 3,
+          unit: "tbsp",
+          alternatives: [{ ref: "soy-sauce", name: "sauce soja claire", comment: "plus sucrée" }],
+        },
+        { ref: "onion", name: "oignon", qty: 2 },
+      ],
+    },
+    {
+      id: "garnish",
+      title: "Pour le service",
+      items: [
+        { ref: "culantro", name: "ngò gai", qty: 0.5, unit: "bunch", optional: true },
+        { ref: "lime", name: "citron vert", qty: 2, optional: true, defaultIncluded: false },
+      ],
+    },
+    {
+      id: "hot",
+      title: "Pour la sauce piquante",
+      optional: true,
+      defaultIncluded: false,
+      items: [{ ref: "sriracha", name: "sriracha", qty: 1, unit: "tbsp" }],
+    },
+  ];
+
+  it("keys a line by its group and its ref", () => {
+    expect(lineKey("broth", "fish-sauce")).toBe("broth:fish-sauce");
+  });
+
+  it("starts from the recipe's own, defaultIncluded applied", () => {
+    expect(defaultChoice(groups)).toEqual({
+      picks: {},
+      off: { "garnish:lime": true },
+      groupsOff: { hot: true },
+    });
+  });
+
+  it("selects the lines kept, alternatives substituted", () => {
+    const choice = {
+      picks: { "broth:fish-sauce": 1 },
+      off: { "garnish:culantro": true },
+      groupsOff: {},
+    };
+    expect(selectIngredients(groups, choice).map((i) => i.ref)).toEqual([
+      "soy-sauce",
+      "onion",
+      "lime",
+      "sriracha",
+    ]);
+    expect(selectIngredients(groups, choice)[0].comment).toBe("plus sucrée");
+  });
+
+  it("reads a flat list as one untitled group", () => {
+    const flat: Ingredient[] = [{ ref: "lime", qty: 1, optional: true }];
+    expect(selectIngredients(flat, { picks: {}, off: { ":lime": true }, groupsOff: {} })).toEqual(
+      [],
+    );
+  });
+
+  it("tells the steps what was swapped and what is out", () => {
+    const choice = {
+      picks: { "broth:fish-sauce": 1 },
+      off: { "garnish:culantro": true },
+      groupsOff: { hot: true },
+    };
+    const swaps = choiceSwaps(groups, choice);
+    expect(swaps["fish-sauce"]?.ref).toBe("soy-sauce");
+    expect(swaps["broth:fish-sauce"]?.ref).toBe("soy-sauce");
+    expect(swaps.culantro).toBeNull();
+    expect(swaps.sriracha).toBeNull();
+    expect("onion" in swaps).toBe(false);
   });
 });

@@ -1,12 +1,15 @@
 import {
   Card,
   ExplorerBadge,
+  FilterChips,
   RecipeCard,
   ShoppingList,
   Stamp,
   type ShoppingListProps,
 } from "@atlas-gourmand/ui";
 import { countries, recipes, type CookedStamp, type DemoRecipe } from "./data";
+import { tagSign } from "./facetIcons";
+import { dietLabel, PROFILE_DIETS } from "./searchModel";
 import s from "./site.module.css";
 
 /** The countries already stamped before this visit — the journal's four badges. */
@@ -16,11 +19,16 @@ export function Profile({
   openRecipe,
   cooked,
   list,
+  diets,
+  onDiets,
 }: {
-  openRecipe: () => void;
+  openRecipe: (id?: string) => void;
   cooked: CookedStamp[];
   /** The shopping list, as the header's drawer shows it — same basket, same checks */
   list: ShoppingListProps;
+  /** The diets declared: every recipe picks the alternatives that suit them */
+  diets: string[];
+  onDiets: (diets: string[]) => void;
 }) {
   // The stamps earned during the visit, the most recent stop first.
   const journal = cooked
@@ -56,12 +64,32 @@ export function Profile({
       </div>
       <div className={s.profileLayout}>
         <section>
+          {/* Declared once, followed everywhere: a recipe opens with the alternatives that suit,
+              and says so — or says what nothing replaces, and which sister suits. */}
+          <h2 className={s.blockTitle}>Ton régime</h2>
+          <Card className={s.profileDiets}>
+            <FilterChips
+              label="Ce que je ne mange pas"
+              options={PROFILE_DIETS.map((d) => ({
+                id: d,
+                label: dietLabel(d),
+                icon: tagSign(`diet:${d}`),
+              }))}
+              selected={diets}
+              onToggle={(d) =>
+                onDiets(diets.includes(d) ? diets.filter((x) => x !== d) : [...diets, d])
+              }
+            />
+            <p className={s.profileDietsHint}>
+              Chaque recette prend d'elle-même les remplacements qui te conviennent, et te le dit.
+            </p>
+          </Card>
           {/* The stamps of the current visit: this is where the gesture just
               made at the bottom of a recipe lands. Nothing to show as long as
               nothing has been stamped — the journal doesn't display a blank page. */}
           {journal.length > 0 && (
             <>
-              <h2 className={s.blockTitle}>Derniers tampons</h2>
+              <h2 className={`${s.blockTitle} ${s.blockTitleGap}`}>Derniers tampons</h2>
               <Card style={{ backgroundImage: "var(--texture-paper)" }}>
                 <ul className={s.stampLog}>
                   {journal.map(({ stamp, recipe }) => (
@@ -84,9 +112,7 @@ export function Profile({
               </Card>
             </>
           )}
-          <h2 className={`${s.blockTitle}${journal.length > 0 ? ` ${s.blockTitleGap}` : ""}`}>
-            Tampons collectionnés
-          </h2>
+          <h2 className={`${s.blockTitle} ${s.blockTitleGap}`}>Tampons collectionnés</h2>
           <Card style={{ backgroundImage: "var(--texture-paper)" }}>
             <div className={s.profileBadges}>
               {EXPLORED.map((c) => (
@@ -104,15 +130,18 @@ export function Profile({
           </Card>
           <h2 className={`${s.blockTitle} ${s.blockTitleGap}`}>À refaire très vite</h2>
           <div className={s.duoGrid}>
-            {recipes.slice(0, 2).map((r) => (
-              <RecipeCard
-                key={r.id}
-                {...r}
-                imageNote={r.sketch}
-                cooked={journal.some((e) => e.recipe.id === r.id)}
-                onClick={openRecipe}
-              />
-            ))}
+            {recipes
+              .filter((r) => !r.mother)
+              .slice(0, 2)
+              .map((r) => (
+                <RecipeCard
+                  key={r.id}
+                  {...r}
+                  imageNote={r.sketch}
+                  cooked={journal.some((e) => e.recipe.id === r.id)}
+                  onClick={() => openRecipe(r.id)}
+                />
+              ))}
           </div>
         </section>
         <ShoppingList {...list} />

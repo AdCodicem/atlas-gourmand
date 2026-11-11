@@ -16,7 +16,7 @@ function atLevel(view: AtlasView) {
   });
 }
 
-export function MapScreen({ openRecipe }: { openRecipe: () => void }) {
+export function MapScreen({ openRecipe }: { openRecipe: (id?: string) => void }) {
   const [view, setView] = useState<AtlasView>({ level: "world" });
   const [picked, setPicked] = useState<string>();
   const list = atLevel(view);
@@ -67,7 +67,7 @@ export function MapScreen({ openRecipe }: { openRecipe: () => void }) {
                 data-on={p.id === picked || undefined}
                 onClick={() => {
                   setPicked(p.id);
-                  if (p.id === picked) openRecipe();
+                  if (p.id === picked) openRecipe(p.id);
                 }}
               >
                 <span className={s.mapRowName}>{p.label}</span>

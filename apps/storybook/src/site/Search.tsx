@@ -10,6 +10,7 @@ import {
 import {
   ActiveFilters,
   Button,
+  Checkbox,
   clearFacets,
   countValues,
   FacetMap,
@@ -35,12 +36,13 @@ import {
   type TermChoice,
   type TreeNode,
 } from "@atlas-gourmand/ui";
-import { IconSearch, IconX } from "@tabler/icons-react";
+import { IconChevronDown, IconClock, IconSearch, IconVersions, IconX } from "@tabler/icons-react";
 import { Icon } from "../icons";
 import { pantry, recipes, regionCoords, type DemoRecipe } from "./data";
 import { ingredientSheets, INGREDIENT_CATEGORIES, utensilSheets } from "./encyclopediaData";
 import { EncyclopediaEntry, type EncyclopediaView } from "./Encyclopedia";
 import { FACET_ICONS, PlaceOutline, repeat, SIGNS } from "./facetIcons";
+import { recipePage } from "./recipePages";
 import {
   AND_PANELS,
   COST_LABEL,
@@ -92,13 +94,21 @@ export function Search({
   openRecipe,
   openEncyclopedia,
   isCooked,
+  grouped,
+  onGrouped,
 }: {
   query: string;
   onQuery: (q: string) => void;
   /** The selection, held by App: the header's suggestions tick filters here too */
   sel: FacetSelection;
   setSel: Dispatch<SetStateAction<FacetSelection>>;
-  openRecipe: () => void;
+  openRecipe: (id: string) => void;
+  /**
+   * A family's recipes under one card — the first that passes, its sisters folded beneath —
+   * or each on its own, without a word of its mother. Held by App, like the selection.
+   */
+  grouped: boolean;
+  onGrouped: (grouped: boolean) => void;
   openEncyclopedia: (v: EncyclopediaView) => void;
   isCooked: (id: string) => boolean;
 }) {
@@ -132,6 +142,10 @@ export function Search({
 
   const found = sortRecipes(filterByFacets(recipes, facets, sel, byQuery), sort, ctx);
   const n = found.length;
+  // The families among the results, in the order their first recipe comes: the card stands for
+  // the mother when she passes, for her first sister that does otherwise; the others fold under it.
+  const families = grouped ? familiesOf(found) : found.map((head) => ({ head, kids: [] }));
+  const [unfolded, setUnfolded] = useState<string[]>([]);
   const count = (
     facet: string,
     values: readonly string[],
@@ -482,7 +496,9 @@ export function Search({
       : [];
   const countLine = (
     <p className={s.searchCount} aria-live="polite">
-      {countLabel(n)}
+      {families.length < n
+        ? `${families.length} plat${families.length > 1 ? "s" : ""} · ${sayRecipes(n)}`
+        : countLabel(n)}
     </p>
   );
 
@@ -554,6 +570,11 @@ export function Search({
               wide={!wide}
               className={wide ? s.sortRight : undefined}
             />
+          </div>
+          <div className={s.searchGroup}>
+            <Checkbox checked={grouped} onChange={() => onGrouped(!grouped)}>
+              Regrouper les déclinaisons
+            </Checkbox>
           </div>
           {!wide && active === 0 && <div className={s.countAlone}>{countLine}</div>}
           <ActiveFilters
@@ -628,25 +649,85 @@ export function Search({
           )}
 
           <div className={s.cardGrid}>
-            {found.map((r) => (
-              <RecipeCard
-                key={r.id}
-                title={r.title}
-                lang={r.lang}
-                native={r.native}
-                nativeLang={r.nativeLang}
-                subtitle={r.subtitle}
-                countryCode={r.countryCode}
-                country={r.country}
-                region={r.region}
-                ink={r.ink}
-                stampShape={r.stampShape}
-                imageNote={r.sketch}
-                cooked={isCooked(r.id)}
-                meta={<CardMeta r={r} />}
-                onClick={openRecipe}
-              />
-            ))}
+            {families.map(({ head: r, kids }) => {
+              const mother = r.mother ? recipes.find((m) => m.id === r.mother) : undefined;
+              const open = unfolded.includes(r.id);
+              return (
+                <div key={r.id} className={s.familyResult}>
+                  <RecipeCard
+                    title={r.title}
+                    lang={r.lang}
+                    native={r.native}
+                    nativeLang={r.nativeLang}
+                    kicker={
+                      grouped && mother ? (
+                        <>
+                          Décline le <span lang={mother.lang}>{mother.title.toLowerCase()}</span>
+                        </>
+                      ) : undefined
+                    }
+                    subtitle={r.subtitle}
+                    countryCode={r.countryCode}
+                    country={r.country}
+                    region={r.region}
+                    ink={r.ink}
+                    stampShape={r.stampShape}
+                    imageNote={r.sketch}
+                    cooked={isCooked(r.id)}
+                    meta={<CardMeta r={r} />}
+                    onClick={() => openRecipe(r.id)}
+                  />
+                  {kids.length > 0 && (
+                    <div className={s.familyFold}>
+                      <button
+                        type="button"
+                        className={s.familyFoldToggle}
+                        aria-expanded={open}
+                        onClick={() =>
+                          setUnfolded((u) => (open ? u.filter((x) => x !== r.id) : [...u, r.id]))
+                        }
+                      >
+                        <Icon icon={IconVersions} size={16} />
+                        <span>
+                          {kids.length === 1 ? "Une déclinaison" : `${kids.length} déclinaisons`}
+                        </span>
+                        <Icon
+                          icon={IconChevronDown}
+                          size={16}
+                          className={s.familyFoldChevron}
+                          data-open={open || undefined}
+                        />
+                      </button>
+                      {open && (
+                        <ul className={s.familyFoldList}>
+                          {kids.map((k) => (
+                            <li key={k.id}>
+                              <button
+                                type="button"
+                                className={s.familyFoldRow}
+                                onClick={() => openRecipe(k.id)}
+                              >
+                                <span className={s.familyFoldThumb} aria-hidden="true" />
+                                <span className={s.familyText}>
+                                  <span className={s.familyFoldName} lang={k.lang}>
+                                    {k.title}
+                                  </span>
+                                  <span className={s.familyMeta}>
+                                    <span>{shortOf(k.id)} ·</span>
+                                    <Icon icon={IconClock} size={14} className={s.familyClock} />
+                                    <span>{formatMinutes(k.facets.minutes.total)}</span>
+                                  </span>
+                                </span>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </section>
       </div>
@@ -686,6 +767,34 @@ export function Search({
 }
 
 const title = (id: PanelId) => PANELS.find((p) => p[0] === id)![1];
+
+/**
+ * The results, a card per family: the first recipe of each family to come in the results' order
+ * opens the card — the mother when she passes, a sister otherwise — and the rest of the family
+ * that passes folds under it, in the family's own order.
+ */
+function familiesOf(found: DemoRecipe[]): Array<{ head: DemoRecipe; kids: DemoRecipe[] }> {
+  const byFamily = new Map<string, DemoRecipe[]>();
+  for (const r of found) {
+    const key = r.mother ?? r.id;
+    byFamily.set(key, [...(byFamily.get(key) ?? []), r]);
+  }
+  return [...byFamily.entries()].map(([key, members]) => {
+    // The family's order: the mother, then her declinations as the journal lists them.
+    const order = (r: DemoRecipe) => (r.id === key ? -1 : recipes.indexOf(r));
+    const [head, ...kids] = [...members].sort((a, b) => order(a) - order(b));
+    return { head, kids };
+  });
+}
+
+/** What sets a declination apart, as its page says it — the cards without a page say nothing. */
+function shortOf(id: string): string {
+  try {
+    return recipePage(id).short;
+  } catch {
+    return "";
+  }
+}
 
 /** The card's meta line: the two times, the cost, the heat, the ease. */
 function CardMeta({ r }: { r: DemoRecipe }) {

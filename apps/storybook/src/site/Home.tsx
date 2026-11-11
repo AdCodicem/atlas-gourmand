@@ -10,7 +10,7 @@ export function Home({
   go,
   isCooked,
 }: {
-  openRecipe: () => void;
+  openRecipe: (id?: string) => void;
   go: (s: ScreenId) => void;
   isCooked: (id: string) => boolean;
 }) {
@@ -61,16 +61,19 @@ export function Home({
           <span className={s.hand}>fraîchement tamponnées</span>
         </div>
         <div className={s.cardGrid}>
-          {recipes.slice(0, 3).map((r) => (
-            <RecipeCard
-              key={r.id}
-              {...r}
-              imageNote={r.sketch}
-              cooked={isCooked(r.id)}
-              timeIcon={<Icon icon={IconClock} size={14} />}
-              onClick={openRecipe}
-            />
-          ))}
+          {recipes
+            .filter((r) => !r.mother)
+            .slice(0, 3)
+            .map((r) => (
+              <RecipeCard
+                key={r.id}
+                {...r}
+                imageNote={r.sketch}
+                cooked={isCooked(r.id)}
+                timeIcon={<Icon icon={IconClock} size={14} />}
+                onClick={() => openRecipe(r.id)}
+              />
+            ))}
         </div>
       </section>
 

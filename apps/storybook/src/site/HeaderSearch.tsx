@@ -31,7 +31,7 @@ export function HeaderSearch({
   onSubmit: (text: string) => void;
   /** « Recherche avancée », or Enter on an empty field: the Search screen as it is */
   onFilters: () => void;
-  openRecipe: () => void;
+  openRecipe: (id: string) => void;
   /** Folds the field back into its magnifier — none in the burger menu, where it stays open */
   onClose?: () => void;
   autoFocus?: boolean;
@@ -58,8 +58,8 @@ export function HeaderSearch({
       onPick(change);
       done();
     },
-    openRecipe: () => {
-      openRecipe();
+    openRecipe: (id) => {
+      openRecipe(id);
       done();
     },
   });

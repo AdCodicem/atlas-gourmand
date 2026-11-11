@@ -6,6 +6,8 @@ import type { ReactNode } from "react";
 import {
   IconAdjustmentsHorizontal,
   IconArrowBackUp,
+  IconBook,
+  IconVersions,
   IconArrowDown,
   IconArrowRight,
   IconArrowsLeftRight,
@@ -83,6 +85,7 @@ import {
   FACET_SIGNS,
   PlaceOutline,
   renderSign,
+  SENSE_SIGNS,
   SIGNS,
   type FacetSign,
 } from "../site/facetIcons";
@@ -177,6 +180,17 @@ export const TABLER_GROUPS: IconGroup[] = [
       icon(IconChefHat, "Je cuisine"),
       icon(IconPencil, "Le carnet de route"),
       icon(IconRubberStamp, "Tamponner ton carnet"),
+      icon(IconVersions, "La famille d'une recette · Ses déclinaisons repliées"),
+    ],
+  },
+  {
+    title: "Alternatives d'un ingrédient",
+    note: "The sign before an option under an ingredient line; a diet's option takes the diet's own sign (the struck fish for « Sans poisson »).",
+    entries: [
+      icon(SENSE_SIGNS.choice, "Ou"),
+      icon(SENSE_SIGNS.fallback, "À défaut"),
+      icon(SENSE_SIGNS.taste, "Plus doux · Plus fort"),
+      icon(IconBook, "La recette"),
     ],
   },
   {
@@ -387,7 +401,11 @@ export const COPY_GROUPS: IconGroup[] = [
     title: "Copies en ligne",
     entries: [
       copy(IconCheck, "Checkbox, FacetOptions, SortMenu, AisleArranger"),
-      copy(IconX, "ShoppingList, BasketDrawer, TimerDial, ActiveFilters, TermFacet"),
+      copy(
+        IconX,
+        "ShoppingList, BasketDrawer, TimerDial, ActiveFilters, TermFacet, IngredientList",
+      ),
+      copy(IconPlus, "IngredientList"),
       copy(IconChevronLeft, "Carousel"),
       copy(IconChevronRight, "Carousel, FacetTree, AisleArranger"),
       copy(IconChevronDown, "IngredientList, FacetPanel, SortMenu, AisleRoute, AisleArranger"),

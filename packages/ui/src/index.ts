@@ -117,12 +117,20 @@ export {
   scaleQty,
   resolveIngredient,
   hydrateIngredient,
+  asGroups,
+  choiceSwaps,
+  defaultChoice,
+  lineKey,
+  selectIngredients,
+  SENSE_LABELS,
   DEMO_INGREDIENTS,
   DEMO_INGREDIENT_GROUPS,
   DEMO_PANTRY,
+  type AlternativeSense,
   type Foodstuff,
   type Ingredient,
   type IngredientAlternative,
+  type IngredientChoice,
   type IngredientGroup,
   type Pantry,
   type ScaleOptions,
@@ -131,6 +139,16 @@ export {
   type MetricUnit,
   type KitchenUnit,
 } from "./components/recipe/scaling";
+export {
+  declineGroups,
+  declineRecipe,
+  patchList,
+  type Declinable,
+  type Declination,
+  type GroupChanges,
+  type ListPatch,
+} from "./components/recipe/variants";
+export { brokenDiets, dietChoice, dietsMet, type DietConflict } from "./components/recipe/diets";
 export {
   convert,
   formatConversion,

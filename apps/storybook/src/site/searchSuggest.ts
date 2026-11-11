@@ -58,7 +58,7 @@ export function suggestionGroups({
   facets: FacetDef<DemoRecipe>[];
   /** Applies a change of selection — the picked filter */
   pick: (change: (cur: FacetSelection) => FacetSelection) => void;
-  openRecipe: () => void;
+  openRecipe: (id: string) => void;
 }): SuggestionGroup[] {
   if (!q) return [];
   const count = (facet: string, values: readonly string[]) =>
@@ -158,7 +158,7 @@ export function suggestionGroups({
         lang: r.lang,
         title: true,
         sub: r.country,
-        onPick: openRecipe,
+        onPick: () => openRecipe(r.id),
       })),
     },
   ];

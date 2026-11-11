@@ -6,9 +6,11 @@ import {
   CutGauge,
   formatClock,
   hydrateIngredient,
+  lineKey,
   pauseTimer,
   PortionCalculator,
   resetTimer,
+  resolveIngredient,
   resumeTimer,
   scaleQty,
   setTimerRemaining,
@@ -38,15 +40,8 @@ import {
   IconSun,
 } from "@tabler/icons-react";
 import { Icon } from "../icons";
-import {
-  cookSteps,
-  ingredientGroups,
-  pantry,
-  prepCuts,
-  phoCuts,
-  steps,
-  type CookedStamp,
-} from "./data";
+import { pantry, type CookedStamp } from "./data";
+import type { AdaptedRecipe, CookCut, RecipePage } from "./recipePages";
 import { techniqueSheets } from "./encyclopediaData";
 import { plain } from "./peeks";
 import { useMedia } from "./useMedia";
@@ -66,8 +61,13 @@ import s from "./site.module.css";
 export interface CookingModeProps {
   recipeId: string;
   title: string;
-  /** The lines the cook picked on the recipe page — optionals unticked, alternatives chosen */
-  picked?: Ingredient[];
+  /** The recipe's page, read whole — a declination over its mother */
+  page: RecipePage;
+  /**
+   * What the cook chose on the recipe page, followed into the page: the lines kept, the steps
+   * that still hold, their texts adapted. Nothing marks what changed.
+   */
+  adapted: AdaptedRecipe;
   servings: number;
   baseServings: number;
   stamped?: CookedStamp;
@@ -80,7 +80,7 @@ interface Session {
   servings: number;
   /** Refs ticked « prêt » */
   ready: string[];
-  /** Indexes of the steps done */
+  /** Indexes of the steps done — of the steps as the cook's choice keeps them */
   done: number[];
   /** By step index */
   timers: Record<string, KitchenTimer>;
@@ -102,19 +102,17 @@ function readSession(id: string): Partial<Session> | undefined {
   }
 }
 
-/** The groups of the page, each line replaced by the one the cook picked; empty groups go. */
-function pickedGroups(picked: Ingredient[] | undefined): IngredientGroup[] {
-  return ingredientGroups
+/** The groups of the page, each line as the cook chose it; removed lines and empty groups go. */
+function pickedGroups(page: RecipePage, adapted: AdaptedRecipe): IngredientGroup[] {
+  const { choice } = adapted;
+  return page.ingredients
+    .filter((g) => !(g.optional && choice.groupsOff[g.id]))
     .map((g) => ({
       ...g,
       items: g.items.flatMap((it) => {
-        if (!picked) return g.optional || it.optional ? [] : [hydrateIngredient(it, pantry)];
-        const line = picked.find(
-          (p) => p.ref === it.ref || it.alternatives?.some((a) => a.ref === p.ref),
-        );
-        // The page hands its lines over as they stand: names come from the pantry when the
-        // recipe wrote none.
-        return line ? [hydrateIngredient(line, pantry)] : [];
+        const k = lineKey(g.id, it.ref);
+        if (it.optional && choice.off[k]) return [];
+        return [hydrateIngredient(resolveIngredient(it, choice.picks[k] ?? 0), pantry)];
       }),
     }))
     .filter((g) => g.items.length > 0);
@@ -155,14 +153,16 @@ function chime(ctx: AudioContext) {
 export function CookingMode({
   recipeId,
   title,
-  picked,
+  page,
+  adapted,
   servings: initialServings,
   baseServings,
   stamped,
   onStamp,
   onExit,
 }: CookingModeProps) {
-  const groups = pickedGroups(picked);
+  const groups = pickedGroups(page, adapted);
+  const { steps } = adapted;
   const lines = groups.flatMap((g) => g.items);
   const landscape = useMedia("(min-width: 768px) and (orientation: landscape)");
 
@@ -215,6 +215,11 @@ export function CookingMode({
   useEffect(() => {
     latest.current = session.timers;
   }, [session.timers]);
+  // The steps' titles, as the tick reads them when a timer rings.
+  const titles = useRef(steps.map((st) => st.title));
+  useEffect(() => {
+    titles.current = steps.map((st) => st.title);
+  }, [steps]);
   useEffect(() => {
     if (timerKeys.length === 0) return;
     const id = setInterval(() => {
@@ -223,7 +228,7 @@ export function CookingMode({
       const { timers, rang } = checkTimers(latest.current, t);
       if (timers !== latest.current) patch({ timers });
       if (rang.length) {
-        const names = rang.map((k) => steps[Number(k)]?.title ?? "").join(", ");
+        const names = rang.map((k) => titles.current[Number(k)] ?? "").join(", ");
         setSaid(`Minuteur terminé : ${names}`);
         if (
           document.hidden &&
@@ -257,7 +262,7 @@ export function CookingMode({
       return { timers };
     });
   const launch = (i: number) => {
-    const timer = cookSteps[i]?.timer;
+    const timer = steps[i]?.cook.timer;
     if (!timer) return;
     wakeAudio();
     patch((cur) => ({
@@ -357,8 +362,7 @@ export function CookingMode({
     }));
   const technique = (id: string) => techniqueSheets.find((t) => t.id === id);
 
-  const gaugeOf = (cutId: string, label?: string) => {
-    const cut = phoCuts[cutId];
+  const gaugeOf = (cut: CookCut | undefined, label?: string) => {
     if (!cut) return null;
     return (
       <figure className={s.cookGauge}>
@@ -388,7 +392,7 @@ export function CookingMode({
             {g.items.map((ing) => {
               const q = scaleQty(ing.qty, ing.unit, servings, baseServings, ing);
               const isReady = ready.includes(ing.ref);
-              const cut = prepCuts[ing.ref];
+              const cut = page.prepCuts[ing.ref];
               const gaugeOpen = gauges.includes(ing.ref);
               return (
                 <li key={ing.ref} className={s.cookLine} data-ready={isReady || undefined}>
@@ -473,13 +477,19 @@ export function CookingMode({
       )}
       <ol role="list" className={s.cookSteps}>
         {steps.map((step, i) => {
-          const cook = cookSteps[i];
+          const { cook } = step;
           const isDone = done.includes(i);
           const isCurrent = i === current;
           const open = !isDone || opened.includes(i);
           const timer = session.timers[i];
+          // « group:ref » names the line of one group — the garlic of the sauce, not of the rolls.
           const uses = cook.uses
-            .map((ref) => lines.find((l) => l.ref === ref))
+            .map((key) => {
+              const at = key.indexOf(":");
+              if (at < 0) return lines.find((l) => l.ref === key);
+              const g = groups.find((x) => x.id === key.slice(0, at));
+              return g?.items.find((l) => l.ref === key.slice(at + 1));
+            })
             .filter((l): l is Ingredient => !!l);
           const badge = (
             <span className={s.cookBadge} aria-hidden="true">
@@ -529,7 +539,6 @@ export function CookingMode({
                 {open && (
                   <>
                     <p className={s.cookText}>{plain(step.body)}</p>
-                    {step.figure && <div className={s.cookFigure}>{step.figure}</div>}
                     {uses.length > 0 && (
                       <div className={s.cookUses}>
                         <span className={s.cookUsesLabel}>Il te faut</span>
@@ -545,7 +554,7 @@ export function CookingMode({
                       </div>
                     )}
                     {cook.cuts?.map((c) => (
-                      <div key={c.technique}>{gaugeOf(c.technique)}</div>
+                      <div key={c.technique}>{gaugeOf(c)}</div>
                     ))}
                     {cook.tip && (
                       <p className={s.cookTip}>

@@ -10,6 +10,11 @@ import styles from "./RecipeCard.module.css";
 export interface RecipeCardProps {
   /** Dish name — its French name when French has one, otherwise its own, diacritics respected */
   title: string;
+  /**
+   * A small-capitals line above the title, saying what the card belongs to — a declination
+   * standing for its family in the search: « Décline le phở bò ».
+   */
+  kicker?: ReactNode;
   /** BCP 47 language of the title when it isn't French (« vi », « ko-Latn ») */
   lang?: string;
   /** The name in its own script, under the title, when that script differs (« 비빔밥 ») */
@@ -47,6 +52,7 @@ export interface RecipeCardProps {
 
 export function RecipeCard({
   title,
+  kicker,
   lang,
   native,
   nativeLang,
@@ -88,6 +94,7 @@ export function RecipeCard({
         </span>
       </div>
       <div className={styles.body}>
+        {kicker && <p className={styles.kicker}>{kicker}</p>}
         <h3 className={styles.title} lang={lang}>
           {title}
         </h3>

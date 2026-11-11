@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   addToBasket,
   type FacetSelection,
@@ -6,11 +6,12 @@ import {
   removeFromBasket,
   type BasketLine,
   type Ingredient,
+  type IngredientChoice,
   type StoreLayout,
 } from "@atlas-gourmand/ui";
 import { BASKET_DRAWER_ID, Footer, Header, type ScreenId } from "./Header";
 import { Home } from "./Home";
-import { Recipe, RECIPE_ID } from "./Recipe";
+import { EXAMPLE_RECIPE, Recipe } from "./Recipe";
 import { MapScreen } from "./MapScreen";
 import { Explore } from "./Explore";
 import { Search } from "./Search";
@@ -21,9 +22,39 @@ import { Conversions } from "./Conversions";
 import { Encyclopedia, type EncyclopediaView } from "./Encyclopedia";
 import { Shopping } from "./Shopping";
 import { CookingMode } from "./CookingMode";
-import { batches, pantry, stampDate, startingBasket, stores, type CookedStamp } from "./data";
+import {
+  batches,
+  pantry,
+  recipes,
+  stampDate,
+  startingBasket,
+  stores,
+  type CookedStamp,
+} from "./data";
 import { peekOf } from "./peeks";
+import { hasPage, recipePage, type AdaptedRecipe } from "./recipePages";
 import s from "./site.module.css";
+
+/** What the reader keeps from one visit to the next: their diets, and their choices per recipe. */
+const DIETS_KEY = "atlas-gourmand:diets";
+const choiceKey = (id: string) => `atlas-gourmand:choice:${id}`;
+
+function readJson<T>(key: string): T | undefined {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+function writeJson(key: string, value: unknown) {
+  try {
+    if (value === undefined) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Private browsing, storage full: it lives as long as the page.
+  }
+}
 
 export function App() {
   const [screen, setScreen] = useState<ScreenId>("home");
@@ -58,23 +89,46 @@ export function App() {
     setScreen(id);
     window.scrollTo(0, 0);
   };
-  const openRecipe = () => go("recipe");
+  // The recipe open — a card without a page of its own opens the example.
+  const [recipeId, setRecipeId] = useState(EXAMPLE_RECIPE);
+  const openRecipe = (id: string = EXAMPLE_RECIPE) => {
+    setRecipeId(hasPage(id) ? id : EXAMPLE_RECIPE);
+    go("recipe");
+  };
+  // The diets of the profile: declared once, every recipe follows them.
+  const [diets, setDiets] = useState<string[]>(() => readJson<string[]>(DIETS_KEY) ?? []);
+  useEffect(() => writeJson(DIETS_KEY, diets), [diets]);
+  // What the reader chose on each recipe — kept per recipe, from one visit to the next.
+  const [choices, setChoices] = useState<Record<string, IngredientChoice>>(() =>
+    Object.fromEntries(
+      recipes.flatMap((r) => {
+        const c = readJson<IngredientChoice>(choiceKey(r.id));
+        return c ? [[r.id, c]] : [];
+      }),
+    ),
+  );
+  const setChoice = (id: string, c: IngredientChoice) => {
+    setChoices((all) => ({ ...all, [id]: c }));
+    writeJson(choiceKey(id), c);
+  };
   // The encyclopedia remembers its tab and the sheet open in it, like a book left open.
   const [encyclopedia, setEncyclopedia] = useState<EncyclopediaView>({ tab: "ingredients" });
   const openEncyclopedia = (v: EncyclopediaView) => {
     setEncyclopedia(v);
     go("encyclopedia");
   };
-  // What the cooking mode cooks: the lines picked on the recipe page and the servings.
-  const [cook, setCook] = useState<{ picked: Ingredient[]; servings: number }>();
-  const openCook = (picked: Ingredient[], servings: number) => {
-    setCook({ picked, servings });
+  // What the cooking mode cooks: the recipe as the reader chose it, and the servings.
+  const [cook, setCook] = useState<{ adapted: AdaptedRecipe; servings: number }>();
+  const openCook = (adapted: AdaptedRecipe, servings: number) => {
+    setCook({ adapted, servings });
     go("cook");
   };
   const [query, setQuery] = useState("");
   // What the search keeps ticked: held here so the header's field can tick a filter and open
   // the Search screen on it, and so the filters survive a visit to a recipe.
   const [searchSel, setSearchSel] = useState<FacetSelection>(EMPTY);
+  // Whether the search folds a family's declinations under one card — a reading preference.
+  const [groupVariants, setGroupVariants] = useState(true);
   const openSearch = (q: string) => {
     setQuery(q);
     go("search");
@@ -103,19 +157,22 @@ export function App() {
       }),
   };
   // The cooking mode takes the whole window: no header, no footer, nothing but the recipe.
-  if (screen === "cook")
+  if (screen === "cook" && cook) {
+    const page = recipePage(recipeId);
     return (
       <CookingMode
-        recipeId={RECIPE_ID}
-        title="Phở bò"
-        picked={cook?.picked}
-        servings={cook?.servings ?? 4}
-        baseServings={4}
-        stamped={cooked.find((c) => c.id === RECIPE_ID)}
-        onStamp={() => stamp(RECIPE_ID)}
+        recipeId={recipeId}
+        title={recipes.find((r) => r.id === recipeId)?.title ?? ""}
+        page={page}
+        adapted={cook.adapted}
+        servings={cook.servings}
+        baseServings={page.baseServings}
+        stamped={cooked.find((c) => c.id === recipeId)}
+        onStamp={() => stamp(recipeId)}
         onExit={() => go("recipe")}
       />
     );
+  }
   return (
     <div className={s.site}>
       <Header
@@ -144,9 +201,9 @@ export function App() {
               onDone();
               go("search");
             }}
-            openRecipe={() => {
+            openRecipe={(id) => {
               onDone();
-              openRecipe();
+              openRecipe(id);
             }}
           />
         )}
@@ -154,12 +211,18 @@ export function App() {
       {screen === "home" && <Home go={go} openRecipe={openRecipe} isCooked={isCooked} />}
       {screen === "recipe" && (
         <Recipe
+          key={recipeId}
+          recipeId={recipeId}
           go={go}
-          stamped={cooked.find((c) => c.id === RECIPE_ID)}
-          onStamp={() => stamp(RECIPE_ID)}
+          openRecipe={openRecipe}
+          stamped={cooked.find((c) => c.id === recipeId)}
+          onStamp={() => stamp(recipeId)}
           onAddToBasket={fill}
           openEncyclopedia={openEncyclopedia}
           onCook={openCook}
+          diets={diets}
+          storedChoice={choices[recipeId]}
+          onChoice={(c) => setChoice(recipeId, c)}
         />
       )}
       {screen === "map" && <MapScreen openRecipe={openRecipe} />}
@@ -182,10 +245,20 @@ export function App() {
           openRecipe={openRecipe}
           openEncyclopedia={openEncyclopedia}
           isCooked={isCooked}
+          grouped={groupVariants}
+          onGrouped={setGroupVariants}
         />
       )}
       {screen === "convert" && <Conversions />}
-      {screen === "profile" && <Profile openRecipe={openRecipe} cooked={cooked} list={list} />}
+      {screen === "profile" && (
+        <Profile
+          openRecipe={openRecipe}
+          cooked={cooked}
+          list={list}
+          diets={diets}
+          onDiets={setDiets}
+        />
+      )}
       {screen === "shopping" && (
         <Shopping
           items={basket}
