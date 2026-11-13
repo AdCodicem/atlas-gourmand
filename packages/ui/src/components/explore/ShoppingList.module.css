@@ -60,7 +60,7 @@
   border: none;
   padding: 4px;
   border-radius: var(--radius-sm);
-  color: var(--text-faint);
+  color: var(--text-muted);
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease-out);
 }
@@ -79,7 +79,7 @@
 }
 .open:focus-visible,
 .remove:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 2px;
 }
 @media (pointer: coarse) {
@@ -128,6 +128,6 @@
   color: var(--text-body);
 }
 .clear:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 3px;
 }

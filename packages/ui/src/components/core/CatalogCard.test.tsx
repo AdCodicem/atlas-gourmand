@@ -26,7 +26,7 @@ describe("CatalogCard", () => {
     expect((container.firstChild as HTMLElement).style.transform).toBe("");
     rerender(<CatalogCard variant="bristol" reference="Objet n° 012" rows={ROWS} />);
     const tilt = (container.firstChild as HTMLElement).style.transform;
-    expect(tilt).toMatch(/^rotate\(-?\d/);
+    expect(tilt).toMatch(/^rotate\(calc\(-?\d/);
     expect(screen.getByText("Inventaire du voyageur")).toBeInTheDocument();
     rerender(<CatalogCard variant="bristol" reference="Objet n° 012" rows={ROWS} />);
     expect((container.firstChild as HTMLElement).style.transform).toBe(tilt);

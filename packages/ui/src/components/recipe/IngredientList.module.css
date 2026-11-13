@@ -110,7 +110,7 @@
   color: var(--text-body);
 }
 .toggle:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 3px;
 }
 .chev {
@@ -151,7 +151,7 @@
   background: var(--surface-inset);
 }
 .opt:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 1px;
 }
 @media (pointer: coarse) {
@@ -216,7 +216,7 @@
   text-decoration-color: var(--text-body);
 }
 .option:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 2px;
   border-radius: 2px;
 }
@@ -258,7 +258,20 @@
   text-decoration-color: var(--text-body);
 }
 .link:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 2px;
   border-radius: 2px;
+}
+
+/* Read by a screen reader, never seen. */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }

@@ -20,7 +20,7 @@
   align-items: center;
   justify-content: center;
   font: 600 26px var(--font-display);
-  color: var(--ink-300);
+  color: var(--text-muted);
 }
 .name {
   font: 600 14px var(--font-body);

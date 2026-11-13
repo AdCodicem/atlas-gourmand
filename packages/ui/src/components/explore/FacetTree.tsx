@@ -106,7 +106,10 @@ export function FacetTree({
                 className={styles.input}
                 type="checkbox"
                 checked={state === "on"}
-                aria-checked={state === "some" ? "mixed" : undefined}
+                // A native box says « partly ticked » through its own property, not through ARIA.
+                ref={(el) => {
+                  if (el) el.indeterminate = state === "some";
+                }}
                 disabled={gone}
                 onChange={(e) => {
                   holdStill(e.currentTarget.closest("label"));

@@ -8,7 +8,9 @@ const meta: Meta<typeof Select> = {
     layout: "padded",
     docs: {
       description: {
-        component: "Native dropdown styled for the journal (ink chevron drawn in CSS).",
+        component:
+          "Native dropdown styled for the journal (ink chevron drawn in CSS)." +
+          "\n\n**Accessibility.** Like `Input`, it always has a name: its `label`, or an `aria-label` when the page shows none (in development, a select left without one warns in the console). The focus ring stays; the darker border comes on top of it.",
       },
     },
   },
@@ -23,7 +25,19 @@ const meta: Meta<typeof Select> = {
 export default meta;
 type Story = StoryObj<typeof Select>;
 
-export const Simple: Story = {};
+export const Simple: Story = {
+  name: "Without a visible label",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "With no `label`, the field still needs a name: an `aria-label` (or `aria-labelledby`) " +
+          "says what it chooses. In development, a field left without one warns in the console.",
+      },
+    },
+  },
+  args: { "aria-label": "Trier les recettes" },
+};
 export const WithLabel: Story = { name: "With label", args: { label: "Trier par" } };
 export const Grouped: Story = {
   name: "Grouped options",

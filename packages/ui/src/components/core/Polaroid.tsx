@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import styles from "./Polaroid.module.css";
 import { Attachments, type Attach, type AttachAt, type AttachFinish } from "./attach";
 import { jitter } from "../../seed";
+import { tiltRotate } from "../../display";
 
 export type PolaroidFormat = "instax" | "wide";
 export type PolaroidAttach = Attach;
@@ -77,7 +78,7 @@ export function Polaroid({
   const text = typeof caption === "string" ? caption : undefined;
   const st: CSSProperties = {
     ...(width !== undefined ? { width } : null),
-    ...(tilt ? { transform: `rotate(${tilt}deg)` } : null),
+    ...(tilt ? { transform: tiltRotate(tilt) } : null),
     ...style,
   };
   return (
@@ -98,7 +99,7 @@ export function Polaroid({
           <figcaption className={styles.band}>
             <span
               className={styles.caption}
-              style={{ transform: `rotate(${text ? jitter(text, 1.2) : -0.8}deg)` }}
+              style={{ transform: tiltRotate(text ? jitter(text, 1.2) : -0.8) }}
             >
               {caption}
             </span>

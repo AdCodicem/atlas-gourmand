@@ -162,39 +162,39 @@
 }
 .red {
   background: var(--visa-red-soft);
-  color: var(--visa-red);
+  color: var(--visa-red-text);
 }
 .blue {
   background: var(--visa-blue-soft);
-  color: var(--visa-blue);
+  color: var(--visa-blue-text);
 }
 .green {
   background: var(--visa-green-soft);
-  color: var(--visa-green);
+  color: var(--visa-green-text);
 }
 .purple {
   background: var(--visa-purple-soft);
-  color: var(--visa-purple);
+  color: var(--visa-purple-text);
 }
 .sepia {
   background: var(--visa-sepia-soft);
-  color: var(--visa-sepia);
+  color: var(--visa-sepia-text);
 }
 .teal {
   background: var(--visa-teal-soft);
-  color: var(--visa-teal);
+  color: var(--visa-teal-text);
 }
 .rust {
   background: var(--visa-rust-soft);
-  color: var(--visa-rust);
+  color: var(--visa-rust-text);
 }
 .black {
   background: var(--visa-black-soft);
-  color: var(--visa-black);
+  color: var(--visa-black-text);
 }
 .bordeaux {
   background: var(--visa-bordeaux-soft);
-  color: var(--visa-bordeaux);
+  color: var(--visa-bordeaux-text);
 }
 
 .disclosure {

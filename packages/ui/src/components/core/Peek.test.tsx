@@ -193,11 +193,13 @@ describe("PeekCard", () => {
   it("lies on the page with a tilt that never changes for a given name", () => {
     const { container, rerender } = render(<PeekCard {...NGO_GAI} />);
     const tilt = (container.firstChild as HTMLElement).style.transform;
-    expect(tilt).toMatch(/^rotate\(-?\d/);
+    expect(tilt).toMatch(/^rotate\(calc\(-?\d/);
     rerender(<PeekCard {...NGO_GAI} lede="La coriandre longue, en plus fort." />);
     expect((container.firstChild as HTMLElement).style.transform).toBe(tilt);
     rerender(<PeekCard {...NGO_GAI} tilt={-3} />);
-    expect((container.firstChild as HTMLElement).style.transform).toBe("rotate(-3deg)");
+    expect((container.firstChild as HTMLElement).style.transform).toBe(
+      "rotate(calc(-3deg * var(--tilt-scale, 1)))",
+    );
   });
 
   it("carries no link without a page to go to", () => {

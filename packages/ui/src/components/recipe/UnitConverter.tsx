@@ -37,6 +37,8 @@ export interface UnitConverterProps {
   defaultFood?: string;
   /** Default « Convertisseur » */
   title?: string;
+  /** The title's heading level, to fit the page's outline — default `h3` */
+  titleAs?: "h2" | "h3" | "h4";
   style?: CSSProperties;
 }
 
@@ -73,6 +75,7 @@ export function UnitConverter({
   defaultTo = "us-cup",
   defaultFood = "",
   title = "Convertisseur",
+  titleAs: Title = "h3",
   style,
 }: UnitConverterProps) {
   const [text, setText] = useState(defaultQty);
@@ -161,7 +164,7 @@ export function UnitConverter({
 
   return (
     <section className={styles.converter} style={style}>
-      {title && <h3 className={styles.title}>{title}</h3>}
+      {title && <Title className={styles.title}>{title}</Title>}
       <div className={styles.form}>
         <div className={styles.qty}>
           <Input

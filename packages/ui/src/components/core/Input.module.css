@@ -28,12 +28,12 @@
   padding-left: 42px;
 }
 .input::placeholder {
-  color: var(--text-faint);
+  color: var(--text-muted);
 }
 .input:hover {
   border-color: var(--ink-500);
 }
+/* The darker border comes on top of the focus ring, never instead of it. */
 .input:focus {
-  outline: none;
   border-color: var(--ink-900);
 }

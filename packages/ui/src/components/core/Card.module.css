@@ -19,6 +19,12 @@
   box-shadow: var(--shadow-lift);
   transform: translateY(-2px);
 }
+/* Reduced motion: the card still lifts by its shadow, it no longer moves. */
+@media (prefers-reduced-motion: reduce) {
+  .hover:hover {
+    transform: none;
+  }
+}
 .dashed {
   border: var(--border-dashed);
   box-shadow: none;

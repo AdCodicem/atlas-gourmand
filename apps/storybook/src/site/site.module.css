@@ -11,6 +11,10 @@
 .site {
   --ag-header-h: 60px;
 }
+/* The cooking mode's wrapper: only there to scope the focus, it draws nothing. */
+.appRoot {
+  display: contents;
+}
 @media (min-width: 768px) {
   .site {
     --ag-header-h: 68px;
@@ -41,11 +45,65 @@
   gap: 16px;
   min-height: var(--ag-header-h);
 }
+/* Skip link: the first stop of the keyboard, out of sight until it has the focus. */
+.skipLink {
+  position: absolute;
+  left: 16px;
+  top: -100px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface-ink);
+  color: var(--text-on-ink);
+  font: 600 15px var(--font-body);
+  text-decoration: none;
+}
+.skipLink:focus-visible {
+  top: 12px;
+}
+
+/* The navigation is in memory: its entries are buttons dressed as the links they were. */
+.brand,
+.navLink,
+.drawerLink,
+.asideLink,
+.crumbLink,
+.encyclopediaTab,
+.seeAll {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+}
+.crumbLink {
+  padding: 0;
+  font: inherit;
+  color: var(--visa-blue-text);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, var(--visa-blue-text) 40%, transparent);
+  text-underline-offset: 3px;
+}
+.crumbLink:hover {
+  color: var(--accent);
+}
+.asideLink {
+  width: 100%;
+  padding: 0;
+  text-align: center;
+}
+.drawerLink {
+  width: 100%;
+  padding: 0;
+}
 .brand {
   display: flex;
   flex-direction: column;
   line-height: 1;
   min-width: 0;
+  padding: 0;
   text-decoration: none;
 }
 .brandName {
@@ -54,7 +112,7 @@
 }
 .brandTag {
   font: 14px var(--font-hand);
-  color: var(--visa-red);
+  color: var(--visa-red-text);
 }
 @media (min-width: 480px) {
   .brandName {
@@ -138,6 +196,56 @@
 
 /* The menu's search. Wide, a magnifier beside the basket unfolds the field over the links — the
    header keeps its width and its height; narrow, the field heads the burger menu. */
+/* The accessible display's switch, beside the magnifier from 1024 (in the burger menu below):
+   dressed like it, filled while any of its settings is on. */
+.displayToggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--hit-target);
+  height: var(--hit-target);
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out);
+}
+.displayToggle:hover,
+.displayToggleOn {
+  background: var(--surface-inset);
+}
+.displayToggleOn {
+  color: var(--text-body);
+}
+.displayToggle:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+@media (min-width: 1024px) {
+  .displayToggle {
+    display: inline-flex;
+    margin-left: -12px;
+    margin-right: -16px;
+  }
+}
+@media (min-width: 1280px) {
+  .displayToggle {
+    margin-right: -28px;
+  }
+}
+.drawerDisplay {
+  border-top: 1px dashed var(--line-soft);
+}
+.drawerDisplay .drawerFilters {
+  border-bottom: none;
+}
+.drawerState {
+  margin-left: auto;
+  font: 13.5px var(--font-body);
+  font-weight: var(--weight-regular, 400);
+  color: var(--text-muted);
+}
 .searchToggle {
   display: none;
   align-items: center;
@@ -162,7 +270,7 @@
 }
 .searchToggle:focus-visible,
 .headerSearchClose:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 2px;
 }
 /* Beside the basket, the two read as one pair of tools: the bar's gap is taken back on the right,
@@ -170,7 +278,6 @@
 @media (min-width: 1024px) {
   .searchToggle {
     display: inline-flex;
-    margin-left: -12px;
     margin-right: -16px;
   }
 }
@@ -285,6 +392,17 @@
   font: 13.5px var(--font-body);
   opacity: 0.5;
 }
+/* « Contraste renforcé »: the footer's small print reads at full ink. */
+@media (prefers-contrast: more) {
+  .footerLine,
+  .footerCopy {
+    opacity: 1;
+  }
+}
+:root[data-contrast="more"] .footerLine,
+:root[data-contrast="more"] .footerCopy {
+  opacity: 1;
+}
 @media (min-width: 768px) {
   .footer {
     margin-top: 64px;
@@ -383,8 +501,8 @@
 .heroKicker {
   display: inline-block;
   font: 20px var(--font-hand);
-  color: var(--visa-blue);
-  transform: rotate(-1.5deg);
+  color: var(--visa-blue-text);
+  transform: rotate(calc(-1.5deg * var(--tilt-scale, 1)));
 }
 .heroTitle {
   font: 600 var(--text-hero) / 1.12 var(--font-display);
@@ -426,7 +544,7 @@
   background:
     repeating-linear-gradient(-45deg, rgba(43, 38, 32, 0.05) 0 6px, transparent 6px 14px),
     var(--paper-0);
-  transform: rotate(1.2deg);
+  transform: rotate(calc(1.2deg * var(--tilt-scale, 1)));
 }
 .sketchNote {
   margin: 0 12px;
@@ -624,7 +742,7 @@
 .textLink:focus-visible,
 .filterButton:focus-visible,
 .drawerClose:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -725,7 +843,7 @@
 }
 .familyFoldToggle:focus-visible,
 .familyFoldRow:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: -2px;
 }
 .familyFoldChevron {
@@ -949,8 +1067,8 @@
   display: inline-block;
   margin-top: 10px;
   font: 18px var(--font-hand);
-  color: var(--visa-red);
-  transform: rotate(-1deg);
+  color: var(--visa-red-text);
+  transform: rotate(calc(-1deg * var(--tilt-scale, 1)));
 }
 .recipeCook {
   margin-top: 16px;
@@ -989,7 +1107,7 @@
   text-decoration-color: var(--text-body);
 }
 .familyLink:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 2px;
   border-radius: 2px;
 }
@@ -1064,7 +1182,7 @@
   cursor: default;
 }
 .familyCard:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 2px;
 }
 .familyThumb {
@@ -1297,14 +1415,14 @@
 }
 .profileSince {
   font: 20px var(--font-hand);
-  color: var(--visa-blue);
+  color: var(--visa-blue-text);
 }
 .statTile {
   text-align: center;
 }
 .statN {
   font: 600 clamp(28px, 4vw, 34px) var(--font-display);
-  color: var(--visa-red);
+  color: var(--visa-red-text);
 }
 .statLabel {
   margin-top: 4px;
@@ -1365,6 +1483,14 @@
 }
 .profileDiets p {
   margin: 0;
+}
+.profileDisplaySet {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
 }
 .profileDiets .profileDietsHint {
   margin-top: 10px;
@@ -1593,7 +1719,7 @@
   border-bottom-color: var(--text-body);
 }
 .encyclopediaTab:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -1654,7 +1780,7 @@
   transform: translateY(-2px);
 }
 .encyclopediaEntry:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 4px;
 }
 .encyclopediaPh {
@@ -2000,7 +2126,7 @@
   color: var(--text-on-ink);
 }
 .storeChip input:focus-visible + span {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 2px;
 }
 @media (pointer: coarse) {
@@ -2073,7 +2199,7 @@
   border-color: var(--ink-500);
 }
 .anchor:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 2px;
 }
 .anchor svg {
@@ -2161,7 +2287,7 @@
   text-underline-offset: 3px;
 }
 .cutPiece:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 2px;
 }
 .cutPieceName {
@@ -2289,7 +2415,7 @@
 .cookColTimers:focus-visible,
 .cookDockFold:focus-visible,
 .cookMenuItem:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: -2px;
 }
 .cookSpacer {
@@ -2929,7 +3055,7 @@ button.cookStepHead {
   display: inline;
 }
 .cookUsesList li[data-ready] {
-  color: var(--text-faint);
+  color: var(--text-muted);
 }
 .cookTip {
   margin: 14px 0 0;
@@ -3074,5 +3200,19 @@ button.cookStepHead {
 @media (max-height: 499px) {
   .cookDialog {
     --dial-size: 180px;
+  }
+}
+
+/* Windows' forced colors repaint backgrounds: a state drawn by a fill is redrawn in system colors. */
+@media (forced-colors: active) {
+  .navLinkOn,
+  .searchToggleOn,
+  .displayToggleOn {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+  .cookChip[data-ringing] {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
   }
 }

@@ -30,7 +30,7 @@
   color: var(--text-on-ink);
 }
 .switch button:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: -3px;
 }
 
@@ -66,7 +66,7 @@
   color: var(--text-muted);
 }
 .field input:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 1px;
 }
 
@@ -100,7 +100,7 @@
   background: var(--surface-page);
 }
 .match:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: -2px;
 }
 .prefix {
@@ -108,10 +108,10 @@
   font-weight: var(--weight-semibold);
 }
 .prefix[data-mode="with"] {
-  color: var(--visa-green);
+  color: var(--visa-green-text);
 }
 .prefix[data-mode="without"] {
-  color: var(--visa-red);
+  color: var(--visa-red-text);
 }
 .matchLabel {
   flex: 1 1 auto;
@@ -138,12 +138,12 @@
 .tag[data-mode="with"] {
   border-color: color-mix(in oklch, var(--visa-green) 30%, var(--visa-green-soft));
   background: var(--visa-green-soft);
-  color: var(--visa-green);
+  color: var(--visa-green-text);
 }
 .tag[data-mode="without"] {
   border-color: color-mix(in oklch, var(--visa-red) 30%, var(--visa-red-soft));
   background: var(--visa-red-soft);
-  color: var(--visa-red);
+  color: var(--visa-red-text);
 }
 .tag button {
   display: inline-flex;
@@ -168,7 +168,7 @@
   stroke-linecap: round;
 }
 .tag button:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 1px;
 }
 
@@ -198,7 +198,7 @@
   cursor: pointer;
 }
 .chip:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 2px;
 }
 .chipCount {
@@ -218,5 +218,14 @@
     content: "";
     position: absolute;
     inset: -11px;
+  }
+}
+
+/* Windows' forced colors repaint backgrounds: a state drawn by a fill is redrawn in system colors. */
+@media (forced-colors: active) {
+  .switch button[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
   }
 }

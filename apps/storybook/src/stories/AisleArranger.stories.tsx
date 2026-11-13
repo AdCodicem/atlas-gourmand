@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import {
   addToBasket,
   AisleArranger,
@@ -104,6 +105,14 @@ export const Supermarket: Story = {
     },
   },
   render: () => <Demo initial={SUPERMARKET} />,
+  // Keyboard: an aisle's grip moves it with the arrows, and a live region says where it went.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const grip = canvas.getAllByRole("button", { name: /^Déplacer .*, 1 sur \d+\./ })[0];
+    grip.focus();
+    await userEvent.keyboard("{ArrowDown}");
+    await waitFor(() => expect(canvasElement.textContent).toMatch(/ : 2 sur \d+/));
+  },
 };
 
 export const WorldGrocery: Story = {

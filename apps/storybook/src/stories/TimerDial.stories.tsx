@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
 import { formatClock, TimerDial } from "@atlas-gourmand/ui";
 
 const meta: Meta<typeof TimerDial> = {
@@ -29,7 +30,8 @@ const meta: Meta<typeof TimerDial> = {
           "vermilion button. The draft stays inside until « Valider »; the parent applies it " +
           "(`setTimerRemaining`) and lays the panel in its dialog — a sheet from the bottom on a " +
           "phone, a card on a tablet, no scrim. The face scales with the panel up to 260 px; a " +
-          "short screen hands it less through `--dial-size`.",
+          "short screen hands it less through `--dial-size`." +
+          "\n\n**Accessibility.** The dial is a slider (`aria-valuetext` says the time in words). The step buttons are named as they read, « −15 min », « +1 min », so voice control finds them.",
       },
     },
   },
@@ -49,6 +51,18 @@ export const Default: Story = {
         </p>
       </div>
     );
+  },
+  // Keyboard: the dial is a slider — an arrow is a minute; the steps are named as they read.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const dial = canvas.getByRole("slider");
+    const now = () => Number(dial.getAttribute("aria-valuenow"));
+    const start = now();
+    dial.focus();
+    await userEvent.keyboard("{ArrowUp}");
+    await expect(now()).toBe(start + 60);
+    await userEvent.click(canvas.getByRole("button", { name: "−1 min" }));
+    await expect(now()).toBe(start);
   },
 };
 

@@ -44,12 +44,12 @@
 .tag[data-tone="with"] {
   border-color: color-mix(in oklch, var(--visa-green) 30%, var(--visa-green-soft));
   background: var(--visa-green-soft);
-  color: var(--visa-green);
+  color: var(--visa-green-text);
 }
 .tag[data-tone="without"] {
   border-color: color-mix(in oklch, var(--visa-red) 30%, var(--visa-red-soft));
   background: var(--visa-red-soft);
-  color: var(--visa-red);
+  color: var(--visa-red-text);
 }
 .remove {
   display: inline-flex;
@@ -75,7 +75,7 @@
 }
 .remove:focus-visible,
 .clear:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 1px;
 }
 .clear {

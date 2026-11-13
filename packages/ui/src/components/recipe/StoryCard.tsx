@@ -9,6 +9,7 @@ import {
 } from "../core/attach";
 import { CrumpleFilter, type CrumpleSettings } from "../core/crumple";
 import { hashStr, jitter, seededRandom } from "../../seed";
+import { tiltRotate } from "../../display";
 
 export type StoryCardAttach = Attach;
 export type StoryCardAttachAt = AttachAt;
@@ -121,7 +122,7 @@ export function StoryCard({
   return (
     <aside
       className={styles.note}
-      style={{ ...(angle ? { transform: `rotate(${angle}deg)` } : null), ...style }}
+      style={{ ...(angle ? { transform: tiltRotate(angle) } : null), ...style }}
     >
       <div className={styles.sheet}>
         <div className={styles.paper} style={{ clipPath: tornEdge(seed) }}>

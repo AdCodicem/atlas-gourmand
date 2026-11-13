@@ -1,5 +1,11 @@
-import { useState } from "react";
-import { foldText, Input, SearchSuggestions, type FacetSelection } from "@atlas-gourmand/ui";
+import { useId, useState } from "react";
+import {
+  foldText,
+  Input,
+  SearchSuggestions,
+  summarizeSuggestions,
+  type FacetSelection,
+} from "@atlas-gourmand/ui";
 import { IconSearch, IconX } from "@tabler/icons-react";
 import { Icon } from "../icons";
 import { suggestionGroups, useSearchFacets } from "./searchSuggest";
@@ -36,6 +42,9 @@ export function HeaderSearch({
   onClose?: () => void;
   autoFocus?: boolean;
 }) {
+  const uid = useId();
+  const fieldId = `${uid}-field`;
+  const listId = `${uid}-list`;
   const [text, setText] = useState("");
   // the list shows while the field (or the list itself) has the focus
   const [focused, setFocused] = useState(false);
@@ -67,6 +76,7 @@ export function HeaderSearch({
   const showList = focused && !listOff && (onClose !== undefined || text.trim().length > 0);
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- focus tracking for the list, not an interaction: the field and the list handle the keys
     <div
       className={s.headerSearchField}
       onFocus={() => setFocused(true)}
@@ -75,11 +85,13 @@ export function HeaderSearch({
       }}
     >
       <Input
+        id={fieldId}
         icon={<Icon icon={IconSearch} />}
         type="search"
         aria-label="Rechercher une recette"
         placeholder="Un plat, un pays, un ingrédient…"
         autoComplete="off"
+        // eslint-disable-next-line jsx-a11y/no-autofocus -- the field opens from a click on the magnifier: the focus goes where the reader asked
         autoFocus={autoFocus}
         value={text}
         onChange={(e) => {
@@ -88,7 +100,10 @@ export function HeaderSearch({
         }}
         onKeyDown={(e) => {
           if (e.key === "Enter") submit();
-          else if (e.key === "Escape") {
+          else if (e.key === "ArrowDown" && showList) {
+            e.preventDefault();
+            document.getElementById(listId)?.querySelector("button")?.focus();
+          } else if (e.key === "Escape") {
             // first the list, then the field itself
             if (showList) setListOff(true);
             else onClose?.();
@@ -108,6 +123,8 @@ export function HeaderSearch({
       )}
       {showList && (
         <SearchSuggestions
+          id={listId}
+          onBack={() => document.getElementById(fieldId)?.focus()}
           className={s.headerSuggest}
           groups={groups}
           query={text}
@@ -120,6 +137,10 @@ export function HeaderSearch({
           }}
         />
       )}
+      {/* The list is seen as it changes; a screen reader hears how many filters it offers. */}
+      <span className={s.srOnly} aria-live="polite">
+        {showList && text.trim() ? summarizeSuggestions(groups) : ""}
+      </span>
     </div>
   );
 }

@@ -17,8 +17,8 @@ h4 {
   margin: 0;
 }
 a {
-  color: var(--accent-2);
-  text-decoration-color: color-mix(in oklch, var(--accent-2) 40%, transparent);
+  color: var(--visa-blue-text);
+  text-decoration-color: color-mix(in oklch, var(--visa-blue-text) 40%, transparent);
   text-underline-offset: 3px;
 }
 a:hover {
@@ -31,6 +31,6 @@ button {
   background: var(--paper-3);
 }
 :focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 2px;
 }

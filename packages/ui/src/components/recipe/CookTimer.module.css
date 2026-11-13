@@ -77,7 +77,7 @@ button.time {
 button.time:focus-visible,
 .icon:focus-visible,
 .snooze:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -146,5 +146,13 @@ button.time:focus-visible,
 @media (prefers-reduced-motion: reduce) {
   .timer[data-status="ringing"] {
     animation: none;
+  }
+}
+
+/* Windows' forced colors repaint backgrounds: a state drawn by a fill is redrawn in system colors. */
+@media (forced-colors: active) {
+  .timer[data-status="ringing"] {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
   }
 }

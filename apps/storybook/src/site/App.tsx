@@ -1,6 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   addToBasket,
+  applyDisplayPrefs,
+  DEFAULT_DISPLAY,
+  readDisplayPrefs,
+  type DisplayPrefs,
   type FacetSelection,
   BasketDrawer,
   removeFromBasket,
@@ -37,6 +41,8 @@ import s from "./site.module.css";
 
 /** What the reader keeps from one visit to the next: their diets, and their choices per recipe. */
 const DIETS_KEY = "atlas-gourmand:diets";
+/** The accessible display's settings, kept from one visit to the next. */
+const DISPLAY_KEY = "atlas-gourmand:display";
 const choiceKey = (id: string) => `atlas-gourmand:choice:${id}`;
 
 function readJson<T>(key: string): T | undefined {
@@ -56,8 +62,34 @@ function writeJson(key: string, value: unknown) {
   }
 }
 
+/** What the document title says on each screen — a recipe and a sheet say their own h1. */
+const SCREEN_TITLES: Record<ScreenId, string> = {
+  home: "Carnet de recettes du monde",
+  recipe: "",
+  map: "La carte",
+  explore: "Explorer",
+  encyclopedia: "",
+  search: "Recherche",
+  convert: "Conversions",
+  profile: "Ton carnet",
+  shopping: "Les courses",
+  cook: "",
+};
+
+/** The screen's heading takes the focus, so a keyboard or a screen reader starts from it. */
+function focusHeading(root: HTMLElement | null) {
+  const h1 = root?.querySelector<HTMLElement>("h1");
+  if (!h1) return;
+  if (!h1.hasAttribute("tabindex")) h1.tabIndex = -1;
+  h1.focus({ preventScroll: true });
+}
+
 export function App() {
   const [screen, setScreen] = useState<ScreenId>("home");
+  // Every navigation counts one: the focus moves to the new screen's heading, never on the
+  // first render, where the page has just opened and the reader starts from its top.
+  const [visits, setVisits] = useState(0);
+  const root = useRef<HTMLDivElement>(null);
   // The visitor's journal: the stamped recipes, most recent first.
   // It is the only piece of data the screens share — it feeds the block at the
   // end of a recipe, the listing cards and the profile.
@@ -87,6 +119,7 @@ export function App() {
   const go = (id: ScreenId) => {
     setBasketOpen(false);
     setScreen(id);
+    setVisits((v) => v + 1);
     window.scrollTo(0, 0);
   };
   // The recipe open — a card without a page of its own opens the example.
@@ -95,6 +128,18 @@ export function App() {
     setRecipeId(hasPage(id) ? id : EXAMPLE_RECIPE);
     go("recipe");
   };
+  // « Affichage accessible »: four settings, kept from one visit to the next and written on <html>,
+  // where the tokens and the components read them. A page that opens with them already set (the
+  // Storybook toolbar) keeps them.
+  const [display, setDisplay] = useState<DisplayPrefs>(() => ({
+    ...DEFAULT_DISPLAY,
+    ...readJson<Partial<DisplayPrefs>>(DISPLAY_KEY),
+    ...Object.fromEntries(Object.entries(readDisplayPrefs()).filter(([, on]) => on)),
+  }));
+  useEffect(() => {
+    writeJson(DISPLAY_KEY, display);
+    applyDisplayPrefs(display);
+  }, [display]);
   // The diets of the profile: declared once, every recipe follows them.
   const [diets, setDiets] = useState<string[]>(() => readJson<string[]>(DIETS_KEY) ?? []);
   useEffect(() => writeJson(DIETS_KEY, diets), [diets]);
@@ -156,36 +201,61 @@ export function App() {
         openRecipe,
       }),
   };
+  // A new screen says its name in the tab and takes the focus on its heading: without it, the
+  // focus stays on the menu entry and nothing tells a screen reader the page changed.
+  useEffect(() => {
+    const h1 = root.current?.querySelector("h1")?.textContent?.trim();
+    const own = SCREEN_TITLES[screen] || h1 || "";
+    document.title = own ? `${own} · Atlas Gourmand` : "Atlas Gourmand";
+    if (visits > 0) focusHeading(root.current);
+  }, [screen, visits, recipeId, encyclopedia]);
   // The cooking mode takes the whole window: no header, no footer, nothing but the recipe.
   if (screen === "cook" && cook) {
     const page = recipePage(recipeId);
     return (
-      <CookingMode
-        recipeId={recipeId}
-        title={recipes.find((r) => r.id === recipeId)?.title ?? ""}
-        page={page}
-        adapted={cook.adapted}
-        servings={cook.servings}
-        baseServings={page.baseServings}
-        stamped={cooked.find((c) => c.id === recipeId)}
-        onStamp={() => stamp(recipeId)}
-        onExit={() => go("recipe")}
-      />
+      <div ref={root} className={s.appRoot}>
+        <CookingMode
+          recipeId={recipeId}
+          title={recipes.find((r) => r.id === recipeId)?.title ?? ""}
+          lang={recipes.find((r) => r.id === recipeId)?.lang}
+          page={page}
+          adapted={cook.adapted}
+          servings={cook.servings}
+          baseServings={page.baseServings}
+          stamped={cooked.find((c) => c.id === recipeId)}
+          onStamp={() => stamp(recipeId)}
+          onExit={() => go("recipe")}
+        />
+      </div>
     );
   }
   return (
-    <div className={s.site}>
+    <div ref={root} className={s.site}>
+      {/* The keyboard's first stop: straight to the screen's heading, past the menu. */}
+      <a
+        className={s.skipLink}
+        href="#contenu"
+        onClick={(e) => {
+          e.preventDefault();
+          focusHeading(root.current?.querySelector("main") ?? null);
+        }}
+      >
+        Aller au contenu
+      </a>
       <Header
         active={screen === "recipe" ? "search" : screen}
         onNav={nav}
         basketCount={basket.length}
         basketOpen={basketOpen}
         onBasket={() => setBasketOpen((o) => !o)}
+        display={display}
+        onDisplay={setDisplay}
         search={({ onDone, onClose, autoFocus }) => (
           <HeaderSearch
             sel={searchSel}
             isCooked={isCooked}
             onClose={onClose}
+            // eslint-disable-next-line jsx-a11y/no-autofocus -- the field opens from a click on the magnifier: the focus goes where the reader asked
             autoFocus={autoFocus}
             onPick={(change) => {
               onDone();
@@ -257,6 +327,8 @@ export function App() {
           list={list}
           diets={diets}
           onDiets={setDiets}
+          display={display}
+          onDisplay={setDisplay}
         />
       )}
       {screen === "shopping" && (

@@ -133,7 +133,7 @@ export function Conversions() {
       </header>
 
       <div className={s.convertLayout}>
-        <UnitConverter pantry={pantry} defaultFood="wheat-flour" defaultTo="l" />
+        <UnitConverter pantry={pantry} defaultFood="wheat-flour" defaultTo="l" titleAs="h2" />
         <Card dashed tilt={-1} className={s.convertTip}>
           <span className={s.tip}>
             Astuce du carnet : pèse plutôt que de mesurer. Selon la main qui la remplit, une cup de

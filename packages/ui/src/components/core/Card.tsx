@@ -1,5 +1,6 @@
 import type { HTMLAttributes } from "react";
 import styles from "./Card.module.css";
+import { tiltRotate } from "../../display";
 
 /** Paper card — the journal's base surface. */
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
@@ -27,7 +28,7 @@ export function Card({
   const cls = `${styles.card}${padded ? ` ${styles.pad}` : ""}${hover ? ` ${styles.hover}` : ""}${
     dashed ? ` ${styles.dashed}` : ""
   }${className ? ` ${className}` : ""}`;
-  const st = tilt ? { transform: `rotate(${tilt}deg)`, ...style } : style;
+  const st = tilt ? { transform: tiltRotate(tilt), ...style } : style;
   return (
     <div className={cls} style={st} {...rest}>
       {children}

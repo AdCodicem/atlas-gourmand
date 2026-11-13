@@ -11,6 +11,7 @@ import {
 } from "./attach";
 import { CrumpleFilter, type CrumpleSettings } from "./crumple";
 import { hashStr, jitter, seededRandom } from "../../seed";
+import { tiltRotate } from "../../display";
 
 /** The picture's edge: cleanly cut, crumpled, or torn on one side. */
 export type PhotoEdge = "cut" | "crumpled" | "torn";
@@ -343,7 +344,7 @@ export function Photo({
         className={styles.object}
         style={
           {
-            ...(tilt ? { transform: `rotate(${tilt}deg)` } : null),
+            ...(tilt ? { transform: tiltRotate(tilt) } : null),
             ...(grip !== undefined ? { "--ph-grip": `${Math.round(grip * 10) / 10}px` } : null),
           } as CSSProperties
         }
@@ -428,9 +429,7 @@ export function Photo({
       </div>
       {caption && (
         <figcaption className={styles.caption}>
-          <span style={{ transform: `rotate(${text ? jitter(text, 1.2) : -0.8}deg)` }}>
-            {caption}
-          </span>
+          <span style={{ transform: tiltRotate(text ? jitter(text, 1.2) : -0.8) }}>{caption}</span>
         </figcaption>
       )}
     </figure>

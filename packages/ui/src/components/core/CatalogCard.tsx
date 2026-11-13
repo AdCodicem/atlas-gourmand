@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { jitter } from "../../seed";
 import styles from "./CatalogCard.module.css";
+import { tiltRotate } from "../../display";
 
 /** "label": the technical sheet under a drawing | "bristol": a ruled index card pasted in the journal. */
 export type CatalogCardVariant = "label" | "bristol";
@@ -66,7 +67,7 @@ export function CatalogCard({
   return (
     <section
       className={[styles.root, styles[variant], className].filter(Boolean).join(" ")}
-      style={{ ...(angle ? { transform: `rotate(${angle}deg)` } : null), ...style }}
+      style={{ ...(angle ? { transform: tiltRotate(angle) } : null), ...style }}
       aria-label={reference ? `${heading}, ${reference}` : heading}
     >
       <div className={styles.body}>

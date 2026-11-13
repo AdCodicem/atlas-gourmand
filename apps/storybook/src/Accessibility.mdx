@@ -1,0 +1,109 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Accessibility" />
+
+# Accessibility
+
+The journal as drawn targets **WCAG 2.2 AA**. On top of it, the **« Affichage accessible »**
+(the accessible display) is a reader's choice: darker inks, flat paper, no motion, print instead of
+handwriting. It aims higher, with text at **7:1** (AAA). The display never stands in for a compliant
+default. Everything that isn't a matter of taste (structure, names, keyboard, focus, announcements)
+is fixed in the default, for everyone.
+
+## What the default guarantees
+
+- **A visible focus.** `:focus-visible` draws an opaque passport-blue ring (`--focus-ring`,
+  `--focus-ring-width`): 4.7:1 on the page, 3.5:1 on kraft. A component never writes
+  `outline: none` without drawing a ring of its own on what is visible (the map's pins put it on the
+  drawing and its label). The fields' darker border comes on top of the ring, never instead of it.
+- **Contrast.** Body text is ink on paper, at 13:1. Muted text (`--text-muted`, `#746853`) reads
+  at 4.7:1 on the page and 5.2:1 on a card. Words in a visa ink use its **text ink**
+  (`--visa-*-text`, three points darker than the stamp ink, ≥ 4.5:1 on the paper and on the ink's
+  own soft tint). Stamps, rules and fills keep the stamp inks. `--ink-300` is for rules and
+  underlines only, never for text: placeholders and checked lines are muted, not faded.
+  _Known gap_: muted text on kraft (`--paper-2`) stays at 4.2:1. The accessible display closes it.
+- **A name for every control, starting with what it shows.** `Input` and `Select` take a `label`, or
+  an `aria-label` when the page shows none, and warn in development when they have neither: a
+  placeholder is never a name. A button's name begins with its visible words (« Sans poisson : 3 c. à
+  s. sauce soja claire », « −15 min », « sans porc »), so someone piloting by voice says what they
+  read. A counter is not a label: the basket's « 9+ » and the map's « +5 » are counts, and the name
+  gives the exact count in words. `data-a11y-counter` tells axe so.
+- **State in words.** A box partly ticked uses the native `indeterminate`, not
+  `aria-checked="mixed"`. A removed ingredient, struck through on screen, is followed by
+  « (retiré) » for a screen reader. The active screen is `aria-current="page"`.
+- **Keyboard everywhere.** Every drag has a keyboard and a button alternative (`AisleArranger`). The
+  dial is a slider (`TimerDial`). Menus move with the arrows (`SortMenu`). In the search, the arrows
+  go from the field into its suggestions and back, and a live region says how many there are
+  (`summarizeSuggestions`). A `Peek` card comes out on focus and Escape puts it back.
+- **Motion that yields.** Every animation and smooth scroll stops under `prefers-reduced-motion`.
+  Scripts ask `prefersReducedMotion()`, never `matchMedia` alone, so that the display's own setting
+  reaches them too. A ringing timer blinks at 1 Hz, under the three-flashes threshold.
+- **Targets of 24 px**, by size or spacing. A drawing smaller than that grows its hit area with an
+  `::after`, never its drawing (`Tag`, the map's pins). Where the map's pins crowd, the screen lists
+  the same recipes beside it.
+- **Reflow at 320 px**, with no horizontal scroll.
+- **French, said in French.** The site is French content: the consumer declares
+  `<html lang="fr">`, and dish names carry their own language (`lang="vi"` for Phở bò). In Storybook,
+  every story is wrapped in `lang="fr"` while the docs stay in English.
+
+## « Affichage accessible »
+
+Four settings, each written as an attribute on `<html>`. The tokens
+(`@atlas-gourmand/tokens/accessible.css`, already imported by `index.css`) and the components read
+them. Each setting also follows the system's own preference, with no script at all. **The display
+only adds: it never takes a system preference away.**
+
+| Setting                | Attribute              | Also under                     | What changes                                                                                                                                           |
+| ---------------------- | ---------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| « Contraste renforcé » | `data-contrast="more"` | `prefers-contrast: more`       | Lighter kraft, muted text in dark ink (≥ 7.3:1), visa inks at L 38 % (≥ 7:1), rules and outlines at 3:1 or more, a 3 px ink focus ring on a paper halo |
+| « Matières retirées »  | `data-textures="off"`  | `prefers-contrast: more`       | No crumples, folds, yellowing, sepia nor foxing; `--tilt-scale: 0`, so everything pasted lies straight. Cuts and fasteners stay                        |
+| « Mouvement réduit »   | `data-motion="reduce"` | (components follow the system) | Every animation and transition at once; timers ring steady; no smooth scroll                                                                           |
+| « Écriture lisible »   | `data-hand="off"`      | (no system preference)         | `--font-hand` becomes the body face, without the felt-tip stroke                                                                                       |
+
+```ts
+import { applyDisplayPrefs, readDisplayPrefs, prefersReducedMotion } from "@atlas-gourmand/ui";
+
+applyDisplayPrefs({
+  highContrast: true,
+  plainPaper: true,
+  reducedMotion: true,
+  readableHand: true,
+});
+```
+
+In the mockup, a switch in the header (Tabler `accessible`, `aria-pressed`, in the burger menu
+below 1024 px) turns all four on or off. « Ton carnet » sets them one by one, and a setting the
+system already asks for shows ticked and locked. The settings are kept in
+`atlas-gourmand:display`. In Storybook, the toolbar's **Display** previews any story in the
+accessible display.
+
+### Building for it
+
+- A tilt is written `tiltRotate(deg)` in a component, or `rotate(calc(<deg> * var(--tilt-scale, 1)))`
+  in CSS. Fasteners keep their own angle: they are geometry, not tilt.
+- A new texture (a crumple, a wear layer) drops out under both `@media (prefers-contrast: more)` and
+  `:root[data-textures="off"]`. A contrast tweak goes under `prefers-contrast` and
+  `:root[data-contrast="more"]`. Write both: a media query can't read an attribute.
+- Text that fades by `opacity` comes back to full ink under « Contraste renforcé ».
+
+## Windows' forced colors
+
+Under `forced-colors: active`, the system repaints backgrounds. A state drawn only by a fill (a
+ticked box, a pressed pill, a selected tag, a ringing timer, the active menu entry) is redrawn in
+system colors (`Highlight`, `HighlightText`, `CanvasText`) or given an outline.
+
+## How it is tested
+
+- **axe** (`@storybook/addon-a11y`) runs in the Accessibility panel and on every story in
+  `pnpm test:stories`, **twice**:
+  - In the journal as drawn, every rule fails a story except contrast, which still shows in the
+    panel.
+  - In the accessible display, every rule fails a story, contrast included, with AAA contrast
+    (`color-contrast-enhanced`) on top.
+- **eslint-plugin-jsx-a11y** (strict) runs in `pnpm lint`. An exception is disabled on its line,
+  with the reason.
+- **Keyboard routes** are play functions: the site's skip link, search arrows, heading focus after
+  navigation and display switch (« Site/Mockup › Keyboard navigation »), `Peek`, the basket's
+  drawer, `TimerDial`, `AisleArranger`, `SortMenu` and `FacetTree`.
+- **What automation can't do**: listen. Run the critical routes once with NVDA + Firefox or
+  Chrome, and VoiceOver on iOS, before a release.

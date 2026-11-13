@@ -107,7 +107,7 @@ export function suggestionGroups({
         onPick: () => pick(addValue("with", x.value)),
         alt: {
           label: "sans",
-          ariaLabel: `Exclure ${x.label}`,
+          ariaLabel: `sans ${x.label}`,
           onPick: () => pick(addValue("without", x.value)),
         },
       })),

@@ -25,6 +25,7 @@ import {
   scaleQty,
   type Ingredient,
   type Unit,
+  prefersReducedMotion,
 } from "@atlas-gourmand/ui";
 import {
   IconArrowDown,
@@ -138,28 +139,19 @@ export function Encyclopedia({
 
 /* ===== Navigation ======================================================= */
 
-function link(onClick: () => void) {
-  return {
-    href: "#",
-    onClick: (e: { preventDefault: () => void }) => {
-      e.preventDefault();
-      onClick();
-    },
-  };
-}
-
 function Tabs({ tab, onView }: { tab: EncyclopediaTab; onView: (v: EncyclopediaView) => void }) {
   return (
     <nav className={s.encyclopediaTabs} aria-label="L'encyclopédie">
       {(Object.entries(TAB_LABELS) as Array<[EncyclopediaTab, string]>).map(([id, label]) => (
-        <a
+        <button
           key={id}
+          type="button"
           className={s.encyclopediaTab}
           aria-current={tab === id ? "page" : undefined}
-          {...link(() => onView({ tab: id }))}
+          onClick={() => onView({ tab: id })}
         >
           {label}
-        </a>
+        </button>
       ))}
     </nav>
   );
@@ -178,8 +170,17 @@ function Crumbs({
 }) {
   return (
     <nav className={s.crumbs} aria-label="Fil d'Ariane">
-      <a {...link(() => onView({ tab: "ingredients" }))}>L'encyclopédie</a> /{" "}
-      <a {...link(() => onView({ tab }))}>{TAB_LABELS[tab]}</a> / <span lang={lang}>{name}</span>
+      <button type="button" className={s.crumbLink} onClick={() => onView({ tab: "ingredients" })}>
+        L'encyclopédie
+      </button>{" "}
+      <span aria-hidden="true">/</span>{" "}
+      <button type="button" className={s.crumbLink} onClick={() => onView({ tab })}>
+        {TAB_LABELS[tab]}
+      </button>{" "}
+      <span aria-hidden="true">/</span>{" "}
+      <span lang={lang} aria-current="page">
+        {name}
+      </span>
     </nav>
   );
 }
@@ -236,6 +237,8 @@ function EncyclopediaIndex({
         onToggle={toggle}
         style={{ marginBottom: 24 }}
       />
+      {/* The tab names the grid for whoever reads by headings; the eye sees it in the tabs. */}
+      <h2 className={s.srOnly}>{TAB_LABELS[tab]}</h2>
       <div className={s.encyclopediaGrid}>
         {tab === "ingredients"
           ? ingredientSheets
@@ -426,12 +429,12 @@ function UsedIn({
           />
         ))}
       </Carousel>
-      <a className={s.seeAll} {...link(() => openSearch(name))}>
+      <button type="button" className={s.seeAll} onClick={() => openSearch(name)}>
         {found.length > 1
           ? `Voir les ${found.length} recettes ${which}`
           : `Chercher d'autres recettes ${which}`}
         <Icon icon={IconArrowRight} size={17} />
-      </a>
+      </button>
     </section>
   );
 }
@@ -834,7 +837,9 @@ function GesturesIndex({ onView }: { onView: (v: EncyclopediaView) => void }) {
             aria-current={current === family ? "location" : undefined}
             onClick={(e) => {
               e.preventDefault();
-              document.getElementById(sectionId(family))?.scrollIntoView({ behavior: "smooth" });
+              document
+                .getElementById(sectionId(family))
+                ?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
             }}
           >
             {TECHNIQUE_FAMILIES[family]}

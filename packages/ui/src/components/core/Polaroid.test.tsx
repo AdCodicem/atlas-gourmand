@@ -38,7 +38,8 @@ describe("Polaroid", () => {
     const c = render(<Polaroid caption="rue Bát Đàn" />).container;
     expect(angle(a)).toBe(angle(b));
     expect(angle(a)).not.toBe(angle(c));
-    expect(angle(a)).toMatch(/rotate\(-?\d(\.\d)?deg\)/);
+    // scaled by --tilt-scale, which « Matières retirées » sets to 0
+    expect(angle(a)).toMatch(/rotate\(calc\(-?\d(\.\d)?deg \* var\(--tilt-scale, 1\)\)\)/);
   });
 
   it("places no fastener by default", () => {

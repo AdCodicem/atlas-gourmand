@@ -49,13 +49,13 @@
   align-items: center;
   gap: 10px;
   font: var(--text-hand-lg) var(--font-hand);
-  color: var(--visa-red);
+  color: var(--visa-red-text);
   margin: 0 0 var(--space-3);
 }
 .title svg {
   width: 22px;
   height: 22px;
-  color: var(--visa-red);
+  color: var(--visa-red-text);
 }
 
 /* Ruled area — the rules run from one torn edge to the other, hence the
@@ -134,4 +134,8 @@
   .crumple {
     display: none;
   }
+}
+/* The same under the accessible display's « Matières retirées ». */
+:root[data-textures="off"] .crumple {
+  display: none;
 }

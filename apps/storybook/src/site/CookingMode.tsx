@@ -22,6 +22,7 @@ import {
   timerStatus,
   type Ingredient,
   type IngredientGroup,
+  prefersReducedMotion,
   type KitchenTimer,
 } from "@atlas-gourmand/ui";
 import {
@@ -61,6 +62,8 @@ import s from "./site.module.css";
 export interface CookingModeProps {
   recipeId: string;
   title: string;
+  /** The dish name's language (« vi » for Phở bò), so a screen reader says it in its voice */
+  lang?: string;
   /** The recipe's page, read whole — a declination over its mother */
   page: RecipePage;
   /**
@@ -153,6 +156,7 @@ function chime(ctx: AudioContext) {
 export function CookingMode({
   recipeId,
   title,
+  lang,
   page,
   adapted,
   servings: initialServings,
@@ -308,7 +312,7 @@ export function CookingMode({
     if (!pane || !el) return;
     const top =
       el.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop - 10;
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = prefersReducedMotion();
     pane.scrollTo({ top, behavior: smooth && !reduce ? "smooth" : "auto" });
   };
   const nextEl = (doneNow: number[]) => {
@@ -757,8 +761,9 @@ export function CookingMode({
     </aside>
   );
 
+  // The cooking mode is the whole page: one landmark, the dish its heading.
   return (
-    <div
+    <main
       className={s.cook}
       data-layout={landscape ? "columns" : "sheet"}
       style={{ ["--cook-scale" as string]: SCALES[session.scale] ?? 1 }}
@@ -786,7 +791,9 @@ export function CookingMode({
             <path d="M4 18h16" />
           </svg>
         </button>
-        <span className={s.cookTitle}>{title}</span>
+        <h1 className={s.cookTitle} lang={lang}>
+          {title}
+        </h1>
         <span className={s.cookMode}>Mode cuisine</span>
       </div>
       <div
@@ -911,7 +918,7 @@ export function CookingMode({
       <div aria-live="assertive" className={s.srOnly}>
         {said}
       </div>
-    </div>
+    </main>
   );
 }
 

@@ -68,7 +68,7 @@
   margin: 0;
   font: 19px var(--font-hand);
   color: var(--text-secondary);
-  transform: rotate(-1.5deg);
+  transform: rotate(calc(-1.5deg * var(--tilt-scale, 1)));
 }
 
 /* ===== The stamp strike ============================================
@@ -128,11 +128,11 @@
 @keyframes agWrite {
   from {
     opacity: 0;
-    transform: translateY(4px) rotate(-1.5deg);
+    transform: translateY(4px) rotate(calc(-1.5deg * var(--tilt-scale, 1)));
   }
   to {
     opacity: 1;
-    transform: translateY(0) rotate(-1.5deg);
+    transform: translateY(0) rotate(calc(-1.5deg * var(--tilt-scale, 1)));
   }
 }
 .noteIn {

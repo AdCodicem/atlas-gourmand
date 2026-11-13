@@ -32,7 +32,7 @@
 .word:focus-visible,
 .icon:focus-visible,
 .link:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -324,4 +324,9 @@
     --rule-ink: var(--border-soft);
     outline: 1px solid var(--border-ink);
   }
+}
+/* The same under the accessible display's « Contraste renforcé ». */
+:root[data-contrast="more"] .card {
+  --rule-ink: var(--border-soft);
+  outline: 1px solid var(--border-ink);
 }

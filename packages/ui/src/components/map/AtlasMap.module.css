@@ -61,6 +61,14 @@
   transition: transform var(--duration-fast) var(--ease-out);
 }
 
+/* The drawn pin is 18 × 24: its hit area reaches 24 px wide without growing the drawing.
+   Where pins crowd (a region's recipes), the host lists them too — the map screen does. */
+.pin::after {
+  content: "";
+  position: absolute;
+  inset: -3px -3px 0;
+}
+
 .pin:hover .pinMark,
 .pin[data-on] .pinMark {
   transform: scale(1.14);
@@ -218,7 +226,7 @@
 
 .pin:focus-visible .pinMark,
 .pin:focus-visible .tag {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
@@ -261,7 +269,7 @@
   content: "/";
   display: inline-block;
   margin-left: var(--space-2);
-  color: var(--text-faint);
+  color: var(--text-muted);
   text-decoration: none;
 }
 

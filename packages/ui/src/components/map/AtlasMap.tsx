@@ -496,10 +496,15 @@ export function AtlasMap({
                 data-dir={pin.dy > 0 ? "up" : pin.dy < 0 ? "down" : undefined}
                 data-on={pin.places.some((p) => p.id === selected) || undefined}
                 onClick={() => onPin(pin)}
+                // Begins with the label written on the map, so a reader piloting by voice says
+                // what they see; « +5 » is a counter, the name gives the count in words.
+                data-a11y-counter={more > 0 || undefined}
                 aria-label={
                   more > 0
                     ? `${pin.label}, ${pin.places.length} recettes`
-                    : `${pin.label}, ${nameOf(first.countryCode)}`
+                    : pin.label === nameOf(first.countryCode)
+                      ? pin.label
+                      : `${pin.label}, ${nameOf(first.countryCode)}`
                 }
               >
                 {pin.photo && (

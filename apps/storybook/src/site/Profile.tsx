@@ -1,16 +1,52 @@
 import {
   Card,
+  Checkbox,
   ExplorerBadge,
   FilterChips,
   RecipeCard,
   ShoppingList,
   Stamp,
+  type DisplayPrefs,
   type ShoppingListProps,
 } from "@atlas-gourmand/ui";
 import { countries, recipes, type CookedStamp, type DemoRecipe } from "./data";
 import { tagSign } from "./facetIcons";
 import { dietLabel, PROFILE_DIETS } from "./searchModel";
+import { useMedia } from "./useMedia";
 import s from "./site.module.css";
+
+/** The accessible display's four settings, as the profile writes them. */
+const DISPLAY_SETTINGS: Array<{
+  key: keyof DisplayPrefs;
+  label: string;
+  hint: string;
+  /** The system preference that already turns it on */
+  media?: string;
+}> = [
+  {
+    key: "highContrast",
+    label: "Contraste renforcé",
+    hint: "Encres plus foncées, papier plus clair, repère de focus plus épais.",
+    media: "(prefers-contrast: more)",
+  },
+  {
+    key: "plainPaper",
+    label: "Matières retirées",
+    hint: "Ni froissures, ni plis, ni jaunissement ; ce qui est collé est posé droit.",
+    media: "(prefers-contrast: more)",
+  },
+  {
+    key: "reducedMotion",
+    label: "Mouvement réduit",
+    hint: "Plus d'animation ni de défilement glissé ; le minuteur sonne sans clignoter.",
+    media: "(prefers-reduced-motion: reduce)",
+  },
+  {
+    key: "readableHand",
+    label: "Écriture lisible",
+    hint: "Les annotations manuscrites passent en caractères d'imprimerie.",
+  },
+];
 
 /** The countries already stamped before this visit — the journal's four badges. */
 const EXPLORED = countries.slice(0, 4);
@@ -21,6 +57,8 @@ export function Profile({
   list,
   diets,
   onDiets,
+  display,
+  onDisplay,
 }: {
   openRecipe: (id?: string) => void;
   cooked: CookedStamp[];
@@ -29,7 +67,19 @@ export function Profile({
   /** The diets declared: every recipe picks the alternatives that suit them */
   diets: string[];
   onDiets: (diets: string[]) => void;
+  /** « Affichage accessible »: the header's switch turns all four on, here they go one by one */
+  display: DisplayPrefs;
+  onDisplay: (prefs: DisplayPrefs) => void;
 }) {
+  // What the system already asks for: the box shows it ticked, and can't untick it.
+  const systemContrast = useMedia("(prefers-contrast: more)");
+  const systemMotion = useMedia("(prefers-reduced-motion: reduce)");
+  const bySystem = (media?: string) =>
+    media === "(prefers-contrast: more)"
+      ? systemContrast
+      : media === "(prefers-reduced-motion: reduce)"
+        ? systemMotion
+        : false;
   // The stamps earned during the visit, the most recent stop first.
   const journal = cooked
     .map((c) => ({ stamp: c, recipe: recipes.find((r) => r.id === c.id) }))
@@ -83,6 +133,28 @@ export function Profile({
             <p className={s.profileDietsHint}>
               Chaque recette prend d'elle-même les remplacements qui te conviennent, et te le dit.
             </p>
+          </Card>
+          {/* The accessible display, one setting at a time; the header's switch sets all four. */}
+          <h2 className={`${s.blockTitle} ${s.blockTitleGap}`} id="display-title">
+            Ton affichage
+          </h2>
+          <Card className={s.profileDisplay}>
+            <fieldset className={s.profileDisplaySet} aria-labelledby="display-title">
+              {DISPLAY_SETTINGS.map(({ key, label, hint, media }) => {
+                const system = bySystem(media);
+                return (
+                  <Checkbox
+                    key={key}
+                    checked={system || display[key]}
+                    disabled={system}
+                    onChange={(e) => onDisplay({ ...display, [key]: e.target.checked })}
+                    hint={system ? `${hint} Ton système le demande déjà.` : hint}
+                  >
+                    {label}
+                  </Checkbox>
+                );
+              })}
+            </fieldset>
           </Card>
           {/* The stamps of the current visit: this is where the gesture just
               made at the bottom of a recipe lands. Nothing to show as long as

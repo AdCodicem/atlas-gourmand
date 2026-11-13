@@ -33,6 +33,7 @@ import {
 import type { BasketLine } from "./basket";
 import { LineText } from "./LineText";
 import { Pen } from "./signs";
+import { prefersReducedMotion } from "../../display";
 import styles from "./AisleArranger.module.css";
 
 /**
@@ -151,9 +152,7 @@ export function AisleArranger({
     const el = root.current;
     if (!el) return;
     const animate = !!drag || tops.current.has("@drop");
-    const reduce =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = prefersReducedMotion();
     const next = new Map<string, number>();
     for (const node of el.querySelectorAll<HTMLElement>("[data-flip]")) {
       const key = node.dataset.flip!;
@@ -604,6 +603,7 @@ export function AisleArranger({
             <Pen shape="swap" />
           </button>
           {menu === line.ref && (
+            // eslint-disable-next-line jsx-a11y/interactive-supports-focus -- the focus goes to the menu's items (roving), never to the menu itself
             <div
               ref={menuRef}
               className={styles.menu}

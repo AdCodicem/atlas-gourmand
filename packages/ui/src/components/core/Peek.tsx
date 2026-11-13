@@ -14,6 +14,7 @@ import {
 import { createPortal } from "react-dom";
 import { jitter } from "../../seed";
 import styles from "./Peek.module.css";
+import { tiltRotate } from "../../display";
 
 /** What the card previews: it picks the sign beside the word and the wording of the foot link. */
 export type PeekKind = "ingredient" | "utensil" | "preparation" | "technique";
@@ -179,7 +180,7 @@ export function PeekCard({
       ]
         .filter(Boolean)
         .join(" ")}
-      style={{ ...(angle ? { transform: `rotate(${angle}deg)` } : null), ...style }}
+      style={{ ...(angle ? { transform: tiltRotate(angle) } : null), ...style }}
     >
       <span className={styles.head}>
         <span>{heading}</span>
@@ -416,6 +417,7 @@ export function Peek({
   };
 
   const pop = open && (
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Escape and Tab inside the card (a non-modal dialog) put it back
     <span
       ref={popRef}
       id={popId}

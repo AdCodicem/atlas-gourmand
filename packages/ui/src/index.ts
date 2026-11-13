@@ -238,6 +238,7 @@ export {
 export { SortMenu, type SortMenuProps, type SortOption } from "./components/explore/SortMenu";
 export {
   SearchSuggestions,
+  summarizeSuggestions,
   type SearchSuggestionsProps,
   type Suggestion,
   type SuggestionGroup,
@@ -318,3 +319,12 @@ export {
   type StoreLayout,
   type WorldZone,
 } from "./components/explore/aisles";
+export {
+  applyDisplayPrefs,
+  DEFAULT_DISPLAY,
+  DISPLAY_ATTRIBUTES,
+  isFullyAccessible,
+  prefersReducedMotion,
+  readDisplayPrefs,
+  type DisplayPrefs,
+} from "./display";

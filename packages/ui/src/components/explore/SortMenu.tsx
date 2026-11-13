@@ -135,6 +135,7 @@ export function SortMenu({
         </svg>
       </button>
       {open && (
+        // eslint-disable-next-line jsx-a11y/interactive-supports-focus -- the focus goes to the menu's items (roving), never to the menu itself
         <div role="menu" aria-label={label} className={styles.menu} onKeyDown={onKey}>
           {options.map((o, i) => (
             <button

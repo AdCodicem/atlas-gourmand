@@ -30,6 +30,8 @@
   --duration-base: 200ms;
 
   /* "By hand" rotation of pasted objects: stamps, polaroids, photos, notes */
+  /* Multiplies every tilt of a pasted object — 0 under « Matières retirées » (accessible.css). */
+  --tilt-scale: 1;
   --tilt-1: -3deg;
   --tilt-2: 2deg;
   --tilt-3: -1.5deg;

@@ -15,7 +15,8 @@ const meta: Meta<typeof SearchSuggestions> = {
           "one ticks it and empties the field.\n\n" +
           "A line keeps the words as they are, to search the whole text — Enter does the same. `filters` closes the " +
           "list with « Recherche avancée », the way to the full faceted search: the header's field always " +
-          "offers it, and it is the list's only line while nothing is typed (`NothingTyped`).",
+          "offers it, and it is the list's only line while nothing is typed (`NothingTyped`)." +
+          "\n\n**Accessibility.** The host's field sends ArrowDown to the first line; inside the list the arrows go from line to line, Home and End to either end, and ArrowUp from the first line (or Escape) gives the focus back through `onBack`. The host announces `summarizeSuggestions(groups)` in a polite live region (« 4 suggestions sous le champ, flèche bas pour les parcourir. »). A « sans » pill's name begins with what it shows: « sans porc ».",
       },
     },
   },
@@ -48,7 +49,7 @@ export const Typing: Story = {
             withPrefix: true,
             count: 3,
             onPick: noop,
-            alt: { label: "sans", ariaLabel: "Exclure porc", onPick: noop },
+            alt: { label: "sans", ariaLabel: "sans porc", onPick: noop },
           },
           {
             id: "pork-belly",
@@ -56,7 +57,7 @@ export const Typing: Story = {
             withPrefix: true,
             count: 1,
             onPick: noop,
-            alt: { label: "sans", ariaLabel: "Exclure poitrine de porc", onPick: noop },
+            alt: { label: "sans", ariaLabel: "sans poitrine de porc", onPick: noop },
           },
         ],
       },

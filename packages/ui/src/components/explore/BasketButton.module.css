@@ -25,7 +25,7 @@
   transform: scale(0.94);
 }
 .button:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 2px;
 }
 .button[aria-expanded="true"] {
@@ -72,5 +72,12 @@
 @media (prefers-reduced-motion: reduce) {
   .pulse {
     animation: none;
+  }
+}
+
+/* Windows' forced colors repaint backgrounds: a state drawn by a fill is redrawn in system colors. */
+@media (forced-colors: active) {
+  .badge {
+    border: 1px solid CanvasText;
   }
 }

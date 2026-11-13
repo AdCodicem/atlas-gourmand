@@ -1,0 +1,114 @@
+/* Atlas Gourmand — « Affichage accessible ».
+   Four settings, each an attribute on <html> (written by `applyDisplayPrefs()` from
+   @atlas-gourmand/ui) and each following the system's own preference with no script at all.
+   The display only adds: it never takes away a preference the system already expresses.
+
+     data-contrast="more"   « Contraste renforcé »   also under prefers-contrast: more
+     data-textures="off"    « Matières retirées »    also under prefers-contrast: more
+     data-motion="reduce"   « Mouvement réduit »     the components follow prefers-reduced-motion
+     data-hand="off"        « Écriture lisible »     no system preference
+
+   The components read the same attributes where a token can't carry the change (a crumple to
+   hide, a texture to drop): grep `data-contrast`, `data-textures`. */
+
+/* ===== Contraste renforcé — text at 7:1 on every paper, rules and outlines at 3:1 ===== */
+@media (prefers-contrast: more) {
+  :root {
+    --paper-2: #f0e7d2;
+    --paper-3: #ebdfc3;
+    --ink-700: #3d352a;
+    --ink-500: #4c4335;
+    --ink-300: #746853;
+    --line-soft: #8a7d66;
+    --line-ink: #3d352a;
+    --visa-red: oklch(38% 0.13 33);
+    --visa-blue: oklch(38% 0.1 240);
+    --visa-green: oklch(38% 0.1 145);
+    --visa-purple: oklch(38% 0.1 310);
+    --visa-sepia: oklch(38% 0.065 63);
+    --visa-teal: oklch(38% 0.09 200);
+    --visa-rust: oklch(38% 0.115 50);
+    --visa-bordeaux: oklch(38% 0.105 10);
+    --visa-red-text: var(--visa-red);
+    --visa-blue-text: var(--visa-blue);
+    --visa-green-text: var(--visa-green);
+    --visa-purple-text: var(--visa-purple);
+    --visa-sepia-text: var(--visa-sepia);
+    --visa-teal-text: var(--visa-teal);
+    --visa-rust-text: var(--visa-rust);
+    --accent-hover: oklch(32% 0.13 33);
+    --focus-ring: var(--ink-900);
+    --focus-ring-width: 3px;
+  }
+  /* A paper halo under the ring, so it reads on a photo or on vermilion too. */
+  :focus-visible {
+    box-shadow: 0 0 0 2px var(--paper-0);
+  }
+}
+:root[data-contrast="more"] {
+  --paper-2: #f0e7d2;
+  --paper-3: #ebdfc3;
+  --ink-700: #3d352a;
+  --ink-500: #4c4335;
+  --ink-300: #746853;
+  --line-soft: #8a7d66;
+  --line-ink: #3d352a;
+  --visa-red: oklch(38% 0.13 33);
+  --visa-blue: oklch(38% 0.1 240);
+  --visa-green: oklch(38% 0.1 145);
+  --visa-purple: oklch(38% 0.1 310);
+  --visa-sepia: oklch(38% 0.065 63);
+  --visa-teal: oklch(38% 0.09 200);
+  --visa-rust: oklch(38% 0.115 50);
+  --visa-bordeaux: oklch(38% 0.105 10);
+  --visa-red-text: var(--visa-red);
+  --visa-blue-text: var(--visa-blue);
+  --visa-green-text: var(--visa-green);
+  --visa-purple-text: var(--visa-purple);
+  --visa-sepia-text: var(--visa-sepia);
+  --visa-teal-text: var(--visa-teal);
+  --visa-rust-text: var(--visa-rust);
+  --accent-hover: oklch(32% 0.13 33);
+  --focus-ring: var(--ink-900);
+  --focus-ring-width: 3px;
+}
+:root[data-contrast="more"] :focus-visible {
+  box-shadow: 0 0 0 2px var(--paper-0);
+}
+
+/* ===== Matières retirées — what is pasted lies straight; the textures go in each component ===== */
+@media (prefers-contrast: more) {
+  :root {
+    --tilt-scale: 0;
+    --tilt-1: 0deg;
+    --tilt-2: 0deg;
+    --tilt-3: 0deg;
+  }
+}
+:root[data-textures="off"] {
+  --tilt-scale: 0;
+  --tilt-1: 0deg;
+  --tilt-2: 0deg;
+  --tilt-3: 0deg;
+}
+
+/* ===== Mouvement réduit — nothing moves; a timer rings steady, a fold opens at once ===== */
+:root[data-motion="reduce"] *,
+:root[data-motion="reduce"] *::before,
+:root[data-motion="reduce"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
+
+/* ===== Écriture lisible — the handwriting that carries meaning, in the body face ===== */
+:root[data-hand="off"] {
+  --font-hand: var(--font-body);
+}
+/* The felt-tip weight drawn over Patrick Hand would only thicken the body face. */
+:root[data-hand="off"] * {
+  -webkit-text-stroke: 0 !important;
+}

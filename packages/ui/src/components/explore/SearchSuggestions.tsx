@@ -17,7 +17,11 @@ export interface Suggestion {
   /** What picking it would show */
   count?: number;
   onPick: () => void;
-  /** A second way to pick it, as a small red pill — « sans » to rule an ingredient out */
+  /**
+   * A second way to pick it, as a small red pill — « sans » to rule an ingredient out.
+   * `ariaLabel` begins with `label` (« sans porc »), so a reader piloting by voice says what
+   * they see.
+   */
   alt?: { label: string; ariaLabel: string; onPick: () => void };
 }
 
@@ -47,6 +51,12 @@ export interface SearchSuggestionsProps {
   filters?: { label?: string; onOpen: () => void };
   /** The list's accessible name — default « Suggestions » */
   label?: string;
+  /**
+   * Gives the focus back to the field: ArrowUp from the first line, or Escape. Inside the list
+   * the arrows go from line to line (Home and End to either end); the host's field sends
+   * ArrowDown to the first line and announces `summarizeSuggestions()` in a live region.
+   */
+  onBack?: () => void;
   id?: string;
   className?: string;
   style?: CSSProperties;
@@ -58,6 +68,7 @@ export function SearchSuggestions({
   onFree,
   filters,
   label = "Suggestions",
+  onBack,
   id,
   className,
   style,
@@ -66,12 +77,28 @@ export function SearchSuggestions({
   const free = query.trim().length > 0;
   if (!shown.length && !free && !filters) return null;
   return (
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the arrows go from line to line among the region's buttons
     <div
       id={id}
       role="region"
       aria-label={label}
       className={[styles.root, className].filter(Boolean).join(" ")}
       style={style}
+      onKeyDown={(e) => {
+        const lines = [...e.currentTarget.querySelectorAll("button")];
+        const at = lines.indexOf(document.activeElement as HTMLButtonElement);
+        const go = (i: number) => lines[i]?.focus();
+        if (e.key === "ArrowDown") go(Math.min(at + 1, lines.length - 1));
+        else if (e.key === "ArrowUp") {
+          if (at <= 0) onBack?.();
+          else go(at - 1);
+        } else if (e.key === "Home") go(0);
+        else if (e.key === "End") go(lines.length - 1);
+        else if (e.key === "Escape" && onBack) onBack();
+        else return;
+        e.preventDefault();
+        e.stopPropagation();
+      }}
     >
       {shown.map((g) => (
         <div key={g.id} role="group" aria-label={g.title} className={styles.group}>
@@ -140,4 +167,14 @@ export function SearchSuggestions({
       )}
     </div>
   );
+}
+
+/**
+ * What a live region says when the suggestions change: « 4 suggestions sous le champ, flèche bas
+ * pour les parcourir. » — the count only names the filters offered, not the closing lines.
+ */
+export function summarizeSuggestions(groups: SuggestionGroup[]): string {
+  const n = groups.reduce((sum, g) => sum + g.items.length, 0);
+  if (n === 0) return "Aucune suggestion de filtre.";
+  return `${n} suggestion${n > 1 ? "s" : ""} sous le champ, flèche bas pour les parcourir.`;
 }

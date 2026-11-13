@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -23,6 +24,7 @@ import {
   RecipeCard,
   relaxations,
   SearchSuggestions,
+  summarizeSuggestions,
   selectionSize,
   SortMenu,
   tally,
@@ -117,6 +119,9 @@ export function Search({
   const [open, setOpen] = useState<PanelId[]>(["course", "time", "ingredients", "place"]);
   const [placeOpen, setPlaceOpen] = useState<string[]>(["z:southeast-asia"]);
   const [suggesting, setSuggesting] = useState(false);
+  const uid = useId();
+  const fieldId = `${uid}-field`;
+  const listId = `${uid}-list`;
   const [drawer, setDrawer] = useState(false);
 
   /* ----- the reader, the facets, the query ----- */
@@ -508,6 +513,7 @@ export function Search({
         <h1 className={s.h1Search}>Où va-t-on aujourd'hui ?</h1>
         <div className={s.searchField}>
           <Input
+            id={fieldId}
             icon={<Icon icon={IconSearch} />}
             placeholder="Un plat, un pays, un ingrédient…"
             aria-label="Rechercher"
@@ -520,17 +526,29 @@ export function Search({
             }}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === "Escape") setSuggesting(false);
+              else if (e.key === "ArrowDown") {
+                const first = document.getElementById(listId)?.querySelector("button");
+                if (first) {
+                  e.preventDefault();
+                  first.focus();
+                }
+              }
             }}
             style={{ width: "100%" }}
           />
           {suggestions.some((g) => g.items.length) && (
             <SearchSuggestions
+              id={listId}
+              onBack={() => document.getElementById(fieldId)?.focus()}
               className={s.suggestPop}
               groups={suggestions}
               query={query}
               onFree={() => setSuggesting(false)}
             />
           )}
+          <span className={s.srOnly} aria-live="polite">
+            {suggestions.some((g) => g.items.length) ? summarizeSuggestions(suggestions) : ""}
+          </span>
         </div>
       </header>
 

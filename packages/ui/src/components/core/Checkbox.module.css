@@ -49,8 +49,25 @@
   transform: scale(1);
 }
 .check input:focus-visible + .box {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 2px;
+}
+.check[data-disabled] {
+  cursor: default;
+}
+.check[data-disabled] .box {
+  opacity: 0.55;
+}
+/* The hint lines up with the label's text, past the box. */
+.withHint {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hint {
+  padding-left: 30px;
+  font: 13.5px / 1.4 var(--font-body);
+  color: var(--text-muted);
 }
 .struck input:checked ~ .text {
   text-decoration: line-through;
@@ -61,5 +78,24 @@
 @media (pointer: coarse) {
   .check {
     min-height: var(--hit-target);
+  }
+}
+
+/* Windows' forced colors repaint backgrounds: the box draws its state in system colors itself. */
+@media (forced-colors: active) {
+  .box {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background: Canvas;
+  }
+  .box svg {
+    stroke: HighlightText;
+  }
+  .check input:checked + .box {
+    background: Highlight;
+    border-color: Highlight;
+  }
+  .check[data-disabled] .box {
+    border-color: GrayText;
   }
 }

@@ -35,7 +35,7 @@
   text-decoration: line-through var(--ink-300);
 }
 .hidden .sign {
-  color: var(--text-faint);
+  color: var(--text-muted);
 }
 .liftedRow,
 .liftedBlock,
@@ -179,7 +179,7 @@
 .iconButton:focus-visible,
 .menuItem:focus-visible,
 .reset:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -223,7 +223,7 @@
 .moved {
   margin-left: 6px;
   font: 16px/1 var(--font-hand);
-  color: var(--visa-blue);
+  color: var(--visa-blue-text);
   white-space: nowrap;
 }
 .nothing {
@@ -310,7 +310,7 @@
   margin-bottom: 4px;
   border-bottom: 1px dashed var(--line-soft);
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-  color: var(--visa-blue);
+  color: var(--visa-blue-text);
 }
 .menuNum {
   flex: none;

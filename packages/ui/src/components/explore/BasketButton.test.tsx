@@ -7,19 +7,19 @@ const icon = <svg data-testid="icon" />;
 describe("BasketButton", () => {
   it("stands bare when the basket is empty", () => {
     const { container } = render(<BasketButton count={0} icon={icon} />);
-    expect(screen.getByRole("button", { name: "Liste de courses (vide)" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Liste de courses, vide" })).toBeInTheDocument();
     expect(container.querySelector("[aria-hidden='true']")).toBeNull();
   });
 
   it("counts the lines, and puts the count in its name", () => {
     render(<BasketButton count={3} icon={icon} />);
-    const button = screen.getByRole("button", { name: "Liste de courses (3)" });
+    const button = screen.getByRole("button", { name: "Liste de courses, 3 lignes" });
     expect(button).toHaveTextContent("3");
   });
 
   it("reads « 9+ » past nine, while its name keeps the exact count", () => {
     render(<BasketButton count={12} icon={icon} />);
-    const button = screen.getByRole("button", { name: "Liste de courses (12)" });
+    const button = screen.getByRole("button", { name: "Liste de courses, 12 lignes" });
     expect(button).toHaveTextContent("9+");
   });
 

@@ -135,10 +135,8 @@ describe("FacetTree", () => {
     const user = userEvent.setup();
     render(<Tree />);
     await user.click(screen.getByRole("checkbox", { name: /Isan/ }));
-    expect(screen.getByRole("checkbox", { name: /Thaïlande/ })).toHaveAttribute(
-      "aria-checked",
-      "mixed",
-    );
+    // a native box says « partly ticked » through its indeterminate property
+    expect(screen.getByRole("checkbox", { name: /Thaïlande/ })).toBePartiallyChecked();
     await user.click(screen.getByRole("checkbox", { name: /Bangkok/ }));
     expect(screen.getByRole("checkbox", { name: /Thaïlande/ })).toBeChecked();
   });
@@ -149,7 +147,7 @@ describe("FacetTree", () => {
     expect(screen.getByRole("checkbox", { name: /Isan/ })).toBeChecked();
     await user.click(screen.getByRole("checkbox", { name: /Isan/ }));
     expect(screen.getByRole("checkbox", { name: /Bangkok/ })).toBeChecked();
-    expect(screen.getByRole("checkbox", { name: /Asie/ })).toHaveAttribute("aria-checked", "mixed");
+    expect(screen.getByRole("checkbox", { name: /Asie/ })).toBePartiallyChecked();
   });
 
   it("offers a chevron only where a child leads somewhere", async () => {

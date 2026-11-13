@@ -7,6 +7,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { prefersReducedMotion } from "../../display";
 import styles from "./Carousel.module.css";
 
 /**
@@ -115,8 +116,7 @@ export function Carousel({
   const go = (step: number) => {
     const list = strip.current;
     if (!list) return;
-    const reduced =
-      typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = prefersReducedMotion();
     const k = Math.max(0, Math.min(count - 1, state.index + step));
     list.scrollTo({ left: rest(k), behavior: reduced ? "auto" : "smooth" });
   };

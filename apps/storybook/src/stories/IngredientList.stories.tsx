@@ -75,7 +75,8 @@ const meta: Meta<typeof IngredientList> = {
           "the sign the search gives it. `rewrites` tells the steps how to cite it (see the site's step marks).\n\n" +
           "**Choice.** What the reader chose is plain data — `IngredientChoice` `{ picks, off, groupsOff }` keyed by " +
           "`lineKey(group, ref)`. Pass `choice` + `onChoiceChange` to hold it (per recipe, seeded from a diet with " +
-          "`dietChoice`); `selectIngredients` gives the lines it keeps, `choiceSwaps` what the steps must follow.",
+          "`dietChoice`); `selectIngredients` gives the lines it keeps, `choiceSwaps` what the steps must follow." +
+          "\n\n**Accessibility.** An alternative is a button named by what it shows (« Sans poisson : 3 c. à s. sauce soja claire – … »), inside a group named « Autres choix pour : … », so someone piloting by voice says what they read. A removed line is struck through on screen and followed by « (retiré) » for a screen reader. An optional's round button says « Retirer : … » or « Rajouter : … ».",
       },
     },
   },

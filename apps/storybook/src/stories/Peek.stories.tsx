@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { CutGauge, Peek, PeekCard, type PeekSheet } from "@atlas-gourmand/ui";
 import culantroPlate from "../assets/drawings/culantro.jpg";
 import cilantroPlate from "../assets/drawings/cilantro.jpg";
@@ -185,6 +186,20 @@ export const InASentence: Story = {
       <Peek {...args} /> pour qui aime les herbes qui tiennent tête au bouillon.
     </p>
   ),
+  // Keyboard: the card comes out on focus, Escape puts it back, the focus stays on the word.
+  play: async ({ canvasElement }) => {
+    const page = within(document.body);
+    const word = () => within(canvasElement).getByText("ngò gai").closest("[aria-haspopup]");
+    await userEvent.tab();
+    await expect(word()).toHaveFocus();
+    const card = await page.findByRole("dialog", { name: "Aperçu : Ngò gai" });
+    await waitFor(() => expect(card).toBeVisible());
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(page.queryByRole("dialog", { name: "Aperçu : Ngò gai" })).toBeNull(),
+    );
+    await expect(word()).toHaveFocus();
+  },
 };
 
 export const Step: Story = {

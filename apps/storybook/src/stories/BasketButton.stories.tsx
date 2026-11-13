@@ -15,7 +15,8 @@ const meta: Meta<typeof BasketButton> = {
           "vermilion dot counts its **lines** — one per foodstuff, whichever recipes brought it in — so the number " +
           "is what the list shows once it opens.\n\n" +
           "**The dot.** Empty, the basket stands bare. Past nine it reads « 9+ »; its accessible name keeps the exact " +
-          "count (« Liste de courses (12) »), and says « (vide) » when there is none. The dot is not a button: it " +
+          "count in words (« Liste de courses, 12 lignes »), and says « vide » when there is none — the dot is a " +
+          "counter, not a label, so the name doesn't repeat « 9+ ». The dot is not a button: it " +
           "doesn't count toward the one vermilion button a view allows.\n\n" +
           "**The pulse.** When the count grows — a recipe or an encyclopedia sheet just added to the list — the dot " +
           "pulses once, the stamp's landing made small: scaled down to rest, no bounce, nothing under " +

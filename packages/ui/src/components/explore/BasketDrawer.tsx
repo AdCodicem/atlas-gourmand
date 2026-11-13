@@ -85,6 +85,7 @@ export function BasketDrawer({
   };
 
   return (
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- a press on the dialog's backdrop closes it; Escape and the cross do so by keyboard
     <dialog
       ref={ref}
       id={id}

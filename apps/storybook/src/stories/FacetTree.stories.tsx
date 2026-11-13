@@ -27,7 +27,8 @@ const meta: Meta<typeof FacetTree> = {
           "**Unfolding.** A chevron unfolds a row's children, shown only when one of them leads somewhere. A row " +
           "leading nowhere folds away like a `FacetOptions` value. Each zone and country carries its outline " +
           "(`ZONE_OUTLINES`, `COUNTRY_OUTLINES`: a zone's is its aisle's sign).\n\n" +
-          "Under the tree, a `FacetMap` shows where the search goes — it reads, it doesn't click.",
+          "Under the tree, a `FacetMap` shows where the search goes — it reads, it doesn't click." +
+          "\n\n**Accessibility.** A box partly ticked (a descendant is, not the value itself) uses the native `indeterminate` property: screen readers say « partiellement coché ». `aria-checked` on a native box would be ignored.",
       },
     },
   },
@@ -142,10 +143,8 @@ export const PlacesAndMap: Story = {
   },
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await expect(c.getByRole("checkbox", { name: /Thaïlande/ })).toHaveAttribute(
-      "aria-checked",
-      "mixed",
-    );
+    // a native box says « partly ticked » through its indeterminate property
+    await expect(c.getByRole("checkbox", { name: /Thaïlande/ })).toBePartiallyChecked();
     await userEvent.click(c.getByRole("checkbox", { name: /Bangkok/ }));
     await expect(c.getByRole("checkbox", { name: /Thaïlande/ })).toBeChecked();
   },

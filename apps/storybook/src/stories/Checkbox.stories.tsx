@@ -8,7 +8,8 @@ const meta: Meta<typeof Checkbox> = {
     docs: {
       description: {
         component:
-          'Checkbox with a green "customs stamp" tick. `strikeWhenChecked` strikes the label through once checked (shopping list).',
+          'Checkbox with a green "customs stamp" tick. `strikeWhenChecked` strikes the label through once checked (shopping list).' +
+          "\n\n**Accessibility.** The native box stays in the page, out of sight, so it keeps the keyboard and screen reader behavior. `hint` adds a line under the label, tied by `aria-describedby` and never part of the name. `disabled` keeps the state, faded. Under Windows' forced colors the box redraws its state in system colors.",
       },
     },
   },

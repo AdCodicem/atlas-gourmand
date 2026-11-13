@@ -36,47 +36,47 @@
 }
 .red {
   background: var(--visa-red-soft);
-  color: var(--visa-red);
+  color: var(--visa-red-text);
   border-color: color-mix(in oklch, var(--visa-red) 30%, transparent);
 }
 .blue {
   background: var(--visa-blue-soft);
-  color: var(--visa-blue);
+  color: var(--visa-blue-text);
   border-color: color-mix(in oklch, var(--visa-blue) 30%, transparent);
 }
 .green {
   background: var(--visa-green-soft);
-  color: var(--visa-green);
+  color: var(--visa-green-text);
   border-color: color-mix(in oklch, var(--visa-green) 30%, transparent);
 }
 .purple {
   background: var(--visa-purple-soft);
-  color: var(--visa-purple);
+  color: var(--visa-purple-text);
   border-color: color-mix(in oklch, var(--visa-purple) 30%, transparent);
 }
 .sepia {
   background: var(--visa-sepia-soft);
-  color: var(--visa-sepia);
+  color: var(--visa-sepia-text);
   border-color: color-mix(in oklch, var(--visa-sepia) 30%, transparent);
 }
 .teal {
   background: var(--visa-teal-soft);
-  color: var(--visa-teal);
+  color: var(--visa-teal-text);
   border-color: color-mix(in oklch, var(--visa-teal) 30%, transparent);
 }
 .rust {
   background: var(--visa-rust-soft);
-  color: var(--visa-rust);
+  color: var(--visa-rust-text);
   border-color: color-mix(in oklch, var(--visa-rust) 30%, transparent);
 }
 .black {
   background: var(--visa-black-soft);
-  color: var(--visa-black);
+  color: var(--visa-black-text);
   border-color: color-mix(in oklch, var(--visa-black) 30%, transparent);
 }
 .bordeaux {
   background: var(--visa-bordeaux-soft);
-  color: var(--visa-bordeaux);
+  color: var(--visa-bordeaux-text);
   border-color: color-mix(in oklch, var(--visa-bordeaux) 30%, transparent);
 }
 .selected {
@@ -95,5 +95,15 @@
     content: "";
     position: absolute;
     inset: -7px 0;
+  }
+}
+
+/* Windows' forced colors repaint backgrounds: a state drawn by a fill is redrawn in system colors. */
+@media (forced-colors: active) {
+  .selected {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
   }
 }

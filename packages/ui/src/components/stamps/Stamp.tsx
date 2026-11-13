@@ -3,6 +3,7 @@ import styles from "./Stamp.module.css";
 import { STAMP_MOTIFS, resolveCuratedMotifId, lookupCountryMap, type StampMotifId } from "./motifs";
 import { normalizeName } from "../../countryIndex";
 import { hashStr } from "../../seed";
+import { tiltRotate } from "../../display";
 
 export type StampShape =
   | "round"
@@ -508,7 +509,7 @@ export function Stamp({
         maxWidth: "100%",
         aspectRatio: `${vw} / ${vh}`,
         color: INKS[ink] ?? ink,
-        transform: tilt ? `rotate(${tilt}deg)` : undefined,
+        transform: tilt ? tiltRotate(tilt) : undefined,
         ...style,
       }}
     >

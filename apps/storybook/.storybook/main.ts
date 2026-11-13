@@ -11,6 +11,7 @@ const config: StorybookConfig = {
       options: { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } } },
     },
     "@storybook/addon-vitest",
+    "@storybook/addon-a11y",
   ],
   framework: { name: "@storybook/react-vite", options: {} },
   viteFinal: async (viteConfig) => {

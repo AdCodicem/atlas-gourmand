@@ -73,7 +73,7 @@ describe("Photo", () => {
     expect(upright.object?.style.transform ?? "").not.toContain("rotate");
     const pasted = photo({ image: "/lake.jpg", width: 420, tilt: -1.5 });
     expect(pasted.figure.style.width).toBe("420px");
-    expect(pasted.object?.style.transform).toBe("rotate(-1.5deg)");
+    expect(pasted.object?.style.transform).toBe("rotate(calc(-1.5deg * var(--tilt-scale, 1)))");
   });
 
   it("writes the handwritten caption on the page, below the pasted object", () => {
@@ -86,7 +86,7 @@ describe("Photo", () => {
     const angle = (el: Element | null) =>
       el?.querySelector("figcaption > span")?.getAttribute("style");
     expect(angle(figure)).toBe(angle(photo({ caption: LAKE }).figure));
-    expect(angle(figure)).toMatch(/rotate\(-?\d(\.\d)?deg\)/);
+    expect(angle(figure)).toMatch(/rotate\(calc\(-?\d(\.\d)?deg \* var\(--tilt-scale, 1\)\)\)/);
   });
 
   describe("fasteners", () => {

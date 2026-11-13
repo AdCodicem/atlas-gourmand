@@ -27,6 +27,7 @@ export function Home({
           <div className={s.heroSearch}>
             <Input
               icon={<Icon icon={IconSearch} />}
+              aria-label="Rechercher une recette"
               placeholder="Un plat, un pays, une envie…"
               style={{ flex: "1 1 200px", minWidth: 0 }}
             />

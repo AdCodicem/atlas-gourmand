@@ -379,6 +379,11 @@
     display: none;
   }
 }
+/* The same under the accessible display's « Matières retirées ». */
+:root[data-textures="off"] .wear,
+:root[data-textures="off"] .crumple {
+  display: none;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .cam,

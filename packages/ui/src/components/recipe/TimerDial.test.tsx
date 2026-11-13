@@ -18,8 +18,8 @@ describe("TimerDial", () => {
     const user = userEvent.setup();
     const onApply = vi.fn();
     render(<TimerDial value={600} onApply={onApply} onCancel={vi.fn()} />);
-    await user.click(screen.getByRole("button", { name: "Ajouter 15 min" }));
-    await user.click(screen.getByRole("button", { name: "Retirer 1 min" }));
+    await user.click(screen.getByRole("button", { name: "+15 min" }));
+    await user.click(screen.getByRole("button", { name: "−1 min" }));
     expect(field()).toHaveValue("24:00");
     await user.click(screen.getByRole("button", { name: "Valider" }));
     expect(onApply).toHaveBeenCalledWith(1440);
@@ -28,9 +28,9 @@ describe("TimerDial", () => {
   it("disables the minus buttons at zero", async () => {
     const user = userEvent.setup();
     render(<TimerDial value={30} onApply={vi.fn()} onCancel={vi.fn()} />);
-    await user.click(screen.getByRole("button", { name: "Retirer 15 min" }));
+    await user.click(screen.getByRole("button", { name: "−15 min" }));
     expect(field()).toHaveValue("0:00");
-    expect(screen.getByRole("button", { name: "Retirer 1 min" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "−1 min" })).toBeDisabled();
   });
 
   it("takes a time typed by hand", async () => {

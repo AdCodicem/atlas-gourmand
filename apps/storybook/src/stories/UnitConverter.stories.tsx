@@ -36,7 +36,8 @@ const meta: Meta<typeof UnitConverter> = {
           "two graduations), a gas mark by its Fahrenheit definition. « ≈ » precedes anything " +
           "the page can't vouch for to the gram: a household measure, a density, a rounding " +
           "more than 2 % off. The fan-oven box takes 20 °C off — never off a gas mark.\n\n" +
-          "The quantity reads the way a recipe writes it: « 1,5 », « ¾ », « 1 ½ », « 3/4 ».",
+          "The quantity reads the way a recipe writes it: « 1,5 », « ¾ », « 1 ½ », « 3/4 »." +
+          "\n\n**Accessibility.** `titleAs` sets the title's heading level so it fits the page's outline (`h2` on the Conversions screen, under its `h1`). The result is an `<output>` read out politely as it changes.",
       },
     },
   },

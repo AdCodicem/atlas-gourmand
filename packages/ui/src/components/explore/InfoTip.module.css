@@ -26,7 +26,7 @@
   stroke-linejoin: round;
 }
 .sign:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 1px;
 }
 /* Ink on paper, like the footer: an inverted block, not a floating glass panel. */

@@ -39,7 +39,9 @@ describe("StoryCard", () => {
     const c = render(<StoryCard place="Fès">{STORY}</StoryCard>).container;
     expect(fingerprint(a)).toEqual(fingerprint(b));
     expect(fingerprint(a)).not.toEqual(fingerprint(c));
-    expect(fingerprint(a).angle).toMatch(/rotate\(-?\d(\.\d)?deg\)/);
+    expect(fingerprint(a).angle).toMatch(
+      /rotate\(calc\(-?\d(\.\d)?deg \* var\(--tilt-scale, 1\)\)\)/,
+    );
   });
 
   it("cuts the sheet with a torn edge, bitten deeper on the left", () => {
@@ -68,7 +70,9 @@ describe("StoryCard", () => {
 
   it("lets an explicit `tilt` override, `0` laying the sheet straight", () => {
     const tilted = render(<StoryCard tilt={-3}>{STORY}</StoryCard>).container;
-    expect(tilted.querySelector("aside")?.getAttribute("style")).toContain("rotate(-3deg)");
+    expect(tilted.querySelector("aside")?.getAttribute("style")).toContain(
+      "rotate(calc(-3deg * var(--tilt-scale, 1)))",
+    );
     const straight = render(<StoryCard tilt={0}>{STORY}</StoryCard>).container;
     expect(straight.querySelector("aside")?.getAttribute("style") ?? "").not.toContain("rotate");
   });

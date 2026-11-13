@@ -242,7 +242,8 @@ describe("IngredientList", () => {
       />,
     );
     // readable without clicking anything: the type, the quantity scaled, the comment
-    const take = screen.getByRole("button", { name: "Prendre : 1 c. à c. piment de Cayenne" });
+    // named by what it shows, so a reader piloting by voice says what they read
+    const take = screen.getByRole("button", { name: /^Plus fort : 1 c\. à c\. piment de Cayenne/ });
     expect(take).toHaveTextContent(
       "Plus fort : 1 c. à c. piment de Cayenne – une chaleur qui dure",
     );
@@ -253,7 +254,7 @@ describe("IngredientList", () => {
     // the line now reads the alternative, and the recipe's own goes under it with its comment
     expect(screen.getByText("piment de Cayenne")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Prendre : 2 c. à c. piment d'Espelette" }),
+      screen.getByRole("button", { name: /^La recette : 2 c\. à c\. piment d'Espelette/ }),
     ).toHaveTextContent("La recette : 2 c. à c. piment d'Espelette – doux et fruité");
   });
 
@@ -272,7 +273,7 @@ describe("IngredientList", () => {
       />,
     );
     // the alternative inherits the ingredient's quantity
-    expect(screen.getByRole("button", { name: /Prendre/ })).toHaveTextContent(
+    expect(screen.getByRole("button", { name: /^À défaut/ })).toHaveTextContent(
       "À défaut : 3 c. à s. sauce soja claire",
     );
   });

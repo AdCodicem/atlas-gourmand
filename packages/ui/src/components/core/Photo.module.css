@@ -352,3 +352,15 @@
     color: var(--text-body);
   }
 }
+/* The same under the accessible display's « Matières retirées ». */
+:root[data-textures="off"] .crumple,
+:root[data-textures="off"] .fibers,
+:root[data-textures="off"] .age {
+  display: none;
+}
+:root[data-textures="off"] .photo[data-postcard] .print {
+  filter: none;
+}
+:root[data-textures="off"] .printed {
+  color: var(--text-body);
+}

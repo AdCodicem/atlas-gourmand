@@ -52,7 +52,8 @@ const meta: Meta<typeof AtlasMap> = {
           "medium, it switches to 16/9; narrow, it becomes a 4/3 and drops the labels to keep only the pins.\n\n" +
           "**Voice**: dish names keep their language and diacritics on the labels; " +
           "level labels are in sentence case (« Amériques », « Viêt Nam »), never uppercase — " +
-          "uppercase is reserved for stamps.",
+          "uppercase is reserved for stamps." +
+          "\n\n**Accessibility.** A pin's name begins with the label written on the map (« Việt Nam, 6 recettes »); « +5 » is a counter, not a label, and the name gives the count in words. The drawn pin is 18 × 24, and its hit area reaches 24 px with an `::after` without growing the drawing. Where pins crowd (a region's recipes), the host lists the same recipes beside the map, as the Map screen does. The focus ring goes on the drawing and its label, not on the button's box.",
       },
     },
   },

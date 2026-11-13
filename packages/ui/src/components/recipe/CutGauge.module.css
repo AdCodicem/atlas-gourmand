@@ -78,3 +78,13 @@
     opacity: 1;
   }
 }
+/* The same under the accessible display's « Contraste renforcé ». */
+:root[data-contrast="more"] .hatch,
+:root[data-contrast="more"] .dim,
+:root[data-contrast="more"] .rappel,
+:root[data-contrast="more"] .tolerance {
+  stroke: var(--text-body);
+}
+:root[data-contrast="more"] .faint {
+  opacity: 1;
+}

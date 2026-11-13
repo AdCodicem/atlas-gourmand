@@ -203,7 +203,8 @@ export function IngredientList({
           key={vi}
           type="button"
           className={styles.option}
-          aria-label={`Prendre : ${what}`}
+          // No aria-label: named by what it shows — « Sans poisson : 3 c. à s. sauce soja claire
+          // – … » — so a reader piloting by voice says what they read; the group says it's a choice.
           onClick={() => update({ ...sel, picks: { ...sel.picks, [k]: vi } })}
         >
           {optionIcon && (
@@ -237,6 +238,8 @@ export function IngredientList({
             {qtyCell(s)} <span className={styles.name}>{nameOf(ing, label)}</span>
             {comments(ing)}
             {raw.optional && <em className={styles.optional}> facultatif</em>}
+            {/* The strike is seen; a screen reader hears it said. */}
+            {removed && <span className={styles.sr}> (retiré)</span>}
           </span>
           {raw.optional && !groupOff && (
             <button

@@ -18,7 +18,7 @@ export interface BasketButtonProps extends Omit<
   count: number;
   /** The basket icon (Lucide `ShoppingBasket`) — the package ships no icon of its own */
   icon: ReactNode;
-  /** Accessible name, default « Liste de courses » — the count is added to it */
+  /** Accessible name, default « Liste de courses » — the count is added to it (« , 3 lignes ») */
   label?: string;
 }
 
@@ -40,13 +40,15 @@ export function BasketButton({
   }, [count]);
 
   const shown = count > 9 ? "9+" : String(count);
-  const name = count > 0 ? `${label} (${count})` : `${label} (vide)`;
+  // The dot is a counter, not a label: the name says the exact count in words.
+  const name = count > 0 ? `${label}, ${count} ligne${count > 1 ? "s" : ""}` : `${label}, vide`;
   return (
     <button
       type="button"
       className={`${styles.button}${className ? ` ${className}` : ""}`}
       aria-label={name}
       title={name}
+      data-a11y-counter={count > 0 || undefined}
       {...rest}
     >
       {icon}

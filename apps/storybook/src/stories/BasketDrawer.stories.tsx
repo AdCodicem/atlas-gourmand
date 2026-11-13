@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import {
   addToBasket,
   BasketDrawer,
@@ -117,6 +118,20 @@ type Story = StoryObj<typeof BasketDrawer>;
 export const FromTheBasket: Story = {
   name: "From the basket button",
   render: () => <Demo start={addToBasket([], PHO, opts)} />,
+  // Keyboard: the drawer takes the focus and, closed, gives it back to the basket. (Escape is
+  // the browser's own on a modal dialog: a scripted key can't press it, the cross stands in.)
+  play: async ({ canvasElement }) => {
+    const basket = within(canvasElement).getByRole("button", { name: /^Liste de courses/ });
+    basket.focus();
+    await userEvent.keyboard("{Enter}");
+    const drawer = await within(document.body).findByRole("dialog");
+    await waitFor(() => expect(drawer.contains(document.activeElement)).toBe(true));
+    within(drawer)
+      .getByRole("button", { name: /Fermer/ })
+      .focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(basket).toHaveFocus());
+  },
 };
 
 export const EmptyBasket: Story = {

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { App } from "./App";
 
 const meta: Meta<typeof App> = {
@@ -38,3 +39,81 @@ export default meta;
 type Story = StoryObj<typeof App>;
 
 export const Mockup: Story = {};
+
+/** The visible one among the elements a query found — the header shows the menu or the burger. */
+const shown = <T extends HTMLElement>(els: T[]) => els.find((el) => el.checkVisibility())!;
+
+export const KeyboardNavigation: Story = {
+  name: "Keyboard navigation",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The keyboard's route through the site: the skip link first, straight to the heading; the arrows " +
+          "from the search field into its suggestions and back; a new screen takes the focus on its heading " +
+          "and names the tab; the « Affichage accessible » switch turns its four settings on, then off.",
+      },
+    },
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    const root = document.documentElement;
+    const burger = () => canvas.queryByRole("button", { name: /Ouvrir le menu|Fermer le menu/ });
+    const openMenu = async () => {
+      const b = burger();
+      if (b?.checkVisibility() && b.getAttribute("aria-expanded") !== "true")
+        await userEvent.click(b);
+    };
+
+    await step("The skip link is the first stop and lands on the heading", async () => {
+      await userEvent.tab();
+      await expect(canvas.getByRole("link", { name: "Aller au contenu" })).toHaveFocus();
+      await userEvent.keyboard("{Enter}");
+      await expect(canvas.getByRole("heading", { level: 1 })).toHaveFocus();
+    });
+
+    await step("The arrows go from the search field into its suggestions and back", async () => {
+      if (burger()?.checkVisibility()) await openMenu();
+      else await userEvent.click(canvas.getByRole("button", { name: "Rechercher" }));
+      const field = shown(canvas.getAllByRole("searchbox", { name: "Rechercher une recette" }));
+      await userEvent.click(field);
+      await userEvent.type(field, "pho");
+      const list = await canvas.findByRole("region", { name: "Suggestions" });
+      await userEvent.keyboard("{ArrowDown}");
+      await waitFor(() => expect(list.contains(document.activeElement)).toBe(true));
+      await userEvent.keyboard("{ArrowUp}");
+      await expect(field).toHaveFocus();
+      await userEvent.clear(field);
+      // Escape folds the list, then the field (wide) — or the burger menu (narrow)
+      await userEvent.keyboard("{Escape}{Escape}");
+    });
+
+    await step("A new screen takes the focus on its heading and names the tab", async () => {
+      await openMenu();
+      const nav = shown(canvas.getAllByRole("navigation", { name: "Menu principal" }));
+      await userEvent.click(within(nav).getByRole("button", { name: "Carte" }));
+      const h1 = await canvas.findByRole("heading", { level: 1, name: "La carte du carnet" });
+      await waitFor(() => expect(h1).toHaveFocus());
+      await expect(document.title).toBe("La carte · Atlas Gourmand");
+      await openMenu();
+      const again = shown(canvas.getAllByRole("navigation", { name: "Menu principal" }));
+      await expect(within(again).getByRole("button", { name: "Carte" })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+    });
+
+    await step("The accessible display's switch turns its four settings on, then off", async () => {
+      await openMenu();
+      const wasOn = root.getAttribute("data-hand") === "off";
+      const toggle = shown(canvas.getAllByRole("button", { name: "Affichage accessible" }));
+      await userEvent.click(toggle);
+      await expect(root.getAttribute("data-contrast")).toBe(wasOn ? null : "more");
+      await expect(root.getAttribute("data-motion")).toBe(wasOn ? null : "reduce");
+      await expect(toggle).toHaveAttribute("aria-pressed", wasOn ? "false" : "true");
+      // back as it was, for the stories that follow
+      await userEvent.click(toggle);
+      await expect(root.getAttribute("data-hand")).toBe(wasOn ? "off" : null);
+    });
+  },
+};

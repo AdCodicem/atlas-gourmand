@@ -3,7 +3,7 @@ import { render, screen, within } from "@testing-library/react";
 import { Carousel } from "./Carousel";
 
 const cards = ["Recaíto", "Sauce chadon beni", "Phở bò"].map((t) => (
-  <a key={t} href="#">
+  <a key={t} href={`/recettes/${t}`}>
     {t}
   </a>
 ));

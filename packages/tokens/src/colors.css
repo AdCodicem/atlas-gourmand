@@ -8,7 +8,7 @@
   /* ===== Base — inks (text) ===== */
   --ink-900: #2b2620; /* main ink */
   --ink-700: #4c4335; /* secondary ink */
-  --ink-500: #7c6f5a; /* muted sepia */
+  --ink-500: #746853; /* muted sepia — 4.7:1 on the page, 5.2:1 on a card */
   --ink-300: #b3a78c; /* faded, watermarks */
 
   /* ===== Stamp inks — same lightness/chroma, varied hues ===== */
@@ -32,6 +32,19 @@
   --visa-rust-soft: oklch(94% 0.022 50);
   --visa-black-soft: oklch(94% 0.006 60);
   --visa-bordeaux-soft: oklch(94% 0.02 10);
+
+  /* Text inks — the same hues three points darker, for words written in a visa ink: on the
+     paper or on the ink's own soft tint they read at 4.5:1 or more, where the stamp inks at
+     52 % stop just short. Stamps, rules and fills keep the stamp inks. */
+  --visa-red-text: oklch(49% 0.13 33);
+  --visa-blue-text: oklch(49% 0.1 240);
+  --visa-green-text: oklch(49% 0.1 145);
+  --visa-purple-text: oklch(49% 0.1 310);
+  --visa-sepia-text: oklch(49% 0.065 63);
+  --visa-teal-text: oklch(49% 0.09 200);
+  --visa-rust-text: oklch(49% 0.115 50);
+  --visa-black-text: var(--visa-black);
+  --visa-bordeaux-text: var(--visa-bordeaux);
 
   /* ===== Lines & borders ===== */
   --line-soft: #dccfae; /* subtle rules */
@@ -58,5 +71,7 @@
 
   --border-soft: var(--line-soft);
   --border-ink: var(--line-ink);
-  --focus-ring: oklch(52% 0.1 240 / 0.45);
+  /* Opaque passport blue: 4.7:1 on the page, 3.5:1 on kraft — a translucent ring fell to 1.5:1. */
+  --focus-ring: var(--visa-blue);
+  --focus-ring-width: 2px;
 }

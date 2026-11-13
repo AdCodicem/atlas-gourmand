@@ -146,27 +146,18 @@ export function Recipe({
 
   return (
     <main className={s.container}>
-      <nav className={s.crumbs}>
-        <a
-          href="#"
-          onClick={(e) => {
-            e.preventDefault();
-            go("home");
-          }}
-        >
+      <nav className={s.crumbs} aria-label="Fil d'Ariane">
+        <button type="button" className={s.crumbLink} onClick={() => go("home")}>
           Accueil
-        </a>{" "}
-        /{" "}
-        <a
-          href="#"
-          onClick={(e) => {
-            e.preventDefault();
-            go("explore");
-          }}
-        >
+        </button>{" "}
+        <span aria-hidden="true">/</span>{" "}
+        <button type="button" className={s.crumbLink} onClick={() => go("explore")}>
           {card.country}
-        </a>{" "}
-        / <span lang={card.lang}>{card.title}</span>
+        </button>{" "}
+        <span aria-hidden="true">/</span>{" "}
+        <span lang={card.lang} aria-current="page">
+          {card.title}
+        </span>
       </nav>
 
       <header className={s.recipeHead}>
@@ -409,16 +400,9 @@ export function Recipe({
                 </ul>
               </>
             )}
-            <a
-              href="#"
-              className={s.asideLink}
-              onClick={(e) => {
-                e.preventDefault();
-                go("convert");
-              }}
-            >
+            <button type="button" className={s.asideLink} onClick={() => go("convert")}>
               Tu mesures en cups ou au verre à moutarde ? Le convertisseur
-            </a>
+            </button>
           </Card>
           <Card dashed tilt={-1} className={s.recipeTip}>
             <span className={s.tip}>

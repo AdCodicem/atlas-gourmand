@@ -21,7 +21,7 @@ export function Explore({ go }: { go: (s: ScreenId) => void }) {
           toi.
         </p>
       </header>
-      <div className={s.chipRow}>
+      <div className={s.chipRow} role="group" aria-label="Filtrer par zone">
         <Tag
           icon={<Icon icon={IconWorld} />}
           selected={sel === "all"}
@@ -35,7 +35,10 @@ export function Explore({ go }: { go: (s: ScreenId) => void }) {
           </Tag>
         ))}
       </div>
-      <section className={s.passport}>
+      <section className={s.passport} aria-labelledby="passport-title">
+        <h2 id="passport-title" className={s.srOnly}>
+          Les tampons
+        </h2>
         <div className={s.badgeGrid}>
           {list.map((c) => (
             <ExplorerBadge key={c.countryCode} {...c} explored={!!c.count} />

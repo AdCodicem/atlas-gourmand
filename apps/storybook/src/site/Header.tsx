@@ -1,7 +1,18 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { IconAdjustmentsHorizontal, IconMenu2, IconSearch, IconX } from "@tabler/icons-react";
+import {
+  IconAccessible,
+  IconAdjustmentsHorizontal,
+  IconMenu2,
+  IconSearch,
+  IconX,
+} from "@tabler/icons-react";
 import { ShoppingBasket } from "lucide-react";
-import { BasketButton } from "@atlas-gourmand/ui";
+import {
+  BasketButton,
+  DEFAULT_DISPLAY,
+  isFullyAccessible,
+  type DisplayPrefs,
+} from "@atlas-gourmand/ui";
 import { Icon } from "../icons";
 import s from "./site.module.css";
 
@@ -51,6 +62,8 @@ export function Header({
   basketOpen,
   onBasket,
   search,
+  display,
+  onDisplay,
 }: {
   active: ScreenId;
   onNav: (s: ScreenId) => void;
@@ -61,7 +74,21 @@ export function Header({
   onBasket: () => void;
   /** The search field, laid over the links from the magnifier, and at the head of the burger menu */
   search: (slot: HeaderSearchSlot) => ReactNode;
+  /** The accessible display's four settings — the switch turns them all on, or all off */
+  display: DisplayPrefs;
+  onDisplay: (prefs: DisplayPrefs) => void;
 }) {
+  // All four on: pressed; some of them (set in the profile): half-pressed. A press turns them all
+  // on, or all off once they all are.
+  const allOn = isFullyAccessible(display);
+  const someOn = Object.values(display).some(Boolean);
+  const displayPressed = allOn ? true : someOn ? ("mixed" as const) : false;
+  const flipDisplay = () =>
+    onDisplay(
+      allOn
+        ? DEFAULT_DISPLAY
+        : { highContrast: true, plainPaper: true, reducedMotion: true, readableHand: true },
+    );
   const [open, setOpen] = useState(false);
   // Wide screens: the magnifier unfolds the field over the links, the header keeps its width.
   const [searching, setSearching] = useState(false);
@@ -90,38 +117,45 @@ export function Header({
   return (
     <header className={s.header}>
       <div className={`${s.container} ${s.headerBar}`}>
-        <a
-          href="#"
+        {/* In-memory navigation: buttons, the active screen said by aria-current. */}
+        <button
+          type="button"
           className={s.brand}
-          onClick={(e) => {
-            e.preventDefault();
-            go("home");
-          }}
+          aria-current={active === "home" ? "page" : undefined}
+          onClick={() => go("home")}
         >
           <span className={s.brandName}>Atlas Gourmand</span>
           <span className={s.brandTag}>carnet de recettes du monde</span>
-        </a>
+        </button>
         {searching ? (
           <div className={s.headerSearch} role="search">
             {search({ onDone: () => setSearching(false), onClose: closeSearch, autoFocus: true })}
           </div>
         ) : (
-          <nav className={s.nav}>
+          <nav className={s.nav} aria-label="Menu principal">
             {ITEMS.map(([id, label]) => (
-              <a
+              <button
                 key={id}
-                href="#"
+                type="button"
                 className={`${s.navLink}${active === id ? ` ${s.navLinkOn}` : ""}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  go(id);
-                }}
+                aria-current={active === id ? "page" : undefined}
+                onClick={() => go(id)}
               >
                 {label}
-              </a>
+              </button>
             ))}
           </nav>
         )}
+        <button
+          type="button"
+          className={`${s.displayToggle}${someOn ? ` ${s.displayToggleOn}` : ""}`}
+          aria-pressed={displayPressed}
+          aria-label="Affichage accessible"
+          title="Affichage accessible"
+          onClick={flipDisplay}
+        >
+          <Icon icon={IconAccessible} size={22} />
+        </button>
         {!searching && (
           <button
             id={SEARCH_TOGGLE_ID}
@@ -164,33 +198,43 @@ export function Header({
         <div id="ag-nav-drawer" className={s.drawer}>
           <div className={`${s.container} ${s.drawerSearch}`} role="search">
             {search({ onDone: () => setOpen(false) })}
-            <a
-              href="#"
+            <button
+              type="button"
               className={`${s.drawerLink} ${s.drawerFilters}${active === "search" ? ` ${s.drawerLinkOn}` : ""}`}
-              onClick={(e) => {
-                e.preventDefault();
-                go("search");
-              }}
+              aria-current={active === "search" ? "page" : undefined}
+              onClick={() => go("search")}
             >
               <Icon icon={IconAdjustmentsHorizontal} size={20} />
               Recherche avancée
-            </a>
+            </button>
           </div>
-          <nav className={s.container}>
+          <nav className={s.container} aria-label="Menu principal">
             {ITEMS.map(([id, label]) => (
-              <a
+              <button
                 key={id}
-                href="#"
+                type="button"
                 className={`${s.drawerLink}${active === id ? ` ${s.drawerLinkOn}` : ""}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  go(id);
-                }}
+                aria-current={active === id ? "page" : undefined}
+                onClick={() => go(id)}
               >
                 {label}
-              </a>
+              </button>
             ))}
           </nav>
+          <div className={`${s.container} ${s.drawerDisplay}`}>
+            <button
+              type="button"
+              className={`${s.drawerLink} ${s.drawerFilters}${someOn ? ` ${s.drawerLinkOn}` : ""}`}
+              aria-pressed={displayPressed}
+              onClick={flipDisplay}
+            >
+              <Icon icon={IconAccessible} size={20} />
+              Affichage accessible
+              <span className={s.drawerState} aria-hidden="true">
+                {allOn ? "activé" : someOn ? "en partie" : "désactivé"}
+              </span>
+            </button>
+          </div>
         </div>
       )}
     </header>

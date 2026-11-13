@@ -13,7 +13,8 @@
     "./typography.css": "./src/typography.css",
     "./spacing.css": "./src/spacing.css",
     "./effects.css": "./src/effects.css",
-    "./base.css": "./src/base.css"
+    "./base.css": "./src/base.css",
+    "./accessible.css": "./src/accessible.css"
   },
   "sideEffects": true
 }

@@ -102,7 +102,7 @@
   color: var(--positive);
 }
 .input:focus-visible + .box {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 2px;
 }
 .sign {
@@ -199,13 +199,22 @@
   color: var(--text-on-ink);
 }
 .pill:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 2px;
 }
 .pill .count {
   min-width: 0;
   color: inherit;
   opacity: 0.75;
+}
+/* « Contraste renforcé »: the count reads at full ink, 7:1. */
+@media (prefers-contrast: more) {
+  .pill .count {
+    opacity: 1;
+  }
+}
+:root[data-contrast="more"] .pill .count {
+  opacity: 1;
 }
 
 .empty {
@@ -228,5 +237,30 @@
   }
   .clip {
     animation-delay: 0s;
+  }
+}
+
+/* Windows' forced colors repaint backgrounds: a state drawn by a fill is redrawn in system colors. */
+@media (forced-colors: active) {
+  .box {
+    forced-color-adjust: none;
+    background: Canvas;
+    border-color: CanvasText;
+    color: HighlightText;
+  }
+  .box[data-state="on"] {
+    background: Highlight;
+    border-color: Highlight;
+  }
+  .box[data-state="some"] {
+    background: Canvas;
+    border-color: Highlight;
+    color: Highlight;
+  }
+  .pill[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
   }
 }

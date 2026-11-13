@@ -245,11 +245,10 @@ export function TimerDial({ value, step, onApply, onCancel, className, style }: 
             key={d}
             type="button"
             className={styles.step}
-            aria-label={`Retirer ${-d} min`}
             disabled={draft === 0}
             onClick={() => setDraft(draft + d * 60)}
           >
-            −{-d}
+            {/* Named by what it shows, « −15 min »: the unit sits under the number. */}−{-d}{" "}
             <span className={styles.unit}>min</span>
           </button>
         ))}
@@ -272,11 +271,9 @@ export function TimerDial({ value, step, onApply, onCancel, className, style }: 
             key={d}
             type="button"
             className={styles.step}
-            aria-label={`Ajouter ${d} min`}
             onClick={() => setDraft(draft + d * 60)}
           >
-            +{d}
-            <span className={styles.unit}>min</span>
+            +{d} <span className={styles.unit}>min</span>
           </button>
         ))}
       </div>

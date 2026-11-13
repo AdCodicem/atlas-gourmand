@@ -28,6 +28,12 @@
   box-shadow: var(--shadow-lift);
   transform: translateY(-2px);
 }
+/* Reduced motion: the card still lifts by its shadow, it no longer moves. */
+@media (prefers-reduced-motion: reduce) {
+  .rcard:hover {
+    transform: none;
+  }
+}
 .img {
   position: relative;
   height: 160px;
@@ -61,7 +67,7 @@
   bottom: 8px;
   font: 20px var(--font-hand);
   color: var(--accent);
-  transform: rotate(-4deg);
+  transform: rotate(calc(-4deg * var(--tilt-scale, 1)));
   pointer-events: none;
 }
 .stamp {
