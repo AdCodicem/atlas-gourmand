@@ -62,12 +62,12 @@
   top: 12px;
 }
 
-/* The navigation is in memory: its entries are buttons dressed as the links they were. */
+/* Every page has a real address: its entries are links (followed in memory by the mockup's router,
+   see routes.tsx), « Voir les recettes » a button that searches. They share one reset. */
 .brand,
 .navLink,
 .drawerLink,
 .asideLink,
-.crumbLink,
 .encyclopediaTab,
 .seeAll {
   appearance: none;
@@ -78,16 +78,13 @@
   cursor: pointer;
   text-align: left;
 }
-.crumbLink {
-  padding: 0;
-  font: inherit;
-  color: var(--visa-blue-text);
-  text-decoration: underline;
-  text-decoration-color: color-mix(in oklch, var(--visa-blue-text) 40%, transparent);
-  text-underline-offset: 3px;
-}
-.crumbLink:hover {
-  color: var(--accent);
+/* Links drawn as tiles and rows: no underline, and the box a button had. */
+.encyclopediaEntry,
+.cutPiece,
+.familyCard,
+.familyFoldRow {
+  text-decoration: none;
+  box-sizing: border-box;
 }
 .asideLink {
   width: 100%;
@@ -1027,10 +1024,9 @@
 }
 
 /* ===== Recipe ===================================================== */
+/* The trail (`Breadcrumb`) above a recipe or a sheet: the component draws it, the page spaces it. */
 .crumbs {
   padding-block: 16px 8px;
-  font: 13.5px var(--font-body);
-  color: var(--text-muted);
 }
 /* No stamp at the top of a recipe: it is earned at the bottom of the page
    (StampAction), and a stamp already sitting here would empty the gesture of

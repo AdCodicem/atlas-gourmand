@@ -1,4 +1,5 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
+import { useHeadingLevel, type HeadingLevel } from "../core/heading";
 import styles from "./StoryCard.module.css";
 import {
   Attachments,
@@ -61,6 +62,8 @@ export interface StoryCardProps {
   attachAngle?: number;
   /** Rotation in degrees — an object "pasted into the journal". Defaults to a deterministic tilt ≤ 1.2°; `0` lays the sheet straight. */
   tilt?: number;
+  /** Forces the heading's level — default: its `Section`'s */
+  headingLevel?: HeadingLevel;
   style?: CSSProperties;
 }
 
@@ -109,8 +112,10 @@ export function StoryCard({
   attachFinish = "translucent",
   attachAngle,
   tilt,
+  headingLevel,
   style,
 }: StoryCardProps) {
+  const Title = `h${useHeadingLevel(headingLevel)}` as const;
   /* useId() punctuates its identifier (":r0:", "«r0»" depending on the React
      version): unreadable in a CSS url(), so only the alphanumerics are kept. */
   const fid = `sc${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
@@ -127,10 +132,10 @@ export function StoryCard({
       <div className={styles.sheet}>
         <div className={styles.paper} style={{ clipPath: tornEdge(seed) }}>
           <div className={styles.inner}>
-            <h3 className={styles.title}>
+            <Title className={styles.title}>
               {icon}
               {title}
-            </h3>
+            </Title>
             <div className={styles.ruled}>
               <p className={`${styles.body} ${hand ? styles.hand : styles.serif}`}>{children}</p>
               {place && <div className={styles.byline}>— {place}</div>}

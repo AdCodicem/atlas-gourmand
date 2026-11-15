@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { useHeadingLevel, type HeadingLevel } from "../core/heading";
 import type { TagInk } from "../core/Tag";
 import btn from "../core/Button.module.css";
 import styles from "./AddressBook.module.css";
@@ -49,6 +50,8 @@ export interface AddressBookProps {
    * default: the French disclosure; `false` to remove it (only if it is said elsewhere)
    */
   disclosure?: ReactNode | false;
+  /** Forces the heading's level — default: its `Section`'s */
+  headingLevel?: HeadingLevel;
   className?: string;
   style?: CSSProperties;
 }
@@ -66,9 +69,11 @@ export function AddressBook({
   linkLabel = "Voir l'offre",
   linkIcon,
   disclosure = DISCLOSURE,
+  headingLevel,
   className,
   style,
 }: AddressBookProps) {
+  const Title = `h${useHeadingLevel(headingLevel)}` as const;
   const anySponsored = offers.some((o) => o.sponsored !== false);
   return (
     <section className={[styles.book, className].filter(Boolean).join(" ")} style={style}>
@@ -77,7 +82,7 @@ export function AddressBook({
         <span className={styles.back} />
         <span className={styles.front} />
       </span>
-      <h3 className={styles.title}>{title}</h3>
+      <Title className={styles.title}>{title}</Title>
       <ul className={styles.list}>
         {offers.map((o) => {
           const sponsored = o.sponsored !== false;

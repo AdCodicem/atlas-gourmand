@@ -14,6 +14,7 @@ import {
   type DisplayPrefs,
 } from "@atlas-gourmand/ui";
 import { Icon } from "../icons";
+import { hrefOf, SiteLink } from "./routes";
 import s from "./site.module.css";
 
 // « shopping » has no menu entry: the shopping page is reached from the basket's drawer;
@@ -30,7 +31,10 @@ export type ScreenId =
   | "profile"
   | "shopping";
 
-const ITEMS: Array<[ScreenId, string]> = [
+/** A screen the menu leads to — a recipe and the cooking mode are reached from their pages. */
+type MenuScreen = Exclude<ScreenId, "recipe" | "cook">;
+
+const ITEMS: Array<[MenuScreen, string]> = [
   ["home", "Accueil"],
   ["map", "Carte"],
   ["explore", "Explorer"],
@@ -57,7 +61,6 @@ export interface HeaderSearchSlot {
 
 export function Header({
   active,
-  onNav,
   basketCount,
   basketOpen,
   onBasket,
@@ -66,7 +69,6 @@ export function Header({
   onDisplay,
 }: {
   active: ScreenId;
-  onNav: (s: ScreenId) => void;
   /** Lines in the shopping list — the basket's dot */
   basketCount: number;
   basketOpen: boolean;
@@ -110,25 +112,28 @@ export function Header({
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const go = (id: ScreenId) => {
+  /** A menu link was followed: the menu and the field fold away, the link navigates. */
+  const leave = () => {
     setOpen(false);
     setSearchMode("closed");
-    onNav(id);
   };
+  /** The menu's address for a screen — the encyclopedia's lands on the tab last read. */
+  const hrefFor = (id: MenuScreen) =>
+    hrefOf(id === "encyclopedia" ? { screen: "encyclopedia" } : { screen: id });
 
   return (
     <header className={s.header}>
       <div className={`${s.container} ${s.headerBar}`}>
-        {/* In-memory navigation: buttons, the active screen said by aria-current. */}
-        <button
-          type="button"
+        {/* Real addresses, followed in memory; the active screen said by aria-current. */}
+        <SiteLink
           className={s.brand}
           aria-current={active === "home" ? "page" : undefined}
-          onClick={() => go("home")}
+          href={hrefFor("home")}
+          onClick={leave}
         >
           <span className={s.brandName}>Atlas Gourmand</span>
           <span className={s.brandTag}>carnet de recettes du monde</span>
-        </button>
+        </SiteLink>
         {searching ? (
           <div className={s.headerSearch} role="search">
             {search({
@@ -140,15 +145,15 @@ export function Header({
         ) : (
           <nav className={s.nav} aria-label="Menu principal">
             {ITEMS.map(([id, label]) => (
-              <button
+              <SiteLink
                 key={id}
-                type="button"
                 className={`${s.navLink}${active === id ? ` ${s.navLinkOn}` : ""}`}
                 aria-current={active === id ? "page" : undefined}
-                onClick={() => go(id)}
+                href={hrefFor(id)}
+                onClick={leave}
               >
                 {label}
-              </button>
+              </SiteLink>
             ))}
           </nav>
         )}
@@ -205,27 +210,27 @@ export function Header({
         <div id="ag-nav-drawer" className={s.drawer}>
           <div className={`${s.container} ${s.drawerSearch}`} role="search">
             {search({ onDone: () => setOpen(false) })}
-            <button
-              type="button"
+            <SiteLink
               className={`${s.drawerLink} ${s.drawerFilters}${active === "search" ? ` ${s.drawerLinkOn}` : ""}`}
               aria-current={active === "search" ? "page" : undefined}
-              onClick={() => go("search")}
+              href={hrefFor("search")}
+              onClick={leave}
             >
               <Icon icon={IconAdjustmentsHorizontal} size={20} />
               Recherche avancée
-            </button>
+            </SiteLink>
           </div>
           <nav className={s.container} aria-label="Menu principal">
             {ITEMS.map(([id, label]) => (
-              <button
+              <SiteLink
                 key={id}
-                type="button"
                 className={`${s.drawerLink}${active === id ? ` ${s.drawerLinkOn}` : ""}`}
                 aria-current={active === id ? "page" : undefined}
-                onClick={() => go(id)}
+                href={hrefFor(id)}
+                onClick={leave}
               >
                 {label}
-              </button>
+              </SiteLink>
             ))}
           </nav>
           <div className={`${s.container} ${s.drawerDisplay}`}>

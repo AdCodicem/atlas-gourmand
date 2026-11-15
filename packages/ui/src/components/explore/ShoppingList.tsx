@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from "react";
+import { useHeadingLevel, type HeadingLevel } from "../core/heading";
 import { Checkbox } from "../core/Checkbox";
 import { Peek, type PeekSheet } from "../core/Peek";
 import { formatLine, type BasketLine } from "./basket";
@@ -45,6 +46,8 @@ export interface ShoppingListProps {
    * the line.
    */
   peek?: (ref: string) => PeekSheet | undefined;
+  /** Forces the heading's level — default: its `Section`'s */
+  headingLevel?: HeadingLevel;
   style?: CSSProperties;
 }
 
@@ -58,8 +61,10 @@ export function ShoppingList({
   onOpen,
   openable = () => true,
   peek,
+  headingLevel,
   style,
 }: ShoppingListProps) {
+  const Title = `h${useHeadingLevel(headingLevel)}` as const;
   const [own, setOwn] = useState<Set<string>>(() => new Set());
   const checked = held ? new Set(held) : own;
   const setChecked = (next: Set<string>) => {
@@ -90,7 +95,7 @@ export function ShoppingList({
   return (
     <section className={styles.shop} style={style}>
       <header className={styles.head}>
-        <h3 className={styles.title}>{title}</h3>
+        <Title className={styles.title}>{title}</Title>
         <span className={styles.progress}>
           {done} / {items.length} dans le panier
         </span>

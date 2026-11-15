@@ -31,9 +31,30 @@ const project = (name: string, display: "default" | "accessible") => ({
   },
 });
 
+/**
+ * Every story rendered to HTML in Node, as the static build renders the pages — see
+ * src/static.test.tsx.
+ */
+const staticRender = {
+  extends: true as const,
+  define: { __AG_DISPLAY__: JSON.stringify("default") },
+  test: {
+    name: "static",
+    environment: "node",
+    include: ["src/static.test.tsx"],
+    // The stories are listed by an import.meta.glob, resolved when the file is transformed: a
+    // cached transform would never see a story file added since.
+    fsModuleCache: false,
+  },
+};
+
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
   test: {
-    projects: [project("storybook", "default"), project("storybook-accessible", "accessible")],
+    projects: [
+      project("storybook", "default"),
+      project("storybook-accessible", "accessible"),
+      staticRender,
+    ],
   },
 });

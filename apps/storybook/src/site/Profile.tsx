@@ -4,6 +4,7 @@ import {
   ExplorerBadge,
   FilterChips,
   RecipeCard,
+  Section,
   ShoppingList,
   Stamp,
   type DisplayPrefs,
@@ -13,6 +14,7 @@ import { countries, recipes, type CookedStamp, type DemoRecipe } from "./data";
 import { tagSign } from "./facetIcons";
 import { dietLabel, PROFILE_DIETS } from "./searchModel";
 import { useMedia } from "./useMedia";
+import { hrefOf } from "./routes";
 import s from "./site.module.css";
 
 /** The accessible display's four settings, as the profile writes them. */
@@ -52,7 +54,6 @@ const DISPLAY_SETTINGS: Array<{
 const EXPLORED = countries.slice(0, 4);
 
 export function Profile({
-  openRecipe,
   cooked,
   list,
   diets,
@@ -60,7 +61,6 @@ export function Profile({
   display,
   onDisplay,
 }: {
-  openRecipe: (id?: string) => void;
   cooked: CookedStamp[];
   /** The shopping list, as the header's drawer shows it — same basket, same checks */
   list: ShoppingListProps;
@@ -201,20 +201,22 @@ export function Profile({
             </div>
           </Card>
           <h2 className={`${s.blockTitle} ${s.blockTitleGap}`}>À refaire très vite</h2>
-          <div className={s.duoGrid}>
-            {recipes
-              .filter((r) => !r.mother)
-              .slice(0, 2)
-              .map((r) => (
-                <RecipeCard
-                  key={r.id}
-                  {...r}
-                  imageNote={r.sketch}
-                  cooked={journal.some((e) => e.recipe.id === r.id)}
-                  onClick={() => openRecipe(r.id)}
-                />
-              ))}
-          </div>
+          <Section>
+            <div className={s.duoGrid}>
+              {recipes
+                .filter((r) => !r.mother)
+                .slice(0, 2)
+                .map((r) => (
+                  <RecipeCard
+                    key={r.id}
+                    {...r}
+                    imageNote={r.sketch}
+                    cooked={journal.some((e) => e.recipe.id === r.id)}
+                    href={hrefOf({ screen: "recipe", id: r.id })}
+                  />
+                ))}
+            </div>
+          </Section>
         </section>
         <ShoppingList {...list} />
       </div>

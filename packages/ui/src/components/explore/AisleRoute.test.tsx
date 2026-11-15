@@ -47,7 +47,7 @@ const aisleTitle = (name: RegExp) => screen.getByRole("button", { name });
 describe("AisleRoute", () => {
   it("walks the aisles in the store's order, then what it hasn't under « Autres »", () => {
     render(<Harness layout={toggleShelf(SUPER, "dairy")} />);
-    const titles = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
+    const titles = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
     expect(titles).toEqual([
       "Rayon 1 : Fruits et légumes0/2",
       "Rayon 2 : Boucherie0/1",

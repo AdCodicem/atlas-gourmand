@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { imageAttrs, type ImageSource } from "./image";
 import styles from "./Polaroid.module.css";
 import { Attachments, type Attach, type AttachAt, type AttachFinish } from "./attach";
 import { jitter } from "../../seed";
@@ -24,8 +25,10 @@ export type PolaroidInk =
 export interface PolaroidProps {
   /** Film format: "instax" (portrait, default) | "wide" (landscape) */
   format?: PolaroidFormat;
-  /** URL of the sketch/photo; otherwise the striped placeholder */
-  image?: string;
+  /** The sketch/photo — a URL, or `{ src, width, height }` so the page keeps its room; otherwise the striped placeholder */
+  image?: ImageSource;
+  /** The page's main picture: fetched at once instead of lazily — one per page at most */
+  priority?: boolean;
   /** Placeholder caption when there is no image (default = caption) */
   imageNote?: string;
   /** Image alt text (default: the caption; "" if purely decorative) */
@@ -62,6 +65,7 @@ export interface PolaroidProps {
 export function Polaroid({
   format = "instax",
   image,
+  priority,
   imageNote,
   alt,
   caption,
@@ -90,7 +94,11 @@ export function Polaroid({
       <div className={styles.inner}>
         <div className={styles.window}>
           {image ? (
-            <img className={styles.photo} src={image} alt={alt ?? text ?? ""} />
+            <img
+              className={styles.photo}
+              {...imageAttrs(image, { priority })}
+              alt={alt ?? text ?? ""}
+            />
           ) : (
             <span className={styles.ph}>[croquis : {imageNote || text || "photo"}]</span>
           )}

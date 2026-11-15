@@ -7,7 +7,7 @@ const STORY = "J'ai goûté ce phở un matin de brume, rue Bát Đàn.";
 describe("StoryCard", () => {
   it("titles it « Carnet de route » by default, story in the ruled area", () => {
     const { getByText } = render(<StoryCard>{STORY}</StoryCard>);
-    expect(getByText("Carnet de route").tagName).toBe("H3");
+    expect(getByText("Carnet de route").tagName).toBe("H2");
     const story = getByText(STORY);
     expect(story.className).toMatch(/body/);
     // The story locks onto the rules: the ruled area is what carries them.

@@ -1,4 +1,5 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ElementType } from "react";
+import { Link } from "../core/link";
 import styles from "./Waypoint.module.css";
 import {
   cameraOf,
@@ -57,7 +58,7 @@ export interface WaypointProps {
   note?: string;
   /** Makes the waypoint clickable: typically, to open the map on this place */
   onClick?: () => void;
-  /** Link, if the waypoint leads to a page rather than to an action */
+  /** Link, if the waypoint leads to a page rather than to an action — drawn by the app's router (`LinkProvider`) */
   href?: string;
   /**
    * Paper wear: true/"light" (default), "heavy", false. With light wear,
@@ -110,7 +111,7 @@ export function Waypoint({
   );
   const [x, y] = camera.toSheet(at);
 
-  const Root = href ? "a" : onClick ? "button" : "div";
+  const Root: ElementType = href ? Link : onClick ? "button" : "div";
 
   return (
     <Root

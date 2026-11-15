@@ -2,7 +2,6 @@ import {
   useCallback,
   useEffect,
   useId,
-  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -11,9 +10,12 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
+import { useBrowserLayoutEffect } from "./useLayoutEffect";
 import { createPortal } from "react-dom";
 import { jitter } from "../../seed";
 import styles from "./Peek.module.css";
+import { Link } from "./link";
+import { imageAttrs, type ImageSource } from "./image";
 import { tiltRotate } from "../../display";
 
 /** What the card previews: it picks the sign beside the word and the wording of the foot link. */
@@ -46,8 +48,10 @@ export interface PeekSheet {
   lang?: string;
   /** One or two sentences under the name — the full page's own lede */
   lede?: string;
-  /** Thumbnail URL, shown flat; otherwise the striped « [croquis : …] » placeholder */
-  image?: string;
+  /** Thumbnail, shown flat — a URL or `{ src, width, height }`; otherwise the striped « [croquis : …] » placeholder */
+  image?: ImageSource;
+  /** What the thumbnail shows — written by the content (alt="" without it) */
+  imageAlt?: string;
   /** Placeholder caption (default = name) */
   imageNote?: string;
   /**
@@ -148,6 +152,7 @@ export function PeekCard({
   lang,
   lede,
   image,
+  imageAlt,
   imageNote,
   visual,
   visualWide = false,
@@ -197,7 +202,7 @@ export function PeekCard({
             <span className={styles.visual}>{visual}</span>
           )
         ) : image ? (
-          <img className={styles.thumb} src={image} alt="" />
+          <img className={styles.thumb} {...imageAttrs(image)} alt={imageAlt ?? ""} />
         ) : (
           <span className={styles.ph} aria-hidden="true">
             [croquis : {imageNote || name}]
@@ -223,9 +228,9 @@ export function PeekCard({
       {(href || onOpen) && (
         <span className={styles.foot}>
           {href ? (
-            <a className={styles.link} href={href} onClick={onOpen}>
+            <Link className={styles.link} href={href} onClick={onOpen}>
               {toPage}
-            </a>
+            </Link>
           ) : (
             <button type="button" className={styles.link} onClick={onOpen}>
               {toPage}
@@ -322,7 +327,7 @@ export function Peek({
   const topLayer =
     typeof HTMLElement !== "undefined" && typeof HTMLElement.prototype.showPopover === "function";
 
-  useLayoutEffect(() => {
+  useBrowserLayoutEffect(() => {
     const pop = popRef.current;
     const trigger = triggerRef.current;
     if (!open || !pop || !trigger) return;
@@ -460,10 +465,10 @@ export function Peek({
           <Sign kind={kind} />
         </button>
       ) : href ? (
-        <a className={styles.word} href={href} {...triggerProps}>
+        <Link className={styles.word} href={href} {...triggerProps}>
           {children}
           {sign}
-        </a>
+        </Link>
       ) : (
         <button type="button" className={styles.word} {...triggerProps}>
           {children}

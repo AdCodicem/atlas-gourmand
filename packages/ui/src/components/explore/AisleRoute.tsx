@@ -1,11 +1,6 @@
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useBrowserLayoutEffect } from "../core/useLayoutEffect";
+import { useHeadingLevel, type HeadingLevel } from "../core/heading";
 import { Checkbox } from "../core/Checkbox";
 import { Peek, type PeekSheet } from "../core/Peek";
 import { hashStr } from "../../seed";
@@ -56,6 +51,8 @@ export interface AisleRouteProps {
   peek?: (ref: string) => PeekSheet | undefined;
   /** Opens a sheet from its card, when the card names no destination of its own */
   onOpen?: (ref: string) => void;
+  /** Forces the heading's level — default: its `Section`'s */
+  headingLevel?: HeadingLevel;
   className?: string;
   style?: CSSProperties;
 }
@@ -70,9 +67,11 @@ export function AisleRoute({
   icon,
   peek,
   onOpen,
+  headingLevel,
   className,
   style,
 }: AisleRouteProps) {
+  const Title = `h${useHeadingLevel(headingLevel)}` as const;
   const checked = new Set(held);
   // Folded aisles; those the page folded itself, when they were finished; the aisles whose
   // « Déjà pris » is open. Kept by shelf, so another store finds the same aisles as left.
@@ -132,7 +131,7 @@ export function AisleRoute({
   const [path, setPath] = useState<string | null>(null);
   const draw = useRef<() => void>(() => {});
   // Refreshed after each render, before the effect below calls it: never written during render.
-  useLayoutEffect(() => {
+  useBrowserLayoutEffect(() => {
     draw.current = () => {
       const root = trail.current;
       if (!root) return;
@@ -165,7 +164,10 @@ export function AisleRoute({
       setPath(d);
     };
   });
-  useLayoutEffect(() => draw.current(), [items, layout, held, folded, autoFolded, takenOpen]);
+  useBrowserLayoutEffect(
+    () => draw.current(),
+    [items, layout, held, folded, autoFolded, takenOpen],
+  );
   useEffect(() => {
     const root = trail.current;
     if (!root || typeof ResizeObserver === "undefined") return;
@@ -301,7 +303,7 @@ export function AisleRoute({
             {icon?.(stand)}
           </span>
         )}
-        <h3 className={styles.title} id={`${id}-title`}>
+        <Title className={styles.title} id={`${id}-title`}>
           <button
             type="button"
             className={styles.toggle}
@@ -322,7 +324,7 @@ export function AisleRoute({
             </span>
             <Pen shape="down" className={styles.chev} />
           </button>
-        </h3>
+        </Title>
         {open && (
           <div id={id}>
             {todoList(stand, lines)}

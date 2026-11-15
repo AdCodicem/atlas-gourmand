@@ -1,4 +1,6 @@
-import type { CSSProperties } from "react";
+import { useEffect, type CSSProperties, type ElementType } from "react";
+import { Link } from "../core/link";
+import { imageAttrs, warnMissingAlt, type ImageSource } from "../core/image";
 import styles from "./RecipeMention.module.css";
 
 /**
@@ -22,13 +24,13 @@ export interface RecipeMentionProps {
   country: string;
   /** The role played in that recipe — one line, French */
   note?: string;
-  /** Thumbnail URL; otherwise the striped placeholder */
-  image?: string;
-  /** Thumbnail alt text — default "" (the title already names the dish) */
+  /** Thumbnail — a URL, or `{ src, width, height }`; otherwise the striped placeholder */
+  image?: ImageSource;
+  /** What the thumbnail shows — written by the content (a warning in development when missing; alt="" meanwhile) */
   imageAlt?: string;
   /** Placeholder caption (default = title) */
   imageNote?: string;
-  /** Link to the recipe */
+  /** Link to the recipe — drawn by the app's router (`LinkProvider`) */
   href?: string;
   /** Opens the recipe (when it isn't a link) */
   onClick?: () => void;
@@ -42,14 +44,15 @@ export function RecipeMention({
   country,
   note,
   image,
-  imageAlt = "",
+  imageAlt,
   imageNote,
   href,
   onClick,
   className,
   style,
 }: RecipeMentionProps) {
-  const Root = href ? "a" : "button";
+  useEffect(() => warnMissingAlt("RecipeMention", image, imageAlt), [image, imageAlt]);
+  const Root: ElementType = href ? Link : "button";
   return (
     <Root
       className={[styles.root, className].filter(Boolean).join(" ")}
@@ -58,7 +61,7 @@ export function RecipeMention({
       onClick={onClick}
     >
       {image ? (
-        <img className={styles.thumb} src={image} alt={imageAlt} />
+        <img className={styles.thumb} {...imageAttrs(image)} alt={imageAlt ?? ""} />
       ) : (
         <span className={styles.ph} aria-hidden="true">
           [croquis : {imageNote || title}]

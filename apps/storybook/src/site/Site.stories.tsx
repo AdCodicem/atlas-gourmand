@@ -51,7 +51,8 @@ export const KeyboardNavigation: Story = {
         story:
           "The keyboard's route through the site: the skip link first, straight to the heading; the arrows " +
           "from the search field into its suggestions and back; a new screen takes the focus on its heading " +
-          "and names the tab; the « Affichage accessible » switch turns its four settings on, then off.",
+          "and names the tab — the menu's entries are real links (« /fr/carte »), followed in memory; " +
+          "the « Affichage accessible » switch turns its four settings on, then off.",
       },
     },
   },
@@ -94,13 +95,16 @@ export const KeyboardNavigation: Story = {
     await step("A new screen takes the focus on its heading and names the tab", async () => {
       await openMenu();
       const nav = shown(canvas.getAllByRole("navigation", { name: "Menu principal" }));
-      await userEvent.click(within(nav).getByRole("button", { name: "Carte" }));
+      // A real address, followed in memory: the frame keeps its own URL.
+      const entry = within(nav).getByRole("link", { name: "Carte" });
+      await expect(entry).toHaveAttribute("href", "/fr/carte");
+      await userEvent.click(entry);
       const h1 = await canvas.findByRole("heading", { level: 1, name: "La carte du carnet" });
       await waitFor(() => expect(h1).toHaveFocus());
       await expect(document.title).toBe("La carte · Atlas Gourmand");
       await openMenu();
       const again = shown(canvas.getAllByRole("navigation", { name: "Menu principal" }));
-      await expect(within(again).getByRole("button", { name: "Carte" })).toHaveAttribute(
+      await expect(within(again).getByRole("link", { name: "Carte" })).toHaveAttribute(
         "aria-current",
         "page",
       );

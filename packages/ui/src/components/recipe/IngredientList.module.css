@@ -92,6 +92,11 @@
   margin: 2px 0 6px;
   max-width: 46ch;
 }
+.toggleHeading {
+  margin: 0;
+  font: inherit;
+  display: flex;
+}
 .toggle {
   display: flex;
   align-items: baseline;

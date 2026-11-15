@@ -8,7 +8,7 @@ import {
   utensilSheets,
 } from "./encyclopediaData";
 import { pantry, preparations, recipes } from "./data";
-import type { EncyclopediaView } from "./Encyclopedia";
+import { hrefOf } from "./routes";
 
 /*
  * Previews — the index card a word pulls out when the reader stops on it.
@@ -22,15 +22,12 @@ import type { EncyclopediaView } from "./Encyclopedia";
 /** The square frame a preview gives a cut's gauge — a longer cut takes the card's full width. */
 const PEEK_FRAME = 74;
 
-/** Where a preview's link leads: a sheet of the encyclopedia, or a recipe of the journal. */
-export interface PeekNav {
-  openEncyclopedia: (v: EncyclopediaView) => void;
-  /** The mockup only ever opens one recipe */
-  openRecipe: () => void;
-}
-
-/** The preview of whatever answers to this key — `undefined` when nothing has a page. */
-export function peekOf(ref: string, nav: PeekNav): PeekSheet | undefined {
+/**
+ * The preview of whatever answers to this key — `undefined` when nothing has a page. Its link
+ * leads to that page, a sheet of the encyclopedia or a recipe of the journal — `section: "buy"`
+ * opens a sheet on its addresses, what the shopping list asks for.
+ */
+export function peekOf(ref: string, { section }: { section?: "buy" } = {}): PeekSheet | undefined {
   const ingredient = ingredientSheets.find((i) => i.ref === ref);
   if (ingredient) {
     const family = INGREDIENT_CATEGORIES[ingredient.category].replace(/s$/, "").toLowerCase();
@@ -42,13 +39,17 @@ export function peekOf(ref: string, nav: PeekNav): PeekSheet | undefined {
       lang: ingredient.lang,
       lede: ingredient.lede,
       image: ingredient.drawing.src,
+      imageAlt: ingredient.drawing.alt,
       rows: [
         ...(ingredient.peek.substitute
           ? [{ label: "Si tu n'en as pas", value: ingredient.peek.substitute }]
           : []),
         { label: "Où le trouver", value: ingredient.peek.where },
       ],
-      onOpen: () => nav.openEncyclopedia({ tab: "ingredients", item: ingredient.ref }),
+      href: hrefOf({
+        screen: "encyclopedia",
+        view: { tab: "ingredients", item: ingredient.ref, section },
+      }),
     };
   }
 
@@ -62,11 +63,15 @@ export function peekOf(ref: string, nav: PeekNav): PeekSheet | undefined {
       lang: utensil.lang,
       lede: utensil.lede,
       image: utensil.sketch.src,
+      imageAlt: utensil.sketch.alt,
       rows: [
         { label: "Si tu n'en as pas", value: utensil.peek.fallback },
         { label: "Où le trouver", value: utensil.peek.where },
       ],
-      onOpen: () => nav.openEncyclopedia({ tab: "utensils", item: utensil.id }),
+      href: hrefOf({
+        screen: "encyclopedia",
+        view: { tab: "utensils", item: utensil.id, section },
+      }),
     };
 
   const technique = techniqueSheets.find((t) => t.id === ref);
@@ -87,7 +92,7 @@ export function peekOf(ref: string, nav: PeekNav): PeekSheet | undefined {
         { label: "Outil", value: technique.peek.tool },
         { label: "Mesure", value: technique.peek.measure },
       ],
-      onOpen: () => nav.openEncyclopedia({ tab: "gestures", item: technique.id }),
+      href: hrefOf({ screen: "encyclopedia", view: { tab: "gestures", item: technique.id } }),
     };
   }
 
@@ -116,7 +121,7 @@ export function peekOf(ref: string, nav: PeekNav): PeekSheet | undefined {
         },
         { label: "Se garde", value: preparation.keeps },
       ],
-      onOpen: nav.openRecipe,
+      href: hrefOf({ screen: "recipe", id: recipe.id }),
     };
 
   return undefined;
@@ -134,13 +139,13 @@ export function plain(text: string): string {
   return text.replace(MARK, (_whole, _ref, words: string) => words);
 }
 
-export function linked(text: string, nav: PeekNav): ReactNode {
+export function linked(text: string): ReactNode {
   const parts: ReactNode[] = [];
   let last = 0;
   for (const mark of text.matchAll(MARK)) {
     const [whole, ref, words] = mark;
     const at = mark.index ?? 0;
-    const sheet = peekOf(ref, nav);
+    const sheet = peekOf(ref);
     parts.push(
       text.slice(last, at),
       sheet ? (

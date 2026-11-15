@@ -20,6 +20,9 @@
   flex-direction: column;
   width: 100%;
   font-family: var(--font-body);
+  /* As a link: no underline, the ink of its own texts. */
+  color: inherit;
+  text-decoration: none;
   /* The card adapts to its column, not to the screen: the same card compacts
      in a 300px sidebar even on a 1440 monitor. */
   container-type: inline-size;
@@ -27,6 +30,14 @@
 .rcard:hover {
   box-shadow: var(--shadow-lift);
   transform: translateY(-2px);
+}
+/* Neither link nor button: a card that leads nowhere doesn't lift. */
+.still {
+  cursor: default;
+}
+.still:hover {
+  box-shadow: var(--shadow-card);
+  transform: none;
 }
 /* Reduced motion: the card still lifts by its shadow, it no longer moves. */
 @media (prefers-reduced-motion: reduce) {
@@ -87,6 +98,7 @@
   color: var(--text-muted);
 }
 .title {
+  display: block;
   font: 600 19px/1.25 var(--font-display);
   color: var(--text-body);
   margin: 0 64px 4px 0;

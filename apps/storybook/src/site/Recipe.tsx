@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  Breadcrumb,
   Button,
   Card,
   defaultChoice,
@@ -11,6 +12,7 @@ import {
   Polaroid,
   RecipeMention,
   RecipeSteps,
+  Section,
   StampAction,
   StoryCard,
   Tag,
@@ -29,8 +31,9 @@ import { ShoppingBasket } from "lucide-react";
 import { Icon } from "../icons";
 import { optionSign, tagSign } from "./facetIcons";
 import { pantry, preparations, recipes, type CookedStamp } from "./data";
-import type { EncyclopediaView } from "./Encyclopedia";
-import { linked, peekOf, type PeekNav } from "./peeks";
+import { linked, peekOf } from "./peeks";
+import { hrefOf, SiteLink } from "./routes";
+import { recipeStructuredData, recipeTrail, StructuredData } from "./seo";
 import {
   adaptRecipe,
   familyOf,
@@ -40,7 +43,6 @@ import {
   type AdaptedRecipe,
 } from "./recipePages";
 import { dietLabel } from "./searchModel";
-import type { ScreenId } from "./Header";
 import s from "./site.module.css";
 
 /** The recipe a card opens when it has no page of its own — the mockup's example. */
@@ -66,26 +68,18 @@ function sameChoice(a: IngredientChoice, b: IngredientChoice) {
 
 export function Recipe({
   recipeId,
-  go,
-  openRecipe,
   stamped,
   onStamp,
   onAddToBasket,
-  openEncyclopedia,
   onCook,
   diets,
   storedChoice,
   onChoice,
 }: {
   recipeId: string;
-  go: (s: ScreenId) => void;
-  /** Opens a recipe's page — a sister in the family line or the vignettes */
-  openRecipe: (id: string) => void;
   stamped?: CookedStamp;
   onStamp: () => void;
   onAddToBasket: (items: Ingredient[], servings: number, baseServings: number) => void;
-  /** Opens a sheet of the encyclopedia — an ingredient's name, a utensil */
-  openEncyclopedia: (v: EncyclopediaView) => void;
   /** « Je cuisine »: the cooking mode, with what the reader chose here and the servings */
   onCook: (adapted: AdaptedRecipe, servings: number) => void;
   /** The diets of the reader's profile: they pick the alternatives when nothing is stored */
@@ -100,8 +94,6 @@ export function Recipe({
   const mother = family[0];
   const isDaughter = mother.id !== recipeId;
   const motherPage = recipePage(mother.id);
-  // What a preview's link opens: a sheet of the encyclopedia, or a recipe of the journal.
-  const nav: PeekNav = { openEncyclopedia, openRecipe: () => openRecipe(EXAMPLE_RECIPE) };
   const [n, setN] = useState(page.baseServings);
   const [added, setAdded] = useState(false);
 
@@ -138,27 +130,16 @@ export function Recipe({
   const made = preparations.filter((p) => picked.some((i) => i.ref === p.ref));
 
   const sisterLink = (id: string, title: string) => (
-    <button type="button" className={s.familyLink} lang={card.lang} onClick={() => openRecipe(id)}>
+    <SiteLink className={s.familyLink} lang={card.lang} href={hrefOf({ screen: "recipe", id })}>
       {title}
-    </button>
+    </SiteLink>
   );
   const sisters = family.filter((r) => r.id !== recipeId && r.id !== mother.id);
 
   return (
     <main className={s.container}>
-      <nav className={s.crumbs} aria-label="Fil d'Ariane">
-        <button type="button" className={s.crumbLink} onClick={() => go("home")}>
-          Accueil
-        </button>{" "}
-        <span aria-hidden="true">/</span>{" "}
-        <button type="button" className={s.crumbLink} onClick={() => go("explore")}>
-          {card.country}
-        </button>{" "}
-        <span aria-hidden="true">/</span>{" "}
-        <span lang={card.lang} aria-current="page">
-          {card.title}
-        </span>
-      </nav>
+      <StructuredData data={recipeStructuredData(recipeId)} />
+      <Breadcrumb className={s.crumbs} items={recipeTrail(recipeId)} />
 
       <header className={s.recipeHead}>
         <div className={s.recipeTags}>
@@ -283,7 +264,7 @@ export function Recipe({
             lon={page.place.lon}
             ink={card.ink}
             note={page.place.note}
-            onClick={() => go("map")}
+            href={hrefOf({ screen: "map" })}
           />
         </div>
 
@@ -341,7 +322,7 @@ export function Recipe({
                       country={suits.country}
                       note={`Sa déclinaison qui te convient : ${suits.subtitle.toLowerCase()}`}
                       imageNote={suits.sketch}
-                      onClick={() => openRecipe(suits.id)}
+                      href={hrefOf({ screen: "recipe", id: suits.id })}
                     />
                   )}
                 </div>
@@ -357,7 +338,7 @@ export function Recipe({
               onChoiceChange={setChoice}
               optionIcon={optionSign}
               foodstuffLink={(ref) => {
-                const peek = peekOf(ref, nav);
+                const peek = peekOf(ref);
                 return peek && { peek };
               }}
             />
@@ -389,7 +370,7 @@ export function Recipe({
                 <div className={s.asideLabel}>Les ustensiles</div>
                 <ul className={s.equipment}>
                   {adapted.equipment.map((e) => {
-                    const peek = e.ref ? peekOf(e.ref, nav) : undefined;
+                    const peek = e.ref ? peekOf(e.ref) : undefined;
                     return (
                       <li key={e.name}>
                         {peek ? <Peek {...peek}>{e.name}</Peek> : e.name}
@@ -400,9 +381,9 @@ export function Recipe({
                 </ul>
               </>
             )}
-            <button type="button" className={s.asideLink} onClick={() => go("convert")}>
+            <SiteLink className={s.asideLink} href={hrefOf({ screen: "convert" })}>
               Tu mesures en cups ou au verre à moutarde ? Le convertisseur
-            </button>
+            </SiteLink>
           </Card>
           <Card dashed tilt={-1} className={s.recipeTip}>
             <span className={s.tip}>
@@ -419,7 +400,7 @@ export function Recipe({
               <p className={s.asideLabel}>Les gestes</p>
               <ul className={s.recipeGestureList}>
                 {adapted.techniques.map(({ id }) => {
-                  const peek = peekOf(id, nav);
+                  const peek = peekOf(id);
                   return (
                     peek && (
                       <li key={id}>
@@ -433,12 +414,15 @@ export function Recipe({
           )}
           {/* The steps follow the choice: a removed optional takes its words and its step with it,
               an alternative is cited in its own words — and nothing marks the change. */}
-          <RecipeSteps
-            steps={adapted.steps.map((step) => ({
-              title: step.title,
-              body: linked(step.body, nav),
-            }))}
-          />
+          {/* The steps' titles sit under « La route à suivre »: one level deeper. */}
+          <Section>
+            <RecipeSteps
+              steps={adapted.steps.map((step) => ({
+                title: step.title,
+                body: linked(step.body),
+              }))}
+            />
+          </Section>
         </section>
 
         {/* The page's only stamp, and it has to be earned: nothing shows it
@@ -470,11 +454,10 @@ export function Recipe({
           <ul className={s.familyCards}>
             {family.map((r) => (
               <li key={r.id}>
-                <button
-                  type="button"
+                <SiteLink
                   className={s.familyCard}
                   aria-current={r.id === recipeId ? "page" : undefined}
-                  onClick={() => openRecipe(r.id)}
+                  href={hrefOf({ screen: "recipe", id: r.id })}
                 >
                   <span className={s.familyThumb} aria-hidden="true" />
                   <span className={s.familyText}>
@@ -488,7 +471,7 @@ export function Recipe({
                     </span>
                     {r.id === mother.id && <span className={s.familyOrigin}>l'originale</span>}
                   </span>
-                </button>
+                </SiteLink>
               </li>
             ))}
           </ul>

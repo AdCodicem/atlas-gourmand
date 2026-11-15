@@ -1,5 +1,7 @@
 import { useId, useState, type CSSProperties, type ReactNode } from "react";
 import { Peek, type PeekSheet } from "../core/Peek";
+import { Link } from "../core/link";
+import { useHeadingLevel, type HeadingLevel } from "../core/heading";
 import {
   asGroups,
   defaultChoice,
@@ -114,6 +116,8 @@ export interface IngredientListProps {
    * ships no icon — the site draws its own, at the pen line.
    */
   optionIcon?: (alternative: IngredientAlternative | null) => ReactNode;
+  /** Forces the group titles' level — default: their `Section`'s */
+  headingLevel?: HeadingLevel;
   style?: CSSProperties;
 }
 
@@ -141,9 +145,11 @@ export function IngredientList({
   onSelectionChange,
   foodstuffLink,
   optionIcon,
+  headingLevel,
   style,
 }: IngredientListProps) {
   const uid = useId();
+  const Title = `h${useHeadingLevel(headingLevel)}` as const;
   const grouped = ingredients.length > 0 && "items" in ingredients[0];
   const groups = asGroups(ingredients);
 
@@ -175,9 +181,9 @@ export function IngredientList({
         </Peek>
       );
     return link.href ? (
-      <a className={styles.link} href={link.href} onClick={link.onClick}>
+      <Link className={styles.link} href={link.href} onClick={link.onClick}>
         {label}
-      </a>
+      </Link>
     ) : (
       <button type="button" className={styles.link} onClick={link.onClick}>
         {label}
@@ -286,20 +292,23 @@ export function IngredientList({
             <div className={styles.head}>
               <div className={styles.headText}>
                 {collapsible ? (
-                  <button
-                    type="button"
-                    className={styles.toggle}
-                    aria-expanded={open}
-                    aria-controls={bodyId}
-                    onClick={() => setToggled({ ...toggled, [group.id]: !open })}
-                  >
-                    <svg className={styles.chev} viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M6 9l6 6l6 -6" />
-                    </svg>
-                    <span className={styles.title}>{group.title}</span>
-                  </button>
+                  // A disclosure keeps its heading: the button sits inside it.
+                  <Title className={styles.toggleHeading}>
+                    <button
+                      type="button"
+                      className={styles.toggle}
+                      aria-expanded={open}
+                      aria-controls={bodyId}
+                      onClick={() => setToggled({ ...toggled, [group.id]: !open })}
+                    >
+                      <svg className={styles.chev} viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M6 9l6 6l6 -6" />
+                      </svg>
+                      <span className={styles.title}>{group.title}</span>
+                    </button>
+                  </Title>
                 ) : (
-                  <h4 className={styles.title}>{group.title}</h4>
+                  <Title className={styles.title}>{group.title}</Title>
                 )}
                 {group.optional && <em className={styles.optional}>facultatif</em>}
                 {showCounts && <span className={styles.count}>{countLabel}</span>}

@@ -1,6 +1,5 @@
 import {
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -8,6 +7,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
+import { useBrowserLayoutEffect } from "../core/useLayoutEffect";
 import {
   fileLine,
   homeShelf,
@@ -148,7 +148,7 @@ export function AisleArranger({
 
   /* ----- FLIP: what moves aside during a drag slides into its new place ----- */
   const tops = useRef(new Map<string, number>());
-  useLayoutEffect(() => {
+  useBrowserLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
     const animate = !!drag || tops.current.has("@drop");

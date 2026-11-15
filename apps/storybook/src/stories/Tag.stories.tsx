@@ -9,7 +9,9 @@ const meta: Meta<typeof Tag> = {
     docs: {
       description: {
         component:
-          "Pill label: metadata (country, diet, difficulty) or a clickable filter (when `onClick` is set).\n\n" +
+          "Pill label: metadata (country, diet, difficulty), a clickable filter (when `onClick` is set), " +
+          "or a link to the page of what it names (`href` — a country, a diet that has a page of its own; " +
+          "drawn by the app's router through `LinkProvider`, so a crawler follows it).\n\n" +
           "**Every tag carries an icon** (`icon`), before its words: the sign of the notion it names. " +
           "On the site it is the sign the search gives that notion (`tagSign`, from its facet value, its " +
           "place in the « Pays et région » tree, or the heat and ease signs), so a notion keeps one sign " +
@@ -59,6 +61,10 @@ export const Inks: Story = {
 };
 export const Clickable: Story = {
   args: { onClick: () => {}, children: "Moins de 30 min", icon: tagSign("total") },
+};
+/** The page of what the tag names: a real link. */
+export const Link: Story = {
+  args: { href: "#viet-nam", ink: "blue", children: "Việt Nam", icon: tagSign("k:VN") },
 };
 export const Selected: Story = {
   args: { selected: true, onClick: () => {}, children: "Moins de 30 min", icon: tagSign("total") },

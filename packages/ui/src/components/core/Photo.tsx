@@ -1,4 +1,5 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
+import { imageAttrs, imageSrc, type ImageSource } from "./image";
 import styles from "./Photo.module.css";
 import {
   ATTACH_AT,
@@ -40,8 +41,10 @@ export type PhotoAttachFinish = AttachFinish;
  * @startingPoint section="Core" subtitle="Print, torn-out magazine page or old postcard, held by a paperclip" viewport="760x560"
  */
 export interface PhotoProps {
-  /** URL of the photo; otherwise the striped « [croquis : …] » placeholder */
-  image?: string;
+  /** The photo — a URL, or `{ src, width, height }` so the page keeps its room; otherwise the striped « [croquis : …] » placeholder */
+  image?: ImageSource;
+  /** The page's main picture: fetched at once instead of lazily — one per page at most */
+  priority?: boolean;
   /** Image alt text (default: the handwritten caption if it is text, otherwise "") */
   alt?: string;
   /** Placeholder caption when there is no image (default = caption) */
@@ -275,6 +278,7 @@ function foxing(seed: number, level: PhotoEdgeLevel): string {
 
 export function Photo({
   image,
+  priority,
   alt,
   imageNote,
   ratio,
@@ -301,7 +305,10 @@ export function Photo({
   const aged = postcard === true ? "light" : postcard || undefined;
   /* The seed comes from the content, never from the render; the image URL is
      only a last resort — it changes between dev and build. */
-  const key = [postcardCaption, text, imageNote, alt].filter(Boolean).join(" ") || image || "";
+  const key =
+    [postcardCaption, text, imageNote, alt].filter(Boolean).join(" ") ||
+    (image && imageSrc(image)) ||
+    "";
   const seed = hashStr(key);
 
   const side = edge === "torn" ? (tornSide ?? SIDES[seed % 4]) : undefined;
@@ -375,7 +382,11 @@ export function Photo({
                 style={{ aspectRatio: ratio ?? (image ? undefined : "3 / 2") }}
               >
                 {image ? (
-                  <img className={styles.img} src={image} alt={alt ?? text ?? ""} />
+                  <img
+                    className={styles.img}
+                    {...imageAttrs(image, { priority })}
+                    alt={alt ?? text ?? ""}
+                  />
                 ) : (
                   <span className={styles.ph}>[croquis : {imageNote || text || "photo"}]</span>
                 )}

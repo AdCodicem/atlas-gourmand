@@ -513,7 +513,14 @@ export function AtlasMap({
                     style={{ transform: `translateX(-50%) rotate(${angle}deg)` }}
                   >
                     {typeof pin.photo === "string" ? (
-                      <img className={styles.shot} src={pin.photo} alt="" />
+                      // The pin is a button named after its recipe: an alt would be read nowhere.
+                      <img
+                        className={styles.shot}
+                        src={pin.photo}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                      />
                     ) : (
                       <span className={styles.shot} />
                     )}

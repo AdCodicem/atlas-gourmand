@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { Link } from "./link";
 import styles from "./Tag.module.css";
 
 export type TagInk =
@@ -14,8 +15,9 @@ export type TagInk =
   | "bordeaux";
 
 /**
- * Pill chip/label — neutral or tinted with a stamp ink. Clickable if onClick. Every tag carries an
- * icon: the sign of the notion it names, before its words.
+ * Pill chip/label — neutral or tinted with a stamp ink. A link with `href` (a value that has a page
+ * of its own: a country, a diet — drawn by the app's router, `LinkProvider`), a button with
+ * `onClick` alone. Every tag carries an icon: the sign of the notion it names, before its words.
  */
 export interface TagProps {
   /** Tint: "neutral" (default) | one of the 9 stamp inks ("red", "blue", "green", "purple", "sepia", "teal", "rust", "black", "bordeaux") */
@@ -27,14 +29,16 @@ export interface TagProps {
   icon?: ReactNode;
   /** Selected state (ink background) — for filters */
   selected?: boolean;
+  /** The page of what the tag names (« /fr/pays/viet-nam ») — the tag becomes a link */
+  href?: string;
   onClick?: () => void;
   children?: ReactNode;
   style?: CSSProperties;
 }
 
-export function Tag({ ink = "neutral", icon, selected, onClick, children, style }: TagProps) {
+export function Tag({ ink = "neutral", icon, selected, href, onClick, children, style }: TagProps) {
   const cls = `${styles.tag} ${styles[ink]}${selected ? ` ${styles.selected}` : ""}${
-    onClick ? ` ${styles.btn}` : ""
+    href || onClick ? ` ${styles.btn}` : ""
   }`;
   const content = (
     <>
@@ -42,9 +46,15 @@ export function Tag({ ink = "neutral", icon, selected, onClick, children, style 
       {children}
     </>
   );
+  if (href)
+    return (
+      <Link className={cls} style={style} href={href} onClick={onClick}>
+        {content}
+      </Link>
+    );
   if (onClick)
     return (
-      <button className={cls} style={style} onClick={onClick}>
+      <button type="button" className={cls} style={style} onClick={onClick}>
         {content}
       </button>
     );

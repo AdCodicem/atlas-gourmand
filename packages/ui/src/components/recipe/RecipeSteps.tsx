@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { useHeadingLevel, type HeadingLevel } from "../core/heading";
 import styles from "./RecipeSteps.module.css";
 
 /** A step of the route: the gesture, its stated duration, the journal's aside. */
@@ -36,10 +37,13 @@ export interface RecipeStepsProps {
   steps: RecipeStep[];
   /** Number of the first milestone (default 1) — to split the route in two stages (the day before / the day itself) */
   start?: number;
+  /** Forces the heading's level — default: its `Section`'s */
+  headingLevel?: HeadingLevel;
   style?: CSSProperties;
 }
 
-export function RecipeSteps({ steps = [], start = 1, style }: RecipeStepsProps) {
+export function RecipeSteps({ steps = [], start = 1, headingLevel, style }: RecipeStepsProps) {
+  const Title = `h${useHeadingLevel(headingLevel)}` as const;
   return (
     // `list-style: none` costs the list semantics under VoiceOver: role="list" restores them.
     <ol className={styles.route} role="list" start={start} style={style}>
@@ -52,7 +56,7 @@ export function RecipeSteps({ steps = [], start = 1, style }: RecipeStepsProps) 
           <div className={styles.body}>
             {(step.title || step.duration) && (
               <div className={styles.head}>
-                {step.title && <h3 className={styles.title}>{step.title}</h3>}
+                {step.title && <Title className={styles.title}>{step.title}</Title>}
                 {step.duration && <span className={styles.duration}>{step.duration}</span>}
               </div>
             )}

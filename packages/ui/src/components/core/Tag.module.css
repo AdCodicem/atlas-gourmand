@@ -9,6 +9,8 @@
   border: 1px solid transparent;
   box-sizing: border-box;
   white-space: nowrap;
+  /* As a link: no underline — the pill already says it can be pressed. */
+  text-decoration: none;
 }
 /* The sign follows the tag's text size, whatever size the icon was given. */
 .icon {

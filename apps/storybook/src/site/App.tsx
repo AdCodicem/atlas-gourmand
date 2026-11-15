@@ -7,6 +7,7 @@ import {
   type DisplayPrefs,
   type FacetSelection,
   BasketDrawer,
+  LinkProvider,
   removeFromBasket,
   type BasketLine,
   type Ingredient,
@@ -36,6 +37,7 @@ import {
   type CookedStamp,
 } from "./data";
 import { peekOf } from "./peeks";
+import { NavigateContext, SiteLink, type Route } from "./routes";
 import { hasPage, recipePage, type AdaptedRecipe } from "./recipePages";
 import s from "./site.module.css";
 
@@ -195,11 +197,13 @@ export function App() {
     onChange: setChecked,
     onRemove: (ref: string) => setBasket((b) => removeFromBasket(b, ref)),
     onClear: () => setBasket([]),
-    peek: (ref: string) =>
-      peekOf(ref, {
-        openEncyclopedia: (v) => openEncyclopedia({ ...v, section: "buy" }),
-        openRecipe,
-      }),
+    peek: (ref: string) => peekOf(ref, { section: "buy" }),
+  };
+  // Every link of the mockup is a real address (« /fr/recettes/pho-bo »): its click lands here.
+  const navigate = (route: Route) => {
+    if (route.screen === "recipe" || route.screen === "cook") openRecipe(route.id);
+    else if (route.screen === "encyclopedia" && route.view) openEncyclopedia(route.view);
+    else nav(route.screen);
   };
   // A new screen says its name in the tab and takes the focus on its heading: without it, the
   // focus stays on the menu entry and nothing tells a screen reader the page changed.
@@ -213,144 +217,140 @@ export function App() {
   if (screen === "cook" && cook) {
     const page = recipePage(recipeId);
     return (
-      <div ref={root} className={s.appRoot}>
-        <CookingMode
-          recipeId={recipeId}
-          title={recipes.find((r) => r.id === recipeId)?.title ?? ""}
-          lang={recipes.find((r) => r.id === recipeId)?.lang}
-          page={page}
-          adapted={cook.adapted}
-          servings={cook.servings}
-          baseServings={page.baseServings}
-          stamped={cooked.find((c) => c.id === recipeId)}
-          onStamp={() => stamp(recipeId)}
-          onExit={() => go("recipe")}
-        />
-      </div>
+      <NavigateContext.Provider value={navigate}>
+        <LinkProvider component={SiteLink}>
+          <div ref={root} className={s.appRoot}>
+            <CookingMode
+              recipeId={recipeId}
+              title={recipes.find((r) => r.id === recipeId)?.title ?? ""}
+              lang={recipes.find((r) => r.id === recipeId)?.lang}
+              page={page}
+              adapted={cook.adapted}
+              servings={cook.servings}
+              baseServings={page.baseServings}
+              stamped={cooked.find((c) => c.id === recipeId)}
+              onStamp={() => stamp(recipeId)}
+              onExit={() => go("recipe")}
+            />
+          </div>
+        </LinkProvider>
+      </NavigateContext.Provider>
     );
   }
   return (
-    <div ref={root} className={s.site}>
-      {/* The keyboard's first stop: straight to the screen's heading, past the menu. */}
-      <a
-        className={s.skipLink}
-        href="#contenu"
-        onClick={(e) => {
-          e.preventDefault();
-          focusHeading(root.current?.querySelector("main") ?? null);
-        }}
-      >
-        Aller au contenu
-      </a>
-      <Header
-        active={screen === "recipe" ? "search" : screen}
-        onNav={nav}
-        basketCount={basket.length}
-        basketOpen={basketOpen}
-        onBasket={() => setBasketOpen((o) => !o)}
-        display={display}
-        onDisplay={setDisplay}
-        search={({ onDone, onClose, autoFocus }) => (
-          <HeaderSearch
-            sel={searchSel}
-            isCooked={isCooked}
-            onClose={onClose}
-            // eslint-disable-next-line jsx-a11y/no-autofocus -- the field opens from a click on the magnifier: the focus goes where the reader asked
-            autoFocus={autoFocus}
-            onPick={(change) => {
-              onDone();
-              setSearchSel(change);
-              setQuery("");
-              go("search");
+    <NavigateContext.Provider value={navigate}>
+      <LinkProvider component={SiteLink}>
+        <div ref={root} className={s.site}>
+          {/* The keyboard's first stop: straight to the screen's heading, past the menu. */}
+          <a
+            className={s.skipLink}
+            href="#contenu"
+            onClick={(e) => {
+              e.preventDefault();
+              focusHeading(root.current?.querySelector("main") ?? null);
             }}
-            onSubmit={(text) => {
-              onDone();
-              openSearch(text);
-            }}
-            onFilters={() => {
-              onDone();
-              go("search");
-            }}
-            openRecipe={(id) => {
-              onDone();
-              openRecipe(id);
-            }}
+          >
+            Aller au contenu
+          </a>
+          <Header
+            active={screen === "recipe" ? "search" : screen}
+            basketCount={basket.length}
+            basketOpen={basketOpen}
+            onBasket={() => setBasketOpen((o) => !o)}
+            display={display}
+            onDisplay={setDisplay}
+            search={({ onDone, onClose, autoFocus }) => (
+              <HeaderSearch
+                sel={searchSel}
+                isCooked={isCooked}
+                onClose={onClose}
+                // eslint-disable-next-line jsx-a11y/no-autofocus -- the field opens from a click on the magnifier: the focus goes where the reader asked
+                autoFocus={autoFocus}
+                onPick={(change) => {
+                  onDone();
+                  setSearchSel(change);
+                  setQuery("");
+                  go("search");
+                }}
+                onSubmit={(text) => {
+                  onDone();
+                  openSearch(text);
+                }}
+                onFilters={() => {
+                  onDone();
+                  go("search");
+                }}
+                openRecipe={(id) => {
+                  onDone();
+                  openRecipe(id);
+                }}
+              />
+            )}
           />
-        )}
-      />
-      {screen === "home" && <Home go={go} openRecipe={openRecipe} isCooked={isCooked} />}
-      {screen === "recipe" && (
-        <Recipe
-          key={recipeId}
-          recipeId={recipeId}
-          go={go}
-          openRecipe={openRecipe}
-          stamped={cooked.find((c) => c.id === recipeId)}
-          onStamp={() => stamp(recipeId)}
-          onAddToBasket={fill}
-          openEncyclopedia={openEncyclopedia}
-          onCook={openCook}
-          diets={diets}
-          storedChoice={choices[recipeId]}
-          onChoice={(c) => setChoice(recipeId, c)}
-        />
-      )}
-      {screen === "map" && <MapScreen openRecipe={openRecipe} />}
-      {screen === "explore" && <Explore go={go} />}
-      {screen === "encyclopedia" && (
-        <Encyclopedia
-          view={encyclopedia}
-          onView={openEncyclopedia}
-          openRecipe={openRecipe}
-          openSearch={openSearch}
-          onAddToBasket={fill}
-        />
-      )}
-      {screen === "search" && (
-        <Search
-          query={query}
-          onQuery={setQuery}
-          sel={searchSel}
-          setSel={setSearchSel}
-          openRecipe={openRecipe}
-          openEncyclopedia={openEncyclopedia}
-          isCooked={isCooked}
-          grouped={groupVariants}
-          onGrouped={setGroupVariants}
-        />
-      )}
-      {screen === "convert" && <Conversions />}
-      {screen === "profile" && (
-        <Profile
-          openRecipe={openRecipe}
-          cooked={cooked}
-          list={list}
-          diets={diets}
-          onDiets={setDiets}
-          display={display}
-          onDisplay={setDisplay}
-        />
-      )}
-      {screen === "shopping" && (
-        <Shopping
-          items={basket}
-          checked={checked}
-          onChecked={setChecked}
-          layouts={layouts}
-          onLayout={(l) => setLayouts((all) => ({ ...all, [l.id]: l }))}
-          storeId={storeId}
-          onStore={setStoreId}
-          peek={list.peek}
-        />
-      )}
-      <Footer />
-      <BasketDrawer
-        id={BASKET_DRAWER_ID}
-        open={basketOpen}
-        onClose={() => setBasketOpen(false)}
-        onShop={() => go("shopping")}
-        {...list}
-      />
-    </div>
+          {screen === "home" && <Home go={go} isCooked={isCooked} />}
+          {screen === "recipe" && (
+            <Recipe
+              key={recipeId}
+              recipeId={recipeId}
+              stamped={cooked.find((c) => c.id === recipeId)}
+              onStamp={() => stamp(recipeId)}
+              onAddToBasket={fill}
+              onCook={openCook}
+              diets={diets}
+              storedChoice={choices[recipeId]}
+              onChoice={(c) => setChoice(recipeId, c)}
+            />
+          )}
+          {screen === "map" && <MapScreen openRecipe={openRecipe} />}
+          {screen === "explore" && <Explore go={go} />}
+          {screen === "encyclopedia" && (
+            <Encyclopedia view={encyclopedia} openSearch={openSearch} onAddToBasket={fill} />
+          )}
+          {screen === "search" && (
+            <Search
+              query={query}
+              onQuery={setQuery}
+              sel={searchSel}
+              setSel={setSearchSel}
+              openRecipe={openRecipe}
+              isCooked={isCooked}
+              grouped={groupVariants}
+              onGrouped={setGroupVariants}
+            />
+          )}
+          {screen === "convert" && <Conversions />}
+          {screen === "profile" && (
+            <Profile
+              cooked={cooked}
+              list={list}
+              diets={diets}
+              onDiets={setDiets}
+              display={display}
+              onDisplay={setDisplay}
+            />
+          )}
+          {screen === "shopping" && (
+            <Shopping
+              items={basket}
+              checked={checked}
+              onChecked={setChecked}
+              layouts={layouts}
+              onLayout={(l) => setLayouts((all) => ({ ...all, [l.id]: l }))}
+              storeId={storeId}
+              onStore={setStoreId}
+              peek={list.peek}
+            />
+          )}
+          <Footer />
+          <BasketDrawer
+            id={BASKET_DRAWER_ID}
+            open={basketOpen}
+            onClose={() => setBasketOpen(false)}
+            onShop={() => go("shopping")}
+            {...list}
+          />
+        </div>
+      </LinkProvider>
+    </NavigateContext.Provider>
   );
 }

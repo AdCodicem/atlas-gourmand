@@ -3,6 +3,7 @@ import { RecipeCard } from "@atlas-gourmand/ui";
 import { IconClock } from "@tabler/icons-react";
 import { Icon } from "../icons";
 import { tagSign } from "../site/facetIcons";
+import { RECIPE_PHOTOS } from "../site/seo";
 
 const meta: Meta<typeof RecipeCard> = {
   title: "Recipe/RecipeCard",
@@ -19,7 +20,14 @@ const meta: Meta<typeof RecipeCard> = {
           "sidebar therefore compacts even on a large screen.\n\n" +
           "`cooked` marks a recipe already made: the handwritten « fait ! » note sits in the sketch's left " +
           "corner, the one the stamp leaves free. It's the listings' echo of the stamp " +
-          "earned at the end of the recipe with `StampAction` — never a UI label.",
+          "earned at the end of the recipe with `StampAction` — never a UI label.\n\n" +
+          "**A card that leads to a recipe is a link** (`href`, drawn by the app's router through " +
+          "`LinkProvider`): a crawler follows it, and its title is a heading at the level its `Section` " +
+          "hands down (h2 outside any). `onClick` alone makes it a button — for an action, never a page — " +
+          "and a button can't hold a heading, so its title is then plain text. Its picture takes " +
+          "`{ src, width, height }` so the grid keeps its room before it arrives, loads lazily (`priority` " +
+          "for the page's main picture only), and `imageAlt` says what it shows — written by the content, " +
+          "never the dish's name again; without it, a warning in development.",
       },
     },
   },
@@ -39,12 +47,17 @@ const meta: Meta<typeof RecipeCard> = {
     time: "3 h 30",
     timeIcon: <Icon icon={IconClock} size={14} />,
     tags: [{ label: "Réconfort", icon: tagSign("occasion:comfort") }],
+    href: "#pho-bo",
   },
 };
 export default meta;
 type Story = StoryObj<typeof RecipeCard>;
 
 export const Round: Story = {};
+/** A real photo, with its size and what it shows. */
+export const WithPhoto: Story = {
+  args: { image: RECIPE_PHOTOS["pho-bo"], imageAlt: RECIPE_PHOTOS["pho-bo"].alt },
+};
 export const RectangleStamp: Story = {
   name: "Rectangle stamp",
   args: {

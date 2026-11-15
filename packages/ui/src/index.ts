@@ -5,6 +5,22 @@ export { Select, type SelectProps } from "./components/core/Select";
 export { Checkbox, type CheckboxProps } from "./components/core/Checkbox";
 export { Tag, type TagProps, type TagInk } from "./components/core/Tag";
 export { Card, type CardProps } from "./components/core/Card";
+export {
+  LinkProvider,
+  type LinkComponent,
+  type LinkProps,
+  type LinkProviderProps,
+} from "./components/core/link";
+export {
+  Heading,
+  Section,
+  useHeadingLevel,
+  type HeadingLevel,
+  type HeadingProps,
+  type SectionProps,
+} from "./components/core/heading";
+export { type ImageSource } from "./components/core/image";
+export { Breadcrumb, type BreadcrumbProps, type Crumb } from "./components/core/Breadcrumb";
 export { Carousel, type CarouselProps } from "./components/core/Carousel";
 export {
   CatalogCard,
@@ -328,3 +344,16 @@ export {
   readDisplayPrefs,
   type DisplayPrefs,
 } from "./display";
+export {
+  breadcrumbJsonLd,
+  ingredientLines,
+  isoDuration,
+  itemListJsonLd,
+  recipeJsonLd,
+  serializeJsonLd,
+  websiteJsonLd,
+  type JsonLd,
+  type RecipeSchema,
+  type SchemaDiet,
+  type TrailStep,
+} from "./seo";

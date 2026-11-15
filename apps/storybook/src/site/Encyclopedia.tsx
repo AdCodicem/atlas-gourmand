@@ -8,6 +8,7 @@ import {
 } from "react";
 import {
   AddressBook,
+  Breadcrumb,
   Button,
   Card,
   Carousel,
@@ -35,7 +36,6 @@ import {
   IconPlus,
 } from "@tabler/icons-react";
 import { Icon } from "../icons";
-import phoBo from "../assets/photos/pho-bo.jpg";
 import {
   ingredientSheets,
   INGREDIENT_CATEGORIES,
@@ -52,7 +52,14 @@ import {
   type UtensilSheet,
 } from "./encyclopediaData";
 import { pantry, recipes } from "./data";
-import { linked, peekOf, type PeekNav } from "./peeks";
+import { linked, peekOf } from "./peeks";
+import { hrefOf, SiteLink } from "./routes";
+import {
+  RECIPE_PHOTOS,
+  recipeListStructuredData,
+  StructuredData,
+  trailStructuredData,
+} from "./seo";
 import { useMedia } from "./useMedia";
 import s from "./site.module.css";
 
@@ -73,22 +80,15 @@ export interface EncyclopediaView {
   section?: "buy";
 }
 
-/** The photos the demo has: a mention without one gets the sketch placeholder. */
-const RECIPE_PHOTOS: Record<string, string> = { "pho-bo": phoBo };
-
 /** Mentions on a sheet: three at most, from indispensable to garnish. */
 const MENTIONS_SHOWN = 3;
 
 export function Encyclopedia({
   view,
-  onView,
-  openRecipe,
   openSearch,
   onAddToBasket,
 }: {
   view: EncyclopediaView;
-  onView: (v: EncyclopediaView) => void;
-  openRecipe: (id?: string) => void;
   openSearch: (query: string) => void;
   onAddToBasket: (items: Ingredient[], servings: number, baseServings: number) => void;
 }) {
@@ -107,31 +107,15 @@ export function Encyclopedia({
   return (
     <main className={s.container}>
       {ingredient ? (
-        <IngredientPage
-          sheet={ingredient}
-          onView={onView}
-          openRecipe={openRecipe}
-          openSearch={openSearch}
-          onAddToBasket={onAddToBasket}
-        />
+        <IngredientPage sheet={ingredient} openSearch={openSearch} onAddToBasket={onAddToBasket} />
       ) : utensil ? (
-        <UtensilPage
-          sheet={utensil}
-          onView={onView}
-          openRecipe={openRecipe}
-          openSearch={openSearch}
-        />
+        <UtensilPage sheet={utensil} openSearch={openSearch} />
       ) : technique ? (
-        <TechniquePage
-          sheet={technique}
-          onView={onView}
-          openRecipe={openRecipe}
-          openSearch={openSearch}
-        />
+        <TechniquePage sheet={technique} openSearch={openSearch} />
       ) : view.tab === "gestures" ? (
-        <GesturesIndex onView={onView} />
+        <GesturesIndex />
       ) : (
-        <EncyclopediaIndex tab={view.tab} onView={onView} />
+        <EncyclopediaIndex tab={view.tab} />
       )}
     </main>
   );
@@ -139,49 +123,51 @@ export function Encyclopedia({
 
 /* ===== Navigation ======================================================= */
 
-function Tabs({ tab, onView }: { tab: EncyclopediaTab; onView: (v: EncyclopediaView) => void }) {
+function Tabs({ tab }: { tab: EncyclopediaTab }) {
   return (
     <nav className={s.encyclopediaTabs} aria-label="L'encyclopédie">
       {(Object.entries(TAB_LABELS) as Array<[EncyclopediaTab, string]>).map(([id, label]) => (
-        <button
+        <SiteLink
           key={id}
-          type="button"
           className={s.encyclopediaTab}
           aria-current={tab === id ? "page" : undefined}
-          onClick={() => onView({ tab: id })}
+          href={hrefOf({ screen: "encyclopedia", view: { tab: id } })}
         >
           {label}
-        </button>
+        </SiteLink>
       ))}
     </nav>
   );
 }
 
+/** A sheet's trail — shown, and told to search engines with the same steps. */
 function Crumbs({
   tab,
+  item,
   name,
   lang,
-  onView,
 }: {
   tab: EncyclopediaTab;
+  /** The sheet's key: pantry ref, utensil or gesture id */
+  item: string;
   name: string;
   lang?: string;
-  onView: (v: EncyclopediaView) => void;
 }) {
+  const trail = [
+    {
+      label: "L'encyclopédie",
+      href: hrefOf({ screen: "encyclopedia", view: { tab: "ingredients" } }),
+    },
+    { label: TAB_LABELS[tab], href: hrefOf({ screen: "encyclopedia", view: { tab } }) },
+    { label: name, lang },
+  ];
   return (
-    <nav className={s.crumbs} aria-label="Fil d'Ariane">
-      <button type="button" className={s.crumbLink} onClick={() => onView({ tab: "ingredients" })}>
-        L'encyclopédie
-      </button>{" "}
-      <span aria-hidden="true">/</span>{" "}
-      <button type="button" className={s.crumbLink} onClick={() => onView({ tab })}>
-        {TAB_LABELS[tab]}
-      </button>{" "}
-      <span aria-hidden="true">/</span>{" "}
-      <span lang={lang} aria-current="page">
-        {name}
-      </span>
-    </nav>
+    <>
+      <StructuredData
+        data={trailStructuredData(trail, hrefOf({ screen: "encyclopedia", view: { tab, item } }))}
+      />
+      <Breadcrumb className={s.crumbs} items={trail} />
+    </>
   );
 }
 
@@ -199,13 +185,7 @@ function IndexHead() {
   );
 }
 
-function EncyclopediaIndex({
-  tab,
-  onView,
-}: {
-  tab: Exclude<EncyclopediaTab, "gestures">;
-  onView: (v: EncyclopediaView) => void;
-}) {
+function EncyclopediaIndex({ tab }: { tab: Exclude<EncyclopediaTab, "gestures"> }) {
   const [picked, setPicked] = useState<string[]>([]);
   const toggle = (id: string) =>
     setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
@@ -229,7 +209,7 @@ function EncyclopediaIndex({
   return (
     <>
       <IndexHead />
-      <Tabs tab={tab} onView={onView} />
+      <Tabs tab={tab} />
       <FilterChips
         label={tab === "ingredients" ? "Famille" : "Usage"}
         options={categories}
@@ -252,7 +232,8 @@ function EncyclopediaIndex({
                   sub={i.botany ? <i>{i.botany.species}</i> : pantry[i.ref]?.name}
                   image={i.drawing.src}
                   imageNote={i.name}
-                  onOpen={() => onView({ tab, item: i.ref })}
+                  imageAlt={i.drawing.alt}
+                  href={hrefOf({ screen: "encyclopedia", view: { tab, item: i.ref } })}
                 />
               ))
           : utensilSheets
@@ -266,7 +247,8 @@ function EncyclopediaIndex({
                   sub={u.region}
                   image={u.sketch.src}
                   imageNote={u.name}
-                  onOpen={() => onView({ tab, item: u.id })}
+                  imageAlt={u.sketch.alt}
+                  href={hrefOf({ screen: "encyclopedia", view: { tab, item: u.id } })}
                 />
               ))}
       </div>
@@ -281,24 +263,30 @@ export function EncyclopediaEntry({
   eyebrow,
   sub,
   image,
+  imageAlt,
   imageNote,
-  onOpen,
+  href,
 }: {
   name: string;
   lang?: string;
   eyebrow: string;
   sub?: ReactNode;
   image?: string;
+  /** What the picture shows — the plate's notes, read nowhere else */
+  imageAlt?: string;
   imageNote: string;
-  onOpen: () => void;
+  /** The sheet's page */
+  href: string;
 }) {
   return (
-    <button type="button" className={s.encyclopediaEntry} onClick={onOpen}>
+    <SiteLink className={s.encyclopediaEntry} href={href}>
       <span className={s.encyclopediaThumb}>
         {image ? (
-          <img src={image} alt="" />
+          <img src={image} alt={imageAlt ?? ""} loading="lazy" decoding="async" />
         ) : (
-          <span className={s.encyclopediaPh}>[croquis : {imageNote}]</span>
+          <span className={s.encyclopediaPh} aria-hidden="true">
+            [croquis : {imageNote}]
+          </span>
         )}
       </span>
       <span className={s.encyclopediaEyebrow}>{eyebrow}</span>
@@ -306,7 +294,7 @@ export function EncyclopediaEntry({
         {name}
       </span>
       {sub && <span className={s.encyclopediaSub}>{sub}</span>}
-    </button>
+    </SiteLink>
   );
 }
 
@@ -378,14 +366,12 @@ function UsedIn({
   mentions,
   name,
   which,
-  openRecipe,
   openSearch,
 }: {
   mentions: EncyclopediaMention[];
   name: string;
   /** « avec du ngò gai », « où l'on écume » — what the see-all link says after « recettes » */
   which: string;
-  openRecipe: (id?: string) => void;
   openSearch: (query: string) => void;
 }) {
   const wide = useMedia("(min-width: 768px)");
@@ -406,6 +392,12 @@ function UsedIn({
     .slice(0, MENTIONS_SHOWN);
   return (
     <section className={s.usedIn} aria-labelledby="used-in">
+      <StructuredData
+        data={recipeListStructuredData(
+          shown.map(({ r }) => r.id),
+          `Recettes ${which}`,
+        )}
+      />
       <p className={s.usedInLabel} id="used-in">
         Dans le carnet
       </p>
@@ -424,8 +416,9 @@ function UsedIn({
             country={r.country}
             note={m.role}
             image={RECIPE_PHOTOS[r.id]}
+            imageAlt={RECIPE_PHOTOS[r.id]?.alt}
             imageNote={r.sketch}
-            onClick={() => openRecipe(r.id)}
+            href={hrefOf({ screen: "recipe", id: r.id })}
           />
         ))}
       </Carousel>
@@ -443,24 +436,19 @@ function UsedIn({
 
 function IngredientPage({
   sheet,
-  onView,
-  openRecipe,
   openSearch,
   onAddToBasket,
 }: {
   sheet: IngredientSheet;
-  onView: (v: EncyclopediaView) => void;
-  openRecipe: (id?: string) => void;
   openSearch: (query: string) => void;
   onAddToBasket: (items: Ingredient[], servings: number, baseServings: number) => void;
 }) {
   const plant = sheet.nature === "plant" && sheet.botany;
   // A sheet that cites another one gives a quick look at it before sending the reader there.
-  const nav: PeekNav = { openEncyclopedia: onView, openRecipe };
   return (
     <>
-      <Tabs tab="ingredients" onView={onView} />
-      <Crumbs tab="ingredients" name={sheet.name} lang={sheet.lang} onView={onView} />
+      <Tabs tab="ingredients" />
+      <Crumbs tab="ingredients" item={sheet.ref} name={sheet.name} lang={sheet.lang} />
       <SheetHead
         eyebrow={[INGREDIENT_CATEGORIES[sheet.category].replace(/s$/, ""), sheet.familyLabel]
           .filter(Boolean)
@@ -521,11 +509,9 @@ function IngredientPage({
             title="En cuisine"
             rows={[
               ["Saveur", sheet.taste],
-              ["Usages", linked(sheet.uses, nav)],
+              ["Usages", linked(sheet.uses)],
               ...(sheet.substitute
-                ? ([["Si tu n'en as pas", linked(sheet.substitute, nav)]] as Array<
-                    [string, ReactNode]
-                  >)
+                ? ([["Si tu n'en as pas", linked(sheet.substitute)]] as Array<[string, ReactNode]>)
                 : []),
             ]}
           />
@@ -554,7 +540,6 @@ function IngredientPage({
           mentions={sheet.recipes}
           name={sheet.name}
           which={`avec ${sheet.of}`}
-          openRecipe={openRecipe}
           openSearch={openSearch}
         />
       </div>
@@ -659,19 +644,15 @@ function AddToList({
 
 function UtensilPage({
   sheet,
-  onView,
-  openRecipe,
   openSearch,
 }: {
   sheet: UtensilSheet;
-  onView: (v: EncyclopediaView) => void;
-  openRecipe: (id?: string) => void;
   openSearch: (query: string) => void;
 }) {
   return (
     <>
-      <Tabs tab="utensils" onView={onView} />
-      <Crumbs tab="utensils" name={sheet.name} lang={sheet.lang} onView={onView} />
+      <Tabs tab="utensils" />
+      <Crumbs tab="utensils" item={sheet.id} name={sheet.name} lang={sheet.lang} />
       <SheetHead
         eyebrow={`${sheet.categoryLabel} · ${sheet.region}`}
         name={sheet.name}
@@ -751,7 +732,6 @@ function UtensilPage({
           mentions={sheet.recipes}
           name={sheet.name}
           which={`avec ${sheet.of}`}
-          openRecipe={openRecipe}
           openSearch={openSearch}
         />
       </div>
@@ -786,7 +766,7 @@ const sectionId = (family: TechniqueFamily) => `gestes-${family}`;
  * No filter: the tab reads straight through, one section per action. The anchors only jump
  * to a section; they float once the page goes past them, the section in view filled in ink.
  */
-function GesturesIndex({ onView }: { onView: (v: EncyclopediaView) => void }) {
+function GesturesIndex() {
   const anchorsRef = useRef<HTMLElement>(null);
   const [current, setCurrent] = useState<TechniqueFamily>();
   const [stuck, setStuck] = useState(false);
@@ -819,11 +799,12 @@ function GesturesIndex({ onView }: { onView: (v: EncyclopediaView) => void }) {
     };
   }, []);
 
-  const open = (t: TechniqueSheet) => onView({ tab: "gestures", item: t.id });
+  const sheetHref = (t: TechniqueSheet) =>
+    hrefOf({ screen: "encyclopedia", view: { tab: "gestures", item: t.id } });
   return (
     <>
       <IndexHead />
-      <Tabs tab="gestures" onView={onView} />
+      <Tabs tab="gestures" />
       <nav
         ref={anchorsRef}
         className={`${s.anchors}${stuck ? ` ${s.anchorsStuck}` : ""}`}
@@ -860,8 +841,8 @@ function GesturesIndex({ onView }: { onView: (v: EncyclopediaView) => void }) {
               {TECHNIQUE_FAMILIES[family]}
               <span>{items.length}</span>
             </h2>
-            {family === "cut" && <CutPlate cuts={items} onOpen={open} />}
-            <TechniqueGrid items={items} onOpen={open} />
+            {family === "cut" && <CutPlate cuts={items} href={sheetHref} />}
+            <TechniqueGrid items={items} href={sheetHref} />
           </section>
         );
       })}
@@ -873,13 +854,7 @@ function GesturesIndex({ onView }: { onView: (v: EncyclopediaView) => void }) {
  * The cuts that have a measure, side by side, life size, on one sheet of graph paper: a piece
  * alone on its line is centered, several share the width.
  */
-function CutPlate({
-  cuts,
-  onOpen,
-}: {
-  cuts: TechniqueSheet[];
-  onOpen: (t: TechniqueSheet) => void;
-}) {
+function CutPlate({ cuts, href }: { cuts: TechniqueSheet[]; href: (t: TechniqueSheet) => string }) {
   return (
     <div className={s.cutPlate}>
       <div className={s.cutPlateHead}>
@@ -890,11 +865,11 @@ function CutPlate({
         {cuts.map(
           (t) =>
             t.gauge && (
-              <button key={t.id} type="button" className={s.cutPiece} onClick={() => onOpen(t)}>
+              <SiteLink key={t.id} className={s.cutPiece} href={href(t)}>
                 <CutGauge {...t.gauge} dimensions={false} />
                 <span className={s.cutPieceName}>{t.name}</span>
                 <span className={s.cutPieceMeasure}>{t.record.measure}</span>
-              </button>
+              </SiteLink>
             ),
         )}
       </div>
@@ -908,10 +883,10 @@ function CutPlate({
  */
 function TechniqueGrid({
   items,
-  onOpen,
+  href,
 }: {
   items: TechniqueSheet[];
-  onOpen: (t: TechniqueSheet) => void;
+  href: (t: TechniqueSheet) => string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [column, setColumn] = useState(0);
@@ -943,11 +918,10 @@ function TechniqueGrid({
           column > 0 &&
           cutGaugeSize({ ...t.gauge, dimensions: false }).width > column - 8;
         return (
-          <button
+          <SiteLink
             key={t.id}
-            type="button"
             className={`${s.encyclopediaEntry}${wide ? ` ${s.gestureWide}` : ""}`}
-            onClick={() => onOpen(t)}
+            href={href(t)}
           >
             <span className={`${s.encyclopediaThumb}${t.gauge ? ` ${s.graphPaper}` : ""}`}>
               {t.gauge ? (
@@ -960,7 +934,7 @@ function TechniqueGrid({
             <span className={s.encyclopediaSub} lang={t.subLang}>
               {t.sub}
             </span>
-          </button>
+          </SiteLink>
         );
       })}
     </div>
@@ -971,21 +945,16 @@ function TechniqueGrid({
 
 function TechniquePage({
   sheet,
-  onView,
-  openRecipe,
   openSearch,
 }: {
   sheet: TechniqueSheet;
-  onView: (v: EncyclopediaView) => void;
-  openRecipe: (id?: string) => void;
   openSearch: (query: string) => void;
 }) {
-  const nav: PeekNav = { openEncyclopedia: onView, openRecipe };
   const hasRecipes = sheet.recipes.some((m) => recipes.some((r) => r.id === m.id));
   return (
     <>
-      <Tabs tab="gestures" onView={onView} />
-      <Crumbs tab="gestures" name={sheet.name} onView={onView} />
+      <Tabs tab="gestures" />
+      <Crumbs tab="gestures" item={sheet.id} name={sheet.name} />
       <SheetHead
         eyebrow={`${TECHNIQUE_FAMILIES[sheet.family]} · geste n° ${sheet.record.number}`}
         name={sheet.name}
@@ -1026,7 +995,7 @@ function TechniquePage({
             <h2 className={s.factsTitle}>Le geste</h2>
             <ol className={s.steps}>
               {sheet.steps.map((step) => (
-                <li key={step}>{linked(step, nav)}</li>
+                <li key={step}>{linked(step)}</li>
               ))}
             </ol>
             <div className={s.trap}>
@@ -1038,7 +1007,7 @@ function TechniquePage({
             <h2 className={s.factsTitle}>Les outils</h2>
             <ul className={s.equipment}>
               {sheet.tools.map((tool) => {
-                const peek = tool.ref ? peekOf(tool.ref, nav) : undefined;
+                const peek = tool.ref ? peekOf(tool.ref) : undefined;
                 return (
                   <li key={tool.name}>
                     <span>{peek ? <Peek {...peek}>{tool.name}</Peek> : tool.name}</span>
@@ -1074,7 +1043,6 @@ function TechniquePage({
             mentions={sheet.recipes}
             name={sheet.name}
             which={sheet.which}
-            openRecipe={openRecipe}
             openSearch={openSearch}
           />
         </div>

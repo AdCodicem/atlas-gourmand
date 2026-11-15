@@ -42,9 +42,10 @@ import { IconChevronDown, IconClock, IconSearch, IconVersions, IconX } from "@ta
 import { Icon } from "../icons";
 import { pantry, recipes, regionCoords, type DemoRecipe } from "./data";
 import { ingredientSheets, INGREDIENT_CATEGORIES, utensilSheets } from "./encyclopediaData";
-import { EncyclopediaEntry, type EncyclopediaView } from "./Encyclopedia";
+import { EncyclopediaEntry } from "./Encyclopedia";
 import { FACET_ICONS, PlaceOutline, repeat, SIGNS } from "./facetIcons";
 import { recipePage } from "./recipePages";
+import { hrefOf, SiteLink } from "./routes";
 import {
   AND_PANELS,
   COST_LABEL,
@@ -94,7 +95,6 @@ export function Search({
   sel,
   setSel,
   openRecipe,
-  openEncyclopedia,
   isCooked,
   grouped,
   onGrouped,
@@ -111,7 +111,6 @@ export function Search({
    */
   grouped: boolean;
   onGrouped: (grouped: boolean) => void;
-  openEncyclopedia: (v: EncyclopediaView) => void;
   isCooked: (id: string) => boolean;
 }) {
   const wide = useMedia("(min-width: 1024px)");
@@ -617,7 +616,11 @@ export function Search({
                     sub={i.botany ? <i>{i.botany.species}</i> : pantry[i.ref]?.name}
                     image={i.drawing.src}
                     imageNote={i.name}
-                    onOpen={() => openEncyclopedia({ tab: "ingredients", item: i.ref })}
+                    imageAlt={i.drawing.alt}
+                    href={hrefOf({
+                      screen: "encyclopedia",
+                      view: { tab: "ingredients", item: i.ref },
+                    })}
                   />
                 ))}
                 {utensilHits.map((u) => (
@@ -629,7 +632,8 @@ export function Search({
                     sub={u.region}
                     image={u.sketch.src}
                     imageNote={u.name}
-                    onOpen={() => openEncyclopedia({ tab: "utensils", item: u.id })}
+                    imageAlt={u.sketch.alt}
+                    href={hrefOf({ screen: "encyclopedia", view: { tab: "utensils", item: u.id } })}
                   />
                 ))}
               </div>
@@ -693,7 +697,7 @@ export function Search({
                     imageNote={r.sketch}
                     cooked={isCooked(r.id)}
                     meta={<CardMeta r={r} />}
-                    onClick={() => openRecipe(r.id)}
+                    href={hrefOf({ screen: "recipe", id: r.id })}
                   />
                   {kids.length > 0 && (
                     <div className={s.familyFold}>
@@ -720,10 +724,9 @@ export function Search({
                         <ul className={s.familyFoldList}>
                           {kids.map((k) => (
                             <li key={k.id}>
-                              <button
-                                type="button"
+                              <SiteLink
                                 className={s.familyFoldRow}
-                                onClick={() => openRecipe(k.id)}
+                                href={hrefOf({ screen: "recipe", id: k.id })}
                               >
                                 <span className={s.familyFoldThumb} aria-hidden="true" />
                                 <span className={s.familyText}>
@@ -736,7 +739,7 @@ export function Search({
                                     <span>{formatMinutes(k.facets.minutes.total)}</span>
                                   </span>
                                 </span>
-                              </button>
+                              </SiteLink>
                             </li>
                           ))}
                         </ul>

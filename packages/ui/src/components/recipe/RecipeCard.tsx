@@ -1,10 +1,15 @@
-import type { CSSProperties, ReactNode } from "react";
+import { useEffect, type CSSProperties, type ReactNode } from "react";
 import { Stamp, type StampInk, type StampShape } from "../stamps/Stamp";
 import { Tag, type TagInk } from "../core/Tag";
+import { Link } from "../core/link";
+import { useHeadingLevel, type HeadingLevel } from "../core/heading";
+import { imageAttrs, warnMissingAlt, type ImageSource } from "../core/image";
 import styles from "./RecipeCard.module.css";
 
 /**
- * Listing recipe card — sketch + overhanging visa stamp.
+ * Listing recipe card — sketch + overhanging visa stamp. With `href` the whole card is one link
+ * (drawn by the app's router, see `LinkProvider`) whose title is a heading at its `Section`'s
+ * level; `onClick` alone makes it a button, and a button can't hold a heading.
  * @startingPoint section="Recipe" subtitle="Listing card with a stamp" viewport="360x330"
  */
 export interface RecipeCardProps {
@@ -38,15 +43,24 @@ export interface RecipeCardProps {
   timeIcon?: ReactNode;
   /** `{ label, ink, icon }` — every tag carries its sign (see `Tag`); a bare string is a tag without one */
   tags?: Array<string | { label: string; ink?: TagInk; icon?: ReactNode }>;
-  /** Sketch URL; otherwise the striped placeholder */
-  image?: string;
+  /** Sketch or photo — a URL, or `{ src, width, height }` so the page keeps its room; otherwise the striped placeholder */
+  image?: ImageSource;
+  /** What the picture shows (« bol de phở fumant, herbes à part ») — written by the content, never the dish's name again */
+  imageAlt?: string;
+  /** The page's main picture: fetched at once instead of lazily — one per page at most */
+  priority?: boolean;
   /** Placeholder caption (default = title) */
   imageNote?: string;
   /** More at the end of the meta line — times, cost, heat, ease written by the page */
   meta?: ReactNode;
   /** Recipe already cooked — handwritten « fait ! » (done!) mark in the sketch's free corner */
   cooked?: boolean;
+  /** The recipe's page — the card becomes a link a crawler follows */
+  href?: string;
+  /** Runs on a click — alone (no `href`), the card is a button */
   onClick?: () => void;
+  /** Forces the title's level — default: its `Section`'s */
+  headingLevel?: HeadingLevel;
   style?: CSSProperties;
 }
 
@@ -65,20 +79,31 @@ export function RecipeCard({
   time,
   tags = [],
   image,
+  imageAlt,
+  priority,
   imageNote,
   cooked,
   meta,
   timeIcon,
+  href,
   onClick,
+  headingLevel,
   style,
 }: RecipeCardProps) {
-  return (
-    <button className={styles.rcard} onClick={onClick} style={style}>
+  const level = useHeadingLevel(headingLevel);
+  useEffect(() => warnMissingAlt("RecipeCard", image, imageAlt), [image, imageAlt]);
+  // A link holds a heading; a button holds phrasing content only.
+  const Title = href || !onClick ? (`h${level}` as const) : "span";
+  const body = (
+    <>
       <div className={styles.img}>
         {image ? (
-          <img src={image} alt="" />
+          <img {...imageAttrs(image, { priority })} alt={imageAlt ?? ""} />
         ) : (
-          <span className={styles.ph}>[croquis : {imageNote || title}]</span>
+          // The placeholder names a drawing that doesn't exist yet: not part of the link's name.
+          <span className={styles.ph} aria-hidden="true">
+            [croquis : {imageNote || title}]
+          </span>
         )}
         {cooked && <span className={styles.done}>fait !</span>}
         <span className={styles.stamp}>
@@ -95,9 +120,9 @@ export function RecipeCard({
       </div>
       <div className={styles.body}>
         {kicker && <p className={styles.kicker}>{kicker}</p>}
-        <h3 className={styles.title} lang={lang}>
+        <Title className={styles.title} lang={lang}>
           {title}
-        </h3>
+        </Title>
         {native && (
           <p className={styles.native} lang={nativeLang} dir="auto">
             {native}
@@ -124,6 +149,23 @@ export function RecipeCard({
           {meta}
         </div>
       </div>
-    </button>
+    </>
+  );
+  if (href)
+    return (
+      <Link className={styles.rcard} href={href} onClick={onClick} style={style}>
+        {body}
+      </Link>
+    );
+  if (onClick)
+    return (
+      <button type="button" className={styles.rcard} onClick={onClick} style={style}>
+        {body}
+      </button>
+    );
+  return (
+    <article className={`${styles.rcard} ${styles.still}`} style={style}>
+      {body}
+    </article>
   );
 }

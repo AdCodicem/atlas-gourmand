@@ -1,21 +1,30 @@
-import { AtlasMap, Button, ExplorerBadge, Input, RecipeCard, Stamp } from "@atlas-gourmand/ui";
+import {
+  AtlasMap,
+  Button,
+  ExplorerBadge,
+  Input,
+  RecipeCard,
+  Section,
+  Stamp,
+} from "@atlas-gourmand/ui";
 import { IconClock, IconSearch } from "@tabler/icons-react";
 import { Icon } from "../icons";
 import { countries, places, recipes } from "./data";
 import type { ScreenId } from "./Header";
+import { hrefOf } from "./routes";
+import { homeStructuredData, StructuredData } from "./seo";
 import s from "./site.module.css";
 
 export function Home({
-  openRecipe,
   go,
   isCooked,
 }: {
-  openRecipe: (id?: string) => void;
   go: (s: ScreenId) => void;
   isCooked: (id: string) => boolean;
 }) {
   return (
     <main className={s.container}>
+      <StructuredData data={homeStructuredData()} />
       <section className={s.hero}>
         <div>
           <div className={s.heroKicker}>escale n°12 — Hanoï, un matin de brume…</div>
@@ -61,21 +70,23 @@ export function Home({
           <h2 className={s.h2}>Dernières escales</h2>
           <span className={s.hand}>fraîchement tamponnées</span>
         </div>
-        <div className={s.cardGrid}>
-          {recipes
-            .filter((r) => !r.mother)
-            .slice(0, 3)
-            .map((r) => (
-              <RecipeCard
-                key={r.id}
-                {...r}
-                imageNote={r.sketch}
-                cooked={isCooked(r.id)}
-                timeIcon={<Icon icon={IconClock} size={14} />}
-                onClick={() => openRecipe(r.id)}
-              />
-            ))}
-        </div>
+        <Section>
+          <div className={s.cardGrid}>
+            {recipes
+              .filter((r) => !r.mother)
+              .slice(0, 3)
+              .map((r) => (
+                <RecipeCard
+                  key={r.id}
+                  {...r}
+                  imageNote={r.sketch}
+                  cooked={isCooked(r.id)}
+                  timeIcon={<Icon icon={IconClock} size={14} />}
+                  href={hrefOf({ screen: "recipe", id: r.id })}
+                />
+              ))}
+          </div>
+        </Section>
       </section>
 
       <section className={s.section}>
