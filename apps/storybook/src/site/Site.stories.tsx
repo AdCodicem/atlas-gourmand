@@ -86,6 +86,9 @@ export const KeyboardNavigation: Story = {
       await userEvent.clear(field);
       // Escape folds the list, then the field (wide) — or the burger menu (narrow)
       await userEvent.keyboard("{Escape}{Escape}");
+      // wide: the magnifier takes the focus back as soon as it is there again
+      if (!burger()?.checkVisibility())
+        await expect(canvas.getByRole("button", { name: "Rechercher" })).toHaveFocus();
     });
 
     await step("A new screen takes the focus on its heading and names the tab", async () => {

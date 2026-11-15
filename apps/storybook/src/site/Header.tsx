@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import {
   IconAccessible,
   IconAdjustmentsHorizontal,
@@ -91,12 +91,14 @@ export function Header({
     );
   const [open, setOpen] = useState(false);
   // Wide screens: the magnifier unfolds the field over the links, the header keeps its width.
-  const [searching, setSearching] = useState(false);
-  const closeSearch = () => {
-    setSearching(false);
-    // back where the reader was, once the field has gone and the magnifier is back
-    requestAnimationFrame(() => document.getElementById(SEARCH_TOGGLE_ID)?.focus());
-  };
+  // « returning »: the field was closed from itself, so the magnifier takes the focus back.
+  const [searchMode, setSearchMode] = useState<"closed" | "open" | "returning">("closed");
+  const searching = searchMode === "open";
+  // Back where the reader was, once the field has gone: the magnifier focuses itself in the
+  // commit that mounts it, never from a timer — a deferred frame (throttled in a background tab)
+  // could land after a navigation and steal the new heading's focus. Stable, so it runs once.
+  const focusOnMount = useCallback((el: HTMLButtonElement | null) => el?.focus(), []);
+  const closeSearch = () => setSearchMode("returning");
 
   // The menu also closes on Escape, like the basket's drawer.
   useEffect(() => {
@@ -110,7 +112,7 @@ export function Header({
 
   const go = (id: ScreenId) => {
     setOpen(false);
-    setSearching(false);
+    setSearchMode("closed");
     onNav(id);
   };
 
@@ -129,7 +131,11 @@ export function Header({
         </button>
         {searching ? (
           <div className={s.headerSearch} role="search">
-            {search({ onDone: () => setSearching(false), onClose: closeSearch, autoFocus: true })}
+            {search({
+              onDone: () => setSearchMode("closed"),
+              onClose: closeSearch,
+              autoFocus: true,
+            })}
           </div>
         ) : (
           <nav className={s.nav} aria-label="Menu principal">
@@ -159,12 +165,13 @@ export function Header({
         {!searching && (
           <button
             id={SEARCH_TOGGLE_ID}
+            ref={searchMode === "returning" ? focusOnMount : undefined}
             type="button"
             className={`${s.searchToggle}${active === "search" ? ` ${s.searchToggleOn}` : ""}`}
             aria-label="Rechercher"
             onClick={() => {
               setOpen(false);
-              setSearching(true);
+              setSearchMode("open");
             }}
           >
             <Icon icon={IconSearch} size={22} />
