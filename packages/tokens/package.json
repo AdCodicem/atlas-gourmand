@@ -1,10 +1,7 @@
 {
   "name": "@atlas-gourmand/tokens",
-  "version": "0.1.0",
+  "private": true,
   "description": "Atlas Gourmand CSS design tokens — papers, inks, visas, typography, spacing, effects.",
-  "files": [
-    "src"
-  ],
   "exports": {
     ".": "./src/index.css",
     "./index.css": "./src/index.css",

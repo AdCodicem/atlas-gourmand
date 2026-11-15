@@ -11,15 +11,7 @@ import globals from "globals";
 
 export default tseslint.config(
   {
-    ignores: [
-      "**/node_modules/",
-      "**/dist/",
-      "**/storybook-static/",
-      ".design-sync/sb-reference/",
-      ".design-sync/.cache/",
-      ".ds-sync/",
-      "ds-bundle/",
-    ],
+    ignores: ["**/node_modules/", "**/dist/", "**/storybook-static/"],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

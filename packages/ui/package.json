@@ -1,41 +1,19 @@
 {
   "name": "@atlas-gourmand/ui",
-  "version": "0.1.0",
+  "private": true,
   "description": "Atlas Gourmand React components — an explorer's travel journal (visa stamps, cream paper, sepia ink).",
   "type": "module",
-  "main": "./dist/index.cjs",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
-    },
-    "./country-maps": {
-      "types": "./dist/country-maps.d.ts",
-      "import": "./dist/country-maps.js",
-      "require": "./dist/country-maps.cjs"
-    },
-    "./world-map": {
-      "types": "./dist/world-map.d.ts",
-      "import": "./dist/world-map.js",
-      "require": "./dist/world-map.cjs"
-    },
-    "./styles.css": "./dist/styles.css"
+    ".": "./src/index.ts",
+    "./country-maps": "./src/country-maps.ts",
+    "./world-map": "./src/world-map.ts"
   },
-  "files": [
-    "dist"
-  ],
   "sideEffects": [
     "**/*.css",
-    "./dist/country-maps.js",
-    "./dist/country-maps.cjs",
-    "./dist/world-map.js",
-    "./dist/world-map.cjs"
+    "./src/country-maps.ts",
+    "./src/world-map.ts"
   ],
   "scripts": {
-    "build": "vite build",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -44,7 +22,6 @@
     "react-dom": ">=18"
   },
   "devDependencies": {
-    "@microsoft/api-extractor": "^7.58.12",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.8",
@@ -56,7 +33,6 @@
     "react-dom": "^18.3.1",
     "typescript": "~5.9.2",
     "vite": "^8.3.5",
-    "vite-plugin-dts": "^5.1.2",
     "vitest": "^5.0.5"
   }
 }

@@ -66,7 +66,7 @@ Signature features:
 
 ## Index
 
-pnpm + TypeScript monorepo. Getting started: `pnpm install`, then `pnpm storybook` (living docs) or `pnpm build`.
+pnpm + TypeScript monorepo, internal to Atlas Gourmand: the packages are never published, the app consumes their sources through the workspace. Getting started: `pnpm install`, then `pnpm storybook` (living docs).
 
 - `packages/tokens/src/` — CSS tokens: fonts, colors, typography, spacing, effects, base (entry point `index.css`)
 - `packages/ui/src/components/core/` — Button, IconButton, Input, Select, Checkbox, Tag, Card, Polaroid (instant photo "pasted into the journal": Instax portrait and Wide landscape formats at their real dimensions, handwritten marker-pen caption, optional tape/staple/pushpin/paperclip fastener), Photo (a picture pasted without the Polaroid frame: clean-cut edge, crumpled — creases in a band along the edges, sharp center — or torn along one side only with its cream paper fringe; optional old postcard — sepia toning, deckled cream margin, yellowed edges, foxing, worn corners, caption printed in small caps; handwritten caption written on the page, below the object; one or two fasteners, deterministic from a seed) + `attach.tsx` (the fasteners themselves — tape, staple, pushpin, and the paperclip, threaded through the paper: it pinches the edge, its back tongue disappears behind the sheet — shared by Polaroid, StoryCard and Photo: their whole geometry derives from `--att-unit`, the drawing unit the host component sets) + `crumple.tsx` (the `feTurbulence` crumple relief, shared by StoryCard, the map and Photo)

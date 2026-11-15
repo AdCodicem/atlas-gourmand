@@ -33,12 +33,18 @@ The site speaks French to a francophone audience; the examples below are its act
 
 ## Consuming the design system
 
-```bash
-pnpm add @atlas-gourmand/tokens @atlas-gourmand/ui
+The packages are internal to Atlas Gourmand and never published. An app of this monorepo
+depends on them through the workspace and compiles their sources (each component imports its own
+CSS Module, so there is no stylesheet to add):
+
+```json
+"dependencies": {
+  "@atlas-gourmand/tokens": "workspace:*",
+  "@atlas-gourmand/ui": "workspace:*"
+}
 ```
 
 ```tsx
 import "@atlas-gourmand/tokens/index.css";
-import "@atlas-gourmand/ui/styles.css";
 import { Button, Stamp, RecipeCard } from "@atlas-gourmand/ui";
 ```
