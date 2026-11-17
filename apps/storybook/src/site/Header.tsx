@@ -305,11 +305,15 @@ function LanguageMenu({ route, onPick }: { route: Route; onPick: () => void }) {
         className={s.langToggle}
         aria-expanded={open}
         aria-controls={menuId}
-        aria-label={t("language.current", { name: LANGUAGE_NAMES[lang] })}
+        // The name begins with what the button shows, the code (WCAG 2.5.3).
+        aria-label={t("language.current", {
+          code: lang.toLocaleUpperCase(lang),
+          name: LANGUAGE_NAMES[lang],
+        })}
         title={t("language.label")}
         onClick={() => setOpen((o) => !o)}
       >
-        {lang.toUpperCase()}
+        {lang.toLocaleUpperCase(lang)}
         <span className={s.langChevron} aria-hidden="true">
           <Icon icon={IconChevronDown} size={16} />
         </span>
@@ -328,7 +332,7 @@ function LanguageMenu({ route, onPick }: { route: Route; onPick: () => void }) {
               }}
             >
               <span className={s.langCode} aria-hidden="true">
-                {l.toUpperCase()}
+                {l.toLocaleUpperCase(l)}
               </span>
             </LanguageLink>
           </li>

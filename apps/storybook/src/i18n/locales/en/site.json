@@ -25,7 +25,7 @@
   },
   "language": {
     "label": "Language",
-    "current": "Language: {{name}}"
+    "current": "{{code}}, language: {{name}}"
   },
   "skipLink": "Skip to content",
   "footer": {
