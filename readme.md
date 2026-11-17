@@ -21,6 +21,8 @@ Signature features:
 
 ## CONTENT FUNDAMENTALS
 
+The journal is written in French — the reference — and translated into English; the examples below are French. The English keeps the voice: first person, the informal “you”, sentence case, US spelling, curly quotes, no emoji — dish names in English when English has one (Hummus, Mrouzia tagine), otherwise in their own language; quantities written the English way (“1.5 kg”, “2 limes”, “1 large egg”).
+
 - **Tutoiement** (informal _tu_), a knowing, adventurous tone: « Embarque pour Hanoï », « Ton carnet de route », « Tu y es presque ».
 - The voice of an explorer who shares: first-person anecdotes in the travel journals (« J'ai goûté ce phở un matin de brume sur le trottoir de la rue Bát Đàn… »).
 - **Dish names in their original language, diacritics respected**: Phở bò, Bún chả, Mole poblano, Χωριάτικη. French translation/description below.

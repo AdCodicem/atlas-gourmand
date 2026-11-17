@@ -117,6 +117,7 @@ const preview: Preview = {
         order: [
           "Introduction",
           "Accessibility",
+          "Internationalization",
           "Tokens",
           ["Colors", "Typography", "Spacing & radii", "Effects & motion", "Icons"],
           "Core",

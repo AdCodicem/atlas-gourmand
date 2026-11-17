@@ -1,0 +1,105 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Internationalization" />
+
+# Internationalization
+
+The journal is read in **French** and in **English**. French is the reference: the journal was
+written in it, and every other language follows it. English is neutral `en` (US spelling, metric
+recipes, no country in the address) and is delivered complete: a French text without its English
+fails a test before a reader ever sees it.
+
+## Which language a page is in
+
+**The address decides, and nothing else.** A page lives at `/fr/…` or `/en/…`, and the path's own
+words are in that language: « /fr/recettes/tajine-mrouzia » and “/en/recipes/mrouzia-tagine”,
+`encyclopedie` and `encyclopedia`, `gestes` and `techniques`, `#ou-le-trouver` and
+`#where-to-find`. The bare root leads to the French home page, the x-default. Nothing is
+remembered from one visit to the next, nothing is guessed from the browser.
+
+The header's switcher writes the code of the language being read and folds out each language
+**written in itself** — « Français », “English” —, never a flag: a language isn't a country. Each
+is a link to the same page in the other language. The page lists its alternates (`fr`, `en`, and
+`x-default` on the French) for search engines, and its structured data speak its language.
+
+In Storybook, the toolbar's **Locale** switches between « Français », “English” and the
+**pseudo-locale**. The components' own words follow it; a story's `args` stay French, on purpose.
+"Site/Mockup" alone is bilingual from end to end: it opens in the toolbar's locale, and its
+switcher changes language like the real site.
+
+## Where the words live
+
+| What                                                                     | Where                                                                                                         | Read with                           |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| A component's own words (« Voir la fiche », “See the entry”)             | `packages/ui/src/i18n/locales/{fr,en}/<category>.json`, namespace `ui`                                        | `useUiTranslation()`                |
+| A screen's words (« Ton carnet », “Your journal”)                        | `apps/storybook/src/i18n/locales/{fr,en}/<screen>.json`, one namespace per screen, `site` for what they share | `useTranslation("<screen>")`        |
+| The content: recipes, pages, pantry, sheets, places, the search's labels | `apps/storybook/src/site/content/{fr,en}/*.ts`, over one structure                                            | `useContent()`                      |
+| Agreement, plurals, numbers, the elision                                 | `packages/ui/src/i18n/grammar/{fr,en}.ts`                                                                     | `grammarOf(locale)`, `useGrammar()` |
+
+**Catalogs** go through i18next, one instance per app — never a global: a static build renders the
+two languages side by side. Their keys are typed by the French files. A plural has two forms,
+`_one` and `_other`, chosen by `count` (French `_one` covers 0, 1 and 1.5).
+
+**Content** doesn't go through i18next. Each data module keeps one structure — ids, refs,
+quantities, units, facets, coordinates, inks — and each language one text module holding only
+the words a reader sees or hears, typed by the French. `contentOf(locale)` lays a language's words
+over the structure; a word with no place in it is an error, never silently dropped.
+
+**The grammar** is where a language's rules live: whether a count takes the plural (French from
+two; English past one, so “½ lime” and “1 ½ cups”), how a name and a unit agree with it, the size
+word of what is sold by caliber (« 1 gros œuf », “1 large egg”), the decimal mark (« 1,5 kg »,
+“1.5 kg”), the elision (« 2 c. à s. d'huile », “2 tbsp of oil”), lists. The pure logic — scaling,
+the basket, the converter, the cut gauge, the structured data — takes the reader's grammar as a
+parameter; it never asks which language it is in.
+
+## Rules for whoever writes a word
+
+- **A sentence is one key.** Its variables are interpolated (`{{name}}`), an embedded element goes
+  through `<Trans>`; two translated halves are never glued together, and no word order is assumed.
+- **No literal word in the JSX** of a component or a screen: `pnpm lint` refuses it
+  (`i18next/no-literal-string`). Digits, punctuation and the brand pass.
+- **Case, numbers and dates in the reader's language**: `toLocaleLowerCase(lang)`,
+  `Intl.NumberFormat(grammar.intl)`, `localeCompare(x, lang)`.
+- **A word used as a key belongs to its language.** A recipe's rewrites — the words a step must
+  change when an alternative is picked — are written per language, from that language's marks.
+- **Keys and ids are English and never displayed**: a region has an ASCII `regionId` (`hanoi`), a
+  country its ISO code, a recipe its English id; only their names are translated.
+
+## Drawn objects look the same in both languages
+
+A stamp's wear, its ghost strike and its « N° », a polaroid's tilt, a note's torn edges, a map's
+folds and pins are drawn from a seed. That seed is **a stable id** — the recipe's id, the sheet's
+ref, the region's id, the country's code —, passed as each component's `seed`: a stamp of the
+mrouzia tagine is the same stamp at `/fr/` and at `/en/`. Without a `seed`, a component falls back
+on its text, as the stories do.
+
+## The pseudo-locale
+
+`fr-XA` is French through a funhouse mirror: every letter accented, every string a third longer,
+bracketed — « [Ţôñ çàŕñéţ ~~~] ». Nobody reads it. It is there so that a word left out of the
+catalogs stands out at a glance, and so that a layout too tight for a longer language breaks now
+rather than in German later.
+
+## How it is tested
+
+- **Completeness**: the catalogs (`i18n.test.tsx`, `catalogs.test.ts`) and the content modules
+  (`content.test.ts`) say in English everything they say in French — every key, every plural pair,
+  every interpolation.
+- **The French as dressed** is frozen (`snapshot.test.ts`): a mistake in the dressing can't change
+  a word of it unseen.
+- **Every story is rendered three times in Node** — French, English, pseudo-locale — then hydrated:
+  `static`, `static-en`, `static-pseudo`. In the pseudo-locale, a site story fails on any two plain
+  Latin letters in a row, in its text or in what is said aloud (`aria-label`, `title`, `alt`,
+  `placeholder`); code laid out for reading is marked `translate="no"`.
+- **English pure logic** has its own tests beside the French ones: quantities, conversions,
+  plurals, dates.
+
+## Writing the English
+
+The English is the explorer's journal too: first person in the stories, the informal “you” where
+French says « tu », sentence case, US spelling, curly quotes “ ” and ’, no space before `: ; ? !`,
+never an emoji. A dish takes its English name when English has one (Hummus, Shakshuka, Mrouzia
+tagine), otherwise its own in Latin letters with its diacritics (Phở bò). Ingredients are in
+English; places in their English form (Morocco, Fez, Hanoi) — except « Việt Nam », kept as the
+journal writes it. The French culinary words English uses stay French: julienne, brunoise,
+bouquet garni.

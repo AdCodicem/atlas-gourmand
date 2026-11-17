@@ -113,10 +113,14 @@ export function hrefOf(route: Route, lang: Lang): string {
   }
 }
 
-/** Where an address leads: the page and the language — `undefined` for one the mockup doesn't serve. */
+/**
+ * Where an address leads: the page and the language — `undefined` for one the mockup doesn't serve.
+ * The bare root leads to the French home page, the x-default: nothing guesses the reader's language.
+ */
 export function routeOf(href: string): { route: Route; lang: Lang } | undefined {
   const url = new URL(href, ORIGIN);
   const [first, ...rest] = url.pathname.split("/").filter(Boolean);
+  if (!first) return { route: { screen: "home" }, lang: "fr" };
   const lang = LANGS.find((l) => l === first);
   if (!lang) return undefined;
   const route = pageOf(rest, url.hash, lang);
