@@ -5,6 +5,8 @@ import { App } from "./App";
 const meta: Meta<typeof App> = {
   title: "Site/Mockup",
   component: App,
+  // The site opens in the toolbar's locale — the language its address would carry.
+  render: (args, { globals }) => <App {...args} locale={args.locale ?? globals.locale} />,
   parameters: {
     layout: "fullscreen",
     // One preset per --bp-xs/sm/md/lg breakpoint, to review the mockup exactly

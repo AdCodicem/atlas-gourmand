@@ -1,0 +1,43 @@
+{
+  "brand": {
+    "tagline": "a journal of world recipes"
+  },
+  "menu": {
+    "label": "Main menu",
+    "open": "Open the menu",
+    "close": "Close the menu",
+    "home": "Home",
+    "map": "Map",
+    "explore": "Explore",
+    "encyclopedia": "The encyclopedia",
+    "convert": "Conversions",
+    "profile": "Your journal",
+    "advancedSearch": "Advanced search"
+  },
+  "search": {
+    "open": "Search"
+  },
+  "display": {
+    "label": "Accessible display",
+    "on": "on",
+    "partly": "partly on",
+    "off": "off"
+  },
+  "language": {
+    "label": "Language",
+    "current": "Language: {{name}}"
+  },
+  "skipLink": "Skip to content",
+  "footer": {
+    "line": "Every recipe is a visa to somewhere else."
+  },
+  "titles": {
+    "home": "A journal of world recipes",
+    "map": "The map",
+    "explore": "Explore",
+    "search": "Search",
+    "convert": "Conversions",
+    "profile": "Your journal",
+    "shopping": "Shopping"
+  }
+}

@@ -1,6 +1,15 @@
 import type { Decorator, Preview } from "@storybook/react-vite";
 import { createElement } from "react";
-import { applyDisplayPrefs, DEFAULT_DISPLAY, type DisplayPrefs } from "@atlas-gourmand/ui";
+import { I18nextProvider } from "react-i18next";
+import type { i18n as I18n } from "i18next";
+import {
+  applyDisplayPrefs,
+  DEFAULT_DISPLAY,
+  PSEUDO,
+  type DisplayPrefs,
+  type Locale,
+} from "@atlas-gourmand/ui";
+import { createSiteI18n } from "../src/i18n";
 import "@atlas-gourmand/tokens/index.css";
 // World country silhouettes: any country without a drawn motif gets its map.
 import "@atlas-gourmand/ui/country-maps";
@@ -12,6 +21,17 @@ import "./preview.css";
 declare const __AG_DISPLAY__: "default" | "accessible" | undefined;
 const testDisplay = typeof __AG_DISPLAY__ === "undefined" ? undefined : __AG_DISPLAY__;
 
+/** Set by the `pnpm test:stories` projects that render the stories in another locale. */
+declare const __AG_LOCALE__: Locale | undefined;
+const testLocale = typeof __AG_LOCALE__ === "undefined" ? undefined : __AG_LOCALE__;
+
+/** One instance per locale, made once: the toolbar switches between them. */
+const instances = new Map<string, I18n>();
+const i18nFor = (locale: Locale) => {
+  if (!instances.has(locale)) instances.set(locale, createSiteI18n(locale));
+  return instances.get(locale)!;
+};
+
 const ACCESSIBLE: DisplayPrefs = {
   highContrast: true,
   plainPaper: true,
@@ -20,18 +40,38 @@ const ACCESSIBLE: DisplayPrefs = {
 };
 
 /**
- * Every story is French content inside English docs: the story says so with `lang="fr"` (a
- * wrapper that draws nothing), so a screen reader reads it in a French voice. The toolbar's
- * « Display » writes the accessible display's attributes on <html>.
+ * Every story is content in the reader's language inside English docs: the story says so with
+ * `lang` (a wrapper that draws nothing), so a screen reader reads it in the right voice. The
+ * toolbar's « Locale » hands the components an i18next instance in that locale — their own words
+ * follow it; the content a story passes in its args stays French. The toolbar's « Display » writes
+ * the accessible display's attributes on <html>.
  */
 const withDisplayAndLanguage: Decorator = (Story, context) => {
   applyDisplayPrefs(context.globals.display === "accessible" ? ACCESSIBLE : DEFAULT_DISPLAY);
-  return createElement("div", { lang: "fr", style: { display: "contents" } }, createElement(Story));
+  const locale = (context.globals.locale as Locale | undefined) ?? "fr";
+  return createElement(
+    I18nextProvider,
+    { i18n: i18nFor(locale) },
+    createElement("div", { lang: locale, style: { display: "contents" } }, createElement(Story)),
+  );
 };
 
 const preview: Preview = {
   decorators: [withDisplayAndLanguage],
   globalTypes: {
+    locale: {
+      description: "The language the components speak in — their own words; story args stay French",
+      toolbar: {
+        title: "Locale",
+        icon: "globe",
+        items: [
+          { value: "fr", title: "Français" },
+          { value: "en", title: "English" },
+          { value: PSEUDO, title: "Pseudo-locale" },
+        ],
+        dynamicTitle: true,
+      },
+    },
     display: {
       description: "The accessible display (« Affichage accessible »): all four settings on",
       toolbar: {
@@ -45,7 +85,7 @@ const preview: Preview = {
       },
     },
   },
-  initialGlobals: { display: testDisplay ?? "default" },
+  initialGlobals: { display: testDisplay ?? "default", locale: testLocale ?? "fr" },
   parameters: {
     controls: {
       matchers: {

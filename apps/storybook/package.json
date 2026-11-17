@@ -5,15 +5,18 @@
   "scripts": {
     "storybook": "storybook dev -p 6006",
     "build": "storybook build",
-    "test:stories": "vitest run"
+    "test:stories": "vitest run",
+    "test": "vitest run --project content"
   },
   "dependencies": {
     "@atlas-gourmand/tokens": "workspace:*",
     "@atlas-gourmand/ui": "workspace:*",
     "@tabler/icons-react": "^3.31.0",
+    "i18next": "^26.5.12",
     "lucide-react": "^1.66.0",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "react-i18next": "^17.1.12"
   },
   "devDependencies": {
     "@storybook/addon-a11y": "^10.6.5",

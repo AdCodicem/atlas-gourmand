@@ -1,0 +1,43 @@
+{
+  "brand": {
+    "tagline": "carnet de recettes du monde"
+  },
+  "menu": {
+    "label": "Menu principal",
+    "open": "Ouvrir le menu",
+    "close": "Fermer le menu",
+    "home": "Accueil",
+    "map": "Carte",
+    "explore": "Explorer",
+    "encyclopedia": "L'encyclopédie",
+    "convert": "Conversions",
+    "profile": "Ton carnet",
+    "advancedSearch": "Recherche avancée"
+  },
+  "search": {
+    "open": "Rechercher"
+  },
+  "display": {
+    "label": "Affichage accessible",
+    "on": "activé",
+    "partly": "en partie",
+    "off": "désactivé"
+  },
+  "language": {
+    "label": "Langue",
+    "current": "Langue : {{name}}"
+  },
+  "skipLink": "Aller au contenu",
+  "footer": {
+    "line": "Chaque recette est un visa pour ailleurs."
+  },
+  "titles": {
+    "home": "Carnet de recettes du monde",
+    "map": "La carte",
+    "explore": "Explorer",
+    "search": "Recherche",
+    "convert": "Conversions",
+    "profile": "Ton carnet",
+    "shopping": "Les courses"
+  }
+}

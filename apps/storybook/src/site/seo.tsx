@@ -14,7 +14,10 @@ import phoBo from "../assets/photos/pho-bo.jpg";
 import { pantry, recipes } from "./data";
 import { plain } from "./peeks";
 import { adaptRecipe, recipePage } from "./recipePages";
-import { absolute, hrefOf, LANG } from "./routes";
+import { absolute, hrefOf } from "./routes";
+
+// TODO(i18n): every function here takes the reader's language.
+const LANG = "fr";
 import { VALUES } from "./searchModel";
 
 /*

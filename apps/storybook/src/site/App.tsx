@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { I18nextProvider, useTranslation } from "react-i18next";
 import {
   addToBasket,
   applyDisplayPrefs,
   DEFAULT_DISPLAY,
+  langOf,
   readDisplayPrefs,
   type DisplayPrefs,
   type FacetSelection,
@@ -12,8 +14,11 @@ import {
   type BasketLine,
   type Ingredient,
   type IngredientChoice,
+  type Lang,
+  type Locale,
   type StoreLayout,
 } from "@atlas-gourmand/ui";
+import { createSiteI18n } from "../i18n";
 import { BASKET_DRAWER_ID, Footer, Header, type ScreenId } from "./Header";
 import { Home } from "./Home";
 import { EXAMPLE_RECIPE, Recipe } from "./Recipe";
@@ -64,19 +69,10 @@ function writeJson(key: string, value: unknown) {
   }
 }
 
-/** What the document title says on each screen — a recipe and a sheet say their own h1. */
-const SCREEN_TITLES: Record<ScreenId, string> = {
-  home: "Carnet de recettes du monde",
-  recipe: "",
-  map: "La carte",
-  explore: "Explorer",
-  encyclopedia: "",
-  search: "Recherche",
-  convert: "Conversions",
-  profile: "Ton carnet",
-  shopping: "Les courses",
-  cook: "",
-};
+/** The screens whose document title is their own (`site:titles.*`) — a recipe and a sheet say their h1. */
+const TITLED = ["home", "map", "explore", "search", "convert", "profile", "shopping"] as const;
+const isTitled = (id: ScreenId): id is (typeof TITLED)[number] =>
+  (TITLED as readonly string[]).includes(id);
 
 /** The screen's heading takes the focus, so a keyboard or a screen reader starts from it. */
 function focusHeading(root: HTMLElement | null) {
@@ -86,7 +82,33 @@ function focusHeading(root: HTMLElement | null) {
   h1.focus({ preventScroll: true });
 }
 
-export function App() {
+export interface AppProps {
+  /**
+   * The language the site opens in — what the address says (« /fr/… », "/en/…"). The pseudo-locale
+   * (French, mirrored) shows what was left out of the catalogs.
+   */
+  locale?: Locale;
+}
+
+/**
+ * The site in a language: one i18next instance per app — never a shared global, a static build
+ * renders the languages side by side. A link to the other language changes it, and nothing else
+ * does: the address is the truth, nothing is remembered or detected.
+ */
+export function App({ locale = "fr" }: AppProps) {
+  const [i18n] = useState(() => createSiteI18n(locale));
+  // Storybook's toolbar (or a story) asks for another locale: follow it.
+  useEffect(() => {
+    if (i18n.language !== locale) i18n.changeLanguage(locale);
+  }, [i18n, locale]);
+  return (
+    <I18nextProvider i18n={i18n}>
+      <Site />
+    </I18nextProvider>
+  );
+}
+
+function Site() {
   const [screen, setScreen] = useState<ScreenId>("home");
   // Every navigation counts one: the focus moves to the new screen's heading, never on the
   // first render, where the page has just opened and the reader starts from its top.
@@ -200,26 +222,36 @@ export function App() {
     peek: (ref: string) => peekOf(ref, { section: "buy" }),
   };
   // Every link of the mockup is a real address (« /fr/recettes/pho-bo »): its click lands here.
-  const navigate = (route: Route) => {
+  // One in the other language (the switcher's) changes the language, then goes to the page.
+  const { i18n } = useTranslation();
+  const navigate = (route: Route, lang?: Lang) => {
+    if (lang && langOf(i18n.language) !== lang) i18n.changeLanguage(lang);
     if (route.screen === "recipe" || route.screen === "cook") openRecipe(route.id);
     else if (route.screen === "encyclopedia" && route.view) openEncyclopedia(route.view);
     else nav(route.screen);
   };
+  // The page shown, as the router knows it — the language switcher leads to it in the other language.
+  const currentRoute: Route =
+    screen === "recipe" || screen === "cook"
+      ? { screen, id: recipeId }
+      : screen === "encyclopedia"
+        ? { screen, view: encyclopedia }
+        : { screen };
   // A new screen says its name in the tab and takes the focus on its heading: without it, the
   // focus stays on the menu entry and nothing tells a screen reader the page changed.
   useEffect(() => {
     const h1 = root.current?.querySelector("h1")?.textContent?.trim();
-    const own = SCREEN_TITLES[screen] || h1 || "";
+    const own = (isTitled(screen) ? i18n.t(`titles.${screen}`) : "") || h1 || "";
     document.title = own ? `${own} · Atlas Gourmand` : "Atlas Gourmand";
     if (visits > 0) focusHeading(root.current);
-  }, [screen, visits, recipeId, encyclopedia]);
+  }, [screen, visits, recipeId, encyclopedia, i18n, i18n.language]);
   // The cooking mode takes the whole window: no header, no footer, nothing but the recipe.
   if (screen === "cook" && cook) {
     const page = recipePage(recipeId);
     return (
       <NavigateContext.Provider value={navigate}>
         <LinkProvider component={SiteLink}>
-          <div ref={root} className={s.appRoot}>
+          <div ref={root} className={s.appRoot} lang={i18n.language}>
             <CookingMode
               recipeId={recipeId}
               title={recipes.find((r) => r.id === recipeId)?.title ?? ""}
@@ -240,7 +272,7 @@ export function App() {
   return (
     <NavigateContext.Provider value={navigate}>
       <LinkProvider component={SiteLink}>
-        <div ref={root} className={s.site}>
+        <div ref={root} className={s.site} lang={i18n.language}>
           {/* The keyboard's first stop: straight to the screen's heading, past the menu. */}
           <a
             className={s.skipLink}
@@ -250,10 +282,11 @@ export function App() {
               focusHeading(root.current?.querySelector("main") ?? null);
             }}
           >
-            Aller au contenu
+            {i18n.t("skipLink")}
           </a>
           <Header
             active={screen === "recipe" ? "search" : screen}
+            route={currentRoute}
             basketCount={basket.length}
             basketOpen={basketOpen}
             onBasket={() => setBasketOpen((o) => !o)}

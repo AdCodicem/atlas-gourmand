@@ -231,6 +231,127 @@
     margin-right: -28px;
   }
 }
+/* The language switcher, from 1024 (in the burger menu below): the code of the language being
+   read in small capitals, before the accessible display's switch, folding out a little card. */
+.langWrap {
+  position: relative;
+  display: none;
+}
+@media (min-width: 1024px) {
+  .langWrap {
+    display: block;
+    margin-left: -12px;
+    margin-right: -16px;
+  }
+}
+@media (min-width: 1280px) {
+  .langWrap {
+    margin-right: -28px;
+  }
+}
+.langToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--hit-target);
+  padding: 0 8px 0 12px;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font: var(--weight-semibold) 13px var(--font-body);
+  letter-spacing: var(--tracking-label);
+  color: var(--text-secondary);
+  transition: background var(--duration-fast) var(--ease-out);
+}
+.langToggle:hover,
+.langToggle[aria-expanded="true"] {
+  background: var(--surface-inset);
+  color: var(--text-body);
+}
+.langToggle:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.langChevron {
+  display: inline-flex;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+.langToggle[aria-expanded="true"] .langChevron,
+.langChevron[data-open] {
+  transform: rotate(180deg);
+}
+.langMenu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 25;
+  min-width: 196px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--surface-card);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lift);
+}
+.langOption,
+.drawerLang {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text-secondary);
+}
+.langOption {
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  font: var(--weight-medium) 15px var(--font-body);
+}
+.langOption:hover {
+  background: var(--surface-inset);
+  color: var(--text-body);
+}
+.langOption[aria-current],
+.drawerLang[aria-current] {
+  font-weight: var(--weight-semibold);
+  color: var(--text-body);
+}
+.langTick {
+  display: inline-flex;
+  width: 16px;
+  color: var(--text-body);
+}
+.langCode {
+  margin-left: auto;
+  font: var(--weight-semibold) 11px var(--font-body);
+  letter-spacing: var(--tracking-label);
+  color: var(--text-muted);
+}
+.drawerLangs {
+  margin: 0 0 8px;
+  padding: 0 0 0 30px;
+  list-style: none;
+}
+.drawerLang {
+  min-height: 44px;
+  font: var(--weight-medium) 15.5px var(--font-body);
+}
+.drawerDisplay .drawerFilters[aria-expanded] {
+  border-top: 1px dashed var(--line-soft);
+}
+/* Forced colors: the language being read is said by its tick, the menu by a system border. */
+@media (forced-colors: active) {
+  .langMenu {
+    border-color: CanvasText;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .langChevron {
+    transition: none;
+  }
+}
 .drawerDisplay {
   border-top: 1px dashed var(--line-soft);
 }

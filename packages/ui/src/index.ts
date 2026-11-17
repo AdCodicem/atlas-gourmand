@@ -357,3 +357,21 @@ export {
   type SchemaDiet,
   type TrailStep,
 } from "./seo";
+export {
+  addUiResources,
+  BASE_OPTIONS,
+  createUiI18n,
+  langOf,
+  LANGS,
+  UI_NS,
+  uiResources,
+  useUiI18n,
+  useUiTranslation,
+  type Lang,
+  type Locale,
+  type UiCatalog,
+  type UiKey,
+  type UiT,
+} from "./i18n/i18n";
+export { grammarOf, type Grammar } from "./i18n/grammar";
+export { isPseudo, PSEUDO, pseudoDeep, pseudoLocalize } from "./i18n/pseudo";

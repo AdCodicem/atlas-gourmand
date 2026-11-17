@@ -1,0 +1,8 @@
+{
+  "basketButton": {
+    "label": "Liste de courses",
+    "lines_one": "{{label}}, {{count}} ligne",
+    "lines_other": "{{label}}, {{count}} lignes",
+    "empty": "{{label}}, vide"
+  }
+}

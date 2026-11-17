@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useUiTranslation } from "../../i18n/i18n";
 import styles from "./BasketButton.module.css";
 
 /**
@@ -18,17 +19,11 @@ export interface BasketButtonProps extends Omit<
   count: number;
   /** The basket icon (Lucide `ShoppingBasket`) — the package ships no icon of its own */
   icon: ReactNode;
-  /** Accessible name, default « Liste de courses » — the count is added to it (« , 3 lignes ») */
+  /** Accessible name, default « Liste de courses » (the catalog's `basketButton.label`) — the count is added to it (« , 3 lignes ») */
   label?: string;
 }
 
-export function BasketButton({
-  count,
-  icon,
-  label = "Liste de courses",
-  className,
-  ...rest
-}: BasketButtonProps) {
+export function BasketButton({ count, icon, label, className, ...rest }: BasketButtonProps) {
   // The dot pulses on a growing count only: removing a line or clearing the list is the
   // reader's own gesture, there's nothing to point at. Nor on the first render — a basket
   // that arrives filled from a previous visit hasn't just changed.
@@ -39,9 +34,12 @@ export function BasketButton({
     previous.current = count;
   }, [count]);
 
+  const { t } = useUiTranslation();
   const shown = count > 9 ? "9+" : String(count);
   // The dot is a counter, not a label: the name says the exact count in words.
-  const name = count > 0 ? `${label}, ${count} ligne${count > 1 ? "s" : ""}` : `${label}, vide`;
+  const named = { label: label ?? t("basketButton.label") };
+  const name =
+    count > 0 ? t("basketButton.lines", { ...named, count }) : t("basketButton.empty", named);
   return (
     <button
       type="button"

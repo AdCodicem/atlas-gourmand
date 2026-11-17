@@ -48,6 +48,19 @@ const staticRender = {
   },
 };
 
+/**
+ * The site's content and catalogs in Node: the French unchanged by the split into structure and
+ * text, every language complete — see src/site/content/.
+ */
+const content = {
+  extends: true as const,
+  test: {
+    name: "content",
+    environment: "node",
+    include: ["src/**/*.test.ts"],
+  },
+};
+
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
   test: {
@@ -55,6 +68,7 @@ export default defineConfig({
       project("storybook", "default"),
       project("storybook-accessible", "accessible"),
       staticRender,
+      content,
     ],
   },
 });

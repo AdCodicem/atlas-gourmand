@@ -1,5 +1,6 @@
 import type {
   CutGaugeProps,
+  Lang,
   MapArea,
   PartnerOffer,
   RangeMapFrame,
@@ -124,7 +125,7 @@ export interface IngredientSheet {
   /** Pantry ref — the sheet IS this foodstuff */
   ref: string;
   /** URL slug, per language */
-  slugs: { fr: string };
+  slugs: Record<Lang, string>;
   /** Name in its original language (« Ngò gai ») */
   name: string;
   lang?: string;
@@ -170,7 +171,7 @@ export interface IngredientSheet {
 /** One sheet of the encyclopedia's utensil side. */
 export interface UtensilSheet {
   id: string;
-  slugs: { fr: string };
+  slugs: Record<Lang, string>;
   name: string;
   lang?: string;
   /** The name with its article, for « Voir les recettes avec un huad » */
@@ -250,7 +251,7 @@ export const partners: Record<string, string> = {
 export const ingredientSheets: IngredientSheet[] = [
   {
     ref: "culantro",
-    slugs: { fr: "ngo-gai" },
+    slugs: { fr: "ngo-gai", en: "ngo-gai" },
     name: "Ngò gai",
     lang: "vi",
     of: "du ngò gai",
@@ -394,7 +395,7 @@ export const ingredientSheets: IngredientSheet[] = [
   },
   {
     ref: "thai-basil",
-    slugs: { fr: "hung-que" },
+    slugs: { fr: "hung-que", en: "hung-que" },
     name: "Húng quế",
     lang: "vi",
     of: "du basilic thaï",
@@ -502,7 +503,7 @@ export const ingredientSheets: IngredientSheet[] = [
   },
   {
     ref: "cilantro",
-    slugs: { fr: "ngo-ri" },
+    slugs: { fr: "ngo-ri", en: "ngo-ri" },
     name: "Ngò rí",
     lang: "vi",
     of: "de la coriandre",
@@ -609,7 +610,7 @@ export const ingredientSheets: IngredientSheet[] = [
   },
   {
     ref: "scallion",
-    slugs: { fr: "hanh-la" },
+    slugs: { fr: "hanh-la", en: "hanh-la" },
     name: "Hành lá",
     lang: "vi",
     of: "de la ciboule",
@@ -729,7 +730,7 @@ export const ingredientSheets: IngredientSheet[] = [
   },
   {
     ref: "star-anise",
-    slugs: { fr: "hoi" },
+    slugs: { fr: "hoi", en: "hoi" },
     name: "Hồi",
     lang: "vi",
     of: "de l'anis étoilé",
@@ -832,7 +833,7 @@ export const ingredientSheets: IngredientSheet[] = [
   },
   {
     ref: "cinnamon-stick",
-    slugs: { fr: "que" },
+    slugs: { fr: "que", en: "que" },
     name: "Quế",
     lang: "vi",
     of: "de la cannelle de Chine",
@@ -953,7 +954,7 @@ export const ingredientSheets: IngredientSheet[] = [
   },
   {
     ref: "black-cardamom",
-    slugs: { fr: "thao-qua" },
+    slugs: { fr: "thao-qua", en: "thao-qua" },
     name: "Thảo quả",
     lang: "vi",
     of: "de la cardamome noire",
@@ -1043,7 +1044,7 @@ export const ingredientSheets: IngredientSheet[] = [
   },
   {
     ref: "fish-sauce",
-    slugs: { fr: "nuoc-mam" },
+    slugs: { fr: "nuoc-mam", en: "nuoc-mam" },
     name: "Nước mắm",
     lang: "vi",
     of: "du nước mắm",
@@ -1150,7 +1151,7 @@ export const ingredientSheets: IngredientSheet[] = [
 export const utensilSheets: UtensilSheet[] = [
   {
     id: "sticky-rice-steamer",
-    slugs: { fr: "huad" },
+    slugs: { fr: "huad", en: "huad" },
     name: "Huad et mo nueng",
     lang: "lo",
     of: "un huad",
@@ -1252,7 +1253,7 @@ export const utensilSheets: UtensilSheet[] = [
   },
   {
     id: "molcajete",
-    slugs: { fr: "molcajete" },
+    slugs: { fr: "molcajete", en: "molcajete" },
     name: "Molcajete",
     lang: "es",
     of: "un molcajete",
@@ -1349,7 +1350,7 @@ export const utensilSheets: UtensilSheet[] = [
   },
   {
     id: "tagine",
-    slugs: { fr: "tajine" },
+    slugs: { fr: "tajine", en: "tagine" },
     name: "Tajine",
     lang: "fr",
     of: "un tajine",
@@ -1449,7 +1450,7 @@ export const utensilSheets: UtensilSheet[] = [
   },
   {
     id: "krok",
-    slugs: { fr: "krok" },
+    slugs: { fr: "krok", en: "krok" },
     name: "Krok",
     lang: "th",
     of: "un krok",
@@ -1542,7 +1543,7 @@ export const utensilSheets: UtensilSheet[] = [
   },
   {
     id: "couscoussier",
-    slugs: { fr: "couscoussier" },
+    slugs: { fr: "couscoussier", en: "couscoussier" },
     name: "Keskes",
     lang: "ar",
     of: "un keskes",
@@ -1638,7 +1639,7 @@ export const utensilSheets: UtensilSheet[] = [
   },
   {
     id: "noodle-basket",
-    slugs: { fr: "vot-trung" },
+    slugs: { fr: "vot-trung", en: "vot-trung" },
     name: "Vợt trụng",
     lang: "vi",
     of: "un vợt trụng",
@@ -1766,7 +1767,7 @@ export interface TechniqueTool {
 /** One sheet of the encyclopedia's gesture side. */
 export interface TechniqueSheet {
   id: string;
-  slugs: { fr: string };
+  slugs: Record<Lang, string>;
   name: string;
   family: TechniqueFamily;
   /** Under the tile's name: the measure of a cut, what the gesture is done to otherwise */
@@ -1799,7 +1800,7 @@ export const techniqueSheets: TechniqueSheet[] = [
   /* ----- Couper ----- */
   {
     id: "julienne",
-    slugs: { fr: "julienne" },
+    slugs: { fr: "julienne", en: "julienne" },
     name: "Julienne",
     family: "cut",
     sub: "1 à 2 mm × 4 à 5 cm",
@@ -1843,7 +1844,7 @@ export const techniqueSheets: TechniqueSheet[] = [
   },
   {
     id: "brunoise",
-    slugs: { fr: "brunoise" },
+    slugs: { fr: "brunoise", en: "brunoise" },
     name: "Brunoise",
     family: "cut",
     sub: "dés de 1 à 2 mm",
@@ -1872,7 +1873,7 @@ export const techniqueSheets: TechniqueSheet[] = [
   },
   {
     id: "macedoine",
-    slugs: { fr: "macedoine" },
+    slugs: { fr: "macedoine", en: "macedoine" },
     name: "Macédoine",
     family: "cut",
     sub: "dés de 4 à 5 mm",
@@ -1901,7 +1902,7 @@ export const techniqueSheets: TechniqueSheet[] = [
   },
   {
     id: "mirepoix",
-    slugs: { fr: "mirepoix" },
+    slugs: { fr: "mirepoix", en: "mirepoix" },
     name: "Mirepoix",
     family: "cut",
     sub: "dés de 1 à 1,5 cm",
@@ -1932,7 +1933,7 @@ export const techniqueSheets: TechniqueSheet[] = [
   },
   {
     id: "paysanne",
-    slugs: { fr: "paysanne" },
+    slugs: { fr: "paysanne", en: "paysanne" },
     name: "Paysanne",
     family: "cut",
     sub: "plaquettes de 1 cm, 1 à 2 mm d'épaisseur",
@@ -1961,7 +1962,7 @@ export const techniqueSheets: TechniqueSheet[] = [
   },
   {
     id: "roll-cut",
-    slugs: { fr: "coupe-roulee-en-biseau" },
+    slugs: { fr: "coupe-roulee-en-biseau", en: "roll-cut" },
     name: "Coupe roulée en biseau",
     family: "cut",
     sub: "gǔn dāo kuài, rangiri",
@@ -2010,7 +2011,7 @@ export const techniqueSheets: TechniqueSheet[] = [
   },
   {
     id: "mince",
-    slugs: { fr: "ciseler" },
+    slugs: { fr: "ciseler", en: "mince" },
     name: "Ciseler",
     family: "cut",
     sub: "l'oignon, l'échalote, les herbes",
@@ -2046,7 +2047,7 @@ export const techniqueSheets: TechniqueSheet[] = [
   },
   {
     id: "slice-thin",
-    slugs: { fr: "emincer" },
+    slugs: { fr: "emincer", en: "slice-thin" },
     name: "Émincer",
     family: "cut",
     sub: "en tranches fines et régulières",
@@ -2085,7 +2086,7 @@ export const techniqueSheets: TechniqueSheet[] = [
   },
   {
     id: "slice-against-grain",
-    slugs: { fr: "trancher-contre-le-fil" },
+    slugs: { fr: "trancher-contre-le-fil", en: "slice-against-the-grain" },
     name: "Trancher contre le fil",
     family: "cut",
     sub: "le bœuf cru du bò tái",
@@ -2133,7 +2134,7 @@ export const techniqueSheets: TechniqueSheet[] = [
   /* ----- Cuire ----- */
   {
     id: "dry-toast",
-    slugs: { fr: "griller-a-sec" },
+    slugs: { fr: "griller-a-sec", en: "dry-toast" },
     name: "Griller à sec",
     family: "cook",
     sub: "épices, oignon, gingembre",
@@ -2191,7 +2192,7 @@ export const techniqueSheets: TechniqueSheet[] = [
   },
   {
     id: "simmer",
-    slugs: { fr: "fremir" },
+    slugs: { fr: "fremir", en: "simmer" },
     name: "Frémir",
     family: "cook",
     sub: "de petites bulles, jamais l'ébullition",
@@ -2229,7 +2230,7 @@ export const techniqueSheets: TechniqueSheet[] = [
   },
   {
     id: "skim",
-    slugs: { fr: "ecumer" },
+    slugs: { fr: "ecumer", en: "skim" },
     name: "Écumer",
     family: "cook",
     sub: "la mousse grise d'un bouillon",
@@ -2270,7 +2271,7 @@ export const techniqueSheets: TechniqueSheet[] = [
   },
   {
     id: "blanch",
-    slugs: { fr: "blanchir" },
+    slugs: { fr: "blanchir", en: "blanch" },
     name: "Blanchir",
     family: "cook",
     sub: "le trụng des nouilles, 30 secondes",
@@ -2317,7 +2318,7 @@ export const techniqueSheets: TechniqueSheet[] = [
   },
   {
     id: "cure-citrus",
-    slugs: { fr: "cuire-au-citron" },
+    slugs: { fr: "cuire-au-citron", en: "cure-in-citrus" },
     name: "« Cuire » au citron",
     family: "cook",
     sub: "le poisson cru du ceviche",
@@ -2369,7 +2370,7 @@ export const techniqueSheets: TechniqueSheet[] = [
   /* ----- Lier et émulsionner ----- */
   {
     id: "emulsify",
-    slugs: { fr: "monter-une-emulsion" },
+    slugs: { fr: "monter-une-emulsion", en: "emulsify" },
     name: "Monter une émulsion",
     family: "bind",
     sub: "l'huile dans le jaune, goutte à goutte",
@@ -2412,7 +2413,7 @@ export const techniqueSheets: TechniqueSheet[] = [
   /* ----- Piler et broyer ----- */
   {
     id: "pound",
-    slugs: { fr: "piler-au-mortier" },
+    slugs: { fr: "piler-au-mortier", en: "pound-in-a-mortar" },
     name: "Piler au mortier",
     family: "pound",
     sub: "au krok, au molcajete",
@@ -2463,7 +2464,7 @@ export const techniqueSheets: TechniqueSheet[] = [
   /* ----- Fermenter et conserver ----- */
   {
     id: "macerate",
-    slugs: { fr: "faire-macerer" },
+    slugs: { fr: "faire-macerer", en: "macerate" },
     name: "Faire macérer",
     family: "keep",
     sub: "l'ail et le piment du dấm tỏi",

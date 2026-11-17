@@ -1,7 +1,8 @@
-// Ingredient scaling logic — intelligent rounding, French formats.
+// Ingredient scaling logic — intelligent rounding, written by the reader's grammar.
 
 import type { Aisle, WorldZone } from "../explore/aisles";
 import type { FoodMeasure } from "./conversion";
+import { grammarOf, type Grammar } from "../../i18n/grammar";
 
 /** What, besides the quantity, decides the rounding and the agreement to the count. */
 export interface ScaleOptions {
@@ -26,7 +27,7 @@ export interface ScaleOptions {
 export type MetricUnit = "g" | "kg" | "ml" | "cl" | "dl" | "l";
 
 /**
- * Kitchen units, keyed in English and written in French on the page (`UNIT_LABELS`).
+ * Kitchen units, keyed in English and written in the reader's language on the page (its grammar's unit labels).
  * Everything here is counted in quarters — a spoon, a bunch or a clove splits into ¼ ½ ¾.
  */
 export type KitchenUnit =
@@ -318,7 +319,7 @@ export function hydrateIngredient<T extends Ingredient>(
 
 export interface ScaledQty {
   qty: string;
-  /** The unit as written on the page, in French and agreed to the count (« c. à s. », « bottes ») */
+  /** The unit as written on the page, in the reader's language and agreed to the count (« c. à s. », "bunches") */
   unit: string;
   /** Name agreed to the count — returned whenever `name` is passed as an option */
   name?: string;
@@ -333,97 +334,25 @@ const FRACTIONS: Array<[number, string]> = [
   [0.75, "¾"],
   [1, ""],
 ];
-/** French spelling of each unit, singular then plural — the code is English, the page is French. */
-const UNIT_LABELS: Record<Unit, [one: string, other: string]> = {
-  g: ["g", "g"],
-  kg: ["kg", "kg"],
-  ml: ["ml", "ml"],
-  cl: ["cl", "cl"],
-  dl: ["dl", "dl"],
-  l: ["l", "l"],
-  tbsp: ["c. à s.", "c. à s."],
-  tsp: ["c. à c.", "c. à c."],
-  bunch: ["botte", "bottes"],
-  clove: ["gousse", "gousses"],
-  leaf: ["feuille", "feuilles"],
-  branch: ["branche", "branches"],
-  stem: ["tige", "tiges"],
-  sprig: ["brin", "brins"],
-  stick: ["bâton", "bâtons"],
-  piece: ["pièce", "pièces"],
-  slice: ["tranche", "tranches"],
-  packet: ["sachet", "sachets"],
-};
-
-/** Words after which the agreement stops: « bâtons de cannelle », « œufs (pour le bò tái) ». */
-const STOP_WORDS = new Set([
-  "de",
-  "du",
-  "des",
-  "à",
-  "au",
-  "aux",
-  "en",
-  "pour",
-  "avec",
-  "sans",
-  "et",
-  "ou",
-  "&",
-  "dans",
-  "sur",
-  "par",
-  "le",
-  "la",
-  "les",
-]);
-/** Irregular plurals you come across in cooking — the rest follow the general rules. */
-const AL_TAKES_S = new Set(["bal", "carnaval", "festival", "récital", "régal", "chacal"]);
-const OU_TAKES_X = new Set(["bijou", "caillou", "chou", "genou", "hibou", "joujou", "pou"]);
-const EU_TAKES_S = new Set(["pneu", "bleu", "émeu", "landau", "sarrau"]);
-
-function pluralWord(w: string): string {
-  const l = w.toLocaleLowerCase("fr");
-  if (/[sxz]$/.test(l)) return w;
-  if (/al$/.test(l) && !AL_TAKES_S.has(l)) return w.slice(0, -2) + "aux";
-  if (/(eau|au|eu)$/.test(l)) return EU_TAKES_S.has(l) ? w + "s" : w + "x";
-  if (/ou$/.test(l)) return OU_TAKES_X.has(l) ? w + "x" : w + "s";
-  return w + "s";
-}
 
 /**
- * Agrees an ingredient name to the count: each word takes the plural mark up to the
- * first preposition, elision or parenthesis — « citron vert » → « citrons verts »,
- * « bâton de cannelle » → « bâtons de cannelle », « œuf (pour le bò tái) » → « œufs
- * (pour le bò tái) ». `override` short-circuits the rule for appositions it would
- * over-agree (« piments oiseau »).
+ * Agrees an ingredient name to the count, by the language's rule (French by default: each word
+ * up to the first preposition, « citrons verts », « bâtons de cannelle »). `override` short-circuits
+ * the rule for appositions it would over-agree (« piments oiseau »).
  */
-export function pluralName(name: string, count: number, override?: string): string {
-  if (count < 2) return name;
-  if (override) return override;
-  let done = false;
-  return name
-    .split(" ")
-    .map((w) => {
-      if (done) return w;
-      const l = w.toLocaleLowerCase("fr");
-      if (STOP_WORDS.has(l) || /^[dl]['’]/.test(l) || w.startsWith("(")) {
-        done = true;
-        return w;
-      }
-      return pluralWord(w);
-    })
-    .join(" ");
+export function pluralName(
+  name: string,
+  count: number,
+  override?: string,
+  grammar: Grammar = grammarOf(),
+): string {
+  return grammar.pluralName(name, count, override);
 }
 
 function nearestFraction(frac: number): [number, string] {
   let best = FRACTIONS[0];
   for (const f of FRACTIONS) if (Math.abs(f[0] - frac) < Math.abs(best[0] - frac)) best = f;
   return best;
-}
-function frenchNum(n: number, dec = 1): string {
-  const r = Math.round(n * 10 ** dec) / 10 ** dec;
-  return String(r).replace(".", ",");
 }
 function withFraction(v: number): string {
   const whole = Math.floor(v + 1e-6);
@@ -432,28 +361,34 @@ function withFraction(v: number): string {
   if (fv === 0 || fv === 1) return w === 0 ? "0" : String(w);
   return w === 0 ? glyph : `${w} ${glyph}`;
 }
-/** The unit as written on the page, agreed to the count — 1.5 stays singular in French. */
-function unitLabel(unit: Unit | "", v: number): string {
-  if (!unit) return "";
-  const [one, other] = UNIT_LABELS[unit];
-  return v < 2 ? one : other;
-}
 
 /** The agreement falls on the unit when there is one, on the ingredient name otherwise. */
-function agree(qty: string, unit: Unit | "", count: number, opts: ScaleOptions): ScaledQty {
-  const u = unitLabel(unit, count);
+function agree(
+  qty: string,
+  unit: Unit | "",
+  count: number,
+  opts: ScaleOptions,
+  g: Grammar,
+): ScaledQty {
+  const u = unit ? g.unitLabel(unit, count) : "";
   if (opts.name === undefined) return { qty, unit: u };
-  return { qty, unit: u, name: u ? opts.name : pluralName(opts.name, count, opts.plural) };
+  return { qty, unit: u, name: u ? opts.name : g.pluralName(opts.name, count, opts.plural) };
 }
 
-/** Scales and formats a quantity. Returns displayable { qty, unit, name }. */
+/**
+ * Scales and formats a quantity. Returns displayable { qty, unit, name }, written by the reader's
+ * grammar (`grammarOf(lang)` — French by default): the decimal comma or point, the units' spelling,
+ * the agreement, the caliber's size word.
+ */
 export function scaleQty(
   qty: number,
   unit: Unit | "" | undefined,
   servings: number,
   baseServings: number,
   opts: ScaleOptions = {},
+  grammar: Grammar = grammarOf(),
 ): ScaledQty {
+  const g = grammar;
   const v = (qty * servings) / baseServings;
   const u = unit || "";
   // Indivisible foodstuff: no half piece, never less than one. What is sold by caliber makes
@@ -465,23 +400,25 @@ export function scaleQty(
     const c = Math.max(1, rounded);
     // Below one piece we serve one anyway: no caliber makes up that gap.
     const gap = rounded < 1 ? 0 : v - c;
-    const fem = opts.caliber === "f";
-    const size = gap > 0 ? (fem ? "grosse" : "gros") : fem ? "petite" : "petit";
-    const q = opts.caliber && Math.abs(gap) >= 0.15 ? `${c} ${pluralName(size, c)}` : String(c);
-    return agree(q, u, c, opts);
+    const q =
+      opts.caliber && Math.abs(gap) >= 0.15
+        ? `${c} ${g.caliber(gap > 0, c, opts.caliber === "f")}`
+        : String(c);
+    return agree(q, u, c, opts, g);
   }
   if (u === "g" || u === "ml") {
     let r;
     if (v < 10) r = Math.round(v * 2) / 2;
     else if (v < 100) r = Math.round(v / 5) * 5;
     else r = Math.round(v / 10) * 10;
-    if (r >= 1000) return agree(frenchNum(r / 1000), u === "g" ? "kg" : "l", r / 1000, opts);
-    return agree(frenchNum(r), u, r, opts);
+    if (r >= 1000) return agree(g.decimal(r / 1000), u === "g" ? "kg" : "l", r / 1000, opts, g);
+    return agree(g.decimal(r), u, r, opts, g);
   }
   // The other metric units keep one decimal; kitchen units and bare counts go by quarters.
-  if (u === "kg" || u === "cl" || u === "dl" || u === "l") return agree(frenchNum(v), u, v, opts);
+  if (u === "kg" || u === "cl" || u === "dl" || u === "l")
+    return agree(g.decimal(v), u, v, opts, g);
   const r = Math.round(v * 4) / 4;
-  return agree(withFraction(r), u, r, opts);
+  return agree(withFraction(r), u, r, opts, g);
 }
 
 /** The diets a meat breaks, and a fish — the demo catalog's keys. */

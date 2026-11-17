@@ -1,0 +1,8 @@
+{
+  "basketButton": {
+    "label": "Shopping list",
+    "lines_one": "{{label}}, {{count}} line",
+    "lines_other": "{{label}}, {{count}} lines",
+    "empty": "{{label}}, empty"
+  }
+}
