@@ -14,23 +14,31 @@ import { renderToString } from "react-dom/server";
 import { composeStories, setProjectAnnotations } from "@storybook/react-vite";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { builtinEnvironments } from "vitest/runtime";
+import { isPseudo, PSEUDO, type Locale } from "@atlas-gourmand/ui";
 import preview from "../.storybook/preview";
 
 setProjectAnnotations(preview);
+
+/** The locale this pass renders in — one project per locale (vitest.config.ts). */
+declare const __AG_LOCALE__: Locale | undefined;
+const locale = typeof __AG_LOCALE__ === "undefined" ? "fr" : __AG_LOCALE__;
 
 const modules = import.meta.glob<Record<string, unknown>>(
   ["./stories/*.stories.tsx", "./site/*.stories.tsx"],
   { eager: true },
 );
 
-const stories = Object.entries(modules).flatMap(([file, mod]) =>
-  Object.entries(composeStories(mod as Parameters<typeof composeStories>[0])).map(
-    ([name, Story]) => ({
-      id: `${file.replace(/^.*\//, "").replace(".stories.tsx", "")} › ${name}`,
-      Story: Story as ComponentType,
-    }),
-  ),
-);
+const stories = Object.entries(modules)
+  // The pseudo-locale pass reads the site only: a component story's args are French by design.
+  .filter(([file]) => locale !== PSEUDO || file.startsWith("./site/"))
+  .flatMap(([file, mod]) =>
+    Object.entries(composeStories(mod as Parameters<typeof composeStories>[0])).map(
+      ([name, Story]) => ({
+        id: `${file.replace(/^.*\//, "").replace(".stories.tsx", "")} › ${name}`,
+        Story: Story as ComponentType,
+      }),
+    ),
+  );
 const html = new Map<string, string>();
 
 let errors: string[] = [];
@@ -48,6 +56,38 @@ describe("server", () => {
       expect(out.length).toBeGreaterThan(0);
       expect(renderToString(<Story />)).toBe(out);
       html.set(id, out);
+    });
+});
+
+/**
+ * Words that are the same in every language: the brand, each language's own name, its code.
+ * Everything else a page writes comes from a catalog or a text module, so in the pseudo-locale
+ * it is mirrored — accented, bracketed — and never shows two plain Latin letters in a row.
+ */
+const SAME_IN_EVERY_LANGUAGE =
+  /Atlas Gourmand|Français|English|\b(FR|EN)\b|\b(min|kg|ml|cl|dl|mm|cm|th)\b/g;
+
+/** What a page shows a reader in its HTML: text between tags, and the attributes said aloud. */
+function shownWords(markup: string): string[] {
+  const body = markup.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/g, "");
+  const texts = [...body.matchAll(/>([^<]+)</g)].map((m) => m[1]);
+  const attrs = [...body.matchAll(/\s(?:aria-label|title|alt|placeholder)="([^"]*)"/g)].map(
+    (m) => m[1],
+  );
+  return [...texts, ...attrs]
+    .map((t) => t.replace(/&#x27;|&quot;|&amp;|&lt;|&gt;|&nbsp;/g, " ").trim())
+    .filter(Boolean);
+}
+
+describe.runIf(locale === PSEUDO)("pseudo-locale", () => {
+  for (const { id } of stories)
+    it(`${id} shows no word left out of the catalogs`, () => {
+      const server = html.get(id);
+      if (server === undefined) return;
+      const plain = shownWords(server).filter(
+        (t) => !isPseudo(t) && /[A-Za-z]{2,}/.test(t.replace(SAME_IN_EVERY_LANGUAGE, "")),
+      );
+      expect(plain).toEqual([]);
     });
 });
 

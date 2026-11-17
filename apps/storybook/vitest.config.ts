@@ -33,20 +33,24 @@ const project = (name: string, display: "default" | "accessible") => ({
 
 /**
  * Every story rendered to HTML in Node, as the static build renders the pages — see
- * src/static.test.tsx.
+ * src/static.test.tsx. Once per locale: French, English (the site's other language), and the
+ * pseudo-locale, where the site must show no word that didn't come from a catalog.
  */
-const staticRender = {
+const staticRender = (name: string, locale: "fr" | "en" | "fr-XA") => ({
   extends: true as const,
-  define: { __AG_DISPLAY__: JSON.stringify("default") },
+  define: {
+    __AG_DISPLAY__: JSON.stringify("default"),
+    __AG_LOCALE__: JSON.stringify(locale),
+  },
   test: {
-    name: "static",
+    name,
     environment: "node",
     include: ["src/static.test.tsx"],
     // The stories are listed by an import.meta.glob, resolved when the file is transformed: a
     // cached transform would never see a story file added since.
     fsModuleCache: false,
   },
-};
+});
 
 /**
  * The site's content and catalogs in Node: the French unchanged by the split into structure and
@@ -67,7 +71,9 @@ export default defineConfig({
     projects: [
       project("storybook", "default"),
       project("storybook-accessible", "accessible"),
-      staticRender,
+      staticRender("static", "fr"),
+      staticRender("static-en", "en"),
+      staticRender("static-pseudo", "fr-XA"),
       content,
     ],
   },
