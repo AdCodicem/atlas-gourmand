@@ -32,7 +32,12 @@ const meta: Meta<typeof App> = {
           "`UnitConverter` over the pantry, above a memo of six tables computed by `convert` — " +
           "French spoons and household measures, a spoon of each foodstuff in grams, the thermostat, " +
           "then American, British and Australian measures; " +
-          "the recipe page links to it under its ingredient list.",
+          "the recipe page links to it under its ingredient list. " +
+          "The site reads French or English — the toolbar's Locale, or the header's language switcher " +
+          "(the same page at its address in the other language). A change of language re-labels what the app " +
+          "holds in words: the basket from the other language's catalog (its buying criteria translated where " +
+          "the content knows them), each store's name, and the cooking mode, which follows the cook's choice " +
+          "into the page in the language now read — its session (servings, ready lines, steps, timers) holds no word.",
       },
     },
   },

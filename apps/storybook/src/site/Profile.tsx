@@ -1,6 +1,8 @@
+import { useTranslation } from "react-i18next";
 import {
   Card,
   Checkbox,
+  countryLabel,
   ExplorerBadge,
   FilterChips,
   RecipeCard,
@@ -10,48 +12,28 @@ import {
   type DisplayPrefs,
   type ShoppingListProps,
 } from "@atlas-gourmand/ui";
-import { countries, recipes, type CookedStamp, type DemoRecipe } from "./data";
+import { useContent } from "./content";
+import { formatStampDate, type CookedStamp, type DemoCountry, type DemoRecipe } from "./data";
 import { tagSign } from "./facetIcons";
 import { dietLabel, PROFILE_DIETS } from "./searchModel";
 import { useMedia } from "./useMedia";
-import { hrefOf } from "./routes";
+import { useHref } from "./routes";
 import s from "./site.module.css";
 
-/** The accessible display's four settings, as the profile writes them. */
+/** The accessible display's four settings, in the profile's order — their words are the catalog's. */
 const DISPLAY_SETTINGS: Array<{
   key: keyof DisplayPrefs;
-  label: string;
-  hint: string;
   /** The system preference that already turns it on */
   media?: string;
 }> = [
-  {
-    key: "highContrast",
-    label: "Contraste renforcé",
-    hint: "Encres plus foncées, papier plus clair, repère de focus plus épais.",
-    media: "(prefers-contrast: more)",
-  },
-  {
-    key: "plainPaper",
-    label: "Matières retirées",
-    hint: "Ni froissures, ni plis, ni jaunissement ; ce qui est collé est posé droit.",
-    media: "(prefers-contrast: more)",
-  },
-  {
-    key: "reducedMotion",
-    label: "Mouvement réduit",
-    hint: "Plus d'animation ni de défilement glissé ; le minuteur sonne sans clignoter.",
-    media: "(prefers-reduced-motion: reduce)",
-  },
-  {
-    key: "readableHand",
-    label: "Écriture lisible",
-    hint: "Les annotations manuscrites passent en caractères d'imprimerie.",
-  },
+  { key: "highContrast", media: "(prefers-contrast: more)" },
+  { key: "plainPaper", media: "(prefers-contrast: more)" },
+  { key: "reducedMotion", media: "(prefers-reduced-motion: reduce)" },
+  { key: "readableHand" },
 ];
 
-/** The countries already stamped before this visit — the journal's four badges. */
-const EXPLORED = countries.slice(0, 4);
+/** The countries of the passport still to discover — slots, no stamp yet. */
+const UNEXPLORED = ["PE", "JP", "TH", "LB"];
 
 export function Profile({
   cooked,
@@ -71,6 +53,10 @@ export function Profile({
   display: DisplayPrefs;
   onDisplay: (prefs: DisplayPrefs) => void;
 }) {
+  const { t } = useTranslation("profile");
+  const content = useContent();
+  const { countries, recipes, locale } = content;
+  const href = useHref();
   // What the system already asks for: the box shows it ticked, and can't untick it.
   const systemContrast = useMedia("(prefers-contrast: more)");
   const systemMotion = useMedia("(prefers-reduced-motion: reduce)");
@@ -80,6 +66,14 @@ export function Profile({
       : media === "(prefers-reduced-motion: reduce)"
         ? systemMotion
         : false;
+  // The countries already stamped before this visit — the journal's four badges.
+  const explored = countries.slice(0, 4);
+  /** A country of the passport, by its code, in the reader's words. */
+  const passport = (cc: string): DemoCountry =>
+    countries.find((c) => c.countryCode === cc) ?? {
+      countryCode: cc,
+      country: countryLabel(cc, locale),
+    };
   // The stamps earned during the visit, the most recent stop first.
   const journal = cooked
     .map((c) => ({ stamp: c, recipe: recipes.find((r) => r.id === c.id) }))
@@ -90,19 +84,22 @@ export function Profile({
   const newCountries = new Set(
     journal
       .map((e) => e.recipe.countryCode)
-      .filter((cc) => !EXPLORED.some((e) => e.countryCode === cc)),
+      .filter((cc) => !explored.some((e) => e.countryCode === cc)),
   );
 
+  const countryCount = explored.length + newCountries.size;
+  const recipeCount = 8 + journal.length;
+  const listCount = 3;
   const stats: Array<[string, string, string]> = [
-    ["countries", `${EXPLORED.length + newCountries.size} / 24`, "pays tamponnés"],
-    ["recipes", `${8 + journal.length}`, "recettes goûtées"],
-    ["lists", "3", "listes de courses bouclées"],
+    ["countries", `${countryCount} / 24`, t("stats.countries", { count: countryCount })],
+    ["recipes", `${recipeCount}`, t("stats.recipes", { count: recipeCount })],
+    ["lists", `${listCount}`, t("stats.lists", { count: listCount })],
   ];
   return (
     <main className={s.container}>
       <header className={s.profileHead}>
-        <h1 className={s.h1Page}>Ton carnet de route</h1>
-        <span className={s.profileSince}>explorateur depuis mars 2026</span>
+        <h1 className={s.h1Page}>{t("head.title")}</h1>
+        <span className={s.profileSince}>{t("head.since")}</span>
       </header>
       <div className={s.statGrid}>
         {stats.map(([id, n, l]) => (
@@ -116,13 +113,13 @@ export function Profile({
         <section>
           {/* Declared once, followed everywhere: a recipe opens with the alternatives that suit,
               and says so — or says what nothing replaces, and which sister suits. */}
-          <h2 className={s.blockTitle}>Ton régime</h2>
+          <h2 className={s.blockTitle}>{t("diets.title")}</h2>
           <Card className={s.profileDiets}>
             <FilterChips
-              label="Ce que je ne mange pas"
+              label={t("diets.label")}
               options={PROFILE_DIETS.map((d) => ({
                 id: d,
-                label: dietLabel(d),
+                label: dietLabel(d, content),
                 icon: tagSign(`diet:${d}`),
               }))}
               selected={diets}
@@ -130,27 +127,26 @@ export function Profile({
                 onDiets(diets.includes(d) ? diets.filter((x) => x !== d) : [...diets, d])
               }
             />
-            <p className={s.profileDietsHint}>
-              Chaque recette prend d'elle-même les remplacements qui te conviennent, et te le dit.
-            </p>
+            <p className={s.profileDietsHint}>{t("diets.hint")}</p>
           </Card>
           {/* The accessible display, one setting at a time; the header's switch sets all four. */}
           <h2 className={`${s.blockTitle} ${s.blockTitleGap}`} id="display-title">
-            Ton affichage
+            {t("display.title")}
           </h2>
           <Card className={s.profileDisplay}>
             <fieldset className={s.profileDisplaySet} aria-labelledby="display-title">
-              {DISPLAY_SETTINGS.map(({ key, label, hint, media }) => {
+              {DISPLAY_SETTINGS.map(({ key, media }) => {
                 const system = bySystem(media);
+                const hint = t(`display.${key}.hint`);
                 return (
                   <Checkbox
                     key={key}
                     checked={system || display[key]}
                     disabled={system}
                     onChange={(e) => onDisplay({ ...display, [key]: e.target.checked })}
-                    hint={system ? `${hint} Ton système le demande déjà.` : hint}
+                    hint={system ? t("display.bySystem", { hint }) : hint}
                   >
-                    {label}
+                    {t(`display.${key}.label`)}
                   </Checkbox>
                 );
               })}
@@ -161,46 +157,50 @@ export function Profile({
               nothing has been stamped — the journal doesn't display a blank page. */}
           {journal.length > 0 && (
             <>
-              <h2 className={`${s.blockTitle} ${s.blockTitleGap}`}>Derniers tampons</h2>
+              <h2 className={`${s.blockTitle} ${s.blockTitleGap}`}>{t("passport.latest")}</h2>
               <Card style={{ backgroundImage: "var(--texture-paper)" }}>
                 <ul className={s.stampLog}>
                   {journal.map(({ stamp, recipe }) => (
                     <li key={stamp.id} className={s.stampLogItem}>
+                      {/* The stamp a recipe earned grows from the recipe's id, as on its page. */}
                       <Stamp
                         countryCode={recipe.countryCode}
                         country={recipe.country}
                         region={recipe.region}
                         ink={recipe.ink}
                         shape={recipe.stampShape}
+                        seed={recipe.id}
                         size={96}
                         tilt={-2}
                         worn="heavy"
                       />
                       <span className={s.stampLogTitle}>{recipe.title}</span>
-                      <span className={s.stampLogDate}>goûtée le {stamp.date}</span>
+                      <span className={s.stampLogDate}>
+                        {t("passport.tasted", { date: formatStampDate(stamp.date, locale) })}
+                      </span>
                     </li>
                   ))}
                 </ul>
               </Card>
             </>
           )}
-          <h2 className={`${s.blockTitle} ${s.blockTitleGap}`}>Tampons collectionnés</h2>
+          <h2 className={`${s.blockTitle} ${s.blockTitleGap}`}>{t("passport.collected")}</h2>
           <Card style={{ backgroundImage: "var(--texture-paper)" }}>
             <div className={s.profileBadges}>
-              {EXPLORED.map((c) => (
+              {explored.map((c) => (
                 <ExplorerBadge
                   key={c.countryCode}
                   {...c}
+                  seed={c.regionId ?? c.countryCode}
                   count={(c.count ?? 0) + madeIn(c.countryCode)}
                 />
               ))}
-              <ExplorerBadge countryCode="PE" country="Pérou" explored={false} />
-              <ExplorerBadge countryCode="JP" country="Japon" explored={false} />
-              <ExplorerBadge countryCode="TH" country="Thaïlande" explored={false} />
-              <ExplorerBadge countryCode="LB" country="Liban" explored={false} />
+              {UNEXPLORED.map((cc) => (
+                <ExplorerBadge key={cc} {...passport(cc)} seed={cc} explored={false} />
+              ))}
             </div>
           </Card>
-          <h2 className={`${s.blockTitle} ${s.blockTitleGap}`}>À refaire très vite</h2>
+          <h2 className={`${s.blockTitle} ${s.blockTitleGap}`}>{t("again.title")}</h2>
           <Section>
             <div className={s.duoGrid}>
               {recipes
@@ -210,9 +210,10 @@ export function Profile({
                   <RecipeCard
                     key={r.id}
                     {...r}
+                    seed={r.id}
                     imageNote={r.sketch}
                     cooked={journal.some((e) => e.recipe.id === r.id)}
-                    href={hrefOf({ screen: "recipe", id: r.id })}
+                    href={href({ screen: "recipe", id: r.id })}
                   />
                 ))}
             </div>

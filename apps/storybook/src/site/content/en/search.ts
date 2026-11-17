@@ -129,6 +129,7 @@ export const search: SearchTexts = {
     diet: "Diet",
     allergy: "Allergies",
     seasons: "Or a season",
+    spice: "At most",
   },
   now: {
     label: "In season now",

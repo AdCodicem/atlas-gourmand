@@ -1,1 +1,60 @@
-{}
+{
+  "band": {
+    "mode": "Cooking mode",
+    "showSettings": "Show the settings",
+    "hideSettings": "Hide the settings"
+  },
+  "bar": {
+    "wake": "Screen always on",
+    "wakeOn": "screen on",
+    "wakeOff": "auto sleep",
+    "smaller": "Smaller text",
+    "smallerSign": "A−",
+    "larger": "Larger text",
+    "largerSign": "A+",
+    "more": "More options",
+    "exit": "Leave cooking mode"
+  },
+  "menu": {
+    "restart": "Start the recipe over",
+    "restartNote": "Clears the checks, the steps done, and the timers."
+  },
+  "ingredients": {
+    "title": "Ingredients",
+    "intro": "Gather and prep everything before you turn on the heat. Check off what’s ready.",
+    "servings": "For",
+    "gauge": "gauge",
+    "allReady": "Everything’s ready.",
+    "someReady": "{{ready}} of {{total}} ready — you can start without checking everything off.",
+    "start": "Let’s go",
+    "fold": "Collapse the ingredients",
+    "unfold": "Expand the ingredients",
+    "close": "Close the ingredients"
+  },
+  "notice": {
+    "ask": "Shall I let you know when a timer goes off, even with the screen off?",
+    "yes": "Yes, let me know",
+    "no": "No thanks"
+  },
+  "step": {
+    "done": "done",
+    "current": "in progress",
+    "uses": "You’ll need",
+    "tip": "Tip from the journal: {{tip}}",
+    "startTimer": "Start the timer · {{time}}",
+    "finish": "Done",
+    "undo": "Not done yet",
+    "cut": "{{technique}} — {{what}}"
+  },
+  "end": {
+    "note": "The phở is served. All that’s left is to stamp your journal.",
+    "exit": "Leave cooking mode"
+  },
+  "timers": {
+    "rang": "Timer done: {{names}}",
+    "unfold": "Expand the timers",
+    "fold": "Collapse the timers under the ingredients",
+    "foldTitle": "Collapse the timers",
+    "adjust": "Adjust the timer"
+  }
+}

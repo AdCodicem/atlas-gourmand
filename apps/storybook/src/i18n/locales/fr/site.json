@@ -39,5 +39,23 @@
     "convert": "Conversions",
     "profile": "Ton carnet",
     "shopping": "Les courses"
+  },
+  "peek": {
+    "ingredientHeading": "Encyclopédie · {{category}}",
+    "ingredientReference": "n° {{number}}",
+    "utensilHeading": "Encyclopédie · ustensile",
+    "utensilReference": "Objet n° {{number}}",
+    "techniqueHeading": "Encyclopédie · {{family}}",
+    "techniqueReference": "Geste n° {{number}}",
+    "preparationHeading": "Carnet · recette de base",
+    "substitute": "Si tu n'en as pas",
+    "fallback": "Si tu n'en as pas",
+    "where": "Où le trouver",
+    "tool": "Outil",
+    "measure": "Mesure",
+    "time": "Temps",
+    "timeThenRest": "{{time}}, puis {{rest}}",
+    "inside": "Dedans",
+    "keeps": "Se garde"
   }
 }

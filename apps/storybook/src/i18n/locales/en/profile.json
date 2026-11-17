@@ -1,1 +1,47 @@
-{}
+{
+  "head": {
+    "title": "Your travel journal",
+    "since": "explorer since March 2026"
+  },
+  "stats": {
+    "countries_one": "country stamped",
+    "countries_other": "countries stamped",
+    "recipes_one": "recipe tasted",
+    "recipes_other": "recipes tasted",
+    "lists_one": "shopping list wrapped up",
+    "lists_other": "shopping lists wrapped up"
+  },
+  "diets": {
+    "title": "Your diet",
+    "label": "What I don’t eat",
+    "hint": "Every recipe picks the swaps that suit you on its own, and tells you so."
+  },
+  "display": {
+    "title": "Your display",
+    "bySystem": "{{hint}} Your system already asks for it.",
+    "highContrast": {
+      "label": "Stronger contrast",
+      "hint": "Darker inks, lighter paper, a thicker focus ring."
+    },
+    "plainPaper": {
+      "label": "Plain paper",
+      "hint": "No crumples, no folds, no yellowing; whatever is pasted in lies straight."
+    },
+    "reducedMotion": {
+      "label": "Reduced motion",
+      "hint": "No more animation or smooth scrolling; the timer rings without blinking."
+    },
+    "readableHand": {
+      "label": "Readable handwriting",
+      "hint": "Handwritten notes switch to print."
+    }
+  },
+  "passport": {
+    "latest": "Latest stamps",
+    "tasted": "tasted on {{date}}",
+    "collected": "Stamps collected"
+  },
+  "again": {
+    "title": "To make again soon"
+  }
+}

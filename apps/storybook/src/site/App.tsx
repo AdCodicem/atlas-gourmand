@@ -6,6 +6,7 @@ import {
   DEFAULT_DISPLAY,
   langOf,
   readDisplayPrefs,
+  relabelBasket,
   type DisplayPrefs,
   type FacetSelection,
   BasketDrawer,
@@ -32,18 +33,11 @@ import { Conversions } from "./Conversions";
 import { Encyclopedia, type EncyclopediaView } from "./Encyclopedia";
 import { Shopping } from "./Shopping";
 import { CookingMode } from "./CookingMode";
-import {
-  batches,
-  pantry,
-  recipes,
-  stampDate,
-  startingBasket,
-  stores,
-  type CookedStamp,
-} from "./data";
-import { peekOf } from "./peeks";
+import { contentOf, useContent, type SiteContent } from "./content";
+import { isoDate, recipeStructures, type CookedStamp } from "./data";
+import { usePeeks } from "./peeks";
 import { NavigateContext, SiteLink, type Route } from "./routes";
-import { hasPage, recipePage, type AdaptedRecipe } from "./recipePages";
+import { hasPage, type AdaptedRecipe } from "./recipePages";
 import s from "./site.module.css";
 
 /** What the reader keeps from one visit to the next: their diets, and their choices per recipe. */
@@ -67,6 +61,39 @@ function writeJson(key: string, value: unknown) {
   } catch {
     // Private browsing, storage full: it lives as long as the page.
   }
+}
+
+/**
+ * Every buying criterion the content writes, by where it writes it — a recipe line or one of its
+ * alternatives (page, group, ref), a line of the starting basket: the same places in every language.
+ */
+function notesByPlace(content: SiteContent): Map<string, string> {
+  const notes = new Map<string, string>();
+  for (const [id, page] of Object.entries(content.recipePages))
+    for (const group of page.ingredients)
+      for (const line of group.items) {
+        const at = `${id}|${group.id}|${line.ref}`;
+        if (line.note) notes.set(at, line.note);
+        for (const alt of line.alternatives ?? [])
+          if (alt.note) notes.set(`${at}|${alt.ref}`, alt.note);
+      }
+  for (const line of content.startingBasket)
+    line.notes.forEach((note, k) => notes.set(`basket|${line.ref}|${k}`, note));
+  return notes;
+}
+
+/**
+ * A buying criterion written in one locale, as another locale writes it: the note found at the same
+ * place of the content. One the content doesn't know stays as it was written.
+ */
+function noteTranslator(from: Locale, to: Locale): (note: string) => string {
+  const there = notesByPlace(contentOf(to));
+  const said = new Map<string, string>();
+  for (const [place, note] of notesByPlace(contentOf(from))) {
+    const other = there.get(place);
+    if (other !== undefined && !said.has(note)) said.set(note, other);
+  }
+  return (note) => said.get(note) ?? note;
 }
 
 /** The screens whose document title is their own (`site:titles.*`) — a recipe and a sheet say their h1. */
@@ -109,6 +136,8 @@ export function App({ locale = "fr" }: AppProps) {
 }
 
 function Site() {
+  const content = useContent();
+  const { peekOf } = usePeeks();
   const [screen, setScreen] = useState<ScreenId>("home");
   // Every navigation counts one: the focus moves to the new screen's heading, never on the
   // first render, where the page has just opened and the reader starts from its top.
@@ -120,7 +149,7 @@ function Site() {
   const [cooked, setCooked] = useState<CookedStamp[]>([]);
   // The shopping list: it travels across screens like the journal, and it arrives already
   // filled from a previous visit — that is where the recipes adding up shows.
-  const [basket, setBasket] = useState<BasketLine[]>(startingBasket);
+  const [basket, setBasket] = useState<BasketLine[]>(() => content.startingBasket);
   // What's already been checked off, shared by the two places the list shows — the
   // header's drawer and the profile: a line checked in one is checked in the other.
   const [checked, setChecked] = useState<string[]>([]);
@@ -129,14 +158,38 @@ function Site() {
   // The visitor's stores as they arranged them, and the one they shop in: they travel with the
   // basket, so the shopping page finds them as it left them. Kept for the visit only.
   const [layouts, setLayouts] = useState<Record<string, StoreLayout>>(() =>
-    Object.fromEntries(stores.map((st) => [st.layout.id, st.layout])),
+    Object.fromEntries(content.stores.map((st) => [st.layout.id, st.layout])),
   );
-  const [storeId, setStoreId] = useState(stores[0].layout.id);
+  const [storeId, setStoreId] = useState(content.stores[0].layout.id);
+  // What is held here in words follows a change of language — the header's switcher, or
+  // Storybook's toolbar: the basket is written again from the catalog of the language now read,
+  // its buying criteria translated where the content knows them, and each store takes back the
+  // name the visitor calls it by in that language, its arrangement kept. Done during the render
+  // that sees the new language, so no frame shows the old words.
+  const [wordsIn, setWordsIn] = useState(content.locale);
+  if (wordsIn !== content.locale) {
+    const note = noteTranslator(wordsIn, content.locale);
+    setWordsIn(content.locale);
+    setBasket((b) => relabelBasket(b, content.pantry, note));
+    setLayouts((all) =>
+      Object.fromEntries(
+        Object.entries(all).map(([id, l]) => {
+          const name = content.stores.find((st) => st.layout.id === id)?.layout.name;
+          return [id, name ? { ...l, name } : l];
+        }),
+      ),
+    );
+  }
   // Every add sums: going back over a recipe puts the same amount in again. A preparation
   // isn't bought: what a batch of it takes goes in instead.
   const fill = (items: Ingredient[], servings: number, baseServings: number) =>
     setBasket((b) =>
-      addToBasket(b, items, { pantry, servings, baseServings, preparations: batches }),
+      addToBasket(b, items, {
+        pantry: content.pantry,
+        servings,
+        baseServings,
+        preparations: content.batches,
+      }),
     );
   // Changing page puts the drawer away: a sheet opened from one of its lines is read
   // without the list over it.
@@ -170,7 +223,7 @@ function Site() {
   // What the reader chose on each recipe — kept per recipe, from one visit to the next.
   const [choices, setChoices] = useState<Record<string, IngredientChoice>>(() =>
     Object.fromEntries(
-      recipes.flatMap((r) => {
+      recipeStructures.flatMap((r) => {
         const c = readJson<IngredientChoice>(choiceKey(r.id));
         return c ? [[r.id, c]] : [];
       }),
@@ -186,10 +239,11 @@ function Site() {
     setEncyclopedia(v);
     go("encyclopedia");
   };
-  // What the cooking mode cooks: the recipe as the reader chose it, and the servings.
-  const [cook, setCook] = useState<{ adapted: AdaptedRecipe; servings: number }>();
+  // What the cooking mode cooks: the reader's choice on the recipe, and the servings — no word,
+  // so the cooking mode follows it into the page of whatever language is read.
+  const [cook, setCook] = useState<{ choice: IngredientChoice; servings: number }>();
   const openCook = (adapted: AdaptedRecipe, servings: number) => {
-    setCook({ adapted, servings });
+    setCook({ choice: adapted.choice, servings });
     go("cook");
   };
   const [query, setQuery] = useState("");
@@ -207,9 +261,10 @@ function Site() {
     if (id === "encyclopedia") setEncyclopedia((c) => ({ tab: c.tab }));
     go(id);
   };
-  // A journal can't be un-stamped: the second click changes nothing.
+  // A journal can't be un-stamped: the second click changes nothing. The day is kept as an ISO
+  // date, written in the reader's language only where it shows.
   const stamp = (id: string) =>
-    setCooked((c) => (c.some((e) => e.id === id) ? c : [{ id, date: stampDate() }, ...c]));
+    setCooked((c) => (c.some((e) => e.id === id) ? c : [{ id, date: isoDate() }, ...c]));
   const isCooked = (id: string) => cooked.some((e) => e.id === id);
   // Both lists check, remove and clear the same basket. From either, a sheet opens
   // where its addresses are.
@@ -247,19 +302,14 @@ function Site() {
   }, [screen, visits, recipeId, encyclopedia, i18n, i18n.language]);
   // The cooking mode takes the whole window: no header, no footer, nothing but the recipe.
   if (screen === "cook" && cook) {
-    const page = recipePage(recipeId);
     return (
       <NavigateContext.Provider value={navigate}>
         <LinkProvider component={SiteLink}>
           <div ref={root} className={s.appRoot} lang={i18n.language}>
             <CookingMode
               recipeId={recipeId}
-              title={recipes.find((r) => r.id === recipeId)?.title ?? ""}
-              lang={recipes.find((r) => r.id === recipeId)?.lang}
-              page={page}
-              adapted={cook.adapted}
+              choice={cook.choice}
               servings={cook.servings}
-              baseServings={page.baseServings}
               stamped={cooked.find((c) => c.id === recipeId)}
               onStamp={() => stamp(recipeId)}
               onExit={() => go("recipe")}

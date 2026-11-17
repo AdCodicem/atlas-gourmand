@@ -263,22 +263,16 @@ export function placeLabel(
   return recipes.find((r) => r.countryCode === cc && r.regionId === id)?.region ?? id;
 }
 
-/**
- * A place's name standing alone, out of the tree — as a tag.
- *
- * TODO(i18n): a number stands for no content — it is the index `list.map(placeTag)` passes, which
- * the screens still do; it reads as the French. Drop it from the type once they pass their content.
- */
+/** A place's name standing alone, out of the tree — as a tag. */
 export function placeTag(
   key: string,
-  content: Pick<SearchContent, "search" | "recipes"> | number = FR,
+  content: Pick<SearchContent, "search" | "recipes"> = FR, // TODO(i18n): the screens pass their content
 ): string {
-  const c = typeof content === "number" ? FR : content;
   return key[0] === "n"
-    ? interpolate(c.search.places.countryNoRegion, {
-        country: countryName(key.slice(2), c.recipes),
+    ? interpolate(content.search.places.countryNoRegion, {
+        country: countryName(key.slice(2), content.recipes),
       })
-    : placeLabel(key, c);
+    : placeLabel(key, content);
 }
 
 /**

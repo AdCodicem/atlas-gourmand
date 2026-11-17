@@ -1,1 +1,124 @@
-{}
+{
+  "tabs": {
+    "label": "L'encyclopédie",
+    "ingredients": "Ingrédients",
+    "utensils": "Ustensiles",
+    "gestures": "Gestes"
+  },
+  "index": {
+    "title": "L'encyclopédie",
+    "lead": "Ce que les recettes du carnet demandent, vu de près : d'où ça vient, comment on s'en sert, où le trouver.",
+    "filter": {
+      "ingredients": "Famille",
+      "utensils": "Usage"
+    }
+  },
+  "sketch": "[croquis : {{subject}}]",
+  "sheet": {
+    "geography": "Géographie",
+    "names": "Ses noms"
+  },
+  "usedIn": {
+    "label": "Dans le carnet",
+    "listWith": "Recettes avec {{of}}",
+    "list": "Recettes {{which}}",
+    "previous": "Recette précédente",
+    "next": "Recette suivante",
+    "position": "Recette {{current}} sur {{total}}",
+    "seeAllWith_one": "Chercher d'autres recettes avec {{of}}",
+    "seeAllWith_other": "Voir les {{count}} recettes avec {{of}}",
+    "seeAll_one": "Chercher d'autres recettes {{which}}",
+    "seeAll_other": "Voir les {{count}} recettes {{which}}"
+  },
+  "buy": {
+    "title": "Où le trouver",
+    "where": "Sur place"
+  },
+  "ingredient": {
+    "reference": "n° {{number}}",
+    "record": {
+      "family": "Famille",
+      "determined": "Det.",
+      "localName": "Nom local",
+      "place": "Lieu",
+      "date": "Date"
+    },
+    "botany": {
+      "title": "Botanique",
+      "species": "Espèce",
+      "habit": "Port",
+      "part": "On mange"
+    },
+    "making": {
+      "title": "Origine et fabrication",
+      "making": "Fabrication"
+    },
+    "kitchen": {
+      "title": "En cuisine",
+      "taste": "Saveur",
+      "uses": "Usages",
+      "substitute": "Si tu n'en as pas"
+    },
+    "practice": {
+      "title": "En pratique",
+      "season": "Saison",
+      "choose": "Choisir",
+      "keep": "Conserver"
+    }
+  },
+  "add": {
+    "title": "Mettre dans ta liste de courses",
+    "quantity": "Quantité",
+    "unit": "Unité",
+    "submit": "Ajouter à ta liste",
+    "hint": "Elle s'additionne à ce que tes recettes y ont déjà mis.",
+    "doneUnit": "Ajouté : {{qty}} {{unit}} de {{name}}.",
+    "donePieces": "Ajouté : {{qty}} {{name}}."
+  },
+  "utensil": {
+    "reference": "Objet n° {{number}}",
+    "record": {
+      "object": "Objet",
+      "provenance": "Provenance",
+      "materials": "Matériaux",
+      "acquired": "Acquis le",
+      "state": "État"
+    },
+    "history": {
+      "title": "Histoire",
+      "origin": "Origine"
+    },
+    "gesture": {
+      "title": "Le geste",
+      "materials": "Matériaux"
+    },
+    "care": {
+      "title": "Entretien",
+      "before": "Avant",
+      "after": "Après",
+      "store": "Ranger"
+    },
+    "fallback": "Si tu n'en as pas"
+  },
+  "gestures": {
+    "anchors": "Aller à une action",
+    "plate": {
+      "title": "La planche des coupes",
+      "scale": "grandeur nature : un carreau, 5 mm"
+    }
+  },
+  "technique": {
+    "eyebrow": "{{family}} · geste n° {{number}}",
+    "reference": "Geste n° {{number}}",
+    "lifeSize": "grandeur nature · un carreau, 5 mm",
+    "record": {
+      "measure": "Mesure",
+      "tool": "Outil",
+      "learned": "Appris à"
+    },
+    "gesture": "Le geste",
+    "trap": "Le piège",
+    "tools": "Les outils",
+    "names": "Ailleurs on dit"
+  }
+}

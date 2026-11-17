@@ -1,1 +1,43 @@
-{}
+{
+  "family": {
+    "label": "The {{name}} family",
+    "alsoAs": "Also comes as",
+    "daughter": "A variation on <mother>{{mother}}</mother> — {{short}}.",
+    "daughterElided": "A variation on <mother>{{mother}}</mother> — {{short}}.",
+    "sisters": "Its sisters:",
+    "changes": "What changes from <dish>{{dish}}</dish>",
+    "stripLabel": "The {{name}} family, in thumbnails",
+    "title": "The <dish>{{name}}</dish> family",
+    "original": "the original"
+  },
+  "cook": "Let’s cook",
+  "kit": {
+    "title": "In the backpack",
+    "equipment": "Utensils",
+    "converter": "Measuring in cups or ounces? The converter",
+    "tip": "The journal’s tip: {{tip}}"
+  },
+  "diet": {
+    "adapted": "Adapted to your profile: {{diets}}",
+    "swap": "{{alternative}} instead of {{original}}",
+    "asWritten": "See the journal’s recipe, as written",
+    "conflict": "Can’t be adapted to your profile: {{diets}}",
+    "nothingReplaces": "Nothing here stands in for {{names}}.",
+    "nor_one": "{{first}} or {{last}}",
+    "nor_other": "{{first}}, or {{last}}",
+    "suits": "Its variation that suits you: {{subtitle}}"
+  },
+  "basket": {
+    "add_one": "Add this ingredient to the list",
+    "add_other": "Add these {{count}} ingredients to the list",
+    "added": "On your shopping list ✓",
+    "homemade": "{{preparation}} is homemade: your list gets what you need to make {{vessel}}."
+  },
+  "steps": {
+    "title": "The route to follow",
+    "techniques": "Techniques"
+  },
+  "trail": {
+    "home": "Home"
+  }
+}

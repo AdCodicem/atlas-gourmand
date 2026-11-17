@@ -1,1 +1,19 @@
-{}
+{
+  "head": {
+    "kicker": "Liste de courses",
+    "title": "Faire les courses"
+  },
+  "left": "<b>{{left}}</b> à prendre sur {{total}}",
+  "store": {
+    "legend": "Ton magasin"
+  },
+  "route": {
+    "label": "Ta liste, rayon par rayon"
+  },
+  "arrange": {
+    "label": "Ranger mes rayons",
+    "done": "Terminé",
+    "title": "{{store}}, de l'entrée au fond",
+    "help": "Glisse un rayon par sa poignée, ou monte-le et descends-le avec les flèches. L'œil le retire de ce magasin. Ouvre un rayon pour ranger ses articles dans l'ordre des étagères, ou pour en glisser un dans un autre rayon."
+  }
+}

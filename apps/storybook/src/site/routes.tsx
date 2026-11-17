@@ -1,8 +1,12 @@
 import { createContext, forwardRef, useContext, type MouseEvent } from "react";
 import { LANGS, type Lang, type LinkComponent, type LinkProps } from "@atlas-gourmand/ui";
 import { useLang } from "../i18n";
-import { recipes } from "./data";
-import { ingredientSheets, techniqueSheets, utensilSheets } from "./encyclopediaData";
+import { recipeStructures } from "./data";
+import {
+  ingredientSheetStructures,
+  techniqueSheetStructures,
+  utensilSheetStructures,
+} from "./encyclopediaData";
 import type { EncyclopediaTab, EncyclopediaView } from "./Encyclopedia";
 import type { ScreenId } from "./Header";
 
@@ -80,8 +84,8 @@ export const buyAnchor = (lang: Lang) => PATHS[lang].buy;
 
 const sheetsOf = (tab: EncyclopediaTab): Array<{ key: string; slugs: Record<Lang, string> }> =>
   tab === "ingredients"
-    ? ingredientSheets.map((i) => ({ key: i.ref, slugs: i.slugs }))
-    : (tab === "utensils" ? utensilSheets : techniqueSheets).map((t) => ({
+    ? ingredientSheetStructures.map((i) => ({ key: i.ref, slugs: i.slugs }))
+    : (tab === "utensils" ? utensilSheetStructures : techniqueSheetStructures).map((t) => ({
         key: t.id,
         slugs: t.slugs,
       }));
@@ -97,7 +101,7 @@ export function hrefOf(route: Route, lang: Lang = "fr"): string {
   switch (route.screen) {
     case "recipe":
     case "cook": {
-      const slug = recipes.find((r) => r.id === route.id)?.slugs[lang] ?? route.id;
+      const slug = recipeStructures.find((r) => r.id === route.id)?.slugs[lang] ?? route.id;
       return `${base}${w.recipes}/${slug}${route.screen === "cook" ? `/${w.cook}` : ""}`;
     }
     case "encyclopedia": {
@@ -127,7 +131,7 @@ function pageOf(segments: string[], hash: string, lang: Lang): Route | undefined
   const w = PATHS[lang];
   const [first = "", second, third] = segments;
   if (first === w.recipes && second) {
-    const id = recipes.find((r) => r.slugs[lang] === second)?.id;
+    const id = recipeStructures.find((r) => r.slugs[lang] === second)?.id;
     if (!id) return undefined;
     if (third && third !== w.cook) return undefined;
     return { screen: third ? "cook" : "recipe", id };

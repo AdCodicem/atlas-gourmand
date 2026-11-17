@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { FacetMap, FacetTree, treeState, indexTree, type FacetTreeItem } from "@atlas-gourmand/ui";
 import { PlaceOutline } from "../site/facetIcons";
+import { contentOf } from "../site/content";
 import { regionCoords } from "../site/data";
 import { placeTag } from "../site/searchModel";
 
@@ -136,7 +137,11 @@ export const PlacesAndMap: Story = {
         <FacetMap
           countries={countries}
           pins={pins}
-          label={sel.length ? `Carte : ${sel.map(placeTag).join(", ")}` : "Carte : le monde entier"}
+          label={
+            sel.length
+              ? `Carte : ${sel.map((k) => placeTag(k, contentOf("fr"))).join(", ")}`
+              : "Carte : le monde entier"
+          }
         />
       </div>
     );

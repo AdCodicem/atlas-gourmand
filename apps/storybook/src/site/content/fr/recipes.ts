@@ -1,4 +1,4 @@
-import type { RecipeTexts } from "../recipeTexts";
+import type { RecipePhotoTexts, RecipeTexts } from "../recipeTexts";
 
 /** The recipe cards in French — the journal's own words. */
 export const recipes = {
@@ -333,3 +333,10 @@ export const recipes = {
     tags: [],
   },
 } satisfies RecipeTexts;
+
+/** What the dish photos show, in French — by recipe id, for the recipes that have one. */
+export const recipePhotos = {
+  "pho-bo": {
+    alt: "Deux bols de phở bò fumants sur une table en inox, citrons verts, piments et herbes à part",
+  },
+} satisfies RecipePhotoTexts;

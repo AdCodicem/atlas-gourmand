@@ -113,6 +113,8 @@ export function Header({
   // could land after a navigation and steal the new heading's focus. Stable, so it runs once.
   const focusOnMount = useCallback((el: HTMLButtonElement | null) => el?.focus(), []);
   const closeSearch = () => setSearchMode("returning");
+  /** The field has served (a pick, Enter): it folds away, the focus goes with the navigation. */
+  const doneSearching = () => setSearchMode("closed");
 
   // The menu also closes on Escape, like the basket's drawer.
   useEffect(() => {
@@ -149,7 +151,7 @@ export function Header({
         {searching ? (
           <div className={s.headerSearch} role="search">
             {search({
-              onDone: () => setSearchMode("closed"),
+              onDone: doneSearching,
               onClose: closeSearch,
               autoFocus: true,
             })}
@@ -417,6 +419,9 @@ function LanguageLink({
   );
 }
 
+/** The footer's copyright — a sign and a year, the same in every language. */
+const COPYRIGHT = "© 2026";
+
 export function Footer() {
   const { t } = useTranslation();
   return (
@@ -424,7 +429,7 @@ export function Footer() {
       <div className={`${s.container} ${s.footerBar}`}>
         <span className={s.footerName}>Atlas Gourmand</span>
         <span className={s.footerLine}>{t("footer.line")}</span>
-        <span className={s.footerCopy}>© 2026</span>
+        <span className={s.footerCopy}>{COPYRIGHT}</span>
       </div>
     </footer>
   );

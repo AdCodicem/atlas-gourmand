@@ -1,1 +1,28 @@
-{}
+{
+  "hero": {
+    "kicker": "stop no. 12 — Hanoi, one misty morning…",
+    "title": "Set off around the world, one pot at a time.",
+    "lead": "Recipes gathered on the road, told the way they were tasted — and a stamp in your passport for every dish you pull off.",
+    "searchLabel": "Search for a recipe",
+    "searchPlaceholder": "A dish, a country, a craving…",
+    "explore": "Explore",
+    "stats": "132 recipes · 24 countries · 6 continents",
+    "sketch": "[sketch: street food, Hàng Bè market]"
+  },
+  "latest": {
+    "title": "Latest stops",
+    "note": "freshly stamped"
+  },
+  "map": {
+    "title": "Where the recipes come from",
+    "note": "unfold the map",
+    "label": "Preview of the recipe map",
+    "foot": "20 stops stamped already, and there’s plenty of page left.",
+    "open": "Open the map"
+  },
+  "resume": {
+    "title": "Pick up your passport where you left off",
+    "lead": "4 countries stamped, 20 still to taste.",
+    "open": "Open your journal"
+  }
+}

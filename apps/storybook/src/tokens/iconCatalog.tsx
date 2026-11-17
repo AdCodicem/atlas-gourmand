@@ -73,13 +73,14 @@ import {
   Wheat,
 } from "lucide-react";
 import {
-  AISLE_LABELS,
+  aisleLabel,
   COUNTRY_OUTLINES,
   ShelfSign,
   WORLD_ZONES,
-  ZONE_LABELS,
+  zoneLabel,
 } from "@atlas-gourmand/ui";
 import { AISLE_ICONS, Icon, type IconComponent } from "../icons";
+import { contentOf } from "../site/content";
 import {
   DrawnSign,
   FACET_SIGNS,
@@ -90,7 +91,7 @@ import {
   type FacetSign,
 } from "../site/facetIcons";
 import { DRAWN_SIGNS, type DrawnSignName } from "../site/facetSigns";
-import { PANELS, placeLabel, VALUES } from "../site/searchModel";
+import { placeLabel } from "../site/searchModel";
 
 /** One icon of the inventory. */
 export interface IconEntry {
@@ -129,12 +130,18 @@ const icon = (I: IconComponent, usage: string): IconEntry => ({
 
 /* ----- Labels, read from the search ----- */
 
-const LISTS = VALUES as unknown as Record<string, ReadonlyArray<readonly [string, string]>>;
+/** The page speaks the site's French: the content as the French pages read it. */
+const FR = contentOf("fr");
+
+const LISTS = FR.search.values as unknown as Record<
+  string,
+  ReadonlyArray<readonly [string, string]>
+>;
 
 /** A facet value's French label: `diet:no-gluten` → « Sans gluten ». */
 function facetLabel(key: string): string {
   const [facet, value] = key.split(":");
-  if (key === "season:now") return "De saison maintenant";
+  if (key === "season:now") return FR.search.now.label;
   for (const list of facet === "diet" ? [LISTS.diet, LISTS.allergy] : [LISTS[facet] ?? []]) {
     const hit = list.find(([v]) => v === value);
     if (hit) return hit[1];
@@ -144,7 +151,7 @@ function facetLabel(key: string): string {
 
 const panelOf = (key: string) => {
   const facet = key.split(":")[0];
-  return PANELS.find(([id]) => id === facet)?.[1] ?? facet;
+  return FR.search.panels.find(([id]) => id === facet)?.[1] ?? facet;
 };
 
 const join = (labels: string[]) => [...new Set(labels)].join(" · ");
@@ -155,7 +162,7 @@ const facetEntries = (keep: (s: FacetSign) => boolean) =>
   Object.entries(FACET_SIGNS).filter(([, s]) => keep(s));
 
 /** The Tabler signs of the search's facet values, one group per panel. */
-const facetTablerGroups: IconGroup[] = PANELS.flatMap(([, title]) => {
+const facetTablerGroups: IconGroup[] = FR.search.panels.flatMap(([, title]) => {
   const entries = facetEntries((s) => s.kind === "icon" && setOf(s.icon) === "tabler")
     .filter(([key]) => panelOf(key) === title)
     .map(([key, s]) => icon((s as { icon: IconComponent }).icon, facetLabel(key)));
@@ -229,7 +236,7 @@ export const TABLER_GROUPS: IconGroup[] = [
     note: "The sign in each stop of the route; the salt shaker, the squeeze bottle and the world zones are drawn.",
     entries: [
       ...Object.entries(AISLE_ICONS).map(([aisle, I]) =>
-        icon(I, AISLE_LABELS[aisle as keyof typeof AISLE_LABELS]),
+        icon(I, aisleLabel(aisle as keyof typeof AISLE_ICONS, "fr")),
       ),
       icon(IconShoppingBag, "Autres"),
     ],
@@ -340,14 +347,14 @@ export const DRAWN_GROUPS: IconGroup[] = [
     title: "Rayons (ShelfSign)",
     note: "A world grocery's aisles take their zone's outline, below.",
     entries: [
-      shelf("salt-shaker", AISLE_LABELS.spices),
-      shelf("ketchup-bottle", AISLE_LABELS.sauces),
+      shelf("salt-shaker", aisleLabel("spices", "fr")),
+      shelf("ketchup-bottle", aisleLabel("sauces", "fr")),
     ],
   },
   {
     title: "Zones culinaires",
     note: "One outline per zone (ZONE_OUTLINES, in packages/ui): a world grocery's aisle, the first level of the « Pays et région » tree, the passport's filters.",
-    entries: WORLD_ZONES.map((z) => shelf(z, ZONE_LABELS[z])),
+    entries: WORLD_ZONES.map((z) => shelf(z, zoneLabel(z, "fr"))),
   },
   {
     title: "Pays",
@@ -355,7 +362,7 @@ export const DRAWN_GROUPS: IconGroup[] = [
     entries: Object.keys(COUNTRY_OUTLINES).map((id) => ({
       node: <PlaceOutline id={id} />,
       name: id,
-      usage: placeLabel(`k:${id}`),
+      usage: placeLabel(`k:${id}`, FR),
       snippet: `<PlaceOutline id="${id}" />`,
     })),
   },

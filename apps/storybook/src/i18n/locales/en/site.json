@@ -39,5 +39,23 @@
     "convert": "Conversions",
     "profile": "Your journal",
     "shopping": "Shopping"
+  },
+  "peek": {
+    "ingredientHeading": "Encyclopedia · {{category}}",
+    "ingredientReference": "No. {{number}}",
+    "utensilHeading": "Encyclopedia · utensil",
+    "utensilReference": "Object no. {{number}}",
+    "techniqueHeading": "Encyclopedia · {{family}}",
+    "techniqueReference": "Technique no. {{number}}",
+    "preparationHeading": "Journal · base recipe",
+    "substitute": "If you don’t have any",
+    "fallback": "If you don’t have one",
+    "where": "Where to find it",
+    "tool": "Tool",
+    "measure": "Measure",
+    "time": "Time",
+    "timeThenRest": "{{time}}, then {{rest}}",
+    "inside": "What’s in it",
+    "keeps": "Keeps"
   }
 }

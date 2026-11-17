@@ -1,1 +1,79 @@
-{}
+{
+  "title": "Où va-t-on aujourd'hui ?",
+  "field": {
+    "label": "Rechercher",
+    "placeholder": "Un plat, un pays, un ingrédient…"
+  },
+  "header": {
+    "label": "Rechercher une recette",
+    "close": "Fermer la recherche"
+  },
+  "aside": {
+    "label": "Affiner la recherche",
+    "title": "Affiner"
+  },
+  "clearAll": "Tout effacer",
+  "results": {
+    "label": "Résultats",
+    "found_one": "{{count}} recette trouvée",
+    "found_other": "{{count}} recettes trouvées",
+    "none": "Aucune recette trouvée",
+    "grouped": "{{dishes}} · {{recipes}}"
+  },
+  "count": {
+    "recipes_one": "{{count}} recette",
+    "recipes_other": "{{count}} recettes",
+    "dishes_one": "{{count}} plat",
+    "dishes_other": "{{count}} plats"
+  },
+  "group": "Regrouper les déclinaisons",
+  "filters": {
+    "button": "Filtres",
+    "buttonCount": "Filtres ({{n}})",
+    "title": "Filtres",
+    "chosen_one": "{{count}} choix",
+    "chosen_other": "{{count}} choix",
+    "close": "Fermer les filtres",
+    "none": "Aucune recette",
+    "show_one": "Voir la recette",
+    "show_other": "Voir les {{count}} recettes"
+  },
+  "hints": {
+    "active": "Le temps où tu es à la tâche. Le reste, ça mijote, marine ou repose tout seul.",
+    "spice": "Le piment posé à part sur la table ne compte pas.",
+    "season": "Une recette de toute l'année va avec toutes les saisons.",
+    "journalNew": "Aucun tampon de ce pays dans ton passeport."
+  },
+  "map": {
+    "places": "Carte : {{places}}",
+    "world": "Carte : le monde entier"
+  },
+  "encyclopedia": {
+    "title": "Dans l'encyclopédie"
+  },
+  "zero": {
+    "lead": "Aucune recette ne coche tout ça… pour l'instant.",
+    "text": "Un filtre de moins, et la route se rouvre :",
+    "relax_one": "Retire « {{label}} » · {{count}} recette",
+    "relax_other": "Retire « {{label}} » · {{count}} recettes",
+    "clear": "Tout effacer et repartir de zéro"
+  },
+  "card": {
+    "kicker": "Décline le <dish>{{dish}}</dish>"
+  },
+  "family": {
+    "declinations_one": "Une déclinaison",
+    "declinations_other": "{{count}} déclinaisons"
+  },
+  "meta": {
+    "label": "{{label}} : ",
+    "cost": "Coût : {{cost}}",
+    "spice": "Piquant : {{spice}}"
+  },
+  "suggest": {
+    "ingredient": "Ingrédient",
+    "recipe": "Recette",
+    "without": "sans",
+    "withoutLabel": "sans {{label}}"
+  }
+}

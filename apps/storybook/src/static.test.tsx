@@ -67,9 +67,15 @@ describe("server", () => {
 const SAME_IN_EVERY_LANGUAGE =
   /Atlas Gourmand|Français|English|\b(FR|EN)\b|\b(min|kg|ml|cl|dl|mm|cm|th)\b/g;
 
-/** What a page shows a reader in its HTML: text between tags, and the attributes said aloud. */
+/**
+ * What a page shows a reader in its HTML: text between tags, and the attributes said aloud. What
+ * isn't words of a language is left out: scripts, styles, and what the page marks
+ * `translate="no"` (code laid out for reading — the JSON-LD a page writes).
+ */
 function shownWords(markup: string): string[] {
-  const body = markup.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/g, "");
+  const body = markup
+    .replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/g, "")
+    .replace(/<(\w+)[^>]*\stranslate="no"[^>]*>[\s\S]*?<\/\1>/g, "");
   const texts = [...body.matchAll(/>([^<]+)</g)].map((m) => m[1]);
   const attrs = [...body.matchAll(/\s(?:aria-label|title|alt|placeholder)="([^"]*)"/g)].map(
     (m) => m[1],

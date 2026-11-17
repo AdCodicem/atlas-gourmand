@@ -73,8 +73,18 @@ export interface SearchTexts {
   values: { [F in Exclude<ValueFacet, "time">]: Record<ValueKey<F>, string> };
   /** Each panel's title */
   panels: Record<PanelId, string>;
-  /** The titles of the lists inside a panel that holds two (« Temps », « Régime et allergies »…) */
-  groups: { total: string; active: string; diet: string; allergy: string; seasons: string };
+  /**
+   * The titles of the lists inside a panel (« Temps » holds two, « Régime et allergies » two…), and
+   * the heat's ceiling (« Au plus »)
+   */
+  groups: {
+    total: string;
+    active: string;
+    diet: string;
+    allergy: string;
+    seasons: string;
+    spice: string;
+  };
   /** The season's « now » box: alone, and with the season it is (`{{season}}`) */
   now: { label: string; withSeason: string };
   /** A season named inside a sentence — lowercase where the language writes it so (« été ») */

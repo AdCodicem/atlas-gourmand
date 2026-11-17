@@ -1,1 +1,17 @@
-{}
+{
+  "head": {
+    "title": "Ton carnet de tampons",
+    "lead": "Chaque pays goûté laisse un tampon dans ton passeport. Les pages blanches n'attendent que toi."
+  },
+  "zones": {
+    "label": "Filtrer par zone",
+    "all": "Tous"
+  },
+  "passport": {
+    "title": "Les tampons"
+  },
+  "next": {
+    "note": "prochaine escale conseillée : le Pérou — le ceviche n'attend pas !",
+    "find": "Trouver une recette péruvienne"
+  }
+}

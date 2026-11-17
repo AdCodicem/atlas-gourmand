@@ -100,3 +100,9 @@ describe("English agreement", () => {
     expect(en.pluralName("hibiscus", 2)).toBe("hibiscuses");
   });
 });
+
+describe("the pseudo-locale's list", () => {
+  it("mirrors its joining word", () => {
+    expect(grammarOf(PSEUDO).list(["a", "b", "c"])).toBe(`a, b ${pseudoWords("et")} c`);
+  });
+});

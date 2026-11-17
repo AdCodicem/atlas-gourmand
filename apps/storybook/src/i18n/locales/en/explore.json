@@ -1,1 +1,17 @@
-{}
+{
+  "head": {
+    "title": "Your stamp book",
+    "lead": "Every country you taste leaves a stamp in your passport. The blank pages are just waiting for you."
+  },
+  "zones": {
+    "label": "Filter by zone",
+    "all": "All"
+  },
+  "passport": {
+    "title": "The stamps"
+  },
+  "next": {
+    "note": "next recommended stop: Peru — ceviche won’t wait!",
+    "find": "Find a Peruvian recipe"
+  }
+}

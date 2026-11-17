@@ -16,6 +16,11 @@ const pseudo: Grammar = {
   unitLabel: (unit, count) => pseudoWords(fr.unitLabel(unit, count)),
   caliber: (larger, count, feminine) => pseudoWords(fr.caliber(larger, count, feminine)),
   of: (name) => pseudoWords(fr.of(name)),
+  // The joining word mirrored too; the items come already pseudo-localized.
+  list: (items) =>
+    items.length < 2
+      ? (items[0] ?? "")
+      : `${items.slice(0, -1).join(", ")} ${pseudoWords("et")} ${items.at(-1)}`,
 };
 
 const GRAMMARS: Record<Locale, Grammar> = { fr, en, [PSEUDO]: pseudo };

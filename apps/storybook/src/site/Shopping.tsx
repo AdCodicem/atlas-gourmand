@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { IconCheck, IconRoute } from "@tabler/icons-react";
 import {
   AisleArranger,
@@ -9,7 +10,7 @@ import {
   type StoreLayout,
 } from "@atlas-gourmand/ui";
 import { Icon, shelfIcon } from "../icons";
-import { stores } from "./data";
+import { useContent } from "./content";
 import s from "./site.module.css";
 
 /**
@@ -38,23 +39,34 @@ export function Shopping({
   onStore: (id: string) => void;
   peek?: (ref: string) => PeekSheet | undefined;
 }) {
+  const { t } = useTranslation("shopping");
+  const { stores } = useContent();
   const [mode, setMode] = useState<"shop" | "arrange">("shop");
   const store = stores.find((x) => x.layout.id === storeId) ?? stores[0];
-  const layout = layouts[store.layout.id] ?? store.layout;
+  // The visitor's arrangement, under the name the reader's language gives the store — the same
+  // object from one render to the next: the route measures itself again when its layout changes.
+  const kept = layouts[store.layout.id] ?? store.layout;
+  const name = store.layout.name;
+  const layout = useMemo(() => (kept.name === name ? kept : { ...kept, name }), [kept, name]);
   const left = items.filter((l) => !checked.includes(l.ref)).length;
   return (
     <main className={s.container}>
       <div className={s.shopLayout}>
         <aside className={s.shopAside}>
           <header>
-            <span className={s.shopKicker}>Liste de courses</span>
-            <h1 className={s.shopTitle}>Faire les courses</h1>
+            <span className={s.shopKicker}>{t("head.kicker")}</span>
+            <h1 className={s.shopTitle}>{t("head.title")}</h1>
           </header>
           <p className={s.shopSum}>
-            <b>{left}</b> à prendre sur {items.length}
+            <Trans
+              t={t}
+              i18nKey="left"
+              values={{ left, total: items.length }}
+              components={{ b: <b /> }}
+            />
           </p>
           <fieldset className={s.storePick}>
-            <legend className={s.srOnly}>Ton magasin</legend>
+            <legend className={s.srOnly}>{t("store.legend")}</legend>
             {stores.map(({ layout: l }) => (
               <label key={l.id} className={s.storeChip}>
                 <input
@@ -75,13 +87,13 @@ export function Shopping({
               aria-pressed={mode === "arrange"}
               onClick={() => setMode((m) => (m === "shop" ? "arrange" : "shop"))}
             >
-              {mode === "shop" ? "Ranger mes rayons" : "Terminé"}
+              {mode === "shop" ? t("arrange.label") : t("arrange.done")}
             </Button>
           </div>
         </aside>
         <section
           className={s.shopMain}
-          aria-label={mode === "shop" ? "Ta liste, rayon par rayon" : "Ranger mes rayons"}
+          aria-label={mode === "shop" ? t("route.label") : t("arrange.label")}
         >
           {mode === "shop" ? (
             <AisleRoute
@@ -94,13 +106,9 @@ export function Shopping({
             />
           ) : (
             <>
-              <span className={s.shopKicker}>Ranger mes rayons</span>
-              <h2 className={s.shopArrangeTitle}>{layout.name}, de l'entrée au fond</h2>
-              <p className={s.shopHelp}>
-                Glisse un rayon par sa poignée, ou monte-le et descends-le avec les flèches. L'œil
-                le retire de ce magasin. Ouvre un rayon pour ranger ses articles dans l'ordre des
-                étagères, ou pour en glisser un dans un autre rayon.
-              </p>
+              <span className={s.shopKicker}>{t("arrange.label")}</span>
+              <h2 className={s.shopArrangeTitle}>{t("arrange.title", { store: layout.name })}</h2>
+              <p className={s.shopHelp}>{t("arrange.help")}</p>
               <AisleArranger
                 items={items}
                 layout={layout}

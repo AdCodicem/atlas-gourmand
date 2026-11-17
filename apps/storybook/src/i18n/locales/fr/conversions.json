@@ -1,1 +1,42 @@
-{}
+{
+  "head": {
+    "title": "Les mesures du monde",
+    "lead": "Une recette de Chicago en cups, un gâteau de grand-mère au verre à moutarde, un four anglais au gas mark : ramène tout à ta balance et à ton thermostat."
+  },
+  "tip": "Astuce du carnet : pèse plutôt que de mesurer. Selon la main qui la remplit, une cup de farine varie d'un bon quart.",
+  "memo": {
+    "title": "Le mémento",
+    "measure": "Mesure",
+    "capacity": "Contenance",
+    "equivalent": "Équivalent",
+    "food": "Aliment",
+    "perTbsp": "1 c. à s.",
+    "perTsp": "1 c. à c.",
+    "thermostat": "Thermostat",
+    "celsius": "°C",
+    "french": {
+      "title": "Cuillères, tasses et verres",
+      "note": "Les cuillères se mesurent rases, les tasses et les verres à ras bord."
+    },
+    "spoon": {
+      "title": "Une cuillère de…",
+      "note": "En grammes, à quelques grammes près. Les poudres sont versées à la cuillère puis arasées, jamais tassées."
+    },
+    "oven": {
+      "title": "Le four",
+      "note": "Four à chaleur tournante : retire 20 °C."
+    },
+    "us": {
+      "title": "Mesures américaines",
+      "note": "Un stick de beurre pèse 113 g : c'est une demi-cup. Les onces et les livres sont les mêmes qu'au Royaume-Uni."
+    },
+    "uk": {
+      "title": "Mesures britanniques",
+      "note": "Une pint anglaise contient un cinquième de plus que l'américaine : 20 fl oz contre 16, et des fl oz un peu plus petits. La cuillère à soupe britannique d'aujourd'hui fait 15 ml, comme la nôtre ; les vieux livres la comptent parfois à 17,7 ml."
+    },
+    "au": {
+      "title": "Mesures australiennes",
+      "note": "La cup métrique sert aussi en Nouvelle-Zélande et au Canada. La cuillère à café australienne fait 5 ml, comme la nôtre."
+    }
+  }
+}

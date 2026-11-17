@@ -6,6 +6,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { useTranslation } from "react-i18next";
 import {
   AddressBook,
   Breadcrumb,
@@ -17,6 +18,7 @@ import {
   cutGaugeSize,
   FilterChips,
   Input,
+  itemListJsonLd,
   Peek,
   Photo,
   RangeMap,
@@ -36,40 +38,28 @@ import {
   IconPlus,
 } from "@tabler/icons-react";
 import { Icon } from "../icons";
+import { useGrammar, useLang } from "../i18n";
+import { useContent } from "./content";
 import {
-  ingredientSheets,
-  INGREDIENT_CATEGORIES,
   offersOf,
-  TECHNIQUE_FAMILIES,
-  techniqueSheets,
-  utensilSheets,
+  techniqueFamilyStructures,
   type EncyclopediaMention,
   type EncyclopediaName,
-  type IngredientCategory,
   type IngredientSheet,
   type TechniqueFamily,
   type TechniqueSheet,
   type UtensilSheet,
 } from "./encyclopediaData";
-import { pantry, recipes } from "./data";
-import { linked, peekOf } from "./peeks";
-import { hrefOf, SiteLink } from "./routes";
-import {
-  RECIPE_PHOTOS,
-  recipeListStructuredData,
-  StructuredData,
-  trailStructuredData,
-} from "./seo";
+import { usePeeks } from "./peeks";
+import { absolute, buyAnchor, SiteLink, useHref } from "./routes";
+import { recipePhoto, StructuredData, trailStructuredData } from "./seo";
 import { useMedia } from "./useMedia";
 import s from "./site.module.css";
 
 export type EncyclopediaTab = "ingredients" | "utensils" | "gestures";
 
-const TAB_LABELS: Record<EncyclopediaTab, string> = {
-  ingredients: "Ingrédients",
-  utensils: "Ustensiles",
-  gestures: "Gestes",
-};
+/** The tabs, in their order — their labels are the catalog's (`tabs.<id>`). */
+const TABS: readonly EncyclopediaTab[] = ["ingredients", "utensils", "gestures"];
 
 /** Where the reader is in the encyclopedia: a tab, and possibly one sheet (and a section of it). */
 export interface EncyclopediaView {
@@ -92,17 +82,21 @@ export function Encyclopedia({
   openSearch: (query: string) => void;
   onAddToBasket: (items: Ingredient[], servings: number, baseServings: number) => void;
 }) {
+  const content = useContent();
+  const lang = useLang();
   const ingredient =
-    view.tab === "ingredients" ? ingredientSheets.find((i) => i.ref === view.item) : undefined;
+    view.tab === "ingredients"
+      ? content.ingredientSheets.find((i) => i.ref === view.item)
+      : undefined;
   const utensil =
-    view.tab === "utensils" ? utensilSheets.find((u) => u.id === view.item) : undefined;
+    view.tab === "utensils" ? content.utensilSheets.find((u) => u.id === view.item) : undefined;
   const technique =
-    view.tab === "gestures" ? techniqueSheets.find((t) => t.id === view.item) : undefined;
+    view.tab === "gestures" ? content.techniqueSheets.find((t) => t.id === view.item) : undefined;
 
   // Coming from the shopping list: straight to the addresses.
   useEffect(() => {
-    if (view.section === "buy") document.getElementById("ou-le-trouver")?.scrollIntoView();
-  }, [view]);
+    if (view.section === "buy") document.getElementById(buyAnchor(lang))?.scrollIntoView();
+  }, [view, lang]);
 
   return (
     <main className={s.container}>
@@ -124,16 +118,18 @@ export function Encyclopedia({
 /* ===== Navigation ======================================================= */
 
 function Tabs({ tab }: { tab: EncyclopediaTab }) {
+  const { t } = useTranslation("encyclopedia");
+  const href = useHref();
   return (
-    <nav className={s.encyclopediaTabs} aria-label="L'encyclopédie">
-      {(Object.entries(TAB_LABELS) as Array<[EncyclopediaTab, string]>).map(([id, label]) => (
+    <nav className={s.encyclopediaTabs} aria-label={t("tabs.label")}>
+      {TABS.map((id) => (
         <SiteLink
           key={id}
           className={s.encyclopediaTab}
           aria-current={tab === id ? "page" : undefined}
-          href={hrefOf({ screen: "encyclopedia", view: { tab: id } })}
+          href={href({ screen: "encyclopedia", view: { tab: id } })}
         >
-          {label}
+          {t(`tabs.${id}`)}
         </SiteLink>
       ))}
     </nav>
@@ -153,18 +149,20 @@ function Crumbs({
   name: string;
   lang?: string;
 }) {
+  const { t } = useTranslation("encyclopedia");
+  const href = useHref();
   const trail = [
     {
-      label: "L'encyclopédie",
-      href: hrefOf({ screen: "encyclopedia", view: { tab: "ingredients" } }),
+      label: t("index.title"),
+      href: href({ screen: "encyclopedia", view: { tab: "ingredients" } }),
     },
-    { label: TAB_LABELS[tab], href: hrefOf({ screen: "encyclopedia", view: { tab } }) },
+    { label: t(`tabs.${tab}`), href: href({ screen: "encyclopedia", view: { tab } }) },
     { label: name, lang },
   ];
   return (
     <>
       <StructuredData
-        data={trailStructuredData(trail, hrefOf({ screen: "encyclopedia", view: { tab, item } }))}
+        data={trailStructuredData(trail, href({ screen: "encyclopedia", view: { tab, item } }))}
       />
       <Breadcrumb className={s.crumbs} items={trail} />
     </>
@@ -174,18 +172,19 @@ function Crumbs({
 /* ===== Index ============================================================ */
 
 function IndexHead() {
+  const { t } = useTranslation("encyclopedia");
   return (
     <header className={s.pageHead}>
-      <h1 className={s.h1Page}>L'encyclopédie</h1>
-      <p className={s.lead}>
-        Ce que les recettes du carnet demandent, vu de près : d'où ça vient, comment on s'en sert,
-        où le trouver.
-      </p>
+      <h1 className={s.h1Page}>{t("index.title")}</h1>
+      <p className={s.lead}>{t("index.lead")}</p>
     </header>
   );
 }
 
 function EncyclopediaIndex({ tab }: { tab: Exclude<EncyclopediaTab, "gestures"> }) {
+  const { t } = useTranslation("encyclopedia");
+  const content = useContent();
+  const href = useHref();
   const [picked, setPicked] = useState<string[]>([]);
   const toggle = (id: string) =>
     setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
@@ -198,10 +197,8 @@ function EncyclopediaIndex({ tab }: { tab: Exclude<EncyclopediaTab, "gestures"> 
 
   const categories =
     tab === "ingredients"
-      ? (Object.entries(INGREDIENT_CATEGORIES) as Array<[IngredientCategory, string]>).map(
-          ([id, label]) => ({ id, label }),
-        )
-      : [...new Map(utensilSheets.map((u) => [u.category, u.categoryLabel]))].map(
+      ? Object.entries(content.ingredientCategories).map(([id, label]) => ({ id, label }))
+      : [...new Map(content.utensilSheets.map((u) => [u.category, u.categoryLabel]))].map(
           ([id, label]) => ({ id, label }),
         );
   const keep = (category: string) => picked.length === 0 || picked.includes(category);
@@ -211,32 +208,32 @@ function EncyclopediaIndex({ tab }: { tab: Exclude<EncyclopediaTab, "gestures"> 
       <IndexHead />
       <Tabs tab={tab} />
       <FilterChips
-        label={tab === "ingredients" ? "Famille" : "Usage"}
+        label={tab === "ingredients" ? t("index.filter.ingredients") : t("index.filter.utensils")}
         options={categories}
         selected={picked}
         onToggle={toggle}
         style={{ marginBottom: 24 }}
       />
       {/* The tab names the grid for whoever reads by headings; the eye sees it in the tabs. */}
-      <h2 className={s.srOnly}>{TAB_LABELS[tab]}</h2>
+      <h2 className={s.srOnly}>{t(`tabs.${tab}`)}</h2>
       <div className={s.encyclopediaGrid}>
         {tab === "ingredients"
-          ? ingredientSheets
+          ? content.ingredientSheets
               .filter((i) => keep(i.category))
               .map((i) => (
                 <EncyclopediaEntry
                   key={i.ref}
                   name={i.name}
                   lang={i.lang}
-                  eyebrow={i.familyLabel ?? INGREDIENT_CATEGORIES[i.category]}
-                  sub={i.botany ? <i>{i.botany.species}</i> : pantry[i.ref]?.name}
+                  eyebrow={i.familyLabel ?? content.ingredientCategories[i.category]}
+                  sub={i.botany ? <i>{i.botany.species}</i> : content.pantry[i.ref]?.name}
                   image={i.drawing.src}
                   imageNote={i.name}
                   imageAlt={i.drawing.alt}
-                  href={hrefOf({ screen: "encyclopedia", view: { tab, item: i.ref } })}
+                  href={href({ screen: "encyclopedia", view: { tab, item: i.ref } })}
                 />
               ))
-          : utensilSheets
+          : content.utensilSheets
               .filter((u) => keep(u.category))
               .map((u) => (
                 <EncyclopediaEntry
@@ -248,7 +245,7 @@ function EncyclopediaIndex({ tab }: { tab: Exclude<EncyclopediaTab, "gestures"> 
                   image={u.sketch.src}
                   imageNote={u.name}
                   imageAlt={u.sketch.alt}
-                  href={hrefOf({ screen: "encyclopedia", view: { tab, item: u.id } })}
+                  href={href({ screen: "encyclopedia", view: { tab, item: u.id } })}
                 />
               ))}
       </div>
@@ -278,6 +275,7 @@ export function EncyclopediaEntry({
   /** The sheet's page */
   href: string;
 }) {
+  const { t } = useTranslation("encyclopedia");
   return (
     <SiteLink className={s.encyclopediaEntry} href={href}>
       <span className={s.encyclopediaThumb}>
@@ -285,7 +283,7 @@ export function EncyclopediaEntry({
           <img src={image} alt={imageAlt ?? ""} loading="lazy" decoding="async" />
         ) : (
           <span className={s.encyclopediaPh} aria-hidden="true">
-            [croquis : {imageNote}]
+            {t("sketch", { subject: imageNote })}
           </span>
         )}
       </span>
@@ -352,32 +350,42 @@ function Names({ names }: { names: EncyclopediaName[] }) {
   );
 }
 
-function Geography({ sheet }: { sheet: IngredientSheet | UtensilSheet }) {
+/** The sheet's range, washed on the map — seeded by the sheet's key, the same paper in every language. */
+function Geography({ sheet, seed }: { sheet: IngredientSheet | UtensilSheet; seed: string }) {
+  const { t } = useTranslation("encyclopedia");
   return (
     <section className={s.facts}>
-      <h2 className={s.factsTitle}>Géographie</h2>
-      <RangeMap areas={sheet.areas} frame={sheet.frame} seed={sheet.name} />
+      <h2 className={s.factsTitle}>{t("sheet.geography")}</h2>
+      <RangeMap areas={sheet.areas} frame={sheet.frame} seed={seed} />
     </section>
   );
 }
+
+/**
+ * What « Dans le carnet » is about, as its sentences write it: a thing named with its article
+ * (`of` — « du ngò gai », “a huad”), or a gesture's own words (`which` — « où l'on écume »).
+ */
+type UsedInSubject = { of: string } | { which: string };
 
 /** « Dans le carnet »: the recipes that call for it — stacked in a column, a carousel on a phone. */
 function UsedIn({
   mentions,
   name,
-  which,
+  subject,
   openSearch,
 }: {
   mentions: EncyclopediaMention[];
   name: string;
-  /** « avec du ngò gai », « où l'on écume » — what the see-all link says after « recettes » */
-  which: string;
+  subject: UsedInSubject;
   openSearch: (query: string) => void;
 }) {
+  const { t } = useTranslation("encyclopedia");
+  const content = useContent();
+  const href = useHref();
   const wide = useMedia("(min-width: 768px)");
   const found = mentions
-    .map((m) => ({ m, r: recipes.find((r) => r.id === m.id) }))
-    .filter((x): x is { m: EncyclopediaMention; r: (typeof recipes)[number] } => !!x.r);
+    .map((m) => ({ m, r: content.recipes.find((r) => r.id === m.id) }))
+    .filter((x): x is { m: EncyclopediaMention; r: (typeof content.recipes)[number] } => !!x.r);
   if (found.length === 0) return null;
   // Each declination counts as a recipe, but the few shown come from different families:
   // never the phở bò and the phở gà side by side.
@@ -390,23 +398,34 @@ function UsedIn({
       return true;
     })
     .slice(0, MENTIONS_SHOWN);
+  // Whole sentences: the thing's words are content, slotted into the language's own sentence.
+  const list =
+    "of" in subject
+      ? t("usedIn.listWith", { of: subject.of })
+      : t("usedIn.list", { which: subject.which });
+  const seeAll =
+    "of" in subject
+      ? t("usedIn.seeAllWith", { count: found.length, of: subject.of })
+      : t("usedIn.seeAll", { count: found.length, which: subject.which });
   return (
     <section className={s.usedIn} aria-labelledby="used-in">
       <StructuredData
-        data={recipeListStructuredData(
-          shown.map(({ r }) => r.id),
-          `Recettes ${which}`,
-        )}
+        data={[
+          itemListJsonLd(
+            shown.map(({ r }) => ({ url: absolute(href({ screen: "recipe", id: r.id })) })),
+            list,
+          ),
+        ]}
       />
       <p className={s.usedInLabel} id="used-in">
-        Dans le carnet
+        {t("usedIn.label")}
       </p>
       <Carousel
-        label={`Recettes ${which}`}
+        label={list}
         stacked={wide}
-        prevLabel="Recette précédente"
-        nextLabel="Recette suivante"
-        position={(i, n) => `Recette ${i} sur ${n}`}
+        prevLabel={t("usedIn.previous")}
+        nextLabel={t("usedIn.next")}
+        position={(current, total) => t("usedIn.position", { current, total })}
       >
         {shown.map(({ m, r }) => (
           <RecipeMention
@@ -415,19 +434,48 @@ function UsedIn({
             lang={r.lang}
             country={r.country}
             note={m.role}
-            image={RECIPE_PHOTOS[r.id]}
-            imageAlt={RECIPE_PHOTOS[r.id]?.alt}
+            image={recipePhoto(r.id, content.locale)}
+            imageAlt={recipePhoto(r.id, content.locale)?.alt}
             imageNote={r.sketch}
-            href={hrefOf({ screen: "recipe", id: r.id })}
+            href={href({ screen: "recipe", id: r.id })}
           />
         ))}
       </Carousel>
       <button type="button" className={s.seeAll} onClick={() => openSearch(name)}>
-        {found.length > 1
-          ? `Voir les ${found.length} recettes ${which}`
-          : `Chercher d'autres recettes ${which}`}
+        {seeAll}
         <Icon icon={IconArrowRight} size={17} />
       </button>
+    </section>
+  );
+}
+
+/** « Où le trouver »: where to find it with no link, then the partners' address book. */
+function Buy({
+  where,
+  offers,
+  children,
+}: {
+  where: string;
+  offers: ReactNode;
+  children?: ReactNode;
+}) {
+  const { t } = useTranslation("encyclopedia");
+  const lang = useLang();
+  return (
+    <section className={s.buy} id={buyAnchor(lang)} aria-labelledby="buy-title">
+      <h2 className={s.blockTitle} id="buy-title">
+        {t("buy.title")}
+      </h2>
+      <div className={s.buyGrid}>
+        <div className={s.buyWhere}>
+          <div>
+            <p className={s.usedInLabel}>{t("buy.where")}</p>
+            <p className={s.whereText}>{where}</p>
+          </div>
+          {children}
+        </div>
+        {offers}
+      </div>
     </section>
   );
 }
@@ -443,6 +491,10 @@ function IngredientPage({
   openSearch: (query: string) => void;
   onAddToBasket: (items: Ingredient[], servings: number, baseServings: number) => void;
 }) {
+  const { t } = useTranslation("encyclopedia");
+  const content = useContent();
+  const lang = useLang();
+  const { linked } = usePeeks();
   const plant = sheet.nature === "plant" && sheet.botany;
   // A sheet that cites another one gives a quick look at it before sending the reader there.
   return (
@@ -450,7 +502,7 @@ function IngredientPage({
       <Tabs tab="ingredients" />
       <Crumbs tab="ingredients" item={sheet.ref} name={sheet.name} lang={sheet.lang} />
       <SheetHead
-        eyebrow={[INGREDIENT_CATEGORIES[sheet.category].replace(/s$/, ""), sheet.familyLabel]
+        eyebrow={[content.ingredientCategorySingular[sheet.category], sheet.familyLabel]
           .filter(Boolean)
           .join(" · ")}
         name={sheet.name}
@@ -464,63 +516,71 @@ function IngredientPage({
             alt={sheet.drawing.alt}
             width={440}
             imageNote={sheet.name}
+            seed={sheet.ref}
           />
           <CatalogCard
-            reference={`n° ${sheet.record.number}`}
+            reference={t("ingredient.reference", { number: sheet.record.number })}
+            seed={sheet.ref}
             rows={[
               ...(sheet.botany
                 ? [
-                    { label: "Famille", value: sheet.botany.family },
+                    { label: t("ingredient.record.family"), value: sheet.botany.family },
                     {
-                      label: "Det.",
+                      label: t("ingredient.record.determined"),
                       value: `${sheet.botany.species} ${sheet.botany.authority}`,
                       latin: true,
                     },
                   ]
                 : []),
-              { label: "Nom local", value: sheet.names[0]?.name ?? sheet.name, lang: sheet.lang },
-              { label: "Lieu", value: sheet.record.place },
-              { label: "Date", value: sheet.record.date },
+              {
+                label: t("ingredient.record.localName"),
+                value: sheet.names[0]?.name ?? sheet.name,
+                lang: sheet.lang,
+              },
+              { label: t("ingredient.record.place"), value: sheet.record.place },
+              { label: t("ingredient.record.date"), value: sheet.record.date },
             ]}
           />
         </div>
         <div className={s.sheetNotes}>
           {plant && sheet.botany ? (
             <Facts
-              title="Botanique"
+              title={t("ingredient.botany.title")}
               rows={[
-                ["Espèce", <i key="sp">{sheet.botany.species}</i>],
-                ["Port", sheet.botany.habit],
-                ["On mange", sheet.botany.part],
-                ["Ses noms", <Names key="n" names={sheet.names} />],
+                [t("ingredient.botany.species"), <i key="sp">{sheet.botany.species}</i>],
+                [t("ingredient.botany.habit"), sheet.botany.habit],
+                [t("ingredient.botany.part"), sheet.botany.part],
+                [t("sheet.names"), <Names key="n" names={sheet.names} />],
               ]}
             />
           ) : (
             <Facts
-              title="Origine et fabrication"
+              title={t("ingredient.making.title")}
               rows={[
-                ["Fabrication", sheet.making],
-                ["Ses noms", <Names key="n" names={sheet.names} />],
+                [t("ingredient.making.making"), sheet.making],
+                [t("sheet.names"), <Names key="n" names={sheet.names} />],
               ]}
             />
           )}
-          <Geography sheet={sheet} />
+          <Geography sheet={sheet} seed={sheet.ref} />
           <Facts
-            title="En cuisine"
+            title={t("ingredient.kitchen.title")}
             rows={[
-              ["Saveur", sheet.taste],
-              ["Usages", linked(sheet.uses)],
+              [t("ingredient.kitchen.taste"), sheet.taste],
+              [t("ingredient.kitchen.uses"), linked(sheet.uses)],
               ...(sheet.substitute
-                ? ([["Si tu n'en as pas", linked(sheet.substitute)]] as Array<[string, ReactNode]>)
+                ? ([[t("ingredient.kitchen.substitute"), linked(sheet.substitute)]] as Array<
+                    [string, ReactNode]
+                  >)
                 : []),
             ]}
           />
           <Facts
-            title="En pratique"
+            title={t("ingredient.practice.title")}
             rows={[
-              ["Saison", sheet.season],
-              ["Choisir", sheet.choose],
-              ["Conserver", sheet.keep],
+              [t("ingredient.practice.season"), sheet.season],
+              [t("ingredient.practice.choose"), sheet.choose],
+              [t("ingredient.practice.keep"), sheet.keep],
             ]}
           />
         </div>
@@ -533,35 +593,29 @@ function IngredientPage({
           icon={<Icon icon={IconPencil} size={22} />}
           attach="tape"
           tilt={-1.2}
+          seed={sheet.ref}
         >
           {sheet.note.text}
         </StoryCard>
         <UsedIn
           mentions={sheet.recipes}
           name={sheet.name}
-          which={`avec ${sheet.of}`}
+          subject={{ of: sheet.of }}
           openSearch={openSearch}
         />
       </div>
 
-      <section className={s.buy} id="ou-le-trouver" aria-labelledby="buy-title">
-        <h2 className={s.blockTitle} id="buy-title">
-          Où le trouver
-        </h2>
-        <div className={s.buyGrid}>
-          <div className={s.buyWhere}>
-            <div>
-              <p className={s.usedInLabel}>Sur place</p>
-              <p className={s.whereText}>{sheet.buy.where}</p>
-            </div>
-            <AddToList sheet={sheet} onAddToBasket={onAddToBasket} />
-          </div>
+      <Buy
+        where={sheet.buy.where}
+        offers={
           <AddressBook
-            offers={offersOf(sheet.slugs.fr, sheet.buy.offers)}
+            offers={offersOf(sheet.slugs[lang], sheet.buy.offers, content.offerKinds)}
             linkIcon={<Icon icon={IconExternalLink} size={17} />}
           />
-        </div>
-      </section>
+        }
+      >
+        <AddToList sheet={sheet} onAddToBasket={onAddToBasket} />
+      </Buy>
     </>
   );
 }
@@ -574,15 +628,25 @@ function AddToList({
   sheet: IngredientSheet;
   onAddToBasket: (items: Ingredient[], servings: number, baseServings: number) => void;
 }) {
+  const { t } = useTranslation("encyclopedia");
+  const content = useContent();
+  const grammar = useGrammar();
   const [qty, setQty] = useState(sheet.buy.defaultQty);
   const [unit, setUnit] = useState<Unit | "">(sheet.buy.defaultUnit);
   const [done, setDone] = useState<string>();
-  const food = pantry[sheet.ref];
+  const food = content.pantry[sheet.ref];
   const n = Math.max(1, Math.round(qty) || 1);
   // The unit agrees with the count, the way the recipe page writes it: « 1 botte », « 2 bottes ».
   // Counted by the piece, there is no unit: the option names the foodstuff instead.
   const written = (u: Unit | "") => {
-    const scaled = scaleQty(n, u || undefined, 1, 1, { ...food, name: food?.name ?? sheet.name });
+    const scaled = scaleQty(
+      n,
+      u || undefined,
+      1,
+      1,
+      { ...food, name: food?.name ?? sheet.name },
+      grammar,
+    );
     return u ? scaled.unit : (scaled.name ?? sheet.name);
   };
   const id = `add-${sheet.ref}`;
@@ -595,16 +659,16 @@ function AddToList({
           onAddToBasket([{ ref: sheet.ref, qty: n, ...(unit ? { unit } : {}) }], 1, 1);
           setDone(
             unit
-              ? `Ajouté : ${n} ${written(unit)} de ${sheet.name}.`
-              : `Ajouté : ${n} ${written("")}.`,
+              ? t("add.doneUnit", { qty: n, unit: written(unit), name: sheet.name })
+              : t("add.donePieces", { qty: n, name: written("") }),
           );
         }}
       >
-        <h3 className={s.addTitle}>Mettre dans ta liste de courses</h3>
+        <h3 className={s.addTitle}>{t("add.title")}</h3>
         <div className={s.addRow}>
           <Input
             id={`${id}-qty`}
-            label="Quantité"
+            label={t("add.quantity")}
             type="number"
             min={1}
             step={1}
@@ -618,7 +682,7 @@ function AddToList({
           />
           <Select
             id={`${id}-unit`}
-            label="Unité"
+            label={t("add.unit")}
             value={unit}
             onChange={(e) => {
               setUnit(e.target.value as Unit | "");
@@ -629,9 +693,9 @@ function AddToList({
           />
         </div>
         <Button type="submit" full icon={<Icon icon={IconPlus} />}>
-          Ajouter à ta liste
+          {t("add.submit")}
         </Button>
-        <p className={s.addHint}>Elle s'additionne à ce que tes recettes y ont déjà mis.</p>
+        <p className={s.addHint}>{t("add.hint")}</p>
         <p className={s.addDone} aria-live="polite">
           {done}
         </p>
@@ -649,6 +713,9 @@ function UtensilPage({
   sheet: UtensilSheet;
   openSearch: (query: string) => void;
 }) {
+  const { t } = useTranslation("encyclopedia");
+  const content = useContent();
+  const lang = useLang();
   return (
     <>
       <Tabs tab="utensils" />
@@ -665,6 +732,7 @@ function UtensilPage({
             image={sheet.sketch.src}
             alt={sheet.sketch.alt}
             imageNote={sheet.name}
+            seed={sheet.id}
             width={480}
             attach="tape"
             attachAt="corners"
@@ -673,31 +741,35 @@ function UtensilPage({
           />
           <CatalogCard
             variant="bristol"
-            reference={`Objet n° ${sheet.record.number}`}
+            reference={t("utensil.reference", { number: sheet.record.number })}
+            seed={sheet.id}
             className={s.inventoryCard}
             rows={[
-              { label: "Objet", value: sheet.names.map((n) => n.name).join(", ") },
-              { label: "Provenance", value: sheet.record.provenance },
-              { label: "Matériaux", value: sheet.record.materials },
-              { label: "Acquis le", value: sheet.record.acquired },
-              { label: "État", value: sheet.record.state },
+              {
+                label: t("utensil.record.object"),
+                value: sheet.names.map((n) => n.name).join(", "),
+              },
+              { label: t("utensil.record.provenance"), value: sheet.record.provenance },
+              { label: t("utensil.record.materials"), value: sheet.record.materials },
+              { label: t("utensil.record.acquired"), value: sheet.record.acquired },
+              { label: t("utensil.record.state"), value: sheet.record.state },
             ]}
           />
         </div>
         <div className={s.sheetNotes}>
           <Facts
-            title="Histoire"
+            title={t("utensil.history.title")}
             rows={[
-              ["Ses noms", <Names key="n" names={sheet.names} />],
-              ["Origine", sheet.history],
+              [t("sheet.names"), <Names key="n" names={sheet.names} />],
+              [t("utensil.history.origin"), sheet.history],
             ]}
           />
-          <Geography sheet={sheet} />
+          <Geography sheet={sheet} seed={sheet.id} />
           <section className={s.facts}>
-            <h2 className={s.factsTitle}>Le geste</h2>
+            <h2 className={s.factsTitle}>{t("utensil.gesture.title")}</h2>
             <dl className={s.kv}>
               <div className={s.kvRow}>
-                <dt>Matériaux</dt>
+                <dt>{t("utensil.gesture.materials")}</dt>
                 <dd>{sheet.materials}</dd>
               </div>
             </dl>
@@ -708,11 +780,11 @@ function UtensilPage({
             </ol>
           </section>
           <Facts
-            title="Entretien"
+            title={t("utensil.care.title")}
             rows={[
-              ["Avant", sheet.care.before],
-              ["Après", sheet.care.after],
-              ["Ranger", sheet.care.store],
+              [t("utensil.care.before"), sheet.care.before],
+              [t("utensil.care.after"), sheet.care.after],
+              [t("utensil.care.store"), sheet.care.store],
             ]}
           />
         </div>
@@ -720,46 +792,38 @@ function UtensilPage({
 
       <div className={s.sheetRow}>
         <StoryCard
-          title="Si tu n'en as pas"
+          title={t("utensil.fallback")}
           icon={<Icon icon={IconPencil} size={22} />}
           attach="tape"
           tilt={-1.2}
           place={sheet.note?.signature}
+          seed={sheet.id}
         >
           {sheet.fallback}
         </StoryCard>
         <UsedIn
           mentions={sheet.recipes}
           name={sheet.name}
-          which={`avec ${sheet.of}`}
+          subject={{ of: sheet.of }}
           openSearch={openSearch}
         />
       </div>
 
-      <section className={s.buy} id="ou-le-trouver" aria-labelledby="buy-title">
-        <h2 className={s.blockTitle} id="buy-title">
-          Où le trouver
-        </h2>
-        <div className={s.buyGrid}>
-          <div className={s.buyWhere}>
-            <div>
-              <p className={s.usedInLabel}>Sur place</p>
-              <p className={s.whereText}>{sheet.buy.where}</p>
-            </div>
-          </div>
+      <Buy
+        where={sheet.buy.where}
+        offers={
           <AddressBook
-            offers={offersOf(sheet.slugs.fr, sheet.buy.offers)}
+            offers={offersOf(sheet.slugs[lang], sheet.buy.offers, content.offerKinds)}
             linkIcon={<Icon icon={IconExternalLink} size={17} />}
           />
-        </div>
-      </section>
+        }
+      />
     </>
   );
 }
 
 /* ===== Gestures — the index ============================================= */
 
-const FAMILY_ORDER = Object.keys(TECHNIQUE_FAMILIES) as TechniqueFamily[];
 const sectionId = (family: TechniqueFamily) => `gestes-${family}`;
 
 /**
@@ -767,6 +831,9 @@ const sectionId = (family: TechniqueFamily) => `gestes-${family}`;
  * to a section; they float once the page goes past them, the section in view filled in ink.
  */
 function GesturesIndex() {
+  const { t } = useTranslation("encyclopedia");
+  const content = useContent();
+  const href = useHref();
   const anchorsRef = useRef<HTMLElement>(null);
   const [current, setCurrent] = useState<TechniqueFamily>();
   const [stuck, setStuck] = useState(false);
@@ -782,7 +849,7 @@ function GesturesIndex() {
         const top = parseFloat(getComputedStyle(nav).top) || 0;
         setStuck(window.scrollY > 0 && box.top <= top + 0.5);
         let inView: TechniqueFamily | undefined;
-        for (const family of FAMILY_ORDER) {
+        for (const family of techniqueFamilyStructures) {
           const el = document.getElementById(sectionId(family));
           if (el && el.getBoundingClientRect().top <= box.bottom + 12) inView = family;
         }
@@ -799,8 +866,8 @@ function GesturesIndex() {
     };
   }, []);
 
-  const sheetHref = (t: TechniqueSheet) =>
-    hrefOf({ screen: "encyclopedia", view: { tab: "gestures", item: t.id } });
+  const sheetHref = (sheet: TechniqueSheet) =>
+    href({ screen: "encyclopedia", view: { tab: "gestures", item: sheet.id } });
   return (
     <>
       <IndexHead />
@@ -808,9 +875,9 @@ function GesturesIndex() {
       <nav
         ref={anchorsRef}
         className={`${s.anchors}${stuck ? ` ${s.anchorsStuck}` : ""}`}
-        aria-label="Aller à une action"
+        aria-label={t("gestures.anchors")}
       >
-        {FAMILY_ORDER.map((family) => (
+        {techniqueFamilyStructures.map((family) => (
           <a
             key={family}
             className={s.anchor}
@@ -823,13 +890,13 @@ function GesturesIndex() {
                 ?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
             }}
           >
-            {TECHNIQUE_FAMILIES[family]}
+            {content.techniqueFamilies[family]}
             <Icon icon={IconArrowDown} size={14} />
           </a>
         ))}
       </nav>
-      {FAMILY_ORDER.map((family) => {
-        const items = techniqueSheets.filter((t) => t.family === family);
+      {techniqueFamilyStructures.map((family) => {
+        const items = content.techniqueSheets.filter((sheet) => sheet.family === family);
         return (
           <section
             key={family}
@@ -838,7 +905,7 @@ function GesturesIndex() {
             aria-labelledby={`${sectionId(family)}-title`}
           >
             <h2 className={s.gestureSectionTitle} id={`${sectionId(family)}-title`}>
-              {TECHNIQUE_FAMILIES[family]}
+              {content.techniqueFamilies[family]}
               <span>{items.length}</span>
             </h2>
             {family === "cut" && <CutPlate cuts={items} href={sheetHref} />}
@@ -854,21 +921,28 @@ function GesturesIndex() {
  * The cuts that have a measure, side by side, life size, on one sheet of graph paper: a piece
  * alone on its line is centered, several share the width.
  */
-function CutPlate({ cuts, href }: { cuts: TechniqueSheet[]; href: (t: TechniqueSheet) => string }) {
+function CutPlate({
+  cuts,
+  href,
+}: {
+  cuts: TechniqueSheet[];
+  href: (sheet: TechniqueSheet) => string;
+}) {
+  const { t } = useTranslation("encyclopedia");
   return (
     <div className={s.cutPlate}>
       <div className={s.cutPlateHead}>
-        <h3 className={s.cutPlateTitle}>La planche des coupes</h3>
-        <p className={s.cutPlateScale}>grandeur nature : un carreau, 5 mm</p>
+        <h3 className={s.cutPlateTitle}>{t("gestures.plate.title")}</h3>
+        <p className={s.cutPlateScale}>{t("gestures.plate.scale")}</p>
       </div>
       <div className={`${s.cutPlateSheet} ${s.graphPaper}`}>
         {cuts.map(
-          (t) =>
-            t.gauge && (
-              <SiteLink key={t.id} className={s.cutPiece} href={href(t)}>
-                <CutGauge {...t.gauge} dimensions={false} />
-                <span className={s.cutPieceName}>{t.name}</span>
-                <span className={s.cutPieceMeasure}>{t.record.measure}</span>
+          (sheet) =>
+            sheet.gauge && (
+              <SiteLink key={sheet.id} className={s.cutPiece} href={href(sheet)}>
+                <CutGauge {...sheet.gauge} dimensions={false} />
+                <span className={s.cutPieceName}>{sheet.name}</span>
+                <span className={s.cutPieceMeasure}>{sheet.record.measure}</span>
               </SiteLink>
             ),
         )}
@@ -886,8 +960,11 @@ function TechniqueGrid({
   href,
 }: {
   items: TechniqueSheet[];
-  href: (t: TechniqueSheet) => string;
+  href: (sheet: TechniqueSheet) => string;
 }) {
+  const { t } = useTranslation("encyclopedia");
+  const lang = useLang();
+  const grammar = useGrammar();
   const ref = useRef<HTMLDivElement>(null);
   const [column, setColumn] = useState(0);
   useLayoutEffect(() => {
@@ -912,27 +989,29 @@ function TechniqueGrid({
       className={`${s.encyclopediaGrid} ${s.gestureGrid}`}
       style={{ "--column": `${column}px` } as CSSProperties}
     >
-      {items.map((t) => {
+      {items.map((sheet) => {
         const wide =
-          !!t.gauge &&
+          !!sheet.gauge &&
           column > 0 &&
-          cutGaugeSize({ ...t.gauge, dimensions: false }).width > column - 8;
+          cutGaugeSize({ ...sheet.gauge, dimensions: false }, grammar).width > column - 8;
         return (
           <SiteLink
-            key={t.id}
+            key={sheet.id}
             className={`${s.encyclopediaEntry}${wide ? ` ${s.gestureWide}` : ""}`}
-            href={href(t)}
+            href={href(sheet)}
           >
-            <span className={`${s.encyclopediaThumb}${t.gauge ? ` ${s.graphPaper}` : ""}`}>
-              {t.gauge ? (
-                <CutGauge {...t.gauge} dimensions={false} />
+            <span className={`${s.encyclopediaThumb}${sheet.gauge ? ` ${s.graphPaper}` : ""}`}>
+              {sheet.gauge ? (
+                <CutGauge {...sheet.gauge} dimensions={false} />
               ) : (
-                <span className={s.encyclopediaPh}>[croquis : {t.name.toLowerCase()}]</span>
+                <span className={s.encyclopediaPh}>
+                  {t("sketch", { subject: sheet.name.toLocaleLowerCase(lang) })}
+                </span>
               )}
             </span>
-            <span className={s.encyclopediaName}>{t.name}</span>
-            <span className={s.encyclopediaSub} lang={t.subLang}>
-              {t.sub}
+            <span className={s.encyclopediaName}>{sheet.name}</span>
+            <span className={s.encyclopediaSub} lang={sheet.subLang}>
+              {sheet.sub}
             </span>
           </SiteLink>
         );
@@ -950,13 +1029,20 @@ function TechniquePage({
   sheet: TechniqueSheet;
   openSearch: (query: string) => void;
 }) {
-  const hasRecipes = sheet.recipes.some((m) => recipes.some((r) => r.id === m.id));
+  const { t } = useTranslation("encyclopedia");
+  const content = useContent();
+  const lang = useLang();
+  const { peekOf, linked } = usePeeks();
+  const hasRecipes = sheet.recipes.some((m) => content.recipes.some((r) => r.id === m.id));
   return (
     <>
       <Tabs tab="gestures" />
       <Crumbs tab="gestures" item={sheet.id} name={sheet.name} />
       <SheetHead
-        eyebrow={`${TECHNIQUE_FAMILIES[sheet.family]} · geste n° ${sheet.record.number}`}
+        eyebrow={t("technique.eyebrow", {
+          family: content.techniqueFamilies[sheet.family],
+          number: sheet.record.number,
+        })}
         name={sheet.name}
         lede={sheet.lede}
       />
@@ -965,13 +1051,14 @@ function TechniquePage({
           {sheet.gauge ? (
             <figure className={`${s.gaugeSheet} ${s.graphPaper}`}>
               <CutGauge {...sheet.gauge} />
-              <figcaption className={s.gaugeLife}>grandeur nature · un carreau, 5 mm</figcaption>
+              <figcaption className={s.gaugeLife}>{t("technique.lifeSize")}</figcaption>
             </figure>
           ) : (
             <Photo
               image={sheet.sketch?.src}
               alt={sheet.sketch?.alt ?? sheet.name}
-              imageNote={sheet.name.toLowerCase()}
+              imageNote={sheet.name.toLocaleLowerCase(lang)}
+              seed={sheet.id}
               width={480}
               attach="tape"
               attachAt="corners"
@@ -981,30 +1068,31 @@ function TechniquePage({
           )}
           <CatalogCard
             variant="bristol"
-            reference={`Geste n° ${sheet.record.number}`}
+            reference={t("technique.reference", { number: sheet.record.number })}
+            seed={sheet.id}
             className={s.inventoryCard}
             rows={[
-              { label: "Mesure", value: sheet.record.measure },
-              { label: "Outil", value: sheet.record.tool },
-              { label: "Appris à", value: sheet.record.learned },
+              { label: t("technique.record.measure"), value: sheet.record.measure },
+              { label: t("technique.record.tool"), value: sheet.record.tool },
+              { label: t("technique.record.learned"), value: sheet.record.learned },
             ]}
           />
         </div>
         <div className={s.sheetNotes}>
           <section className={s.facts}>
-            <h2 className={s.factsTitle}>Le geste</h2>
+            <h2 className={s.factsTitle}>{t("technique.gesture")}</h2>
             <ol className={s.steps}>
               {sheet.steps.map((step) => (
                 <li key={step}>{linked(step)}</li>
               ))}
             </ol>
             <div className={s.trap}>
-              <p className={s.usedInLabel}>Le piège</p>
+              <p className={s.usedInLabel}>{t("technique.trap")}</p>
               <p className={s.trapText}>{sheet.trap}</p>
             </div>
           </section>
           <section className={s.facts}>
-            <h2 className={s.factsTitle}>Les outils</h2>
+            <h2 className={s.factsTitle}>{t("technique.tools")}</h2>
             <ul className={s.equipment}>
               {sheet.tools.map((tool) => {
                 const peek = tool.ref ? peekOf(tool.ref) : undefined;
@@ -1019,7 +1107,7 @@ function TechniquePage({
           </section>
           {sheet.names.length > 0 && (
             <section className={s.facts}>
-              <h2 className={s.factsTitle}>Ailleurs on dit</h2>
+              <h2 className={s.factsTitle}>{t("technique.names")}</h2>
               <Names names={sheet.names} />
             </section>
           )}
@@ -1035,6 +1123,7 @@ function TechniquePage({
               icon={<Icon icon={IconPencil} size={22} />}
               attach="tape"
               tilt={-1.2}
+              seed={sheet.id}
             >
               {sheet.note.text}
             </StoryCard>
@@ -1042,7 +1131,7 @@ function TechniquePage({
           <UsedIn
             mentions={sheet.recipes}
             name={sheet.name}
-            which={sheet.which}
+            subject={{ which: sheet.which }}
             openSearch={openSearch}
           />
         </div>

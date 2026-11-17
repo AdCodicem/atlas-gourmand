@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { useTranslation } from "react-i18next";
 import {
   Button,
   checkTimers,
@@ -23,7 +32,13 @@ import {
   type Ingredient,
   type IngredientGroup,
   prefersReducedMotion,
+  PSEUDO,
+  pseudoWords,
+  type Grammar,
+  type IngredientChoice,
   type KitchenTimer,
+  type Locale,
+  type Pantry,
 } from "@atlas-gourmand/ui";
 import {
   IconCheck,
@@ -41,9 +56,10 @@ import {
   IconSun,
 } from "@tabler/icons-react";
 import { Icon } from "../icons";
-import { pantry, type CookedStamp } from "./data";
-import type { AdaptedRecipe, CookCut, RecipePage } from "./recipePages";
-import { techniqueSheets } from "./encyclopediaData";
+import { useGrammar } from "../i18n";
+import { useContent } from "./content";
+import type { CookedStamp } from "./data";
+import { adaptRecipe, type CookCut, type RecipePage } from "./recipePages";
 import { plain } from "./peeks";
 import { useMedia } from "./useMedia";
 import s from "./site.module.css";
@@ -58,27 +74,27 @@ import s from "./site.module.css";
  * into a strip. The session — servings, what is ready, the steps done, the timers — is kept per
  * recipe in the browser: a reload or a phone gone to sleep finds it as it was, and a timer that
  * ran out meanwhile rings.
+ *
+ * Everything is read in the reader's language: the recipe's card and page from the content, the
+ * mode's own words from the `cook` catalog. The session holds no word — refs, indexes, numbers —
+ * so a change of language finds it as it was.
  */
 export interface CookingModeProps {
+  /** The recipe cooked — one with a page; its card and page are read in the reader's language */
   recipeId: string;
-  title: string;
-  /** The dish name's language (« vi » for Phở bò), so a screen reader says it in its voice */
-  lang?: string;
-  /** The recipe's page, read whole — a declination over its mother */
-  page: RecipePage;
   /**
    * What the cook chose on the recipe page, followed into the page: the lines kept, the steps
-   * that still hold, their texts adapted. Nothing marks what changed.
+   * that still hold, their texts adapted. Nothing marks what changed. A choice holds no word, so
+   * it is followed into the page of whatever language is being read.
    */
-  adapted: AdaptedRecipe;
+  choice: IngredientChoice;
   servings: number;
-  baseServings: number;
   stamped?: CookedStamp;
   onStamp: () => void;
   onExit: () => void;
 }
 
-/** What survives a reload, per recipe. */
+/** What survives a reload, per recipe — no word: it reads the same in every language. */
 interface Session {
   servings: number;
   /** Refs ticked « prêt » */
@@ -105,9 +121,15 @@ function readSession(id: string): Partial<Session> | undefined {
   }
 }
 
-/** The groups of the page, each line as the cook chose it; removed lines and empty groups go. */
-function pickedGroups(page: RecipePage, adapted: AdaptedRecipe): IngredientGroup[] {
-  const { choice } = adapted;
+/**
+ * The groups of the page, each line as the cook chose it, named from `pantry` (the catalog in the
+ * page's language); removed lines and empty groups go.
+ */
+function pickedGroups(
+  page: RecipePage,
+  choice: IngredientChoice,
+  pantry: Pantry,
+): IngredientGroup[] {
   return page.ingredients
     .filter((g) => !(g.optional && choice.groupsOff[g.id]))
     .map((g) => ({
@@ -121,20 +143,33 @@ function pickedGroups(page: RecipePage, adapted: AdaptedRecipe): IngredientGroup
     .filter((g) => g.items.length > 0);
 }
 
-/** « 1,5 kg d'os à moelle », « 2 oignons »: a line as a sentence says it. */
-function sayLine(ing: Ingredient, servings: number, base: number): string {
-  const q = scaleQty(ing.qty, ing.unit, servings, base, ing);
+/** « 1,5 kg d'os à moelle », « 2 oignons » — "1.5 kg of marrow bones": a line as a sentence says it. */
+function sayLine(ing: Ingredient, servings: number, base: number, grammar: Grammar): string {
+  const q = scaleQty(ing.qty, ing.unit, servings, base, ing, grammar);
   const name = q.name ?? ing.name ?? ing.ref;
-  if (!q.unit) return `${q.qty} ${name}`;
-  return `${q.qty} ${q.unit} ${/^[aeiouyhéèêâîôûœ]/i.test(name) ? "d'" : "de "}${name}`;
+  return q.unit ? `${q.qty} ${q.unit} ${grammar.of(name)}` : `${q.qty} ${name}`;
 }
 
-/** Words joined as French writes a list: commas, then « et » before the last. */
-function joinFr(words: ReactNode[]): ReactNode[] {
-  return words.flatMap((w, i) => [
-    w,
-    i < words.length - 2 ? ", " : i === words.length - 2 ? " et " : "",
-  ]);
+/** Where an item stands in a list the grammar writes — characters no text carries. */
+const SLOT = /\uE000(\d+)\uE001/;
+
+/**
+ * Elements joined as the reader's language writes a list — « a, b et c », "a, b, and c": the
+ * grammar writes the list around a placeholder per item, and each element takes its place back.
+ */
+function joinList(items: ReactNode[], grammar: Grammar, locale: Locale): ReactNode[] {
+  const written = grammar.list(items.map((_, i) => `\uE000${i}\uE001`));
+  return written
+    .split(SLOT)
+    .map((part, k) =>
+      k % 2 === 1
+        ? items[Number(part)]
+        : // The pseudo-locale's grammar writes its « et » as French does: mirrored like the page.
+          locale === PSEUDO
+          ? pseudoWords(part)
+          : part,
+    )
+    .filter((part) => part !== "");
 }
 
 /** A soft two-note chime, built on the fly: no sound file to load. */
@@ -155,17 +190,25 @@ function chime(ctx: AudioContext) {
 
 export function CookingMode({
   recipeId,
-  title,
-  lang,
-  page,
-  adapted,
+  choice,
   servings: initialServings,
-  baseServings,
   stamped,
   onStamp,
   onExit,
 }: CookingModeProps) {
-  const groups = pickedGroups(page, adapted);
+  const { t } = useTranslation("cook");
+  const content = useContent();
+  const grammar = useGrammar();
+  const card = content.recipes.find((r) => r.id === recipeId);
+  const title = card?.title ?? "";
+  const page = content.recipePages[recipeId];
+  const { baseServings } = page;
+  // The page as the cook chose it, in the language being read — made again when it changes.
+  const adapted = useMemo(
+    () => adaptRecipe(page, choice, content.pantry),
+    [page, choice, content.pantry],
+  );
+  const groups = pickedGroups(page, adapted.choice, content.pantry);
   const { steps } = adapted;
   const lines = groups.flatMap((g) => g.items);
   const landscape = useMedia("(min-width: 768px) and (orientation: landscape)");
@@ -227,32 +270,32 @@ export function CookingMode({
   useEffect(() => {
     if (timerKeys.length === 0) return;
     const id = setInterval(() => {
-      const t = Date.now();
-      setNow(t);
-      const { timers, rang } = checkTimers(latest.current, t);
+      const at = Date.now();
+      setNow(at);
+      const { timers, rang } = checkTimers(latest.current, at);
       if (timers !== latest.current) patch({ timers });
       if (rang.length) {
         const names = rang.map((k) => titles.current[Number(k)] ?? "").join(", ");
-        setSaid(`Minuteur terminé : ${names}`);
+        setSaid(t("timers.rang", { names }));
         if (
           document.hidden &&
           typeof Notification !== "undefined" &&
           Notification.permission === "granted"
         )
-          new Notification(title, { body: `Minuteur terminé : ${names}` });
+          new Notification(title, { body: t("timers.rang", { names }) });
       }
       // The chime every three seconds while a timer rings.
       if (
         Object.values(timers).some((x) => x.ringing) &&
         audio.current &&
-        t - lastChime.current > 3000
+        at - lastChime.current > 3000
       ) {
-        lastChime.current = t;
+        lastChime.current = at;
         chime(audio.current);
       }
     }, 500);
     return () => clearInterval(id);
-  }, [timerKeys.length, patch, title]);
+  }, [timerKeys.length, patch, title, t]);
   // Sound only after a gesture: browsers keep it muted before.
   const wakeAudio = () => {
     if (!audio.current && typeof AudioContext !== "undefined") audio.current = new AudioContext();
@@ -364,9 +407,9 @@ export function CookingMode({
     patch((cur) => ({
       ready: cur.ready.includes(ref) ? cur.ready.filter((r) => r !== ref) : [...cur.ready, ref],
     }));
-  const technique = (id: string) => techniqueSheets.find((t) => t.id === id);
+  const technique = (id: string) => content.techniqueSheets.find((x) => x.id === id);
 
-  const gaugeOf = (cut: CookCut | undefined, label?: string) => {
+  const gaugeOf = (cut: CookCut | undefined) => {
     if (!cut) return null;
     return (
       <figure className={s.cookGauge}>
@@ -374,7 +417,7 @@ export function CookingMode({
           <CutGauge {...cut.gauge} />
         </div>
         <figcaption className={s.cookGaugeCaption}>
-          {label ?? `${technique(cut.technique)?.name ?? ""} — ${cut.what}`}
+          {t("step.cut", { technique: technique(cut.technique)?.name ?? "", what: cut.what })}
         </figcaption>
       </figure>
     );
@@ -383,7 +426,7 @@ export function CookingMode({
   const prepList = (
     <div className={s.cookPrep}>
       <PortionCalculator
-        label="Pour"
+        label={t("ingredients.servings")}
         value={servings}
         onChange={(v) => patch({ servings: v })}
         style={{ marginTop: 4 }}
@@ -394,7 +437,7 @@ export function CookingMode({
           {g.note && <p className={s.cookGroupNote}>{g.note}</p>}
           <ul role="list" className={s.cookLines}>
             {g.items.map((ing) => {
-              const q = scaleQty(ing.qty, ing.unit, servings, baseServings, ing);
+              const q = scaleQty(ing.qty, ing.unit, servings, baseServings, ing, grammar);
               const isReady = ready.includes(ing.ref);
               const cut = page.prepCuts[ing.ref];
               const gaugeOpen = gauges.includes(ing.ref);
@@ -433,7 +476,7 @@ export function CookingMode({
                         )
                       }
                     >
-                      jauge
+                      {t("ingredients.gauge")}
                     </button>
                   )}
                   {cut && gaugeOpen && gaugeOf(cut)}
@@ -447,11 +490,11 @@ export function CookingMode({
         <div className={s.cookGo}>
           <p className={s.cookGoHint}>
             {readyCount === lines.length
-              ? "Tout est prêt."
-              : `${readyCount} sur ${lines.length} prêts — tu peux commencer sans tout cocher.`}
+              ? t("ingredients.allReady")
+              : t("ingredients.someReady", { ready: readyCount, total: lines.length })}
           </p>
           <Button full onClick={go}>
-            C'est parti
+            {t("ingredients.start")}
           </Button>
         </div>
       )}
@@ -462,7 +505,7 @@ export function CookingMode({
     <div className={s.cookRoute}>
       {notice === "ask" && (
         <div className={s.cookNotice} role="status">
-          <p>Je te préviens quand un minuteur sonne, même écran éteint ?</p>
+          <p>{t("notice.ask")}</p>
           <div className={s.cookNoticeActions}>
             <Button
               variant="secondary"
@@ -471,10 +514,10 @@ export function CookingMode({
                 Notification.requestPermission().finally(() => setNotice("done"));
               }}
             >
-              Oui, préviens-moi
+              {t("notice.yes")}
             </Button>
             <Button variant="ghost" size="sm" onClick={() => setNotice("done")}>
-              Non merci
+              {t("notice.no")}
             </Button>
           </div>
         </div>
@@ -525,7 +568,7 @@ export function CookingMode({
                   >
                     {badge}
                     <h3 className={s.cookStepTitle}>{step.title}</h3>
-                    <span className={s.cookTag}>faite</span>
+                    <span className={s.cookTag}>{t("step.done")}</span>
                     <Icon
                       icon={IconChevronDown}
                       size={22}
@@ -537,7 +580,7 @@ export function CookingMode({
                   <div className={s.cookStepHead}>
                     {badge}
                     <h3 className={s.cookStepTitle}>{step.title}</h3>
-                    {isCurrent && <span className={s.cookTag}>en cours</span>}
+                    {isCurrent && <span className={s.cookTag}>{t("step.current")}</span>}
                   </div>
                 )}
                 {open && (
@@ -545,14 +588,16 @@ export function CookingMode({
                     <p className={s.cookText}>{plain(step.body)}</p>
                     {uses.length > 0 && (
                       <div className={s.cookUses}>
-                        <span className={s.cookUsesLabel}>Il te faut</span>
+                        <span className={s.cookUsesLabel}>{t("step.uses")}</span>
                         <ul role="list" className={s.cookUsesList}>
-                          {joinFr(
+                          {joinList(
                             uses.map((l) => (
                               <li key={l.ref} data-ready={ready.includes(l.ref) || undefined}>
-                                {sayLine(l, servings, baseServings)}
+                                {sayLine(l, servings, baseServings, grammar)}
                               </li>
                             )),
+                            grammar,
+                            content.locale,
                           )}
                         </ul>
                       </div>
@@ -562,13 +607,13 @@ export function CookingMode({
                     ))}
                     {cook.tip && (
                       <p className={s.cookTip}>
-                        <span className={s.tip}>Astuce du carnet : {cook.tip}</span>
+                        <span className={s.tip}>{t("step.tip", { tip: cook.tip })}</span>
                       </p>
                     )}
                     {cook.timer && !timer && (
                       <button type="button" className={s.cookLaunch} onClick={() => launch(i)}>
                         <Icon icon={IconStopwatch} size={22} />
-                        Lancer le minuteur · {cook.timer.label}
+                        {t("step.startTimer", { time: cook.timer.label })}
                       </button>
                     )}
                     {cook.timer && timer && (
@@ -589,7 +634,7 @@ export function CookingMode({
                     {isCurrent && (
                       <Button full onClick={() => finish(i)} style={{ marginTop: 16 }}>
                         <Icon icon={IconCheck} size={22} strokeWidth={2} />
-                        C'est fait
+                        {t("step.finish")}
                       </Button>
                     )}
                     {isDone && (
@@ -598,7 +643,7 @@ export function CookingMode({
                         className={s.cookUndo}
                         onClick={() => patch({ done: done.filter((k) => k !== i) })}
                       >
-                        Pas encore faite
+                        {t("step.undo")}
                       </button>
                     )}
                   </>
@@ -610,22 +655,25 @@ export function CookingMode({
       </ol>
       {allDone && (
         <section ref={endRef} className={s.cookEnd}>
-          <p className={s.cookEndNote}>
-            Le phở est servi. Il ne te reste qu'à tamponner ton carnet.
-          </p>
+          <p className={s.cookEndNote}>{t("end.note")}</p>
+          {/* The recipe's own stamp — its family's shape, its ink — seeded by its id: the same in every language. */}
           <StampAction
-            countryCode="VN"
-            country="Việt Nam"
-            region="Hanoï"
+            countryCode={card?.countryCode ?? ""}
+            country={card?.country ?? ""}
+            region={card?.region}
+            ink={card?.ink}
+            shape={card?.stampShape}
+            seed={recipeId}
             prompt=""
             icon={<Icon icon={IconRubberStamp} />}
             stamped={!!stamped}
-            note={stamped ? `goûtée le ${stamped.date}` : undefined}
+            // The ISO day: the stamp writes « goûtée le … » in the reader's language itself.
+            note={stamped?.date}
             onStamp={onStamp}
           />
           {stamped && (
             <Button variant="secondary" full onClick={onExit} style={{ marginTop: 16 }}>
-              Quitter le mode cuisine
+              {t("end.exit")}
             </Button>
           )}
         </section>
@@ -670,7 +718,7 @@ export function CookingMode({
   const ingHead = (
     <div className={s.cookIngHead}>
       <Icon icon={IconListCheck} size={22} />
-      <h2 className={s.cookH2}>Ingrédients</h2>
+      <h2 className={s.cookH2}>{t("ingredients.title")}</h2>
       <span className={s.cookCount}>{counter}</span>
       <span className={s.cookSpacer} />
       {landscape ? (
@@ -678,8 +726,8 @@ export function CookingMode({
           type="button"
           className={s.cookIconBtn}
           aria-expanded="true"
-          aria-label="Replier les ingrédients"
-          title="Replier les ingrédients"
+          aria-label={t("ingredients.fold")}
+          title={t("ingredients.fold")}
           onClick={() => setColFolded(true)}
         >
           <Icon icon={IconLayoutSidebarLeftCollapse} size={24} />
@@ -689,7 +737,7 @@ export function CookingMode({
           <button
             type="button"
             className={s.cookIconBtn}
-            aria-label="Fermer les ingrédients"
+            aria-label={t("ingredients.close")}
             onClick={() => setSheetOpen(false)}
           >
             <Icon icon={IconChevronDown} size={24} />
@@ -705,7 +753,7 @@ export function CookingMode({
       data-mode={landscape ? "column" : sheetStarted ? "sheet" : "page"}
       data-folded={(landscape && colFolded) || undefined}
       data-open={(sheetStarted && sheetOpen) || undefined}
-      aria-label="Ingrédients"
+      aria-label={t("ingredients.title")}
     >
       {landscape && colFolded ? (
         <>
@@ -713,20 +761,20 @@ export function CookingMode({
             type="button"
             className={s.cookStrip}
             aria-expanded="false"
-            aria-label="Déplier les ingrédients"
+            aria-label={t("ingredients.unfold")}
             onClick={() => setColFolded(false)}
           >
             <Icon icon={IconLayoutSidebarLeftExpand} size={24} />
             <Icon icon={IconListCheck} size={22} />
             <span className={s.cookStripLabel}>
-              Ingrédients <span className={s.cookCount}>{counter}</span>
+              {t("ingredients.title")} <span className={s.cookCount}>{counter}</span>
             </span>
           </button>
           {away && (
             <button
               type="button"
               className={s.cookStripTimers}
-              aria-label="Déplier les minuteurs"
+              aria-label={t("timers.unfold")}
               onClick={() => setTimersAway(false)}
             >
               <Icon icon={IconStopwatch} size={22} />
@@ -738,18 +786,14 @@ export function CookingMode({
         <>
           <div className={s.cookIngScroll}>
             {ingHead}
-            {!started && (
-              <p className={s.cookIntro}>
-                Réunis et prépare tout avant d'allumer le feu. Coche ce qui est prêt.
-              </p>
-            )}
+            {!started && <p className={s.cookIntro}>{t("ingredients.intro")}</p>}
             {prepList}
           </div>
           {away && (
             <button
               type="button"
               className={s.cookColTimers}
-              aria-label="Déplier les minuteurs"
+              aria-label={t("timers.unfold")}
               onClick={() => setTimersAway(false)}
             >
               <Icon icon={IconStopwatch} size={22} />
@@ -774,7 +818,7 @@ export function CookingMode({
           type="button"
           className={s.cookIconBtn}
           aria-expanded={barOpen}
-          aria-label={barOpen ? "Masquer les réglages" : "Afficher les réglages"}
+          aria-label={barOpen ? t("band.hideSettings") : t("band.showSettings")}
           onClick={() => {
             setBarOpen((o) => !o);
             setMenuOpen(false);
@@ -791,10 +835,10 @@ export function CookingMode({
             <path d="M4 18h16" />
           </svg>
         </button>
-        <h1 className={s.cookTitle} lang={lang}>
+        <h1 className={s.cookTitle} lang={card?.lang}>
           {title}
         </h1>
-        <span className={s.cookMode}>Mode cuisine</span>
+        <span className={s.cookMode}>{t("band.mode")}</span>
       </div>
       <div
         className={s.cookBar}
@@ -808,34 +852,34 @@ export function CookingMode({
           type="button"
           className={s.cookWake}
           aria-pressed={session.wake}
-          aria-label="Écran toujours allumé"
+          aria-label={t("bar.wake")}
           onClick={() => patch({ wake: !session.wake })}
         >
           <Icon icon={session.wake ? IconSun : IconMoon} size={18} />
-          {session.wake ? "écran allumé" : "veille auto"}
+          {session.wake ? t("bar.wakeOn") : t("bar.wakeOff")}
         </button>
         <button
           type="button"
           className={s.cookScaleBtn}
-          aria-label="Réduire le texte"
+          aria-label={t("bar.smaller")}
           disabled={session.scale === 0}
           onClick={() => patch({ scale: Math.max(0, session.scale - 1) })}
         >
-          A−
+          {t("bar.smallerSign")}
         </button>
         <button
           type="button"
           className={s.cookScaleBtn}
-          aria-label="Agrandir le texte"
+          aria-label={t("bar.larger")}
           disabled={session.scale === SCALES.length - 1}
           onClick={() => patch({ scale: Math.min(SCALES.length - 1, session.scale + 1) })}
         >
-          A+
+          {t("bar.largerSign")}
         </button>
         <button
           type="button"
           className={s.cookIconBtn}
-          aria-label="Plus d'options"
+          aria-label={t("bar.more")}
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((o) => !o)}
         >
@@ -844,8 +888,8 @@ export function CookingMode({
         <button
           type="button"
           className={s.cookIconBtn}
-          aria-label="Quitter le mode cuisine"
-          title="Quitter le mode cuisine"
+          aria-label={t("bar.exit")}
+          title={t("bar.exit")}
           onClick={onExit}
         >
           <Icon icon={IconLogout} size={24} />
@@ -856,9 +900,9 @@ export function CookingMode({
         <div className={s.cookMenu}>
           <button type="button" className={s.cookMenuItem} onClick={restart}>
             <Icon icon={IconRotate} size={20} />
-            Recommencer la recette
+            {t("menu.restart")}
           </button>
-          <p className={s.cookMenuNote}>Efface les coches, les étapes faites et les minuteurs.</p>
+          <p className={s.cookMenuNote}>{t("menu.restartNote")}</p>
         </div>
       )}
 
@@ -877,8 +921,8 @@ export function CookingMode({
             <button
               type="button"
               className={s.cookDockFold}
-              aria-label="Replier les minuteurs sous les ingrédients"
-              title="Replier les minuteurs"
+              aria-label={t("timers.fold")}
+              title={t("timers.foldTitle")}
               onClick={() => setTimersAway(true)}
             >
               <Icon icon={IconLayoutSidebarLeftCollapse} size={24} />
@@ -892,7 +936,7 @@ export function CookingMode({
               onClick={() => setSheetOpen((o) => !o)}
             >
               <Icon icon={IconListCheck} size={22} />
-              Ingrédients <span className={s.cookCount}>{counter}</span>
+              {t("ingredients.title")} <span className={s.cookCount}>{counter}</span>
               <span className={s.cookSpacer} />
               <Icon icon={IconChevronUp} size={20} />
             </button>
@@ -924,6 +968,7 @@ export function CookingMode({
 
 /** The adjuster's modal: a sheet from the bottom upright, a card sideways — no scrim, paper is opaque. */
 function AdjustDialog({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+  const { t } = useTranslation("cook");
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -936,7 +981,7 @@ function AdjustDialog({ onClose, children }: { onClose: () => void; children: Re
     <dialog
       ref={ref}
       className={s.cookDialog}
-      aria-label="Ajuster le minuteur"
+      aria-label={t("timers.adjust")}
       onCancel={(e) => {
         e.preventDefault();
         onClose();

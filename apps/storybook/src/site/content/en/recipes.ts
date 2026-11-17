@@ -1,5 +1,5 @@
-import type { recipes as fr } from "../fr/recipes";
-import type { RecipeCardText } from "../recipeTexts";
+import type { recipePhotos as frPhotos, recipes as fr } from "../fr/recipes";
+import type { RecipeCardText, RecipePhotoText } from "../recipeTexts";
 
 /** The recipe cards in English — every card the French journal has, no more, no less. */
 export const recipes: Record<keyof typeof fr, RecipeCardText> = {
@@ -332,5 +332,12 @@ export const recipes: Record<keyof typeof fr, RecipeCardText> = {
     time: "2 hr 30 min",
     sketch: "pot of chili",
     tags: [],
+  },
+};
+
+/** What the dish photos show, in English — every photo the French journal describes. */
+export const recipePhotos: Record<keyof typeof frPhotos, RecipePhotoText> = {
+  "pho-bo": {
+    alt: "Two steaming bowls of phở bò on a stainless steel table, limes, chiles, and herbs on the side",
   },
 };
