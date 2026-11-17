@@ -1,134 +1,171 @@
 import {
   foldText,
+  langOf,
   WORLD_ZONES,
-  ZONE_LABELS,
   type FacetDef,
   type FacetSelection,
   type TreeNode,
   type WorldZone,
 } from "@atlas-gourmand/ui";
-import { countryZone, pantry, recipes, type DemoRecipe, type Season } from "./data";
+import {
+  countryZone,
+  pantry as frPantry,
+  recipes as frRecipes,
+  type Ahead,
+  type Cooking,
+  type Course,
+  type DemoRecipe,
+  type Occasion,
+  type Protein,
+  type Season,
+  type Spirit,
+} from "./data";
+import { search as frSearch } from "./content/fr/search";
+import {
+  dressSearch,
+  interpolate,
+  writeMinutes,
+  type FacetValues,
+  type SearchContent,
+  type SearchWords,
+} from "./content/searchTexts";
 
-/* ===== Values and their French labels ===== */
+/* ===== The structure: the facets' values, the panels, the sorts ===== */
 
-/** `[value, label]` for every facet whose values are a fixed list. */
-export const VALUES = {
-  course: [
-    ["starter", "Entrée"],
-    ["main", "Plat"],
-    ["side", "Accompagnement"],
-    ["soup", "Soupe"],
-    ["salad", "Salade"],
-    ["dessert", "Dessert"],
-    ["snack", "Snack & en-cas"],
-    ["breakfast", "Petit-déjeuner"],
-    ["drink", "Boisson"],
-    ["preparation", "Préparation"],
+/**
+ * What the search is made of, in every language: each fixed facet's values (their keys, in the
+ * order a panel lists them), the column's panels in order, the sort menu's orders. Their words are
+ * in `content/<lang>/search.ts`, laid on by `dressSearch`.
+ */
+export const searchStructures = {
+  values: {
+    course: [
+      "starter",
+      "main",
+      "side",
+      "soup",
+      "salad",
+      "dessert",
+      "snack",
+      "breakfast",
+      "drink",
+      "preparation",
+    ],
+    spirit: [
+      "traditional",
+      "revisited",
+      "fusion",
+      "family",
+      "local",
+      "express",
+      "chef",
+      "street",
+      "festive",
+    ],
+    /** The ceilings, in minutes — their pills are written from the time (`time.under`) */
+    time: ["20", "45", "90"],
+    ease: ["1", "2", "3", "4"],
+    cost: ["1", "2", "3"],
+    protein: [
+      "poultry",
+      "pork",
+      "beef",
+      "lamb",
+      "fish",
+      "seafood",
+      "egg",
+      "cheese",
+      "legumes",
+      "vegetables",
+    ],
+    diet: ["vegetarian", "vegan", "no-gluten", "no-milk", "no-pork"],
+    allergy: [
+      "no-nuts",
+      "no-peanut",
+      "no-egg",
+      "no-fish",
+      "no-shellfish",
+      "no-soy",
+      "no-sesame",
+      "no-celery",
+    ],
+    spice: ["0", "1", "2"],
+    cooking: ["raw", "simmered", "baked", "grilled", "sauteed", "fried", "steamed", "boiled"],
+    season: ["spring", "summer", "autumn", "winter"],
+    occasion: ["weeknight", "comfort", "aperitif", "sharing", "picnic"],
+    ahead: ["better-next-day", "keeps", "freezes", "batch"],
+    journal: ["todo", "done", "new"],
+  },
+  panels: [
+    "course",
+    "spirit",
+    "time",
+    "ingredients",
+    "place",
+    "ease",
+    "cost",
+    "protein",
+    "diet",
+    "spice",
+    "cooking",
+    "season",
+    "occasion",
+    "ahead",
+    "journal",
   ],
-  spirit: [
-    ["traditional", "Dans la tradition"],
-    ["revisited", "Revisitée"],
-    ["fusion", "Fusion"],
-    ["family", "Recette de famille"],
-    ["local", "Adaptée aux produits d'ici"],
-    ["express", "Version express"],
-    ["chef", "Recette de chef"],
-    ["street", "Street food"],
-    ["festive", "Recette de fête"],
-  ],
-  time: [
-    ["20", "< 20 min"],
-    ["45", "< 45 min"],
-    ["90", "< 1 h 30"],
-  ],
-  ease: [
-    ["1", "Très facile"],
-    ["2", "Facile"],
-    ["3", "Moyen"],
-    ["4", "Exigeant"],
-  ],
-  cost: [
-    ["1", "Petit budget"],
-    ["2", "Raisonnable"],
-    ["3", "Grandes occasions"],
-  ],
-  protein: [
-    ["poultry", "Volaille"],
-    ["pork", "Porc"],
-    ["beef", "Bœuf"],
-    ["lamb", "Agneau"],
-    ["fish", "Poisson"],
-    ["seafood", "Fruits de mer"],
-    ["egg", "Œuf"],
-    ["cheese", "Fromage"],
-    ["legumes", "Légumineuses et tofu"],
-    ["vegetables", "Légumes et céréales"],
-  ],
-  diet: [
-    ["vegetarian", "Végétarien"],
-    ["vegan", "Végan"],
-    ["no-gluten", "Sans gluten"],
-    ["no-milk", "Sans lactose"],
-    ["no-pork", "Sans porc"],
-  ],
-  allergy: [
-    ["no-nuts", "Sans fruits à coque"],
-    ["no-peanut", "Sans arachide"],
-    ["no-egg", "Sans œuf"],
-    ["no-fish", "Sans poisson"],
-    ["no-shellfish", "Sans crustacés"],
-    ["no-soy", "Sans soja"],
-    ["no-sesame", "Sans sésame"],
-    ["no-celery", "Sans céleri"],
-  ],
-  spice: [
-    ["0", "Pas piquant"],
-    ["1", "Doux"],
-    ["2", "Relevé"],
-  ],
-  cooking: [
-    ["raw", "Sans cuisson"],
-    ["simmered", "Mijoté"],
-    ["baked", "Au four"],
-    ["grilled", "Grillé"],
-    ["sauteed", "Sauté, au wok"],
-    ["fried", "Frit, poêlé"],
-    ["steamed", "À la vapeur"],
-    ["boiled", "Bouilli, poché"],
-  ],
-  season: [
-    ["spring", "Printemps"],
-    ["summer", "Été"],
-    ["autumn", "Automne"],
-    ["winter", "Hiver"],
-  ],
-  occasion: [
-    ["weeknight", "Soir de semaine"],
-    ["comfort", "Réconfort"],
-    ["aperitif", "Apéro"],
-    ["sharing", "À partager"],
-    ["picnic", "Pique-nique"],
-  ],
-  ahead: [
-    ["better-next-day", "Meilleur le lendemain"],
-    ["keeps", "Se conserve plusieurs jours"],
-    ["freezes", "Se congèle"],
-    ["batch", "Batch cooking facile"],
-  ],
-  journal: [
-    ["todo", "Pas encore cuisinée"],
-    ["done", "Déjà tamponnée"],
-    ["new", "D'un pays jamais goûté"],
-  ],
-} as const satisfies Record<string, ReadonlyArray<readonly [string, string]>>;
+  sorts: ["relevance", "quick", "easy", "cheap", "discovery"],
+} as const satisfies {
+  values: {
+    course: readonly Course[];
+    spirit: readonly Spirit[];
+    protein: readonly Protein[];
+    cooking: readonly Cooking[];
+    season: readonly Season[];
+    occasion: readonly Occasion[];
+    ahead: readonly Ahead[];
+    [facet: string]: readonly string[];
+  };
+  panels: readonly string[];
+  sorts: readonly string[];
+};
+export type SearchStructures = typeof searchStructures;
+export type PanelId = SearchStructures["panels"][number];
+export type SortId = SearchStructures["sorts"][number];
 
-const label = (list: ReadonlyArray<readonly [string, string]>, v: string) =>
-  list.find((x) => x[0] === v)?.[1] ?? v;
+/** TODO(i18n): the search's words in French, for the screens that don't read `useContent()` yet. */
+const FR_SEARCH: SearchWords = dressSearch(searchStructures, frSearch);
+/** TODO(i18n): what the functions below write from when the screens give them nothing — the French. */
+const FR: SearchContent = { search: FR_SEARCH, recipes: frRecipes, pantry: frPantry };
 
-/** The facets of the column, in its order, with their titles. */
+/* ===== Values and their labels ===== */
+
+/**
+ * `[value, label]` for every facet whose values are a fixed list.
+ * @deprecated TODO(i18n): the French — read `useContent().search.values`.
+ */
+export const VALUES: FacetValues = FR_SEARCH.values;
+
+type ValueList = ReadonlyArray<readonly [string, string]>;
+
+const label = (list: ValueList, v: string) => list.find((x) => x[0] === v)?.[1] ?? v;
+
+/** A fixed facet's value's label, by its key — `diet` reads the allergies too. */
+export function valueLabel(
+  facet: string,
+  v: string,
+  content: Pick<SearchContent, "search"> = FR, // TODO(i18n): the screens pass their content
+): string {
+  const values = content.search.values as unknown as Record<string, ValueList | undefined>;
+  if (facet === "diet") return label([...values.diet!, ...values.allergy!], v);
+  return label(values[facet] ?? [], v);
+}
+
 /** A diet's name, by its key — the search's « Régime et allergies » wording. */
-export function dietLabel(key: string): string {
-  return [...VALUES.diet, ...VALUES.allergy].find(([k]) => k === key)?.[1] ?? key;
+export function dietLabel(
+  key: string,
+  content: Pick<SearchContent, "search"> = FR, // TODO(i18n): the screens pass their content
+): string {
+  return valueLabel("diet", key, content);
 }
 
 /** The diets a reader can declare in their profile, in the order the profile lists them. */
@@ -143,24 +180,19 @@ export const PROFILE_DIETS = [
   "no-peanut",
 ] as const;
 
-export const PANELS = [
-  ["course", "Au menu"],
-  ["spirit", "Esprit"],
-  ["time", "Temps"],
-  ["ingredients", "Ingrédients"],
-  ["place", "Pays et région"],
-  ["ease", "Facilité"],
-  ["cost", "Coût"],
-  ["protein", "Protéine principale"],
-  ["diet", "Régime et allergies"],
-  ["spice", "Piquant"],
-  ["cooking", "Cuisson"],
-  ["season", "Saison"],
-  ["occasion", "Occasion"],
-  ["ahead", "À l'avance"],
-  ["journal", "Ton carnet"],
-] as const;
-export type PanelId = (typeof PANELS)[number][0];
+/**
+ * The facets of the column, in its order, with their titles.
+ * @deprecated TODO(i18n): the French — read `useContent().search.panels`.
+ */
+export const PANELS: ReadonlyArray<readonly [PanelId, string]> = FR_SEARCH.panels;
+
+/** A panel's title. */
+export function panelTitle(
+  id: PanelId,
+  content: Pick<SearchContent, "search"> = FR, // TODO(i18n): the screens pass their content
+): string {
+  return content.search.panels.find(([p]) => p === id)?.[1] ?? id;
+}
 
 /** The engine's facets each panel holds — « Temps » holds two ceilings, « Ingrédients » two lists. */
 export const PANEL_FACETS: Record<PanelId, string[]> = {
@@ -186,12 +218,12 @@ export function currentSeason(d = new Date()): Season {
   const m = d.getMonth();
   return m < 2 || m === 11 ? "winter" : m < 5 ? "spring" : m < 8 ? "summer" : "autumn";
 }
-export const SEASON_NAME: Record<Season, string> = {
-  spring: "printemps",
-  summer: "été",
-  autumn: "automne",
-  winter: "hiver",
-};
+
+/**
+ * A season named inside a sentence (« De saison (été) »).
+ * @deprecated TODO(i18n): the French — read `useContent().search.seasons`.
+ */
+export const SEASON_NAME: Record<Season, string> = FR_SEARCH.seasons;
 
 /* ===== Places: zone › country › region ===== */
 
@@ -207,57 +239,87 @@ export function placeHit(r: DemoRecipe, key: string): boolean {
     case "k":
       return r.countryCode === body;
     case "n":
-      return r.countryCode === body && !r.region;
+      return r.countryCode === body && !r.regionId;
     default:
       return `${r.countryCode}|${r.regionId}` === body;
   }
 }
 
-const countryName = (cc: string) => recipes.find((r) => r.countryCode === cc)?.country ?? cc;
+/** A country's name, as its recipes' cards write it. */
+const countryName = (cc: string, recipes: DemoRecipe[]) =>
+  recipes.find((r) => r.countryCode === cc)?.country ?? cc;
 
 /** A place's name in the tree. */
-export function placeLabel(key: string): string {
+export function placeLabel(
+  key: string,
+  content: Pick<SearchContent, "search" | "recipes"> = FR, // TODO(i18n): the screens pass their content
+): string {
+  const { search, recipes } = content;
   const body = key.slice(2);
-  if (key[0] === "z") return ZONE_LABELS[body as WorldZone] ?? body;
-  if (key[0] === "k") return countryName(body);
-  if (key[0] === "n") return "Sans région précise";
+  if (key[0] === "z") return search.zones[body as WorldZone] ?? body;
+  if (key[0] === "k") return countryName(body, recipes);
+  if (key[0] === "n") return search.places.noRegion;
   const [cc, id] = body.split("|");
   return recipes.find((r) => r.countryCode === cc && r.regionId === id)?.region ?? id;
 }
 
-/** A place's name standing alone, out of the tree — as a tag. */
-export function placeTag(key: string): string {
-  return key[0] === "n" ? `${countryName(key.slice(2))}, sans région précise` : placeLabel(key);
+/**
+ * A place's name standing alone, out of the tree — as a tag.
+ *
+ * TODO(i18n): a number stands for no content — it is the index `list.map(placeTag)` passes, which
+ * the screens still do; it reads as the French. Drop it from the type once they pass their content.
+ */
+export function placeTag(
+  key: string,
+  content: Pick<SearchContent, "search" | "recipes"> | number = FR,
+): string {
+  const c = typeof content === "number" ? FR : content;
+  return key[0] === "n"
+    ? interpolate(c.search.places.countryNoRegion, {
+        country: countryName(key.slice(2), c.recipes),
+      })
+    : placeLabel(key, c);
 }
 
 /**
  * The tree, built from the recipes: the aisles' culinary zones in their order (those with a recipe),
- * countries and regions alphabetical.
+ * countries and regions alphabetical in the reading language — the names its cards write.
  */
-export const PLACE_TREE: TreeNode[] = WORLD_ZONES.map((id) => {
-  const inside = recipes.filter((r) => countryZone[r.countryCode] === id);
-  const codes = [...new Set(inside.map((r) => r.countryCode))].sort((a, b) =>
-    foldText(countryName(a)).localeCompare(foldText(countryName(b))),
-  );
-  return {
-    value: `z:${id}`,
-    children: codes.map((cc) => {
-      const mine = inside.filter((r) => r.countryCode === cc);
-      const named = new Map(mine.flatMap((r) => (r.regionId ? [[r.regionId, r.region!]] : [])));
-      const regions = [...named.keys()].sort((a, b) =>
-        foldText(named.get(a)!).localeCompare(foldText(named.get(b)!)),
-      );
-      const rest = regions.length > 0 && mine.some((r) => !r.region);
-      return {
-        value: `k:${cc}`,
-        children: [
-          ...regions.map((rg) => ({ value: `r:${cc}|${rg}` })),
-          ...(rest ? [{ value: `n:${cc}` }] : []),
-        ],
-      };
-    }),
-  };
-}).filter((c) => c.children.length > 0);
+export function placeTree(
+  content: Pick<SearchContent, "search" | "recipes"> = FR, // TODO(i18n): the screens pass their content
+): TreeNode[] {
+  const { recipes } = content;
+  const lang = langOf(content.search.locale);
+  const byName = (a: string, b: string) => foldText(a).localeCompare(foldText(b), lang);
+  return WORLD_ZONES.map((id) => {
+    const inside = recipes.filter((r) => countryZone[r.countryCode] === id);
+    const codes = [...new Set(inside.map((r) => r.countryCode))].sort((a, b) =>
+      byName(countryName(a, recipes), countryName(b, recipes)),
+    );
+    return {
+      value: `z:${id}`,
+      children: codes.map((cc) => {
+        const mine = inside.filter((r) => r.countryCode === cc);
+        const named = new Map(mine.flatMap((r) => (r.regionId ? [[r.regionId, r.region!]] : [])));
+        const regions = [...named.keys()].sort((a, b) => byName(named.get(a)!, named.get(b)!));
+        const rest = regions.length > 0 && mine.some((r) => !r.regionId);
+        return {
+          value: `k:${cc}`,
+          children: [
+            ...regions.map((rg) => ({ value: `r:${cc}|${rg}` })),
+            ...(rest ? [{ value: `n:${cc}` }] : []),
+          ],
+        };
+      }),
+    };
+  }).filter((c) => c.children.length > 0);
+}
+
+/**
+ * The tree, in French.
+ * @deprecated TODO(i18n): read `placeTree(useContent())` — the order follows the language.
+ */
+export const PLACE_TREE: TreeNode[] = placeTree(FR);
 
 /* ===== The facets, as the engine sees them ===== */
 
@@ -332,8 +394,15 @@ export function searchFacets(ctx: SearchContext): FacetDef<DemoRecipe>[] {
 
 /* ===== The typed query ===== */
 
-/** Whether a recipe answers the typed words: its names, description, places, ingredients. */
-export function queryHit(r: DemoRecipe, q: string): boolean {
+/**
+ * Whether a recipe answers the typed words (folded): its names, description, places, ingredients —
+ * the card's words and the pantry's names in the reading language.
+ */
+export function queryHit(
+  r: DemoRecipe,
+  q: string,
+  content: Pick<SearchContent, "pantry"> = FR, // TODO(i18n): the screens pass their content
+): boolean {
   if (!q) return true;
   const texts = [
     r.title,
@@ -341,39 +410,42 @@ export function queryHit(r: DemoRecipe, q: string): boolean {
     r.subtitle,
     r.country,
     r.region,
-    ...r.facets.ingredients.map((ref) => pantry[ref]?.name),
+    ...r.facets.ingredients.map((ref) => content.pantry[ref]?.name),
   ];
   return texts.some((t) => t && foldText(t).includes(q));
 }
 
 /* ===== Tags ===== */
 
-const minutes = (v: string) => (v === "90" ? "1 h 30" : `${v} min`);
-
 /** A ticked value's tag, standing alone above the results. */
-export function tagLabel(facet: string, v: string, ctx: SearchContext): string {
+export function tagLabel(
+  facet: string,
+  v: string,
+  ctx: SearchContext,
+  content: SearchContent = FR, // TODO(i18n): the screens pass their content
+): string {
+  const { search, pantry } = content;
+  const time = () => formatMinutes(Number(v), content);
+  const ingredient = () => pantry[v]?.name ?? v;
   switch (facet) {
     case "total":
-      return `< ${minutes(v)} au total`;
+      return interpolate(search.tags.total, { time: time() });
     case "active":
-      return `< ${minutes(v)} aux fourneaux`;
+      return interpolate(search.tags.active, { time: time() });
     case "with":
-      return `avec ${pantry[v]?.name ?? v}`;
+      return interpolate(search.tags.with, { ingredient: ingredient() });
     case "without":
-      return `sans ${pantry[v]?.name ?? v}`;
+      return interpolate(search.tags.without, { ingredient: ingredient() });
     case "place":
-      return placeTag(v);
+      return placeTag(v, content);
     case "spice":
-      return v === "0" ? "Pas piquant" : `Au plus ${label(VALUES.spice, v).toLowerCase()}`;
+      return search.tags.spice[v as keyof SearchWords["tags"]["spice"]] ?? v;
     case "season":
-      return v === "now" ? `De saison (${SEASON_NAME[ctx.season]})` : label(VALUES.season, v);
-    case "diet":
-      return label([...VALUES.diet, ...VALUES.allergy], v);
+      return v === "now"
+        ? interpolate(search.tags.seasonNow, { season: search.seasons[ctx.season] })
+        : valueLabel("season", v, content);
     default:
-      return label(
-        (VALUES as Record<string, ReadonlyArray<readonly [string, string]>>)[facet] ?? [],
-        v,
-      );
+      return valueLabel(facet, v, content);
   }
 }
 
@@ -388,8 +460,6 @@ export const EMPTY: FacetSelection = Object.fromEntries(
 );
 
 /* ===== Sorting ===== */
-
-export type SortId = "relevance" | "quick" | "easy" | "cheap" | "discovery";
 
 export function sortRecipes(list: DemoRecipe[], sort: SortId, ctx: SearchContext): DemoRecipe[] {
   const f = (r: DemoRecipe) => r.facets;
@@ -406,40 +476,22 @@ export function sortRecipes(list: DemoRecipe[], sort: SortId, ctx: SearchContext
 }
 
 /** A time written as the journal writes it: « 45 min », « 2 h 30 », « 3 jours ». */
-export function formatMinutes(m: number): string {
-  if (m >= 1440) {
-    const d = Math.round(m / 1440);
-    return `${d} jour${d > 1 ? "s" : ""}`;
-  }
-  if (m < 60) return `${m} min`;
-  const h = Math.floor(m / 60);
-  const mm = m % 60;
-  return `${h} h${mm ? ` ${mm < 10 ? "0" : ""}${mm}` : ""}`;
+export function formatMinutes(
+  m: number,
+  content: Pick<SearchContent, "search"> = FR, // TODO(i18n): the screens pass their content
+): string {
+  return writeMinutes(m, content.search.time, content.search.locale);
 }
 
-export const EASE_LABEL: Record<number, string> = {
-  1: "Très facile",
-  2: "Facile",
-  3: "Moyen",
-  4: "Exigeant",
-};
-export const COST_LABEL: Record<number, string> = {
-  1: "Petit budget",
-  2: "Budget raisonnable",
-  3: "Grandes occasions",
-};
-export const SPICE_LABEL: Record<number, string> = { 1: "Doux", 2: "Relevé", 3: "Brûlant" };
+/** @deprecated TODO(i18n): the French — read `useContent().search.meta.ease`. */
+export const EASE_LABEL: Record<number, string> = FR_SEARCH.meta.ease;
+/** @deprecated TODO(i18n): the French — read `useContent().search.meta.cost`. */
+export const COST_LABEL: Record<number, string> = FR_SEARCH.meta.cost;
+/** @deprecated TODO(i18n): the French — read `useContent().search.meta.spice`. */
+export const SPICE_LABEL: Record<number, string> = FR_SEARCH.meta.spice;
 
-/** Keywords that call up a protein from the search field (« poulet » → Volaille). */
-export const PROTEIN_WORDS: Record<string, string[]> = {
-  poultry: ["poulet", "dinde", "canard", "volaille", "poule"],
-  pork: ["porc", "cochon", "lard", "jambon"],
-  beef: ["bœuf", "veau"],
-  lamb: ["agneau", "mouton"],
-  fish: ["poisson", "morue", "cabillaud", "thon"],
-  seafood: ["crevette", "fruits de mer", "calamar", "moule"],
-  egg: ["œuf"],
-  cheese: ["fromage"],
-  legumes: ["lentille", "pois chiche", "haricot", "tofu"],
-  vegetables: ["légume"],
-};
+/**
+ * Keywords that call up a protein from the search field (« poulet » → Volaille).
+ * @deprecated TODO(i18n): the French — read `useContent().search.proteinWords`.
+ */
+export const PROTEIN_WORDS: Record<string, string[]> = FR_SEARCH.proteinWords;
