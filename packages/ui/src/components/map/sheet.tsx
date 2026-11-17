@@ -495,6 +495,7 @@ export function Wear({ level, seed = "" }: { level: MapWear; seed?: string }): R
   const fid = `wr${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   if (!level) return null;
   const heavy = level === "heavy";
+  const crumple = CRUMPLE[heavy ? "heavy" : "light"];
   return (
     <>
       <span className={styles.crumple} style={{ filter: `url(#${fid})` }} aria-hidden="true" />
@@ -503,7 +504,7 @@ export function Wear({ level, seed = "" }: { level: MapWear; seed?: string }): R
         aria-hidden="true"
       />
       <svg className={styles.defs} aria-hidden="true" focusable="false">
-        <CrumpleFilter id={fid} seed={hashStr(seed)} {...CRUMPLE[heavy ? "heavy" : "light"]} />
+        <CrumpleFilter id={fid} seed={hashStr(seed)} {...crumple} />
       </svg>
     </>
   );

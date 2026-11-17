@@ -138,6 +138,8 @@ export function Carousel({
       </svg>
     </button>
   );
+  const prevArrow = arrow("prev");
+  const nextArrow = arrow("next");
 
   return (
     <div
@@ -165,8 +167,8 @@ export function Carousel({
         </ul>
         {!stacked && count > 1 && (
           <>
-            {arrow("prev")}
-            {arrow("next")}
+            {prevArrow}
+            {nextArrow}
           </>
         )}
       </div>

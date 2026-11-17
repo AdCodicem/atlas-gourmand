@@ -154,6 +154,11 @@ function Sign({ kind }: { kind: PeekKind }) {
 }
 
 // Spans all the way down: the card may come out of a word set in a paragraph.
+/** Laid in the top layer, opened and closed by script (Popover API). */
+const TOP_LAYER = { popover: "manual" } as const;
+/** U+2060: ties the sign to the word before it, so it never starts a line of its own. */
+const WORD_JOINER = "\u2060";
+
 export function PeekCard({
   kind = "ingredient",
   heading,
@@ -443,7 +448,7 @@ export function Peek({
       className={styles.pop}
       role="dialog"
       aria-label={preview}
-      {...(topLayer ? { popover: "manual" } : null)}
+      {...(topLayer ? TOP_LAYER : null)}
       onPointerEnter={stay}
       onPointerLeave={(e) => {
         if ((e.pointerType || "mouse") === "mouse") wait(hide, CLOSE_DELAY);
@@ -462,7 +467,7 @@ export function Peek({
   // The sign never starts a line of its own: a word joiner ties it to the last word.
   const sign = (
     <span className={styles.sign} aria-hidden="true">
-      {"⁠"}
+      {WORD_JOINER}
       <Sign kind={kind} />
     </span>
   );

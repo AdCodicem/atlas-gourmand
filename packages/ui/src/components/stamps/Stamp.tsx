@@ -529,6 +529,8 @@ export function Stamp({
       {children}
     </span>
   );
+  const ghostSymbol = customSymbol("ghost");
+  const inkSymbol = customSymbol("ink");
 
   const wrap = (svg: ReactNode) => (
     <span
@@ -579,8 +581,8 @@ export function Stamp({
       </svg>
       {children && (
         <>
-          {wornLevel === "heavy" && customSymbol("ghost")}
-          {customSymbol("ink")}
+          {wornLevel === "heavy" && ghostSymbol}
+          {inkSymbol}
         </>
       )}
     </span>

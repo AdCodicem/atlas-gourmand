@@ -79,6 +79,9 @@ export interface WaypointProps {
   style?: CSSProperties;
 }
 
+/** Without a page to lead to, the root is a button that submits nothing. */
+const BUTTON = { type: "button" } as const;
+
 export function Waypoint({
   place,
   countryCode,
@@ -131,7 +134,7 @@ export function Waypoint({
         .join(" ")}
       style={{ ...foldVars(paper), ...style }}
       {...(href ? { href } : {})}
-      {...(!href && onClick ? { type: "button" as const, onClick } : {})}
+      {...(!href && onClick ? { ...BUTTON, onClick } : {})}
       {...(href && onClick ? { onClick } : {})}
     >
       {/* The layout is one level below the root: the root is what carries

@@ -54,6 +54,9 @@ export interface TermFacetProps {
   style?: CSSProperties;
 }
 
+/** The switch's two modes, in its order. */
+const MODES = ["with", "without"] as const;
+
 export function TermFacet({
   label,
   options,
@@ -100,7 +103,7 @@ export function TermFacet({
   return (
     <div className={[styles.root, className].filter(Boolean).join(" ")} style={style}>
       <div role="group" aria-label={t("termFacet.switch")} className={styles.switch}>
-        {(["with", "without"] as const).map((m) => (
+        {MODES.map((m) => (
           <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}>
             {t(m === "with" ? "termFacet.withMode" : "termFacet.withoutMode")}
           </button>

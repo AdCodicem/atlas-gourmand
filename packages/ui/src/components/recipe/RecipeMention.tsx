@@ -40,6 +40,9 @@ export interface RecipeMentionProps {
   style?: CSSProperties;
 }
 
+/** Without a page to lead to, the root is a button that submits nothing. */
+const BUTTON = { type: "button" } as const;
+
 export function RecipeMention({
   title,
   lang,
@@ -60,7 +63,7 @@ export function RecipeMention({
     <Root
       className={[styles.root, className].filter(Boolean).join(" ")}
       style={style}
-      {...(href ? { href } : { type: "button" as const })}
+      {...(href ? { href } : BUTTON)}
       onClick={onClick}
     >
       {image ? (
