@@ -80,16 +80,6 @@ export interface MeasureUnitDef {
   also?: MeasureGroup[];
   /** Grams (mass) or milliliters (volume) in one unit — unused for temperatures */
   base: number;
-  /**
-   * As written after a number, singular then plural: « c. à s. », « verres à moutarde ».
-   * @deprecated TODO(i18n): French only — read `measureLabel(code, amount, grammar)`.
-   */
-  label: [one: string, other: string];
-  /**
-   * Full name, for a unit list: « cuillère à soupe US ».
-   * @deprecated TODO(i18n): French only — read `measureName(code, grammar)`.
-   */
-  name: string;
   /** A household measure whose capacity varies from one cupboard to the next: the result reads « ≈ » */
   approx?: boolean;
   /** Written before the number: « th. 6 », « gas mark 4 » */
@@ -129,7 +119,7 @@ const OZ = 28.349523125;
 const LB = 453.59237;
 
 /** A unit without its words: what the table holds — the catalog writes the rest. */
-type MeasureUnitShape = Omit<MeasureUnitDef, "label" | "name">;
+type MeasureUnitShape = MeasureUnitDef;
 
 const UNIT_TABLE: Record<MeasureUnit, MeasureUnitShape> = {
   g: {
@@ -402,17 +392,11 @@ export function measureName(code: MeasureUnit, grammar = grammarOf()): string {
 }
 
 /**
- * The converter's units: what each measures, its section, its size, how a quantity is written
- * in it — and its French words.
- * @deprecated TODO(i18n): `label` and `name` are French only — read the numbers here and the
- * words from `measureLabel` / `measureName`, or `resolveUnit` with the reader's grammar.
+ * The converter's units: what each measures, its section, its size, how a quantity is written in
+ * it — numbers only; their words come from the catalog (`measureLabel`, `measureName`, or
+ * `resolveUnit` with the reader's grammar).
  */
-export const MEASURE_UNITS: Record<MeasureUnit, MeasureUnitDef> = Object.fromEntries(
-  (Object.entries(UNIT_TABLE) as Array<[MeasureUnit, MeasureUnitShape]>).map(([code, def]) => [
-    code,
-    { ...def, label: tableLabel(code, uiT("fr")), name: measureName(code) },
-  ]),
-) as Record<MeasureUnit, MeasureUnitDef>;
+export const MEASURE_UNITS: Record<MeasureUnit, MeasureUnitDef> = UNIT_TABLE;
 
 /** The unit list's sections, in the order the page shows them. */
 const GROUP_ORDER: MeasureGroup[] = ["metric", "spoons", "traditional", "us", "uk", "au", "oven"];
@@ -422,12 +406,6 @@ export function measureGroups(grammar = grammarOf()): Array<[MeasureGroup, strin
   const t = uiT(grammar.locale);
   return GROUP_ORDER.map((g) => [g, t(`conversion.groups.${g}`)]);
 }
-
-/**
- * The unit list's headings, in the order the page shows them.
- * @deprecated TODO(i18n): French only — read `measureGroups(grammar)`.
- */
-export const MEASURE_GROUPS: Array<[MeasureGroup, string]> = measureGroups();
 
 /**
  * The codes of a list split into the page's sections, in their order, headed in the grammar's

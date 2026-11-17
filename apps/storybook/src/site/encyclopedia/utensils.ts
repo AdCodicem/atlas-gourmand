@@ -6,8 +6,6 @@ import type {
   EncyclopediaNote,
   EncyclopediaOffer,
 } from "../encyclopediaData";
-import { utensilSheets as frUtensilSheets } from "../content/fr/utensilSheets";
-import { dressUtensilSheets } from "../content/utensilSheetTexts";
 import stickyRiceSteamerSketch from "../../assets/sketches/sticky-rice-steamer.jpg";
 import molcajeteSketch from "../../assets/sketches/molcajete.jpg";
 import tagineSketch from "../../assets/sketches/tagine.jpg";
@@ -341,13 +339,3 @@ export const utensilSheetStructures: UtensilSheetStructure[] = [
     recipes: [{ id: "pho-bo" }],
   },
 ];
-
-/**
- * TODO(i18n): the sheets in French, for the modules that don't read `useContent()` yet — it goes
- * once none of them does.
- */
-export const utensilSheets: UtensilSheet[] = dressUtensilSheets(
-  utensilSheetStructures,
-  frUtensilSheets,
-  "fr",
-).utensilSheets;

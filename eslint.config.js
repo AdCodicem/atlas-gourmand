@@ -25,6 +25,8 @@ export default tseslint.config(
       ...react.configs.flat.recommended.rules,
       ...react.configs.flat["jsx-runtime"].rules,
       ...reactHooks.configs.recommended.rules,
+      // `useBrowserLayoutEffect` (packages/ui) is a layout effect: its dependencies are checked too.
+      "react-hooks/exhaustive-deps": ["warn", { additionalHooks: "^useBrowserLayoutEffect$" }],
       ...jsxA11y.flatConfigs.strict.rules,
       // `list-style: none` costs a list its semantics under Safari's VoiceOver: role="list" puts
       // them back, so it isn't redundant there.

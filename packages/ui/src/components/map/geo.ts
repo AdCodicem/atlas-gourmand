@@ -56,15 +56,6 @@ export function continentLabel(id: ContinentId, locale: Locale = "fr"): string {
   return uiT(locale)(`geo.continents.${id}`);
 }
 
-/** @deprecated TODO(i18n): French only — use `continentLabel(id, locale)`. */
-export const CONTINENT_LABELS: Record<ContinentId, string> = {
-  africa: "Afrique",
-  americas: "Amériques",
-  asia: "Asie",
-  europe: "Europe",
-  oceania: "Océanie",
-};
-
 const views = {} as Record<ContinentId, Box>;
 /** A continent's frame in world space. */
 export function continentView(id: ContinentId): Box {

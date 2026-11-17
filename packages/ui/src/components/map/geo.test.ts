@@ -3,7 +3,6 @@ import { PSEUDO } from "../../i18n/pseudo";
 import { COUNTRY_NAMES_EN } from "./country-names.generated";
 import {
   CONTINENT_IDS,
-  CONTINENT_LABELS,
   continentLabel,
   countryLabel,
   lookupCountryCode,
@@ -67,7 +66,10 @@ describe("continentLabel", () => {
     expect(continentLabel("americas", "en")).toBe("Americas");
   });
 
-  it("says in French what the deprecated table says", () => {
-    for (const id of CONTINENT_IDS) expect(continentLabel(id)).toBe(CONTINENT_LABELS[id]);
+  it("names every continent in every language", () => {
+    for (const id of CONTINENT_IDS) {
+      expect(continentLabel(id)).not.toBe(`geo.continents.${id}`);
+      expect(continentLabel(id, "en")).not.toBe(`geo.continents.${id}`);
+    }
   });
 });

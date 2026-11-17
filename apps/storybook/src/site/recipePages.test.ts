@@ -11,6 +11,7 @@ import { describe, expect, it } from "vitest";
 import { recipePages as frTexts } from "./content/fr/recipePages";
 import { dressRecipePages, pseudoRecipePages } from "./content/recipePageTexts";
 import { recipeStructures } from "./data";
+import { contentOf } from "./content";
 import {
   adaptRecipe,
   familyOf,
@@ -117,8 +118,8 @@ describe("recipe pages", () => {
     }
   });
 
-  it("read French by default", () => {
-    for (const id of IDS) expect(recipePage(id)).toBe(recipePage(id, "fr"));
+  it("are dressed once per locale", () => {
+    for (const id of IDS) expect(recipePage(id, "en")).toBe(recipePage(id, "en"));
   });
 
   it("are written in English", () => {
@@ -168,7 +169,7 @@ describe("recipe pages", () => {
       "pho-cuon",
     ]);
     expect(familyOf("pho-cuon", "en")[0].region).toBe("Hanoi");
-    expect(familyOf("pho-cuon")[0].region).toBe("Hanoï");
+    expect(familyOf("pho-cuon", "fr")[0].region).toBe("Hanoï");
   });
 
   it("refuse words with no place in the structure", () => {
@@ -206,7 +207,7 @@ describe("rewrites", () => {
         const page = recipePage(id, locale);
         for (const { key, pick, alt, cited } of rewritingAlternatives(page)) {
           const choice: IngredientChoice = { picks: { [key]: pick }, off: {}, groupsOff: {} };
-          const adapted = adaptRecipe(page, choice);
+          const adapted = adaptRecipe(page, choice, contentOf(locale).pantry);
           page.steps.forEach((st, i) => {
             const body = adapted.steps[i].body;
             for (const m of cited(st)) {
@@ -223,11 +224,13 @@ describe("rewrites", () => {
   it("read as English in English", () => {
     const bo = recipePage("pho-bo", "en");
     const fishFree = { picks: { "broth:fish-sauce": 1 }, off: {}, groupsOff: {} };
-    expect(adaptRecipe(bo, fishFree).steps.find((s) => s.id === "skim")?.body).toBe(
+    expect(
+      adaptRecipe(bo, fishFree, contentOf("en").pantry).steps.find((s) => s.id === "skim")?.body,
+    ).toBe(
       "[[skim|Skim]] regularly: a phở broth is judged by its clarity. Season [[soy-sauce|with the light soy sauce]] only at the end of cooking.",
     );
     const fallback = { picks: { "broth:black-cardamom": 1 }, off: {}, groupsOff: {} };
-    expect(adaptRecipe(bo, fallback).steps[0].body).toContain(
+    expect(adaptRecipe(bo, fallback, contentOf("en").pantry).steps[0].body).toContain(
       "[[cinnamon-stick|the cinnamon]], and [[green-cardamom|the green cardamom]].",
     );
     const cuon = recipePage("pho-cuon", "en");
@@ -236,7 +239,7 @@ describe("rewrites", () => {
       off: {},
       groupsOff: {},
     };
-    const steps = adaptRecipe(cuon, both).steps;
+    const steps = adaptRecipe(cuon, both, contentOf("en").pantry).steps;
     expect(steps.find((s) => s.id === "sauce")?.body).toContain(
       "add [[soy-sauce|the soy sauce]], the lime juice",
     );
@@ -248,7 +251,7 @@ describe("rewrites", () => {
   it("drop the clause of a removed optional in English", () => {
     const cuon = recipePage("pho-cuon", "en");
     const mild = { picks: {}, off: { "dipping-sauce:birds-eye-chili": true }, groupsOff: {} };
-    expect(adaptRecipe(cuon, mild).steps[0].body).toContain(
+    expect(adaptRecipe(cuon, mild, contentOf("en").pantry).steps[0].body).toContain(
       "the lime juice, and the crushed garlic. Taste",
     );
   });
@@ -263,8 +266,9 @@ describe("rewrites", () => {
     expect(isPseudo(soy?.label ?? "")).toBe(true);
     const fishFree = { picks: { "broth:fish-sauce": 1 }, off: {}, groupsOff: {} };
     const page = dressRecipePages(recipePageStructures, pseudo)["pho-bo"];
-    expect(adaptRecipe(page, fishFree).steps.find((s) => s.id === "skim")?.body).toContain(
-      `[[soy-sauce|${pseudoWords("à la sauce soja claire")}]]`,
-    );
+    expect(
+      adaptRecipe(page, fishFree, contentOf(PSEUDO).pantry).steps.find((s) => s.id === "skim")
+        ?.body,
+    ).toContain(`[[soy-sauce|${pseudoWords("à la sauce soja claire")}]]`);
   });
 });

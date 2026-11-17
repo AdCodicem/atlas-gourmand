@@ -1,11 +1,4 @@
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
   AddressBook,
@@ -30,6 +23,7 @@ import {
   type Unit,
   prefersReducedMotion,
 } from "@atlas-gourmand/ui";
+import { useBrowserLayoutEffect } from "@atlas-gourmand/ui";
 import {
   IconArrowDown,
   IconArrowRight,
@@ -967,7 +961,7 @@ function TechniqueGrid({
   const grammar = useGrammar();
   const ref = useRef<HTMLDivElement>(null);
   const [column, setColumn] = useState(0);
-  useLayoutEffect(() => {
+  useBrowserLayoutEffect(() => {
     const grid = ref.current;
     if (!grid) return;
     let frame = 0;

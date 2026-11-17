@@ -3,7 +3,7 @@ import { RecipeCard } from "@atlas-gourmand/ui";
 import { IconClock } from "@tabler/icons-react";
 import { Icon } from "../icons";
 import { tagSign } from "../site/facetIcons";
-import { RECIPE_PHOTOS } from "../site/seo";
+import { recipePhoto } from "../site/seo";
 
 const meta: Meta<typeof RecipeCard> = {
   title: "Recipe/RecipeCard",
@@ -61,7 +61,7 @@ type Story = StoryObj<typeof RecipeCard>;
 export const Round: Story = {};
 /** A real photo, with its size and what it shows. */
 export const WithPhoto: Story = {
-  args: { image: RECIPE_PHOTOS["pho-bo"], imageAlt: RECIPE_PHOTOS["pho-bo"].alt },
+  args: { image: recipePhoto("pho-bo", "fr"), imageAlt: recipePhoto("pho-bo", "fr")?.alt },
 };
 export const RectangleStamp: Story = {
   name: "Rectangle stamp",

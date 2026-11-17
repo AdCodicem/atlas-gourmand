@@ -1,6 +1,4 @@
-import type { IngredientSheet, IngredientSheetStructure } from "../encyclopediaData";
-import { ingredientSheets as frIngredientSheets } from "../content/fr/ingredientSheets";
-import { dressIngredientSheets } from "../content/ingredientSheetTexts";
+import type { IngredientSheetStructure } from "../encyclopediaData";
 import culantroPlate from "../../assets/drawings/culantro.jpg";
 import thaiBasilPlate from "../../assets/drawings/thai-basil.jpg";
 import cilantroPlate from "../../assets/drawings/cilantro.jpg";
@@ -477,12 +475,3 @@ export const ingredientSheetStructures: IngredientSheetStructure[] = [
     recipes: [{ id: "bun-cha" }, { id: "som-tam" }, { id: "pho-bo" }],
   },
 ];
-
-/**
- * TODO(i18n): the sheets in French, for the modules that don't read `useContent()` yet — it goes
- * once none of them does.
- */
-export const ingredientSheets: IngredientSheet[] = dressIngredientSheets(
-  ingredientSheetStructures,
-  frIngredientSheets,
-);

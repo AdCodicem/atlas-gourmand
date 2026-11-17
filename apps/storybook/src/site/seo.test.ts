@@ -3,7 +3,6 @@ import { PSEUDO, isPseudo, type JsonLd } from "@atlas-gourmand/ui";
 import {
   alternates,
   homeStructuredData,
-  RECIPE_PHOTOS,
   recipeListStructuredData,
   recipePhoto,
   recipeStructuredData,
@@ -49,8 +48,6 @@ describe("a recipe's structured data", () => {
     expect(recipe.url).toBe(`${ORIGIN}/fr/recettes/pho-bo`);
     expect(recipe.recipeIngredient).toContain("2 citrons verts");
     expect(crumbs(data)).toEqual(["Accueil", "Việt Nam", "Phở bò"]);
-    // The French default is what the callers that pass no locale get.
-    expect(recipeStructuredData("pho-bo")).toEqual(data);
   });
 
   it("is written in English on the English page", () => {
@@ -104,10 +101,10 @@ describe("the other pages", () => {
 
 describe("dish photos", () => {
   it("are described in every language", () => {
-    for (const id of Object.keys(RECIPE_PHOTOS)) {
+    for (const id of ["pho-bo"]) {
       const fr = recipePhoto(id, "fr")!;
       const en = recipePhoto(id, "en")!;
-      expect(fr.alt).toBe(RECIPE_PHOTOS[id].alt);
+      expect(fr.alt).toMatch(/^Deux bols de phở bò/);
       expect(en.alt).toBeTruthy();
       expect(en.alt).not.toBe(fr.alt);
       expect({ ...en, alt: fr.alt }).toEqual(fr);

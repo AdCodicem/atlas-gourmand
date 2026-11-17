@@ -7,7 +7,6 @@ import {
   WORLD_ZONES,
 } from "@atlas-gourmand/ui";
 import type {
-  BasketLine,
   Batch,
   FoodMeasure,
   Foodstuff,
@@ -15,7 +14,6 @@ import type {
   Lang,
   Locale,
   MapInk,
-  Pantry,
   StampInk,
   StampShape,
   StoreLayout,
@@ -24,22 +22,7 @@ import type {
 } from "@atlas-gourmand/ui";
 import type { ReactNode } from "react";
 import { tagSign } from "./facetIcons";
-import {
-  batchesOf,
-  dressCountries,
-  dressPantry,
-  dressPlaces,
-  dressPreparations,
-  dressStartingBasket,
-  dressStores,
-  type DataStructures,
-} from "./content/dataTexts";
-import { pantry as frPantry } from "./content/fr/pantry";
-import { places as frPlaces } from "./content/fr/places";
-import { preparations as frPreparations } from "./content/fr/preparations";
-import { recipes as frRecipes } from "./content/fr/recipes";
-import { stores as frStores } from "./content/fr/stores";
-import { dressRecipes } from "./content/recipeTexts";
+import { batchesOf, type DataStructures } from "./content/dataTexts";
 
 /** What a recipe card writes in words — in each language's text module (`content/<lang>/recipes.ts`). */
 export type RecipeTextKey = "title" | "subtitle" | "country" | "region" | "time" | "sketch";
@@ -220,15 +203,6 @@ export function formatStampDate(date: string, locale: Locale = "fr"): string {
   }
   const text = format.format(new Date(Date.UTC(+day[1], +day[2] - 1, +day[3])));
   return locale === PSEUDO ? pseudoWords(text) : text;
-}
-
-/**
- * Today's date, as you'd write it by hand in the journal — in French.
- * @deprecated TODO(i18n): store `isoDate()` in `CookedStamp.date` and show it with
- * `formatStampDate(date, locale)` — this goes once `App` does.
- */
-export function stampDate(d = new Date()): string {
-  return formatStampDate(isoDate(d), "fr");
 }
 
 export const recipeStructures: RecipeStructure[] = [
@@ -1422,12 +1396,6 @@ export const recipeStructures: RecipeStructure[] = [
   },
 ];
 
-/**
- * TODO(i18n): the cards in French, for the modules that don't read `useContent()` yet — it goes
- * once none of them does.
- */
-export const recipes: DemoRecipe[] = dressRecipes(recipeStructures, frRecipes);
-
 /** A measure only one foodstuff knows, without its words: its key and its weight. */
 export type FoodMeasureStructure = Omit<FoodMeasure, "label" | "name" | "note">;
 
@@ -1683,12 +1651,6 @@ for (const [diet, refs] of Object.entries(BREAKERS))
       };
 
 /**
- * TODO(i18n): the pantry in French, for the modules that don't read `useContent()` yet — it goes
- * once none of them does.
- */
-export const pantry: Pantry = dressPantry(pantryStructures, frPantry);
-
-/**
  * A base recipe of the journal that other recipes call for as an ingredient — a condiment, a
  * paste, a broth made ahead. A recipe's line cites its pantry `ref` like any foodstuff; this
  * record says which recipe makes it, what its preview card answers and what one making takes.
@@ -1735,12 +1697,6 @@ export const preparationStructures: PreparationStructure[] = [
   },
 ];
 
-/**
- * TODO(i18n): the preparations in French, for the modules that don't read `useContent()` yet — it
- * goes once none of them does.
- */
-export const preparations: Preparation[] = dressPreparations(preparationStructures, frPreparations);
-
 /** The batches by pantry ref, as `addToBasket` takes them — they hold no word: one for every language. */
 export const batches: Record<string, Batch> = batchesOf(preparationStructures);
 
@@ -1756,16 +1712,6 @@ export const startingBasketStructures: Ingredient[] = [
   { ref: "cilantro", qty: 1, unit: "bunch" },
   { ref: "giant-corn", qty: 150, unit: "g" },
 ];
-
-/**
- * TODO(i18n): the starting basket in French, for the modules that don't read `useContent()` yet —
- * it goes once none of them does.
- */
-export const startingBasket: BasketLine[] = dressStartingBasket(
-  startingBasketStructures,
-  frStores.startingBasket,
-  pantry,
-);
 
 /** A store the visitor shops in, and what it is in a few handwritten words. */
 export interface DemoStore {
@@ -1806,12 +1752,6 @@ export const storeStructures: StoreStructure[] = [
   },
 ];
 
-/**
- * TODO(i18n): the stores in French, for the modules that don't read `useContent()` yet — it goes
- * once none of them does.
- */
-export const stores: DemoStore[] = dressStores(storeStructures, frStores.stores);
-
 /** A country of the passport — its name and its region in the journal's words. */
 export interface DemoCountry {
   countryCode: string;
@@ -1845,12 +1785,6 @@ export const countryStructures: CountryStructure[] = [
   { countryCode: "ET" },
   { countryCode: "IT" },
 ];
-
-/**
- * TODO(i18n): the passport's countries in French, for the modules that don't read `useContent()`
- * yet — it goes once none of them does.
- */
-export const countries: DemoCountry[] = dressCountries(countryStructures, frPlaces);
 
 /**
  * The journal's recipes, located. Real city coordinates: that is what makes a
@@ -1972,12 +1906,6 @@ export const placeStructures: PlaceStructure[] = [
     photo: true,
   },
 ];
-
-/**
- * TODO(i18n): the places in French, for the modules that don't read `useContent()` yet — it goes
- * once none of them does.
- */
-export const places: DemoPlace[] = dressPlaces(placeStructures, frPlaces);
 
 /**
  * Every structure of this module beyond the recipe cards, as `dressData` takes them — the content

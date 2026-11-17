@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   AISLES,
-  AISLE_LABELS,
   OTHERS,
   WORLD_ZONES,
-  ZONE_LABELS,
   aisleLabel,
   fileLine,
   homeShelf,
@@ -119,15 +117,15 @@ describe("where a line goes", () => {
 
   it("names every aisle and zone in every language, French by default", () => {
     for (const a of AISLES) {
-      expect(aisleLabel(a)).toBe(AISLE_LABELS[a]);
+      expect(aisleLabel(a)).not.toBe(`aisles.${a}`);
       expect(aisleLabel(a, "en")).not.toBe(`aisles.${a}`);
     }
     for (const z of WORLD_ZONES) {
-      expect(zoneLabel(z)).toBe(ZONE_LABELS[z]);
+      expect(zoneLabel(z)).not.toBe(`aisles.zones.${z}`);
       expect(zoneLabel(z, "en")).not.toBe(`aisles.zones.${z}`);
     }
-    expect(AISLE_LABELS.produce).toBe("Fruits et légumes");
-    expect(ZONE_LABELS["east-asia"]).toBe("Asie de l'Est");
+    expect(aisleLabel("produce")).toBe("Fruits et légumes");
+    expect(zoneLabel("east-asia")).toBe("Asie de l'Est");
   });
 });
 

@@ -3,7 +3,6 @@
 // foodstuff elsewhere and orders the lines on its shelves. Every change returns a new layout.
 
 import { uiT, type Locale } from "../../i18n/i18n";
-import frExplore from "../../i18n/locales/fr/explore.json";
 import type { BasketLine } from "./basket";
 
 /**
@@ -64,22 +63,6 @@ export function aisleLabel(aisle: Aisle, locale: Locale = "fr"): string {
 export function zoneLabel(zone: WorldZone, locale: Locale = "fr"): string {
   return uiT(locale)(`aisles.zones.${zone}`);
 }
-
-/**
- * Each aisle's name, in French.
- * @deprecated TODO(i18n): read `aisleLabel(aisle, locale)` — the name in the reader's language.
- */
-export const AISLE_LABELS = Object.fromEntries(
-  AISLES.map((a) => [a, frExplore.aisles[a]]),
-) as Record<Aisle, string>;
-
-/**
- * Each world zone's name, in French.
- * @deprecated TODO(i18n): read `zoneLabel(zone, locale)` — the name in the reader's language.
- */
-export const ZONE_LABELS = Object.fromEntries(
-  WORLD_ZONES.map((z) => [z, frExplore.aisles.zones[z]]),
-) as Record<WorldZone, string>;
 
 /** What a store files lines under: an aisle, or a zone in a store that splits the world. */
 export type Shelf = Aisle | WorldZone;

@@ -90,12 +90,8 @@ const sheetsOf = (tab: EncyclopediaTab): Array<{ key: string; slugs: Record<Lang
         slugs: t.slugs,
       }));
 
-/**
- * The page's path in a language, the language first.
- *
- * TODO(i18n): the default goes once every caller passes the reader's language (`useLang()`).
- */
-export function hrefOf(route: Route, lang: Lang = "fr"): string {
+/** The page's path in a language, the language first. */
+export function hrefOf(route: Route, lang: Lang): string {
   const w = PATHS[lang];
   const base = `/${lang}/`;
   switch (route.screen) {

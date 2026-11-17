@@ -48,8 +48,8 @@ const meta: Meta<typeof UnitConverter> = {
           '`grammar.isPluralMeasure`); "¾ US cup + 2 tbsp"; a pound and its ounces side by ' +
           'side ("1 lb 2 oz"); "thermostat 6–7"; "Convection oven (−20 °C)". The pantry\'s ' +
           "words — names, a foodstuff's own measures, their notes — are content and come in " +
-          "the page's language; `MEASURE_UNITS`' `label`/`name` and `MEASURE_GROUPS` stay " +
-          "French, deprecated." +
+          "the page's language; `MEASURE_UNITS` holds the numbers only, its words come from " +
+          "`measureLabel`, `measureName` and `measureGroups`." +
           "\n\n**Accessibility.** `titleAs` sets the title's heading level so it fits the page's outline (`h2` on the Conversions screen, under its `h1`). The result is an `<output>` read out politely as it changes.",
       },
     },

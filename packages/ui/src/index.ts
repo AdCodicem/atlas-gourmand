@@ -20,6 +20,7 @@ export {
   type SectionProps,
 } from "./components/core/heading";
 export { type ImageSource } from "./components/core/image";
+export { useBrowserLayoutEffect } from "./components/core/useLayoutEffect";
 export { Breadcrumb, type BreadcrumbProps, type Crumb } from "./components/core/Breadcrumb";
 export { Carousel, type CarouselProps } from "./components/core/Carousel";
 export {
@@ -140,7 +141,6 @@ export {
   lineKey,
   selectIngredients,
   senseLabel,
-  SENSE_LABELS,
   DEMO_INGREDIENTS,
   DEMO_INGREDIENT_GROUPS,
   DEMO_PANTRY,
@@ -181,7 +181,6 @@ export {
   writeQty,
   FAN_OFFSET_C,
   GAS_MARKS,
-  MEASURE_GROUPS,
   MEASURE_UNITS,
   type Conversion,
   type ConvertedPart,
@@ -207,7 +206,6 @@ export { FacetMap, type FacetMapProps, type FacetMapPin } from "./components/map
 export { type MapArea } from "./components/map/sheet";
 export {
   CONTINENT_IDS,
-  CONTINENT_LABELS,
   continentLabel,
   continentView,
   countryLabel,
@@ -312,10 +310,8 @@ export {
 } from "./components/explore/basket";
 export {
   AISLES,
-  AISLE_LABELS,
   OTHERS,
   WORLD_ZONES,
-  ZONE_LABELS,
   aisleLabel,
   fileLine,
   homeShelf,

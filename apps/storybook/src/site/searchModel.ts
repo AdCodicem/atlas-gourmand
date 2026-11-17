@@ -9,8 +9,6 @@ import {
 } from "@atlas-gourmand/ui";
 import {
   countryZone,
-  pantry as frPantry,
-  recipes as frRecipes,
   type Ahead,
   type Cooking,
   type Course,
@@ -20,12 +18,9 @@ import {
   type Season,
   type Spirit,
 } from "./data";
-import { search as frSearch } from "./content/fr/search";
 import {
-  dressSearch,
   interpolate,
   writeMinutes,
-  type FacetValues,
   type SearchContent,
   type SearchWords,
 } from "./content/searchTexts";
@@ -132,18 +127,7 @@ export type SearchStructures = typeof searchStructures;
 export type PanelId = SearchStructures["panels"][number];
 export type SortId = SearchStructures["sorts"][number];
 
-/** TODO(i18n): the search's words in French, for the screens that don't read `useContent()` yet. */
-const FR_SEARCH: SearchWords = dressSearch(searchStructures, frSearch);
-/** TODO(i18n): what the functions below write from when the screens give them nothing — the French. */
-const FR: SearchContent = { search: FR_SEARCH, recipes: frRecipes, pantry: frPantry };
-
 /* ===== Values and their labels ===== */
-
-/**
- * `[value, label]` for every facet whose values are a fixed list.
- * @deprecated TODO(i18n): the French — read `useContent().search.values`.
- */
-export const VALUES: FacetValues = FR_SEARCH.values;
 
 type ValueList = ReadonlyArray<readonly [string, string]>;
 
@@ -153,7 +137,7 @@ const label = (list: ValueList, v: string) => list.find((x) => x[0] === v)?.[1] 
 export function valueLabel(
   facet: string,
   v: string,
-  content: Pick<SearchContent, "search"> = FR, // TODO(i18n): the screens pass their content
+  content: Pick<SearchContent, "search">,
 ): string {
   const values = content.search.values as unknown as Record<string, ValueList | undefined>;
   if (facet === "diet") return label([...values.diet!, ...values.allergy!], v);
@@ -161,10 +145,7 @@ export function valueLabel(
 }
 
 /** A diet's name, by its key — the search's « Régime et allergies » wording. */
-export function dietLabel(
-  key: string,
-  content: Pick<SearchContent, "search"> = FR, // TODO(i18n): the screens pass their content
-): string {
+export function dietLabel(key: string, content: Pick<SearchContent, "search">): string {
   return valueLabel("diet", key, content);
 }
 
@@ -180,17 +161,8 @@ export const PROFILE_DIETS = [
   "no-peanut",
 ] as const;
 
-/**
- * The facets of the column, in its order, with their titles.
- * @deprecated TODO(i18n): the French — read `useContent().search.panels`.
- */
-export const PANELS: ReadonlyArray<readonly [PanelId, string]> = FR_SEARCH.panels;
-
 /** A panel's title. */
-export function panelTitle(
-  id: PanelId,
-  content: Pick<SearchContent, "search"> = FR, // TODO(i18n): the screens pass their content
-): string {
+export function panelTitle(id: PanelId, content: Pick<SearchContent, "search">): string {
   return content.search.panels.find(([p]) => p === id)?.[1] ?? id;
 }
 
@@ -219,12 +191,6 @@ export function currentSeason(d = new Date()): Season {
   return m < 2 || m === 11 ? "winter" : m < 5 ? "spring" : m < 8 ? "summer" : "autumn";
 }
 
-/**
- * A season named inside a sentence (« De saison (été) »).
- * @deprecated TODO(i18n): the French — read `useContent().search.seasons`.
- */
-export const SEASON_NAME: Record<Season, string> = FR_SEARCH.seasons;
-
 /* ===== Places: zone › country › region ===== */
 
 /**
@@ -252,7 +218,7 @@ const countryName = (cc: string, recipes: DemoRecipe[]) =>
 /** A place's name in the tree. */
 export function placeLabel(
   key: string,
-  content: Pick<SearchContent, "search" | "recipes"> = FR, // TODO(i18n): the screens pass their content
+  content: Pick<SearchContent, "search" | "recipes">,
 ): string {
   const { search, recipes } = content;
   const body = key.slice(2);
@@ -264,10 +230,7 @@ export function placeLabel(
 }
 
 /** A place's name standing alone, out of the tree — as a tag. */
-export function placeTag(
-  key: string,
-  content: Pick<SearchContent, "search" | "recipes"> = FR, // TODO(i18n): the screens pass their content
-): string {
+export function placeTag(key: string, content: Pick<SearchContent, "search" | "recipes">): string {
   return key[0] === "n"
     ? interpolate(content.search.places.countryNoRegion, {
         country: countryName(key.slice(2), content.recipes),
@@ -279,9 +242,7 @@ export function placeTag(
  * The tree, built from the recipes: the aisles' culinary zones in their order (those with a recipe),
  * countries and regions alphabetical in the reading language — the names its cards write.
  */
-export function placeTree(
-  content: Pick<SearchContent, "search" | "recipes"> = FR, // TODO(i18n): the screens pass their content
-): TreeNode[] {
+export function placeTree(content: Pick<SearchContent, "search" | "recipes">): TreeNode[] {
   const { recipes } = content;
   const lang = langOf(content.search.locale);
   const byName = (a: string, b: string) => foldText(a).localeCompare(foldText(b), lang);
@@ -308,12 +269,6 @@ export function placeTree(
     };
   }).filter((c) => c.children.length > 0);
 }
-
-/**
- * The tree, in French.
- * @deprecated TODO(i18n): read `placeTree(useContent())` — the order follows the language.
- */
-export const PLACE_TREE: TreeNode[] = placeTree(FR);
 
 /* ===== The facets, as the engine sees them ===== */
 
@@ -395,7 +350,7 @@ export function searchFacets(ctx: SearchContext): FacetDef<DemoRecipe>[] {
 export function queryHit(
   r: DemoRecipe,
   q: string,
-  content: Pick<SearchContent, "pantry"> = FR, // TODO(i18n): the screens pass their content
+  content: Pick<SearchContent, "pantry">,
 ): boolean {
   if (!q) return true;
   const texts = [
@@ -416,7 +371,7 @@ export function tagLabel(
   facet: string,
   v: string,
   ctx: SearchContext,
-  content: SearchContent = FR, // TODO(i18n): the screens pass their content
+  content: SearchContent,
 ): string {
   const { search, pantry } = content;
   const time = () => formatMinutes(Number(v), content);
@@ -470,22 +425,6 @@ export function sortRecipes(list: DemoRecipe[], sort: SortId, ctx: SearchContext
 }
 
 /** A time written as the journal writes it: « 45 min », « 2 h 30 », « 3 jours ». */
-export function formatMinutes(
-  m: number,
-  content: Pick<SearchContent, "search"> = FR, // TODO(i18n): the screens pass their content
-): string {
+export function formatMinutes(m: number, content: Pick<SearchContent, "search">): string {
   return writeMinutes(m, content.search.time, content.search.locale);
 }
-
-/** @deprecated TODO(i18n): the French — read `useContent().search.meta.ease`. */
-export const EASE_LABEL: Record<number, string> = FR_SEARCH.meta.ease;
-/** @deprecated TODO(i18n): the French — read `useContent().search.meta.cost`. */
-export const COST_LABEL: Record<number, string> = FR_SEARCH.meta.cost;
-/** @deprecated TODO(i18n): the French — read `useContent().search.meta.spice`. */
-export const SPICE_LABEL: Record<number, string> = FR_SEARCH.meta.spice;
-
-/**
- * Keywords that call up a protein from the search field (« poulet » → Volaille).
- * @deprecated TODO(i18n): the French — read `useContent().search.proteinWords`.
- */
-export const PROTEIN_WORDS: Record<string, string[]> = FR_SEARCH.proteinWords;

@@ -1,12 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Button,
@@ -40,6 +32,7 @@ import {
   type Locale,
   type Pantry,
 } from "@atlas-gourmand/ui";
+import { useBrowserLayoutEffect } from "@atlas-gourmand/ui";
 import {
   IconCheck,
   IconChevronDown,
@@ -383,7 +376,7 @@ export function CookingMode({
   };
   useEffect(() => () => clearTimeout(foldTimer.current), []);
   // Coming back to a session under way: the current step is in view.
-  useLayoutEffect(() => {
+  useBrowserLayoutEffect(() => {
     if (started) scrollTo(current === -1 ? endRef.current : stepRefs.current[current], false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

@@ -5,8 +5,6 @@ import type {
   EncyclopediaName,
   EncyclopediaNote,
 } from "../encyclopediaData";
-import { techniqueSheets as frTechniqueSheets } from "../content/fr/techniqueSheets";
-import { dressTechniqueSheets } from "../content/techniqueSheetTexts";
 
 /* ===== Gestures — « Gestes », the techniques the recipes call for ==========
    A sheet per gesture: a cut, a way of cooking, of binding, of pounding, of
@@ -311,19 +309,3 @@ export const techniqueSheetStructures: TechniqueSheetStructure[] = [
     recipes: [{ id: "dam-toi" }],
   },
 ];
-
-/*
- * TODO(i18n): the families and the sheets in French, for the modules that don't read
- * `useContent()` yet — they go once none of them does.
- */
-const french = dressTechniqueSheets(
-  techniqueSheetStructures,
-  techniqueFamilyStructures,
-  frTechniqueSheets,
-);
-
-/** TODO(i18n): the families' labels in French — see above. */
-export const TECHNIQUE_FAMILIES: Record<TechniqueFamily, string> = french.techniqueFamilies;
-
-/** TODO(i18n): the sheets in French — see above. */
-export const techniqueSheets: TechniqueSheet[] = french.techniqueSheets;

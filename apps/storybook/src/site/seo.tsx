@@ -80,14 +80,6 @@ export function recipePhoto(id: string, locale: Locale = "fr"): RecipePhoto | un
   return { ...file, alt: text.alt };
 }
 
-/**
- * The dish photos, described in French.
- * @deprecated TODO(i18n): the French — read `recipePhoto(id, locale)`.
- */
-export const RECIPE_PHOTOS: Record<string, RecipePhoto> = Object.fromEntries(
-  Object.keys(PHOTO_FILES).map((id) => [id, recipePhoto(id, "fr")!]),
-);
-
 /** The site's own diets that schema.org names — the others it has no word for. */
 const SCHEMA_DIETS: Partial<Record<string, SchemaDiet>> = {
   vegetarian: "VegetarianDiet",
@@ -110,11 +102,7 @@ export function alternates(route: Route): Array<{ hreflang: string; href: string
  * A recipe page's trail, in the page's language: home, the country (the explorer, until a
  * country has its page), the dish.
  */
-export function recipeTrail(
-  id: string,
-  // TODO(i18n): French by default until every caller passes its locale.
-  locale: Locale = "fr",
-): Crumb[] {
+export function recipeTrail(id: string, locale: Locale): Crumb[] {
   const { lang, recipes } = contentOf(locale);
   const card = recipes.find((r) => r.id === id)!;
   return [
@@ -138,11 +126,7 @@ function trailJsonLd(trail: Crumb[], url: string): JsonLd {
  * A recipe page's structured data, in the page's language: its `Recipe` — the journal's recipe as
  * written, never the reader's adaptation (a crawler has no profile) — and its trail.
  */
-export function recipeStructuredData(
-  id: string,
-  // TODO(i18n): French by default until every caller passes its locale.
-  locale: Locale = "fr",
-): JsonLd[] {
+export function recipeStructuredData(id: string, locale: Locale): JsonLd[] {
   const content = contentOf(locale);
   const { lang, pantry } = content;
   const grammar = grammarOf(locale);
@@ -207,12 +191,7 @@ export function trailStructuredData(trail: Crumb[], path: string): JsonLd[] {
 }
 
 /** The recipes a page lists, each with its own page — « Dans le carnet » on a sheet. */
-export function recipeListStructuredData(
-  ids: string[],
-  name: string,
-  // TODO(i18n): French by default until every caller passes its locale.
-  locale: Locale = "fr",
-): JsonLd[] {
+export function recipeListStructuredData(ids: string[], name: string, locale: Locale): JsonLd[] {
   const { lang } = contentOf(locale);
   return [
     itemListJsonLd(
@@ -223,10 +202,7 @@ export function recipeListStructuredData(
 }
 
 /** The home page's: the site itself, described in the page's language. */
-export function homeStructuredData(
-  // TODO(i18n): French by default until every caller passes its locale.
-  locale: Locale = "fr",
-): JsonLd[] {
+export function homeStructuredData(locale: Locale): JsonLd[] {
   const { lang } = contentOf(locale);
   return [
     websiteJsonLd({

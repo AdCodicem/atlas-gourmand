@@ -1,6 +1,4 @@
 import type { Lang, MapArea, PartnerOffer, RangeMapFrame, TagInk, Unit } from "@atlas-gourmand/ui";
-import { encyclopedia as frEncyclopedia } from "./content/fr/encyclopedia";
-import { dressEncyclopedia } from "./content/ingredientSheetTexts";
 import { ingredientSheetStructures } from "./encyclopedia/ingredients";
 
 /*
@@ -138,24 +136,6 @@ export const encyclopediaStructures: EncyclopediaStructures = {
   ingredientCategories: ["herb", "spice", "condiment"],
 };
 
-/** The shared tables in French — the screens' until they read `useContent()`. */
-const french = dressEncyclopedia(encyclopediaStructures, frEncyclopedia);
-
-/**
- * How each kind of offer is labeled in the address book.
- * TODO(i18n): the French labels, for the screens that don't read `useContent()` yet
- * (`offerKinds`) — it goes once none of them does.
- */
-export const OFFER_KINDS: Record<OfferKind, OfferKindLabel> = french.offerKinds;
-
-/**
- * The ingredient families, as the index's chips name them.
- * TODO(i18n): the French labels, for the screens that don't read `useContent()` yet
- * (`ingredientCategories`) — it goes once none of them does.
- */
-export const INGREDIENT_CATEGORIES: Record<IngredientCategory, string> =
-  french.ingredientCategories;
-
 /** One sheet of the encyclopedia's ingredient side. */
 export interface IngredientSheet {
   /** Pantry ref — the sheet IS this foodstuff */
@@ -251,8 +231,7 @@ export interface EquipmentItem {
 export function offersOf(
   slug: string,
   offers: EncyclopediaOffer[],
-  // TODO(i18n): French by default, for the screens that don't read `useContent()` yet.
-  kinds: Record<OfferKind, OfferKindLabel> = OFFER_KINDS,
+  kinds: Record<OfferKind, OfferKindLabel>,
 ): PartnerOffer[] {
   return offers.map((o, i) => ({
     id: `${o.partner}-${i}`,

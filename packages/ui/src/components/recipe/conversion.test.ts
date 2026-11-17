@@ -7,7 +7,6 @@ import {
   GAS_MARKS,
   groupUnits,
   isMeasureUnit,
-  MEASURE_GROUPS,
   MEASURE_UNITS,
   measureGroups,
   measureLabel,
@@ -441,10 +440,10 @@ describe("in French, as before", () => {
     expect(writeQty(" 1.5 ")).toBe("1,5");
   });
 
-  it("keeps the old French table and headings for the callers not migrated yet", () => {
-    expect(MEASURE_UNITS["us-cup"].label).toEqual(["cup US", "cups US"]);
-    expect(MEASURE_UNITS.tbsp.name).toBe("cuillère à soupe");
-    expect(MEASURE_GROUPS.map(([, h]) => h)).toEqual(groupHeadingsFr);
+  it("writes the units' words in French by default", () => {
+    expect(measureLabel("us-cup", 2)).toBe("cups US");
+    expect(measureName("tbsp")).toBe("cuillère à soupe");
+    expect(measureGroups().map(([, h]) => h)).toEqual(groupHeadingsFr);
     expect(measureLabel("teacup", 1.5)).toBe("tasse à thé");
     expect(measureLabel("teacup", 2)).toBe("tasses à thé");
   });

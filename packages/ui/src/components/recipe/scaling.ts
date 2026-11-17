@@ -109,17 +109,6 @@ export function senseLabel(sense: AlternativeSense = "choice", locale: Locale = 
   return uiT(locale)(`senses.${sense}`);
 }
 
-/**
- * The type written before an alternative when it carries no `label` of its own — in French.
- * @deprecated TODO(i18n): French only; read `senseLabel(sense, locale)` instead.
- */
-export const SENSE_LABELS: Record<AlternativeSense, string> = {
-  choice: "Ou",
-  fallback: "À défaut",
-  diet: "Pour un régime",
-  taste: "Selon ton goût",
-};
-
 /** An alternative offered in place of an ingredient — « À défaut : 3 cardamomes vertes ». */
 export interface IngredientAlternative extends ScaleOptions {
   /** Another foodstuff, hence another catalog key — it's the one that goes into the basket */

@@ -9,7 +9,6 @@ import {
   resolveIngredient,
   scaleQty,
   senseLabel,
-  SENSE_LABELS,
   type Ingredient,
   type IngredientGroup,
   type Pantry,
@@ -361,8 +360,8 @@ describe("senseLabel", () => {
     expect(senseLabel("taste", "en")).toBe("To your taste");
     expect(isPseudo(senseLabel("diet", PSEUDO))).toBe(true);
   });
-  it("keeps the deprecated French table in step with the catalog", () => {
-    for (const sense of ["choice", "fallback", "diet", "taste"] as const)
-      expect(SENSE_LABELS[sense]).toBe(senseLabel(sense));
+  it("writes French by default", () => {
+    expect(senseLabel("choice")).toBe("Ou");
+    expect(senseLabel("fallback")).toBe("À défaut");
   });
 });

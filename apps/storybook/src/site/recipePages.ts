@@ -30,7 +30,7 @@ import {
   type RecipePageTexts,
 } from "./content/recipePageTexts";
 import { dressRecipes, type RecipeTexts } from "./content/recipeTexts";
-import { pantry, recipes, recipeStructures, type DemoRecipe } from "./data";
+import { recipeStructures, type DemoRecipe } from "./data";
 import type { EquipmentItem } from "./encyclopediaData";
 
 /*
@@ -611,9 +611,8 @@ function pagesIn(locale: Locale): Record<string, RecipePage> {
   return pages;
 }
 
-/** Every card in a locale — the French ones are `recipes`. */
+/** Every card in a locale, dressed once per locale. */
 function cardsIn(locale: Locale): DemoRecipe[] {
-  if (locale === "fr") return recipes;
   let cards = cardsByLocale.get(locale);
   if (!cards) {
     const texts = locale === PSEUDO ? pseudoDeep(CARD_TEXTS.fr) : CARD_TEXTS[langOf(locale)];
@@ -629,22 +628,14 @@ export function hasPage(id: string): boolean {
 }
 
 /** The page of a recipe, read whole — a declination over its mother — in a locale. */
-export function recipePage(
-  id: string,
-  // TODO(i18n): French by default until the screens pass the locale they read.
-  locale: Locale = "fr",
-): RecipePage {
+export function recipePage(id: string, locale: Locale): RecipePage {
   const page = pagesIn(locale)[id];
   if (!page) throw new Error(`recipePage: no page for « ${id} »`);
   return page;
 }
 
 /** A recipe's family: its mother first, then her declinations, in the cards' order. */
-export function familyOf(
-  id: string,
-  // TODO(i18n): French by default until the screens pass the locale they read.
-  locale: Locale = "fr",
-): DemoRecipe[] {
+export function familyOf(id: string, locale: Locale): DemoRecipe[] {
   const cards = cardsIn(locale);
   const card = cards.find((r) => r.id === id);
   const motherId = card?.mother ?? id;
@@ -661,14 +652,13 @@ const CLAUSE = /\{\{([a-z0-9-]+)\|((?:[^{}])+?)\}\}/g;
  * A step's text as the reader's choice has it: a clause on a removed optional goes, a mark on a
  * replaced ingredient cites the alternative — in its own words when it gives them (`rewrites`,
  * keyed by the mark's words in the text's language), by its name otherwise: the one the recipe
- * gives it, else the catalog's (`pantry`, in the text's language). The marks stay marks:
+ * gives it, else the catalog's (`catalog`, the pantry in the text's language). The marks stay marks:
  * `linked`/`plain` read them after.
  */
 export function adaptText(
   text: string,
   swaps: Record<string, IngredientAlternative | null>,
-  // TODO(i18n): the French catalog by default until the screens pass the one they read.
-  catalog: Pantry = pantry,
+  catalog: Pantry,
 ): string {
   return text
     .replace(CLAUSE, (_whole, ref: string, words: string) => (swaps[ref] === null ? "" : words))
@@ -706,8 +696,7 @@ export const SHOWN_DIETS = ["no-fish", "vegetarian", "vegan", "no-pork", "no-glu
 export function adaptRecipe(
   page: RecipePage,
   choice: IngredientChoice,
-  // TODO(i18n): the French catalog by default until the screens pass the one they read.
-  catalog: Pantry = pantry,
+  catalog: Pantry,
 ): AdaptedRecipe {
   const swaps = choiceSwaps(page.ingredients, choice);
   const kept = (needs?: string[]) => !needs?.some((ref) => swaps[ref] === null);
@@ -746,9 +735,8 @@ export function adaptRecipe(
 export function openingChoice(
   page: RecipePage,
   diets: readonly string[],
-  stored?: IngredientChoice,
-  // TODO(i18n): the French catalog by default until the screens pass the one they read.
-  catalog: Pantry = pantry,
+  stored: IngredientChoice | undefined,
+  catalog: Pantry,
 ): { choice: IngredientChoice; conflicts: DietConflict[] } {
   const base = stored ?? defaultChoice(page.ingredients);
   const adapted = dietChoice(page.ingredients, diets, catalog, base);
