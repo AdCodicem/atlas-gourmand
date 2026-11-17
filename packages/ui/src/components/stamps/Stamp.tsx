@@ -58,6 +58,12 @@ export interface StampProps {
   motif?: StampMotifId;
   /** Fictional visa-style code (e.g. "HAN · VN") — defaults to one derived from the country/region; "" hides it */
   code?: string;
+  /**
+   * A stable id the stamp's randomness grows from — the recipe's id, the country's code. Given, it
+   * is the only input of the wear, the ghost strike and the « N° », so the stamp is the same in every
+   * language; without it they derive from the printed country/region, as before.
+   */
+  seed?: string;
   /** Corner radius of the straight-edged shapes (rect, hex, triangle, diamond, octagon, trapezoid, banner). Default depends on the shape */
   radius?: number;
   /** Desired width in px (default depends on the shape) — capped by the container's width */
