@@ -14,7 +14,9 @@ const meta: Meta<typeof Breadcrumb> = {
           '`LinkProvider`); the last is the page itself, `aria-current="page"`, in the body\'s ink.\n\n' +
           "**The same steps feed `breadcrumbJsonLd`**, so what a search engine reads is what the reader " +
           "sees. A dish keeps its own language (`lang`) and its diacritics in capitals. On a phone the " +
-          "links' hit area grows, the line doesn't.",
+          "links' hit area grows, the line doesn't.\n\n" +
+          "**Its name** is « Fil d'Ariane », “Breadcrumb” on an English page (the catalog's " +
+          "`breadcrumb.label`); `label` overrides it.",
       },
     },
   },

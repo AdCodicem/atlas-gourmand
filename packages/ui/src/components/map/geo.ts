@@ -1,4 +1,6 @@
 import { buildIsoIndex, countryKey } from "../../countryIndex";
+import { langOf, uiT, type Locale } from "../../i18n/i18n";
+import { COUNTRY_NAMES_EN } from "./country-names.generated";
 import { boxOfBounds, type Box } from "./projection";
 
 /**
@@ -19,7 +21,7 @@ export const CONTINENT_IDS: ContinentId[] = ["africa", "americas", "asia", "euro
 export interface WorldCountry {
   /** French name (Natural Earth) */
   n: string;
-  /** English name */
+  /** English name — Natural Earth's, often abbreviated (“Dem. Rep. Congo”): a spelling to look up; `countryLabel` writes CLDR's, this one only where CLDR has none */
   e: string;
   /** Continent */
   c: ContinentId;
@@ -49,6 +51,12 @@ const BOUNDS: Record<ContinentId, [number, number, number, number]> = {
   oceania: [110, -48, 180, -6],
 };
 
+/** A continent's name, in the reading language — « Asie », "Asia". French by default. */
+export function continentLabel(id: ContinentId, locale: Locale = "fr"): string {
+  return uiT(locale)(`geo.continents.${id}`);
+}
+
+/** @deprecated TODO(i18n): French only — use `continentLabel(id, locale)`. */
 export const CONTINENT_LABELS: Record<ContinentId, string> = {
   africa: "Afrique",
   americas: "Amériques",
@@ -94,7 +102,8 @@ export function lookupCountryCode(country: string): string | undefined {
   // The dataset's spellings take precedence over CLDR's: Natural Earth writes
   // « Viêt Nam », the journal « Việt Nam », CLDR « Vietnam » — all three must
   // answer, and normalization brings them down to the same word.
-  index ??= buildIsoIndex(codes, (cc) => [registry[cc].n, registry[cc].e]);
+  // `countryLabel`'s English answers too, where they part from CLDR's long names.
+  index ??= buildIsoIndex(codes, (cc) => [registry[cc].n, registry[cc].e, COUNTRY_NAMES_EN[cc]]);
   return index.get(countryKey(country));
 }
 
@@ -105,13 +114,19 @@ export function lookupCountry(country: string): WorldCountry | undefined {
 }
 
 /**
- * The dataset's name for a country (Natural Earth, in French), for when the
- * content wrote none — else the code itself. The journal's spelling always wins
- * over the dataset's: the content writes « Việt Nam », Natural Earth « Viêt Nam »,
- * and the journal is right — place names keep their language and their
- * diacritics. Callers therefore pass their own name first:
- * `place.country ?? countryLabel(place.countryCode)`.
+ * The dataset's name for a country, in the reading language, for when the
+ * content wrote none — else the code itself. French comes with the outlines
+ * (Natural Earth, so it needs `@atlas-gourmand/ui/world-map`); English is CLDR's
+ * (`country-names.generated.ts`, always there). The pseudo-locale reads French.
+ *
+ * The journal's spelling always wins over the dataset's: the content writes
+ * « Việt Nam », Natural Earth « Viêt Nam », CLDR “Vietnam”, and the journal is
+ * right — place names keep their language and their diacritics. Callers
+ * therefore pass their own name first:
+ * `place.country ?? countryLabel(place.countryCode, locale)`.
  */
-export function countryLabel(countryCode: string): string {
-  return registry[countryCode.toLowerCase()]?.n ?? countryCode;
+export function countryLabel(countryCode: string, locale: Locale = "fr"): string {
+  const cc = countryCode.toLowerCase();
+  if (langOf(locale) === "en") return COUNTRY_NAMES_EN[cc] ?? registry[cc]?.e ?? countryCode;
+  return registry[cc]?.n ?? countryCode;
 }

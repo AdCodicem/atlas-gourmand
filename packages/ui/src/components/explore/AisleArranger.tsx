@@ -7,10 +7,12 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
+import { useUiTranslation } from "../../i18n/i18n";
 import { useBrowserLayoutEffect } from "../core/useLayoutEffect";
 import {
   fileLine,
   homeShelf,
+  isZone,
   moveLine,
   moveShelf,
   moveZone,
@@ -101,6 +103,15 @@ export function AisleArranger({
   const [drag, setDrag] = useState<Drag | null>(null);
   const [menu, setMenu] = useState<string | null>(null);
   const [said, say] = useState("");
+  const { t, lang, locale, grammar } = useUiTranslation();
+  const nameOf = (shelf: Stand) => shelfLabel(shelf, locale);
+  // A shelf named inside a sentence. French writes it in lower case (« rangé en fruits et
+  // légumes »); English lowers an aisle but keeps a zone's capitals, a proper noun ("filed
+  // under Southeast Asia").
+  const inText = (shelf: Stand) =>
+    lang === "fr" || !isZone(shelf) ? nameOf(shelf).toLocaleLowerCase(grammar.intl) : nameOf(shelf);
+  const position = (name: string, at: number, total: number) =>
+    t("aisleArranger.position", { name, position: at, total });
   const root = useRef<HTMLDivElement>(null);
   const start = useRef<{
     x: number;
@@ -352,14 +363,10 @@ export function AisleArranger({
   const dropShelf = (d: Drag) => {
     const order = insertAt(without(layout.order, d.id) as Shelf[], d.slot ?? 0, d.id as Shelf);
     const next = setShelfOrder(layout, order);
-    change(
-      next,
-      `${shelfLabel(d.id as Shelf)} : ${order.indexOf(d.id as Shelf) + 1} sur ${order.length}`,
-      {
-        grip: "shelf",
-        id: d.id,
-      },
-    );
+    change(next, position(nameOf(d.id as Shelf), order.indexOf(d.id as Shelf) + 1, order.length), {
+      grip: "shelf",
+      id: d.id,
+    });
   };
 
   const dropZone = (d: Drag) => {
@@ -367,7 +374,7 @@ export function AisleArranger({
     const order = insertAt(without(present, d.id) as WorldZone[], d.slot ?? 0, d.id as WorldZone);
     change(
       setZoneOrder(layout, order),
-      `${shelfLabel(d.id as WorldZone)} : ${order.indexOf(d.id as WorldZone) + 1} sur ${order.length}`,
+      position(nameOf(d.id as WorldZone), order.indexOf(d.id as WorldZone) + 1, order.length),
       {
         grip: "zone",
         id: d.id,
@@ -398,8 +405,13 @@ export function AisleArranger({
       change(
         fileLine(layout, line, shelf, refs),
         moved
-          ? `${name} : rangé en ${shelfLabel(shelf).toLowerCase()}, ${refs.indexOf(d.id) + 1} sur ${refs.length}`
-          : `${name} : ${list.slice(0, slot).length + 1} sur ${list.length + 1}`,
+          ? t("aisleArranger.filedAt", {
+              name,
+              shelf: inText(shelf),
+              position: refs.indexOf(d.id) + 1,
+              total: refs.length,
+            })
+          : position(name, list.slice(0, slot).length + 1, list.length + 1),
         { grip: "line", id: d.id },
       );
     } else if (d.over && d.over !== shelfOf(line, layout)) {
@@ -407,7 +419,7 @@ export function AisleArranger({
       setUnfolded((u) => new Set(u).add(d.over!));
       change(
         fileLine(layout, line, d.over, refs),
-        `${name} : rangé en ${shelfLabel(d.over).toLowerCase()}`,
+        t("aisleArranger.filed", { name, shelf: inText(d.over) }),
         {
           grip: "line",
           id: d.id,
@@ -435,14 +447,14 @@ export function AisleArranger({
     if (kind === "shelf") {
       const next = moveShelf(layout, id as Shelf, delta);
       const i = next.order.indexOf(id as Shelf);
-      change(next, `${shelfLabel(id as Shelf)} : ${i + 1} sur ${next.order.length}`, focus);
+      change(next, position(nameOf(id as Shelf), i + 1, next.order.length), focus);
     } else if (kind === "zone") {
       const present = presentZones();
       const next = moveZone(layout, present, id as WorldZone, delta);
       const order = next.zoneOrder.filter((z) => present.includes(z));
       change(
         next,
-        `${shelfLabel(id as WorldZone)} : ${order.indexOf(id as WorldZone) + 1} sur ${order.length}`,
+        position(nameOf(id as WorldZone), order.indexOf(id as WorldZone) + 1, order.length),
         focus,
       );
     } else {
@@ -456,7 +468,7 @@ export function AisleArranger({
       ).filter((l) => !zonedShelf(shelf, next) || l.zone === line.zone);
       change(
         next,
-        `${line.name} : ${list.findIndex((l) => l.ref === id) + 1} sur ${list.length}`,
+        position(line.name, list.findIndex((l) => l.ref === id) + 1, list.length),
         focus,
       );
     }
@@ -497,10 +509,14 @@ export function AisleArranger({
       return;
     }
     setUnfolded((u) => new Set(u).add(to));
-    change(fileLine(layout, line, to), `${line.name} : rangé en ${shelfLabel(to).toLowerCase()}`, {
-      grip: "line",
-      id: line.ref,
-    });
+    change(
+      fileLine(layout, line, to),
+      t("aisleArranger.filed", { name: line.name, shelf: inText(to) }),
+      {
+        grip: "line",
+        id: line.ref,
+      },
+    );
   };
 
   /* ----- Rendering ----- */
@@ -559,7 +575,7 @@ export function AisleArranger({
           type="button"
           className={styles.grip}
           data-grip={`line:${line.ref}`}
-          aria-label={`Déplacer ${line.name}. Flèches haut et bas pour le ranger dans le rayon ; glisser pour le changer de place ou de rayon.`}
+          aria-label={t("aisleArranger.gripLine", { name: line.name })}
           onPointerDown={(e) => onGripDown(e, "line", line.ref)}
           onKeyDown={(e) => onGripKey(e, "line", line.ref)}
         >
@@ -567,22 +583,22 @@ export function AisleArranger({
         </button>
         <span className={styles.lineText}>
           <LineText line={line} />
-          {moved && <span className={styles.moved}>rangé ici par toi</span>}
+          {moved && <span className={styles.moved}>{t("aisleArranger.movedHere")}</span>}
         </span>
         {moved && home && (
           <button
             type="button"
             className={styles.iconButton}
-            title={`Remettre à sa place : ${shelfLabel(home).toLowerCase()}`}
-            aria-label={`Remettre ${line.name} à sa place : ${shelfLabel(home).toLowerCase()}`}
+            title={t("aisleArranger.putBack", { shelf: inText(home) })}
+            aria-label={t("aisleArranger.putBackLabel", { name: line.name, shelf: inText(home) })}
             onClick={() => {
               const back = unfileLine(layout, line);
               const there = standOf(line, back);
               change(
                 back,
                 there === "others"
-                  ? `${line.name} : de retour dans « autres », son rayon n'est pas dans ce magasin`
-                  : `${line.name} : de retour en ${shelfLabel(there).toLowerCase()}`,
+                  ? t("aisleArranger.backOthers", { name: line.name })
+                  : t("aisleArranger.backHome", { name: line.name, shelf: inText(there) }),
                 { open: shelfOf(line, layout)! },
               );
             }}
@@ -597,7 +613,7 @@ export function AisleArranger({
             data-swap={line.ref}
             aria-haspopup="menu"
             aria-expanded={menu === line.ref}
-            aria-label={`Changer de rayon : ${line.name}`}
+            aria-label={t("aisleArranger.swap", { name: line.name })}
             onClick={() => setMenu((m) => (m === line.ref ? null : line.ref))}
           >
             <Pen shape="swap" />
@@ -608,7 +624,7 @@ export function AisleArranger({
               ref={menuRef}
               className={styles.menu}
               role="menu"
-              aria-label={`Changer de rayon : ${line.name}`}
+              aria-label={t("aisleArranger.swap", { name: line.name })}
               onKeyDown={(e) => onMenuKey(e, line.ref)}
             >
               {moved && home && (
@@ -620,8 +636,12 @@ export function AisleArranger({
                 >
                   <Pen shape="undo" className={styles.menuSign} />
                   <span>
-                    Remettre à sa place : {shelfLabel(home).toLowerCase()}
-                    {!vis.includes(home) && " (absent d'ici)"}
+                    {t(
+                      vis.includes(home) ? "aisleArranger.putBack" : "aisleArranger.putBackAbsent",
+                      {
+                        shelf: inText(home),
+                      },
+                    )}
                   </span>
                 </button>
               )}
@@ -637,7 +657,7 @@ export function AisleArranger({
                     onClick={() => fileTo(line, shelf)}
                   >
                     <span className={styles.menuNum}>{i + 1}</span>
-                    <span>{shelfLabel(shelf)}</span>
+                    <span>{nameOf(shelf)}</span>
                     {here && <Pen shape="check" className={styles.menuSign} />}
                   </button>
                 );
@@ -667,9 +687,7 @@ export function AisleArranger({
           lineRow,
           linePlaceholder,
         )}
-        {!lines.length && !here && (
-          <li className={styles.nothing}>rien de ton panier dans ce rayon</li>
-        )}
+        {!lines.length && !here && <li className={styles.nothing}>{t("aisleArranger.nothing")}</li>}
       </ul>
     );
   };
@@ -708,14 +726,14 @@ export function AisleArranger({
                     type="button"
                     className={styles.grip}
                     data-grip={`zone:${g.zone}`}
-                    aria-label={`Déplacer ${shelfLabel(g.zone)} dans le rayon. Flèches haut et bas pour la déplacer.`}
+                    aria-label={t("aisleArranger.gripZone", { zone: nameOf(g.zone) })}
                     onPointerDown={(e) => onGripDown(e, "zone", g.zone!)}
                     onKeyDown={(e) => onGripKey(e, "zone", g.zone!)}
                   >
                     <Pen shape="grip" />
                   </button>
                   <span className={styles.zoneSign}>{icon?.(g.zone)}</span>
-                  <span className={styles.zoneName}>{shelfLabel(g.zone)}</span>
+                  <span className={styles.zoneName}>{nameOf(g.zone)}</span>
                 </div>
                 {!lifted && lineList(shelf, g.lines, g.zone)}
               </li>
@@ -759,7 +777,7 @@ export function AisleArranger({
       const count = linesOn(shelf).length;
       const open = unfolded.has(shelf) && !lifted;
       const i = layout.order.indexOf(shelf);
-      const label = shelfLabel(shelf);
+      const label = nameOf(shelf);
       const over = drag?.kind === "line" && drag.over === shelf;
       return (
         <li
@@ -782,7 +800,11 @@ export function AisleArranger({
               type="button"
               className={styles.grip}
               data-grip={`shelf:${shelf}`}
-              aria-label={`Déplacer ${label}, ${i + 1} sur ${layout.order.length}. Flèches haut et bas pour le déplacer.`}
+              aria-label={t("aisleArranger.gripShelf", {
+                shelf: label,
+                position: i + 1,
+                total: layout.order.length,
+              })}
               onPointerDown={(e) => onGripDown(e, "shelf", shelf)}
               onKeyDown={(e) => onGripKey(e, "shelf", shelf)}
             >
@@ -804,20 +826,20 @@ export function AisleArranger({
                 <span className={styles.name}>{label}</span>
                 <span className={styles.count}>
                   {hidden
-                    ? "absent de ce magasin"
+                    ? t("aisleArranger.absent")
                     : count
-                      ? `${count} article${count > 1 ? "s" : ""}`
-                      : "rien à prendre"}
+                      ? t("aisleArranger.items", { count })
+                      : t("aisleArranger.nothingToTake")}
                 </span>
               </span>
             </button>
             <button
               type="button"
               className={styles.iconButton}
-              aria-label={`Monter ${label}`}
+              aria-label={t("aisleArranger.up", { shelf: label })}
               disabled={i === 0}
               onClick={() =>
-                change(moveShelf(layout, shelf, -1), `${label} : ${i} sur ${layout.order.length}`)
+                change(moveShelf(layout, shelf, -1), position(label, i, layout.order.length))
               }
             >
               <Pen shape="up" />
@@ -825,13 +847,10 @@ export function AisleArranger({
             <button
               type="button"
               className={styles.iconButton}
-              aria-label={`Descendre ${label}`}
+              aria-label={t("aisleArranger.down", { shelf: label })}
               disabled={i === layout.order.length - 1}
               onClick={() =>
-                change(
-                  moveShelf(layout, shelf, 1),
-                  `${label} : ${i + 2} sur ${layout.order.length}`,
-                )
+                change(moveShelf(layout, shelf, 1), position(label, i + 2, layout.order.length))
               }
             >
               <Pen shape="down" />
@@ -840,11 +859,11 @@ export function AisleArranger({
               type="button"
               className={styles.iconButton}
               aria-pressed={hidden}
-              aria-label={`${hidden ? "Remettre dans ce magasin" : "Absent de ce magasin"} : ${label}`}
+              aria-label={t(hidden ? "aisleArranger.show" : "aisleArranger.hide", { shelf: label })}
               onClick={() =>
                 change(
                   toggleShelf(layout, shelf),
-                  `${label} : ${hidden ? "remis dans ce magasin" : "absent de ce magasin"}`,
+                  t(hidden ? "aisleArranger.shown" : "aisleArranger.hidden", { shelf: label }),
                 )
               }
             >
@@ -878,7 +897,7 @@ export function AisleArranger({
       {onReset && (
         <p className={styles.foot}>
           <button type="button" className={styles.reset} onClick={onReset}>
-            Remettre ce magasin comme au départ
+            {t("aisleArranger.reset")}
           </button>
         </p>
       )}

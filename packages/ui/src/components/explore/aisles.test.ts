@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   AISLES,
+  AISLE_LABELS,
   OTHERS,
   WORLD_ZONES,
+  ZONE_LABELS,
+  aisleLabel,
   fileLine,
   homeShelf,
   moveLine,
@@ -19,7 +22,9 @@ import {
   unfileLine,
   walk,
   zoneGroups,
+  zoneLabel,
 } from "./aisles";
+import { isPseudo, PSEUDO } from "../../i18n/pseudo";
 import { addToBasket } from "./basket";
 import { DEMO_PANTRY } from "../recipe/scaling";
 
@@ -101,6 +106,28 @@ describe("where a line goes", () => {
     expect(shelfLabel("world")).toBe("Produits du monde");
     expect(shelfLabel("south-america")).toBe("Amérique du Sud");
     expect(shelfLabel(OTHERS)).toBe("Autres");
+  });
+
+  it("names a shelf in the reader's language", () => {
+    expect(shelfLabel("world", "en")).toBe("World foods");
+    expect(shelfLabel("south-america", "en")).toBe("South America");
+    expect(shelfLabel(OTHERS, "en")).toBe("Other");
+    expect(aisleLabel("spices", "en")).toBe("Spices, salt and pepper");
+    expect(zoneLabel("caribbean", "en")).toBe("Caribbean");
+    expect(isPseudo(shelfLabel("produce", PSEUDO))).toBe(true);
+  });
+
+  it("names every aisle and zone in every language, French by default", () => {
+    for (const a of AISLES) {
+      expect(aisleLabel(a)).toBe(AISLE_LABELS[a]);
+      expect(aisleLabel(a, "en")).not.toBe(`aisles.${a}`);
+    }
+    for (const z of WORLD_ZONES) {
+      expect(zoneLabel(z)).toBe(ZONE_LABELS[z]);
+      expect(zoneLabel(z, "en")).not.toBe(`aisles.zones.${z}`);
+    }
+    expect(AISLE_LABELS.produce).toBe("Fruits et légumes");
+    expect(ZONE_LABELS["east-asia"]).toBe("Asie de l'Est");
   });
 });
 

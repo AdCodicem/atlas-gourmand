@@ -1,5 +1,8 @@
+import type { ReactElement } from "react";
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
+import { I18nextProvider } from "react-i18next";
+import { createUiI18n } from "../../i18n/i18n";
 import { Polaroid } from "./Polaroid";
 
 describe("Polaroid", () => {
@@ -189,6 +192,41 @@ describe("Polaroid", () => {
       expect(clip?.getAttribute("aria-hidden")).toBe("true");
       expect(clip?.querySelector("svg")).toBeTruthy();
       expect(clip?.parentElement?.tagName).toBe("FIGURE");
+    });
+  });
+
+  describe("languages", () => {
+    const english = (el: ReactElement) =>
+      render(<I18nextProvider i18n={createUiI18n("en")}>{el}</I18nextProvider>).container;
+
+    it("writes the striped placeholder in English on an English page", () => {
+      expect(english(<Polaroid imageNote="bowl, chopsticks, herbs" />).textContent).toBe(
+        "[sketch: bowl, chopsticks, herbs]",
+      );
+      expect(english(<Polaroid />).textContent).toBe("[sketch: photo]");
+      expect(render(<Polaroid />).container.textContent).toBe("[croquis : photo]");
+    });
+
+    it("leans the same way in every language when given a seed", () => {
+      const lean = (c: Element) => ({
+        caption: c.querySelector<HTMLElement>("figcaption > span")?.style.transform,
+        fasteners: Array.from(c.querySelectorAll<HTMLElement>("[data-attach]")).map(
+          (a) => a.style.transform,
+        ),
+      });
+      const fr = render(
+        <Polaroid caption="marché de Fès" attach="tape" attachAt="corners" seed="fez-souk" />,
+      ).container;
+      const en = english(
+        <Polaroid caption="Fez market" attach="tape" attachAt="corners" seed="fez-souk" />,
+      );
+      expect(lean(fr).caption).toMatch(/^rotate\(calc\(/);
+      expect(lean(fr).fasteners).toHaveLength(2);
+      expect(lean(en)).toEqual(lean(fr));
+      // The seed is the only input: without it, the words decide.
+      expect(lean(english(<Polaroid caption="Fez market" />)).caption).not.toBe(
+        lean(render(<Polaroid caption="marché de Fès" />).container).caption,
+      );
     });
   });
 });

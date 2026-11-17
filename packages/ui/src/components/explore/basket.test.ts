@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { addToBasket, formatLine, removeFromBasket, type Batch } from "./basket";
+import {
+  addToBasket,
+  formatLine,
+  relabelBasket,
+  removeFromBasket,
+  type Batch,
+  type BasketLine,
+} from "./basket";
 import { DEMO_PANTRY, type Ingredient, type Pantry } from "../recipe/scaling";
+import { grammarOf } from "../../i18n/grammar";
 
 const opts = { pantry: DEMO_PANTRY };
 /** What gets written on a line, flattened for the assertion. */
@@ -274,5 +282,86 @@ describe("addToBasket — preparations", () => {
       [{ ref: "garlic-vinegar", name: "dấm tỏi", qty: 2, unit: "tbsp" }],
     );
     expect(written(basket, "garlic-vinegar")).toMatchObject({ qty: "2 c. à s.", name: "dấm tỏi" });
+  });
+});
+
+/** The same foodstuffs, as the English catalog names them. */
+const EN_PANTRY: Pantry = {
+  "banh-pho-noodles": { name: "bánh phở rice noodles", aisle: "world", zone: "southeast-asia" },
+  "fish-sauce": { name: "fish sauce", aisle: "world", zone: "southeast-asia" },
+  "birds-eye-chili": { name: "bird’s eye chili", aisle: "produce", zone: "southeast-asia" },
+  egg: { name: "egg", aisle: "dairy", caliber: true },
+  lime: { name: "lime", aisle: "produce" },
+};
+const en = grammarOf("en");
+const writtenIn = (line: BasketLine) => {
+  const { amounts, name } = formatLine(line, en);
+  return `${amounts.map((a) => (a.unit ? `${a.qty} ${a.unit}` : a.qty)).join(" + ")} ${name}`;
+};
+
+describe("the basket in another language", () => {
+  it("writes a line by the reader's grammar", () => {
+    const basket = addToBasket(
+      [],
+      [
+        { ref: "banh-pho-noodles", qty: 1500, unit: "g" },
+        { ref: "fish-sauce", qty: 1.5, unit: "tbsp" },
+        { ref: "lime", qty: 2 },
+        { ref: "egg", qty: 1.33 },
+      ],
+      { pantry: EN_PANTRY },
+    );
+    expect(basket.map(writtenIn)).toEqual([
+      "1.5 kg bánh phở rice noodles",
+      "1 ½ tbsp fish sauce",
+      "2 limes",
+      "1 large egg",
+    ]);
+  });
+
+  it("relabels every line from the other language's pantry, quantities untouched", () => {
+    const fr = addToBasket(
+      addToBasket(
+        [],
+        [
+          { ref: "birds-eye-chili", qty: 3 },
+          { ref: "egg", qty: 1.33, note: "bien frais" },
+          { ref: "lime", qty: 2, note: "bien mûr" },
+          { ref: "garlic-vinegar", name: "dấm tỏi", qty: 2, unit: "tbsp" },
+        ],
+        opts,
+      ),
+      [{ ref: "lime", qty: 1, note: "très mûr" }],
+      opts,
+    );
+    const notes: Record<string, string> = {
+      "bien frais": "very fresh",
+      "bien mûr": "nice and ripe",
+      "très mûr": "nice and ripe",
+    };
+    const relabeled = relabelBasket(fr, EN_PANTRY, (n) => notes[n] ?? n);
+    expect(relabeled.map(writtenIn)).toEqual([
+      // French spells this plural by hand (« piments oiseau »): English agrees by its own rule
+      "3 bird’s eye chilies",
+      "1 large egg",
+      "3 limes",
+      // a foodstuff the other pantry doesn't know keeps its words
+      "2 tbsp dấm tỏi",
+    ]);
+    // two criteria that read the same in English make one note
+    expect(relabeled.map((l) => l.notes)).toEqual([[], ["very fresh"], ["nice and ripe"], []]);
+    expect(relabeled.map((l) => [l.amounts, l.aisle, l.zone])).toEqual(
+      fr.map((l) => [l.amounts, l.aisle, l.zone]),
+    );
+    // the basket is a value: the French one is left as it was
+    expect(fr[0]).toMatchObject({ name: "piment oiseau", plural: "piments oiseau" });
+    expect(fr[2].notes).toEqual(["bien mûr", "très mûr"]);
+  });
+
+  it("comes back to its first words from the first pantry", () => {
+    const fr = addToBasket([], [{ ref: "birds-eye-chili", qty: 3 }], opts);
+    const back = relabelBasket(relabelBasket(fr, EN_PANTRY), DEMO_PANTRY);
+    expect(back).toEqual(fr);
+    expect(written(back, "birds-eye-chili")).toMatchObject({ qty: "3", name: "piments oiseau" });
   });
 });

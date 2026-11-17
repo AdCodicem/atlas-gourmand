@@ -6,6 +6,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
+import { useUiTranslation } from "../../i18n/i18n";
 import { formatClock, parseClock } from "./timers";
 import styles from "./TimerDial.module.css";
 
@@ -18,9 +19,10 @@ import styles from "./TimerDial.module.css";
  * read it like a clock: the long one the minutes, the short one the hours on a twelve-hour turn.
  * The ring is shaded in passport blue, pale at zero and deeper with every hour wound on — the
  * ring underneath is the hour already full. Then a row « −15 −1 [time] +1 +15 » (minutes), the
- * field in the middle reading « 1:05:00 », « 45:00 », « 25 » (minutes) or « 1h30 ». Then
- * « Annuler » and « Valider » — in ink, never vermilion: the step's « C'est fait » is the
- * page's one primary button.
+ * field in the middle reading « 1:05:00 », « 45:00 », « 25 » (minutes), « 1h30 » or "1h 30m".
+ * Then « Annuler » and « Valider » ("Cancel", "Set") — in ink, never vermilion: the step's
+ * « C'est fait » is the page's one primary button. Every word comes from the `ui` catalog
+ * (`timerDial.*`), in the language of the app's i18next instance.
  *
  * The panel only: the parent lays it in its dialog (a sheet on a phone, a card on a tablet)
  * and applies the time to the timer (`setTimerRemaining`). The draft stays inside until
@@ -30,7 +32,7 @@ import styles from "./TimerDial.module.css";
 export interface TimerDialProps {
   /** The time left when it opens, in seconds */
   value: number;
-  /** The step the timer belongs to (« Le bouillon »), under the title */
+  /** The step the timer belongs to (« Le bouillon »), in the page's language, under the title */
   step?: string;
   onApply: (seconds: number) => void;
   onCancel: () => void;
@@ -81,6 +83,7 @@ const snap = (sec: number) => {
 };
 
 export function TimerDial({ value, step, onApply, onCancel, className, style }: TimerDialProps) {
+  const { t } = useUiTranslation();
   const uid = useId();
   const [draft, setDraftState] = useState(() => Math.max(0, Math.min(MAX, Math.round(value))));
   const [text, setText] = useState(() => formatClock(value));
@@ -166,14 +169,14 @@ export function TimerDial({ value, step, onApply, onCancel, className, style }: 
       <div className={styles.head}>
         <div className={styles.titles}>
           <h2 className={styles.title} id={`${uid}-title`}>
-            Ajuster le minuteur
+            {t("timerDial.title")}
           </h2>
           {step && <p className={styles.stepName}>{step}</p>}
         </div>
         <button
           type="button"
           className={styles.close}
-          aria-label="Fermer sans changer"
+          aria-label={t("timerDial.close")}
           onClick={onCancel}
         >
           <svg
@@ -239,7 +242,7 @@ export function TimerDial({ value, step, onApply, onCancel, className, style }: 
         <circle cx={hx} cy={hy} r={13} className={styles.handle} style={{ stroke: shade(draft) }} />
       </svg>
 
-      <div className={styles.row} role="group" aria-label="Ajuster les minutes">
+      <div className={styles.row} role="group" aria-label={t("timerDial.minutes")}>
         {[-15, -1].map((d) => (
           <button
             key={d}
@@ -249,14 +252,14 @@ export function TimerDial({ value, step, onApply, onCancel, className, style }: 
             onClick={() => setDraft(draft + d * 60)}
           >
             {/* Named by what it shows, « −15 min »: the unit sits under the number. */}−{-d}{" "}
-            <span className={styles.unit}>min</span>
+            <span className={styles.unit}>{t("timerDial.minuteUnit")}</span>
           </button>
         ))}
         <input
           type="text"
           className={styles.field}
-          aria-label="Temps restant, à taper en h:mm:ss"
-          placeholder="h:mm:ss"
+          aria-label={t("timerDial.field")}
+          placeholder={t("timerDial.placeholder")}
           autoComplete="off"
           value={text}
           onChange={(e) => {
@@ -273,17 +276,17 @@ export function TimerDial({ value, step, onApply, onCancel, className, style }: 
             className={styles.step}
             onClick={() => setDraft(draft + d * 60)}
           >
-            +{d} <span className={styles.unit}>min</span>
+            +{d} <span className={styles.unit}>{t("timerDial.minuteUnit")}</span>
           </button>
         ))}
       </div>
 
       <div className={styles.actions}>
         <button type="button" className={styles.cancel} onClick={onCancel}>
-          Annuler
+          {t("timerDial.cancel")}
         </button>
         <button type="button" className={styles.apply} onClick={() => onApply(draft)}>
-          Valider
+          {t("timerDial.apply")}
         </button>
       </div>
     </div>

@@ -1,1 +1,281 @@
-{}
+{
+  "senses": {
+    "choice": "Ou",
+    "fallback": "À défaut",
+    "diet": "Pour un régime",
+    "taste": "Selon ton goût"
+  },
+  "cookTimer": {
+    "group": "Minuteur",
+    "groupOf": "Minuteur : {{label}}",
+    "adjust": "Ajuster le minuteur, {{time}}",
+    "snooze": "Encore 1 minute",
+    "snoozeSign": "+1",
+    "pause": "Mettre en pause",
+    "resume": "Reprendre",
+    "reset": "Remettre le minuteur à zéro",
+    "resetTitle": "Remettre à zéro",
+    "stop": "Arrêter le minuteur"
+  },
+  "timerDial": {
+    "title": "Ajuster le minuteur",
+    "close": "Fermer sans changer",
+    "minutes": "Ajuster les minutes",
+    "minuteUnit": "min",
+    "field": "Temps restant, à taper en h:mm:ss",
+    "placeholder": "h:mm:ss",
+    "cancel": "Annuler",
+    "apply": "Valider"
+  },
+  "ingredientList": {
+    "recipe": "La recette",
+    "optionType": "{{type}} :",
+    "optional": "facultatif",
+    "removed": "(retiré)",
+    "count_one": "{{count}} ingrédient",
+    "count_other": "{{count}} ingrédients",
+    "remove": "Retirer : {{name}}",
+    "restore": "Rajouter : {{name}}",
+    "otherChoices": "Autres choix pour : {{name}}"
+  },
+  "portionCalculator": {
+    "label": "Explorateurs à table",
+    "fewer": "Moins",
+    "more": "Plus",
+    "unit_one": "pers.",
+    "unit_other": "pers."
+  },
+  "stampAction": {
+    "prompt": "Tu l'as faite ?",
+    "label": "Tamponner mon carnet",
+    "tasted": "goûtée le {{date}}"
+  },
+  "storyCard": {
+    "title": "Carnet de route"
+  },
+  "recipeCard": {
+    "placeholder": "[croquis : {{note}}]",
+    "cooked": "fait !"
+  },
+  "recipeMention": {
+    "placeholder": "[croquis : {{note}}]"
+  },
+  "waypoint": {
+    "eyebrow": "D'où ça vient"
+  },
+  "conversion": {
+    "units": {
+      "g": {
+        "label": "g",
+        "name": "gramme"
+      },
+      "kg": {
+        "label": "kg",
+        "name": "kilogramme"
+      },
+      "ml": {
+        "label": "ml",
+        "name": "millilitre"
+      },
+      "cl": {
+        "label": "cl",
+        "name": "centilitre"
+      },
+      "dl": {
+        "label": "dl",
+        "name": "décilitre"
+      },
+      "l": {
+        "label": "l",
+        "name": "litre"
+      },
+      "tsp": {
+        "label": "c. à c.",
+        "name": "cuillère à café"
+      },
+      "dessert-spoon": {
+        "label_one": "c. à dessert",
+        "label_other": "c. à dessert",
+        "name": "cuillère à dessert"
+      },
+      "tbsp": {
+        "label": "c. à s.",
+        "name": "cuillère à soupe"
+      },
+      "us-tsp": {
+        "label": "c. à c. US",
+        "name": "cuillère à café US"
+      },
+      "us-tbsp": {
+        "label": "c. à s. US",
+        "name": "cuillère à soupe US"
+      },
+      "au-tbsp": {
+        "label_one": "c. à s. australienne",
+        "label_other": "c. à s. australiennes",
+        "name": "cuillère à soupe australienne"
+      },
+      "us-cup": {
+        "label_one": "cup US",
+        "label_other": "cups US",
+        "name": "cup américaine"
+      },
+      "metric-cup": {
+        "label_one": "cup métrique",
+        "label_other": "cups métriques",
+        "name": "cup métrique"
+      },
+      "us-fl-oz": {
+        "label": "fl oz US",
+        "name": "once liquide US"
+      },
+      "us-pint": {
+        "label_one": "pint US",
+        "label_other": "pints US",
+        "name": "pint US"
+      },
+      "us-quart": {
+        "label_one": "quart US",
+        "label_other": "quarts US",
+        "name": "quart US"
+      },
+      "us-gallon": {
+        "label_one": "gallon US",
+        "label_other": "gallons US",
+        "name": "gallon US"
+      },
+      "uk-fl-oz": {
+        "label": "fl oz UK",
+        "name": "once liquide UK"
+      },
+      "uk-pint": {
+        "label_one": "pint UK",
+        "label_other": "pints UK",
+        "name": "pint UK"
+      },
+      "uk-quart": {
+        "label_one": "quart UK",
+        "label_other": "quarts UK",
+        "name": "quart UK"
+      },
+      "uk-gallon": {
+        "label_one": "gallon UK",
+        "label_other": "gallons UK",
+        "name": "gallon UK"
+      },
+      "oz": {
+        "label": "oz",
+        "name": "once"
+      },
+      "lb": {
+        "label": "lb",
+        "name": "livre anglaise"
+      },
+      "liqueur-glass": {
+        "label_one": "verre à liqueur",
+        "label_other": "verres à liqueur",
+        "name": "verre à liqueur"
+      },
+      "coffee-cup": {
+        "label_one": "tasse à café",
+        "label_other": "tasses à café",
+        "name": "tasse à café"
+      },
+      "yogurt-pot": {
+        "label_one": "pot de yaourt",
+        "label_other": "pots de yaourt",
+        "name": "pot de yaourt"
+      },
+      "teacup": {
+        "label_one": "tasse à thé",
+        "label_other": "tasses à thé",
+        "name": "tasse à thé"
+      },
+      "mustard-glass": {
+        "label_one": "verre à moutarde",
+        "label_other": "verres à moutarde",
+        "name": "verre à moutarde"
+      },
+      "water-glass": {
+        "label_one": "grand verre",
+        "label_other": "grands verres",
+        "name": "grand verre à eau"
+      },
+      "bowl": {
+        "label_one": "bol",
+        "label_other": "bols",
+        "name": "bol"
+      },
+      "celsius": {
+        "label": "°C",
+        "name": "degré Celsius"
+      },
+      "fahrenheit": {
+        "label": "°F",
+        "name": "degré Fahrenheit"
+      },
+      "thermostat": {
+        "label": "th.",
+        "name": "thermostat"
+      },
+      "gas-mark": {
+        "label": "gas mark",
+        "name": "gas mark britannique"
+      }
+    },
+    "groups": {
+      "metric": "Métrique",
+      "spoons": "Cuillères",
+      "traditional": "Mesures d'autrefois",
+      "us": "États-Unis",
+      "uk": "Royaume-Uni",
+      "au": "Australie",
+      "oven": "Four"
+    },
+    "dialRange": "{{low}}-{{high}}",
+    "betweenPoundsAndOunces": " + "
+  },
+  "unitConverter": {
+    "title": "Convertisseur",
+    "quantity": "Quantité",
+    "from": "De",
+    "to": "Vers",
+    "swap": "Inverser les unités",
+    "food": "Aliment",
+    "noFood": "Aucun aliment",
+    "fan": "Four à chaleur tournante (−{{offset}} °C)",
+    "amountOfFood": "{{amount}} {{food}}",
+    "amountWithFan": "{{amount}}, en chaleur tournante",
+    "colon": " :",
+    "reasons": {
+      "needs-food": "Choisis un aliment : 100 g de farine et 100 g de miel ne prennent pas la même place.",
+      "no-density": "Le carnet ne connaît pas encore la densité de cet aliment.",
+      "out-of-range": "Hors du cadran : aucun four ne se règle jusque-là.",
+      "incompatible": "Une température ne se convertit qu'en température.",
+      "invalid": "Écris une quantité : 100, 1,5, ¾ ou 1 ½.",
+      "unknown-unit": "Cette mesure n'existe pas pour cet aliment."
+    }
+  },
+  "cutGauge": {
+    "shapes": {
+      "cube": "Dé",
+      "stick": "Bâtonnet",
+      "plate": "Plaquette",
+      "bevel": "Morceau en biseau"
+    },
+    "views": {
+      "face": "face",
+      "side": "côté",
+      "edge": "tranche"
+    },
+    "measures": {
+      "section": "section {{measure}}",
+      "side": "côté {{measure}}",
+      "thickness": "épaisseur {{measure}}",
+      "length": "longueur {{measure}}",
+      "angle": "faces à {{angle}}°"
+    },
+    "description": "{{shape}} : {{measures}}",
+    "range": "{{low}} à {{high}} {{unit}}"
+  }
+}

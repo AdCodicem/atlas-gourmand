@@ -10,7 +10,10 @@ const meta: Meta<typeof ExplorerBadge> = {
         component:
           "Gamification badge for the personal journal: one stamp per explored country, a dotted « ? » circle otherwise.\n\n" +
           "The badge takes its cell's width, capped at 132px: in a tight grid (a stamp journal on a " +
-          "phone) it shrinks along with the stamp, and the captions tighten below 104px.",
+          "phone) it shrinks along with the stamp, and the captions tighten below 104px.\n\n" +
+          "**The same badge in every language.** `seed` (the country's code, say) is the only input of the " +
+          "stamp's wear once given, so a badge reads « Maroc » or “Morocco” with the same worn ink; the " +
+          "count under it comes from the `explore` catalog (« 4 recettes goûtées », “4 recipes tasted”).",
       },
     },
   },

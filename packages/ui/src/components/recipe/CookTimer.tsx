@@ -1,11 +1,13 @@
 import type { CSSProperties } from "react";
+import { useUiTranslation } from "../../i18n/i18n";
 import { formatClock, type TimerStatus } from "./timers";
 import styles from "./CookTimer.module.css";
 
 /**
  * A kitchen timer at work, as the cooking mode shows it: the countdown, then its controls,
  * grouped on the right in a fixed order — the first slot pauses or resumes, and offers one more
- * minute once the timer rings; then « remettre à zéro »; then stop.
+ * minute once the timer rings; then « remettre à zéro » ("reset"); then stop. Every word comes
+ * from the `ui` catalog (`cookTimer.*`), in the language of the app's i18next instance.
  *
  * A timer that reached zero blinks, vermilion and paper swapping every half second, until it
  * is stopped or given more time — steady vermilion under `prefers-reduced-motion`. It says so
@@ -23,7 +25,7 @@ export interface CookTimerProps {
   status: TimerStatus;
   /** The duration it was started with, in seconds: the countdown keeps the width of its longest reading */
   duration: number;
-  /** The step it times (« Le bouillon ») — written by the `row` shape */
+  /** The step it times (« Le bouillon »), in the page's language — written by the `row` shape */
   label?: string;
   /** "row" (default): a line of the timers' sheet | "inline": inside the step */
   variant?: "row" | "inline";
@@ -98,6 +100,7 @@ export function CookTimer({
   className,
   style,
 }: CookTimerProps) {
+  const { t } = useUiTranslation();
   const time = status === "ringing" ? "0:00" : formatClock(remaining);
   // The countdown keeps the width of its longest reading, so the controls never move as it ticks.
   const longest = formatClock(Math.max(duration, remaining)).length;
@@ -109,7 +112,7 @@ export function CookTimer({
         data-variant={variant}
         data-status={status}
         role="group"
-        aria-label={label ? `Minuteur : ${label}` : "Minuteur"}
+        aria-label={label ? t("cookTimer.groupOf", { label }) : t("cookTimer.group")}
       >
         {variant === "row" && label && <span className={styles.label}>{label}</span>}
         {onAdjust ? (
@@ -117,7 +120,7 @@ export function CookTimer({
             type="button"
             className={styles.time}
             style={timeStyle}
-            aria-label={`Ajuster le minuteur, ${time}`}
+            aria-label={t("cookTimer.adjust", { time })}
             onClick={onAdjust}
           >
             {time}
@@ -132,32 +135,37 @@ export function CookTimer({
             <button
               type="button"
               className={styles.snooze}
-              aria-label="Encore 1 minute"
-              title="Encore 1 minute"
+              aria-label={t("cookTimer.snooze")}
+              title={t("cookTimer.snooze")}
               onClick={onSnooze}
             >
               <TimerSign />
-              <span aria-hidden="true">+1</span>
+              <span aria-hidden="true">{t("cookTimer.snoozeSign")}</span>
             </button>
           ) : status === "running" ? (
             <button
               type="button"
               className={styles.icon}
-              aria-label="Mettre en pause"
+              aria-label={t("cookTimer.pause")}
               onClick={onPause}
             >
               <PauseSign />
             </button>
           ) : (
-            <button type="button" className={styles.icon} aria-label="Reprendre" onClick={onResume}>
+            <button
+              type="button"
+              className={styles.icon}
+              aria-label={t("cookTimer.resume")}
+              onClick={onResume}
+            >
               <PlaySign />
             </button>
           )}
           <button
             type="button"
             className={styles.icon}
-            aria-label="Remettre le minuteur à zéro"
-            title="Remettre à zéro"
+            aria-label={t("cookTimer.reset")}
+            title={t("cookTimer.resetTitle")}
             onClick={onReset}
           >
             <ResetSign />
@@ -165,7 +173,7 @@ export function CookTimer({
           <button
             type="button"
             className={styles.icon}
-            aria-label="Arrêter le minuteur"
+            aria-label={t("cookTimer.stop")}
             onClick={onStop}
           >
             <StopSign />

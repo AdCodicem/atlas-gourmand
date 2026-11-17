@@ -1,1 +1,32 @@
-{}
+{
+  "breadcrumb": {
+    "label": "Breadcrumb"
+  },
+  "carousel": {
+    "roleDescription": "carousel",
+    "previous": "Previous",
+    "next": "Next",
+    "position": "{{current}} of {{total}}"
+  },
+  "catalogCard": {
+    "titles": {
+      "label": "Technical sheet",
+      "bristol": "Traveler’s inventory"
+    },
+    "name": "{{title}}, {{reference}}"
+  },
+  "peek": {
+    "seeSheet": "See the entry",
+    "seeRecipe": "See the recipe",
+    "preview": "Preview: {{name}}",
+    "sketch": "[sketch: {{subject}}]"
+  },
+  "photo": {
+    "sketch": "[sketch: {{subject}}]",
+    "subject": "photo"
+  },
+  "polaroid": {
+    "sketch": "[sketch: {{subject}}]",
+    "subject": "photo"
+  }
+}

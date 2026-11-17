@@ -46,14 +46,20 @@ const UNCHANGED = new Set(["fish", "sheep", "shrimp", "squid", "deer", "rice", "
 function pluralWord(w: string): string {
   const l = w.toLocaleLowerCase("en");
   if (UNCHANGED.has(l)) return w;
+  // Already plural (« chickpeas », « bean sprouts »): a name the catalog writes in the plural
+  // stays as it is — only a final -ss, -us or -is is a singular's.
+  if (/[^sui]s$/.test(l)) return w;
   if (IRREGULAR[l]) return w.slice(0, 1) + IRREGULAR[l].slice(1);
   if (/[^aeiou]y$/.test(l)) return w.slice(0, -1) + "ies";
   if (/(s|x|z|ch|sh)$/.test(l)) return w + "es";
   return w + "s";
 }
 
-/** English: only exactly one is singular — "1.5 cups", "0.5 cups". */
-const isPlural = (count: number) => count !== 1;
+/**
+ * English: one, or a part of one, is singular — "1 lime", "½ lime", "¾ bunch"; more than one, or
+ * none, is plural — "1 ½ cups", "0 limes".
+ */
+const isPlural = (count: number) => count > 1 || count === 0;
 
 /**
  * Agrees a name to the count. English marks the head noun, which comes last before the first
@@ -79,6 +85,9 @@ export const en: Grammar = {
   pluralName,
   caliber: (larger) => (larger ? "large" : "small"),
   unitLabel: (unit, count) => UNIT_LABELS[unit][isPlural(count) ? 1 : 0],
+  // "¾ cup", "1 ½ cups" — and "0 cups": nothing at all is counted in the plural.
+  isPluralMeasure: isPlural,
+  of: (name) => `of ${name}`,
   decimal: (value, digits = 1) => String(Math.round(value * 10 ** digits) / 10 ** digits),
   list: (items) =>
     items.length < 2

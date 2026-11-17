@@ -1,13 +1,21 @@
 import { describe, expect, it } from "vitest";
+import { grammarOf } from "../../i18n/grammar";
+import { isPseudo, PSEUDO } from "../../i18n/pseudo";
 import {
   convert,
   formatConversion,
   GAS_MARKS,
   groupUnits,
   isMeasureUnit,
+  MEASURE_GROUPS,
   MEASURE_UNITS,
+  measureGroups,
+  measureLabel,
+  measureName,
   parseQty,
+  resolveUnit,
   targetUnits,
+  writeQty,
   type Conversion,
 } from "./conversion";
 import { DEMO_PANTRY } from "./scaling";
@@ -304,5 +312,160 @@ describe("the tables", () => {
 
   it("gas marks climb 25 °F a mark from mark 1", () => {
     for (const [mark, f] of GAS_MARKS) if (mark >= 1) expect(f).toBe(250 + 25 * mark);
+  });
+});
+
+describe("in English", () => {
+  const en = grammarOf("en");
+  /** The result as an English reader sees it. */
+  const readEn = (...args: Parameters<typeof convert>) => {
+    const c = convert(args[0], args[1], args[2], args[3], en);
+    return read(c);
+  };
+  /** The English pantry's words over the demo's structure: content comes in its language. */
+  const enFlour = { ...flour, name: "wheat flour", densityNote: "spooned in and leveled" };
+  const enEgg = {
+    ...egg,
+    name: "egg",
+    measures: egg.measures!.map((m) => ({
+      ...m,
+      label: m.id === "large" ? (["large egg", "large eggs"] as [string, string]) : m.label,
+    })),
+  };
+
+  it("writes decimals with a point and groups thousands with a comma", () => {
+    expect(readEn(1500, "g", "kg")).toBe("1.5 kg");
+    expect(readEn(250, "g", "kg")).toBe("0.25 kg");
+    expect(readEn(1234.4, "g", "g")).toBe("1,234 g");
+    expect(readEn(1, "us-tbsp", "ml")).toBe("14.8 ml");
+    expect(readEn(100, "g", "l", { food: enFlour })).toBe("≈ 0.19 l");
+  });
+
+  it("writes the recipes' spoons as tbsp and tsp", () => {
+    expect(readEn(7.5, "ml", "tbsp")).toBe("½ tbsp");
+    expect(readEn(22.5, "ml", "tbsp")).toBe("1 ½ tbsp");
+    expect(readEn(45, "ml", "tsp")).toBe("9 tsp");
+  });
+
+  it("tops a cup up with spoons — “¾ US cup + 2 tbsp”", () => {
+    const c = convert(207.01, "ml", "us-cup", {}, en);
+    expect(read(c)).toBe("¾ US cup + 2 tbsp");
+    expect(c.ok && c.parts).toEqual([
+      { qty: "¾", unit: "US cup" },
+      { qty: "2", unit: "tbsp" },
+    ]);
+    expect(readEn(49.29, "ml", "us-cup")).toBe("3 tbsp + 1 tsp");
+  });
+
+  it("keeps a measure singular up to one, a fraction included, and plural past it", () => {
+    expect(readEn(80, "ml", "us-cup")).toBe("⅓ US cup");
+    expect(readEn(236.6, "ml", "us-cup")).toBe("1 US cup");
+    expect(readEn(500, "ml", "metric-cup")).toBe("2 metric cups");
+    expect(readEn(354.9, "ml", "us-cup")).toBe("1 ½ US cups");
+    expect(readEn(250, "ml", "yogurt-pot")).toBe("≈ 2 yogurt pots");
+    expect(readEn(1, "uk-pint", "us-pint")).toBe("≈ 1 ¼ US pints");
+  });
+
+  it("writes a pound and its ounces side by side — “1 lb 2 oz”", () => {
+    expect(readEn(510.3, "g", "lb")).toBe("1 lb 2 oz");
+    expect(readEn(907.18, "g", "lb")).toBe("2 lb");
+    expect(readEn(200, "g", "lb")).toBe("0.441 lb");
+  });
+
+  it("reads the oven: a convection oven takes 20 °C off, a French thermostat reads in full", () => {
+    expect(readEn(350, "fahrenheit", "celsius", { fan: true })).toBe("≈ 155 °C");
+    expect(readEn(180, "celsius", "fahrenheit", { fan: true })).toBe("320 °F");
+    expect(readEn(180, "celsius", "thermostat")).toBe("thermostat 6");
+    expect(readEn(195, "celsius", "thermostat")).toBe("thermostat 6–7");
+    expect(readEn(350, "fahrenheit", "gas-mark")).toBe("gas mark 4");
+    expect(readEn(0, "fahrenheit", "celsius")).toBe("≈ −20 °C");
+  });
+
+  it("takes a foodstuff's own measures as the pantry wrote them", () => {
+    expect(readEn(200, "g", "large", { food: enEgg })).toBe("≈ 3 large eggs");
+    expect(readEn(1, "large", "g", { food: enEgg })).toBe("≈ 68 g");
+  });
+
+  it("files the units under English headings", () => {
+    expect(
+      groupUnits(["g", "tbsp", "bowl", "us-cup", "uk-pint", "au-tbsp", "celsius"], en),
+    ).toEqual([
+      ["Metric", ["g"]],
+      ["Spoons", ["tbsp"]],
+      ["Old household measures", ["bowl"]],
+      ["United States", ["us-cup"]],
+      ["United Kingdom", ["uk-pint"]],
+      ["Australia", ["au-tbsp"]],
+      ["Oven", ["celsius"]],
+    ]);
+    expect(measureGroups(en)[0]).toEqual(["metric", "Metric"]);
+  });
+
+  it("names and labels each unit", () => {
+    expect(measureName("us-tbsp", en)).toBe("US tablespoon");
+    expect(measureName("thermostat", en)).toBe("French thermostat");
+    expect(measureLabel("teacup", 2, en)).toBe("teacups");
+    expect(measureLabel("us-cup", 0.75, en)).toBe("US cup");
+    expect(measureLabel("tbsp", 3, en)).toBe("tbsp");
+    expect(resolveUnit("water-glass", undefined, en)?.label).toEqual([
+      "large glass",
+      "large glasses",
+    ]);
+  });
+
+  it("reads a decimal point or a decimal comma, and a comma that groups thousands", () => {
+    expect(parseQty("1.5", en)).toBe(1.5);
+    expect(parseQty("1,5", en)).toBe(1.5);
+    expect(parseQty("1,500", en)).toBe(1500);
+    expect(parseQty("1,250.5", en)).toBe(1250.5);
+    expect(parseQty("12,345,678", en)).toBe(12345678);
+    expect(parseQty("1 000", en)).toBe(1000);
+    expect(parseQty("1 ½", en)).toBe(1.5);
+    expect(parseQty("3/4", en)).toBe(0.75);
+    // a comma that groups nothing is a decimal comma
+    expect(parseQty("0,500", en)).toBe(0.5);
+    expect(parseQty("1,5000", en)).toBe(1.5);
+    expect(parseQty("1,500,5", en)).toBeUndefined();
+  });
+
+  it("writes a typed quantity back with the page's decimal mark", () => {
+    expect(writeQty("1,5", en)).toBe("1.5");
+    expect(writeQty("1,500", en)).toBe("1,500");
+    expect(writeQty("1 ½", en)).toBe("1 ½");
+  });
+});
+
+describe("in French, as before", () => {
+  it("never takes a comma for a thousands separator", () => {
+    expect(parseQty("1,500")).toBe(1.5);
+    expect(writeQty(" 1.5 ")).toBe("1,5");
+  });
+
+  it("keeps the old French table and headings for the callers not migrated yet", () => {
+    expect(MEASURE_UNITS["us-cup"].label).toEqual(["cup US", "cups US"]);
+    expect(MEASURE_UNITS.tbsp.name).toBe("cuillère à soupe");
+    expect(MEASURE_GROUPS.map(([, h]) => h)).toEqual(groupHeadingsFr);
+    expect(measureLabel("teacup", 1.5)).toBe("tasse à thé");
+    expect(measureLabel("teacup", 2)).toBe("tasses à thé");
+  });
+});
+
+const groupHeadingsFr = [
+  "Métrique",
+  "Cuillères",
+  "Mesures d'autrefois",
+  "États-Unis",
+  "Royaume-Uni",
+  "Australie",
+  "Four",
+];
+
+describe("in the pseudo-locale", () => {
+  it("mirrors the units' words and keeps French numbers", () => {
+    const c = convert(1.5, "l", "cl", {}, grammarOf(PSEUDO));
+    expect(c.ok && c.parts[0].qty).toBe("150");
+    const tea = convert(300, "ml", "teacup", {}, grammarOf(PSEUDO));
+    expect(tea.ok && isPseudo(tea.parts[0].unit)).toBe(true);
+    expect(isPseudo(groupUnits(["g"], grammarOf(PSEUDO))[0][0])).toBe(true);
   });
 });

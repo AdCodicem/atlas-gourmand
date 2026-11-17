@@ -14,7 +14,9 @@ const meta: Meta<typeof Stamp> = {
           "10 shapes × 9 inks, a single ink per stamp.\n\n" +
           '**Worn ink**: by default (`worn` / `worn="light"`) the ink is imperfect — uneven pressure from the stamp strike, ' +
           "speckling where the paper absorbs poorly, rough-edged strokes that bleed slightly. Wear is **deterministic**: " +
-          "the seed derives from the country/region, two stamps side by side are never worn the same way but each stamp stays stable " +
+          "it grows from `seed` — a stable id, the region's or the recipe's —, the only input of the wear, the ghost strike, " +
+          "the number and the default code when given, so a stamp is the same in every language; without it, from the printed " +
+          "country/region. Two stamps side by side are never worn the same way, but each stamp stays stable " +
           'across renders. `worn="heavy"` accentuates everything and adds a **ghost double strike** (the stamp bouncing) — keep it ' +
           "for a few hero stamps; `worn={false}` gives the clean render.\n\n" +
           "**Mandatory motif**: every stamp carries a line illustration of the country (internal library — culinary, monument, " +
@@ -27,7 +29,9 @@ const meta: Meta<typeof Stamp> = {
           "complex shapes the text follows the border (arcs inscribed in the hexagon/octagon/diamond, the triangle's slanted sides). " +
           "`radius` sets the corner radius of straight-edged shapes.\n\n" +
           "**Text mix**: the country name stays in the local language (Việt Nam, España); depending on the shape, the " +
-          'region, a made-up visa-style code (`code`, e.g. HAN · VN, `""` to hide it) and a stamp number are added. The ' +
+          'region, a made-up visa-style code (`code`, e.g. HAN · VN — with a `seed`, its first three letters and the ISO code —, `""` to hide it) ' +
+          "and a stamp number (« N° 4821 », “No. 4821” in English) are added. Its accessible name says it is a stamp, in the " +
+          "page's language (« Tampon Việt Nam, Hanoï », “Việt Nam stamp, Hanoi”). The " +
           "site name never appears on a stamp, and a stamp carries **neither a date nor a customs mention** — that space " +
           "belongs to the motif.\n\n" +
           "Always a slight rotation (`tilt`, −3 to 2) when the stamp is laid on a page or a photo; `animate` for " +

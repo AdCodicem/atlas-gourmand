@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { useUiTranslation } from "../../i18n/i18n";
 import { Link } from "./link";
 import styles from "./Breadcrumb.module.css";
 
@@ -23,16 +24,17 @@ export interface Crumb {
 export interface BreadcrumbProps {
   /** The trail, from the widest to the page itself */
   items: Crumb[];
-  /** The navigation's name — default « Fil d'Ariane » */
+  /** The navigation's name — default « Fil d'Ariane », “Breadcrumb” in English (`breadcrumb.label`) */
   label?: string;
   className?: string;
   style?: CSSProperties;
 }
 
-export function Breadcrumb({ items, label = "Fil d'Ariane", className, style }: BreadcrumbProps) {
+export function Breadcrumb({ items, label, className, style }: BreadcrumbProps) {
+  const { t } = useUiTranslation();
   return (
     <nav
-      aria-label={label}
+      aria-label={label ?? t("breadcrumb.label")}
       className={[styles.root, className].filter(Boolean).join(" ")}
       style={style}
     >

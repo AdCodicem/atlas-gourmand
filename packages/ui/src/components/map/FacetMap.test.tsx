@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { I18nextProvider } from "react-i18next";
+import { createUiI18n } from "../../i18n/i18n";
 import { FacetMap } from "./FacetMap";
 import { registerWorldMap } from "./geo";
 import { WORLD_COUNTRIES } from "../../world-map";
@@ -34,5 +36,27 @@ describe("FacetMap", () => {
       />,
     );
     expect(container.querySelectorAll("span[style*='left']")).toHaveLength(1);
+  });
+
+  it("keeps its paper still while the selection changes, given a seed", () => {
+    const folds = (c: HTMLElement) =>
+      (c.querySelector("[role='img']") as HTMLElement).style.getPropertyValue("--fold-2");
+    const { container, rerender } = render(
+      <FacetMap countries={["TH"]} label="Carte : Thaïlande" seed="search" />,
+    );
+    const before = folds(container);
+    rerender(
+      <FacetMap countries={["TH", "VN"]} label="Carte : Thaïlande, Việt Nam" seed="search" />,
+    );
+    expect(folds(container)).toBe(before);
+    // Without one, the codes kept seed it — they are the same in every language.
+    rerender(
+      <I18nextProvider i18n={createUiI18n("en")}>
+        <FacetMap countries={["TH"]} label="Map: Thailand" />
+      </I18nextProvider>,
+    );
+    const english = folds(container);
+    rerender(<FacetMap countries={["TH"]} label="Carte : Thaïlande" />);
+    expect(folds(container)).toBe(english);
   });
 });

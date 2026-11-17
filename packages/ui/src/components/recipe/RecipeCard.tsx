@@ -4,29 +4,32 @@ import { Tag, type TagInk } from "../core/Tag";
 import { Link } from "../core/link";
 import { useHeadingLevel, type HeadingLevel } from "../core/heading";
 import { imageAttrs, warnMissingAlt, type ImageSource } from "../core/image";
+import { useUiTranslation } from "../../i18n/i18n";
 import styles from "./RecipeCard.module.css";
 
 /**
  * Listing recipe card — sketch + overhanging visa stamp. With `href` the whole card is one link
  * (drawn by the app's router, see `LinkProvider`) whose title is a heading at its `Section`'s
- * level; `onClick` alone makes it a button, and a button can't hold a heading.
+ * level; `onClick` alone makes it a button, and a button can't hold a heading. Its own words (the
+ * « [croquis : …] » placeholder, the « fait ! » mark) come from the `ui` catalog (`recipeCard.*`),
+ * in the reader's language; everything else is content, already in the page's language.
  * @startingPoint section="Recipe" subtitle="Listing card with a stamp" viewport="360x330"
  */
 export interface RecipeCardProps {
-  /** Dish name — its French name when French has one, otherwise its own, diacritics respected */
+  /** Dish name — its name in the page's language when that language has one, otherwise its own, diacritics respected */
   title: string;
   /**
    * A small-capitals line above the title, saying what the card belongs to — a declination
    * standing for its family in the search: « Décline le phở bò ».
    */
   kicker?: ReactNode;
-  /** BCP 47 language of the title when it isn't French (« vi », « ko-Latn ») */
+  /** BCP 47 language of the title when it isn't the page's (« vi », « ko-Latn ») */
   lang?: string;
   /** The name in its own script, under the title, when that script differs (« 비빔밥 ») */
   native?: string;
   /** BCP 47 language of `native` */
   nativeLang?: string;
-  /** Short French description */
+  /** Short description, in the page's language */
   subtitle?: string;
   /** The stamp country's identity: ISO 3166-1 alpha-2 code, any case (« VN ») */
   countryCode: string;
@@ -53,8 +56,13 @@ export interface RecipeCardProps {
   imageNote?: string;
   /** More at the end of the meta line — times, cost, heat, ease written by the page */
   meta?: ReactNode;
-  /** Recipe already cooked — handwritten « fait ! » (done!) mark in the sketch's free corner */
+  /** Recipe already cooked — handwritten « fait ! » ("done!") mark in the sketch's free corner */
   cooked?: boolean;
+  /**
+   * The only input of the stamp's wear and « N° » when given — the recipe's id, so the card's stamp
+   * is the same in every language; absent, they derive from the printed country/region.
+   */
+  seed?: string;
   /** The recipe's page — the card becomes a link a crawler follows */
   href?: string;
   /** Runs on a click — alone (no `href`), the card is a button */
@@ -88,8 +96,10 @@ export function RecipeCard({
   href,
   onClick,
   headingLevel,
+  seed,
   style,
 }: RecipeCardProps) {
+  const { t } = useUiTranslation();
   const level = useHeadingLevel(headingLevel);
   useEffect(() => warnMissingAlt("RecipeCard", image, imageAlt), [image, imageAlt]);
   // A link holds a heading; a button holds phrasing content only.
@@ -102,10 +112,10 @@ export function RecipeCard({
         ) : (
           // The placeholder names a drawing that doesn't exist yet: not part of the link's name.
           <span className={styles.ph} aria-hidden="true">
-            [croquis : {imageNote || title}]
+            {t("recipeCard.placeholder", { note: imageNote || title })}
           </span>
         )}
-        {cooked && <span className={styles.done}>fait !</span>}
+        {cooked && <span className={styles.done}>{t("recipeCard.cooked")}</span>}
         <span className={styles.stamp}>
           <Stamp
             countryCode={countryCode}
@@ -115,6 +125,7 @@ export function RecipeCard({
             shape={stampShape}
             size={stampShape === "round" || stampShape === "hex" ? 84 : 110}
             tilt={-4}
+            seed={seed}
           />
         </span>
       </div>

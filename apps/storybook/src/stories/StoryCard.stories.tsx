@@ -23,8 +23,13 @@ const meta: Meta<typeof StoryCard> = {
           'An object "pasted into the journal" just like the Polaroid: it tilts (`tilt`, ' +
           "deterministic by default) and accepts a fastener (`attach`) — tape, staple, pushpin, " +
           "or a paperclip gripping the sheet's edge and sticking out a third of its length. The tear, the creases and " +
-          "the tilt derive from a seed drawn from the title and the place — the same note always crumples " +
-          "the same way, never random from one render to the next.\n\n" +
+          "the tilt derive from a seed — `seed` when given, else the title and the place — the same note always " +
+          "crumples the same way, never random from one render to the next. Give it a stable `seed` (the " +
+          "recipe's id): it is then the only input of the tear, the creases, the tilt and the fastener's angle, " +
+          "so the sheet is identical in every language. Without one, the default title seeds as « Carnet de " +
+          "route » in every language, so an untitled note tears alike in French and in English.\n\n" +
+          "The default title, « Carnet de route », comes from the `ui` catalog (`storyCard.title`): “Travel " +
+          "journal” in English. The story and the place are content, in the page's language.\n\n" +
           "The crumple, like the fasteners, falls under the pasted-objects rule: only the " +
           'photoreal material of an object pasted into the journal escapes "no gradients, no ' +
           'transparency" — here, SVG lighting multiplied over the paper. It never extends ' +

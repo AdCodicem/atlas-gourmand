@@ -63,6 +63,13 @@ function pluralWord(w: string): string {
 const isPlural = (count: number) => count >= 2;
 
 /**
+ * What elides « de »: a vowel, and the mute h of the few foodstuffs that have one (« d'huile »,
+ * « d'herbes »). An aspirated h keeps its « de » (« de haricots », « de hareng », « de homard »),
+ * and so does a y (« de yaourt »).
+ */
+const ELIDES = /^([aeiouàâéèêëîïôœû]|h(uile|erbe|uître|ydromel|ibiscus|ysope))/i;
+
+/**
  * Agrees a name to the count: each word takes the plural mark up to the first preposition,
  * elision or parenthesis — « citron vert » → « citrons verts », « bâton de cannelle » → « bâtons
  * de cannelle », « œuf (pour le bò tái) » → « œufs (pour le bò tái) ».
@@ -94,6 +101,8 @@ export const fr: Grammar = {
   caliber: (larger, count, feminine) =>
     pluralName(larger ? (feminine ? "grosse" : "gros") : feminine ? "petite" : "petit", count),
   unitLabel: (unit, count) => UNIT_LABELS[unit][isPlural(count) ? 1 : 0],
+  isPluralMeasure: isPlural,
+  of: (name) => (ELIDES.test(name) ? `d'${name}` : `de ${name}`),
   decimal: (value, digits = 1) => {
     const r = Math.round(value * 10 ** digits) / 10 ** digits;
     return String(r).replace(".", ",");

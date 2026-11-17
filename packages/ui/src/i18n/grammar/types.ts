@@ -31,6 +31,20 @@ export interface Grammar {
   caliber(larger: boolean, count: number, feminine: boolean): string;
   /** A unit of measure as the page writes it, agreed to the count: « c. à s. », « bottes » — "tbsp", "bunches" */
   unitLabel(unit: Unit, count: number): string;
+  /**
+   * Whether a unit of measure written after an amount takes its plural — the converter's cups,
+   * pints and glasses, whose words come from the catalog: French from two, like any count
+   * (« 1 ½ tasse », « 2 tasses »); English past one, a fraction under one reading singular as a
+   * measuring set reads it ("¾ cup", "1 cup", "1 ½ cups").
+   */
+  isPluralMeasure(amount: number): boolean;
+  /**
+   * A foodstuff's name after a quantity: « 100 g de farine », « 2 c. à s. d'huile » — elided
+   * before a vowel or a mute h —, "100 g of flour". Never an article: French writes « 100 g
+   * d'huile », not « de l'huile » (that partitive stands without a quantity, and would need the
+   * noun's gender).
+   */
+  of(name: string): string;
   /** A decimal number, rounded to `digits` decimals at most: « 1,5 » — "1.5" */
   decimal(value: number, digits?: number): string;
   /** A list read as a sentence: « a, b et c » — "a, b, and c" */

@@ -77,7 +77,12 @@ const meta: Meta<typeof AisleArranger> = {
           "dropped on a folded aisle, it goes at its end. Held 0.6 s over a folded aisle, a line opens it; moving " +
           "on to another aisle folds it again, unless it was open when the drag began.\n\n" +
           "**The grip is never on a button.** It only sits where it really drags. The page's « Ranger mes " +
-          "rayons » button carries Tabler's `route`.",
+          "rayons » button carries Tabler's `route`.\n\n" +
+          "**Announcements.** Every change is said in a polite live region, a whole sentence of the `explore` " +
+          "catalog (`aisleArranger.*`) in the page's language — « Fruits et légumes : 2 sur 17 », « oignon : " +
+          "rangé en traiteur ». Named inside a sentence, a shelf is written in lower case; English keeps a " +
+          "zone's capitals, a proper noun (“onion: filed under Southeast Asia”). The aisles' names come from " +
+          "`aisleLabel` and `zoneLabel`, in the same language.",
       },
     },
   },

@@ -1,6 +1,9 @@
+import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { I18nextProvider } from "react-i18next";
+import { createUiI18n } from "../../i18n/i18n";
 import { AtlasMap, type AtlasView, type MapPlace } from "./AtlasMap";
 import { registerWorldMap } from "./geo";
 import { countryInk } from "./sheet";
@@ -192,5 +195,157 @@ describe("AtlasMap", () => {
     const { container: c } = render(<AtlasMap places={places} seed="other" />);
     expect(pos(a)).toBe(pos(b));
     expect(pos(a)).not.toBe(pos(c));
+  });
+});
+
+const english = createUiI18n("en");
+const inEnglish = (ui: ReactElement) => <I18nextProvider i18n={english}>{ui}</I18nextProvider>;
+
+/** The same places, as the English journal writes them. */
+const REGIONS_EN: Record<string, string> = {
+  Hanoï: "Hanoi",
+  "Hồ Chí Minh-Ville": "Ho Chi Minh City",
+};
+const placesEn: MapPlace[] = places.map((p) => ({
+  ...p,
+  country: p.countryCode === "MX" ? "Mexico" : p.country,
+  region: REGIONS_EN[p.region ?? ""] ?? p.region,
+}));
+
+/** What the paper and the pins draw from their seeds: folds, crumple, pins' lean. */
+const randomness = (c: HTMLElement) => ({
+  folds: ["--fold-1", "--fold-2", "--fold-3", "--fold-h"].map((v) =>
+    (c.firstElementChild as HTMLElement).style.getPropertyValue(v),
+  ),
+  crumple: [...c.querySelectorAll("feTurbulence")].map((f) => f.getAttribute("seed")),
+  pins: [...c.querySelectorAll("[data-side] g[transform]")].map((g) => g.getAttribute("transform")),
+});
+
+describe("AtlasMap in English", () => {
+  it("names the map, its levels and its pins in English", async () => {
+    const user = userEvent.setup();
+    render(inEnglish(<AtlasMap places={places} />));
+    expect(screen.getByRole("group", { name: "Recipe map" })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Map level" })).toBeInTheDocument();
+    expect(screen.getByText("World")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Việt Nam, 3 recipes" }));
+    expect(screen.getByText("Asia")).toBeInTheDocument();
+  });
+
+  it("names a recipe's pin with its country", () => {
+    render(
+      inEnglish(
+        <AtlasMap
+          places={placesEn}
+          defaultView={{ level: "region", countryCode: "MX", region: "Puebla" }}
+        />,
+      ),
+    );
+    expect(screen.getByRole("button", { name: "Mole poblano, Mexico" })).toBeInTheDocument();
+  });
+
+  it("names a country from CLDR when no recipe writes its name", () => {
+    render(inEnglish(<AtlasMap places={[{ ...places[3], country: undefined }]} />));
+    expect(screen.getByText("Mexico")).toBeInTheDocument();
+  });
+
+  it("counts the recipes the frame left out", () => {
+    render(inEnglish(<AtlasMap places={places} maxPins={1} />));
+    expect(screen.getByText("+ 1 more recipe")).toBeInTheDocument();
+  });
+
+  it("graduates the western meridians with a W, as French does with an O", () => {
+    const { unmount } = render(inEnglish(<AtlasMap places={places} />));
+    expect(screen.getByText("30°W")).toBeInTheDocument();
+    expect(screen.getByText("60°N")).toBeInTheDocument();
+    unmount();
+    render(<AtlasMap places={places} />);
+    expect(screen.getByText("30°O")).toBeInTheDocument();
+  });
+});
+
+describe("AtlasMap's seed", () => {
+  it("draws the same paper and pins in French and in English", () => {
+    const fr = render(<AtlasMap places={places} seed="journal-map" label="Carte du carnet" />);
+    const en = render(
+      inEnglish(<AtlasMap places={placesEn} seed="journal-map" label="The journal’s map" />),
+    );
+    expect(randomness(en.container)).toEqual(randomness(fr.container));
+    expect(randomness(fr.container).crumple.length).toBeGreaterThan(0);
+  });
+
+  it("folds the default map alike in every language", () => {
+    const fr = render(<AtlasMap places={places} />);
+    const en = render(inEnglish(<AtlasMap places={placesEn} />));
+    expect(randomness(en.container)).toEqual(randomness(fr.container));
+  });
+});
+
+describe("AtlasMap's regions", () => {
+  const ids: Record<string, string> = {
+    Hanoï: "hanoi",
+    "Hồ Chí Minh-Ville": "hcmc",
+    Puebla: "puebla",
+  };
+  const keyed = places.map((p) => ({ ...p, regionId: ids[p.region ?? ""] }));
+  const keyedEn = placesEn.map((p, i) => ({ ...p, regionId: keyed[i].regionId }));
+
+  it("writes the region's id in the views it emits", async () => {
+    const user = userEvent.setup();
+    const onViewChange = vi.fn();
+    render(
+      <AtlasMap
+        places={keyed}
+        defaultView={{ level: "country", continent: "asia", countryCode: "VN" }}
+        onViewChange={onViewChange}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: /Hanoï, 2 recettes/ }));
+    expect(onViewChange).toHaveBeenCalledWith(
+      expect.objectContaining({ level: "region", region: "Hanoï", regionId: "hanoi" }),
+    );
+  });
+
+  it("opens a view kept from another language by its id, named as the places write it", () => {
+    // The view was taken in French; the page now reads in English.
+    render(
+      inEnglish(
+        <AtlasMap
+          places={keyedEn}
+          defaultView={{
+            level: "region",
+            continent: "asia",
+            countryCode: "VN",
+            region: "Hanoï",
+            regionId: "hanoi",
+          }}
+        />,
+      ),
+    );
+    expect(screen.getByText("Phở bò")).toBeInTheDocument();
+    expect(screen.getByText("Hanoi")).toHaveAttribute("aria-current", "true");
+    expect(screen.queryByText("Hanoï")).not.toBeInTheDocument();
+  });
+
+  it("groups a region's places by its id, however they spell it", () => {
+    const spelled = keyed.map((p) => (p.id === "bun-cha" ? { ...p, region: "Hà Nội" } : p));
+    render(
+      <AtlasMap
+        places={spelled}
+        defaultView={{ level: "country", continent: "asia", countryCode: "VN" }}
+      />,
+    );
+    expect(screen.getByRole("button", { name: /, 2 recettes/ })).toBeInTheDocument();
+  });
+
+  it("still matches a region by its name when the places carry no id", () => {
+    render(
+      <AtlasMap
+        places={places}
+        defaultView={{ level: "region", countryCode: "VN", region: "Hanoï", regionId: "hanoi" }}
+      />,
+    );
+    expect(screen.getByText("Phở bò")).toBeInTheDocument();
   });
 });

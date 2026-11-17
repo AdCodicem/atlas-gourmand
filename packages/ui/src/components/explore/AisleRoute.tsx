@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useUiTranslation } from "../../i18n/i18n";
 import { useBrowserLayoutEffect } from "../core/useLayoutEffect";
 import { useHeadingLevel, type HeadingLevel } from "../core/heading";
 import { Checkbox } from "../core/Checkbox";
@@ -14,6 +15,7 @@ import {
   type Stand,
   type StoreLayout,
 } from "./aisles";
+import { around } from "./around";
 import { formatLine, type BasketLine } from "./basket";
 import { LineText } from "./LineText";
 import { Pen } from "./signs";
@@ -72,6 +74,7 @@ export function AisleRoute({
   style,
 }: AisleRouteProps) {
   const Title = `h${useHeadingLevel(headingLevel)}` as const;
+  const { t, locale, grammar } = useUiTranslation();
   const checked = new Set(held);
   // Folded aisles; those the page folded itself, when they were finished; the aisles whose
   // « Déjà pris » is open. Kept by shelf, so another store finds the same aisles as left.
@@ -209,7 +212,7 @@ export function AisleRoute({
 
   const lineItem = (line: BasketLine) => {
     const sheet = peek?.(line.ref);
-    const { name } = formatLine(line);
+    const { name } = formatLine(line, grammar);
     return (
       <li key={line.ref} data-line={line.ref}>
         <Checkbox
@@ -223,7 +226,7 @@ export function AisleRoute({
           <Peek
             variant="icon"
             className={styles.peek}
-            label={`Aperçu et adresses : ${name}`}
+            label={t("aisleRoute.peek", { name })}
             {...sheet}
             onOpen={sheet.onOpen ?? (onOpen && (() => onOpen(line.ref)))}
           />
@@ -243,7 +246,7 @@ export function AisleRoute({
         {g.zone && (
           <p className={styles.zone}>
             <span className={styles.zoneSign}>{icon?.(g.zone)}</span>
-            {shelfLabel(g.zone)}
+            {shelfLabel(g.zone, locale)}
           </p>
         )}
         <ul className={styles.lines}>{g.lines.map(lineItem)}</ul>
@@ -266,7 +269,7 @@ export function AisleRoute({
           onClick={() => foldTaken(stand)}
         >
           <Pen shape="basket" className={styles.takenSign} />
-          <span>Déjà pris</span>
+          <span>{t("aisleRoute.taken")}</span>
           <span className={styles.count}>{done.length}</span>
           <Pen shape="down" className={styles.chev} />
         </button>
@@ -285,6 +288,8 @@ export function AisleRoute({
     // unchecked — here, or in the drawer, which checks the same basket.
     const open = !folded.has(stand) || (autoFolded.has(stand) && done < lines.length);
     const id = `aisle-${layout.id}-${stand}`;
+    // « Rayon 3 : » is for the ear only; the eye reads the aisle's name.
+    const [before, after] = step ? around(t, "aisleRoute.step", "name", { step }) : ["", ""];
     return (
       <section
         key={stand}
@@ -315,8 +320,9 @@ export function AisleRoute({
             <span className={styles.name}>
               {!step && <span className={styles.othersSign}>{icon?.(OTHERS)}</span>}
               <span>
-                {step && <span className={styles.sr}>Rayon {step} : </span>}
-                {shelfLabel(stand)}
+                {before && <span className={styles.sr}>{before}</span>}
+                {shelfLabel(stand, locale)}
+                {after && <span className={styles.sr}>{after}</span>}
               </span>
             </span>
             <span className={styles.count}>
@@ -344,23 +350,24 @@ export function AisleRoute({
           </svg>
         )}
         {stops.length > 0 && (
-          <p className={styles.start} data-start title="Entrée du magasin" aria-hidden="true">
+          <p className={styles.start} data-start title={t("aisleRoute.start")} aria-hidden="true">
             <Pen shape="door" className={styles.endSign} />
           </p>
         )}
         {stops.map((s, i) => aisle(s.shelf, s.lines, i + 1))}
         {stops.length > 0 && (
-          <p className={styles.finish} data-finish title="Fond du magasin" aria-hidden="true">
+          <p
+            className={styles.finish}
+            data-finish
+            title={t("aisleRoute.finish")}
+            aria-hidden="true"
+          >
             <Pen shape="flag" className={styles.endSign} />
           </p>
         )}
         {others.length > 0 && aisle(OTHERS, others)}
       </div>
-      {!items.length && (
-        <p className={styles.empty}>
-          Rien dans la liste — les ingrédients d'une recette viennent s'y ajouter.
-        </p>
-      )}
+      {!items.length && <p className={styles.empty}>{t("aisleRoute.empty")}</p>}
     </div>
   );
 }

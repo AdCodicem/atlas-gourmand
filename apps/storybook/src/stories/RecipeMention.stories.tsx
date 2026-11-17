@@ -18,7 +18,9 @@ const meta: Meta<typeof RecipeMention> = {
           "**Order on a sheet**: from the recipes where the thing is indispensable to those where it is a garnish, " +
           "from varied countries — it tells the thing's journey. Three at most, then a « Voir les N recettes » link " +
           "to Explore. In a column they stack; on a phone they go into a `Carousel`.\n\n" +
-          "The picture is shown flat, like `RecipeCard`'s thumbnail; without one, the striped « [croquis : …] » placeholder.",
+          "The picture is shown flat, like `RecipeCard`'s thumbnail; without one, the striped « [croquis : …] » placeholder " +
+          "— in the reader's language, from the `ui` catalog (`recipeMention.placeholder`: “[sketch: …]” in English). " +
+          "The title, the country and the role are content, in the page's language.",
       },
     },
   },

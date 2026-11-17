@@ -4,5 +4,155 @@
     "lines_one": "{{label}}, {{count}} line",
     "lines_other": "{{label}}, {{count}} lines",
     "empty": "{{label}}, empty"
+  },
+  "aisles": {
+    "produce": "Produce",
+    "bakery": "Bakery",
+    "meat": "Meat",
+    "seafood": "Seafood",
+    "deli": "Deli",
+    "dairy": "Dairy and eggs",
+    "starches": "Pasta, rice and grains",
+    "canned": "Canned goods",
+    "world": "World foods",
+    "sauces": "Sauces and condiments",
+    "oils": "Oils and vinegars",
+    "spices": "Spices, salt and pepper",
+    "baking": "Flour, sugar and baking",
+    "breakfast": "Breakfast",
+    "drinks": "Drinks",
+    "wine": "Wine",
+    "frozen": "Frozen foods",
+    "others": "Other",
+    "zones": {
+      "southeast-asia": "Southeast Asia",
+      "east-asia": "East Asia",
+      "south-asia": "South Asia",
+      "central-asia": "Central Asia and the Caucasus",
+      "middle-east": "Middle East",
+      "maghreb": "Maghreb",
+      "africa": "Africa",
+      "north-america": "North America",
+      "central-america": "Mexico and Central America",
+      "caribbean": "Caribbean",
+      "south-america": "South America",
+      "europe": "Europe",
+      "oceania": "Oceania"
+    }
+  },
+  "shoppingList": {
+    "title": "Shopping list",
+    "progress": "{{done}} / {{total}} in the basket",
+    "empty": "Nothing on the list — a recipe’s ingredients land here when you add them.",
+    "peek": "Quick look and where to buy: {{name}}",
+    "open": "Where to find: {{name}}",
+    "openTitle": "Sheet and where to buy",
+    "remove": "Remove {{name}}",
+    "clear": "Clear all"
+  },
+  "basketDrawer": {
+    "close": "Close the list",
+    "shop": "Go shopping",
+    "shopHint": "aisle by aisle, in your store’s order"
+  },
+  "aisleRoute": {
+    "step": "Aisle {{step}}: {{name}}",
+    "taken": "Already picked up",
+    "start": "Store entrance",
+    "finish": "Back of the store",
+    "peek": "Quick look and where to buy: {{name}}",
+    "empty": "Nothing on the list — a recipe’s ingredients land here when you add them."
+  },
+  "aisleArranger": {
+    "gripShelf": "Move {{shelf}}, {{position}} of {{total}}. Up and down arrows to move it.",
+    "gripZone": "Move {{zone}} within the aisle. Up and down arrows to move it.",
+    "gripLine": "Move {{name}}. Up and down arrows to place it in the aisle; drag it to change its place or its aisle.",
+    "position": "{{name}}: {{position}} of {{total}}",
+    "filed": "{{name}}: filed under {{shelf}}",
+    "filedAt": "{{name}}: filed under {{shelf}}, {{position}} of {{total}}",
+    "backHome": "{{name}}: back in {{shelf}}",
+    "backOthers": "{{name}}: back in “other”, its aisle isn’t in this store",
+    "movedHere": "filed here by you",
+    "putBack": "Put back in its place: {{shelf}}",
+    "putBackAbsent": "Put back in its place: {{shelf}} (not in this store)",
+    "putBackLabel": "Put {{name}} back in its place: {{shelf}}",
+    "swap": "Change aisle: {{name}}",
+    "nothing": "nothing from your basket in this aisle",
+    "items_one": "{{count}} item",
+    "items_other": "{{count}} items",
+    "nothingToTake": "nothing to pick up",
+    "absent": "not in this store",
+    "up": "Move {{shelf}} up",
+    "down": "Move {{shelf}} down",
+    "hide": "Not in this store: {{shelf}}",
+    "show": "Back in this store: {{shelf}}",
+    "hidden": "{{shelf}}: not in this store",
+    "shown": "{{shelf}}: back in this store",
+    "reset": "Put this store back the way it was"
+  },
+  "addressBook": {
+    "title": "Address book",
+    "link": "See the offer",
+    "linkLabel": "{{link}}: {{product}}, {{partner}} (new tab)",
+    "partner": "partner",
+    "disclosure": "Addresses marked “partner” pay us: if you buy through these links, Atlas Gourmand earns a commission. The price stays the same for you."
+  },
+  "explorerBadge": {
+    "tasted_one": "{{count}} recipe tasted",
+    "tasted_other": "{{count}} recipes tasted",
+    "toExplore": "to explore…"
+  },
+  "fold": {
+    "results_one": "{{count}} result",
+    "results_other": "{{count}} results"
+  },
+  "facetOptions": {
+    "group": "{{label}}: {{title}}",
+    "empty": "Nothing else here with your other choices."
+  },
+  "facetPanel": {
+    "chosen_one": "{{count}} chosen",
+    "chosen_other": "{{count}} chosen",
+    "clear": "Clear",
+    "clearLabel": "Clear “{{title}}”"
+  },
+  "facetTree": {
+    "expand": "Expand {{name}}",
+    "collapse": "Collapse {{name}}"
+  },
+  "termFacet": {
+    "switch": "With or without",
+    "withMode": "With",
+    "withoutMode": "Without",
+    "with": "with {{label}}",
+    "without": "without {{label}}",
+    "chosen": "{{label}} chosen",
+    "remove": "Remove “{{term}}”",
+    "suggestions": "In these recipes",
+    "placeholderWith": "An ingredient to include…",
+    "placeholderWithout": "An ingredient to avoid…"
+  },
+  "activeFilters": {
+    "label": "Active filters",
+    "or": "OR",
+    "and": "AND",
+    "remove": "Remove the filter “{{label}}”",
+    "clearAll": "Clear all"
+  },
+  "infoTip": {
+    "about": "About: {{about}}"
+  },
+  "searchSuggestions": {
+    "label": "Suggestions",
+    "with": "with {{label}}",
+    "free": "Search all the text for “{{query}}”",
+    "enter": "Enter",
+    "filters": "Advanced search",
+    "summary_one": "{{count}} suggestion below the field, down arrow to browse it.",
+    "summary_other": "{{count}} suggestions below the field, down arrow to browse them.",
+    "none": "No filter suggestions."
+  },
+  "sortMenu": {
+    "label": "Sort"
   }
 }

@@ -2,6 +2,7 @@ import { useId, useState, type CSSProperties, type ReactNode } from "react";
 import { Peek, type PeekSheet } from "../core/Peek";
 import { Link } from "../core/link";
 import { useHeadingLevel, type HeadingLevel } from "../core/heading";
+import { useUiTranslation } from "../../i18n/i18n";
 import {
   asGroups,
   defaultChoice,
@@ -10,7 +11,7 @@ import {
   resolveIngredient,
   scaleQty,
   selectIngredients,
-  SENSE_LABELS,
+  senseLabel,
   type Ingredient,
   type IngredientAlternative,
   type IngredientChoice,
@@ -70,7 +71,13 @@ function OptSign({ removed }: { removed: boolean }) {
   );
 }
 
-/** Ingredient list recomputed for the number of servings (intelligent rounding via scaling). */
+/**
+ * Ingredient list recomputed for the number of servings (intelligent rounding via scaling),
+ * written in the reader's language: its own words (« facultatif », « La recette », the counts, the
+ * optionals' buttons) from the `ui` catalog (`ingredientList.*`), its quantities through
+ * `scaleQty` with that language's grammar — the names, notes and titles are the content's, already
+ * in the page's language.
+ */
 export interface IngredientListProps {
   /**
    * Flat list `{ ref, qty, unit? }` (unit ∈ g, ml, tbsp, tsp, clove, bunch…;
@@ -149,6 +156,7 @@ export function IngredientList({
   style,
 }: IngredientListProps) {
   const uid = useId();
+  const { t, locale, grammar } = useUiTranslation();
   const Title = `h${useHeadingLevel(headingLevel)}` as const;
   const grouped = ingredients.length > 0 && "items" in ingredients[0];
   const groups = asGroups(ingredients);
@@ -165,7 +173,7 @@ export function IngredientList({
   };
 
   const scaled = (ing: Ingredient & { name: string }) =>
-    scaleQty(ing.qty, ing.unit, servings, baseServings, ing);
+    scaleQty(ing.qty, ing.unit, servings, baseServings, ing, grammar);
 
   const nameOf = (ing: Ingredient & { name: string }, label: string) => {
     const link = foodstuffLink?.(ing.ref);
@@ -201,7 +209,9 @@ export function IngredientList({
       if (vi === pick) return null;
       const o = hydrateIngredient(resolveIngredient(raw, vi), pantry);
       const s = scaled(o);
-      const type = alt ? (alt.label ?? SENSE_LABELS[alt.sense ?? "choice"]) : "La recette";
+      const type = alt
+        ? (alt.label ?? senseLabel(alt.sense ?? "choice", locale))
+        : t("ingredientList.recipe");
       const what = `${inline(s)} ${s.name ?? o.name}`;
       const comment = alt ? alt.comment : raw.comment;
       return (
@@ -219,7 +229,7 @@ export function IngredientList({
             </span>
           )}
           <span>
-            <span className={styles.optionType}>{type} :</span>{" "}
+            <span className={styles.optionType}>{t("ingredientList.optionType", { type })}</span>{" "}
             <span className={styles.optionName}>{what}</span>
             {o.prep && <span> – {o.prep}</span>}
             {comment && <span> – {comment}</span>}
@@ -243,16 +253,20 @@ export function IngredientList({
           <span className={styles.what}>
             {qtyCell(s)} <span className={styles.name}>{nameOf(ing, label)}</span>
             {comments(ing)}
-            {raw.optional && <em className={styles.optional}> facultatif</em>}
+            {raw.optional && <em className={styles.optional}> {t("ingredientList.optional")}</em>}
             {/* The strike is seen; a screen reader hears it said. */}
-            {removed && <span className={styles.sr}> (retiré)</span>}
+            {removed && <span className={styles.sr}> {t("ingredientList.removed")}</span>}
           </span>
           {raw.optional && !groupOff && (
             <button
               type="button"
               className={styles.opt}
-              aria-label={`${removed ? "Rajouter" : "Retirer"} : ${ing.name}`}
-              title={`${removed ? "Rajouter" : "Retirer"} : ${ing.name}`}
+              aria-label={t(removed ? "ingredientList.restore" : "ingredientList.remove", {
+                name: ing.name,
+              })}
+              title={t(removed ? "ingredientList.restore" : "ingredientList.remove", {
+                name: ing.name,
+              })}
               onClick={() => update({ ...sel, off: { ...sel.off, [k]: !removed } })}
             >
               <OptSign removed={removed} />
@@ -262,7 +276,9 @@ export function IngredientList({
         {raw.alternatives?.length && !removed ? (
           <div
             role="group"
-            aria-label={`Autres choix pour : ${hydrateIngredient(raw, pantry).name}`}
+            aria-label={t("ingredientList.otherChoices", {
+              name: hydrateIngredient(raw, pantry).name,
+            })}
             className={styles.options}
           >
             {options(raw, k, pick)}
@@ -286,7 +302,14 @@ export function IngredientList({
         const removed = !!(group.optional && sel.groupsOff[group.id]);
         const bodyId = `${uid}-${group.id}`;
         const count = group.items.length;
-        const countLabel = `${count} ingrédient${count > 1 ? "s" : ""}`;
+        const countLabel = t("ingredientList.count", { count });
+        // The title inside a sentence: its first letter lowered, the rest (a proper noun) kept.
+        const titleName = group.title
+          ? group.title[0].toLocaleLowerCase(grammar.intl) + group.title.slice(1)
+          : group.title;
+        const toggleName = t(removed ? "ingredientList.restore" : "ingredientList.remove", {
+          name: titleName,
+        });
         return (
           <section className={`${styles.group}${removed ? ` ${styles.out}` : ""}`} key={group.id}>
             <div className={styles.head}>
@@ -310,15 +333,17 @@ export function IngredientList({
                 ) : (
                   <Title className={styles.title}>{group.title}</Title>
                 )}
-                {group.optional && <em className={styles.optional}>facultatif</em>}
+                {group.optional && (
+                  <em className={styles.optional}>{t("ingredientList.optional")}</em>
+                )}
                 {showCounts && <span className={styles.count}>{countLabel}</span>}
               </div>
               {group.optional && (
                 <button
                   type="button"
                   className={styles.opt}
-                  aria-label={`${removed ? "Rajouter" : "Retirer"} : ${group.title.toLowerCase()}`}
-                  title={`${removed ? "Rajouter" : "Retirer"} : ${group.title.toLowerCase()}`}
+                  aria-label={toggleName}
+                  title={toggleName}
                   onClick={() =>
                     update({ ...sel, groupsOff: { ...sel.groupsOff, [group.id]: !removed } })
                   }

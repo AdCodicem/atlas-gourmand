@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from "react";
+import { useUiTranslation } from "../../i18n/i18n";
 import { useHeadingLevel, type HeadingLevel } from "../core/heading";
 import { Checkbox } from "../core/Checkbox";
 import { Peek, type PeekSheet } from "../core/Peek";
@@ -14,7 +15,7 @@ import styles from "./ShoppingList.module.css";
  * happened at add time, rounding happens at display time.
  */
 export interface ShoppingListProps {
-  /** Default « Liste de courses » */
+  /** Default « Liste de courses » (the catalog's `shoppingList.title`) */
   title?: string;
   /** The merged basket — `BasketLine[]`, not a recipe's raw ingredients */
   items: BasketLine[];
@@ -52,7 +53,7 @@ export interface ShoppingListProps {
 }
 
 export function ShoppingList({
-  title = "Liste de courses",
+  title,
   items = [],
   checked: held,
   onChange,
@@ -65,6 +66,7 @@ export function ShoppingList({
   style,
 }: ShoppingListProps) {
   const Title = `h${useHeadingLevel(headingLevel)}` as const;
+  const { t, grammar } = useUiTranslation();
   const [own, setOwn] = useState<Set<string>>(() => new Set());
   const checked = held ? new Set(held) : own;
   const setChecked = (next: Set<string>) => {
@@ -95,19 +97,17 @@ export function ShoppingList({
   return (
     <section className={styles.shop} style={style}>
       <header className={styles.head}>
-        <Title className={styles.title}>{title}</Title>
+        <Title className={styles.title}>{title ?? t("shoppingList.title")}</Title>
         <span className={styles.progress}>
-          {done} / {items.length} dans le panier
+          {t("shoppingList.progress", { done, total: items.length })}
         </span>
       </header>
       {items.length === 0 ? (
-        <p className={styles.empty}>
-          Rien dans la liste — les ingrédients d'une recette viennent s'y ajouter.
-        </p>
+        <p className={styles.empty}>{t("shoppingList.empty")}</p>
       ) : (
         <ul>
           {items.map((line) => {
-            const { name } = formatLine(line);
+            const { name } = formatLine(line, grammar);
             const sheet = peek?.(line.ref);
             return (
               <li key={line.ref}>
@@ -122,7 +122,7 @@ export function ShoppingList({
                   <Peek
                     variant="icon"
                     className={styles.peek}
-                    label={`Aperçu et adresses : ${name}`}
+                    label={t("shoppingList.peek", { name })}
                     {...sheet}
                     onOpen={sheet.onOpen ?? (onOpen && (() => onOpen(line.ref)))}
                   />
@@ -132,8 +132,8 @@ export function ShoppingList({
                     <button
                       type="button"
                       className={styles.open}
-                      aria-label={`Où trouver : ${name}`}
-                      title="Fiche et adresses"
+                      aria-label={t("shoppingList.open", { name })}
+                      title={t("shoppingList.openTitle")}
                       onClick={() => onOpen(line.ref)}
                     >
                       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -147,7 +147,7 @@ export function ShoppingList({
                   <button
                     type="button"
                     className={styles.remove}
-                    aria-label={`Retirer ${name}`}
+                    aria-label={t("shoppingList.remove", { name })}
                     onClick={() => remove(line.ref)}
                   >
                     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -164,7 +164,7 @@ export function ShoppingList({
       {onClear && items.length > 0 && (
         <footer className={styles.foot}>
           <button type="button" className={styles.clear} onClick={clear}>
-            Tout effacer
+            {t("shoppingList.clear")}
           </button>
         </footer>
       )}

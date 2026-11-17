@@ -13,8 +13,9 @@ const meta: Meta<typeof RecipeCard> = {
       description: {
         component:
           "Recipe card (listing grids): sketch on top, a visa stamp overlapping the body, " +
-          "**the dish's name** — its French name when French has one, its own otherwise, diacritics preserved, " +
-          "and its own script below when that script isn't Latin (`native`) — French description below.\n\n" +
+          "**the dish's name** — its name in the page's language when that language has one (« Houmous », “Hummus”), " +
+          "its own otherwise, diacritics preserved, and its own script below when that script isn't Latin (`native`) " +
+          "— the description below, in the page's language.\n\n" +
           "The card adapts to **its column**, not to the screen: below 300px wide the sketch flattens and the " +
           "title drops to 17px, below 240px the stamp sits smaller. A card slipped into a narrow " +
           "sidebar therefore compacts even on a large screen.\n\n" +
@@ -27,7 +28,11 @@ const meta: Meta<typeof RecipeCard> = {
           "and a button can't hold a heading, so its title is then plain text. Its picture takes " +
           "`{ src, width, height }` so the grid keeps its room before it arrives, loads lazily (`priority` " +
           "for the page's main picture only), and `imageAlt` says what it shows — written by the content, " +
-          "never the dish's name again; without it, a warning in development.",
+          "never the dish's name again; without it, a warning in development.\n\n" +
+          "**Words.** The card's own — the « [croquis : …] » placeholder and the « fait ! » mark — come from the " +
+          "`ui` catalog (`recipeCard.*`), in the reader's language: “[sketch: …]” and “done!” in English. " +
+          "Everything else is content. `seed` (the recipe's id) is forwarded to the stamp: given, it alone decides " +
+          "the stamp's wear and « N° », so the card's stamp is the same in every language.",
       },
     },
   },

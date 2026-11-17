@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useUiTranslation } from "../../i18n/i18n";
 import styles from "./facet.module.css";
 
 /**
@@ -57,5 +58,8 @@ export function Count({
   );
 }
 
-/** Default reading of a count. */
-export const sayResults = (n: number) => `${n} résultat${n > 1 ? "s" : ""}`;
+/** The default reading of a count, in the language of the page: « 3 résultats », "3 results". */
+export function useSayResults(): (n: number) => string {
+  const { t } = useUiTranslation();
+  return (n) => t("fold.results", { count: n });
+}

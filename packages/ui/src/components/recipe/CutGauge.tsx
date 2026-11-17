@@ -1,4 +1,6 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
+import { grammarOf, type Grammar } from "../../i18n/grammar";
+import { uiT, useUiTranslation, type UiT } from "../../i18n/i18n";
 import styles from "./CutGauge.module.css";
 
 /** The piece a cut gives: a die, a stick, a thin square, a bevelled chunk. */
@@ -30,7 +32,7 @@ export interface CutGaugeProps {
    * false: the piece alone — a thumbnail, a comparison plate
    */
   dimensions?: boolean;
-  /** Accessible description — default: the shape and its measures, in French */
+  /** Accessible description — default: the shape and its measures, in the page's language */
   label?: string;
   className?: string;
   style?: CSSProperties;
@@ -50,31 +52,63 @@ const handWidth = (text: string) => text.length * HAND * 0.48;
 const hi = (m: CutMeasure) => (typeof m === "number" ? m : m[1]);
 const lo = (m: CutMeasure) => (typeof m === "number" ? m : m[0]);
 
+/** A length in millimeters, in the unit a dimension writes it in: mm under a centimeter, else cm. */
+const inUnit = (mm: number, unit: "mm" | "cm", grammar: Grammar) =>
+  grammar.decimal(unit === "mm" ? mm : mm / 10, 3);
+const unitOf = (mm: number): "mm" | "cm" => (mm < 10 ? "mm" : "cm");
+
 /**
  * A measure as a dimension writes it: a range by its upper bound, approximate — the dashed
- * outline shows the lower one —, a fixed value as is. Under a centimeter in mm, beyond in cm.
+ * outline shows the lower one —, a fixed value as is. Under a centimeter in mm, beyond in cm;
+ * the decimal mark is the grammar's (« 1,5 cm », "1.5 cm").
  */
-export function formatCutMeasure(m: CutMeasure): string {
+export function formatCutMeasure(m: CutMeasure, grammar = grammarOf()): string {
   const v = hi(m);
-  const text = (v < 10 ? `${v} mm` : `${v / 10} cm`).replace(".", ",");
+  const unit = unitOf(v);
+  const text = `${inUnit(v, unit, grammar)} ${unit}`;
   return typeof m === "number" ? text : `≈ ${text}`;
 }
 
-const SHAPE_LABELS: Record<CutShape, string> = {
-  cube: "Dé",
-  stick: "Bâtonnet",
-  plate: "Plaquette",
-  bevel: "Morceau en biseau",
-};
+/**
+ * A measure written in full, both bounds of a range in the upper one's unit: « 1 à 2 mm »,
+ * « 0,5 à 1,5 cm » — "1–2 mm" —, a fixed value as is. For a text that cites a cut; the drawing
+ * writes its dimensions with `formatCutMeasure`.
+ */
+export function formatCutRange(m: CutMeasure, grammar = grammarOf()): string {
+  if (typeof m === "number") return formatCutMeasure(m, grammar);
+  const unit = unitOf(m[1]);
+  return uiT(grammar.locale)("cutGauge.range", {
+    low: inUnit(m[0], unit, grammar),
+    high: inUnit(m[1], unit, grammar),
+    unit,
+  });
+}
 
-function describeCut({ shape, section, length, thickness, angle = 45 }: CutGaugeProps) {
+/** The accessible description, sentence by interpolation: « Bâtonnet : section ≈ 2 mm, longueur ≈ 5 cm ». */
+function describeCut(
+  { shape, section, length, thickness, angle = 45 }: CutGaugeProps,
+  t: UiT,
+  grammar: Grammar,
+) {
+  const measure = (m: CutMeasure) => formatCutMeasure(m, grammar);
   const parts = [
-    `${shape === "plate" ? "côté" : shape === "bevel" ? "épaisseur" : "section"} ${formatCutMeasure(section)}`,
+    t(
+      shape === "plate"
+        ? "cutGauge.measures.side"
+        : shape === "bevel"
+          ? "cutGauge.measures.thickness"
+          : "cutGauge.measures.section",
+      { measure: measure(section) },
+    ),
   ];
-  if (length !== undefined) parts.push(`longueur ${formatCutMeasure(length)}`);
-  if (thickness !== undefined) parts.push(`épaisseur ${formatCutMeasure(thickness)}`);
-  if (shape === "bevel") parts.push(`faces à ${angle}°`);
-  return `${SHAPE_LABELS[shape]} : ${parts.join(", ")}`;
+  if (length !== undefined) parts.push(t("cutGauge.measures.length", { measure: measure(length) }));
+  if (thickness !== undefined)
+    parts.push(t("cutGauge.measures.thickness", { measure: measure(thickness) }));
+  if (shape === "bevel") parts.push(t("cutGauge.measures.angle", { angle }));
+  return t("cutGauge.description", {
+    shape: t(`cutGauge.shapes.${shape}`),
+    measures: parts.join(", "),
+  });
 }
 
 /** A dimension under what it measures; a short one writes from its left end, a long one centers. */
@@ -127,12 +161,13 @@ interface Drawing {
 }
 
 /** Everything placed in px from millimeters — the size is part of the drawing. */
-function draw(props: CutGaugeProps, hatch: string): Drawing {
+function draw(props: CutGaugeProps, hatch: string, t: UiT, grammar: Grammar): Drawing {
   const { shape, section, length = 0, thickness = 0, angle = 45, dimensions = true } = props;
   const s = CUT_MM;
   const sec = hi(section) * s;
   const secLo = lo(section) * s;
-  const secText = formatCutMeasure(section);
+  const formatCut = (m: CutMeasure) => formatCutMeasure(m, grammar);
+  const secText = formatCut(section);
   // The cut face, hatched as a section is drawn.
   const face = (x: number, y: number, w: number, h: number) => (
     <>
@@ -183,7 +218,7 @@ function draw(props: CutGaugeProps, hatch: string): Drawing {
 
   if (shape === "stick") {
     const len = hi(length) * s;
-    const lenText = formatCutMeasure(length);
+    const lenText = formatCut(length);
     const x = PAD;
     const y = dimensions ? PAD + 20 : PAD;
     // Room between the views for the face's own dimension, written from its left end.
@@ -199,8 +234,8 @@ function draw(props: CutGaugeProps, hatch: string): Drawing {
           <rect className={styles.line} x={sx} y={y} width={len} height={sec} />
           {dimensions && (
             <>
-              {view(x, y, "face")}
-              {view(sx, y, "côté")}
+              {view(x, y, t("cutGauge.views.face"))}
+              {view(sx, y, t("cutGauge.views.side"))}
               <DimH x1={x} x2={x + sec} y={y + sec + 10} text={secText} />
               <DimH x1={sx} x2={sx + len} y={y + sec + 10} text={lenText} />
               <DimV x={sx + len + 7} y1={y} y2={y + sec} text={secText} />
@@ -213,7 +248,7 @@ function draw(props: CutGaugeProps, hatch: string): Drawing {
 
   if (shape === "plate") {
     const th = hi(thickness) * s;
-    const thText = formatCutMeasure(thickness);
+    const thText = formatCut(thickness);
     const x = PAD;
     const y = dimensions ? PAD + 20 : PAD;
     const ex = x + sec + 26;
@@ -229,8 +264,8 @@ function draw(props: CutGaugeProps, hatch: string): Drawing {
           {face(ex, y, th, sec)}
           {dimensions && (
             <>
-              {view(x, y, "face")}
-              {view(ex, y, "tranche")}
+              {view(x, y, t("cutGauge.views.face"))}
+              {view(ex, y, t("cutGauge.views.edge"))}
               <DimH x1={x} x2={x + sec} y={y + sec + 10} text={secText} />
               <DimH x1={ex} x2={ex + th} y={y + sec + 10} text={thText} />
               <DimV x={ex + th + 7} y1={y} y2={y + sec} text={secText} />
@@ -261,7 +296,7 @@ function draw(props: CutGaugeProps, hatch: string): Drawing {
         <path className={styles.line} d={outline} />
         {dimensions && (
           <>
-            <DimH x1={x} x2={x + len} y={vy + 10} text={formatCutMeasure(length)} />
+            <DimH x1={x} x2={x + len} y={vy + 10} text={formatCut(length)} />
             <DimV x={x + len + k + 7} y1={y} y2={vy} text={secText} />
             {/* The angle, inside the bottom-left corner, written like any dimension */}
             <path
@@ -278,17 +313,24 @@ function draw(props: CutGaugeProps, hatch: string): Drawing {
   };
 }
 
-/** The gauge's size in px at life size — for a host that frames it (a tile that must go wide). */
-export function cutGaugeSize(props: CutGaugeProps): { width: number; height: number } {
-  const { width, height } = draw(props, "");
+/**
+ * The gauge's size in px at life size — for a host that frames it (a tile that must go wide).
+ * The dimensions are written in the grammar's language, and their length counts.
+ */
+export function cutGaugeSize(
+  props: CutGaugeProps,
+  grammar = grammarOf(),
+): { width: number; height: number } {
+  const { width, height } = draw(props, "", uiT(grammar.locale), grammar);
   return { width: Math.ceil(width), height: Math.ceil(height) };
 }
 
 export function CutGauge(props: CutGaugeProps) {
   const { label, className, style } = props;
+  const { t, grammar } = useUiTranslation();
   // useId's colons would break the url(#…) reference.
   const hatch = `cut-hatch${useId().replace(/:/g, "")}`;
-  const { width, height, body } = draw(props, hatch);
+  const { width, height, body } = draw(props, hatch, t, grammar);
   const w = Math.ceil(width);
   const h = Math.ceil(height);
   return (
@@ -299,7 +341,7 @@ export function CutGauge(props: CutGaugeProps) {
       width={w}
       height={h}
       role="img"
-      aria-label={label ?? describeCut(props)}
+      aria-label={label ?? describeCut(props, t, grammar)}
     >
       <defs>
         <pattern

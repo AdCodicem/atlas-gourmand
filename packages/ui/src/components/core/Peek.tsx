@@ -17,6 +17,7 @@ import styles from "./Peek.module.css";
 import { Link } from "./link";
 import { imageAttrs, type ImageSource } from "./image";
 import { tiltRotate } from "../../display";
+import { useUiTranslation } from "../../i18n/i18n";
 
 /** What the card previews: it picks the sign beside the word and the wording of the foot link. */
 export type PeekKind = "ingredient" | "utensil" | "preparation" | "technique";
@@ -34,7 +35,7 @@ export interface PeekSheet {
   /**
    * "ingredient" (default) | "utensil" | "preparation" | "technique". A preparation — a base
    * recipe another recipe calls for — carries a mortar and pestle in place of the little card,
-   * and its foot link reads « Voir la recette ». A technique — a gesture of the encyclopedia,
+   * and its foot link reads « Voir la recette » (“See the recipe”). A technique — a gesture of the encyclopedia,
    * a cut or a cooking — carries a knife slicing (Tabler's `slice`).
    */
   kind?: PeekKind;
@@ -48,7 +49,7 @@ export interface PeekSheet {
   lang?: string;
   /** One or two sentences under the name — the full page's own lede */
   lede?: string;
-  /** Thumbnail, shown flat — a URL or `{ src, width, height }`; otherwise the striped « [croquis : …] » placeholder */
+  /** Thumbnail, shown flat — a URL or `{ src, width, height }`; otherwise the striped « [croquis : …] » placeholder (“[sketch: …]”, `peek.sketch`) */
   image?: ImageSource;
   /** What the thumbnail shows — written by the content (alt="" without it) */
   imageAlt?: string;
@@ -63,17 +64,26 @@ export interface PeekSheet {
   visualWide?: boolean;
   /** Two or three answers, a line or two each */
   rows?: PeekRow[];
-  /** Foot link — default « Voir la fiche », « Voir la recette » for a preparation */
+  /**
+   * Foot link — default « Voir la fiche », « Voir la recette » for a preparation; “See the entry”,
+   * “See the recipe” in English (`peek.seeSheet`, `peek.seeRecipe`)
+   */
   linkLabel?: string;
   /** Address of the full page */
   href?: string;
   /** Opens the full page (when it isn't a link, or on top of it) */
   onOpen?: () => void;
+  /**
+   * Seed of the card's tilt — a stable id (the pantry ref, the utensil's or the gesture's id),
+   * never a displayed text: when given, it is the only input of the tilt, so the card leans the
+   * same way in every language. Default: the name.
+   */
+  seed?: string;
 }
 
 /** The index card on its own, laid on the page — what `Peek` pulls out of a word. */
 export interface PeekCardProps extends PeekSheet {
-  /** Rotation in degrees (use --tilt-1..3, −3 to 2) — default: drawn from the name */
+  /** Rotation in degrees (use --tilt-1..3, −3 to 2) — default: drawn from `seed`, else the name */
   tilt?: number;
   className?: string;
   style?: CSSProperties;
@@ -96,9 +106,9 @@ export interface PeekProps extends PeekSheet {
   children?: ReactNode;
   /** "word" (default): the word and its sign | "icon": the sign alone, at the end of a line */
   variant?: "word" | "icon";
-  /** Accessible name of the `icon` trigger — default « Aperçu : {name} » */
+  /** Accessible name of the `icon` trigger — default « Aperçu : {name} », “Preview: {name}” in English (`peek.preview`) */
   label?: string;
-  /** Rotation of the card in degrees (use --tilt-1..3, −3 to 2) — default: drawn from the name */
+  /** Rotation of the card in degrees (use --tilt-1..3, −3 to 2) — default: drawn from `seed`, else the name */
   tilt?: number;
   className?: string;
   style?: CSSProperties;
@@ -160,14 +170,16 @@ export function PeekCard({
   linkLabel,
   href,
   onOpen,
+  seed,
   tilt,
   className,
   style,
 }: PeekCardProps) {
-  const angle = tilt ?? jitter(name, 1.6);
+  const { t } = useUiTranslation();
+  const angle = tilt ?? jitter(seed ?? name, 1.6);
   const toPage = (
     <>
-      {linkLabel ?? (kind === "preparation" ? "Voir la recette" : "Voir la fiche")}
+      {linkLabel ?? t(kind === "preparation" ? "peek.seeRecipe" : "peek.seeSheet")}
       <svg className={styles.arrow} viewBox="0 0 24 24" aria-hidden="true">
         <path d="M5 12l14 0" />
         <path d="M13 18l6 -6" />
@@ -205,7 +217,7 @@ export function PeekCard({
           <img className={styles.thumb} {...imageAttrs(image)} alt={imageAlt ?? ""} />
         ) : (
           <span className={styles.ph} aria-hidden="true">
-            [croquis : {imageNote || name}]
+            {t("peek.sketch", { subject: imageNote || name })}
           </span>
         )}
         <span className={styles.id}>
@@ -279,6 +291,8 @@ export function Peek({
   ...sheet
 }: PeekProps) {
   const { kind = "ingredient", name, href, onOpen } = sheet;
+  const { t } = useUiTranslation();
+  const preview = t("peek.preview", { name });
   const popId = useId();
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLElement | null>(null);
@@ -428,7 +442,7 @@ export function Peek({
       id={popId}
       className={styles.pop}
       role="dialog"
-      aria-label={`Aperçu : ${name}`}
+      aria-label={preview}
       {...(topLayer ? { popover: "manual" } : null)}
       onPointerEnter={stay}
       onPointerLeave={(e) => {
@@ -459,7 +473,7 @@ export function Peek({
         <button
           type="button"
           className={styles.icon}
-          aria-label={label ?? `Aperçu : ${name}`}
+          aria-label={label ?? preview}
           {...triggerProps}
         >
           <Sign kind={kind} />

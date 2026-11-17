@@ -52,7 +52,13 @@ const meta: Meta<typeof AtlasMap> = {
           "medium, it switches to 16/9; narrow, it becomes a 4/3 and drops the labels to keep only the pins.\n\n" +
           "**Voice**: dish names keep their language and diacritics on the labels; " +
           "level labels are in sentence case (« Amériques », « Viêt Nam »), never uppercase — " +
-          "uppercase is reserved for stamps." +
+          "uppercase is reserved for stamps.\n\n" +
+          "**Languages**: what the map writes itself comes from the `map` catalog — the breadcrumb (« Monde », the continents), " +
+          "the pins' names, the recipes left out, the graduations' letters (30°O in French, 30°W in English). A country is named " +
+          "by its places (`country`), else by `countryLabel(code, locale)`: Natural Earth in French, CLDR in English. " +
+          "`seed` is the only input of the paper (folds, crumple) and each pin leans by its place's `id`, so the map is the same " +
+          "sheet in every language. A region is keyed by its places' `regionId` when they carry one: the views the map emits " +
+          "carry it too, and a view kept across a change of language still opens the region, named as the places now write it." +
           "\n\n**Accessibility.** A pin's name begins with the label written on the map (« Việt Nam, 6 recettes »); « +5 » is a counter, not a label, and the name gives the count in words. The drawn pin is 18 × 24, and its hit area reaches 24 px with an `::after` without growing the drawing. Where pins crowd (a region's recipes), the host lists the same recipes beside the map, as the Map screen does. The focus ring goes on the drawing and its label, not on the button's box.",
       },
     },

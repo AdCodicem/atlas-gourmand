@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { useUiTranslation } from "../../i18n/i18n";
 import { Stamp, type StampInk, type StampShape } from "../stamps/Stamp";
 import styles from "./ExplorerBadge.module.css";
 
@@ -15,6 +16,11 @@ export interface ExplorerBadgeProps {
   explored?: boolean;
   ink?: StampInk;
   shape?: StampShape;
+  /**
+   * A stable id the stamp's wear grows from — the country's code, say — so the badge is the same
+   * in every language; without it, the printed country and region seed it (`Stamp`'s `seed`).
+   */
+  seed?: string;
   style?: CSSProperties;
 }
 
@@ -26,8 +32,10 @@ export function ExplorerBadge({
   explored = true,
   ink = "red",
   shape = "round",
+  seed,
   style,
 }: ExplorerBadgeProps) {
+  const { t } = useUiTranslation();
   return (
     <div className={`${styles.xbadge}${explored ? "" : ` ${styles.locked}`}`} style={style}>
       {explored ? (
@@ -37,6 +45,7 @@ export function ExplorerBadge({
           region={region}
           ink={ink}
           shape={shape}
+          seed={seed}
           size={
             shape === "rect" || shape === "oval" || shape === "trapezoid" || shape === "banner"
               ? 124
@@ -51,9 +60,7 @@ export function ExplorerBadge({
       )}
       <span className={styles.name}>{country}</span>
       <span className={styles.count}>
-        {explored
-          ? `${count} recette${(count ?? 0) > 1 ? "s" : ""} goûtée${(count ?? 0) > 1 ? "s" : ""}`
-          : "à explorer…"}
+        {explored ? t("explorerBadge.tasted", { count: count ?? 0 }) : t("explorerBadge.toExplore")}
       </span>
     </div>
   );

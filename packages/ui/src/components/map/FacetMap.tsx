@@ -47,6 +47,12 @@ export interface FacetMapProps {
   ratio?: number;
   /** Paper wear: true/"light" (default), "heavy", false */
   wear?: MapWear;
+  /**
+   * A stable id the paper grows from. Given, it is the only input of the folds and the crumple,
+   * which then hold still while the selection changes; without it they derive from the codes of
+   * the countries kept — the same in every language. Each pin leans by its own `id`.
+   */
+  seed?: string;
   className?: string;
   style?: CSSProperties;
 }
@@ -65,10 +71,12 @@ export function FacetMap({
   label,
   ratio = 2,
   wear = true,
+  seed,
   className,
   style,
 }: FacetMapProps) {
   const codes = useMemo(() => countries.map((c) => c.toLowerCase()), [countries]);
+  const paper = seed ?? (codes.join(" ") || "world");
   const camera = useMemo(() => {
     const world = hasWorldMap() ? worldMap() : {};
     let frame: Box | null = null;
@@ -103,10 +111,10 @@ export function FacetMap({
       role="img"
       aria-label={label}
       className={[sheetStyles.sheet, styles.sheet, className].filter(Boolean).join(" ")}
-      style={{ aspectRatio: String(ratio), ...foldVars(codes.join(" ") || "world"), ...style }}
+      style={{ aspectRatio: String(ratio), ...foldVars(paper), ...style }}
     >
       <MapCanvas camera={camera} visited={visited} />
-      <Wear level={wear} seed={codes.join(" ") || "world"} />
+      <Wear level={wear} seed={paper} />
       {pins.map((p) => {
         const [x, y] = camera.toSheet(project(p.lon, p.lat));
         return (

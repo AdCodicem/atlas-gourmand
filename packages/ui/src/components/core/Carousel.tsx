@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { prefersReducedMotion } from "../../display";
+import { useUiTranslation } from "../../i18n/i18n";
 import styles from "./Carousel.module.css";
 
 /**
@@ -33,11 +34,11 @@ export interface CarouselProps {
   stacked?: boolean;
   /** Width of a card in the strip — default "min(84%, 20rem)" */
   itemWidth?: string;
-  /** Previous-arrow label — default « Précédent » */
+  /** Previous-arrow label — default « Précédent », “Previous” in English (`carousel.previous`) */
   prevLabel?: string;
-  /** Next-arrow label — default « Suivant » */
+  /** Next-arrow label — default « Suivant », “Next” in English (`carousel.next`) */
   nextLabel?: string;
-  /** Position announced to screen readers — default « 2 sur 3 » */
+  /** Position announced to screen readers — default « 2 sur 3 », “2 of 3” in English (`carousel.position`) */
   position?: (index: number, count: number) => string;
   className?: string;
   style?: CSSProperties;
@@ -53,12 +54,13 @@ export function Carousel({
   label,
   stacked = false,
   itemWidth = "min(84%, 20rem)",
-  prevLabel = "Précédent",
-  nextLabel = "Suivant",
-  position = (i, n) => `${i} sur ${n}`,
+  prevLabel,
+  nextLabel,
+  position,
   className,
   style,
 }: CarouselProps) {
+  const { t } = useUiTranslation();
   const items = Children.toArray(children);
   const count = items.length;
   const strip = useRef<HTMLUListElement>(null);
@@ -125,7 +127,9 @@ export function Carousel({
     <button
       type="button"
       className={`${styles.arrow} ${styles[dir]}`}
-      aria-label={dir === "prev" ? prevLabel : nextLabel}
+      aria-label={
+        dir === "prev" ? (prevLabel ?? t("carousel.previous")) : (nextLabel ?? t("carousel.next"))
+      }
       disabled={dir === "prev" ? state.start : state.end}
       onClick={() => go(dir === "prev" ? -1 : 1)}
     >
@@ -148,7 +152,7 @@ export function Carousel({
         .join(" ")}
       style={{ "--carousel-item": itemWidth, ...style } as CSSProperties}
       role="region"
-      aria-roledescription={stacked ? undefined : "carrousel"}
+      aria-roledescription={stacked ? undefined : t("carousel.roleDescription")}
       aria-label={label}
     >
       <div className={styles.track}>
@@ -176,7 +180,9 @@ export function Carousel({
             />
           ))}
           <span className={styles.live} aria-live="polite">
-            {position(state.index + 1, count)}
+            {position
+              ? position(state.index + 1, count)
+              : t("carousel.position", { current: state.index + 1, total: count })}
           </span>
         </div>
       )}

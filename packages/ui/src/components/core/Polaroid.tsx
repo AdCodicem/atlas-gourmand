@@ -4,6 +4,7 @@ import styles from "./Polaroid.module.css";
 import { Attachments, type Attach, type AttachAt, type AttachFinish } from "./attach";
 import { jitter } from "../../seed";
 import { tiltRotate } from "../../display";
+import { useUiTranslation } from "../../i18n/i18n";
 
 export type PolaroidFormat = "instax" | "wide";
 export type PolaroidAttach = Attach;
@@ -18,8 +19,11 @@ export type PolaroidInk =
  * (portrait, 54 × 86 mm film, 46 × 62 window) and "wide" (landscape,
  * 108 × 86 mm film, 99 × 62 window); both keep the thick bottom band where
  * the caption is written. Without `image`, the window shows the striped
- * « [croquis : …] » placeholder. A "pasted" object: it accepts a `tilt` and an
- * `attach` fastener (tape, staple, pushpin, paperclip), unlike functional UI.
+ * « [croquis : …] » placeholder (“[sketch: …]” in English). A "pasted" object:
+ * it accepts a `tilt` and an `attach` fastener (tape, staple, pushpin,
+ * paperclip), unlike functional UI. The caption's and the fastener's lean come
+ * from `seed` when given (a stable id: the same in every language), otherwise
+ * from the caption.
  * @startingPoint section="Core" subtitle="Instant photo, marker-pen caption, tape, staple, pushpin or paperclip — Instax and Wide" viewport="820x620"
  */
 export interface PolaroidProps {
@@ -29,8 +33,14 @@ export interface PolaroidProps {
   image?: ImageSource;
   /** The page's main picture: fetched at once instead of lazily — one per page at most */
   priority?: boolean;
-  /** Placeholder caption when there is no image (default = caption) */
+  /** Placeholder caption when there is no image (default = caption, else « photo ») */
   imageNote?: string;
+  /**
+   * Seed of the caption's and the fastener's lean — a stable id (the recipe's, the place's),
+   * never a displayed text: when given, it is the only input, so the print leans the same way in
+   * every language. Default: the caption (the fastener: the caption, else `imageNote`).
+   */
+  seed?: string;
   /** Image alt text (default: the caption; "" if purely decorative) */
   alt?: string;
   /** Handwritten marker-pen caption, in the bottom band (lowercase, explorer voice) */
@@ -67,6 +77,7 @@ export function Polaroid({
   image,
   priority,
   imageNote,
+  seed,
   alt,
   caption,
   ink = "black",
@@ -79,7 +90,10 @@ export function Polaroid({
   tilt,
   style,
 }: PolaroidProps) {
+  const { t } = useUiTranslation();
   const text = typeof caption === "string" ? caption : undefined;
+  /* The caption's lean: from the seed when given, else from its words; fixed for markup. */
+  const captionTilt = seed !== undefined ? jitter(seed, 1.2) : text ? jitter(text, 1.2) : -0.8;
   const st: CSSProperties = {
     ...(width !== undefined ? { width } : null),
     ...(tilt ? { transform: tiltRotate(tilt) } : null),
@@ -100,15 +114,14 @@ export function Polaroid({
               alt={alt ?? text ?? ""}
             />
           ) : (
-            <span className={styles.ph}>[croquis : {imageNote || text || "photo"}]</span>
+            <span className={styles.ph}>
+              {t("polaroid.sketch", { subject: imageNote || text || t("polaroid.subject") })}
+            </span>
           )}
         </div>
         {caption ? (
           <figcaption className={styles.band}>
-            <span
-              className={styles.caption}
-              style={{ transform: tiltRotate(text ? jitter(text, 1.2) : -0.8) }}
-            >
+            <span className={styles.caption} style={{ transform: tiltRotate(captionTilt) }}>
               {caption}
             </span>
           </figcaption>
@@ -123,7 +136,7 @@ export function Polaroid({
           ink={attachInk}
           finish={attachFinish}
           angle={attachAngle}
-          seed={text ?? imageNote ?? ""}
+          seed={seed ?? text ?? imageNote ?? ""}
         />
       )}
     </figure>

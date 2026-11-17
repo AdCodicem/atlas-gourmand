@@ -1,6 +1,9 @@
+import type { ReactElement } from "react";
+import { I18nextProvider } from "react-i18next";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { createUiI18n } from "../../i18n/i18n";
 import { StampAction } from "./StampAction";
 
 const PLACE = { countryCode: "VN", country: "Việt Nam", region: "Hanoï" };
@@ -48,5 +51,42 @@ describe("StampAction", () => {
     // No withdrawal to animate: the annotation is there from the first render.
     expect(screen.getByText("goûtée le 4 septembre 2026")).toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("writes a day given as a date, or as an ISO day, in French", () => {
+    const { unmount } = render(<StampAction {...PLACE} stamped note="2026-09-04" />);
+    expect(screen.getByText("goûtée le 4 septembre 2026")).toBeInTheDocument();
+    unmount();
+    render(<StampAction {...PLACE} stamped note={new Date(2026, 8, 4)} />);
+    expect(screen.getByText("goûtée le 4 septembre 2026")).toBeInTheDocument();
+  });
+});
+
+describe("StampAction in English", () => {
+  const en = (ui: ReactElement) =>
+    render(<I18nextProvider i18n={createUiI18n("en")}>{ui}</I18nextProvider>);
+
+  it("asks, offers the gesture and writes the day in English", async () => {
+    const user = userEvent.setup();
+    en(<StampAction {...PLACE} />);
+    expect(screen.getByText("Did you make it?")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Stamp my journal/ }));
+    expect(await screen.findByText(/^tasted on [A-Z][a-z]+ \d{1,2}, \d{4}$/)).toBeInTheDocument();
+  });
+
+  it("formats a day given as an ISO day or a date, and keeps a worded note as is", () => {
+    const { unmount } = en(<StampAction {...PLACE} stamped note="2026-09-04" />);
+    expect(screen.getByText("tasted on September 4, 2026")).toBeInTheDocument();
+    unmount();
+    const again = en(<StampAction {...PLACE} stamped note={new Date(2026, 8, 4)} />);
+    expect(screen.getByText("tasted on September 4, 2026")).toBeInTheDocument();
+    again.unmount();
+    en(<StampAction {...PLACE} stamped note="first tasted in Hanoi" />);
+    expect(screen.getByText("first tasted in Hanoi")).toBeInTheDocument();
+  });
+
+  it("hides the prompt when given an empty one", () => {
+    en(<StampAction {...PLACE} prompt="" />);
+    expect(screen.queryByText("Did you make it?")).not.toBeInTheDocument();
   });
 });

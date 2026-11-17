@@ -4,6 +4,8 @@ import { STAMP_MOTIFS, resolveCuratedMotifId, lookupCountryMap, type StampMotifI
 import { normalizeName } from "../../countryIndex";
 import { hashStr } from "../../seed";
 import { tiltRotate } from "../../display";
+import { useUiTranslation, type Lang } from "../../i18n/i18n";
+import { PSEUDO, pseudoWords } from "../../i18n/pseudo";
 
 export type StampShape =
   | "round"
@@ -39,8 +41,9 @@ export const STAMP_SHAPES: StampShape[] = [
  * is imported), else a compass rose. The texts are constrained inside the
  * borders (downsizing + compression), and follow the border on complex
  * shapes (inscribed arcs, edges of the triangle). The ink wear is
- * deterministic: the seed derives from the country/region, no two stamps are
- * ever worn alike, yet each stamp stays stable across renders.
+ * deterministic: it grows from `seed` (or, without one, from the printed
+ * country/region), no two stamps are ever worn alike, yet each stamp stays
+ * stable across renders — and, given a seed, across languages.
  * @startingPoint section="Stamps" subtitle="10 shapes × 9 inks, country motif, worn ink at 2 levels" viewport="820x560"
  */
 export interface StampProps {
@@ -56,12 +59,15 @@ export interface StampProps {
   region?: string;
   /** Illustrated motif — library id; default: the country's motif, then its map silhouette, then the compass rose */
   motif?: StampMotifId;
-  /** Fictional visa-style code (e.g. "HAN · VN") — defaults to one derived from the country/region; "" hides it */
+  /**
+   * Fictional visa-style code (e.g. "HAN · VN") — defaults to one derived from the `seed` when
+   * given (its first three letters · the ISO code), else from the printed country/region; "" hides it
+   */
   code?: string;
   /**
-   * A stable id the stamp's randomness grows from — the recipe's id, the country's code. Given, it
-   * is the only input of the wear, the ghost strike and the « N° », so the stamp is the same in every
-   * language; without it they derive from the printed country/region, as before.
+   * A stable id the stamp's randomness grows from — the region's id, the recipe's id. Given, it is
+   * the only input of the wear, the ghost strike, the « N° » and the default code, so the stamp is
+   * the same in every language; without it they derive from the printed country/region, as before.
    */
   seed?: string;
   /** Corner radius of the straight-edged shapes (rect, hex, triangle, diamond, octagon, trapezoid, banner). Default depends on the shape */
@@ -208,10 +214,10 @@ const WEAR = {
 } as const;
 
 /**
- * "Worn ink" filter — three layered noises, all deterministic (the
- * seed derives from the country/region): stroke displacement (rough edges,
- * bleed without blur), fine speckle (the paper absorbs poorly in places) and
- * broad paler patches (uneven pressure of the stamp strike).
+ * "Worn ink" filter — three layered noises, all deterministic (the seed is
+ * the stamp's: its `seed`, else its country/region): stroke displacement
+ * (rough edges, bleed without blur), fine speckle (the paper absorbs poorly in
+ * places) and broad paler patches (uneven pressure of the stamp strike).
  */
 function WearFilter({
   id,
@@ -271,10 +277,10 @@ function WearFilter({
 }
 
 /** Fictional visa-style code: 3 letters of the city · the country's initials. */
-function defaultCode(country: string, region?: string): string {
+function defaultCode(country: string, region: string | undefined, lang: Lang): string {
   const up = (s: string) =>
     normalizeName(s)
-      .toUpperCase()
+      .toLocaleUpperCase(lang)
       .replace(/[^A-Z ]/g, "");
   const c = up(country).trim();
   const cc = c.includes(" ")
@@ -286,6 +292,19 @@ function defaultCode(country: string, region?: string): string {
     : c.slice(0, 2);
   const r = up(region || country).replace(/\s+/g, "");
   return `${r.slice(0, 3)} · ${cc}`;
+}
+
+/**
+ * The code a seed gives — its first three letters · the ISO code: « HAN · VN » from `hanoi`,
+ * « PHO · VN » from `pho-bo`. Neither depends on a displayed name, so it is the same in every
+ * language.
+ */
+function seededCode(seed: string, countryCode: string): string {
+  const r = normalizeName(seed)
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "");
+  const cc = countryCode.toUpperCase();
+  return r ? `${r.slice(0, 3)} · ${cc}` : cc;
 }
 
 const rnd = (v: number) => Math.round(v * 10) / 10;
@@ -402,6 +421,7 @@ export function Stamp({
   region = "",
   motif,
   code,
+  seed: seedProp,
   radius,
   size,
   tilt = 0,
@@ -410,20 +430,28 @@ export function Stamp({
   children,
   style,
 }: StampProps) {
+  const { t, lang, locale } = useUiTranslation();
   const uid = useId().replace(/[^a-zA-Z0-9-]/g, "");
   const wornLevel = worn === false ? undefined : worn === true ? "light" : worn;
   const cls = `${styles.stamp}${wornLevel ? ` ${styles.worn}` : ""}${animate ? ` ${styles.animate}` : ""}`;
   const cc = "currentColor";
 
-  // The code picks the motif; the printed name seeds the wear — it's content, and a
-  // stamp must wear the same way whatever the code that identifies its country.
+  // The code picks the motif. The `seed` alone, when given, grows the wear, the ghost strike, the
+  // number and the default code — the same stamp in every language; otherwise the printed name
+  // does, as it always has.
   const curatedId = motif ?? resolveCuratedMotifId(countryCode);
   const mapD = curatedId ? undefined : lookupCountryMap(countryCode);
   const motifId: StampMotifId = curatedId ?? "compass";
-  const seed = hashStr(normalizeName(country + (region || "")));
-  const codeText = code ?? defaultCode(country, region || undefined);
+  const seed = hashStr(seedProp ?? normalizeName(country + (region || "")));
+  // The default code is made of letters the page shows: the pseudo-locale mirrors them like
+  // every other word (a code the caller writes is the caller's).
+  const derived =
+    seedProp !== undefined
+      ? seededCode(seedProp, countryCode)
+      : defaultCode(country, region || undefined, lang);
+  const codeText = code ?? (locale === PSEUDO ? pseudoWords(derived) : derived);
   const sub = [region, codeText].filter(Boolean).join(" · ");
-  const visaNo = `N° ${1000 + (seed % 9000)}`;
+  const visaNo = t("stamp.number", { number: 1000 + (seed % 9000) });
 
   const [vw, vh] = VIEWBOX[shape];
   const box = MOTIF_BOX[shape];
@@ -506,7 +534,9 @@ export function Stamp({
     <span
       className={cls}
       role="img"
-      aria-label={`Tampon ${country}${region ? `, ${region}` : ""}`}
+      aria-label={
+        region ? t("stamp.labelRegion", { country, region }) : t("stamp.label", { country })
+      }
       data-shape={shape}
       style={{
         // `size` is a desired size, not a floor: in a narrower container

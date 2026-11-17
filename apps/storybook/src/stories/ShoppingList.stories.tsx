@@ -53,7 +53,12 @@ const meta: Meta<typeof ShoppingList> = {
           "**A quick look first.** `peek(ref)` returns a `PeekSheet` for the lines that have a sheet: the line then " +
           "ends on the **little card** instead of the arrow — a `Peek` whose card comes out on hover, focus or a first " +
           "tap, and whose link opens the sheet. The arrow said « you are leaving this page »; the card says « there " +
-          "is a sheet on this ». Never on the name: it checks the line.",
+          "is a sheet on this ». Never on the name: it checks the line.\n\n" +
+          "**In another language.** The quantities are written by the page's grammar (`formatLine(line, grammar)`: " +
+          "« 1,5 kg », “1.5 kg”), the list's own words come from the `explore` catalog (« Tout effacer », “Clear " +
+          "all”). A line holds the catalog's name in the language it was added in: when the reader changes " +
+          "language, the app rewrites the basket from that language's pantry with `relabelBasket` — names, " +
+          "agreements and, given a translator, the buying criteria; never a quantity.",
       },
     },
   },

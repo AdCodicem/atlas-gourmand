@@ -18,10 +18,15 @@ const meta: Meta<typeof CatalogCard> = {
           '`variant="bristol"` is the inventory card of a cabinet of curiosities: a ruled index card, blue rules every ' +
           "28px under a red header rule, the handwriting locked onto the ruling. It is **pasted into the journal**: it takes " +
           "a tilt (`tilt`, or drawn from the seed — the same card always leans the same way) and a lifted shadow. " +
+          "**The seed is an id** (`seed`: the pantry ref, the utensil's id) on a page that exists in several " +
+          "languages — given, it is the only input of the tilt, so the English card leans like the French one; left " +
+          "out, the title and the reference stand in. " +
           "Under `prefers-contrast: more` the blue ruling turns into the plain soft line.\n\n" +
           "**Content**: the values are the journal's record, not an encyclopedia — the market where the herb was " +
           "bought, the date, the price paid in local currency. `lang` marks a value that isn't French " +
-          "(« ngò gai », `vi`). The reference is written as is: « n° 027 », « Objet n° 012 ».\n\n" +
+          "(« ngò gai », `vi`). The reference is written as is: « n° 027 », « Objet n° 012 ». Without a `title`, " +
+          "the header reads « Fiche technique » or « Inventaire du voyageur » — “Technical sheet”, “Traveler’s " +
+          "inventory” on an English page (`catalogCard.titles`).\n\n" +
           "**Responsive**: under 300px of container the field name goes above its value.",
       },
     },

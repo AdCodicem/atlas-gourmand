@@ -1,5 +1,9 @@
+import type { ReactElement } from "react";
 import { describe, expect, it } from "vitest";
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import { I18nextProvider } from "react-i18next";
+import { createUiI18n } from "../../i18n/i18n";
+import { isPseudo, PSEUDO } from "../../i18n/pseudo";
 import { Stamp, STAMP_SHAPES } from "./Stamp";
 import { registerCountryMaps, resolveMotifId } from "./motifs";
 import { COUNTRY_MAP_PATHS } from "../../country-maps";
@@ -132,5 +136,93 @@ describe("Stamp", () => {
       <Stamp shape="hex" countryCode="VN" country="Việt Nam" region="Hanoï" code="" />,
     );
     expect(noCode.textContent).not.toContain("· VN");
+  });
+
+  it("is named and numbered in French", () => {
+    const { container } = render(
+      <Stamp shape="rect" countryCode="MA" country="Maroc" region="Fès" />,
+    );
+    expect(screen.getByRole("img", { name: "Tampon Maroc, Fès" })).toBeInTheDocument();
+    expect(container.textContent).toMatch(/N° \d{4}/);
+  });
+});
+
+const inEnglish = (ui: ReactElement) => (
+  <I18nextProvider i18n={createUiI18n("en")}>{ui}</I18nextProvider>
+);
+
+/** What a stamp draws from its seed: the wear's noises, the ghost strike, the number and code. */
+const randomness = (c: HTMLElement) => ({
+  noises: [...c.querySelectorAll("feTurbulence")].map((f) => f.getAttribute("seed")),
+  ghost: c.querySelector("use[transform]")?.getAttribute("transform"),
+  number: /\d{4}/.exec(c.textContent ?? "")?.[0],
+  code: /[A-Z0-9]{2,3} · [A-Z]{2}/.exec(c.textContent ?? "")?.[0],
+});
+
+describe("Stamp in English", () => {
+  it("is named and numbered in English", () => {
+    const { container } = render(
+      inEnglish(<Stamp shape="rect" countryCode="MA" country="Morocco" region="Fez" />),
+    );
+    expect(screen.getByRole("img", { name: "Morocco stamp, Fez" })).toBeInTheDocument();
+    expect(container.textContent).toMatch(/No\. \d{4}/);
+  });
+
+  it("mirrors its default code in the pseudo-locale, like every word it writes", () => {
+    const { container } = render(
+      <I18nextProvider i18n={createUiI18n(PSEUDO)}>
+        <Stamp shape="hex" countryCode="VN" country="Việt Nam" region="Hanoï" seed="hanoi" />
+      </I18nextProvider>,
+    );
+    expect(container.textContent).toContain("ĤÀÑ · ṼÑ");
+    expect(isPseudo(screen.getByRole("img").getAttribute("aria-label") ?? "")).toBe(true);
+  });
+
+  it("is named after its country alone when it has no region", () => {
+    render(inEnglish(<Stamp countryCode="VN" country="Việt Nam" />));
+    expect(screen.getByRole("img", { name: "Việt Nam stamp" })).toBeInTheDocument();
+  });
+});
+
+describe("Stamp's seed", () => {
+  it("wears, strikes and numbers the stamp alike in French and in English", () => {
+    const fr = render(
+      <Stamp shape="rect" worn="heavy" countryCode="MA" country="Maroc" region="Fès" seed="fez" />,
+    ).container;
+    const en = render(
+      inEnglish(
+        <Stamp
+          shape="rect"
+          worn="heavy"
+          countryCode="MA"
+          country="Morocco"
+          region="Fez"
+          seed="fez"
+        />,
+      ),
+    ).container;
+    expect(randomness(en)).toEqual(randomness(fr));
+    expect(randomness(fr).noises).toHaveLength(6); // ink and ghost, three noises each
+    expect(randomness(fr).ghost).toBeTruthy();
+  });
+
+  it("derives the default code from the seed and the ISO code", () => {
+    const { container } = render(
+      <Stamp shape="hex" countryCode="vn" country="Việt Nam" region="Hanoï" seed="hanoi" />,
+    );
+    expect(container.textContent).toContain("HAN · VN");
+    const { container: dish } = render(
+      <Stamp shape="hex" countryCode="VN" country="Việt Nam" region="Hanoï" seed="pho-bo" />,
+    );
+    expect(dish.textContent).toContain("PHO · VN");
+  });
+
+  it("is the only input of the wear: another seed, another wear", () => {
+    const seedOf = (c: Element) => c.querySelector("[seed]")?.getAttribute("seed");
+    const a = render(<Stamp countryCode="MA" country="Maroc" region="Fès" seed="fez" />).container;
+    const b = render(
+      <Stamp countryCode="MA" country="Maroc" region="Fès" seed="tangier" />,
+    ).container;
+    expect(seedOf(a)).not.toBe(seedOf(b));
   });
 });

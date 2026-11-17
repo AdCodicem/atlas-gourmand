@@ -15,6 +15,7 @@ const pseudo: Grammar = {
   locale: PSEUDO,
   unitLabel: (unit, count) => pseudoWords(fr.unitLabel(unit, count)),
   caliber: (larger, count, feminine) => pseudoWords(fr.caliber(larger, count, feminine)),
+  of: (name) => pseudoWords(fr.of(name)),
 };
 
 const GRAMMARS: Record<Locale, Grammar> = { fr, en, [PSEUDO]: pseudo };

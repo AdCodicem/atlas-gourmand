@@ -231,6 +231,13 @@ describe("tally and foldText", () => {
     ]);
   });
 
+  it("breaks ties in the collation of the reading language", () => {
+    const items = [{ v: ["zucchini", "äpple"] }];
+    // German files « ä » with « a », Swedish after « z »
+    expect(tally(items, (x) => x.v, "de").map((t) => t.value)).toEqual(["äpple", "zucchini"]);
+    expect(tally(items, (x) => x.v, "sv").map((t) => t.value)).toEqual(["zucchini", "äpple"]);
+  });
+
   it("folds case and diacritics, and the ligatures", () => {
     expect(foldText("Phở Bò")).toBe("pho bo");
     expect(foldText("Bœuf")).toBe("boeuf");

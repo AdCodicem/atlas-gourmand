@@ -1,4 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
+import { uiT, useUiTranslation, type Locale } from "../../i18n/i18n";
+import { around } from "./around";
 import styles from "./SearchSuggestions.module.css";
 
 /** One thing the typed words could mean. */
@@ -6,11 +8,11 @@ export interface Suggestion {
   /** English key, unique in its group */
   id: string;
   label: ReactNode;
-  /** The label's language, when it isn't French */
+  /** The label's language, when it isn't the page's */
   lang?: string;
   /** Set in the display face — a recipe's name */
   title?: boolean;
-  /** A green « avec » before the label: picking it requires the term */
+  /** A green « avec » (“with”) before the label: picking it requires the term */
   withPrefix?: boolean;
   /** Where it belongs, after the label (« Thaïlande », « Asie ») */
   sub?: ReactNode;
@@ -47,9 +49,9 @@ export interface SearchSuggestionsProps {
   query: string;
   /** Searches the words as they are (Enter does it too, on the field) */
   onFree: () => void;
-  /** A last line to the full search, with its filters — default label « Recherche avancée » */
+  /** A last line to the full search, with its filters — default label « Recherche avancée » (`searchSuggestions.filters`) */
   filters?: { label?: string; onOpen: () => void };
-  /** The list's accessible name — default « Suggestions » */
+  /** The list's accessible name — default « Suggestions » (`searchSuggestions.label`) */
   label?: string;
   /**
    * Gives the focus back to the field: ArrowUp from the first line, or Escape. Inside the list
@@ -67,12 +69,15 @@ export function SearchSuggestions({
   query,
   onFree,
   filters,
-  label = "Suggestions",
+  label,
   onBack,
   id,
   className,
   style,
 }: SearchSuggestionsProps) {
+  const { t } = useUiTranslation();
+  // « avec » set apart in green, wherever the language puts it around the term.
+  const [withBefore, withAfter] = around(t, "searchSuggestions.with", "label");
   const shown = groups.filter((g) => g.items.length > 0);
   const free = query.trim().length > 0;
   if (!shown.length && !free && !filters) return null;
@@ -81,7 +86,7 @@ export function SearchSuggestions({
     <div
       id={id}
       role="region"
-      aria-label={label}
+      aria-label={label ?? t("searchSuggestions.label")}
       className={[styles.root, className].filter(Boolean).join(" ")}
       style={style}
       onKeyDown={(e) => {
@@ -108,10 +113,11 @@ export function SearchSuggestions({
           {g.items.map((it) => (
             <div key={it.id} className={styles.line}>
               <button type="button" className={styles.pick} onClick={it.onPick}>
-                {it.withPrefix && <span className={styles.with}>avec </span>}
+                {it.withPrefix && withBefore && <span className={styles.with}>{withBefore}</span>}
                 <span lang={it.lang} className={it.title ? styles.recipe : undefined}>
                   {it.label}
                 </span>
+                {it.withPrefix && withAfter && <span className={styles.with}>{withAfter}</span>}
                 {it.sub && <span className={styles.sub}>{it.sub}</span>}
                 {it.count !== undefined && <span className={styles.count}>{it.count}</span>}
               </button>
@@ -136,9 +142,9 @@ export function SearchSuggestions({
             <path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" />
             <path d="M21 21l-6 -6" />
           </svg>
-          <span>Chercher « {query.trim()} » dans tout le texte</span>
+          <span>{t("searchSuggestions.free", { query: query.trim() })}</span>
           <span className={styles.key} aria-hidden="true">
-            Entrée
+            {t("searchSuggestions.enter")}
           </span>
         </button>
       )}
@@ -156,7 +162,7 @@ export function SearchSuggestions({
             <path d="M4 18l11 0" />
             <path d="M19 18l1 0" />
           </svg>
-          <span>{filters.label ?? "Recherche avancée"}</span>
+          <span>{filters.label ?? t("searchSuggestions.filters")}</span>
           {/* Tabler's arrow-right */}
           <svg className={styles.arrow} viewBox="0 0 24 24" aria-hidden="true">
             <path d="M5 12l14 0" />
@@ -170,11 +176,13 @@ export function SearchSuggestions({
 }
 
 /**
- * What a live region says when the suggestions change: « 4 suggestions sous le champ, flèche bas
- * pour les parcourir. » — the count only names the filters offered, not the closing lines.
+ * What a live region says when the suggestions change, in the reader's locale (French by
+ * default): « 4 suggestions sous le champ, flèche bas pour les parcourir. » — the count only names
+ * the filters offered, not the closing lines.
  */
-export function summarizeSuggestions(groups: SuggestionGroup[]): string {
+export function summarizeSuggestions(groups: SuggestionGroup[], locale: Locale = "fr"): string {
+  const t = uiT(locale);
   const n = groups.reduce((sum, g) => sum + g.items.length, 0);
-  if (n === 0) return "Aucune suggestion de filtre.";
-  return `${n} suggestion${n > 1 ? "s" : ""} sous le champ, flèche bas pour les parcourir.`;
+  if (n === 0) return t("searchSuggestions.none");
+  return t("searchSuggestions.summary", { count: n });
 }

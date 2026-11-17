@@ -139,11 +139,16 @@ const meta: Meta<typeof Peek> = {
           "so it is drawn on the same 24 grid, with the same 1.75 pen line. Only what has a page gets " +
           "a sign and an underline — the onion and the water stay plain text.\n\n" +
           "**The card.** It is a pasted object, like the bristol `CatalogCard`: blue ruling, a red header rule, a tilt " +
-          "drawn from the name (the same card always leans the same way) and a lifted shadow. Header: where it comes " +
+          "drawn from the name (the same card always leans the same way) and a lifted shadow — from `seed` instead " +
+          "when the page gives one, a stable id (the pantry ref, the utensil's or the gesture's id): it is then the " +
+          "only input, so the card leans the same way in every language. Header: where it comes " +
           "out of and its number (« Encyclopédie · herbe », « n° 027 »). Then a **flat** thumbnail — the botanical plate, the " +
-          "sketch, or the striped « [croquis : …] » placeholder —, the name in its own language, and the full page's " +
+          "sketch, or the striped « [croquis : …] » placeholder (“[sketch: …]” in English) —, the name in its own " +
+          "language, and the full page's " +
           "lede. Below, printed field names answered **by hand** (`--font-hand`, never under 17px), the handwriting " +
-          "locked onto the ruling. One link at the foot: « Voir la fiche », « Voir la recette » for a preparation.\n\n" +
+          "locked onto the ruling. One link at the foot: « Voir la fiche », « Voir la recette » for a preparation — " +
+          "“See the entry”, “See the recipe” on an English page (`peek.*` in the catalog; `linkLabel` overrides " +
+          "it).\n\n" +
           "**Content.** The answers are **written for the card**: a few words, a line or two, the way a hand would " +
           "note them — « la coriandre, en doublant la dose », not the sheet's first sentence. An ingredient and a " +
           "utensil answer « Si tu n'en as pas » and « Où le trouver »; a gesture « Outil » and « Mesure »; a " +
@@ -157,8 +162,9 @@ const meta: Meta<typeof Peek> = {
           '**At the end of a line.** `variant="icon"` keeps the sign alone, for a line whose name is already a ' +
           "control — the shopping list, where the name checks the line.\n\n" +
           "**On its own.** `PeekCard` is the card without its word, for a page that lays it down at rest.\n\n" +
-          "**Accessibility**: the card is a non-modal `dialog` named « Aperçu : … », announced by the word's " +
-          "`aria-expanded`. The texture drops out under `prefers-contrast: more` (the ruling turns to the plain soft " +
+          "**Accessibility**: the card is a non-modal `dialog` named « Aperçu : … » (“Preview: …”), announced by " +
+          'the word\'s `aria-expanded`; the sign alone of `variant="icon"` bears the same name unless given a ' +
+          "`label`. The texture drops out under `prefers-contrast: more` (the ruling turns to the plain soft " +
           "line, the card takes an ink outline) and the slide under `prefers-reduced-motion`.",
       },
     },

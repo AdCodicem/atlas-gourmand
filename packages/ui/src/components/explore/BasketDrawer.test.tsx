@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { I18nextProvider } from "react-i18next";
 import { BasketDrawer } from "./BasketDrawer";
 import { addToBasket } from "./basket";
 import { DEMO_PANTRY } from "../recipe/scaling";
+import { createUiI18n } from "../../i18n/i18n";
 
 const BASKET = addToBasket(
   [],
@@ -92,5 +94,24 @@ describe("BasketDrawer", () => {
     expect(document.documentElement.style.overflow).toBe("hidden");
     rerender(<BasketDrawer open={false} onClose={() => {}} items={BASKET} />);
     expect(document.documentElement.style.overflow).toBe("");
+  });
+
+  it("speaks the page's language", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    const { container } = render(
+      <I18nextProvider i18n={createUiI18n("en")}>
+        <BasketDrawer open onClose={onClose} onShop={() => {}} items={BASKET} />
+      </I18nextProvider>,
+    );
+    expect(container.querySelector("dialog")).toHaveAccessibleName("Shopping list");
+    expect(
+      screen.getByRole("button", {
+        name: /^Go shopping\s*aisle by aisle, in your store’s order$/,
+        hidden: true,
+      }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Close the list", hidden: true }));
+    expect(onClose).toHaveBeenCalled();
   });
 });

@@ -106,15 +106,17 @@ export function formatClock(seconds: number): string {
 
 /**
  * A time typed by hand, in seconds: « 1:05:00 » and « 45:00 » read like the clock writes
- * them, « 25 » alone is minutes, « 1h30 » / « 1 h 30 » hours and minutes. `null` when it
- * reads as nothing.
+ * them, « 25 » alone is minutes, « 1h30 » / « 1 h 30 » hours and minutes — and as English
+ * writes them too: "1h 30m", "1 hr 30 min", "45 min". `null` when it reads as nothing.
  */
 export function parseClock(text: string): number | null {
   const v = text.trim().replace(/\s+/g, "");
   if (!v) return null;
   if (/^\d+$/.test(v)) return Number(v) * 60;
-  const hm = v.match(/^(\d+)h(\d{1,2})?(?:min)?$/i);
+  const hm = v.match(/^(\d+)(?:h|hrs?)(?:(\d{1,2})(?:m|mins?)?)?$/i);
   if (hm) return Number(hm[1]) * 3600 + Number(hm[2] ?? 0) * 60;
+  const m = v.match(/^(\d+)(?:m|mins?)$/i);
+  if (m) return Number(m[1]) * 60;
   const parts = v.split(":");
   if (parts.length < 2 || parts.length > 3 || parts.some((p) => !/^\d+$/.test(p))) return null;
   const [a, b, c] = parts.map(Number);

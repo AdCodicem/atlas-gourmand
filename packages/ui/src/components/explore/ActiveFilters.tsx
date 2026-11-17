@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { useUiTranslation } from "../../i18n/i18n";
 import styles from "./ActiveFilters.module.css";
 
 /** One ticked value, as a tag that can be removed. */
@@ -36,7 +37,7 @@ export interface ActiveFiltersProps {
   onClearAll: () => void;
   /** At the end of the line, pushed right */
   end?: ReactNode;
-  /** The whole block's accessible name — default « Filtres actifs » */
+  /** The whole block's accessible name — default « Filtres actifs » (`activeFilters.label`) */
   label?: string;
   className?: string;
   style?: CSSProperties;
@@ -46,16 +47,17 @@ export function ActiveFilters({
   groups,
   onClearAll,
   end,
-  label = "Filtres actifs",
+  label,
   className,
   style,
 }: ActiveFiltersProps) {
+  const { t } = useUiTranslation();
   const shown = groups.filter((g) => g.filters.length > 0);
   if (!shown.length) return null;
   return (
     <div
       role="group"
-      aria-label={label}
+      aria-label={label ?? t("activeFilters.label")}
       className={[styles.root, className].filter(Boolean).join(" ")}
       style={style}
     >
@@ -69,13 +71,17 @@ export function ActiveFilters({
         >
           {g.filters.map((f, i) => (
             <span key={f.id} className={styles.item}>
-              {i > 0 && <span className={styles.join}>{g.join === "and" ? "ET" : "OU"}</span>}
+              {i > 0 && (
+                <span className={styles.join}>
+                  {t(g.join === "and" ? "activeFilters.and" : "activeFilters.or")}
+                </span>
+              )}
               <span className={styles.tag} data-tone={f.tone}>
                 {f.label}
                 <button
                   type="button"
                   className={styles.remove}
-                  aria-label={`Retirer le filtre « ${f.label} »`}
+                  aria-label={t("activeFilters.remove", { label: f.label })}
                   onClick={f.onRemove}
                 >
                   {/* Tabler's x */}
@@ -90,7 +96,7 @@ export function ActiveFilters({
         </span>
       ))}
       <button type="button" className={styles.clear} onClick={onClearAll}>
-        Tout effacer
+        {t("activeFilters.clearAll")}
       </button>
       {end != null && <span className={styles.end}>{end}</span>}
     </div>

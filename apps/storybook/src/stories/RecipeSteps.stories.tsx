@@ -69,7 +69,9 @@ const meta: Meta<typeof RecipeSteps> = {
           "list, and the numbering doesn't restart at 1.\n\n" +
           "The component doesn't carry the section title — the screen sets its own « La route à " +
           "suivre » above it. The route doesn't tilt: it's recipe text, not an object " +
-          "pasted into the journal.",
+          "pasted into the journal.\n\n" +
+          "**Language.** The route writes no word of its own — the numbers are drawn, the titles, bodies, " +
+          "durations and asides are content, written in the page's language.",
       },
     },
   },

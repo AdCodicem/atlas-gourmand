@@ -1,11 +1,13 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { I18nextProvider } from "react-i18next";
 import { AisleRoute } from "./AisleRoute";
 import { storeLayout, toggleShelf, type StoreLayout } from "./aisles";
 import { addToBasket } from "./basket";
 import { DEMO_PANTRY } from "../recipe/scaling";
+import { createUiI18n } from "../../i18n/i18n";
 
 const BASKET = addToBasket(
   [],
@@ -123,5 +125,39 @@ describe("AisleRoute", () => {
   it("says so when the list is empty", () => {
     render(<AisleRoute items={[]} layout={SUPER} checked={[]} onChange={() => {}} />);
     expect(screen.getByText(/Rien dans la liste/)).toBeInTheDocument();
+  });
+});
+
+describe("AisleRoute in English", () => {
+  const english = (ui: ReactNode) =>
+    render(<I18nextProvider i18n={createUiI18n("en")}>{ui}</I18nextProvider>);
+
+  it("names the aisles and their zones in English, the stop's number for the ear", () => {
+    english(<Harness layout={toggleShelf(SUPER, "dairy")} />);
+    const titles = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    expect(titles).toEqual([
+      "Aisle 1: Produce0/2",
+      "Aisle 2: Meat0/1",
+      "Aisle 3: World foods0/2",
+      "Other0/1",
+    ]);
+    const world = aisleTitle(/World foods/).closest("section")!;
+    expect(within(world).getByText("Southeast Asia")).toBeInTheDocument();
+    expect(within(world).getByText("East Asia")).toBeInTheDocument();
+  });
+
+  it("files a checked line under « Already picked up »", async () => {
+    const user = userEvent.setup();
+    english(<Harness />);
+    await user.click(screen.getByRole("checkbox", { name: /oignons/ }));
+    expect(screen.getByRole("button", { name: /^Already picked up/ })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+  });
+
+  it("says so when the list is empty", () => {
+    english(<AisleRoute items={[]} layout={SUPER} checked={[]} onChange={() => {}} />);
+    expect(screen.getByText(/^Nothing on the list/)).toBeInTheDocument();
   });
 });

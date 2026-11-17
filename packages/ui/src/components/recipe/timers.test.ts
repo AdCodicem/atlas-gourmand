@@ -111,6 +111,13 @@ describe("parseClock", () => {
     expect(parseClock("1 h 30")).toBe(5400);
     expect(parseClock("2h")).toBe(7200);
   });
+  it("reads hours and minutes as English writes them", () => {
+    expect(parseClock("1h 30m")).toBe(5400);
+    expect(parseClock("1 hr 30 min")).toBe(5400);
+    expect(parseClock("2 hrs")).toBe(7200);
+    expect(parseClock("45 min")).toBe(2700);
+    expect(parseClock("45m")).toBe(2700);
+  });
   it("reads nothing out of anything else", () => {
     expect(parseClock("")).toBeNull();
     expect(parseClock("abc")).toBeNull();

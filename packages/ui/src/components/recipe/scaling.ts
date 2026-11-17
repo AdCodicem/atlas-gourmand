@@ -3,6 +3,7 @@
 import type { Aisle, WorldZone } from "../explore/aisles";
 import type { FoodMeasure } from "./conversion";
 import { grammarOf, type Grammar } from "../../i18n/grammar";
+import { uiT, type Locale } from "../../i18n/i18n";
 
 /** What, besides the quantity, decides the rounding and the agreement to the count. */
 export interface ScaleOptions {
@@ -100,7 +101,18 @@ export type Pantry = Record<string, Foodstuff>;
  */
 export type AlternativeSense = "choice" | "fallback" | "diet" | "taste";
 
-/** The type written before an alternative when it carries no `label` of its own. */
+/**
+ * The type written before an alternative when it carries no `label` of its own, in the reader's
+ * locale (French by default): « Ou », « À défaut » — "Or", "Failing that".
+ */
+export function senseLabel(sense: AlternativeSense = "choice", locale: Locale = "fr"): string {
+  return uiT(locale)(`senses.${sense}`);
+}
+
+/**
+ * The type written before an alternative when it carries no `label` of its own — in French.
+ * @deprecated TODO(i18n): French only; read `senseLabel(sense, locale)` instead.
+ */
 export const SENSE_LABELS: Record<AlternativeSense, string> = {
   choice: "Ou",
   fallback: "À défaut",
@@ -126,7 +138,7 @@ export interface IngredientAlternative extends ScaleOptions {
   sense?: AlternativeSense;
   /**
    * The type written before it, in sentence case — « Sans poisson », « Plus doux ». Defaults
-   * to the sense's own (`SENSE_LABELS`); a `diet` or a `taste` alternative always names its own.
+   * to the sense's own (`senseLabel`); a `diet` or a `taste` alternative always names its own.
    */
   label?: string;
   /** What it changes to the dish, a few words: « plus sucrée, sale un peu plus » */

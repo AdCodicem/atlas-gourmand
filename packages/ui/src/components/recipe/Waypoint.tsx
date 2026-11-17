@@ -16,6 +16,7 @@ import {
 } from "../map/sheet";
 import { countryLabel, worldMap } from "../map/geo";
 import { boxOfPoints, formatCoords, padBox, project, WORLD_VIEW } from "../map/projection";
+import { useUiTranslation } from "../../i18n/i18n";
 
 /** Framing of the vignette. */
 export type WaypointFrame = "region" | "country";
@@ -44,7 +45,7 @@ export interface WaypointProps {
   lat: number;
   /** Longitude in decimal degrees (east positive) */
   lon: number;
-  /** Eyebrow in capitals — default « D'où ça vient » (where it comes from); `""` to remove it */
+  /** Eyebrow in capitals — default « D'où ça vient » (the catalog's `waypoint.eyebrow`); `""` to remove it */
   eyebrow?: string;
   /** Framing: "region" (default, the place in its corner of the country) or "country" (the whole country) */
   frame?: WaypointFrame;
@@ -67,7 +68,12 @@ export interface WaypointProps {
   wear?: MapWear;
   /** Vignette aspect, width / height — default 1.6 */
   ratio?: number;
-  /** Seed text: the folds always fall in the same place */
+  /**
+   * A stable id the waypoint's randomness grows from — the recipe's id. Given, it is the only input
+   * of the folds, the crumple and the pin's lean, so the vignette is the same in every language
+   * (and the pin leans as the recipe's own does on `AtlasMap`); without it they derive from the
+   * place and the country as displayed, as before.
+   */
   seed?: string;
   className?: string;
   style?: CSSProperties;
@@ -79,7 +85,7 @@ export function Waypoint({
   country: countryProp,
   lat,
   lon,
-  eyebrow = "D'où ça vient",
+  eyebrow: eyebrowProp,
   frame = "region",
   ink,
   angle,
@@ -93,11 +99,16 @@ export function Waypoint({
   className,
   style,
 }: WaypointProps) {
+  const { t, locale } = useUiTranslation();
+  const eyebrow = eyebrowProp ?? t("waypoint.eyebrow");
   const at = project(lon, lat);
   const cc = countryCode.toLowerCase();
   const geo = worldMap()[cc];
-  // The journal's spelling wins over the dataset's; it also seeds the paper.
-  const country = countryProp ?? countryLabel(countryCode);
+  // The journal's spelling wins over the dataset's.
+  const country = countryProp ?? countryLabel(countryCode, locale);
+  // Without a seed, the place and the country as written seed the paper and the pin.
+  const paper = seed ?? `${place} ${country}`;
+  const lean = angle ?? pinAngle(seed ?? `${place}${country}`);
 
   /* Framing: the whole country, or a window around the place wide enough for
      the coastline to keep the detail that was kept of it. */
@@ -118,7 +129,7 @@ export function Waypoint({
       className={[styles.root, (href || onClick) && styles.live, ink && INK_CLASS[ink], className]
         .filter(Boolean)
         .join(" ")}
-      style={{ ...foldVars(seed ?? `${place} ${country}`), ...style }}
+      style={{ ...foldVars(paper), ...style }}
       {...(href ? { href } : {})}
       {...(!href && onClick ? { type: "button" as const, onClick } : {})}
       {...(href && onClick ? { onClick } : {})}
@@ -138,10 +149,10 @@ export function Waypoint({
             tint={ink ?? "red"}
           />
           {/* The paper first — the pin is planted on top of it, not under it. */}
-          <Wear level={wear} seed={seed ?? `${place} ${country}`} />
+          <Wear level={wear} seed={paper} />
           {/* The pin is decorative: the reading below already names the place. */}
           <span className={styles.pin} style={{ left: `${x}%`, top: `${y}%` }}>
-            <PinMark angle={angle ?? pinAngle(`${place}${country}`)} />
+            <PinMark angle={lean} />
           </span>
         </span>
 
@@ -149,7 +160,7 @@ export function Waypoint({
           {eyebrow && <span className={styles.eyebrow}>{eyebrow}</span>}
           <span className={styles.place}>{place}</span>
           <span className={styles.country}>{country}</span>
-          {coords && <span className={styles.coords}>{formatCoords(lat, lon)}</span>}
+          {coords && <span className={styles.coords}>{formatCoords(lat, lon, locale)}</span>}
           {note && <span className={styles.note}>{note}</span>}
         </span>
       </span>

@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Button } from "../core/Button";
 import { Stamp, type StampInk, type StampShape } from "../stamps/Stamp";
+import { useUiTranslation } from "../../i18n/i18n";
 import styles from "./StampAction.module.css";
 
 /**
@@ -12,6 +13,11 @@ import styles from "./StampAction.module.css";
  * The gesture can't be undone: a journal doesn't get un-stamped. It's the page's
  * only reward — hence the layout rule that goes with it: the recipe shows no other
  * stamp, otherwise this one could no longer be earned.
+ *
+ * Its words (the prompt, the button, « goûtée le … ») come from the `ui` catalog
+ * (`stampAction.*`) in the reader's language, the date written by that language's
+ * `Intl` format; the stamp's wear follows `seed` when given, so it lands the same in
+ * every language.
  * @startingPoint section="Recipe" subtitle="The stamp earned at the end of a recipe" viewport="640x300"
  */
 export interface StampActionProps {
@@ -25,28 +31,47 @@ export interface StampActionProps {
   ink?: StampInk;
   /** Stamp shape (default "round") */
   shape?: StampShape;
-  /** Prompt above the button — default « Tu l'as faite ? »; "" to hide it */
+  /** Prompt above the button — default « Tu l'as faite ? » (`stampAction.prompt`); "" to hide it */
   prompt?: string;
-  /** Button label — default « Tamponner mon carnet » */
+  /** Button label — default « Tamponner mon carnet » (`stampAction.label`) */
   label?: string;
   /** The button's icon */
   icon?: ReactNode;
-  /** Handwritten annotation set beside the stamp — default « goûtée le <today's date> » */
-  note?: string;
+  /**
+   * Handwritten annotation set beside the stamp. A `Date`, or an ISO day (`"2026-09-04"`), is
+   * written in the reader's language — « goûtée le 4 septembre 2026 », "tasted on September 4,
+   * 2026"; any other string is an annotation already worded, written as is. Default: that
+   * sentence with the day the block was first shown.
+   */
+  note?: string | Date;
   /** Already stamped — driven by the parent; when omitted, the component keeps its own state */
   stamped?: boolean;
   /** Called on click, only once: the button doesn't come back */
   onStamp?: () => void;
   /** Desired stamp width in px (default 150) */
   size?: number;
+  /**
+   * The only input of the stamp's wear and « N° » when given — a stable id (the recipe's), so the
+   * stamp lands identical in every language. Absent, they derive from the printed country/region.
+   */
+  seed?: string;
   style?: CSSProperties;
 }
 
-const DATE_FR = new Intl.DateTimeFormat("fr-FR", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-});
+const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" };
+const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/**
+ * A day as the reader's language writes it, or `undefined` when `note` is already worded. An ISO
+ * day is a calendar day, not an instant: it is written in UTC, so no time zone moves it.
+ */
+function writtenDay(note: string | Date, intl: string): string | undefined {
+  if (note instanceof Date) return new Intl.DateTimeFormat(intl, DAY).format(note);
+  const iso = ISO_DAY.exec(note);
+  if (!iso) return undefined;
+  const at = Date.UTC(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+  return new Intl.DateTimeFormat(intl, { ...DAY, timeZone: "UTC" }).format(at);
+}
 
 /** The time the prompt takes to withdraw — the annotation takes its place afterwards. */
 const LEAVE_MS = 220;
@@ -57,15 +82,17 @@ export function StampAction({
   region,
   ink = "red",
   shape = "round",
-  prompt = "Tu l'as faite ?",
-  label = "Tamponner mon carnet",
+  prompt,
+  label,
   icon,
   note,
   stamped,
   onStamp,
   size = 150,
+  seed,
   style,
 }: StampActionProps) {
+  const { t, grammar } = useUiTranslation();
   const [own, setOwn] = useState(false);
   const done = stamped ?? own;
 
@@ -91,7 +118,11 @@ export function StampAction({
 
   // The date freezes when the block is displayed: the same rendering from one end of
   // the visit to the other, and a parent that wants its own passes `note`.
-  const [defaultNote] = useState(() => `goûtée le ${DATE_FR.format(new Date())}`);
+  const [today] = useState(() => new Date());
+  const given = note ?? today;
+  const day = writtenDay(given, grammar.intl);
+  const annotation = day !== undefined ? t("stampAction.tasted", { date: day }) : String(given);
+  const question = prompt ?? t("stampAction.prompt");
 
   const strike = () => {
     if (done) return;
@@ -124,6 +155,7 @@ export function StampAction({
               size={size}
               tilt={-3}
               worn="heavy"
+              seed={seed}
             />
           </span>
           {!done && <span className={styles.slotGhost} aria-hidden="true" />}
@@ -132,16 +164,14 @@ export function StampAction({
         <div className={styles.action} aria-live="polite">
           {(!done || leaving) && (
             <div className={`${styles.invite}${done ? ` ${styles.inviteOut}` : ""}`}>
-              {prompt && <p className={styles.prompt}>{prompt}</p>}
+              {question && <p className={styles.prompt}>{question}</p>}
               <Button variant="secondary" icon={icon} onClick={strike}>
-                {label}
+                {label ?? t("stampAction.label")}
               </Button>
             </div>
           )}
           {done && !leaving && (
-            <p className={`${styles.note}${struck ? ` ${styles.noteIn}` : ""}`}>
-              {note ?? defaultNote}
-            </p>
+            <p className={`${styles.note}${struck ? ` ${styles.noteIn}` : ""}`}>{annotation}</p>
           )}
         </div>
       </div>

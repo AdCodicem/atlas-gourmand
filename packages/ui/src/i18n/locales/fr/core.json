@@ -1,1 +1,32 @@
-{}
+{
+  "breadcrumb": {
+    "label": "Fil d'Ariane"
+  },
+  "carousel": {
+    "roleDescription": "carrousel",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "position": "{{current}} sur {{total}}"
+  },
+  "catalogCard": {
+    "titles": {
+      "label": "Fiche technique",
+      "bristol": "Inventaire du voyageur"
+    },
+    "name": "{{title}}, {{reference}}"
+  },
+  "peek": {
+    "seeSheet": "Voir la fiche",
+    "seeRecipe": "Voir la recette",
+    "preview": "Aperçu : {{name}}",
+    "sketch": "[croquis : {{subject}}]"
+  },
+  "photo": {
+    "sketch": "[croquis : {{subject}}]",
+    "subject": "photo"
+  },
+  "polaroid": {
+    "sketch": "[croquis : {{subject}}]",
+    "subject": "photo"
+  }
+}

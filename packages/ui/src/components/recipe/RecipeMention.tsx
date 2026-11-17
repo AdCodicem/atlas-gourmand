@@ -1,6 +1,7 @@
 import { useEffect, type CSSProperties, type ElementType } from "react";
 import { Link } from "../core/link";
 import { imageAttrs, warnMissingAlt, type ImageSource } from "../core/image";
+import { useUiTranslation } from "../../i18n/i18n";
 import styles from "./RecipeMention.module.css";
 
 /**
@@ -12,17 +13,18 @@ import styles from "./RecipeMention.module.css";
  * plays in that recipe (« Sur le plateau d'herbes, avec le basilic thaï ») —
  * that line is what makes a list of mentions worth reading. The picture is
  * shown flat, like `RecipeCard`'s thumbnail; without one, the striped
- * « [croquis : …] » placeholder.
+ * « [croquis : …] » placeholder, in the reader's language (`recipeMention.placeholder`:
+ * "[sketch: …]" in English).
  * @startingPoint section="Recipe" subtitle="Compact recipe link with the role of an ingredient" viewport="420x140"
  */
 export interface RecipeMentionProps {
   /** Dish name in its original language (diacritics respected) */
   title: string;
-  /** BCP 47 language of the title when it isn't French (« vi » for Phở bò) */
+  /** BCP 47 language of the title when it isn't the page's (« vi » for Phở bò) */
   lang?: string;
   /** Country as the journal writes it (« Việt Nam ») */
   country: string;
-  /** The role played in that recipe — one line, French */
+  /** The role played in that recipe — one line, in the page's language */
   note?: string;
   /** Thumbnail — a URL, or `{ src, width, height }`; otherwise the striped placeholder */
   image?: ImageSource;
@@ -51,6 +53,7 @@ export function RecipeMention({
   className,
   style,
 }: RecipeMentionProps) {
+  const { t } = useUiTranslation();
   useEffect(() => warnMissingAlt("RecipeMention", image, imageAlt), [image, imageAlt]);
   const Root: ElementType = href ? Link : "button";
   return (
@@ -64,7 +67,7 @@ export function RecipeMention({
         <img className={styles.thumb} {...imageAttrs(image)} alt={imageAlt ?? ""} />
       ) : (
         <span className={styles.ph} aria-hidden="true">
-          [croquis : {imageNote || title}]
+          {t("recipeMention.placeholder", { note: imageNote || title })}
         </span>
       )}
       <span className={styles.text}>

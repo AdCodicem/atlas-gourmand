@@ -1,1 +1,27 @@
-{}
+{
+  "atlasMap": {
+    "label": "Recipe map",
+    "levels": "Map level",
+    "world": "World",
+    "pinRecipes_one": "{{label}}, {{count}} recipe",
+    "pinRecipes_other": "{{label}}, {{count}} recipes",
+    "pinInCountry": "{{label}}, {{country}}",
+    "more_one": "+ {{count}} more recipe",
+    "more_other": "+ {{count}} more recipes"
+  },
+  "geo": {
+    "continents": {
+      "africa": "Africa",
+      "americas": "Americas",
+      "asia": "Asia",
+      "europe": "Europe",
+      "oceania": "Oceania"
+    }
+  },
+  "projection": {
+    "north": "N",
+    "south": "S",
+    "east": "E",
+    "west": "W"
+  }
+}

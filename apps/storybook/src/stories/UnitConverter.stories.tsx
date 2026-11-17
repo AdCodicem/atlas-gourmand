@@ -29,14 +29,27 @@ const meta: Meta<typeof UnitConverter> = {
           "**Which spoon.** « c. à s. » is 15 ml, as in the recipes; the US tablespoon " +
           "(14.8 ml) and the Australian one (20 ml) are units of their own. A US cup is " +
           "236.6 ml, a metric cup 250 ml; US and imperial pints and fluid ounces never mix.\n\n" +
-          "**Writing the result.** Metric in French decimals, three significant digits. " +
+          "**Writing the result.** Metric in the reader's decimals, three significant digits. " +
           "Spoons and household measures in the fractions a measuring set carries (⅛ ¼ ⅓ ½ ⅔ ¾); " +
           "a cup as it is measured — « ¾ cup US + 2 c. à s. » —; pounds with their ounces. " +
           "Temperatures go by fives, a French thermostat by 30 °C a step (« th. 6-7 » between " +
           "two graduations), a gas mark by its Fahrenheit definition. « ≈ » precedes anything " +
           "the page can't vouch for to the gram: a household measure, a density, a rounding " +
           "more than 2 % off. The fan-oven box takes 20 °C off — never off a gas mark.\n\n" +
-          "The quantity reads the way a recipe writes it: « 1,5 », « ¾ », « 1 ½ », « 3/4 »." +
+          "The quantity reads the way a recipe writes it: « 1,5 », « ¾ », « 1 ½ », « 3/4 » — " +
+          "either decimal mark in any language, and on an English page a comma that groups " +
+          'thousands ("1,500"). What was typed is read back with the page\'s decimal mark.\n\n' +
+          "**Languages.** Every word comes from the `ui` catalog (`conversion.*`, " +
+          "`unitConverter.*`); the pure functions take the reader's `Grammar` as their last " +
+          "argument, French by default (`convert`, `resolveUnit`, `groupUnits`, `parseQty`, " +
+          "`writeQty`, `measureLabel`, `measureName`, `measureGroups`). In English: " +
+          '"100 g of wheat flour" where French elides « de » / « d\' » (`grammar.of`); a ' +
+          'measure singular up to one, fractions included ("¾ US cup", "1 ½ US cups" — ' +
+          '`grammar.isPluralMeasure`); "¾ US cup + 2 tbsp"; a pound and its ounces side by ' +
+          'side ("1 lb 2 oz"); "thermostat 6–7"; "Convection oven (−20 °C)". The pantry\'s ' +
+          "words — names, a foodstuff's own measures, their notes — are content and come in " +
+          "the page's language; `MEASURE_UNITS`' `label`/`name` and `MEASURE_GROUPS` stay " +
+          "French, deprecated." +
           "\n\n**Accessibility.** `titleAs` sets the title's heading level so it fits the page's outline (`h2` on the Conversions screen, under its `h1`). The result is an `<output>` read out politely as it changes.",
       },
     },

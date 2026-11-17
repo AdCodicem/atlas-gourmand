@@ -11,6 +11,7 @@ import {
 import { CrumpleFilter, type CrumpleSettings } from "../core/crumple";
 import { hashStr, jitter, seededRandom } from "../../seed";
 import { tiltRotate } from "../../display";
+import { useUiTranslation } from "../../i18n/i18n";
 
 export type StoryCardAttach = Attach;
 export type StoryCardAttachAt = AttachAt;
@@ -24,13 +25,14 @@ export type StoryCardCrumple = boolean | "light" | "heavy";
  * A sheet torn out of a journal, laid on the page: torn edges, lightly crumpled
  * paper, horizontal ruling under the handwritten story. A "pasted" object like
  * the Polaroid: it tilts and accepts a fastener (tape, staple, pushpin,
- * paperclip). Tear, creases and tilt derive from a deterministic seed
- * (title + place) — the same note always crumples the same way, never any
- * randomness at render time.
+ * paperclip). Tear, creases and tilt derive from a deterministic seed —
+ * `seed` when given, else title + place — the same note always crumples the
+ * same way, never any randomness at render time. Give it a stable id (the
+ * recipe's) and the note tears identically in every language.
  * @startingPoint section="Recipe" subtitle="Handwritten note on crumpled paper, a sheet torn from the journal" viewport="720x480"
  */
 export interface StoryCardProps {
-  /** Default « Carnet de route » */
+  /** Default « Carnet de route », in the reader's language (the catalog's `storyCard.title`) */
   title?: string;
   /** Icon (e.g. notebook, compass) */
   icon?: ReactNode;
@@ -64,6 +66,13 @@ export interface StoryCardProps {
   tilt?: number;
   /** Forces the heading's level — default: its `Section`'s */
   headingLevel?: HeadingLevel;
+  /**
+   * The only input of the randomness when given — tear, creases, tilt, fastener: a stable id (the
+   * recipe's), so the note is the same sheet in every language. Absent, they derive from the
+   * title and the place, as written (the default title counting as « Carnet de route » in every
+   * language).
+   */
+  seed?: string;
   style?: CSSProperties;
 }
 
@@ -99,8 +108,11 @@ function tornEdge(seed: number): string {
   return `polygon(${pts.join(", ")})`;
 }
 
+/** What the default title seeds with — the French title it has always been, in every language. */
+const DEFAULT_TITLE_SEED = "Carnet de route";
+
 export function StoryCard({
-  title = "Carnet de route",
+  title,
   icon,
   place,
   children,
@@ -113,13 +125,17 @@ export function StoryCard({
   attachAngle,
   tilt,
   headingLevel,
+  seed: givenSeed,
   style,
 }: StoryCardProps) {
+  const { t } = useUiTranslation();
   const Title = `h${useHeadingLevel(headingLevel)}` as const;
   /* useId() punctuates its identifier (":r0:", "«r0»" depending on the React
      version): unreadable in a CSS url(), so only the alphanumerics are kept. */
   const fid = `sc${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-  const key = `${title}${place ?? ""}`;
+  // The default title seeds as it always has, in French, so a note without a title tears alike in
+  // every language; a given seed is all there is to it.
+  const key = givenSeed ?? `${title ?? DEFAULT_TITLE_SEED}${place ?? ""}`;
   const seed = hashStr(key);
   const level = crumple === true ? "light" : crumple || undefined;
   const angle = tilt ?? jitter(`${key}note`, 1.2);
@@ -134,7 +150,7 @@ export function StoryCard({
           <div className={styles.inner}>
             <Title className={styles.title}>
               {icon}
-              {title}
+              {title ?? t("storyCard.title")}
             </Title>
             <div className={styles.ruled}>
               <p className={`${styles.body} ${hand ? styles.hand : styles.serif}`}>{children}</p>

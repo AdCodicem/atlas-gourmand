@@ -24,14 +24,16 @@ const meta: Meta<typeof TimerDial> = {
           "wound on; the ring underneath shows the hour already full. Drawn as small arcs, each " +
           "its own shade, because SVG has no gradient along a circle.\n\n" +
           "**Below the dial**: « −15 −1 [time] +1 +15 » minutes, the field in the middle reading " +
-          "« 1:05:00 », « 45:00 », « 25 » (minutes) or « 1h30 »; « 2:40 » is 2 minutes 40, as the " +
+          "« 1:05:00 », « 45:00 », « 25 » (minutes), « 1h30 » — or as English writes it, “1h 30m”, " +
+          "“45 min”; « 2:40 » is 2 minutes 40, as the " +
           "countdown writes it. The minus buttons stop at zero.\n\n" +
-          "**« Annuler » / « Valider»**, in ink: the step's « C'est fait » stays the page's one " +
+          "**« Annuler » / « Valider »** (“Cancel” / “Set” in English), in ink: the step's « C'est fait » stays the page's one " +
           "vermilion button. The draft stays inside until « Valider »; the parent applies it " +
           "(`setTimerRemaining`) and lays the panel in its dialog — a sheet from the bottom on a " +
           "phone, a card on a tablet, no scrim. The face scales with the panel up to 260 px; a " +
           "short screen hands it less through `--dial-size`." +
-          "\n\n**Accessibility.** The dial is a slider (`aria-valuetext` says the time in words). The step buttons are named as they read, « −15 min », « +1 min », so voice control finds them.",
+          "\n\n**Accessibility.** The dial is a slider (`aria-valuetext` reads the time as the clock writes it, « 2:25:00 »). The step buttons are named as they read, « −15 min », « +1 min », so voice control finds them." +
+          "\n\n**Words.** From the `ui` catalog (`timerDial.*`), in the language of the app's i18next instance; `step` is content, in the page's language.",
       },
     },
   },

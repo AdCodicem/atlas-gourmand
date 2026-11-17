@@ -20,6 +20,11 @@ const meta: Meta<typeof Waypoint> = {
           "and the paper's wear likewise fades out under `prefers-contrast: more`.\n\n" +
           '**Framing**: `frame="region"` (default) opens a window around the place, wide enough for the coastline ' +
           'to stay legible; `frame="country"` pulls back to the whole country — useful when the place alone means nothing.\n\n' +
+          "**Languages and seed**: the reading is written in the page's language — « 98°12′O » in French, “98°12′W” in English — " +
+          "and the eyebrow defaults to the catalog's « D'où ça vient » (“Where it comes from”). Without `country`, the name is " +
+          "`countryLabel(code, locale)`'s: Natural Earth in French, CLDR in English. `seed` — the recipe's id — is the only input " +
+          "of the folds, the crumple and the pin's lean: the vignette is the same in every language, and its pin leans as the " +
+          "recipe's own pin does on `AtlasMap`. Without it, the place and the country as written seed them.\n\n" +
           "**Voice**: the place keeps its language and diacritics (« Hanoï », « Náxos », « Hồ Chí Minh-Ville »). " +
           "The eyebrow is the only uppercase text — it's a small label, `--tracking-label`. " +
           "`note` is the handwritten aside, in the first person and the present tense: « le trottoir de la rue Bát Đàn, 6 h du matin », " +

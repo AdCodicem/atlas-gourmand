@@ -8,10 +8,13 @@ import {
   selectIngredients,
   resolveIngredient,
   scaleQty,
+  senseLabel,
+  SENSE_LABELS,
   type Ingredient,
   type IngredientGroup,
   type Pantry,
 } from "./scaling";
+import { isPseudo, PSEUDO } from "../../i18n/pseudo";
 
 describe("scaleQty — grams and milliliters", () => {
   it("keeps the base quantity when servings are unchanged", () => {
@@ -347,5 +350,19 @@ describe("choices — what the reader keeps", () => {
     expect(swaps.culantro).toBeNull();
     expect(swaps.sriracha).toBeNull();
     expect("onion" in swaps).toBe(false);
+  });
+});
+
+describe("senseLabel", () => {
+  it("writes an alternative's type in the reader's locale, French by default", () => {
+    expect(senseLabel("fallback")).toBe("À défaut");
+    expect(senseLabel("choice", "en")).toBe("Or");
+    expect(senseLabel("fallback", "en")).toBe("Failing that");
+    expect(senseLabel("taste", "en")).toBe("To your taste");
+    expect(isPseudo(senseLabel("diet", PSEUDO))).toBe(true);
+  });
+  it("keeps the deprecated French table in step with the catalog", () => {
+    for (const sense of ["choice", "fallback", "diet", "taste"] as const)
+      expect(SENSE_LABELS[sense]).toBe(senseLabel(sense));
   });
 });

@@ -1,6 +1,8 @@
+import { I18nextProvider } from "react-i18next";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { createUiI18n } from "../../i18n/i18n";
 import { RecipeMention } from "./RecipeMention";
 
 describe("RecipeMention", () => {
@@ -27,5 +29,15 @@ describe("RecipeMention", () => {
     expect(screen.getByText("[croquis : Recaíto]")).toBeInTheDocument();
     await user.click(screen.getByRole("button"));
     expect(onClick).toHaveBeenCalled();
+  });
+
+  it("writes the placeholder in the reader's language", () => {
+    render(
+      <I18nextProvider i18n={createUiI18n("en")}>
+        <RecipeMention title="Recaíto" country="Puerto Rico" note="The base of the stew." />
+      </I18nextProvider>,
+    );
+    expect(screen.getByText("[sketch: Recaíto]")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByRole("button")).toHaveTextContent("Puerto RicoRecaítoThe base of the stew.");
   });
 });
