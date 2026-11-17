@@ -24,6 +24,13 @@ const PROTECTED = /(\{\{[^}|]+\}\}|\$t\([^)]*\)|<[^>]+>|\[\[[^\]|]+\||\{\{[a-z0-
 
 const mirror = (text: string) => text.replace(/[a-zA-Z]/g, (c) => ACCENTED[c] ?? c);
 
+/**
+ * Words mirrored as they are inside a longer pseudo-localized text — accented, but neither padded
+ * nor bracketed: what a mark's words (`[[ref|words]]`) become, and what a word spliced into a
+ * sentence (a unit, a size) must become to read as pseudo-localized among its neighbors.
+ */
+export const pseudoWords = (text: string) => mirror(text);
+
 /** One string, pseudo-localized: accented, padded by a third, bracketed. */
 export function pseudoLocalize(text: string): string {
   if (!text.trim()) return text;

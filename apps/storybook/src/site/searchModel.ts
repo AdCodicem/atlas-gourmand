@@ -196,7 +196,7 @@ export const SEASON_NAME: Record<Season, string> = {
 /* ===== Places: zone › country › region ===== */
 
 /**
- * Keys of the « Pays et région » tree: `z:southeast-asia`, `k:VN`, `r:VN|Hanoï`, and `n:KR` for a country's
+ * Keys of the « Pays et région » tree: `z:southeast-asia`, `k:VN`, `r:VN|hanoi` (the `regionId`), and `n:KR` for a country's
  * recipes that name no region — the box that keeps ticking every region from ticking the country.
  */
 export function placeHit(r: DemoRecipe, key: string): boolean {
@@ -209,7 +209,7 @@ export function placeHit(r: DemoRecipe, key: string): boolean {
     case "n":
       return r.countryCode === body && !r.region;
     default:
-      return `${r.countryCode}|${r.region}` === body;
+      return `${r.countryCode}|${r.regionId}` === body;
   }
 }
 
@@ -221,7 +221,8 @@ export function placeLabel(key: string): string {
   if (key[0] === "z") return ZONE_LABELS[body as WorldZone] ?? body;
   if (key[0] === "k") return countryName(body);
   if (key[0] === "n") return "Sans région précise";
-  return body.split("|")[1];
+  const [cc, id] = body.split("|");
+  return recipes.find((r) => r.countryCode === cc && r.regionId === id)?.region ?? id;
 }
 
 /** A place's name standing alone, out of the tree — as a tag. */
@@ -242,8 +243,9 @@ export const PLACE_TREE: TreeNode[] = WORLD_ZONES.map((id) => {
     value: `z:${id}`,
     children: codes.map((cc) => {
       const mine = inside.filter((r) => r.countryCode === cc);
-      const regions = [...new Set(mine.flatMap((r) => (r.region ? [r.region] : [])))].sort((a, b) =>
-        foldText(a).localeCompare(foldText(b)),
+      const named = new Map(mine.flatMap((r) => (r.regionId ? [[r.regionId, r.region!]] : [])));
+      const regions = [...named.keys()].sort((a, b) =>
+        foldText(named.get(a)!).localeCompare(foldText(named.get(b)!)),
       );
       const rest = regions.length > 0 && mine.some((r) => !r.region);
       return {

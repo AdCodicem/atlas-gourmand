@@ -73,6 +73,7 @@ function pluralName(name: string, count: number, override?: string): string {
 
 export const en: Grammar = {
   lang: "en",
+  locale: "en",
   intl: "en-US",
   isPlural,
   pluralName,

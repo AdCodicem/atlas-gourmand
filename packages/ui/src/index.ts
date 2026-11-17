@@ -363,8 +363,10 @@ export {
   createUiI18n,
   langOf,
   LANGS,
+  localeOf,
   UI_NS,
   uiResources,
+  uiT,
   useUiI18n,
   useUiTranslation,
   type Lang,
@@ -374,4 +376,4 @@ export {
   type UiT,
 } from "./i18n/i18n";
 export { grammarOf, type Grammar } from "./i18n/grammar";
-export { isPseudo, PSEUDO, pseudoDeep, pseudoLocalize } from "./i18n/pseudo";
+export { isPseudo, PSEUDO, pseudoDeep, pseudoLocalize, pseudoWords } from "./i18n/pseudo";

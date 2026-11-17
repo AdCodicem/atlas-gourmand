@@ -1,5 +1,5 @@
 import type { Unit } from "../../components/recipe/scaling";
-import type { Lang } from "../i18n";
+import type { Lang, Locale } from "../i18n";
 
 /**
  * What a language decides when the journal writes a quantity: the number, whether the count takes
@@ -9,6 +9,12 @@ import type { Lang } from "../i18n";
  */
 export interface Grammar {
   lang: Lang;
+  /**
+   * The locale whose catalog the words come from — the language itself, or the pseudo-locale (a
+   * French grammar whose own words are mirrored). Pure logic that writes words as well as numbers
+   * reads them through `uiT(grammar.locale)`.
+   */
+  locale: Locale;
   /** The `Intl` locale its numbers and dates are written in */
   intl: string;
   /** Whether a count takes the plural: 1.5 stays singular in French, not in English */

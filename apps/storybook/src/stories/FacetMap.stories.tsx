@@ -39,8 +39,8 @@ export const Regions: Story = {
   args: {
     countries: ["TH"],
     pins: [
-      { id: "r:TH|Isan", lat: 16.43, lon: 102.83 },
-      { id: "r:TH|Bangkok", lat: 13.75, lon: 100.5 },
+      { id: "r:TH|isan", lat: 16.43, lon: 102.83 },
+      { id: "r:TH|bangkok", lat: 13.75, lon: 100.5 },
     ],
     label: "Carte : Isan, Bangkok",
   },

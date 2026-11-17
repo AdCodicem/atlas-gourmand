@@ -1,10 +1,13 @@
 import {
   addUiResources,
   BASE_OPTIONS,
+  grammarOf,
   langOf,
+  localeOf,
   PSEUDO,
   pseudoDeep,
   UI_NS,
+  type Grammar,
   type Lang,
   type Locale,
   type UiCatalog,
@@ -106,7 +109,15 @@ export function useLang(): Lang {
 /** The locale itself — the pseudo-locale included, for what pseudo-localizes the content. */
 export function useLocale(): Locale {
   const { i18n } = useTranslation();
-  return (i18n.language as Locale) ?? "fr";
+  return localeOf(i18n);
+}
+
+/**
+ * The reader's grammar — what the pure logic (`scaleQty`, `addToBasket`, `convert`…) is handed:
+ * the language's rules, and in the pseudo-locale French rules with mirrored words.
+ */
+export function useGrammar(): Grammar {
+  return grammarOf(useLocale());
 }
 
 export { PSEUDO, type Lang, type Locale };

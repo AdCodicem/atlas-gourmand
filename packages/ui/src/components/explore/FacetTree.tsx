@@ -7,7 +7,7 @@ import { holdStill } from "./holdStill";
 
 /** A value of a nested facet — a continent, a country, a region. */
 export interface FacetTreeItem extends TreeNode {
-  /** English key (`c:asia`, `k:VN`, `r:VN|Hanoï`…) */
+  /** English key (`c:asia`, `k:VN`, `r:VN|hanoi`…) */
   value: string;
   label: ReactNode;
   /** Items ticking it would show; at 0 the row folds away */

@@ -11,6 +11,7 @@ import enExplore from "./locales/en/explore.json";
 import enMap from "./locales/en/map.json";
 import enRecipe from "./locales/en/recipe.json";
 import enStamps from "./locales/en/stamps.json";
+import { grammarOf, type Grammar } from "./grammar";
 import { pseudoDeep, PSEUDO } from "./pseudo";
 
 /*
@@ -68,10 +69,32 @@ export const BASE_OPTIONS: InitOptions = {
   react: { useSuspense: false },
 };
 
-/** Adds the design system's catalogs to an instance — once; the app's own namespaces untouched. */
+/** Instances already settled to two plural forms. */
+const settled = new WeakSet<I18n>();
+
+/**
+ * The catalogs write two plural forms, `_one` and `_other`, never `_many`: an instance is made to
+ * read `_other` where CLDR's French says « many » (a million, 1.5 × 10⁶…) — i18next would otherwise
+ * look for a `_many` key that doesn't exist and print the key itself.
+ */
+function settlePlurals(i18n: I18n): void {
+  const resolver = i18n.services?.pluralResolver as
+    { getSuffix: (code: string, count: number, options?: object) => string } | undefined;
+  if (!resolver || settled.has(i18n)) return;
+  const getSuffix = resolver.getSuffix.bind(resolver);
+  resolver.getSuffix = (code, count, options) =>
+    getSuffix(code, count, options).replace(/many$/, "other");
+  settled.add(i18n);
+}
+
+/**
+ * Adds the design system's catalogs to an instance — once; the app's own namespaces untouched —
+ * and settles its plurals to `_one`/`_other`.
+ */
 export function addUiResources(i18n: I18n): I18n {
   for (const [lng, catalog] of Object.entries(uiResources))
     if (!i18n.hasResourceBundle(lng, UI_NS)) i18n.addResourceBundle(lng, UI_NS, catalog);
+  settlePlurals(i18n);
   return i18n;
 }
 
@@ -100,6 +123,21 @@ export type UiKey = Paths<UiCatalog>;
 /** The design system's `t`: only its own keys, interpolation values as i18next takes them. */
 export type UiT = (key: UiKey, options?: Record<string, unknown>) => string;
 
+/** One instance per locale for the pure logic, made once — it has no React tree to read one from. */
+const pureInstances = new Map<Locale, I18n>();
+
+/**
+ * The design system's `t` in a locale, for the pure logic (`aisleLabel`, `formatConversion`…): a
+ * function that runs outside React takes the reader's locale (or its `Grammar`, whose `locale` says
+ * it) and reads its words here, from the same catalogs the components read — the pseudo-locale
+ * included, so nothing a page shows escapes it.
+ */
+export function uiT(locale: Locale = "fr"): UiT {
+  let i18n = pureInstances.get(locale);
+  if (!i18n) pureInstances.set(locale, (i18n = createUiI18n(locale)));
+  return i18n.t.bind(i18n) as unknown as UiT;
+}
+
 /** The instance a component speaks through — the app's, or the French fallback. */
 export function useUiI18n(): I18n {
   const i18n = useContext(I18nContext)?.i18n ?? fallbackI18n();
@@ -107,13 +145,26 @@ export function useUiI18n(): I18n {
   return i18n;
 }
 
+/** The locale an instance runs in — a language or the pseudo-locale; French for anything else. */
+export function localeOf(i18n: I18n): Locale {
+  const lng = i18n.language ?? "fr";
+  return lng === PSEUDO ? PSEUDO : langOf(lng);
+}
+
 /**
- * A component's words: `t` over the `ui` namespace, and the language it is reading in — what the
- * grammar (`grammarOf`) and the number formats follow.
+ * A component's words: `t` over the `ui` namespace, the language it is reading in, the locale (the
+ * pseudo-locale included) and that locale's grammar — what the quantities, the number and date
+ * formats (`grammar.intl`) and the pure logic it calls follow.
  */
-export function useUiTranslation(): { t: UiT; lang: Lang; locale: string; i18n: I18n } {
+export function useUiTranslation(): {
+  t: UiT;
+  lang: Lang;
+  locale: Locale;
+  grammar: Grammar;
+  i18n: I18n;
+} {
   const i18n = useUiI18n();
   const { t } = useTranslation(UI_NS, { i18n });
-  const locale = i18n.resolvedLanguage ?? i18n.language ?? "fr";
-  return { t: t as unknown as UiT, lang: langOf(locale), locale, i18n };
+  const locale = localeOf(i18n);
+  return { t: t as unknown as UiT, lang: langOf(locale), locale, grammar: grammarOf(locale), i18n };
 }

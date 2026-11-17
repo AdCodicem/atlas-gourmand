@@ -1,13 +1,28 @@
-import type { Lang } from "../i18n";
+import type { Locale } from "../i18n";
+import { PSEUDO, pseudoWords } from "../pseudo";
 import { en } from "./en";
 import { fr } from "./fr";
 import type { Grammar } from "./types";
 
 export type { Grammar } from "./types";
 
-const GRAMMARS: Record<Lang, Grammar> = { fr, en };
+/**
+ * The pseudo-locale's grammar: French rules, French numbers, and the grammar's own words (units,
+ * sizes) mirrored like the rest of the page — so a quantity shows no plain French word either.
+ */
+const pseudo: Grammar = {
+  ...fr,
+  locale: PSEUDO,
+  unitLabel: (unit, count) => pseudoWords(fr.unitLabel(unit, count)),
+  caliber: (larger, count, feminine) => pseudoWords(fr.caliber(larger, count, feminine)),
+};
 
-/** The grammar of a language — French when none is given, the journal's language. */
-export function grammarOf(lang: Lang = "fr"): Grammar {
-  return GRAMMARS[lang];
+const GRAMMARS: Record<Locale, Grammar> = { fr, en, [PSEUDO]: pseudo };
+
+/**
+ * The grammar of a language — French when none is given, the journal's language. The pseudo-locale
+ * reads as French with its own words mirrored.
+ */
+export function grammarOf(locale: Locale = "fr"): Grammar {
+  return GRAMMARS[locale] ?? fr;
 }

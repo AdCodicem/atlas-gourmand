@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { BasketButton } from "../components/explore/BasketButton";
 import { scaleQty } from "../components/recipe/scaling";
 import { grammarOf } from "./grammar";
-import { createUiI18n, uiResources, type UiCatalog } from "./i18n";
+import { createUiI18n, uiResources, uiT, type UiCatalog } from "./i18n";
 import { isPseudo, PSEUDO, pseudoLocalize } from "./pseudo";
 
 describe("the design system's words", () => {
@@ -95,5 +95,26 @@ describe("grammars", () => {
       unit: "",
       name: "œufs",
     });
+  });
+});
+
+describe("the pure logic's words", () => {
+  it("come from the same catalogs, in the locale asked for", () => {
+    expect(uiT("fr")("basketButton.label")).toBe("Liste de courses");
+    expect(uiT("en")("basketButton.label")).toBe("Shopping list");
+    expect(isPseudo(uiT(PSEUDO)("basketButton.label"))).toBe(true);
+  });
+
+  it("fall back on the « other » form where French says « many »", () => {
+    expect(uiT("fr")("basketButton.lines", { label: "L", count: 1_000_000 })).toBe(
+      "L, 1000000 lignes",
+    );
+  });
+
+  it("are mirrored in the pseudo-locale's grammar, its rules left French", () => {
+    const g = grammarOf(PSEUDO);
+    expect(g.locale).toBe(PSEUDO);
+    expect(g.unitLabel("bunch", 2)).not.toMatch(/[a-z]{2}/);
+    expect(g.decimal(1.5)).toBe("1,5");
   });
 });

@@ -87,6 +87,7 @@ function pluralName(name: string, count: number, override?: string): string {
 
 export const fr: Grammar = {
   lang: "fr",
+  locale: "fr",
   intl: "fr-FR",
   isPlural,
   pluralName,
