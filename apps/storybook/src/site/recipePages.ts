@@ -1,28 +1,50 @@
 import {
   choiceSwaps,
-  declineRecipe,
   dietChoice,
   dietsMet,
   defaultChoice,
+  langOf,
+  PSEUDO,
+  pseudoDeep,
   selectIngredients,
   type CutGaugeProps,
   type Declinable,
-  type Declination,
   type DietConflict,
   type Ingredient,
   type IngredientAlternative,
   type IngredientChoice,
   type IngredientGroup,
+  type Lang,
+  type ListPatch,
+  type Locale,
+  type Pantry,
 } from "@atlas-gourmand/ui";
 import hoanKiem from "../assets/photos/hoan-kiem.jpg";
-import { pantry, recipes, type DemoRecipe } from "./data";
+import { recipes as enCards } from "./content/en/recipes";
+import { recipePages as enPages } from "./content/en/recipePages";
+import { recipePages as frPages } from "./content/fr/recipePages";
+import { recipes as frCards } from "./content/fr/recipes";
+import {
+  dressRecipePages,
+  pseudoRecipePages,
+  type RecipePageTexts,
+} from "./content/recipePageTexts";
+import { dressRecipes, type RecipeTexts } from "./content/recipeTexts";
+import { recipeStructures, type DemoRecipe } from "./data";
 import type { EquipmentItem } from "./encyclopediaData";
 
 /*
  * The recipe pages — everything a recipe's page shows, as data: its place, its story, its
  * ingredients, its steps, what the cooking mode adds to them. A declination is written as what
  * it changes to its mother (`Declination`): the near ones in a few lines, the far ones nearly
- * whole. `recipePage(id)` reads one whole, `adaptRecipe` follows the reader's choice into it.
+ * whole. `recipePage(id, locale)` reads one whole, `adaptRecipe` follows the reader's choice into
+ * it.
+ *
+ * Here lives the structure — ids, refs, quantities, units, senses, diets, what a step needs and
+ * uses, its timer's seconds, the cuts' gauges, the coordinates, the postcard's picture, the
+ * declinations' operations and their targets. The words are in `content/<lang>/recipePages.ts`,
+ * keyed by the same ids (group id, line ref, alternative ref, step id, cut and utensil keys) and
+ * laid over the structure by `dressRecipePages` — a declination's words follow its operations.
  */
 
 /** A cut the cooking mode draws life size, by its gesture's id. */
@@ -100,158 +122,170 @@ export interface RecipePage extends Declinable {
   changes?: string[];
 }
 
+/* ===== The structure: a page without its words ================================ */
+
+/** A cut without its words: its gesture and its gauge. */
+export type CookCutStructure = Omit<CookCut, "what">;
+
+/** What the cooking mode adds to a step, without its words (the timer's label, the tip). */
+export interface CookStepStructure {
+  timer?: { seconds: number };
+  /** Pantry refs — or `group:ref` when the ref sits in two groups */
+  uses: string[];
+  /** The cuts it asks for, by their key in the page's `cuts` */
+  cuts?: string[];
+}
+
+/** A step without its words (title, body). */
+export interface PageStepStructure {
+  id: string;
+  needs?: string[];
+  cook: CookStepStructure;
+}
+
+/** An alternative without its words (name, prep, note, label, comment, rewrites). */
+export type AlternativeStructure = Omit<
+  IngredientAlternative,
+  "name" | "prep" | "note" | "label" | "comment" | "rewrites"
+>;
+
+/** An ingredient line without its words (name, prep, note, comment). */
+export type IngredientStructure = Omit<
+  Ingredient,
+  "name" | "prep" | "note" | "comment" | "alternatives"
+> & { alternatives?: AlternativeStructure[] };
+
+/** A group without its words (title, note). */
+export type GroupStructure = Omit<IngredientGroup, "title" | "note" | "items"> & {
+  items: IngredientStructure[];
+};
+
+/** A declination's changes to one of its mother's groups, without their words. */
+export type GroupChangesStructure = Partial<Omit<GroupStructure, "items">> & {
+  lines?: Array<ListPatch<IngredientStructure>>;
+};
+
+/** A utensil without its words (name, fallback) — keyed by `id`, which only the structure has. */
+export interface EquipmentStructure {
+  /** English key, unique within the recipe — what its words are keyed by */
+  id: string;
+  /** Utensil id when the encyclopedia has a sheet on it */
+  ref?: string;
+  needs?: string[];
+}
+
+/** A mother's page without its words. */
+export interface RecipePageStructure {
+  id: string;
+  family?: { lang?: string };
+  place: { lat: number; lon: number };
+  postcard: { image: string } | null;
+  baseServings: number;
+  /** The cuts its steps and its lines ask for, by key — a step's `cook.cuts` and `prepCuts` cite them */
+  cuts?: Record<string, CookCutStructure>;
+  ingredients: GroupStructure[];
+  steps: PageStepStructure[];
+  equipment: EquipmentStructure[];
+  techniques: PageTechnique[];
+  /** The cut each line's `prep` asks for, by line ref → cut key */
+  prepCuts: Record<string, string>;
+}
+
+/**
+ * A declination without its words: what it changes to its mother's structure — any field
+ * replaced; its groups and steps whole, or as changes (`ListPatch`) to the mother's. Its cuts
+ * table adds to the mother's.
+ */
+export interface DeclinationStructure extends Partial<
+  Omit<RecipePageStructure, "id" | "ingredients" | "steps">
+> {
+  id: string;
+  /** The mother it declines — the same as its card's `mother` */
+  mother: string;
+  ingredients?: GroupStructure[] | Array<ListPatch<GroupStructure, GroupChangesStructure>>;
+  steps?: PageStepStructure[] | Array<ListPatch<PageStepStructure>>;
+}
+
+/** Every page's structure, by recipe id — a mother, or a declination naming its mother. */
+export type RecipePageStructures = Record<string, RecipePageStructure | DeclinationStructure>;
+
 /* ===== Phở bò — the mother ================================================== */
 
-/** The two slices of the phở, as a gauge draws them: a plate of the slice's face and thickness. */
-const cuts = {
-  beef: {
-    technique: "slice-against-grain",
-    what: "le bœuf",
-    gauge: { shape: "plate", section: 40, thickness: [1, 2] },
-  },
-  scallion: {
-    technique: "slice-thin",
-    what: "la ciboule",
-    gauge: { shape: "plate", section: 10, thickness: [2, 3] },
-  },
-} satisfies Record<string, CookCut>;
+/** The soy sauce offered to a reader who eats no fish, in place of the nuoc-mâm. */
+const SOY_FOR_FISH: AlternativeStructure = { ref: "soy-sauce", sense: "diet", diet: "no-fish" };
 
-const phoTip = "Ajoute l'anis étoilé en fin de cuisson, jamais avant — il devient amer.";
-
-const soyForFish = (rewrites?: Record<string, string>): IngredientAlternative => ({
-  ref: "soy-sauce",
-  sense: "diet",
-  label: "Sans poisson",
-  diet: "no-fish",
-  comment: "plus sucrée, sale un peu plus",
-  rewrites,
-});
-
-const phoBo: RecipePage = {
+const phoBo: RecipePageStructure = {
   id: "pho-bo",
-  short: "au bœuf",
-  family: { name: "phở", lang: "vi" },
-  lead: "La soupe qui réveille Hanoï — bouillon clair mijoté toute la nuit, bœuf saisi par le bouillon brûlant.",
-  difficulty: "difficulté : ça se mérite, mais ça se fait !",
-  place: {
-    label: "Hanoï",
-    lat: 21.03,
-    lon: 105.85,
-    note: "rue Bát Đàn, le bouillon fume depuis 4 h du matin",
-  },
-  story: {
-    text: "J'ai goûté ce phở un matin de brume, rue Bát Đàn. La patronne servait depuis 4 h du matin, le bouillon fumait plus que le trottoir — et personne ne parlait : on écoutait la soupe. Sa version se transmet de mère en fille depuis trois générations.",
-    place: "Hà Nội, mars 2026",
-  },
-  photo: {
-    caption: "premier bol, avant même d'avoir posé le sac",
-    imageNote: "bol de phở, baguettes, herbes",
-  },
-  postcard: {
-    image: hoanKiem,
-    alt: "La tour de la Tortue au milieu du lac Hoàn Kiếm, dans la brume du matin",
-    caption: "la brume de mon premier matin",
-    printed: "HÀ NỘI — Le lac Hoàn Kiếm",
-  },
+  family: { lang: "vi" },
+  place: { lat: 21.03, lon: 105.85 },
+  postcard: { image: hoanKiem },
   baseServings: 4,
+  /** The two slices of the phở, as a gauge draws them: a plate of the slice's face and thickness. */
+  cuts: {
+    beef: {
+      technique: "slice-against-grain",
+      gauge: { shape: "plate", section: 40, thickness: [1, 2] },
+    },
+    scallion: {
+      technique: "slice-thin",
+      gauge: { shape: "plate", section: 10, thickness: [2, 3] },
+    },
+  },
   ingredients: [
     {
       id: "broth",
-      title: "Pour le bouillon",
-      note: "À lancer la veille — il ne doit jamais bouillir, seulement frémir.",
       items: [
         { ref: "marrow-bone", qty: 1500, unit: "g" },
         { ref: "beef-short-rib", qty: 800, unit: "g" },
         { ref: "water", qty: 2000, unit: "ml" },
-        { ref: "onion", qty: 2, prep: "à griller à sec" },
-        { ref: "ginger", qty: 60, unit: "g", prep: "coupé en deux" },
+        { ref: "onion", qty: 2 },
+        { ref: "ginger", qty: 60, unit: "g" },
         { ref: "star-anise", qty: 3 },
         { ref: "cinnamon-stick", qty: 1 },
         {
           ref: "black-cardamom",
           qty: 1,
-          prep: "écrasée",
-          comment: "le fumé du bouillon de Hanoï",
-          alternatives: [
-            {
-              ref: "green-cardamom",
-              qty: 3,
-              prep: "écrasées",
-              sense: "fallback",
-              comment: "le fumé en moins, plus floral",
-              rewrites: { "la cardamome noire": "la cardamome verte" },
-            },
-          ],
+          alternatives: [{ ref: "green-cardamom", qty: 3, sense: "fallback" }],
         },
-        {
-          ref: "fish-sauce",
-          qty: 3,
-          unit: "tbsp",
-          comment: "le sel profond du bouillon",
-          alternatives: [soyForFish({ "au nuoc-mâm": "à la sauce soja claire" })],
-        },
+        { ref: "fish-sauce", qty: 3, unit: "tbsp", alternatives: [SOY_FOR_FISH] },
       ],
     },
     {
       id: "bowls",
-      title: "Pour les bols",
       items: [
         { ref: "banh-pho-noodles", qty: 400, unit: "g" },
-        { ref: "beef-shank", qty: 300, unit: "g", prep: "à trancher fin" },
-        { ref: "egg", qty: 1.33, prep: "pour le bò tái" },
-        { ref: "scallion", qty: 4, prep: "émincées" },
+        { ref: "beef-shank", qty: 300, unit: "g" },
+        { ref: "egg", qty: 1.33 },
+        { ref: "scallion", qty: 4 },
       ],
     },
     {
       id: "garnishes",
-      title: "Pour le service",
-      note: "Tout arrive cru sur la table, chacun compose son bol.",
       items: [
         { ref: "cilantro", qty: 0.5, unit: "bunch" },
         {
           ref: "thai-basil",
           qty: 0.5,
           unit: "bunch",
-          comment: "anisé, le parfum du Nord",
-          alternatives: [
-            { ref: "mint", qty: 0.5, unit: "bunch", comment: "plus fraîche, moins anisée" },
-          ],
+          alternatives: [{ ref: "mint", qty: 0.5, unit: "bunch" }],
         },
         { ref: "culantro", qty: 0.5, unit: "bunch", optional: true },
         { ref: "bean-sprouts", qty: 150, unit: "g" },
-        { ref: "lime", qty: 2, prep: "en quartiers" },
+        { ref: "lime", qty: 2 },
         { ref: "garlic-vinegar", qty: 2, unit: "tbsp", optional: true },
         {
           ref: "birds-eye-chili",
           qty: 2,
           optional: true,
-          comment: "le piquant de Hanoï",
           alternatives: [
-            {
-              ref: "chili",
-              name: "piment rouge long",
-              qty: 1,
-              prep: "épépiné",
-              sense: "taste",
-              label: "Plus doux",
-              comment: "juste une chaleur",
-            },
-            {
-              ref: "cayenne-pepper",
-              qty: 0.5,
-              unit: "tsp",
-              sense: "taste",
-              label: "Plus fort",
-              comment: "une chaleur qui dure",
-            },
+            { ref: "chili", qty: 1, sense: "taste" },
+            { ref: "cayenne-pepper", qty: 0.5, unit: "tsp", sense: "taste" },
           ],
         },
       ],
     },
     {
       id: "hot-sauce",
-      title: "Pour la sauce piquante",
-      note: "Les puristes de Hanoï s'en passent — c'est une habitude du Sud.",
       optional: true,
       items: [
         { ref: "hoisin-sauce", qty: 2, unit: "tbsp" },
@@ -262,10 +296,8 @@ const phoBo: RecipePage = {
   steps: [
     {
       id: "broth",
-      title: "Le bouillon",
-      body: "Fais [[dry-toast|griller à sec]] oignons et gingembre coupés en deux, jusqu'à ce qu'ils noircissent légèrement. Ajoute-les à l'eau avec les os, [[star-anise|l'anis étoilé]], [[cinnamon-stick|la cannelle]] et [[black-cardamom|la cardamome noire]]. Trois heures de [[simmer|frémissement]], pas une ébullition.",
       cook: {
-        timer: { seconds: 3 * 3600, label: "3 h" },
+        timer: { seconds: 3 * 3600 },
         uses: [
           "marrow-bone",
           "beef-short-rib",
@@ -276,25 +308,12 @@ const phoBo: RecipePage = {
           "cinnamon-stick",
           "black-cardamom",
         ],
-        tip: phoTip,
       },
     },
-    {
-      id: "skim",
-      title: "L'écume",
-      body: "[[skim|Écume]] régulièrement : un bouillon de phở se juge à sa clarté. Sale [[fish-sauce|au nuoc-mâm]] en fin de cuisson seulement.",
-      cook: { uses: ["fish-sauce"] },
-    },
-    {
-      id: "noodles",
-      title: "Les nouilles",
-      body: "Trente secondes dans l'eau bouillante pour [[blanch|blanchir]] les bánh phở, pas plus, une portion à la fois dans le [[noodle-basket|vợt trụng]]. Égoutte et répartis dans les bols chauds.",
-      cook: { timer: { seconds: 30, label: "30 s" }, uses: ["banh-pho-noodles"] },
-    },
+    { id: "skim", cook: { uses: ["fish-sauce"] } },
+    { id: "noodles", cook: { timer: { seconds: 30 }, uses: ["banh-pho-noodles"] } },
     {
       id: "assembly",
-      title: "Le dressage",
-      body: "Tranches de bœuf cru [[slice-against-grain|taillées contre le fil]], posées sur les nouilles — le bouillon brûlant les saisit. [[scallion|Ciboule]] [[slice-thin|émincée]], [[cilantro|coriandre]], citron vert{{garlic-vinegar|, un filet de [[garlic-vinegar|dấm tỏi]] si tu en as}}, et sers sans attendre.",
       cook: {
         uses: [
           "beef-shank",
@@ -308,43 +327,17 @@ const phoBo: RecipePage = {
           "garlic-vinegar",
           "birds-eye-chili",
         ],
-        cuts: [cuts.beef, cuts.scallion],
+        cuts: ["beef", "scallion"],
       },
     },
-    {
-      id: "hot-sauce",
-      title: "La sauce piquante",
-      body: "Mélange la sauce hoisin et la sriracha, une coupelle par convive : chacun y trempe sa viande.",
-      needs: ["hoisin-sauce"],
-      cook: { uses: ["hoisin-sauce", "sriracha"] },
-    },
+    { id: "hot-sauce", needs: ["hoisin-sauce"], cook: { uses: ["hoisin-sauce", "sriracha"] } },
   ],
-  tip: phoTip,
   equipment: [
-    {
-      name: "Grande marmite, 8 l environ",
-      fallback:
-        "Si tu n'en as pas, prends ta plus grande cocotte et rajoute de l'eau chaude en cours de cuisson.",
-    },
-    {
-      name: "Poêle en fonte, pour griller oignons et gingembre",
-      fallback:
-        "Si tu n'en as pas, passe-les directement sur la flamme du gaz, ou sous le gril du four.",
-    },
-    {
-      name: "Passoire fine",
-      fallback: "Si tu n'en as pas, tapisse une passoire ordinaire d'un linge propre.",
-    },
-    {
-      ref: "noodle-basket",
-      name: "Vợt trụng, le panier à nouilles",
-      fallback: "Si tu n'en as pas, une petite passoire à manche fait l'affaire.",
-    },
-    {
-      name: "Coupelles, une par convive",
-      fallback: "Si tu n'en as pas, une soucoupe fait l'affaire.",
-      needs: ["hoisin-sauce"],
-    },
+    { id: "stockpot" },
+    { id: "cast-iron-pan" },
+    { id: "fine-strainer" },
+    { id: "noodle-basket", ref: "noodle-basket" },
+    { id: "dipping-bowls", needs: ["hoisin-sauce"] },
   ],
   techniques: [
     { id: "dry-toast" },
@@ -354,46 +347,21 @@ const phoBo: RecipePage = {
     { id: "slice-against-grain", needs: ["beef-shank"] },
     { id: "slice-thin", needs: ["scallion"] },
   ],
-  prepCuts: { "beef-shank": cuts.beef, scallion: cuts.scallion },
+  prepCuts: { "beef-shank": "beef", scallion: "scallion" },
 };
 
 /* ===== Phở gà — near: the same bowl, another broth ========================== */
 
-const phoGa: Declination<RecipePage> = {
+const phoGa: DeclinationStructure = {
   id: "pho-ga",
-  short: "au poulet",
-  lead: "Le phở des matins sans bœuf — un poulet fermier, un bouillon clair où le gingembre parle plus fort.",
-  difficulty: "difficulté : plus court que le bò, et pas moins bon",
-  place: {
-    label: "Hanoï",
-    lat: 21.0306,
-    lon: 105.8484,
-    note: "rue Lý Quốc Sư, la marmite sent le gingembre",
-  },
-  story: {
-    text: "Rue Lý Quốc Sư, la même aube que rue Bát Đàn, une autre marmite : celle-là sent le gingembre. On y vient les jours où le bœuf a manqué au marché, on y revient pour les feuilles de combava ciselées qui tombent sur le bol au dernier moment.",
-    place: "Hà Nội, mars 2026",
-  },
-  photo: {
-    caption: "deux rues plus loin, le phở gà",
-    imageNote: "bol de phở gà, feuilles de combava",
-  },
+  mother: "pho-bo",
+  place: { lat: 21.0306, lon: 105.8484 },
   ingredients: [
     {
       patch: "broth",
       set: {
-        note: "Une heure et demie de frémissement suffit — le poulet tient moins longtemps que le bœuf.",
         lines: [
-          {
-            replace: "marrow-bone",
-            with: {
-              ref: "chicken",
-              name: "poulet fermier",
-              qty: 1,
-              whole: true,
-              prep: "entier, poché puis effiloché",
-            },
-          },
+          { replace: "marrow-bone", with: { ref: "chicken", qty: 1, whole: true } },
           { replace: "beef-short-rib", with: { ref: "chicken-carcass", qty: 2, whole: true } },
           { patch: "ginger", set: { qty: 100 } },
           { remove: "black-cardamom" },
@@ -403,23 +371,15 @@ const phoGa: Declination<RecipePage> = {
     { patch: "bowls", set: { lines: [{ remove: "beef-shank" }, { remove: "egg" }] } },
     {
       patch: "garnishes",
-      set: {
-        lines: [
-          {
-            add: { ref: "makrut-lime-leaf", qty: 6, prep: "ciselées très fin" },
-            after: "lime",
-          },
-        ],
-      },
+      set: { lines: [{ add: { ref: "makrut-lime-leaf", qty: 6 }, after: "lime" }] },
     },
   ],
   steps: [
     {
       patch: "broth",
       set: {
-        body: "Fais [[dry-toast|griller à sec]] oignons et gingembre coupés en deux. Mets le poulet entier et les carcasses dans l'eau froide, ajoute-les avec [[star-anise|l'anis étoilé]] et [[cinnamon-stick|la cannelle]]. Une heure et demie de [[simmer|frémissement]] : le poulet doit rester entier.",
         cook: {
-          timer: { seconds: 90 * 60, label: "1 h 30" },
+          timer: { seconds: 90 * 60 },
           uses: [
             "chicken",
             "chicken-carcass",
@@ -429,23 +389,13 @@ const phoGa: Declination<RecipePage> = {
             "star-anise",
             "cinnamon-stick",
           ],
-          tip: "Ne laisse jamais bouillir le poulet : à gros bouillons, sa chair se défait et le bouillon se trouble.",
         },
       },
     },
-    {
-      add: {
-        id: "chicken",
-        title: "Le poulet",
-        body: "Sors le poulet, laisse-le tiédir, puis effiloche la chair à la main. La peau et les os retournent dans la marmite : ils n'ont pas fini leur travail.",
-        cook: { uses: ["chicken"] },
-      },
-      after: "skim",
-    },
+    { add: { id: "chicken", cook: { uses: ["chicken"] } }, after: "skim" },
     {
       patch: "assembly",
       set: {
-        body: "Le poulet effiloché sur les nouilles, la [[scallion|ciboule]] [[slice-thin|émincée]], la [[cilantro|coriandre]], les feuilles de combava, le citron vert{{garlic-vinegar|, un filet de [[garlic-vinegar|dấm tỏi]] si tu en as}}, et sers sans attendre.",
         cook: {
           uses: [
             "scallion",
@@ -458,12 +408,11 @@ const phoGa: Declination<RecipePage> = {
             "garlic-vinegar",
             "birds-eye-chili",
           ],
-          cuts: [cuts.scallion],
+          cuts: ["scallion"],
         },
       },
     },
   ],
-  tip: "Ne laisse jamais bouillir le poulet : à gros bouillons, sa chair se défait et le bouillon se trouble.",
   techniques: [
     { id: "dry-toast" },
     { id: "simmer" },
@@ -471,55 +420,32 @@ const phoGa: Declination<RecipePage> = {
     { id: "blanch" },
     { id: "slice-thin", needs: ["scallion"] },
   ],
-  prepCuts: { scallion: cuts.scallion },
-  changes: [
-    "Un poulet fermier au lieu des os à moelle et du gîte de bœuf",
-    "Une heure et demie de bouillon au lieu de trois",
-    "Plus de gingembre, pas de cardamome noire",
-    "Des feuilles de combava ciselées au service",
-  ],
+  prepCuts: { scallion: "scallion" },
 };
 
 /* ===== Phở chay — far: another broth, another town, another story =========== */
 
-const phoChay: Declination<RecipePage> = {
+const phoChay: DeclinationStructure = {
   id: "pho-chay",
-  short: "végétarien",
-  lead: "Le phở des pagodes : un bouillon de champignons et de radis blanc, du tofu doré, et pas une goutte de nuoc-mâm.",
-  difficulty: "difficulté : tranquille, comme la cour d'une pagode",
-  place: {
-    label: "Huế",
-    lat: 16.4537,
-    lon: 107.5629,
-    note: "pagode Từ Hiếu, le bouillon des moines",
-  },
-  story: {
-    text: "À la pagode Từ Hiếu, on m'a servi un phở sans une once de viande, et j'ai cherché le bœuf pendant trois cuillerées avant de comprendre que le champignon faisait tout le travail. La nonne qui tenait la marmite m'a donné son secret en riant : une pomme, coupée en deux, qui sucre le bouillon sans qu'on la devine.",
-    place: "Huế, avril 2026",
-  },
-  photo: {
-    caption: "chez les moines, la soupe se mange en silence",
-    imageNote: "bol de phở chay, tofu doré",
-  },
+  mother: "pho-bo",
+  place: { lat: 16.4537, lon: 107.5629 },
   postcard: null,
   ingredients: [
     {
       replace: "broth",
       with: {
         id: "broth",
-        title: "Pour le bouillon",
-        note: "Une heure suffit : au-delà, le radis rend le bouillon amer.",
         items: [
-          { ref: "daikon", qty: 500, unit: "g", prep: "en gros tronçons" },
+          { ref: "daikon", qty: 500, unit: "g" },
           { ref: "carrot", qty: 2 },
-          { ref: "shiitake", qty: 8, prep: "séchés, réhydratés" },
-          { ref: "apple", qty: 1, prep: "coupée en deux" },
+          { ref: "shiitake", qty: 8 },
+          { ref: "apple", qty: 1 },
           { ref: "water", qty: 2500, unit: "ml" },
-          { ref: "onion", qty: 2, prep: "à griller à sec" },
-          { ref: "ginger", qty: 60, unit: "g", prep: "coupé en deux" },
+          { ref: "onion", qty: 2 },
+          { ref: "ginger", qty: 60, unit: "g" },
           { ref: "star-anise", qty: 3 },
           { ref: "cinnamon-stick", qty: 1 },
-          { ref: "soy-sauce", qty: 4, unit: "tbsp", comment: "le sel du bouillon" },
+          { ref: "soy-sauce", qty: 4, unit: "tbsp" },
         ],
       },
     },
@@ -527,16 +453,7 @@ const phoChay: Declination<RecipePage> = {
       patch: "bowls",
       set: {
         lines: [
-          {
-            replace: "beef-shank",
-            with: {
-              ref: "tofu",
-              qty: 300,
-              unit: "g",
-              note: "ferme",
-              prep: "en tranches, doré à la poêle",
-            },
-          },
+          { replace: "beef-shank", with: { ref: "tofu", qty: 300, unit: "g" } },
           { remove: "egg" },
         ],
       },
@@ -547,10 +464,8 @@ const phoChay: Declination<RecipePage> = {
       replace: "broth",
       with: {
         id: "broth",
-        title: "Le bouillon",
-        body: "Fais [[dry-toast|griller à sec]] oignons et gingembre. Mets-les dans l'eau froide avec le radis, les carottes, les shiitakés et leur eau de trempage, la pomme, [[star-anise|l'anis étoilé]] et [[cinnamon-stick|la cannelle]]. Une heure de [[simmer|frémissement]], pas plus.",
         cook: {
-          timer: { seconds: 3600, label: "1 h" },
+          timer: { seconds: 3600 },
           uses: [
             "daikon",
             "carrot",
@@ -562,30 +477,14 @@ const phoChay: Declination<RecipePage> = {
             "star-anise",
             "cinnamon-stick",
           ],
-          tip: "Le bouillon de légumes ne gagne rien à cuire plus d'une heure : passé ce temps, le radis le rend amer.",
         },
       },
     },
-    {
-      patch: "skim",
-      set: {
-        body: "[[skim|Écume]] les premières minutes, puis filtre. Sale à la sauce soja en fin de cuisson, goûte, resale s'il le faut.",
-        cook: { uses: ["soy-sauce"] },
-      },
-    },
-    {
-      add: {
-        id: "tofu",
-        title: "Le tofu",
-        body: "Éponge le tofu, coupe-le en tranches d'un demi-centimètre et dore-le à la poêle, deux minutes par face, dans un filet d'huile.",
-        cook: { uses: ["tofu"] },
-      },
-      after: "skim",
-    },
+    { patch: "skim", set: { cook: { uses: ["soy-sauce"] } } },
+    { add: { id: "tofu", cook: { uses: ["tofu"] } }, after: "skim" },
     {
       patch: "assembly",
       set: {
-        body: "Le tofu doré sur les nouilles, la [[scallion|ciboule]] [[slice-thin|émincée]], la [[cilantro|coriandre]], le citron vert{{garlic-vinegar|, un filet de [[garlic-vinegar|dấm tỏi]] si tu en as}}, et le bouillon brûlant par-dessus.",
         cook: {
           uses: [
             "scallion",
@@ -597,12 +496,11 @@ const phoChay: Declination<RecipePage> = {
             "garlic-vinegar",
             "birds-eye-chili",
           ],
-          cuts: [cuts.scallion],
+          cuts: ["scallion"],
         },
       },
     },
   ],
-  tip: "Le bouillon de légumes ne gagne rien à cuire plus d'une heure : passé ce temps, le radis le rend amer.",
   techniques: [
     { id: "dry-toast" },
     { id: "simmer" },
@@ -610,89 +508,47 @@ const phoChay: Declination<RecipePage> = {
     { id: "blanch" },
     { id: "slice-thin", needs: ["scallion"] },
   ],
-  prepCuts: { scallion: cuts.scallion },
-  changes: [
-    "Un bouillon de shiitakés, de radis blanc et de pomme au lieu des os",
-    "Du tofu doré au lieu du bœuf",
-    "La sauce soja au lieu du nuoc-mâm",
-    "Un autre lieu : une pagode de Huế",
-  ],
+  prepCuts: { scallion: "scallion" },
 };
 
 /* ===== Phở cuốn — very far: no broth at all, the same noodle ================ */
 
-const phoCuon: Declination<RecipePage> = {
+const phoCuon: DeclinationStructure = {
   id: "pho-cuon",
-  short: "en rouleaux",
-  lead: "Le phở qui a perdu son bouillon : la nouille en grande feuille, roulée sur du bœuf sauté à l'ail, trempée dans une sauce aigre-douce.",
-  difficulty: "difficulté : se roule à table, en bavardant",
-  place: {
-    label: "Ngũ Xã",
-    lat: 21.0453,
-    lon: 105.838,
-    note: "île de Ngũ Xã, sur le lac Trúc Bạch",
-  },
-  story: {
-    text: "Sur l'île de Ngũ Xã, les cuisinières ont un jour manqué de bouillon et roulé la nouille autour du bœuf. On le raconte comme ça, en tout cas. Ce soir-là, au bord du lac Trúc Bạch, on en a roulé une quarantaine à quatre, et personne n'a regretté la soupe.",
-    place: "Hà Nội, mars 2026",
-  },
-  photo: { caption: "les rouleaux de Ngũ Xã", imageNote: "rouleaux de phở cuốn, sauce à tremper" },
+  mother: "pho-bo",
+  place: { lat: 21.0453, lon: 105.838 },
   ingredients: [
     {
       id: "rolls",
-      title: "Pour les rouleaux",
       items: [
-        { ref: "rice-noodle-sheet", qty: 500, unit: "g", note: "fraîches" },
-        { ref: "beef", qty: 400, unit: "g", prep: "en fines lanières" },
-        { ref: "garlic", qty: 4, unit: "clove", prep: "haché" },
-        {
-          ref: "fish-sauce",
-          qty: 1,
-          unit: "tbsp",
-          comment: "pour mariner le bœuf",
-          alternatives: [soyForFish({ "le nuoc-mâm": "la sauce soja" })],
-        },
+        { ref: "rice-noodle-sheet", qty: 500, unit: "g" },
+        { ref: "beef", qty: 400, unit: "g" },
+        { ref: "garlic", qty: 4, unit: "clove" },
+        { ref: "fish-sauce", qty: 1, unit: "tbsp", alternatives: [SOY_FOR_FISH] },
         { ref: "neutral-oil", qty: 2, unit: "tbsp" },
-        { ref: "lettuce", qty: 1, whole: true, prep: "en feuilles" },
+        { ref: "lettuce", qty: 1, whole: true },
         {
           ref: "mint",
           qty: 0.5,
           unit: "bunch",
-          alternatives: [{ ref: "thai-basil", qty: 0.5, unit: "bunch", comment: "plus anisé" }],
+          alternatives: [{ ref: "thai-basil", qty: 0.5, unit: "bunch" }],
         },
         { ref: "cilantro", qty: 0.5, unit: "bunch" },
       ],
     },
     {
       id: "dipping-sauce",
-      title: "Pour la sauce à tremper",
-      note: "Elle se fait en premier : le sucre a besoin de temps pour fondre.",
       items: [
-        {
-          ref: "fish-sauce",
-          qty: 3,
-          unit: "tbsp",
-          comment: "la base de la sauce",
-          alternatives: [soyForFish({ "le nuoc-mâm": "la sauce soja" })],
-        },
-        { ref: "lime", qty: 1, prep: "pressé" },
+        { ref: "fish-sauce", qty: 3, unit: "tbsp", alternatives: [SOY_FOR_FISH] },
+        { ref: "lime", qty: 1 },
         { ref: "caster-sugar", qty: 2, unit: "tbsp" },
-        { ref: "garlic", qty: 1, unit: "clove", prep: "pilé" },
+        { ref: "garlic", qty: 1, unit: "clove" },
         { ref: "water", qty: 6, unit: "tbsp" },
         {
           ref: "birds-eye-chili",
           qty: 1,
           optional: true,
-          prep: "émincé",
-          alternatives: [
-            {
-              ref: "birds-eye-chili",
-              qty: 3,
-              sense: "taste",
-              label: "Plus fort",
-              comment: "à pleurer",
-            },
-          ],
+          alternatives: [{ ref: "birds-eye-chili", qty: 3, sense: "taste" }],
         },
       ],
     },
@@ -700,8 +556,6 @@ const phoCuon: Declination<RecipePage> = {
   steps: [
     {
       id: "sauce",
-      title: "La sauce",
-      body: "Fais fondre le sucre dans l'eau tiède, ajoute [[dipping-sauce:fish-sauce|le nuoc-mâm]], le jus de citron vert, l'ail pilé{{birds-eye-chili| et le piment}}. Goûte : ni trop salée, ni trop sucrée.",
       cook: {
         uses: [
           "caster-sugar",
@@ -715,71 +569,77 @@ const phoCuon: Declination<RecipePage> = {
     },
     {
       id: "beef",
-      title: "Le bœuf",
-      body: "Mélange le bœuf avec l'ail haché et [[rolls:fish-sauce|le nuoc-mâm]], laisse mariner dix minutes, puis saisis-le à feu vif dans l'huile, deux minutes à peine : il doit rester rosé.",
       cook: {
-        timer: { seconds: 600, label: "10 min" },
+        timer: { seconds: 600 },
         uses: ["beef", "rolls:garlic", "rolls:fish-sauce", "neutral-oil"],
       },
     },
-    {
-      id: "roll",
-      title: "Les rouleaux",
-      body: "Déplie une feuille de nouille, pose une feuille de laitue, quelques brins d'herbes et une cuillerée de bœuf, puis roule serré, sans replier les côtés.",
-      cook: { uses: ["rice-noodle-sheet", "lettuce", "mint", "cilantro"] },
-    },
-    {
-      id: "serve",
-      title: "À table",
-      body: "Dresse les rouleaux côte à côte, la sauce dans des coupelles : chacun y trempe le sien, et on recommence.",
-      cook: { uses: [] },
-    },
+    { id: "roll", cook: { uses: ["rice-noodle-sheet", "lettuce", "mint", "cilantro"] } },
+    { id: "serve", cook: { uses: [] } },
   ],
-  tip: "Les feuilles se déchirent froides : passe-les dix secondes à la vapeur avant de rouler.",
-  equipment: [
-    { name: "Poêle ou wok", fallback: "Si tu n'en as pas, la plus grande poêle de la cuisine." },
-    {
-      name: "Coupelles, une par convive",
-      fallback: "Si tu n'en as pas, une soucoupe fait l'affaire.",
-    },
-  ],
+  equipment: [{ id: "wok" }, { id: "dipping-bowls" }],
   techniques: [],
   prepCuts: {},
-  changes: [
-    "Pas de bouillon : la nouille reste en feuille, roulée",
-    "Du bœuf sauté à l'ail au lieu du bœuf cru",
-    "Une sauce à tremper au nuoc-mâm",
-    "Un autre lieu : l'île de Ngũ Xã, sur le lac Trúc Bạch",
-  ],
 };
 
-const DECLINATIONS: Record<string, Declination<RecipePage>> = {
+/** Every page's structure — the same in every language. */
+export const recipePageStructures: RecipePageStructures = {
+  "pho-bo": phoBo,
   "pho-ga": phoGa,
   "pho-chay": phoChay,
   "pho-cuon": phoCuon,
 };
 
-const MOTHERS: Record<string, RecipePage> = { "pho-bo": phoBo };
+/* ===== The pages in a language ============================================== */
 
-/** The recipes that have a page of their own. */
-export function hasPage(id: string): boolean {
-  return id in MOTHERS || id in DECLINATIONS;
+/** The pages' words, by language — the pseudo-locale is the French, mirrored. */
+const PAGE_TEXTS: Record<Lang, RecipePageTexts> = { fr: frPages, en: enPages };
+/** The cards' words, by language — for the families. */
+const CARD_TEXTS: Record<Lang, RecipeTexts> = { fr: frCards, en: enCards };
+
+const pagesByLocale = new Map<Locale, Record<string, RecipePage>>();
+const cardsByLocale = new Map<Locale, DemoRecipe[]>();
+
+/** Every page in a locale, dressed once per locale. */
+function pagesIn(locale: Locale): Record<string, RecipePage> {
+  let pages = pagesByLocale.get(locale);
+  if (!pages) {
+    const texts = locale === PSEUDO ? pseudoRecipePages(PAGE_TEXTS.fr) : PAGE_TEXTS[langOf(locale)];
+    pages = dressRecipePages(recipePageStructures, texts);
+    pagesByLocale.set(locale, pages);
+  }
+  return pages;
 }
 
-/** The page of a recipe, read whole — a declination over its mother. */
-export function recipePage(id: string): RecipePage {
-  if (MOTHERS[id]) return MOTHERS[id];
-  const card = recipes.find((r) => r.id === id);
-  const decl = DECLINATIONS[id];
-  if (!decl || !card?.mother) throw new Error(`recipePage: no page for « ${id} »`);
-  return declineRecipe(MOTHERS[card.mother], decl);
+/** Every card in a locale, dressed once per locale. */
+function cardsIn(locale: Locale): DemoRecipe[] {
+  let cards = cardsByLocale.get(locale);
+  if (!cards) {
+    const texts = locale === PSEUDO ? pseudoDeep(CARD_TEXTS.fr) : CARD_TEXTS[langOf(locale)];
+    cards = dressRecipes(recipeStructures, texts);
+    cardsByLocale.set(locale, cards);
+  }
+  return cards;
+}
+
+/** The recipes that have a page of their own — in every language. */
+export function hasPage(id: string): boolean {
+  return id in recipePageStructures;
+}
+
+/** The page of a recipe, read whole — a declination over its mother — in a locale. */
+export function recipePage(id: string, locale: Locale): RecipePage {
+  const page = pagesIn(locale)[id];
+  if (!page) throw new Error(`recipePage: no page for « ${id} »`);
+  return page;
 }
 
 /** A recipe's family: its mother first, then her declinations, in the cards' order. */
-export function familyOf(id: string): DemoRecipe[] {
-  const card = recipes.find((r) => r.id === id);
+export function familyOf(id: string, locale: Locale): DemoRecipe[] {
+  const cards = cardsIn(locale);
+  const card = cards.find((r) => r.id === id);
   const motherId = card?.mother ?? id;
-  return recipes.filter((r) => r.id === motherId || r.mother === motherId);
+  return cards.filter((r) => r.id === motherId || r.mother === motherId);
 }
 
 /* ===== The reader's choice, followed into the page ========================== */
@@ -790,12 +650,15 @@ const CLAUSE = /\{\{([a-z0-9-]+)\|((?:[^{}])+?)\}\}/g;
 
 /**
  * A step's text as the reader's choice has it: a clause on a removed optional goes, a mark on a
- * replaced ingredient cites the alternative — in its own words when it gives them (`rewrites`),
- * by its catalog name otherwise. The marks stay marks: `linked`/`plain` read them after.
+ * replaced ingredient cites the alternative — in its own words when it gives them (`rewrites`,
+ * keyed by the mark's words in the text's language), by its name otherwise: the one the recipe
+ * gives it, else the catalog's (`catalog`, the pantry in the text's language). The marks stay marks:
+ * `linked`/`plain` read them after.
  */
 export function adaptText(
   text: string,
   swaps: Record<string, IngredientAlternative | null>,
+  catalog: Pantry,
 ): string {
   return text
     .replace(CLAUSE, (_whole, ref: string, words: string) => (swaps[ref] === null ? "" : words))
@@ -804,7 +667,7 @@ export function adaptText(
       const ref = key.includes(":") ? key.slice(key.indexOf(":") + 1) : key;
       const alt = swaps[key];
       if (!alt) return `[[${ref}|${words}]]`;
-      const said = alt.rewrites?.[words] ?? alt.name ?? pantry[alt.ref]?.name ?? alt.ref;
+      const said = alt.rewrites?.[words] ?? alt.name ?? catalog[alt.ref]?.name ?? alt.ref;
       return `[[${alt.ref}|${said}]]`;
     });
 }
@@ -826,7 +689,15 @@ export interface AdaptedRecipe {
 /** The diets a page may say the reader's selection now meets. */
 export const SHOWN_DIETS = ["no-fish", "vegetarian", "vegan", "no-pork", "no-gluten"] as const;
 
-export function adaptRecipe(page: RecipePage, choice: IngredientChoice): AdaptedRecipe {
+/**
+ * The page as the reader's choice has it. Language-free: the page brings its language's words
+ * (and its alternatives' `rewrites`), `catalog` names the lines in that same language.
+ */
+export function adaptRecipe(
+  page: RecipePage,
+  choice: IngredientChoice,
+  catalog: Pantry,
+): AdaptedRecipe {
   const swaps = choiceSwaps(page.ingredients, choice);
   const kept = (needs?: string[]) => !needs?.some((ref) => swaps[ref] === null);
   // What a step uses, followed to the alternatives — « group:ref » keeps its group.
@@ -836,9 +707,9 @@ export function adaptRecipe(page: RecipePage, choice: IngredientChoice): Adapted
     if (!s) return [key];
     return [key.includes(":") ? `${key.slice(0, key.indexOf(":"))}:${s.ref}` : s.ref];
   };
-  const picked = selectIngredients(page.ingredients, choice, pantry);
-  const asWritten = selectIngredients(page.ingredients, defaultChoice(page.ingredients), pantry);
-  const before = new Set(dietsMet(asWritten, SHOWN_DIETS, pantry));
+  const picked = selectIngredients(page.ingredients, choice, catalog);
+  const asWritten = selectIngredients(page.ingredients, defaultChoice(page.ingredients), catalog);
+  const before = new Set(dietsMet(asWritten, SHOWN_DIETS, catalog));
   return {
     choice,
     picked,
@@ -847,26 +718,27 @@ export function adaptRecipe(page: RecipePage, choice: IngredientChoice): Adapted
       .filter((st) => kept(st.needs))
       .map((st) => ({
         ...st,
-        body: adaptText(st.body, swaps),
+        body: adaptText(st.body, swaps, catalog),
         cook: { ...st.cook, uses: st.cook.uses.flatMap(follow) },
       })),
     equipment: page.equipment.filter((e) => kept(e.needs)),
     techniques: page.techniques.filter((t) => kept(t.needs)),
-    newlyMet: dietsMet(picked, SHOWN_DIETS, pantry).filter((d) => !before.has(d)),
+    newlyMet: dietsMet(picked, SHOWN_DIETS, catalog).filter((d) => !before.has(d)),
   };
 }
 
 /**
  * The choice a page opens with: the one the reader left on it, or else the recipe as written
  * adapted to the diets of their profile. `adapted` lists what the diets changed, `conflicts`
- * what they couldn't.
+ * what they couldn't — named from `catalog`.
  */
 export function openingChoice(
   page: RecipePage,
   diets: readonly string[],
-  stored?: IngredientChoice,
+  stored: IngredientChoice | undefined,
+  catalog: Pantry,
 ): { choice: IngredientChoice; conflicts: DietConflict[] } {
   const base = stored ?? defaultChoice(page.ingredients);
-  const adapted = dietChoice(page.ingredients, diets, pantry, base);
+  const adapted = dietChoice(page.ingredients, diets, catalog, base);
   return stored ? { choice: stored, conflicts: adapted.conflicts } : adapted;
 }

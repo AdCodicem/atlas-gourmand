@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { describe, expect, it } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { I18nextProvider } from "react-i18next";
 import { AisleArranger } from "./AisleArranger";
 import { storeLayout, type StoreLayout } from "./aisles";
 import { addToBasket } from "./basket";
 import { DEMO_PANTRY } from "../recipe/scaling";
+import { createUiI18n } from "../../i18n/i18n";
 
 const BASKET = addToBasket(
   [],
@@ -19,6 +21,7 @@ const BASKET = addToBasket(
   { pantry: DEMO_PANTRY },
 );
 const SUPER = storeLayout({ id: "super", name: "Mon supermarché", kind: "classic" });
+const ASIAN = storeLayout({ id: "asian", name: "L'épicerie asiatique", kind: "world" });
 
 let latest: StoreLayout = SUPER;
 function Harness({ initial = SUPER }: { initial?: StoreLayout }) {
@@ -120,5 +123,79 @@ describe("AisleArranger", () => {
     expect(latest.order).not.toEqual(SUPER.order);
     await user.click(screen.getByRole("button", { name: "Remettre ce magasin comme au départ" }));
     expect(latest.order).toEqual(SUPER.order);
+  });
+
+  it("announces a filing with the shelf in lower case, a zone's name too", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Harness initial={ASIAN} />);
+    await user.click(screen.getByRole("button", { name: /^Fruits et légumes/ }));
+    await user.click(screen.getByRole("button", { name: "Changer de rayon : oignon" }));
+    await user.click(screen.getByRole("menuitemradio", { name: /Asie du Sud-Est/ }));
+    expect(latest.moves).toEqual({ onion: "southeast-asia" });
+    expect(container.querySelector("[aria-live]")).toHaveTextContent(
+      "oignon : rangé en asie du sud-est",
+    );
+  });
+});
+
+describe("AisleArranger in English", () => {
+  const english = (initial?: StoreLayout) =>
+    render(
+      <I18nextProvider i18n={createUiI18n("en")}>
+        <Harness initial={initial} />
+      </I18nextProvider>,
+    );
+
+  it("names its aisles and buttons in English, and announces each move", async () => {
+    const user = userEvent.setup();
+    const { container } = english();
+    const live = container.querySelector("[aria-live]");
+    await user.click(screen.getByRole("button", { name: "Move Produce down" }));
+    expect(latest.order.slice(0, 2)).toEqual(["bakery", "produce"]);
+    expect(live).toHaveTextContent("Produce: 2 of 17");
+    expect(
+      screen.getByRole("button", {
+        name: "Move Produce, 2 of 17. Up and down arrows to move it.",
+      }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Not in this store: Meat" }));
+    expect(within(row("Meat")).getByText("not in this store")).toBeInTheDocument();
+    expect(live).toHaveTextContent("Meat: not in this store");
+    expect(screen.getByRole("button", { name: "Back in this store: Meat" })).toBeInTheDocument();
+    expect(within(row("Bakery")).getByText("nothing to pick up")).toBeInTheDocument();
+    expect(within(row("Produce")).getByText("2 items")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Put this store back the way it was" }),
+    ).toBeInTheDocument();
+  });
+
+  it("files a foodstuff elsewhere and back, an aisle in lower case, a zone keeping its capitals", async () => {
+    const user = userEvent.setup();
+    const { container } = english();
+    const live = container.querySelector("[aria-live]");
+    await user.click(screen.getByRole("button", { name: /^Produce/ }));
+    await user.click(screen.getByRole("button", { name: "Change aisle: oignon" }));
+    await user.click(screen.getByRole("menuitemradio", { name: /Deli/ }));
+    expect(live).toHaveTextContent("oignon: filed under deli");
+    expect(within(row("Deli")).getByText("filed here by you")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Put oignon back in its place: produce" }));
+    expect(live).toHaveTextContent("oignon: back in produce");
+    expect(latest.moves).toEqual({});
+  });
+
+  it("keeps a zone's capitals inside a sentence", async () => {
+    const user = userEvent.setup();
+    const { container } = english(ASIAN);
+    await user.click(screen.getByRole("button", { name: /^Produce/ }));
+    await user.click(screen.getByRole("button", { name: "Change aisle: oignon" }));
+    await user.click(screen.getByRole("menuitemradio", { name: /Southeast Asia/ }));
+    expect(container.querySelector("[aria-live]")).toHaveTextContent(
+      "oignon: filed under Southeast Asia",
+    );
+    expect(
+      screen.getByRole("button", {
+        name: "Move Southeast Asia, 1 of 29. Up and down arrows to move it.",
+      }),
+    ).toBeInTheDocument();
   });
 });

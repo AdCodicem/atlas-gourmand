@@ -1,16 +1,23 @@
-// Unit conversion — masses, volumes and oven temperatures, written the French way.
+// Unit conversion — masses, volumes and oven temperatures, written the way the reader's
+// language writes them (French by default, the journal's language).
 //
 // The converter has its own set of units, wider than the recipes' `Unit`: the journal
 // writes its recipes in metric, but its readers bring back cups from Chicago, pints from
 // London and mustard glasses from their grandmother. Metric codes and the two spoons
 // (`tbsp` = 15 ml, `tsp` = 5 ml) mean the same thing on both sides.
+//
+// The table holds numbers only. Every word — a unit's label and name, a section's heading —
+// comes from the catalog (`conversion.*`) in the locale of the `Grammar` a function is given,
+// and the grammar decides the rest: the number format, whether a measure takes its plural.
 
+import { grammarOf, type Grammar } from "../../i18n/grammar";
+import { uiT, type UiT } from "../../i18n/i18n";
 import type { Foodstuff } from "./scaling";
 
 /** What a unit measures — only units of the same dimension convert, save through a density. */
 export type Dimension = "mass" | "volume" | "temperature";
 
-/** A unit the converter knows, keyed in English — written in French on the page (`MEASURE_UNITS`). */
+/** A unit the converter knows, keyed in English — written in the reader's language (`measureLabel`). */
 export type MeasureUnit =
   // metric — the same codes as the recipes' `MetricUnit`
   | "g"
@@ -60,8 +67,8 @@ export type MeasureUnit =
 export type MeasureGroup = "metric" | "spoons" | "traditional" | "us" | "uk" | "au" | "oven";
 
 /**
- * How a quantity is written in that unit: `decimal` in French decimals, `fraction` in the
- * glyphs a measuring set carries (`FRACTIONS`), `cup` as a cup and its spoons
+ * How a quantity is written in that unit: `decimal` in the language's decimals, `fraction` in
+ * the glyphs a measuring set carries (`FRACTIONS`), `cup` as a cup and its spoons
  * (« ¾ cup US + 2 c. à s. »), `pound` as pounds and ounces, `oven` on the dial's step.
  */
 type Style = "decimal" | "fraction" | "cup" | "pound" | "oven";
@@ -73,10 +80,6 @@ export interface MeasureUnitDef {
   also?: MeasureGroup[];
   /** Grams (mass) or milliliters (volume) in one unit — unused for temperatures */
   base: number;
-  /** As written after a number, singular then plural: « c. à s. », « verres à moutarde » */
-  label: [one: string, other: string];
-  /** Full French name, for a unit list: « cuillère à soupe US » */
-  name: string;
   /** A household measure whose capacity varies from one cupboard to the next: the result reads « ≈ » */
   approx?: boolean;
   /** Written before the number: « th. 6 », « gas mark 4 » */
@@ -90,9 +93,9 @@ export interface MeasureUnitDef {
 export interface FoodMeasure {
   /** English key, unique within the foodstuff (`stick`, `knob`, `pinch`, `large`) */
   id: string;
-  /** As written after a number, singular then plural: « noix », « pincées » */
+  /** As written after a number, singular then plural: « noix », « pincées » — content, in the page's language */
   label: [one: string, other: string];
-  /** Full French name for a unit list — the label if absent */
+  /** Full name for a unit list — the label if absent */
   name?: string;
   /** Grams in one measure */
   grams: number;
@@ -115,53 +118,44 @@ const UK_FL_OZ = 28.4130625;
 const OZ = 28.349523125;
 const LB = 453.59237;
 
-export const MEASURE_UNITS: Record<MeasureUnit, MeasureUnitDef> = {
+/** A unit without its words: what the table holds — the catalog writes the rest. */
+type MeasureUnitShape = MeasureUnitDef;
+
+const UNIT_TABLE: Record<MeasureUnit, MeasureUnitShape> = {
   g: {
     dimension: "mass",
     group: "metric",
     base: 1,
-    label: ["g", "g"],
-    name: "gramme",
     style: "decimal",
   },
   kg: {
     dimension: "mass",
     group: "metric",
     base: 1000,
-    label: ["kg", "kg"],
-    name: "kilogramme",
     style: "decimal",
   },
   ml: {
     dimension: "volume",
     group: "metric",
     base: 1,
-    label: ["ml", "ml"],
-    name: "millilitre",
     style: "decimal",
   },
   cl: {
     dimension: "volume",
     group: "metric",
     base: 10,
-    label: ["cl", "cl"],
-    name: "centilitre",
     style: "decimal",
   },
   dl: {
     dimension: "volume",
     group: "metric",
     base: 100,
-    label: ["dl", "dl"],
-    name: "décilitre",
     style: "decimal",
   },
   l: {
     dimension: "volume",
     group: "metric",
     base: 1000,
-    label: ["l", "l"],
-    name: "litre",
     style: "decimal",
   },
 
@@ -169,48 +163,36 @@ export const MEASURE_UNITS: Record<MeasureUnit, MeasureUnitDef> = {
     dimension: "volume",
     group: "spoons",
     base: 5,
-    label: ["c. à c.", "c. à c."],
-    name: "cuillère à café",
     style: "fraction",
   },
   "dessert-spoon": {
     dimension: "volume",
     group: "spoons",
     base: 10,
-    label: ["c. à dessert", "c. à dessert"],
-    name: "cuillère à dessert",
     style: "fraction",
   },
   tbsp: {
     dimension: "volume",
     group: "spoons",
     base: 15,
-    label: ["c. à s.", "c. à s."],
-    name: "cuillère à soupe",
     style: "fraction",
   },
   "us-tsp": {
     dimension: "volume",
     group: "us",
     base: US_FL_OZ / 6,
-    label: ["c. à c. US", "c. à c. US"],
-    name: "cuillère à café US",
     style: "fraction",
   },
   "us-tbsp": {
     dimension: "volume",
     group: "us",
     base: US_FL_OZ / 2,
-    label: ["c. à s. US", "c. à s. US"],
-    name: "cuillère à soupe US",
     style: "fraction",
   },
   "au-tbsp": {
     dimension: "volume",
     group: "au",
     base: 20,
-    label: ["c. à s. australienne", "c. à s. australiennes"],
-    name: "cuillère à soupe australienne",
     style: "fraction",
   },
 
@@ -218,8 +200,6 @@ export const MEASURE_UNITS: Record<MeasureUnit, MeasureUnitDef> = {
     dimension: "volume",
     group: "us",
     base: US_FL_OZ * 8,
-    label: ["cup US", "cups US"],
-    name: "cup américaine",
     spoon: US_FL_OZ / 2,
     style: "cup",
   },
@@ -227,8 +207,6 @@ export const MEASURE_UNITS: Record<MeasureUnit, MeasureUnitDef> = {
     dimension: "volume",
     group: "au",
     base: 250,
-    label: ["cup métrique", "cups métriques"],
-    name: "cup métrique",
     spoon: 15,
     style: "cup",
   },
@@ -237,32 +215,24 @@ export const MEASURE_UNITS: Record<MeasureUnit, MeasureUnitDef> = {
     dimension: "volume",
     group: "us",
     base: US_FL_OZ,
-    label: ["fl oz US", "fl oz US"],
-    name: "once liquide US",
     style: "decimal",
   },
   "us-pint": {
     dimension: "volume",
     group: "us",
     base: US_FL_OZ * 16,
-    label: ["pint US", "pints US"],
-    name: "pint US",
     style: "fraction",
   },
   "us-quart": {
     dimension: "volume",
     group: "us",
     base: US_FL_OZ * 32,
-    label: ["quart US", "quarts US"],
-    name: "quart US",
     style: "fraction",
   },
   "us-gallon": {
     dimension: "volume",
     group: "us",
     base: US_FL_OZ * 128,
-    label: ["gallon US", "gallons US"],
-    name: "gallon US",
     style: "fraction",
   },
 
@@ -270,32 +240,24 @@ export const MEASURE_UNITS: Record<MeasureUnit, MeasureUnitDef> = {
     dimension: "volume",
     group: "uk",
     base: UK_FL_OZ,
-    label: ["fl oz UK", "fl oz UK"],
-    name: "once liquide UK",
     style: "decimal",
   },
   "uk-pint": {
     dimension: "volume",
     group: "uk",
     base: UK_FL_OZ * 20,
-    label: ["pint UK", "pints UK"],
-    name: "pint UK",
     style: "fraction",
   },
   "uk-quart": {
     dimension: "volume",
     group: "uk",
     base: UK_FL_OZ * 40,
-    label: ["quart UK", "quarts UK"],
-    name: "quart UK",
     style: "fraction",
   },
   "uk-gallon": {
     dimension: "volume",
     group: "uk",
     base: UK_FL_OZ * 160,
-    label: ["gallon UK", "gallons UK"],
-    name: "gallon UK",
     style: "fraction",
   },
 
@@ -304,8 +266,6 @@ export const MEASURE_UNITS: Record<MeasureUnit, MeasureUnitDef> = {
     group: "us",
     also: ["uk"],
     base: OZ,
-    label: ["oz", "oz"],
-    name: "once",
     style: "decimal",
   },
   lb: {
@@ -313,8 +273,6 @@ export const MEASURE_UNITS: Record<MeasureUnit, MeasureUnitDef> = {
     group: "us",
     also: ["uk"],
     base: LB,
-    label: ["lb", "lb"],
-    name: "livre anglaise",
     style: "pound",
   },
 
@@ -322,8 +280,6 @@ export const MEASURE_UNITS: Record<MeasureUnit, MeasureUnitDef> = {
     dimension: "volume",
     group: "traditional",
     base: 30,
-    label: ["verre à liqueur", "verres à liqueur"],
-    name: "verre à liqueur",
     approx: true,
     style: "fraction",
   },
@@ -331,8 +287,6 @@ export const MEASURE_UNITS: Record<MeasureUnit, MeasureUnitDef> = {
     dimension: "volume",
     group: "traditional",
     base: 100,
-    label: ["tasse à café", "tasses à café"],
-    name: "tasse à café",
     approx: true,
     style: "fraction",
   },
@@ -340,8 +294,6 @@ export const MEASURE_UNITS: Record<MeasureUnit, MeasureUnitDef> = {
     dimension: "volume",
     group: "traditional",
     base: 125,
-    label: ["pot de yaourt", "pots de yaourt"],
-    name: "pot de yaourt",
     approx: true,
     style: "fraction",
   },
@@ -349,8 +301,6 @@ export const MEASURE_UNITS: Record<MeasureUnit, MeasureUnitDef> = {
     dimension: "volume",
     group: "traditional",
     base: 150,
-    label: ["tasse à thé", "tasses à thé"],
-    name: "tasse à thé",
     approx: true,
     style: "fraction",
   },
@@ -358,8 +308,6 @@ export const MEASURE_UNITS: Record<MeasureUnit, MeasureUnitDef> = {
     dimension: "volume",
     group: "traditional",
     base: 200,
-    label: ["verre à moutarde", "verres à moutarde"],
-    name: "verre à moutarde",
     approx: true,
     style: "fraction",
   },
@@ -367,8 +315,6 @@ export const MEASURE_UNITS: Record<MeasureUnit, MeasureUnitDef> = {
     dimension: "volume",
     group: "traditional",
     base: 250,
-    label: ["grand verre", "grands verres"],
-    name: "grand verre à eau",
     approx: true,
     style: "fraction",
   },
@@ -376,8 +322,6 @@ export const MEASURE_UNITS: Record<MeasureUnit, MeasureUnitDef> = {
     dimension: "volume",
     group: "traditional",
     base: 350,
-    label: ["bol", "bols"],
-    name: "bol",
     approx: true,
     style: "fraction",
   },
@@ -386,24 +330,18 @@ export const MEASURE_UNITS: Record<MeasureUnit, MeasureUnitDef> = {
     dimension: "temperature",
     group: "oven",
     base: 1,
-    label: ["°C", "°C"],
-    name: "degré Celsius",
     style: "oven",
   },
   fahrenheit: {
     dimension: "temperature",
     group: "oven",
     base: 1,
-    label: ["°F", "°F"],
-    name: "degré Fahrenheit",
     style: "oven",
   },
   thermostat: {
     dimension: "temperature",
     group: "oven",
     base: 1,
-    label: ["th.", "th."],
-    name: "thermostat",
     prefix: true,
     style: "oven",
   },
@@ -411,8 +349,6 @@ export const MEASURE_UNITS: Record<MeasureUnit, MeasureUnitDef> = {
     dimension: "temperature",
     group: "oven",
     base: 1,
-    label: ["gas mark", "gas mark"],
-    name: "gas mark britannique",
     prefix: true,
     style: "oven",
   },
@@ -420,31 +356,73 @@ export const MEASURE_UNITS: Record<MeasureUnit, MeasureUnitDef> = {
 
 /** A code of the table — own keys only: « constructor » is not a unit. */
 export function isMeasureUnit(code: string): code is MeasureUnit {
-  return Object.prototype.hasOwnProperty.call(MEASURE_UNITS, code);
+  return Object.prototype.hasOwnProperty.call(UNIT_TABLE, code);
 }
 
-/** The unit list's headings, in the order the page shows them. */
-export const MEASURE_GROUPS: Array<[MeasureGroup, string]> = [
-  ["metric", "Métrique"],
-  ["spoons", "Cuillères"],
-  ["traditional", "Mesures d'autrefois"],
-  ["us", "États-Unis"],
-  ["uk", "Royaume-Uni"],
-  ["au", "Australie"],
-  ["oven", "Four"],
-];
+/**
+ * Both forms of a unit's label, singular then plural, in the locale `t` reads. The catalog
+ * writes them `label_one` / `label_other` (`label` alone for a symbol that never agrees): count
+ * 1 reads the first, 2 the second, in every language it carries. Which one a quantity takes is
+ * the grammar's call (`isPluralMeasure`), not i18next's — "¾ cup" is singular in English, where
+ * CLDR files 0.75 under « other ».
+ */
+function tableLabel(code: MeasureUnit, t: UiT): [one: string, other: string] {
+  return [
+    t(`conversion.units.${code}.label`, { count: 1 }),
+    t(`conversion.units.${code}.label`, { count: 2 }),
+  ];
+}
+
+/** The form of a label that follows an amount, as the grammar agrees it. */
+function label(u: { label: [string, string] }, v: number, grammar: Grammar): string {
+  return u.label[grammar.isPluralMeasure(v) ? 1 : 0];
+}
 
 /**
- * The codes of a list split into the page's sections, in their order — a unit listed under
- * several (`also`) appears in each. Codes the table doesn't know (a foodstuff's own
- * measures) are left out: the caller files them under the foodstuff.
+ * A unit as written after an amount, agreed to it in the grammar's language: « 2 tasses à
+ * thé », « 1,5 c. à s. » — "2 teacups", "¾ US cup".
  */
-export function groupUnits(codes: string[]): Array<[heading: string, codes: string[]]> {
+export function measureLabel(code: MeasureUnit, amount: number, grammar = grammarOf()): string {
+  return label({ label: tableLabel(code, uiT(grammar.locale)) }, amount, grammar);
+}
+
+/** A unit's full name, for a unit list, in the grammar's language: « cuillère à soupe US » — "US tablespoon". */
+export function measureName(code: MeasureUnit, grammar = grammarOf()): string {
+  return uiT(grammar.locale)(`conversion.units.${code}.name`);
+}
+
+/**
+ * The converter's units: what each measures, its section, its size, how a quantity is written in
+ * it — numbers only; their words come from the catalog (`measureLabel`, `measureName`, or
+ * `resolveUnit` with the reader's grammar).
+ */
+export const MEASURE_UNITS: Record<MeasureUnit, MeasureUnitDef> = UNIT_TABLE;
+
+/** The unit list's sections, in the order the page shows them. */
+const GROUP_ORDER: MeasureGroup[] = ["metric", "spoons", "traditional", "us", "uk", "au", "oven"];
+
+/** The unit list's headings, in the order the page shows them, in the grammar's language. */
+export function measureGroups(grammar = grammarOf()): Array<[MeasureGroup, string]> {
+  const t = uiT(grammar.locale);
+  return GROUP_ORDER.map((g) => [g, t(`conversion.groups.${g}`)]);
+}
+
+/**
+ * The codes of a list split into the page's sections, in their order, headed in the grammar's
+ * language — a unit listed under several (`also`) appears in each. Codes the table doesn't
+ * know (a foodstuff's own measures) are left out: the caller files them under the foodstuff.
+ */
+export function groupUnits(
+  codes: string[],
+  grammar = grammarOf(),
+): Array<[heading: string, codes: string[]]> {
   const known = codes.filter(isMeasureUnit);
-  return MEASURE_GROUPS.map(([g, heading]): [string, string[]] => [
-    heading,
-    known.filter((c) => MEASURE_UNITS[c].group === g || MEASURE_UNITS[c].also?.includes(g)),
-  ]).filter(([, list]) => list.length > 0);
+  return measureGroups(grammar)
+    .map(([g, heading]): [string, string[]] => [
+      heading,
+      known.filter((c) => UNIT_TABLE[c].group === g || UNIT_TABLE[c].also?.includes(g)),
+    ])
+    .filter(([, list]) => list.length > 0);
 }
 
 /**
@@ -474,6 +452,11 @@ export interface ConvertedPart {
   unit: string;
   /** The unit is written before the number: « th. 6 » */
   prefix?: boolean;
+  /**
+   * What joins it to the part before, spaces included — « + » when absent (« ¾ cup US + 2 c. à
+   * s. »). English writes a pound and its ounces side by side: "1 lb 4 oz".
+   */
+  join?: string;
 }
 
 export type Conversion =
@@ -527,9 +510,14 @@ export interface ResolvedUnit {
 
 /**
  * Looks a code up — the foodstuff's own measures first (a stick of butter means nothing
- * without butter), then the table.
+ * without butter), then the table, its words in the grammar's language. A foodstuff's
+ * measures are content: their words come as the pantry wrote them.
  */
-export function resolveUnit(code: string, food?: Foodstuff): ResolvedUnit | undefined {
+export function resolveUnit(
+  code: string,
+  food?: Foodstuff,
+  grammar = grammarOf(),
+): ResolvedUnit | undefined {
   const own = food?.measures?.find((m) => m.id === code);
   if (own)
     return {
@@ -544,8 +532,20 @@ export function resolveUnit(code: string, food?: Foodstuff): ResolvedUnit | unde
       note: own.note,
     };
   if (!isMeasureUnit(code)) return undefined;
-  const def = MEASURE_UNITS[code];
-  return { ...def, approx: !!def.approx, prefix: !!def.prefix };
+  const def = UNIT_TABLE[code];
+  return {
+    ...def,
+    label: tableLabel(code, uiT(grammar.locale)),
+    name: measureName(code, grammar),
+    approx: !!def.approx,
+    prefix: !!def.prefix,
+  };
+}
+
+/** What a code measures, without its words — the foodstuff's own measures are masses. */
+function dimensionOf(code: string, food?: Foodstuff): Dimension | undefined {
+  if (food?.measures?.some((m) => m.id === code)) return "mass";
+  return isMeasureUnit(code) ? UNIT_TABLE[code].dimension : undefined;
 }
 
 /**
@@ -555,26 +555,53 @@ export function resolveUnit(code: string, food?: Foodstuff): ResolvedUnit | unde
  * which tells the reader more than a unit gone from the list.
  */
 export function targetUnits(from: string, food?: Foodstuff): string[] {
-  const src = resolveUnit(from, food);
+  const src = dimensionOf(from, food);
   const own = food?.measures?.map((m) => m.id) ?? [];
-  const all = [...(Object.keys(MEASURE_UNITS) as MeasureUnit[]), ...own];
+  const all = [...(Object.keys(UNIT_TABLE) as MeasureUnit[]), ...own];
   if (!src) return all;
-  const oven = src.dimension === "temperature";
-  return all.filter((code) => (resolveUnit(code, food)!.dimension === "temperature") === oven);
+  const oven = src === "temperature";
+  return all.filter((code) => (dimensionOf(code, food) === "temperature") === oven);
 }
 
 // ===== Formatting ===========================================================
 
-const NUM = [2, 3].map((d) => new Intl.NumberFormat("fr-FR", { maximumSignificantDigits: d }));
-const INT = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
+/** What joins two parts of a quantity, unless a part says otherwise — a sign, not a word. */
+const PLUS = " + ";
+
+/** What writing a quantity takes: the reader's grammar, and the words of its catalog. */
+interface Pen {
+  grammar: Grammar;
+  t: UiT;
+}
+const penOf = (grammar: Grammar): Pen => ({ grammar, t: uiT(grammar.locale) });
+
+interface Formats {
+  num: Record<2 | 3, Intl.NumberFormat>;
+  int: Intl.NumberFormat;
+}
+/** The number formats of each `Intl` locale, made once. */
+const FORMATS = new Map<string, Formats>();
+function formats(intl: string): Formats {
+  let f = FORMATS.get(intl);
+  if (!f) {
+    const sig = (d: number) => new Intl.NumberFormat(intl, { maximumSignificantDigits: d });
+    f = {
+      num: { 2: sig(2), 3: sig(3) },
+      int: new Intl.NumberFormat(intl, { maximumFractionDigits: 0 }),
+    };
+    FORMATS.set(intl, f);
+  }
+  return f;
+}
 
 /**
- * Three significant digits, never fewer than the integer part: 0,189 — 14,8 — 237 — 1 250.
- * Two when a density went into it: known to two digits, it can't vouch for a third
- * (« 8 g » of flour in a spoon, not « 7,95 g »).
+ * Three significant digits, never fewer than the integer part: 0,189 — 14,8 — 237 — 1 250
+ * (in English 0.189 — 14.8 — 237 — 1,250). Two when a density went into it: known to two
+ * digits, it can't vouch for a third (« 8 g » of flour in a spoon, not « 7,95 g »).
  */
-function decimal(v: number, digits: 2 | 3 = 3): string {
-  return Math.abs(v) >= 10 ** digits ? INT.format(v) : NUM[digits - 2].format(v);
+function decimal(v: number, pen: Pen, digits: 2 | 3 = 3): string {
+  const f = formats(pen.grammar.intl);
+  return Math.abs(v) >= 10 ** digits ? f.int.format(v) : f.num[digits].format(v);
 }
 function decimalValue(v: number, digits: 2 | 3 = 3): number {
   if (v === 0) return 0;
@@ -610,10 +637,9 @@ function fractionText(v: number): string {
   if (!glyph) return String(Math.round(v));
   return whole === 0 ? glyph : `${whole} ${glyph}`;
 }
-/** 1.5 stays singular in French, as in `scaleQty`. */
-function label(u: { label: [string, string] }, v: number): string {
-  return v < 2 ? u.label[0] : u.label[1];
-}
+/** One of the table's units written after an amount, in the pen's language. */
+const unitAfter = (code: MeasureUnit, v: number, pen: Pen) =>
+  label({ label: tableLabel(code, pen.t) }, v, pen.grammar);
 
 /** A measurable amount drifts too far from the exact one past 2 %: it earns a « ≈ ». */
 const DRIFT = 0.02;
@@ -626,11 +652,19 @@ function drifts(shown: number, exact: number): boolean {
  * Below an eighth, a fraction has nothing left to show: the smallest quantities go back to
  * decimals rather than read « 0 ».
  */
-function formatFraction(v: number, u: ResolvedUnit): { parts: ConvertedPart[]; shown: number } {
+function formatFraction(
+  v: number,
+  u: ResolvedUnit,
+  pen: Pen,
+): { parts: ConvertedPart[]; shown: number } {
+  const { grammar } = pen;
   const m = nearestMeasurable(v);
   if (m === 0 && v > 0)
-    return { parts: [{ qty: decimal(v), unit: label(u, v) }], shown: decimalValue(v) };
-  return { parts: [{ qty: fractionText(m), unit: label(u, m) }], shown: m };
+    return {
+      parts: [{ qty: decimal(v, pen), unit: label(u, v, grammar) }],
+      shown: decimalValue(v),
+    };
+  return { parts: [{ qty: fractionText(m), unit: label(u, m, grammar) }], shown: m };
 }
 
 /**
@@ -638,10 +672,15 @@ function formatFraction(v: number, u: ResolvedUnit): { parts: ConvertedPart[]; s
  * in tablespoons and teaspoons of that cup's system — « ¾ cup US + 2 c. à s. ». When a
  * cup measure alone lands within 2 %, it stands alone.
  */
-function formatCup(v: number, u: ResolvedUnit): { parts: ConvertedPart[]; shown: number } {
+function formatCup(
+  v: number,
+  u: ResolvedUnit,
+  pen: Pen,
+): { parts: ConvertedPart[]; shown: number } {
+  const { grammar } = pen;
   const near = nearestMeasurable(v, CUP_FRACTIONS);
   if (near > 0 && !drifts(near, v))
-    return { parts: [{ qty: fractionText(near), unit: label(u, near) }], shown: near };
+    return { parts: [{ qty: fractionText(near), unit: label(u, near, grammar) }], shown: near };
   // Spoons of the cup's own system: a US cup holds 16 US tablespoons, a metric cup 16 ⅔ of 15 ml.
   const tsp = (u.spoon ?? 15) / 3;
   // Largest cup measure not above the quantity (a hair of tolerance for the float noise).
@@ -653,36 +692,56 @@ function formatCup(v: number, u: ResolvedUnit): { parts: ConvertedPart[]; shown:
   const total = cup + (restTsp * tsp) / u.base;
   const step = nearestMeasurable(total, CUP_FRACTIONS);
   if (step > cup && Math.abs(step - total) < 1e-6)
-    return { parts: [{ qty: fractionText(step), unit: label(u, step) }], shown: step };
+    return { parts: [{ qty: fractionText(step), unit: label(u, step, grammar) }], shown: step };
   // Less than half a teaspoon: in teaspoon fractions, never a decimal of a cup.
   if (cup === 0 && restTsp === 0) {
     const n = nearestMeasurable((v * u.base) / tsp);
-    if (n === 0) return formatFraction(v, u);
-    return { parts: [{ qty: fractionText(n), unit: "c. à c." }], shown: (n * tsp) / u.base };
+    if (n === 0) return formatFraction(v, u, pen);
+    return {
+      parts: [{ qty: fractionText(n), unit: unitAfter("tsp", n, pen) }],
+      shown: (n * tsp) / u.base,
+    };
   }
   // Three teaspoons make a tablespoon, a whole number of tablespoons first. The spoons are
-  // written « c. à s. » / « c. à c. » even for a US cup: the reader tops up with the spoons
-  // in their drawer, and the 1.4 % between a US and a French spoon stays under the 2 % drift.
+  // the recipes' own (« c. à s. » / « c. à c. », "tbsp" / "tsp") even for a US cup: the reader
+  // tops up with the spoons in their drawer, and the 1.4 % between a US and a French spoon
+  // stays under the 2 % drift.
   const nTbsp = Math.floor(restTsp / 3 + 1e-9);
   restTsp -= nTbsp * 3;
   const parts: ConvertedPart[] = [];
-  if (cup > 0) parts.push({ qty: fractionText(cup), unit: label(u, cup) });
-  if (nTbsp > 0) parts.push({ qty: String(nTbsp), unit: "c. à s." });
-  if (restTsp > 0) parts.push({ qty: fractionText(restTsp), unit: "c. à c." });
+  if (cup > 0) parts.push({ qty: fractionText(cup), unit: label(u, cup, grammar) });
+  if (nTbsp > 0) parts.push({ qty: String(nTbsp), unit: unitAfter("tbsp", nTbsp, pen) });
+  if (restTsp > 0) parts.push({ qty: fractionText(restTsp), unit: unitAfter("tsp", restTsp, pen) });
   return { parts, shown: total };
 }
 
-/** Pounds, then the ounces left over — « 1 lb + 4 oz ». Below a pound, decimals. */
-function formatPound(v: number, u: ResolvedUnit): { parts: ConvertedPart[]; shown: number } {
-  if (v < 1) return { parts: [{ qty: decimal(v), unit: label(u, v) }], shown: decimalValue(v) };
+/**
+ * Pounds, then the ounces left over — « 1 lb + 4 oz », "1 lb 4 oz" (the catalog's
+ * `betweenPoundsAndOunces`). Below a pound, decimals.
+ */
+function formatPound(
+  v: number,
+  u: ResolvedUnit,
+  pen: Pen,
+): { parts: ConvertedPart[]; shown: number } {
+  if (v < 1)
+    return {
+      parts: [{ qty: decimal(v, pen), unit: label(u, v, pen.grammar) }],
+      shown: decimalValue(v),
+    };
   let lb = Math.floor(v);
   let oz = Math.round((v - lb) * 16);
   if (oz === 16) {
     lb += 1;
     oz = 0;
   }
-  const parts: ConvertedPart[] = [{ qty: String(lb), unit: "lb" }];
-  if (oz > 0) parts.push({ qty: String(oz), unit: "oz" });
+  const parts: ConvertedPart[] = [{ qty: String(lb), unit: label(u, lb, pen.grammar) }];
+  if (oz > 0) {
+    const ounces: ConvertedPart = { qty: String(oz), unit: unitAfter("oz", oz, pen) };
+    // Set only where the language parts from the « + »: absent, it is one.
+    const join = pen.t("conversion.betweenPoundsAndOunces");
+    parts.push(join === PLUS ? ounces : { ...ounces, join });
+  }
   return { parts, shown: lb + oz / 16 };
 }
 
@@ -719,8 +778,9 @@ function readOven(v: number, unit: MeasureUnit): number | undefined {
 function formatOven(
   c: number,
   unit: MeasureUnit,
+  pen: Pen,
 ): { parts: ConvertedPart[]; value: number; shown: number } | undefined {
-  const lab = MEASURE_UNITS[unit].label[0];
+  const lab = tableLabel(unit, pen.t)[0];
   switch (unit) {
     case "celsius":
     case "fahrenheit": {
@@ -729,14 +789,17 @@ function formatOven(
       // `|| 0`: a rounded −0 would print « −0 °C ».
       const shown = Math.round(value / 5) * 5 || 0;
       // The typographic minus, not a hyphen: « −20 °C ».
-      return { parts: [{ qty: INT.format(shown).replace("-", "−"), unit: lab }], value, shown };
+      const qty = formats(pen.grammar.intl).int.format(shown).replace("-", "−");
+      return { parts: [{ qty, unit: lab }], value, shown };
     }
     case "thermostat": {
       const value = c / 30;
       const shown = Math.round(value * 2) / 2;
       if (shown < 1 || shown > 10) return undefined;
-      // Between two graduations the French write both: « th. 6-7 ».
-      const qty = Number.isInteger(shown) ? String(shown) : `${shown - 0.5}-${shown + 0.5}`;
+      // Between two graduations the French write both: « th. 6-7 » ("thermostat 6–7").
+      const qty = Number.isInteger(shown)
+        ? String(shown)
+        : pen.t("conversion.dialRange", { low: String(shown - 0.5), high: String(shown + 0.5) });
       return { parts: [{ qty, unit: lab, prefix: true }], value, shown };
     }
     default: {
@@ -778,16 +841,21 @@ function readOvenMark(f: number): number {
  *
  * The result reads « ≈ » whenever the page can't vouch for it to the gram: a household
  * measure, a density, or a rounding that drifts more than 2 % from the exact value.
+ *
+ * The parts are written in the grammar's language — its numbers, its words, its plurals:
+ * « ¾ cup US + 2 c. à s. » in French, "¾ US cup + 2 tbsp" in English.
  */
 export function convert(
   qty: number,
   from: string,
   to: string,
   opts: ConvertOptions = {},
+  grammar = grammarOf(),
 ): Conversion {
   const { food, fan } = opts;
-  const src = resolveUnit(from, food);
-  const dst = resolveUnit(to, food);
+  const pen = penOf(grammar);
+  const src = resolveUnit(from, food, grammar);
+  const dst = resolveUnit(to, food, grammar);
   if (!src || !dst) return { ok: false, reason: "unknown-unit" };
   if (!Number.isFinite(qty)) return { ok: false, reason: "invalid" };
 
@@ -796,7 +864,7 @@ export function convert(
     const c = readOven(qty, from as MeasureUnit);
     if (c === undefined) return { ok: false, reason: "out-of-range" };
     const target = fan && to !== "gas-mark" ? c - FAN_OFFSET_C : c;
-    const out = formatOven(target, to as MeasureUnit);
+    const out = formatOven(target, to as MeasureUnit, pen);
     if (!out) return { ok: false, reason: "out-of-range" };
     return {
       ok: true,
@@ -822,13 +890,13 @@ export function convert(
   const digits = usedDensity ? 2 : 3;
   const out =
     dst.style === "cup"
-      ? formatCup(value, dst)
+      ? formatCup(value, dst, pen)
       : dst.style === "pound"
-        ? formatPound(value, dst)
+        ? formatPound(value, dst, pen)
         : dst.style === "fraction"
-          ? formatFraction(value, dst)
+          ? formatFraction(value, dst, pen)
           : {
-              parts: [{ qty: decimal(value, digits), unit: label(dst, value) }],
+              parts: [{ qty: decimal(value, pen, digits), unit: label(dst, value, grammar) }],
               shown: decimalValue(value, digits),
             };
   return {
@@ -840,9 +908,17 @@ export function convert(
   };
 }
 
-/** The parts written as one line: « ¾ cup US + 2 c. à s. », « th. 6 ». */
+/**
+ * The parts written as one line: « ¾ cup US + 2 c. à s. », « th. 6 », "1 lb 4 oz". It writes
+ * no word of its own: the parts already carry theirs, in the language `convert` was given.
+ */
 export function formatConversion(parts: ConvertedPart[]): string {
-  return parts.map((p) => (p.prefix ? `${p.unit} ${p.qty}` : `${p.qty} ${p.unit}`)).join(" + ");
+  return parts
+    .map((p, i) => {
+      const text = p.prefix ? `${p.unit} ${p.qty}` : `${p.qty} ${p.unit}`;
+      return i === 0 ? text : `${p.join ?? PLUS}${text}`;
+    })
+    .join("");
 }
 
 const GLYPHS: Record<string, number> = {
@@ -857,17 +933,50 @@ const GLYPHS: Record<string, number> = {
   "⅞": 7 / 8,
 };
 
+/** A locale's decimal mark and thousands separator, as `Intl` writes them — read once. */
+const MARKS = new Map<string, { decimal: string; group: string }>();
+function marks(intl: string): { decimal: string; group: string } {
+  let m = MARKS.get(intl);
+  if (!m) {
+    const parts = new Intl.NumberFormat(intl).formatToParts(12345.6);
+    const mark = (type: string, or: string) => parts.find((p) => p.type === type)?.value ?? or;
+    m = { decimal: mark("decimal", "."), group: mark("group", ",") };
+    MARKS.set(intl, m);
+  }
+  return m;
+}
+
+/**
+ * A number grouped by thousands with a punctuation mark at its head: "1,500", "12,345,678.5".
+ * Not "0,500" nor "1,5" nor "1,5000": a comma that groups nothing is a decimal comma. Undefined
+ * for a locale that groups with a space, which nothing can take for a decimal mark.
+ */
+function thousands(group: string): RegExp | undefined {
+  if (group !== "," && group !== ".") return undefined;
+  const g = group === "." ? "\\." : ",";
+  return new RegExp(`^(-?[1-9]\\d{0,2})((?:${g}\\d{3})+)(?![\\d${g}])`);
+}
+
 /**
  * Reads a quantity the way a recipe writes it: « 1,5 », « 1.5 », « ¾ », « 1 ½ », « 3/4 »,
  * « 1 3/4 », « -18 ». Returns `undefined` for anything else.
+ *
+ * Either decimal mark is read in any language — a reader types what their keyboard and their
+ * habits give. Thousands grouped by spaces are read everywhere (« 1 000 »); grouped by commas
+ * only where the language groups that way (`grammar.intl`): "1,500" is 1500 on an English page,
+ * « 1,500 » is 1.5 on a French one.
  */
-export function parseQty(text: string): number | undefined {
-  // French thousands grouping, as the converter writes it back: « 1 000 » is a thousand.
-  const t = text
+export function parseQty(text: string, grammar = grammarOf()): number | undefined {
+  // Thousands grouped by a space, as the converter writes them back in French: « 1 000 ».
+  let t = text
     .trim()
     .replace(/(\d)[\s\u00a0\u202f](?=\d{3}(?!\d))/g, "$1")
     .replace(/\s+/g, " ");
   if (!t) return undefined;
+  const { group } = marks(grammar.intl);
+  const grouped = thousands(group);
+  if (grouped)
+    t = t.replace(grouped, (_, head: string, rest: string) => head + rest.split(group).join(""));
   const m =
     /^(-)?(?:(\d+(?:[.,]\d+)?)(?: ?([⅛¼⅓⅜½⅝⅔¾⅞])| (\d+)\/(\d+))?|([⅛¼⅓⅜½⅝⅔¾⅞])|(\d+)\/(\d+))$/.exec(
       t,
@@ -890,4 +999,17 @@ export function parseQty(text: string): number | undefined {
     }
   }
   return neg ? -v : v;
+}
+
+/**
+ * A quantity as typed, written back with the page's decimal mark: « 1.5 » reads « 1,5 » on a
+ * French page, "1,5" reads "1.5" on an English one — a thousands group left as typed ("1,500"),
+ * fractions untouched.
+ */
+export function writeQty(text: string, grammar = grammarOf()): string {
+  const t = text.trim();
+  const { decimal, group } = marks(grammar.intl);
+  const other = decimal === "," ? "." : ",";
+  if (other === group && thousands(group)?.test(t)) return t;
+  return t.replace(other, decimal);
 }

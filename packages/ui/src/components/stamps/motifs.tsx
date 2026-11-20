@@ -166,7 +166,7 @@ export const STAMP_MOTIFS: Record<StampMotifId, StampMotifDef> = {
     ),
   },
   "vietnam-map": {
-    label: "Silhouette of Việt Nam",
+    label: "Silhouette of Vietnam",
     category: "map",
     art: (
       <>

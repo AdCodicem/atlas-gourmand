@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { PSEUDO } from "../../i18n/pseudo";
 import {
   boxOfBounds,
+  cardinals,
   formatCoords,
   latAtY,
   lonAtX,
@@ -185,5 +187,22 @@ describe("formatCoords", () => {
 
   it("carries over when the minutes round to 60", () => {
     expect(formatCoords(9.999, 0)).toBe("10°00′N 0°00′E");
+  });
+
+  it("writes the west as English does, the other letters alike", () => {
+    expect(formatCoords(-12.05, -77.04, "en")).toBe("12°03′S 77°02′W");
+    expect(formatCoords(21.03, 105.85, "en")).toBe("21°02′N 105°51′E");
+    expect(formatCoords(-12.05, -77.04, "fr")).toBe("12°03′S 77°02′O");
+  });
+
+  it("mirrors the letters in the pseudo-locale, never brackets them", () => {
+    expect(formatCoords(-12.05, -77.04, PSEUDO)).toBe("12°03′Š 77°02′Ô");
+  });
+});
+
+describe("cardinals", () => {
+  it("are the reading language's letters", () => {
+    expect(cardinals()).toEqual({ north: "N", south: "S", east: "E", west: "O" });
+    expect(cardinals("en")).toEqual({ north: "N", south: "S", east: "E", west: "W" });
   });
 });

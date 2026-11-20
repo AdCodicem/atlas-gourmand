@@ -34,3 +34,14 @@ button {
   outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 2px;
 }
+
+/* A Chinese name takes Chinese glyph shapes: Han characters are shared with Japanese, and the
+   scripts' fallback puts Japanese first. Only text written in Han characters — a romanization
+   (lang="zh-Latn") keeps the face around it. */
+[lang="zh"],
+[lang^="zh-Hans"],
+[lang^="zh-Hant"],
+[lang="zh-CN"],
+[lang="zh-TW"] {
+  font-family: "Be Vietnam Pro", var(--font-scripts-zh), sans-serif;
+}

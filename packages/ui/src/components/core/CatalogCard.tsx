@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { jitter } from "../../seed";
 import styles from "./CatalogCard.module.css";
 import { tiltRotate } from "../../display";
+import { uiT, useUiTranslation, type UiKey } from "../../i18n/i18n";
 
 /** "label": the technical sheet under a drawing | "bristol": a ruled index card pasted in the journal. */
 export type CatalogCardVariant = "label" | "bristol";
@@ -26,11 +27,15 @@ export interface CatalogRow {
  * inventory card of a cabinet of curiosities: a ruled index card with its red
  * header rule, pasted into the journal, so it takes a tilt (drawn from the
  * seed unless given). Both keep the same API: a title, a reference number,
- * rows of field / value.
+ * rows of field / value. A page that exists in several languages passes a
+ * `seed` (the record's id), so the card leans the same way in all of them.
  * @startingPoint section="Core" subtitle="Technical sheet or ruled inventory card" viewport="460x320"
  */
 export interface CatalogCardProps {
-  /** Header, left — default « Fiche technique » (label) or « Inventaire du voyageur » (bristol) */
+  /**
+   * Header, left — default « Fiche technique » (label) or « Inventaire du voyageur » (bristol);
+   * “Technical sheet”, “Traveler’s inventory” in English (`catalogCard.titles`)
+   */
   title?: string;
   /** Header, right, written as is (« n° 027 », « Objet n° 012 ») */
   reference?: string;
@@ -40,15 +45,19 @@ export interface CatalogCardProps {
   variant?: CatalogCardVariant;
   /** Bristol only: rotation in degrees (use --tilt-1..3, −3 to 2) — default: drawn from the seed */
   tilt?: number;
-  /** Seed text for the tilt — default: title + reference */
+  /**
+   * Seed of the tilt — a stable id (the pantry ref, the utensil's id), never a displayed text:
+   * when given, it is the only input of the tilt, so the card leans the same way in every
+   * language. Default: the title (the reference catalog's when none is given) + the reference.
+   */
   seed?: string;
   className?: string;
   style?: CSSProperties;
 }
 
-const TITLES: Record<CatalogCardVariant, string> = {
-  label: "Fiche technique",
-  bristol: "Inventaire du voyageur",
+const TITLES: Record<CatalogCardVariant, UiKey> = {
+  label: "catalogCard.titles.label",
+  bristol: "catalogCard.titles.bristol",
 };
 
 export function CatalogCard({
@@ -61,14 +70,19 @@ export function CatalogCard({
   className,
   style,
 }: CatalogCardProps) {
-  const heading = title ?? TITLES[variant];
-  // Only the index card is pasted into the journal: the label is printed with the page.
-  const angle = variant === "bristol" ? (tilt ?? jitter(seed ?? `${heading}${reference}`, 1.6)) : 0;
+  const { t } = useUiTranslation();
+  const heading = title ?? t(TITLES[variant]);
+  // Only the index card is pasted into the journal: the label is printed with the page. Without
+  // a seed, a default title is read from the reference (French) catalog, whatever the language:
+  // the tilt never follows a translation of the component's own words.
+  const seedTitle = title ?? uiT("fr")(TITLES[variant]);
+  const angle =
+    variant === "bristol" ? (tilt ?? jitter(seed ?? `${seedTitle}${reference}`, 1.6)) : 0;
   return (
     <section
       className={[styles.root, styles[variant], className].filter(Boolean).join(" ")}
       style={{ ...(angle ? { transform: tiltRotate(angle) } : null), ...style }}
-      aria-label={reference ? `${heading}, ${reference}` : heading}
+      aria-label={reference ? t("catalogCard.name", { title: heading, reference }) : heading}
     >
       <div className={styles.body}>
         <header className={styles.head}>

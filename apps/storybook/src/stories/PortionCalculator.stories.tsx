@@ -18,7 +18,10 @@ const meta: Meta<typeof PortionCalculator> = {
         component:
           '"How many people" stepper (1–16). Pair it with `IngredientList`: pass the value as `servings`. ' +
           "A single stepper per recipe, even when the ingredients are split into sub-preparations — " +
-          "the whole block rescales in a single gesture.",
+          "the whole block rescales in a single gesture.\n\n" +
+          "**Words.** The label (« Explorateurs à table »), the buttons' names (« Moins », « Plus ») and the unit " +
+          "(« pers. ») come from the `ui` catalog (`portionCalculator.*`), in the reader's language; the unit agrees " +
+          "with the count where the language does — “1 serving”, “4 servings” in English, « pers. » either way in French.",
       },
     },
   },

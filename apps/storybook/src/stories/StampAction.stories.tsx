@@ -34,7 +34,15 @@ const meta: Meta<typeof StampAction> = {
           "isolated demo. With `stamped`, the screen decides, and the same stamp can then feed the " +
           "profile and mark the listings' `RecipeCard`s (`cooked`).\n\n" +
           "**Responsive**: the block follows its container. Below 420px wide, the slot moves above " +
-          "the prompt instead of sitting beside it.",
+          "the prompt instead of sitting beside it.\n\n" +
+          "**Words and the date.** The prompt, the button and the annotation come from the `ui` catalog " +
+          "(`stampAction.*`), in the reader's language — “Did you make it?”, “Stamp my journal”, “tasted on " +
+          'September 4, 2026” in English. Pass the day as `note`: a `Date`, or an ISO day (`"2026-09-04"`), is ' +
+          "written by that language's `Intl` format (an ISO day in UTC, so no time zone moves it); any other string " +
+          "is an annotation already worded, written as is. Without `note`, the day the block was first shown.\n\n" +
+          "**Seed.** `seed` (the recipe's id) is forwarded to the `Stamp`: given, it is the only input of the " +
+          "wear and the « N° », so the stamp lands identical in every language; absent, they come from the printed " +
+          "country and region.",
       },
     },
   },

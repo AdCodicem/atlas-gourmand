@@ -39,7 +39,13 @@ const meta: Meta<typeof CutGauge> = {
           "the largest when there is room to see it; a fixed value is written as is (« 1 cm »). Under a centimeter " +
           "in mm, beyond in cm. `dimensions={false}` keeps the piece alone, for a thumbnail or the plate.\n\n" +
           "**No ground of its own**: the host lays the graph paper (`--texture-graph`, `--graph-step`), so several " +
-          "gauges share one grid. Ink on paper, never the vegetable's color.",
+          "gauges share one grid. Ink on paper, never the vegetable's color.\n\n" +
+          "**Languages.** The views' names and the accessible description come from the `ui` catalog " +
+          "(`cutGauge.*`), the description a whole sentence by interpolation (« Bâtonnet : section ≈ 2 mm, " +
+          'longueur ≈ 5 cm », "Stick: cross-section ≈ 2 mm, length ≈ 5 cm"); the dimensions take the ' +
+          'grammar\'s decimal mark (« ≈ 1,5 cm », "≈ 1.5 cm"), so a gauge is the same size in every language. ' +
+          "For a text that cites a cut, `formatCutRange(m, grammar)` writes both bounds (« 1 à 2 mm », " +
+          '"1–2 mm"); `formatCutMeasure` and `cutGaugeSize` take the grammar too, French by default.',
       },
     },
   },

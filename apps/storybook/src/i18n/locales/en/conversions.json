@@ -1,0 +1,42 @@
+{
+  "head": {
+    "title": "Measures of the world",
+    "lead": "A Chicago recipe in cups, a French grandmother’s cake by the mustard glass, an English oven in gas marks: bring it all back to your kitchen scale and your thermostat."
+  },
+  "tip": "Journal tip: weigh rather than measure. Depending on the hand that fills it, a cup of flour can vary by a good quarter.",
+  "memo": {
+    "title": "Quick reference",
+    "measure": "Measure",
+    "capacity": "Capacity",
+    "equivalent": "Equivalent",
+    "food": "Food",
+    "perTbsp": "1 tbsp",
+    "perTsp": "1 tsp",
+    "thermostat": "French thermostat",
+    "celsius": "°C",
+    "french": {
+      "title": "French spoons, cups, and glasses",
+      "note": "Spoons are measured level, cups and glasses filled to the brim."
+    },
+    "spoon": {
+      "title": "A spoonful of…",
+      "note": "In grams, give or take a few. Powders are spooned in, then leveled off, never packed."
+    },
+    "oven": {
+      "title": "The oven",
+      "note": "Convection oven: take off 20 °C."
+    },
+    "us": {
+      "title": "US measures",
+      "note": "A stick of butter weighs 113 g: that’s half a cup. Ounces and pounds are the same as in the UK."
+    },
+    "uk": {
+      "title": "British measures",
+      "note": "A British pint holds a fifth more than an American one: 20 fl oz against 16, and slightly smaller fl oz at that. Today’s British tablespoon holds 15 ml, like the metric one; old books sometimes count it at 17.7 ml."
+    },
+    "au": {
+      "title": "Australian measures",
+      "note": "The metric cup is used in New Zealand and Canada too. The Australian teaspoon holds 5 ml, like the metric one."
+    }
+  }
+}

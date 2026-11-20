@@ -1,0 +1,43 @@
+{
+  "family": {
+    "label": "La famille du {{name}}",
+    "alsoAs": "Se décline aussi en",
+    "daughter": "Une déclinaison du <mother>{{mother}}</mother> — {{short}}.",
+    "daughterElided": "Une déclinaison de l'<mother>{{mother}}</mother> — {{short}}.",
+    "sisters": "Ses sœurs :",
+    "changes": "Ce qui change par rapport au <dish>{{dish}}</dish>",
+    "stripLabel": "La famille du {{name}}, en vignettes",
+    "title": "La famille du <dish>{{name}}</dish>",
+    "original": "l'originale"
+  },
+  "cook": "Je cuisine",
+  "kit": {
+    "title": "Dans le sac à dos",
+    "equipment": "Les ustensiles",
+    "converter": "Tu mesures en cups ou au verre à moutarde ? Le convertisseur",
+    "tip": "Astuce du carnet : {{tip}}"
+  },
+  "diet": {
+    "adapted": "Adaptée à ton profil : {{diets}}",
+    "swap": "{{alternative}} plutôt que {{original}}",
+    "asWritten": "Voir la recette du carnet, sans adaptation",
+    "conflict": "Pas adaptable à ton profil : {{diets}}",
+    "nothingReplaces": "Rien ne remplace ici {{names}}.",
+    "nor_one": "{{first}} ni {{last}}",
+    "nor_other": "{{first}} ni {{last}}",
+    "suits": "Sa déclinaison qui te convient : {{subtitle}}"
+  },
+  "basket": {
+    "add_one": "Mettre cet ingrédient dans la liste",
+    "add_other": "Mettre ces {{count}} ingrédients dans la liste",
+    "added": "Dans ta liste de courses ✓",
+    "homemade": "{{preparation}} se fait maison : ta liste reçoit de quoi en faire {{vessel}}."
+  },
+  "steps": {
+    "title": "La route à suivre",
+    "techniques": "Les gestes"
+  },
+  "trail": {
+    "home": "Accueil"
+  }
+}

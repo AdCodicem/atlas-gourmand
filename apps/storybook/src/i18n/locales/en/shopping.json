@@ -1,0 +1,19 @@
+{
+  "head": {
+    "kicker": "Shopping list",
+    "title": "Go shopping"
+  },
+  "left": "<b>{{left}}</b> to pick up out of {{total}}",
+  "store": {
+    "legend": "Your store"
+  },
+  "route": {
+    "label": "Your list, aisle by aisle"
+  },
+  "arrange": {
+    "label": "Arrange my aisles",
+    "done": "Done",
+    "title": "{{store}}, from the entrance to the back",
+    "help": "Drag an aisle by its grip, or move it up and down with the arrows. The eye takes it out of this store. Open an aisle to put its items in shelf order, or to drag one into another aisle."
+  }
+}

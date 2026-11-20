@@ -1,4 +1,5 @@
 import { useId, useState, type CSSProperties, type ReactNode } from "react";
+import { useUiTranslation } from "../../i18n/i18n";
 import styles from "./FacetPanel.module.css";
 
 /**
@@ -20,7 +21,7 @@ export interface FacetPanelProps {
   onOpenChange?: (open: boolean) => void;
   /** Empties this facet; without it, no « Effacer » */
   onClear?: () => void;
-  /** The link's accessible name — default « Effacer « title » » */
+  /** The link's accessible name — default « Effacer « title » » (`facetPanel.clearLabel`) */
   clearLabel?: string;
   /** Heading level of the title (default 3) */
   level?: 2 | 3 | 4;
@@ -42,6 +43,7 @@ export function FacetPanel({
   className,
   style,
 }: FacetPanelProps) {
+  const { t } = useUiTranslation();
   const [own, setOwn] = useState(defaultOpen);
   const open = openProp ?? own;
   const body = useId();
@@ -66,9 +68,7 @@ export function FacetPanel({
           {!open && selected > 0 && (
             <span className={styles.badge}>
               <span aria-hidden="true">{selected}</span>
-              <span className={styles.sr}>
-                , {selected} choisi{selected > 1 ? "s" : ""}
-              </span>
+              <span className={styles.sr}>, {t("facetPanel.chosen", { count: selected })}</span>
             </span>
           )}
           {clear && <span className={styles.room} aria-hidden="true" />}
@@ -86,10 +86,10 @@ export function FacetPanel({
           <button
             type="button"
             className={styles.clear}
-            aria-label={clearLabel ?? `Effacer « ${title} »`}
+            aria-label={clearLabel ?? t("facetPanel.clearLabel", { title })}
             onClick={onClear}
           >
-            Effacer
+            {t("facetPanel.clear")}
           </button>
         )}
       </H>

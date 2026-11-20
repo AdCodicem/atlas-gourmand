@@ -1,10 +1,20 @@
 :root {
   /* ===== Families ===== */
-  --font-display: "Lora", Georgia, serif; /* headings, stories — italics carry the journal voice */
+  /* The other scripts, behind each face: a glyph the face lacks (비, 日, ส, ع, ኢ, भ, Ε) is drawn by
+     the Noto of its script. Japanese before Chinese — a Chinese name gets its own glyph shapes from
+     `--font-scripts-zh`, set on what carries lang="zh-Hans" (base.css). */
+  --font-scripts:
+    "Noto Sans", "Noto Sans JP", "Noto Sans KR", "Noto Sans SC", "Noto Sans Thai", "Noto Sans Lao",
+    "Noto Sans Arabic", "Noto Sans Ethiopic", "Noto Sans Devanagari", "Noto Sans Georgian";
+  --font-scripts-zh:
+    "Noto Sans SC", "Noto Sans", "Noto Sans JP", "Noto Sans KR", "Noto Sans Thai", "Noto Sans Lao",
+    "Noto Sans Arabic", "Noto Sans Ethiopic", "Noto Sans Devanagari", "Noto Sans Georgian";
+  --font-display:
+    "Lora", var(--font-scripts), Georgia, serif; /* headings, stories — italics carry the journal voice */
   --font-body:
-    "Be Vietnam Pro", "Helvetica Neue", sans-serif; /* UI, body — designed for Vietnamese */
+    "Be Vietnam Pro", var(--font-scripts), "Helvetica Neue", sans-serif; /* UI, body — designed for Vietnamese */
   --font-hand:
-    "Patrick Hand", "Segoe Print", cursive; /* handwritten annotations, captions, dated stamps */
+    "Patrick Hand", var(--font-scripts), "Segoe Print", cursive; /* handwritten annotations, captions, dated stamps */
 
   /* ===== Scale =====
      Headings are fluid: the upper bound is the desktop size, the lower

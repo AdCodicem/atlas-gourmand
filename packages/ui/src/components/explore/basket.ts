@@ -2,6 +2,7 @@
 // Pure logic: no rounding happens here. Exact numbers are summed and it's the display,
 // at the very end, that rounds — otherwise three half-spoons would come to two.
 
+import { grammarOf, type Grammar } from "../../i18n/grammar";
 import { convert } from "../recipe/conversion";
 import {
   hydrateIngredient,
@@ -177,10 +178,49 @@ export function removeFromBasket(basket: BasketLine[], ref: string): BasketLine[
  * What gets written on a line: the formatted quantities (fractions, g → kg crossover,
  * calibers) and the name agreed to the count. The agreement follows the unitless quantity
  * if there is one — it's the one counting pieces —, otherwise the unit already carries the
- * plural mark.
+ * plural mark. Written by the reader's grammar (French by default): the decimal comma or
+ * point, the units' spelling, the agreement — the line's name is already in that language
+ * (`relabelBasket`).
  */
-export function formatLine(line: BasketLine): { amounts: ScaledQty[]; name: string } {
-  const amounts = line.amounts.map((a) => scaleQty(a.qty, a.unit, 1, 1, line));
+export function formatLine(
+  line: BasketLine,
+  grammar: Grammar = grammarOf(),
+): { amounts: ScaledQty[]; name: string } {
+  const amounts = line.amounts.map((a) => scaleQty(a.qty, a.unit, 1, 1, line, grammar));
   const bare = amounts.find((a) => !a.unit) ?? amounts[0];
   return { amounts, name: bare?.name ?? line.name };
+}
+
+/**
+ * The basket written in another language: each line takes its foodstuff's name and agreements
+ * from `pantry` — the catalog in the language the reader has just switched to — and, with `note`,
+ * its buying criteria translated one by one. Quantities, aisles and zones don't move: they are
+ * the same foodstuff, bought in the same amounts. A line whose `ref` the pantry doesn't know keeps
+ * its words.
+ *
+ * The agreements follow the catalog: `plural` is the language's own spelling (none in English
+ * where French needed one), so it is replaced, never kept; `whole` and `caliber` are the
+ * foodstuff's, kept when the catalog says nothing of them.
+ */
+export function relabelBasket(
+  basket: BasketLine[],
+  pantry: Pantry,
+  note?: (note: string) => string,
+): BasketLine[] {
+  return basket.map((line) => {
+    const food = pantry[line.ref];
+    // Two criteria one language tells apart may read the same in another: still one note.
+    const notes = note ? [...new Set(line.notes.map(note))] : [...line.notes];
+    const amounts = line.amounts.map((a) => ({ ...a }));
+    if (!food) return { ...line, amounts, notes };
+    return {
+      ...line,
+      name: food.name,
+      plural: food.plural,
+      whole: food.whole ?? line.whole,
+      caliber: food.caliber ?? line.caliber,
+      amounts,
+      notes,
+    };
+  });
 }

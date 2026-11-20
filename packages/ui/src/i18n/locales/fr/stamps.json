@@ -1,0 +1,7 @@
+{
+  "stamp": {
+    "label": "Tampon {{country}}",
+    "labelRegion": "Tampon {{country}}, {{region}}",
+    "number": "N° {{number}}"
+  }
+}

@@ -7,6 +7,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import { useUiTranslation } from "../../i18n/i18n";
 import styles from "./SortMenu.module.css";
 
 /** One way to sort. */
@@ -32,7 +33,7 @@ export interface SortMenuProps {
   options: SortOption[];
   value: string;
   onChange: (value: string) => void;
-  /** The word before the button, and the menu's name — default « Trier » */
+  /** The word before the button, and the menu's name — default « Trier » (`sortMenu.label`) */
   label?: string;
   /** Fills its box, the word hidden */
   wide?: boolean;
@@ -44,11 +45,13 @@ export function SortMenu({
   options,
   value,
   onChange,
-  label = "Trier",
+  label: labelProp,
   wide,
   className,
   style,
 }: SortMenuProps) {
+  const { t } = useUiTranslation();
+  const label = labelProp ?? t("sortMenu.label");
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);

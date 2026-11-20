@@ -1,0 +1,47 @@
+{
+  "head": {
+    "title": "Ton carnet de route",
+    "since": "explorateur depuis mars 2026"
+  },
+  "stats": {
+    "countries_one": "pays tamponné",
+    "countries_other": "pays tamponnés",
+    "recipes_one": "recette goûtée",
+    "recipes_other": "recettes goûtées",
+    "lists_one": "liste de courses bouclée",
+    "lists_other": "listes de courses bouclées"
+  },
+  "diets": {
+    "title": "Ton régime",
+    "label": "Ce que je ne mange pas",
+    "hint": "Chaque recette prend d'elle-même les remplacements qui te conviennent, et te le dit."
+  },
+  "display": {
+    "title": "Ton affichage",
+    "bySystem": "{{hint}} Ton système le demande déjà.",
+    "highContrast": {
+      "label": "Contraste renforcé",
+      "hint": "Encres plus foncées, papier plus clair, repère de focus plus épais."
+    },
+    "plainPaper": {
+      "label": "Matières retirées",
+      "hint": "Ni froissures, ni plis, ni jaunissement ; ce qui est collé est posé droit."
+    },
+    "reducedMotion": {
+      "label": "Mouvement réduit",
+      "hint": "Plus d'animation ni de défilement glissé ; le minuteur sonne sans clignoter."
+    },
+    "readableHand": {
+      "label": "Écriture lisible",
+      "hint": "Les annotations manuscrites passent en caractères d'imprimerie."
+    }
+  },
+  "passport": {
+    "latest": "Derniers tampons",
+    "tasted": "goûtée le {{date}}",
+    "collected": "Tampons collectionnés"
+  },
+  "again": {
+    "title": "À refaire très vite"
+  }
+}

@@ -13,13 +13,15 @@ const meta: Meta<typeof Carousel> = {
           "**Stops**: the first card rests on the left edge, the last on the right edge, the ones between are " +
           "**centered**, so the middle card is never under the fade. Finger, arrows and dots land on the same stops.\n\n" +
           "**Controls**: round arrows level with the cards, gone at either end; dots beneath (decorative — the position " +
-          "is announced in words, « 2 sur 3 »); no scrollbar. The strip **fades out** on whichever side still has cards: " +
+          "is announced in words, « 2 sur 3 », “2 of 3” on an English page); no scrollbar. The strip **fades out** on whichever side still has cards: " +
           "a card cut by the edge dissolves into the paper instead of stopping short. No autoplay; smooth scrolling " +
           "yields to `prefers-reduced-motion`.\n\n" +
           "**Stacked or not is the screen's call** (`stacked`): stacked cards in a side column and a full-width " +
           "carousel on a phone are a layout decision, not a container width — the site switches at 768px.\n\n" +
           "**Labels**: name the strip (`label`), and give the arrows labels that agree with what they move through — " +
-          "« Recette précédente », « Ustensile suivant ».",
+          "« Recette précédente », « Ustensile suivant ». Left out, they read « Précédent » / « Suivant » " +
+          "(“Previous” / “Next”), the strip is a « carrousel » (“carousel”) and its position « 2 sur 3 » — all " +
+          "from the catalog (`carousel.*`), in the page's language; `position` writes another one.",
       },
     },
   },

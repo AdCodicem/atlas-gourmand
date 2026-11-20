@@ -36,7 +36,12 @@ const meta: Meta<typeof CookTimer> = {
           "step, without the name the step already writes; under 360 px its buttons slim down to " +
           "40 px across (never in height) so the countdown and the four controls hold one line.\n\n" +
           "**Stateless**: the parent keeps the timer as a `KitchenTimer` (`timers.ts` — pure, " +
-          "`now` passed in, so a running timer survives a reload) and passes what is left.",
+          "`now` passed in, so a running timer survives a reload) and passes what is left.\n\n" +
+          "**Words.** Its own come from the `ui` catalog (`cookTimer.*`), in the language of the " +
+          "app's i18next instance — « Mettre en pause », « Remettre le minuteur à zéro », " +
+          "« Minuteur : Le bouillon » read “Pause”, “Reset the timer”, “Timer: The broth” in " +
+          "English; the countdown reads the same in every language. `label` is content, written " +
+          "in the page's language.",
       },
     },
   },

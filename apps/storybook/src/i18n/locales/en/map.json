@@ -1,0 +1,22 @@
+{
+  "head": {
+    "title": "The journal’s map",
+    "lead": "Unfold it and zoom all the way down to the street: the whole world, a continent, a country, a region. Every pushpin is a recipe brought back from there."
+  },
+  "map": {
+    "label": "Atlas Gourmand’s recipe map"
+  },
+  "list": {
+    "world_one": "{{count}} recipe in the journal",
+    "world_other": "{{count}} recipes in the journal",
+    "here_one": "{{count}} recipe around here",
+    "here_other": "{{count}} recipes around here",
+    "hintWorld": "click a country to get closer",
+    "hintRegion": "you’re there",
+    "hintDeeper": "zoom in one more step"
+  },
+  "next": {
+    "note": "nothing keeps you here: the whole world fits on a folded sheet.",
+    "world": "Back to the world"
+  }
+}

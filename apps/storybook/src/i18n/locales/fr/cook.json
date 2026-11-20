@@ -1,0 +1,60 @@
+{
+  "band": {
+    "mode": "Mode cuisine",
+    "showSettings": "Afficher les réglages",
+    "hideSettings": "Masquer les réglages"
+  },
+  "bar": {
+    "wake": "Écran toujours allumé",
+    "wakeOn": "écran allumé",
+    "wakeOff": "veille auto",
+    "smaller": "Réduire le texte",
+    "smallerSign": "A−",
+    "larger": "Agrandir le texte",
+    "largerSign": "A+",
+    "more": "Plus d'options",
+    "exit": "Quitter le mode cuisine"
+  },
+  "menu": {
+    "restart": "Recommencer la recette",
+    "restartNote": "Efface les coches, les étapes faites et les minuteurs."
+  },
+  "ingredients": {
+    "title": "Ingrédients",
+    "intro": "Réunis et prépare tout avant d'allumer le feu. Coche ce qui est prêt.",
+    "servings": "Pour",
+    "gauge": "jauge",
+    "allReady": "Tout est prêt.",
+    "someReady": "{{ready}} sur {{total}} prêts — tu peux commencer sans tout cocher.",
+    "start": "C'est parti",
+    "fold": "Replier les ingrédients",
+    "unfold": "Déplier les ingrédients",
+    "close": "Fermer les ingrédients"
+  },
+  "notice": {
+    "ask": "Je te préviens quand un minuteur sonne, même écran éteint ?",
+    "yes": "Oui, préviens-moi",
+    "no": "Non merci"
+  },
+  "step": {
+    "done": "faite",
+    "current": "en cours",
+    "uses": "Il te faut",
+    "tip": "Astuce du carnet : {{tip}}",
+    "startTimer": "Lancer le minuteur · {{time}}",
+    "finish": "C'est fait",
+    "undo": "Pas encore faite",
+    "cut": "{{technique}} — {{what}}"
+  },
+  "end": {
+    "note": "Le phở est servi. Il ne te reste qu'à tamponner ton carnet.",
+    "exit": "Quitter le mode cuisine"
+  },
+  "timers": {
+    "rang": "Minuteur terminé : {{names}}",
+    "unfold": "Déplier les minuteurs",
+    "fold": "Replier les minuteurs sous les ingrédients",
+    "foldTitle": "Replier les minuteurs",
+    "adjust": "Ajuster le minuteur"
+  }
+}

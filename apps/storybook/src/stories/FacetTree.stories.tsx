@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { FacetMap, FacetTree, treeState, indexTree, type FacetTreeItem } from "@atlas-gourmand/ui";
 import { PlaceOutline } from "../site/facetIcons";
+import { contentOf } from "../site/content";
 import { regionCoords } from "../site/data";
 import { placeTag } from "../site/searchModel";
 
@@ -56,8 +57,8 @@ const ITEMS: FacetTreeItem[] = [
         count: 2,
         icon: <PlaceOutline id="TH" />,
         children: [
-          { value: "r:TH|Bangkok", label: "Bangkok", count: 1 },
-          { value: "r:TH|Isan", label: "Isan", count: 1 },
+          { value: "r:TH|bangkok", label: "Bangkok", count: 1 },
+          { value: "r:TH|isan", label: "Isan", count: 1 },
         ],
       },
       {
@@ -66,7 +67,7 @@ const ITEMS: FacetTreeItem[] = [
         lang: "vi",
         count: 3,
         icon: <PlaceOutline id="VN" />,
-        children: [{ value: "r:VN|Hanoï", label: "Hanoï", count: 3 }],
+        children: [{ value: "r:VN|hanoi", label: "Hanoï", count: 3 }],
       },
     ],
   },
@@ -82,7 +83,7 @@ const ITEMS: FacetTreeItem[] = [
         count: 2,
         icon: <PlaceOutline id="KR" />,
         children: [
-          { value: "r:KR|Séoul", label: "Séoul", count: 1 },
+          { value: "r:KR|seoul", label: "Séoul", count: 1 },
           { value: "n:KR", label: "Sans région précise", count: 1 },
         ],
       },
@@ -99,7 +100,7 @@ const ITEMS: FacetTreeItem[] = [
         label: "Italie",
         count: 1,
         icon: <PlaceOutline id="IT" />,
-        children: [{ value: "r:IT|Rome", label: "Rome", count: 1 }],
+        children: [{ value: "r:IT|rome", label: "Rome", count: 1 }],
       },
     ],
   },
@@ -116,7 +117,7 @@ const INDEX = indexTree(ITEMS);
 export const PlacesAndMap: Story = {
   name: "Places, with the map",
   render: function PlacesAndMap() {
-    const [sel, setSel] = useState<string[]>(["r:TH|Isan"]);
+    const [sel, setSel] = useState<string[]>(["r:TH|isan"]);
     const countries = ["KR", "TH", "VN", "IT"].filter(
       (cc) => treeState(INDEX, sel, `k:${cc}`) !== "off",
     );
@@ -136,7 +137,11 @@ export const PlacesAndMap: Story = {
         <FacetMap
           countries={countries}
           pins={pins}
-          label={sel.length ? `Carte : ${sel.map(placeTag).join(", ")}` : "Carte : le monde entier"}
+          label={
+            sel.length
+              ? `Carte : ${sel.map((k) => placeTag(k, contentOf("fr"))).join(", ")}`
+              : "Carte : le monde entier"
+          }
         />
       </div>
     );

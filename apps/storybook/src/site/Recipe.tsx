@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import {
   Breadcrumb,
   Button,
@@ -19,6 +20,8 @@ import {
   Waypoint,
   type Ingredient,
   type IngredientChoice,
+  NativeNameText,
+  shownNativeName,
 } from "@atlas-gourmand/ui";
 import {
   IconChefHat,
@@ -30,9 +33,10 @@ import {
 import { ShoppingBasket } from "lucide-react";
 import { Icon } from "../icons";
 import { optionSign, tagSign } from "./facetIcons";
-import { pantry, preparations, recipes, type CookedStamp } from "./data";
-import { linked, peekOf } from "./peeks";
-import { hrefOf, SiteLink } from "./routes";
+import { useContent } from "./content";
+import type { CookedStamp } from "./data";
+import { usePeeks } from "./peeks";
+import { SiteLink, useHref } from "./routes";
 import { recipeStructuredData, recipeTrail, StructuredData } from "./seo";
 import {
   adaptRecipe,
@@ -48,10 +52,11 @@ import s from "./site.module.css";
 /** The recipe a card opens when it has no page of its own — the mockup's example. */
 export const EXAMPLE_RECIPE = "pho-bo";
 
-/** « Une déclinaison du Phở bò » — the dish named with its article, in its language. */
-function du(title: string) {
-  return /^[aeiouyhéèêâîôûœ]/i.test(title) ? "de l'" : "du ";
-}
+/**
+ * « Une déclinaison de l'… » rather than « du … »: French elides the article before a vowel or a
+ * mute h. The catalog says which sentence each language writes (English writes the same one).
+ */
+const elides = (title: string) => /^[aeiouyhéèêâîôûœ]/i.test(title);
 
 /** Two choices are the same when they keep and swap the same lines. */
 function sameChoice(a: IngredientChoice, b: IngredientChoice) {
@@ -88,18 +93,26 @@ export function Recipe({
   storedChoice?: IngredientChoice;
   onChoice: (choice: IngredientChoice) => void;
 }) {
-  const card = recipes.find((r) => r.id === recipeId)!;
-  const page = recipePage(recipeId);
-  const family = familyOf(recipeId);
+  const { t } = useTranslation("recipe");
+  const content = useContent();
+  const { lang, locale, pantry } = content;
+  const href = useHref();
+  const { peekOf, linked } = usePeeks();
+  const lower = (text: string) => text.toLocaleLowerCase(lang);
+  const capitalized = (text: string) => text.charAt(0).toLocaleUpperCase(lang) + text.slice(1);
+
+  const card = content.recipes.find((r) => r.id === recipeId)!;
+  const page = recipePage(recipeId, locale);
+  const family = familyOf(recipeId, locale);
   const mother = family[0];
   const isDaughter = mother.id !== recipeId;
-  const motherPage = recipePage(mother.id);
+  const motherPage = recipePage(mother.id, locale);
   const [n, setN] = useState(page.baseServings);
   const [added, setAdded] = useState(false);
 
-  const opening = openingChoice(page, diets, storedChoice);
+  const opening = openingChoice(page, diets, storedChoice, pantry);
   const choice = storedChoice ?? opening.choice;
-  const adapted = adaptRecipe(page, choice);
+  const adapted = adaptRecipe(page, choice, pantry);
   const { picked } = adapted;
   const setChoice = (c: IngredientChoice) => {
     onChoice(c);
@@ -118,28 +131,55 @@ export function Recipe({
     (r) =>
       r.id !== recipeId &&
       hasPage(r.id) &&
-      dietChoice(recipePage(r.id).ingredients, diets, pantry).conflicts.length === 0,
+      dietChoice(recipePage(r.id, locale).ingredients, diets, pantry).conflicts.length === 0,
   );
-  const swapped = Object.entries(adapted.swaps).flatMap(([ref, alt]) =>
-    alt
-      ? [`${alt.name ?? pantry[alt.ref]?.name ?? alt.ref} plutôt que ${pantry[ref]?.name ?? ref}`]
-      : [],
-  );
+  // The swaps are keyed twice, by line (« group:ref ») and by ref: the lines alone are said, and a
+  // swap two lines share (the fish sauce of the rolls and of the sauce) is said once.
+  const swapped = [
+    ...new Set(
+      Object.entries(adapted.swaps).flatMap(([key, alt]) => {
+        if (!alt || !key.includes(":")) return [];
+        const ref = key.slice(key.indexOf(":") + 1);
+        return [
+          t("diet.swap", {
+            alternative: alt.name ?? pantry[alt.ref]?.name ?? alt.ref,
+            original: pantry[ref]?.name ?? ref,
+          }),
+        ];
+      }),
+    ),
+  ];
+  const dietNames = (keys: readonly string[]) =>
+    keys.map((d) => lower(dietLabel(d, content))).join(", ");
+  // « Rien ne remplace ici A, B ni C » — the language says how the last one joins the others.
+  const conflictNames = conflicts.map((c) => c.name);
+  const nothingReplaces =
+    conflictNames.length < 2
+      ? (conflictNames[0] ?? "")
+      : t("diet.nor", {
+          count: conflictNames.length - 1,
+          first: conflictNames.slice(0, -1).join(", "),
+          last: conflictNames.at(-1),
+        });
 
   // The preparations still in the selection: made at home, poured as a batch by the basket.
-  const made = preparations.filter((p) => picked.some((i) => i.ref === p.ref));
+  const made = content.preparations.filter((p) => picked.some((i) => i.ref === p.ref));
 
   const sisterLink = (id: string, title: string) => (
-    <SiteLink className={s.familyLink} lang={card.lang} href={hrefOf({ screen: "recipe", id })}>
+    <SiteLink className={s.familyLink} lang={card.lang} href={href({ screen: "recipe", id })}>
       {title}
     </SiteLink>
   );
   const sisters = family.filter((r) => r.id !== recipeId && r.id !== mother.id);
+  const familyName = motherPage.family?.name ?? lower(mother.title);
 
   return (
     <main className={s.container}>
-      <StructuredData data={recipeStructuredData(recipeId)} />
-      <Breadcrumb className={s.crumbs} items={recipeTrail(recipeId)} />
+      <StructuredData
+        data={recipeStructuredData(recipeId, locale)}
+        route={{ screen: "recipe", id: recipeId }}
+      />
+      <Breadcrumb className={s.crumbs} items={recipeTrail(recipeId, locale)} />
 
       <header className={s.recipeHead}>
         <div className={s.recipeTags}>
@@ -147,16 +187,16 @@ export function Recipe({
             {card.country}
             {card.region ? ` · ${card.region}` : ""}
           </Tag>
-          {card.tags.map((t) => (
-            <Tag key={t.label} ink={t.ink} icon={t.icon}>
-              {t.label}
+          {card.tags.map((tag, i) => (
+            <Tag key={i} ink={tag.ink} icon={tag.icon}>
+              {tag.label}
             </Tag>
           ))}
           <Tag icon={tagSign("total")}>{card.time}</Tag>
           {/* What the reader's choice now meets, and the recipe as written doesn't. */}
           {adapted.newlyMet.map((d) => (
             <Tag key={d} ink="green" icon={tagSign(`diet:${d}`)}>
-              {dietLabel(d)}
+              {dietLabel(d, content)}
             </Tag>
           ))}
         </div>
@@ -164,25 +204,35 @@ export function Recipe({
           <h1 className={s.h1Recipe} lang={card.lang}>
             {card.title}
           </h1>
+          {/* The dish's name in its own language, when the page gives it another: « 비빔밥 · bibimbap ». */}
+          {shownNativeName(card.title, card.native) && (
+            <p className={s.recipeNative}>
+              <NativeNameText native={card.native!} />
+            </p>
+          )}
           <p className={s.recipeLead}>{page.lead}</p>
           <div className={s.recipeNote}>{page.difficulty}</div>
           {/* The family, in one line: the sisters a click away, the mother named on a daughter. */}
           {family.length > 1 && (
-            <nav className={s.recipeFamily} aria-label={`La famille du ${motherPage.family?.name}`}>
+            <nav className={s.recipeFamily} aria-label={t("family.label", { name: familyName })}>
               <Icon icon={IconVersions} size={16} className={s.recipeFamilySign} />
               <span>
                 {isDaughter ? (
                   <>
-                    Une déclinaison {du(mother.title)}
-                    {sisterLink(mother.id, mother.title)} — {page.short}.
-                    {sisters.length > 0 && <> Ses sœurs : </>}
+                    <Trans
+                      t={t}
+                      i18nKey={elides(mother.title) ? "family.daughterElided" : "family.daughter"}
+                      values={{ mother: mother.title, short: page.short }}
+                      components={{ mother: sisterLink(mother.id, mother.title) }}
+                    />
+                    {sisters.length > 0 && <> {t("family.sisters")} </>}
                   </>
                 ) : (
-                  <>Se décline aussi en </>
+                  <>{t("family.alsoAs")} </>
                 )}
                 {sisters.map((r, i) => (
                   <span key={r.id}>
-                    {sisterLink(r.id, r.title)}, {recipePage(r.id).short}
+                    {sisterLink(r.id, r.title)}, {recipePage(r.id, locale).short}
                     {i < sisters.length - 1 ? " · " : "."}
                   </span>
                 ))}
@@ -192,12 +242,16 @@ export function Recipe({
           {page.changes && (
             <div className={s.recipeChanges}>
               <p className={s.recipeChangesTitle}>
-                Ce qui change par rapport au{" "}
-                <span lang={mother.lang}>{mother.title.toLowerCase()}</span>
+                <Trans
+                  t={t}
+                  i18nKey="family.changes"
+                  values={{ dish: lower(mother.title) }}
+                  components={{ dish: <span lang={mother.lang} /> }}
+                />
               </p>
               <ul>
-                {page.changes.map((c) => (
-                  <li key={c}>{c}</li>
+                {page.changes.map((c, i) => (
+                  <li key={i}>{c}</li>
                 ))}
               </ul>
             </div>
@@ -209,7 +263,7 @@ export function Recipe({
               icon={<Icon icon={IconChefHat} />}
               onClick={() => onCook(adapted, n)}
             >
-              Je cuisine
+              {t("cook")}
             </Button>
           </div>
         </div>
@@ -227,12 +281,17 @@ export function Recipe({
             attach="tape"
             caption={page.photo.caption}
             imageNote={page.photo.imageNote}
+            seed={recipeId}
             style={{ marginInline: "auto" }}
           />
         </div>
 
         <div className={s.recipeStory}>
-          <StoryCard icon={<Icon icon={IconPencil} size={22} />} place={page.story.place}>
+          <StoryCard
+            icon={<Icon icon={IconPencil} size={22} />}
+            place={page.story.place}
+            seed={recipeId}
+          >
             {page.story.text}
           </StoryCard>
           {/* The postcard of the place, brought back from the trip and slipped
@@ -250,6 +309,7 @@ export function Recipe({
                 tilt={2}
                 width={300}
                 caption={page.postcard.caption}
+                seed={recipeId}
               />
             </div>
           )}
@@ -264,7 +324,8 @@ export function Recipe({
             lon={page.place.lon}
             ink={card.ink}
             note={page.place.note}
-            href={hrefOf({ screen: "map" })}
+            href={href({ screen: "map" })}
+            seed={recipeId}
           />
         </div>
 
@@ -277,13 +338,13 @@ export function Recipe({
                 setAdded(false);
               }}
             />
-            <div className={s.asideLabel}>Dans le sac à dos</div>
+            <div className={s.asideLabel}>{t("kit.title")}</div>
             {adaptedByDiets && (
               <div className={s.dietNote} data-kind="adapted" role="status">
                 <span className={s.dietNoteSign}>{tagSign(`diet:${diets[0]}`)}</span>
                 <div>
                   <p className={s.dietNoteTitle}>
-                    Adaptée à ton profil : {diets.map((d) => dietLabel(d).toLowerCase()).join(", ")}
+                    {t("diet.adapted", { diets: dietNames(diets) })}
                   </p>
                   {swapped.length > 0 && <p>{swapped.join(" · ")}.</p>}
                   <button
@@ -291,7 +352,7 @@ export function Recipe({
                     className={s.dietNoteLink}
                     onClick={() => setChoice(defaultChoice(page.ingredients))}
                   >
-                    Voir la recette du carnet, sans adaptation
+                    {t("diet.asWritten")}
                   </button>
                 </div>
               </div>
@@ -301,28 +362,19 @@ export function Recipe({
                 <span className={s.dietNoteSign}>{tagSign(`diet:${conflictDiets[0]}`)}</span>
                 <div>
                   <p className={s.dietNoteTitle}>
-                    Pas adaptable à ton profil :{" "}
-                    {conflictDiets.map((d) => dietLabel(d).toLowerCase()).join(", ")}
+                    {t("diet.conflict", { diets: dietNames(conflictDiets) })}
                   </p>
-                  <p>
-                    Rien ne remplace ici{" "}
-                    {conflicts.map((c, i) => (
-                      <span key={c.key}>
-                        {i > 0 && (i === conflicts.length - 1 ? " ni " : ", ")}
-                        {c.name}
-                      </span>
-                    ))}
-                    .
-                  </p>
+                  <p>{t("diet.nothingReplaces", { names: nothingReplaces })}</p>
                   {suits && (
                     <RecipeMention
                       className={s.dietNoteSuggest}
                       title={suits.title}
                       lang={suits.lang}
+                      native={suits.native}
                       country={suits.country}
-                      note={`Sa déclinaison qui te convient : ${suits.subtitle.toLowerCase()}`}
+                      note={t("diet.suits", { subtitle: lower(suits.subtitle) })}
                       imageNote={suits.sketch}
-                      href={hrefOf({ screen: "recipe", id: suits.id })}
+                      href={href({ screen: "recipe", id: suits.id })}
                     />
                   )}
                 </div>
@@ -352,27 +404,24 @@ export function Recipe({
                   setAdded(true);
                 }}
               >
-                {added
-                  ? "Dans ta liste de courses ✓"
-                  : `Mettre ces ${picked.length} ingrédients dans la liste`}
+                {added ? t("basket.added") : t("basket.add", { count: picked.length })}
               </Button>
               {/* A preparation in the selection isn't bought: the reader is told what
                   the button will put in the list in its place. */}
               {made.map((p) => (
                 <p key={p.ref} className={s.asideHint}>
-                  {p.the.charAt(0).toUpperCase() + p.the.slice(1)} se fait maison : ta liste reçoit
-                  de quoi en faire {p.vessel}.
+                  {t("basket.homemade", { preparation: capitalized(p.the), vessel: p.vessel })}
                 </p>
               ))}
             </div>
             {adapted.equipment.length > 0 && (
               <>
-                <div className={s.asideLabel}>Les ustensiles</div>
+                <div className={s.asideLabel}>{t("kit.equipment")}</div>
                 <ul className={s.equipment}>
-                  {adapted.equipment.map((e) => {
+                  {adapted.equipment.map((e, i) => {
                     const peek = e.ref ? peekOf(e.ref) : undefined;
                     return (
-                      <li key={e.name}>
+                      <li key={e.ref ?? i}>
                         {peek ? <Peek {...peek}>{e.name}</Peek> : e.name}
                         {e.fallback && <span className={s.equipmentFallback}>{e.fallback}</span>}
                       </li>
@@ -381,23 +430,25 @@ export function Recipe({
                 </ul>
               </>
             )}
-            <SiteLink className={s.asideLink} href={hrefOf({ screen: "convert" })}>
-              Tu mesures en cups ou au verre à moutarde ? Le convertisseur
+            <SiteLink className={s.asideLink} href={href({ screen: "convert" })}>
+              {t("kit.converter")}
             </SiteLink>
           </Card>
           <Card dashed tilt={-1} className={s.recipeTip}>
             <span className={s.tip}>
-              Astuce du carnet : {page.tip.charAt(0).toLowerCase() + page.tip.slice(1)}
+              {t("kit.tip", {
+                tip: page.tip.charAt(0).toLocaleLowerCase(lang) + page.tip.slice(1),
+              })}
             </span>
           </Card>
         </div>
 
         <section className={s.recipeSteps}>
-          <h2 className={s.blockTitle}>La route à suivre</h2>
+          <h2 className={s.blockTitle}>{t("steps.title")}</h2>
           {/* What the recipe will ask you to do, in the order it asks — before you start. */}
           {adapted.techniques.length > 0 && (
             <div className={s.recipeGestures}>
-              <p className={s.asideLabel}>Les gestes</p>
+              <p className={s.asideLabel}>{t("steps.techniques")}</p>
               <ul className={s.recipeGestureList}>
                 {adapted.techniques.map(({ id }) => {
                   const peek = peekOf(id);
@@ -432,24 +483,28 @@ export function Recipe({
             countryCode={card.countryCode}
             country={card.country}
             region={card.region}
+            stamp={card.stamp}
             ink={card.ink}
             shape={card.stampShape}
             icon={<Icon icon={IconRubberStamp} />}
             stamped={!!stamped}
-            note={stamped ? `goûtée le ${stamped.date}` : undefined}
+            note={stamped?.date}
             onStamp={onStamp}
+            seed={recipeId}
           />
         </section>
       </div>
 
       {/* The family again, at the foot of the recipe: a vignette per sister. */}
       {family.length > 1 && (
-        <nav
-          className={s.familyStrip}
-          aria-label={`La famille du ${motherPage.family?.name}, en vignettes`}
-        >
+        <nav className={s.familyStrip} aria-label={t("family.stripLabel", { name: familyName })}>
           <h2 className={s.familyTitle}>
-            La famille du <span lang={motherPage.family?.lang}>{motherPage.family?.name}</span>
+            <Trans
+              t={t}
+              i18nKey="family.title"
+              values={{ name: familyName }}
+              components={{ dish: <span lang={motherPage.family?.lang} /> }}
+            />
           </h2>
           <ul className={s.familyCards}>
             {family.map((r) => (
@@ -457,19 +512,26 @@ export function Recipe({
                 <SiteLink
                   className={s.familyCard}
                   aria-current={r.id === recipeId ? "page" : undefined}
-                  href={hrefOf({ screen: "recipe", id: r.id })}
+                  href={href({ screen: "recipe", id: r.id })}
                 >
                   <span className={s.familyThumb} aria-hidden="true" />
                   <span className={s.familyText}>
                     <span className={s.familyName} lang={r.lang}>
                       {r.title}
                     </span>
+                    {shownNativeName(r.title, r.native) && (
+                      <span className={s.familyNative}>
+                        <NativeNameText native={r.native!} />
+                      </span>
+                    )}
                     <span className={s.familyMeta}>
-                      <span>{recipePage(r.id).short} ·</span>
+                      <span>{recipePage(r.id, locale).short} ·</span>
                       <Icon icon={IconClock} size={14} className={s.familyClock} />
                       <span>{r.time}</span>
                     </span>
-                    {r.id === mother.id && <span className={s.familyOrigin}>l'originale</span>}
+                    {r.id === mother.id && (
+                      <span className={s.familyOrigin}>{t("family.original")}</span>
+                    )}
                   </span>
                 </SiteLink>
               </li>

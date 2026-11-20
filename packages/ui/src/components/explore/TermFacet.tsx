@@ -1,8 +1,10 @@
 import { useId, useState, type CSSProperties } from "react";
+import { useUiTranslation } from "../../i18n/i18n";
 import styles from "./TermFacet.module.css";
 import facet from "./facet.module.css";
+import { around } from "./around";
 import { foldText } from "./facets";
-import { Count, sayResults } from "./fold";
+import { Count, useSayResults } from "./fold";
 
 /** A term the reader can ask for or rule out — an ingredient. */
 export interface TermOption {
@@ -40,17 +42,20 @@ export interface TermFacetProps {
   countOf: (value: string, mode: TermChoice["mode"]) => number;
   /** One-click terms, with their counts; chosen ones are left out */
   suggestions?: (TermOption & { count: number })[];
-  /** Title over the suggestions — default « Dans ces recettes » */
+  /** Title over the suggestions — default « Dans ces recettes » (`termFacet.suggestions`) */
   suggestionsTitle?: string;
-  /** The field's placeholder per mode */
+  /** The field's placeholder per mode — default « Un ingrédient à mettre… », « Un ingrédient à éviter… » */
   placeholder?: { with: string; without: string };
   /** How many proposals the field shows at most — default 6 */
   maxMatches?: number;
-  /** How a count is read out — default « 3 résultats » */
+  /** How a count is read out — default « 3 résultats » (`fold.results`) */
   sayCount?: (n: number) => string;
   className?: string;
   style?: CSSProperties;
 }
+
+/** The switch's two modes, in its order. */
+const MODES = ["with", "without"] as const;
 
 export function TermFacet({
   label,
@@ -59,13 +64,20 @@ export function TermFacet({
   onChange,
   countOf,
   suggestions = [],
-  suggestionsTitle = "Dans ces recettes",
-  placeholder = { with: "Un ingrédient à mettre…", without: "Un ingrédient à éviter…" },
+  suggestionsTitle,
+  placeholder: placeholderProp,
   maxMatches = 6,
-  sayCount = sayResults,
+  sayCount: sayCountProp,
   className,
   style,
 }: TermFacetProps) {
+  const { t } = useUiTranslation();
+  const sayResults = useSayResults();
+  const sayCount = sayCountProp ?? sayResults;
+  const placeholder = placeholderProp ?? {
+    with: t("termFacet.placeholderWith"),
+    without: t("termFacet.placeholderWithout"),
+  };
   const [mode, setMode] = useState<TermChoice["mode"]>("with");
   const [text, setText] = useState("");
   const id = useId();
@@ -77,7 +89,12 @@ export function TermFacet({
         .filter((o) => !taken.has(o.value) && foldText(o.label).includes(q))
         .slice(0, maxMatches)
     : [];
-  const word = (m: TermChoice["mode"]) => (m === "with" ? "avec" : "sans");
+  // A term in its mode is one sentence of the catalog (« avec citron vert », "with lime"): the
+  // tags write it whole; the proposals and the suggestions set the mode's words apart around
+  // the term, wherever the language puts them.
+  const key = (m: TermChoice["mode"]) => (m === "with" ? "termFacet.with" : "termFacet.without");
+  const phrase = (m: TermChoice["mode"], label: string) => t(key(m), { label });
+  const [before, after] = around(t, key(mode), "label");
   const add = (value: string) => {
     onChange([...chosen, { value, mode }]);
     setText("");
@@ -85,10 +102,10 @@ export function TermFacet({
 
   return (
     <div className={[styles.root, className].filter(Boolean).join(" ")} style={style}>
-      <div role="group" aria-label="Avec ou sans" className={styles.switch}>
-        {(["with", "without"] as const).map((m) => (
+      <div role="group" aria-label={t("termFacet.switch")} className={styles.switch}>
+        {MODES.map((m) => (
           <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}>
-            {m === "with" ? "Avec" : "Sans"}
+            {t(m === "with" ? "termFacet.withMode" : "termFacet.withoutMode")}
           </button>
         ))}
       </div>
@@ -125,10 +142,19 @@ export function TermFacet({
               className={styles.match}
               onClick={() => add(m.value)}
             >
-              <span className={styles.prefix} data-mode={mode}>
-                {word(mode)}
-              </span>{" "}
+              {before.trim() && (
+                <span className={styles.prefix} data-mode={mode}>
+                  {before.trim()}
+                </span>
+              )}
+              {before.endsWith(" ") && " "}
               <span className={styles.matchLabel}>{m.label}</span>
+              {after.startsWith(" ") && " "}
+              {after.trim() && (
+                <span className={styles.prefix} data-mode={mode}>
+                  {after.trim()}
+                </span>
+              )}
               <Count n={countOf(m.value, mode)} say={sayCount} className={facet.count} />
             </button>
           ))}
@@ -136,15 +162,15 @@ export function TermFacet({
       )}
 
       {chosen.length > 0 && (
-        <div role="group" aria-label={`${label} choisis`} className={styles.chosen}>
+        <div role="group" aria-label={t("termFacet.chosen", { label })} className={styles.chosen}>
           {chosen.map((c) => {
-            const text = `${word(c.mode)} ${labelOf.get(c.value) ?? c.value}`;
+            const text = phrase(c.mode, labelOf.get(c.value) ?? c.value);
             return (
               <span key={c.value} className={styles.tag} data-mode={c.mode}>
                 {text}
                 <button
                   type="button"
-                  aria-label={`Retirer « ${text} »`}
+                  aria-label={t("termFacet.remove", { term: text })}
                   onClick={() => onChange(chosen.filter((x) => x.value !== c.value))}
                 >
                   {/* Tabler's x */}
@@ -162,7 +188,7 @@ export function TermFacet({
       {suggestions.some((s) => !taken.has(s.value)) && (
         <div className={styles.suggestions}>
           <div className={facet.groupTitle} id={`${id}-sugg`}>
-            {suggestionsTitle}
+            {suggestionsTitle ?? t("termFacet.suggestions")}
           </div>
           <div role="group" aria-labelledby={`${id}-sugg`} className={styles.chips}>
             {suggestions
@@ -174,8 +200,9 @@ export function TermFacet({
                   className={styles.chip}
                   onClick={() => add(s.value)}
                 >
-                  <span className={facet.sr}>{word(mode)} </span>
+                  {before && <span className={facet.sr}>{before}</span>}
                   {s.label}
+                  {after && <span className={facet.sr}>{after}</span>}
                   <Count n={s.count} say={sayCount} className={styles.chipCount} />
                 </button>
               ))}

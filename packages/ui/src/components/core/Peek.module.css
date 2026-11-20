@@ -245,6 +245,13 @@
   margin-bottom: 3px;
   font: var(--weight-semibold) 21px / 1.15 var(--font-display);
 }
+/* Its own name: its script upright, the romanization in italics. */
+.native {
+  display: block;
+  margin: -1px 0 4px;
+  font: var(--weight-regular) 15px / 1.25 var(--font-display);
+  color: var(--text-secondary);
+}
 .lede {
   display: block;
   font: italic 14px / 1.42 var(--font-display);

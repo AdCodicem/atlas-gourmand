@@ -1,0 +1,28 @@
+{
+  "hero": {
+    "kicker": "escale n°12 — Hanoï, un matin de brume…",
+    "title": "Embarque pour un tour du monde en casseroles.",
+    "lead": "Des recettes récoltées sur la route, racontées comme elles ont été goûtées — et un tampon dans ton passeport à chaque plat réussi.",
+    "searchLabel": "Rechercher une recette",
+    "searchPlaceholder": "Un plat, un pays, une envie…",
+    "explore": "Explorer",
+    "stats": "132 recettes · 24 pays · 6 continents",
+    "sketch": "[croquis : street food, marché de Hàng Bè]"
+  },
+  "latest": {
+    "title": "Dernières escales",
+    "note": "fraîchement tamponnées"
+  },
+  "map": {
+    "title": "D'où viennent les recettes",
+    "note": "déplie la carte",
+    "label": "Aperçu de la carte des recettes",
+    "foot": "20 escales déjà tamponnées, et la page est grande.",
+    "open": "Ouvrir la carte"
+  },
+  "resume": {
+    "title": "Reprends ton passeport là où tu l'as laissé",
+    "lead": "4 pays tamponnés, 20 encore à goûter.",
+    "open": "Ouvrir ton carnet"
+  }
+}

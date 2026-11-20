@@ -3,7 +3,7 @@ import { RecipeCard } from "@atlas-gourmand/ui";
 import { IconClock } from "@tabler/icons-react";
 import { Icon } from "../icons";
 import { tagSign } from "../site/facetIcons";
-import { RECIPE_PHOTOS } from "../site/seo";
+import { recipePhoto } from "../site/seo";
 
 const meta: Meta<typeof RecipeCard> = {
   title: "Recipe/RecipeCard",
@@ -13,8 +13,9 @@ const meta: Meta<typeof RecipeCard> = {
       description: {
         component:
           "Recipe card (listing grids): sketch on top, a visa stamp overlapping the body, " +
-          "**the dish's name** — its French name when French has one, its own otherwise, diacritics preserved, " +
-          "and its own script below when that script isn't Latin (`native`) — French description below.\n\n" +
+          "**the dish's name** — its name in the page's language when that language has one (« Houmous », “Hummus”), " +
+          "its own otherwise, diacritics preserved, and its own script below when that script isn't Latin (`native`) " +
+          "— the description below, in the page's language.\n\n" +
           "The card adapts to **its column**, not to the screen: below 300px wide the sketch flattens and the " +
           "title drops to 17px, below 240px the stamp sits smaller. A card slipped into a narrow " +
           "sidebar therefore compacts even on a large screen.\n\n" +
@@ -27,7 +28,11 @@ const meta: Meta<typeof RecipeCard> = {
           "and a button can't hold a heading, so its title is then plain text. Its picture takes " +
           "`{ src, width, height }` so the grid keeps its room before it arrives, loads lazily (`priority` " +
           "for the page's main picture only), and `imageAlt` says what it shows — written by the content, " +
-          "never the dish's name again; without it, a warning in development.",
+          "never the dish's name again; without it, a warning in development.\n\n" +
+          "**Words.** The card's own — the « [croquis : …] » placeholder and the « fait ! » mark — come from the " +
+          "`ui` catalog (`recipeCard.*`), in the reader's language: “[sketch: …]” and “done!” in English. " +
+          "Everything else is content. `seed` (the recipe's id) is forwarded to the stamp: given, it alone decides " +
+          "the stamp's wear and « N° », so the card's stamp is the same in every language.",
       },
     },
   },
@@ -56,7 +61,7 @@ type Story = StoryObj<typeof RecipeCard>;
 export const Round: Story = {};
 /** A real photo, with its size and what it shows. */
 export const WithPhoto: Story = {
-  args: { image: RECIPE_PHOTOS["pho-bo"], imageAlt: RECIPE_PHOTOS["pho-bo"].alt },
+  args: { image: recipePhoto("pho-bo", "fr"), imageAlt: recipePhoto("pho-bo", "fr")?.alt },
 };
 export const RectangleStamp: Story = {
   name: "Rectangle stamp",
@@ -104,7 +109,7 @@ export const NativeScript: Story = {
         story:
           "The title is the dish's French name when French has one, otherwise its own in Latin letters " +
           "(`lang` says which, « ko-Latn » here). When the dish's own script isn't Latin, `native` writes it " +
-          "under the title, in italics (« 비빔밥 »). The search writes its own `meta`: the total time, the time " +
+          "under the title — its own script, then its scholarly romanization in italics (« 비빔밥 · bibimbap »). The search writes its own `meta`: the total time, the time " +
           "at the stove, the cost in coins, the heat in flames, the ease.",
       },
     },
@@ -112,8 +117,7 @@ export const NativeScript: Story = {
   args: {
     title: "Bibimbap",
     lang: "ko-Latn",
-    native: "비빔밥",
-    nativeLang: "ko",
+    native: { name: "비빔밥", lang: "ko", romanized: "bibimbap" },
     subtitle: "Riz, légumes sautés un à un, bœuf mariné et œuf au plat",
     countryCode: "KR",
     country: "Corée du Sud",

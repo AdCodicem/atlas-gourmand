@@ -2,6 +2,7 @@
 // Pure logic. The site fixes the aisles; a store only orders them, leaves some out, files a
 // foodstuff elsewhere and orders the lines on its shelves. Every change returns a new layout.
 
+import { uiT, type Locale } from "../../i18n/i18n";
 import type { BasketLine } from "./basket";
 
 /**
@@ -31,7 +32,10 @@ export type Aisle = (typeof AISLES)[number];
 
 /**
  * The world's culinary zones: small headings inside a supermarket's « produits du monde »,
- * aisles of their own in a world grocery.
+ * aisles of their own in a world grocery. Central Asia takes in the Caucasus (plov, shashlik,
+ * tandyr bread: one cooking along the old Silk Road); Africa is sub-Saharan, the Maghreb having
+ * its own aisle; the Caribbean stands apart from the Tex-Mex, as in a French store; Oceania takes
+ * in Polynesia.
  */
 export const WORLD_ZONES = [
   "southeast-asia",
@@ -50,45 +54,15 @@ export const WORLD_ZONES = [
 ] as const;
 export type WorldZone = (typeof WORLD_ZONES)[number];
 
-export const AISLE_LABELS: Record<Aisle, string> = {
-  produce: "Fruits et légumes",
-  bakery: "Boulangerie",
-  meat: "Boucherie",
-  seafood: "Poissonnerie",
-  deli: "Traiteur",
-  dairy: "Crèmerie et œufs",
-  starches: "Pâtes, riz et féculents",
-  canned: "Conserves",
-  world: "Produits du monde",
-  sauces: "Sauces et condiments",
-  oils: "Huiles et vinaigres",
-  spices: "Sel, poivre et épices",
-  baking: "Farine, sucre et pâtisserie",
-  breakfast: "Petit-déjeuner",
-  drinks: "Boissons",
-  wine: "Cave",
-  frozen: "Surgelés",
-};
+/** An aisle's name in the reader's language, as it is printed above it — sentence case. */
+export function aisleLabel(aisle: Aisle, locale: Locale = "fr"): string {
+  return uiT(locale)(`aisles.${aisle}`);
+}
 
-export const ZONE_LABELS: Record<WorldZone, string> = {
-  "southeast-asia": "Asie du Sud-Est",
-  "east-asia": "Asie de l'Est",
-  "south-asia": "Asie du Sud",
-  // the Caucasus included: plov, shashlik, tandyr bread, one cooking along the old Silk Road
-  "central-asia": "Asie centrale et Caucase",
-  "middle-east": "Moyen-Orient",
-  maghreb: "Maghreb",
-  // sub-Saharan Africa: the Maghreb has its own aisle
-  africa: "Afrique",
-  "north-america": "Amérique du Nord",
-  "central-america": "Mexique et Amérique centrale",
-  // the Antilles' shelf, apart from the Tex-Mex one, as in a French store
-  caribbean: "Caraïbes",
-  "south-america": "Amérique du Sud",
-  europe: "Europe",
-  // Polynesia included
-  oceania: "Océanie",
-};
+/** A world zone's name in the reader's language — sentence case, a proper noun. */
+export function zoneLabel(zone: WorldZone, locale: Locale = "fr"): string {
+  return uiT(locale)(`aisles.zones.${zone}`);
+}
 
 /** What a store files lines under: an aisle, or a zone in a store that splits the world. */
 export type Shelf = Aisle | WorldZone;
@@ -100,10 +74,10 @@ export type Stand = Shelf | typeof OTHERS;
 export const isZone = (shelf: string): shelf is WorldZone =>
   (WORLD_ZONES as readonly string[]).includes(shelf);
 
-/** The shelf's name, as it is printed above it — sentence case. */
-export function shelfLabel(shelf: Stand): string {
-  if (shelf === OTHERS) return "Autres";
-  return isZone(shelf) ? ZONE_LABELS[shelf] : AISLE_LABELS[shelf];
+/** The shelf's name in the reader's language, as it is printed above it — sentence case. */
+export function shelfLabel(shelf: Stand, locale: Locale = "fr"): string {
+  if (shelf === OTHERS) return uiT(locale)("aisles.others");
+  return isZone(shelf) ? zoneLabel(shelf, locale) : aisleLabel(shelf, locale);
 }
 
 /** A supermarket keeps the world in one aisle; a world grocery gives each zone its own. */

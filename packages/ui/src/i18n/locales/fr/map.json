@@ -1,0 +1,27 @@
+{
+  "atlasMap": {
+    "label": "Carte des recettes",
+    "levels": "Niveau de la carte",
+    "world": "Monde",
+    "pinRecipes_one": "{{label}}, {{count}} recette",
+    "pinRecipes_other": "{{label}}, {{count}} recettes",
+    "pinInCountry": "{{label}}, {{country}}",
+    "more_one": "+ {{count}} autre recette",
+    "more_other": "+ {{count}} autres recettes"
+  },
+  "geo": {
+    "continents": {
+      "africa": "Afrique",
+      "americas": "Amériques",
+      "asia": "Asie",
+      "europe": "Europe",
+      "oceania": "Océanie"
+    }
+  },
+  "projection": {
+    "north": "N",
+    "south": "S",
+    "east": "E",
+    "west": "O"
+  }
+}

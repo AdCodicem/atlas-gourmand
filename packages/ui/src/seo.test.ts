@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEMO_PANTRY, type IngredientGroup } from "./components/recipe/scaling";
+import { DEMO_PANTRY, type IngredientGroup, type Pantry } from "./components/recipe/scaling";
 import {
   breadcrumbJsonLd,
   ingredientLines,
@@ -9,6 +9,7 @@ import {
   serializeJsonLd,
   websiteJsonLd,
 } from "./seo";
+import { grammarOf } from "./i18n/grammar";
 
 describe("isoDuration", () => {
   it("writes minutes as ISO 8601", () => {
@@ -44,6 +45,41 @@ describe("ingredientLines", () => {
       "2 citrons verts",
       "600 g plat de côte de bœuf",
     ]);
+  });
+
+  it("writes them in the page's language, by its grammar", () => {
+    const pantry: Pantry = {
+      "marrow-bone": { name: "marrow bones", aisle: "meat" },
+      lime: { name: "lime", aisle: "produce" },
+      "beef-short-rib": { name: "beef short rib", aisle: "meat" },
+      "star-anise": { name: "star anise", aisle: "spices", whole: true },
+    };
+    // The same recipe, its names left to the English pantry.
+    const english: IngredientGroup[] = [
+      {
+        id: "broth",
+        title: "For the broth",
+        items: [
+          { ref: "marrow-bone", qty: 1.5, unit: "kg" },
+          { ref: "lime", qty: 1 },
+          {
+            ref: "beef-short-rib",
+            qty: 300,
+            unit: "g",
+            alternatives: [{ ref: "marrow-bone", sense: "choice" }],
+          },
+          { ref: "star-anise", qty: 1, optional: true, defaultIncluded: false },
+        ],
+      },
+    ];
+    expect(ingredientLines(english, { pantry, servings: 4 }, grammarOf("en"))).toEqual([
+      "1.5 kg marrow bones",
+      "1 lime",
+      "300 g beef short rib",
+    ]);
+    expect(
+      ingredientLines(english, { pantry, servings: 8, baseServings: 4 }, grammarOf("en")),
+    ).toEqual(["3 kg marrow bones", "2 limes", "600 g beef short rib"]);
   });
 });
 
@@ -95,6 +131,16 @@ describe("recipeJsonLd", () => {
     expect(bare).not.toHaveProperty("totalTime");
     expect(bare).not.toHaveProperty("suitableForDiet");
     expect(bare.recipeInstructions).toEqual([]);
+  });
+
+  it("speaks the language of its grammar unless the page names one", () => {
+    const base = { url: "https://example.com/en/recipes/pho-bo", name: "Phở bò", servings: 4 };
+    const page = { ...base, ingredients: ["2 limes"], steps: [] };
+    expect(recipeJsonLd(page, grammarOf("en")).inLanguage).toBe("en");
+    expect(recipeJsonLd(page).inLanguage).toBe("fr");
+    expect(recipeJsonLd({ ...page, inLanguage: "en-GB" }, grammarOf("en")).inLanguage).toBe(
+      "en-GB",
+    );
   });
 });
 

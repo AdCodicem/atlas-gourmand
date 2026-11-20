@@ -1,5 +1,8 @@
+import type { ReactElement } from "react";
+import { I18nextProvider } from "react-i18next";
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
+import { createUiI18n } from "../../i18n/i18n";
 import { StoryCard } from "./StoryCard";
 
 const STORY = "J'ai goûté ce phở un matin de brume, rue Bát Đàn.";
@@ -117,5 +120,54 @@ describe("StoryCard", () => {
     expect(Math.abs(deg)).toBeLessThanOrEqual(2.5);
     expect(clip?.parentElement?.tagName).toBe("ASIDE");
     expect(clip?.getAttribute("aria-hidden")).toBe("true");
+  });
+});
+
+describe("StoryCard's seed", () => {
+  const en = (ui: ReactElement) =>
+    render(<I18nextProvider i18n={createUiI18n("en")}>{ui}</I18nextProvider>).container;
+  /** Everything random about a note: its creases, its tilt, its tear, its fastener. */
+  const fingerprint = (c: Element) => ({
+    seed: c.querySelector("feTurbulence")?.getAttribute("seed"),
+    angle: c.querySelector("aside")?.getAttribute("style"),
+    tear: (c.querySelector("aside > div > div") as HTMLElement).style.clipPath,
+    clip: c.querySelector("[data-attach]")?.getAttribute("style"),
+  });
+
+  it("tears the same sheet in French and in English, whatever the words", () => {
+    const fr = render(
+      <StoryCard seed="pho-bo" title="Le bouillon" place="Hà Nội, mars 2026" attach="paperclip">
+        {STORY}
+      </StoryCard>,
+    ).container;
+    const english = en(
+      <StoryCard seed="pho-bo" title="The broth" place="Hanoi, March 2026" attach="paperclip">
+        My first phở, one misty morning on Bát Đàn street.
+      </StoryCard>,
+    );
+    expect(fingerprint(english)).toEqual(fingerprint(fr));
+    const other = render(
+      <StoryCard seed="bun-cha" title="Le bouillon" place="Hà Nội, mars 2026" attach="paperclip">
+        {STORY}
+      </StoryCard>,
+    ).container;
+    expect(fingerprint(other)).not.toEqual(fingerprint(fr));
+  });
+
+  it("titles it in English by default, torn as the French default", () => {
+    const english = en(<StoryCard place="Hà Nội">{STORY}</StoryCard>);
+    expect(english.querySelector("h2")?.textContent).toBe("Travel journal");
+    const fr = render(<StoryCard place="Hà Nội">{STORY}</StoryCard>).container;
+    expect(fingerprint(english)).toEqual(fingerprint(fr));
+  });
+
+  it("keeps today's randomness without a seed", () => {
+    const titled = render(
+      <StoryCard title="Carnet de route" place="Hà Nội">
+        {STORY}
+      </StoryCard>,
+    );
+    const untitled = render(<StoryCard place="Hà Nội">{STORY}</StoryCard>);
+    expect(fingerprint(untitled.container)).toEqual(fingerprint(titled.container));
   });
 });

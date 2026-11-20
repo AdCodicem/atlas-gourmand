@@ -1,20 +1,21 @@
 import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useUiTranslation } from "../../i18n/i18n";
 import styles from "./facet.module.css";
 import tree from "./FacetTree.module.css";
 import { indexTree, toggleTreeValue, treeState, type TreeNode } from "./facets";
-import { BoxMark, Count, Fold, sayResults } from "./fold";
+import { BoxMark, Count, Fold, useSayResults } from "./fold";
 import { holdStill } from "./holdStill";
 
 /** A value of a nested facet — a continent, a country, a region. */
 export interface FacetTreeItem extends TreeNode {
-  /** English key (`c:asia`, `k:VN`, `r:VN|Hanoï`…) */
+  /** English key (`c:asia`, `k:VN`, `r:VN|hanoi`…) */
   value: string;
   label: ReactNode;
   /** Items ticking it would show; at 0 the row folds away */
   count: number;
   /** Sign before the label (a country's outline) */
   icon?: ReactNode;
-  /** The label's language, when it isn't French */
+  /** The label's language, when it isn't the page's */
   lang?: string;
   children?: FacetTreeItem[];
 }
@@ -45,7 +46,7 @@ export interface FacetTreeProps {
   onExpandedChange?: (expanded: string[]) => void;
   /** Text of the label as read out by the chevron (« Déplier Asie ») — default: the label itself */
   nameOf?: (item: FacetTreeItem) => string;
-  /** How a count is read out — default « 3 résultats » */
+  /** How a count is read out — default « 3 résultats » (`fold.results`) */
   sayCount?: (n: number) => string;
   className?: string;
   style?: CSSProperties;
@@ -60,10 +61,13 @@ export function FacetTree({
   defaultExpanded = [],
   onExpandedChange,
   nameOf = (it) => (typeof it.label === "string" ? it.label : it.value),
-  sayCount = sayResults,
+  sayCount: sayCountProp,
   className,
   style,
 }: FacetTreeProps) {
+  const { t } = useUiTranslation();
+  const sayResults = useSayResults();
+  const sayCount = sayCountProp ?? sayResults;
   const index = useMemo(() => indexTree(items), [items]);
   const [own, setOwn] = useState<readonly string[]>(defaultExpanded);
   const expanded = expandedProp ?? own;
@@ -89,7 +93,7 @@ export function FacetTree({
                 type="button"
                 className={tree.chevron}
                 aria-expanded={open}
-                aria-label={`${open ? "Replier" : "Déplier"} ${name}`}
+                aria-label={t(open ? "facetTree.collapse" : "facetTree.expand", { name })}
                 disabled={gone}
                 onClick={() => flip(it.value)}
               >

@@ -7,6 +7,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { NativeNameText, shownNativeName, type NativeName } from "../core/nativeName";
 import styles from "./AtlasMap.module.css";
 import {
   cameraOf,
@@ -22,15 +23,9 @@ import {
   type MapInk,
   type MapWear,
 } from "./sheet";
-import {
-  CONTINENT_LABELS,
-  continentView,
-  countryLabel,
-  worldMap,
-  type ContinentId,
-  type WorldCountry,
-} from "./geo";
+import { continentView, countryLabel, worldMap, type ContinentId, type WorldCountry } from "./geo";
 import { boxOfPoints, padBox, project, WORLD_VIEW, type Box } from "./projection";
+import { useUiTranslation } from "../../i18n/i18n";
 
 export type MapLevel = "world" | "continent" | "country" | "region";
 export type { MapInk, MapWear };
@@ -41,6 +36,11 @@ export interface MapPlace {
   id: string;
   /** What the label carries: the dish's name, or the place's */
   label: string;
+  /**
+   * The dish's name in its own language — written under the label, by hand too, where the pin
+   * stands for that one recipe and the label names it otherwise (« 비빔밥 · bibimbap »)
+   */
+  native?: NativeName;
   /** Latitude in decimal degrees (north positive) */
   lat: number;
   /** Longitude in decimal degrees (east positive) */
@@ -48,12 +48,18 @@ export interface MapPlace {
   /** The country's identity: ISO 3166-1 alpha-2 code, any case (« VN ») */
   countryCode: string;
   /**
-   * Country as displayed, written as in the journal — « Việt Nam », « Grèce ».
+   * Country as displayed, in the reader's language — « Viêt Nam », « Grèce ».
    * Default: the dataset's name (`countryLabel`)
    */
   country?: string;
-  /** Region or city — the map's last level */
+  /** Region or city — the map's last level, as displayed in the reading language (« Hanoï ») */
   region?: string;
+  /**
+   * The region's identity, an English ASCII key (« hanoi », « fez ») — what the map groups and
+   * navigates by when given, so a view survives a change of language; without it, the region's
+   * name is its key. Give it to every place of a region, or none.
+   */
+  regionId?: string;
   /** Pin ink — default: the brand accent */
   ink?: MapInk;
   /**
@@ -75,6 +81,19 @@ export interface AtlasView {
   countryCode?: string;
   /** Region, as written by the `places` */
   region?: string;
+  /**
+   * The region's `regionId`, as the `places` carry it — matched first when both the view and the
+   * places have one, so `{ level: "region", regionId: "hanoi" }` opens Hanoi in any language.
+   * The map writes both in the views it emits.
+   */
+  regionId?: string;
+}
+
+/** Whether a place stands in the view's region: by id when both carry one, by name otherwise. */
+function inRegion(place: MapPlace, view: AtlasView): boolean {
+  if (view.regionId !== undefined && place.regionId !== undefined)
+    return place.regionId === view.regionId;
+  return view.region !== undefined && place.region === view.region;
 }
 
 /**
@@ -123,9 +142,14 @@ export interface AtlasMapProps {
   wear?: MapWear;
   /** Starting aspect ratio of the sheet — then adjusted to its real size. Default 1.7 */
   ratio?: number;
-  /** Seed text: the folds always fall in the same place */
+  /**
+   * A stable id the paper grows from — its folds and its crumple always fall in the same place.
+   * Given, it is their only input, so the map is the same in every language; without it the
+   * `label` seeds them (the default label as its French words, in every language). Each pin
+   * leans by its place's `id`, never by a label.
+   */
   seed?: string;
-  /** Accessible label of the map */
+  /** Accessible label of the map — default « Carte des recettes » (the catalog's `atlasMap.label`) */
   label?: string;
   /** Free content laid in the bar, next to the breadcrumb */
   children?: ReactNode;
@@ -142,6 +166,8 @@ interface Cluster {
   at: [number, number];
   /** What the label announces: the country, the region, or the dish */
   label: string;
+  /** The dish's own name under the label — only where the pin stands for that one dish */
+  native?: NativeName;
   /** Vignette held by the clip, if the pin stands for a single featured recipe */
   photo?: string | boolean;
 }
@@ -149,6 +175,12 @@ interface Cluster {
 /** Dimensions of the photo vignette, in pixels — the clip holds a small one. */
 const PHOTO_W = 54;
 const PHOTO_H = 42;
+
+/**
+ * What the paper grows from when neither `seed` nor `label` is given: the default label's French
+ * words — a seed, never displayed —, so the map folds alike in every language, as it always has.
+ */
+const DEFAULT_PAPER = "Carte des recettes";
 
 export function AtlasMap({
   places = [],
@@ -163,11 +195,14 @@ export function AtlasMap({
   wear = true,
   ratio: ratioProp = 1.7,
   seed,
-  label = "Carte des recettes",
+  label: labelProp,
   children,
   className,
   style,
 }: AtlasMapProps) {
+  const { t, locale } = useUiTranslation();
+  const label = labelProp ?? t("atlasMap.label");
+  const paper = seed ?? labelProp ?? DEFAULT_PAPER;
   const [inner, setInner] = useState<AtlasView>(defaultView ?? { level: "world" });
   const current = view ?? inner;
 
@@ -210,13 +245,13 @@ export function AtlasMap({
      the one displayed, not the dataset's. */
   const nameOf = useCallback(
     (cc: string) =>
-      tagged.find((t) => t.cc === cc.toLowerCase())?.place.country ?? countryLabel(cc),
-    [tagged],
+      tagged.find((g) => g.cc === cc.toLowerCase())?.place.country ?? countryLabel(cc, locale),
+    [tagged, locale],
   );
 
   const visited = useMemo(() => {
     const set = new Set<string>();
-    for (const t of tagged) if (t.cc) set.add(t.cc);
+    for (const g of tagged) if (g.cc) set.add(g.cc);
     return set;
   }, [tagged]);
 
@@ -231,9 +266,9 @@ export function AtlasMap({
           if (current.level === "world") return true;
           if (current.level === "continent") return continent === current.continent;
           if (!focusCode || cc !== focusCode) return false;
-          return current.level === "country" || place.region === current.region;
+          return current.level === "country" || inRegion(place, current);
         })
-        .map((t) => t.place),
+        .map((g) => g.place),
     [tagged, current, focusCode],
   );
 
@@ -274,7 +309,7 @@ export function AtlasMap({
         current.level === "region"
           ? p.id
           : current.level === "country"
-            ? (p.region ?? p.id)
+            ? (p.regionId ?? p.region ?? p.id)
             : p.countryCode.toLowerCase();
       const g = groups.get(key);
       if (g) g.push(p);
@@ -312,6 +347,10 @@ export function AtlasMap({
             : current.level === "country"
               ? (first.region ?? first.label)
               : nameOf(first.countryCode),
+        native:
+          current.level === "region" && group.length === 1
+            ? shownNativeName(first.label, first.native)
+            : undefined,
         // A photo only shows if the pin stands for that very recipe: at world
         // and continent level a pin stands for a whole country, and the photo
         // would lie about what a click will open.
@@ -330,7 +369,6 @@ export function AtlasMap({
   const laid = useMemo(() => {
     const taken: Array<[number, number, number, number]> = [];
     const marks: Array<[number, number]> = [];
-    const hPct = (24 / size.h) * 100;
     const step = (24 / size.h) * 100;
 
     // Positions first, and only then the labels: a photo vignette takes up the
@@ -362,6 +400,8 @@ export function AtlasMap({
 
     return placed.map(({ pin, x, y }) => {
       const side: "left" | "right" = x > 58 ? "left" : "right";
+      // A dish's own name adds a line under the label.
+      const hPct = ((pin.native ? 40 : 24) / size.h) * 100;
       const text = pin.label.length + (pin.places.length > 1 ? 3 : 0);
       // Estimated width: measuring it would cost a layout round trip per pin,
       // for a placement that only needs an order of magnitude.
@@ -392,7 +432,7 @@ export function AtlasMap({
   const deeper = useCallback(
     (place: MapPlace): AtlasView | undefined => {
       if (current.level === "world") {
-        const continent = tagged.find((t) => t.place.id === place.id)?.continent;
+        const continent = tagged.find((g) => g.place.id === place.id)?.continent;
         return continent ? { level: "continent", continent } : undefined;
       }
       if (current.level === "continent") {
@@ -404,6 +444,7 @@ export function AtlasMap({
           continent: current.continent,
           countryCode: place.countryCode,
           region: place.region,
+          ...(place.regionId !== undefined && { regionId: place.regionId }),
         };
       }
       return undefined;
@@ -428,11 +469,11 @@ export function AtlasMap({
 
   /* Breadcrumb — every rung passed stays clickable to go back up. */
   const trail: Array<{ label: string; view: AtlasView }> = [
-    { label: "Monde", view: { level: "world" } },
+    { label: t("atlasMap.world"), view: { level: "world" } },
   ];
   if (current.continent) {
     trail.push({
-      label: CONTINENT_LABELS[current.continent],
+      label: t(`geo.continents.${current.continent}`),
       view: { level: "continent", continent: current.continent },
     });
   }
@@ -442,14 +483,20 @@ export function AtlasMap({
       view: { level: "country", continent: current.continent, countryCode: current.countryCode },
     });
   }
-  if (current.region) {
-    trail.push({ label: current.region, view: { ...current, level: "region" } });
+  if (current.region !== undefined || current.regionId !== undefined) {
+    // The region is named as the places write it now: a view kept from another language carries
+    // its old name, and its id finds the new one.
+    const named = tagged.find((g) => g.cc === focusCode && inRegion(g.place, current))?.place;
+    trail.push({
+      label: named?.region ?? current.region ?? current.regionId ?? "",
+      view: { ...current, level: "region" },
+    });
   }
 
   return (
     <div
       className={[styles.root, className].filter(Boolean).join(" ")}
-      style={{ ...foldVars(seed ?? label), ...style }}
+      style={{ ...foldVars(paper), ...style }}
     >
       <div
         ref={sheet}
@@ -467,7 +514,7 @@ export function AtlasMap({
 
         {/* The paper first: the folds and the crumple are in the sheet, the pins
             are laid on top of it. */}
-        <Wear level={wear} seed={seed ?? label} />
+        <Wear level={wear} seed={paper} />
         <CompassRose className={styles.rose} />
 
         <div className={styles.pins}>
@@ -501,10 +548,13 @@ export function AtlasMap({
                 data-a11y-counter={more > 0 || undefined}
                 aria-label={
                   more > 0
-                    ? `${pin.label}, ${pin.places.length} recettes`
+                    ? t("atlasMap.pinRecipes", { label: pin.label, count: pin.places.length })
                     : pin.label === nameOf(first.countryCode)
                       ? pin.label
-                      : `${pin.label}, ${nameOf(first.countryCode)}`
+                      : t("atlasMap.pinInCountry", {
+                          label: pin.label,
+                          country: nameOf(first.countryCode),
+                        })
                 }
               >
                 {pin.photo && (
@@ -531,6 +581,11 @@ export function AtlasMap({
                   <span className={styles.tag}>
                     {pin.label}
                     {more > 0 && <span className={styles.count}>+{more}</span>}
+                    {pin.native && (
+                      <span className={styles.tagNative}>
+                        <NativeNameText native={pin.native} />
+                      </span>
+                    )}
                   </span>
                 )}
               </button>
@@ -542,7 +597,7 @@ export function AtlasMap({
       {(crumbs || children || hidden > 0) && (
         <div className={styles.bar}>
           {crumbs && (
-            <nav className={styles.crumbs} aria-label="Niveau de la carte">
+            <nav className={styles.crumbs} aria-label={t("atlasMap.levels")}>
               {trail.map((step, i) =>
                 i === trail.length - 1 ? (
                   <span key={step.view.level} className={styles.here} aria-current="true">
@@ -563,9 +618,7 @@ export function AtlasMap({
           )}
           {children}
           {hidden > 0 && (
-            <span className={styles.rest}>
-              + {hidden} autre{hidden > 1 ? "s" : ""} recette{hidden > 1 ? "s" : ""}
-            </span>
+            <span className={styles.rest}>{t("atlasMap.more", { count: hidden })}</span>
           )}
         </div>
       )}

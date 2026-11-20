@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { I18nextProvider } from "react-i18next";
 import { AddressBook, type PartnerOffer } from "./AddressBook";
+import { createUiI18n } from "../../i18n/i18n";
 
 const OFFERS: PartnerOffer[] = [
   {
@@ -50,5 +52,21 @@ describe("AddressBook", () => {
     expect(screen.getByText(/Atlas Gourmand touche une commission/)).toBeInTheDocument();
     rerender(<AddressBook offers={[OFFERS[1]]} />);
     expect(screen.queryByText(/touche une commission/)).not.toBeInTheDocument();
+  });
+
+  it("speaks English on an English page, the price written there in euros", () => {
+    render(
+      <I18nextProvider i18n={createUiI18n("en")}>
+        <AddressBook offers={OFFERS} />
+      </I18nextProvider>,
+    );
+    expect(screen.getByRole("heading", { name: "Address book" })).toBeInTheDocument();
+    expect(screen.getByText("€2.40")).toBeInTheDocument();
+    expect(screen.getAllByText("partner")).toHaveLength(1);
+    const link = screen.getByRole("link", {
+      name: "See the offer: Botte fraîche, environ 50 g, L'Épicerie du Mékong (new tab)",
+    });
+    expect(link).toHaveTextContent("See the offer");
+    expect(screen.getByText(/Atlas Gourmand earns a commission/)).toBeInTheDocument();
   });
 });

@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { I18nextProvider } from "react-i18next";
 import { ShoppingList } from "./ShoppingList";
 import { addToBasket } from "./basket";
-import { DEMO_PANTRY } from "../recipe/scaling";
+import { DEMO_PANTRY, type Pantry } from "../recipe/scaling";
+import { createUiI18n } from "../../i18n/i18n";
 
 const opts = { pantry: DEMO_PANTRY };
 const BASKET = addToBasket(
@@ -159,5 +161,50 @@ describe("ShoppingList", () => {
       />,
     );
     expect(screen.getByText("2 / 2 dans le panier")).toBeInTheDocument();
+  });
+});
+
+describe("ShoppingList in English", () => {
+  const pantry: Pantry = {
+    "banh-pho-noodles": { name: "bánh phở rice noodles", aisle: "world" },
+    lime: { name: "lime", aisle: "produce" },
+  };
+  const basket = addToBasket(
+    [],
+    [
+      { ref: "banh-pho-noodles", qty: 1500, unit: "g" },
+      { ref: "lime", qty: 2 },
+    ],
+    { pantry },
+  );
+
+  it("writes its lines by the English grammar, and speaks English", async () => {
+    const user = userEvent.setup();
+    const onRemove = vi.fn();
+    render(
+      <I18nextProvider i18n={createUiI18n("en")}>
+        <ShoppingList items={basket} onRemove={onRemove} onClear={() => {}} onOpen={() => {}} />
+      </I18nextProvider>,
+    );
+    expect(screen.getByRole("heading", { name: "Shopping list" })).toBeInTheDocument();
+    expect(screen.getByText("0 / 2 in the basket")).toBeInTheDocument();
+    await user.click(screen.getByLabelText("1.5 kg bánh phở rice noodles"));
+    expect(screen.getByText("1 / 2 in the basket")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Where to find: limes" })).toHaveAttribute(
+      "title",
+      "Sheet and where to buy",
+    );
+    await user.click(screen.getByRole("button", { name: "Remove limes" }));
+    expect(onRemove).toHaveBeenCalledWith("lime");
+    expect(screen.getByRole("button", { name: "Clear all" })).toBeInTheDocument();
+  });
+
+  it("says what to do when the list is empty", () => {
+    render(
+      <I18nextProvider i18n={createUiI18n("en")}>
+        <ShoppingList items={[]} />
+      </I18nextProvider>,
+    );
+    expect(screen.getByText(/^Nothing on the list/)).toBeInTheDocument();
   });
 });

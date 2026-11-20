@@ -12,6 +12,9 @@
  * known cities do land inside the generated country's frame.
  */
 
+import { langOf, uiT, type Locale } from "../../i18n/i18n";
+import { PSEUDO, pseudoWords } from "../../i18n/pseudo";
+
 /** Width of world space. Everything else is relative to it. */
 export const WORLD_W = 1000;
 
@@ -127,17 +130,43 @@ export function boxOfPoints(pts: readonly (readonly [number, number])[], min: nu
   return [(x0 + x1 - w) / 2, (y0 + y1 - h) / 2, w, h];
 }
 
+/** The four cardinal letters a map and a reading write, in one language. */
+export interface Cardinals {
+  north: string;
+  south: string;
+  east: string;
+  west: string;
+}
+
+/**
+ * The cardinal letters of a locale: « N S E O » in French, "N S E W" in English. Read from the
+ * real language's catalog — in the pseudo-locale the French letters are mirrored, never padded
+ * and bracketed: a letter is spliced into a reading (« 105°51′E »), it isn't a sentence.
+ */
+export function cardinals(locale: Locale = "fr"): Cardinals {
+  const t = uiT(langOf(locale));
+  const mark = locale === PSEUDO ? pseudoWords : (s: string) => s;
+  return {
+    north: mark(t("projection.north")),
+    south: mark(t("projection.south")),
+    east: mark(t("projection.east")),
+    west: mark(t("projection.west")),
+  };
+}
+
 /**
  * Coordinates in degrees/minutes, the way you note them down in a journal:
  * `21°02′N 105°51′E`. Seconds would be false precision for locating a city —
- * the minute is enough, and it reads.
+ * the minute is enough, and it reads. The cardinal letters are the reading
+ * language's (`98°12′O` in French, `98°12′W` in English); French by default.
  */
-export function formatCoords(lat: number, lon: number): string {
+export function formatCoords(lat: number, lon: number, locale: Locale = "fr"): string {
+  const { north, south, east, west } = cardinals(locale);
   const dm = (v: number, pos: string, neg: string) => {
     const deg = Math.floor(Math.abs(v));
     const min = Math.round((Math.abs(v) - deg) * 60);
     const carry = min === 60;
     return `${deg + (carry ? 1 : 0)}°${String(carry ? 0 : min).padStart(2, "0")}′${v < 0 ? neg : pos}`;
   };
-  return `${dm(lat, "N", "S")} ${dm(lon, "E", "O")}`;
+  return `${dm(lat, north, south)} ${dm(lon, east, west)}`;
 }

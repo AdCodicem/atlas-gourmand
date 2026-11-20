@@ -16,7 +16,9 @@ const meta: Meta<typeof IngredientList> = {
       description: {
         component:
           "Ingredient list with rescaled quantities — intelligent rounding " +
-          "(1.33 eggs → « 1 gros œuf », 666 g → 670 g, 1500 ml → 1,5 l), ½ ¼ ⅓ fractions, French plurals.\n\n" +
+          "(1.33 eggs → « 1 gros œuf », 666 g → 670 g, 1500 ml → 1,5 l), ½ ¼ ⅓ fractions, French plurals — " +
+          "or English ones: the quantities follow the grammar of the app's i18next language (`scaleQty` with " +
+          "`grammarOf(locale)`: “1 large egg”, “1.5 l”, “2 limes”, “1 ½ bunches”).\n\n" +
           "**Catalog.** A line doesn't name a foodstuff, it references it: `ref` points to " +
           "an entry of the `pantry` (`{ name, aisle, plural?, whole?, caliber? }`), which supplies the name " +
           "and the agreements. It is this key, not the written name, that brings two recipes together in the " +
@@ -76,7 +78,13 @@ const meta: Meta<typeof IngredientList> = {
           "**Choice.** What the reader chose is plain data — `IngredientChoice` `{ picks, off, groupsOff }` keyed by " +
           "`lineKey(group, ref)`. Pass `choice` + `onChoiceChange` to hold it (per recipe, seeded from a diet with " +
           "`dietChoice`); `selectIngredients` gives the lines it keeps, `choiceSwaps` what the steps must follow." +
-          "\n\n**Accessibility.** An alternative is a button named by what it shows (« Sans poisson : 3 c. à s. sauce soja claire – … »), inside a group named « Autres choix pour : … », so someone piloting by voice says what they read. A removed line is struck through on screen and followed by « (retiré) » for a screen reader. An optional's round button says « Retirer : … » or « Rajouter : … ».",
+          "\n\n**Accessibility.** An alternative is a button named by what it shows (« Sans poisson : 3 c. à s. sauce soja claire – … »), inside a group named « Autres choix pour : … », so someone piloting by voice says what they read. A removed line is struck through on screen and followed by « (retiré) » for a screen reader. An optional's round button says « Retirer : … » or « Rajouter : … »." +
+          "\n\n**Words.** The list's own words come from the `ui` catalog (`ingredientList.*`, the senses' types from " +
+          "`senseLabel(sense, locale)`), in the reader's language: « facultatif », " +
+          "« La recette », « Ou : », « 2 ingrédients », « Retirer : … » read “optional”, “The recipe”, “Or:”, “2 ingredients”, " +
+          "“Remove: …” in English. Names, notes, titles and alternatives' labels are content, written in the page's language " +
+          "(the args stay French). In an optional group's button, the title loses its capital at its first letter only, so a " +
+          "proper noun keeps its own.",
       },
     },
   },

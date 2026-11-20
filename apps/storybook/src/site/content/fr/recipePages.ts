@@ -1,0 +1,335 @@
+import type { AlternativeText, RecipePageTexts } from "../recipePageTexts";
+
+/*
+ * The recipe pages in French — the journal's own words. Keyed as the structure is
+ * (`recipePageStructures`): groups and steps by id, lines and alternatives by ref, utensils and
+ * cuts by key. A declination says only what it rewrites, keyed by what its changes bring.
+ */
+
+const phoTip = "Ajoute l'anis étoilé en fin de cuisson, jamais avant — il devient amer.";
+const chickenTip =
+  "Ne laisse jamais bouillir le poulet : à gros bouillons, sa chair se défait et le bouillon se trouble.";
+const vegetableTip =
+  "Le bouillon de légumes ne gagne rien à cuire plus d'une heure : passé ce temps, le radis le rend amer.";
+
+/** The soy sauce offered to a reader who eats no fish — `from` the words the steps cite the nuoc-mâm with. */
+const soyForFish = (from: string, to: string): AlternativeText => ({
+  label: "Sans poisson",
+  comment: "plus sucrée, sale un peu plus",
+  rewrites: [{ from, to }],
+});
+
+const dippingBowls = {
+  name: "Coupelles, une par convive",
+  fallback: "Si tu n'en as pas, une soucoupe fait l'affaire.",
+};
+
+export const recipePages = {
+  /* ===== Phở bò — the mother ================================================ */
+  "pho-bo": {
+    short: "au bœuf",
+    family: { name: "phở" },
+    lead: "La soupe qui réveille Hanoï — bouillon clair mijoté toute la nuit, bœuf saisi par le bouillon brûlant.",
+    difficulty: "difficulté : ça se mérite, mais ça se fait !",
+    place: { label: "Hanoï", note: "rue Bát Đàn, le bouillon fume depuis 4 h du matin" },
+    story: {
+      text: "J'ai goûté ce phở un matin de brume, rue Bát Đàn. La patronne servait depuis 4 h du matin, le bouillon fumait plus que le trottoir — et personne ne parlait : on écoutait la soupe. Sa version se transmet de mère en fille depuis trois générations.",
+      place: "Hà Nội, mars 2026",
+    },
+    photo: {
+      caption: "premier bol, avant même d'avoir posé le sac",
+      imageNote: "bol de phở, baguettes, herbes",
+    },
+    postcard: {
+      alt: "La tour de la Tortue au milieu du lac Hoàn Kiếm, dans la brume du matin",
+      caption: "la brume de mon premier matin",
+      printed: "HÀ NỘI — Le lac Hoàn Kiếm",
+    },
+    cuts: { beef: { what: "le bœuf" }, scallion: { what: "la ciboule" } },
+    ingredients: {
+      broth: {
+        title: "Pour le bouillon",
+        note: "À lancer la veille — il ne doit jamais bouillir, seulement frémir.",
+        items: {
+          onion: { prep: "à griller à sec" },
+          ginger: { prep: "coupé en deux" },
+          "black-cardamom": {
+            prep: "écrasée",
+            comment: "le fumé du bouillon de Hanoï",
+            alternatives: {
+              "green-cardamom": {
+                prep: "écrasées",
+                comment: "le fumé en moins, plus floral",
+                rewrites: [{ from: "la cardamome noire", to: "la cardamome verte" }],
+              },
+            },
+          },
+          "fish-sauce": {
+            comment: "le sel profond du bouillon",
+            alternatives: { "soy-sauce": soyForFish("au nuoc-mâm", "à la sauce soja claire") },
+          },
+        },
+      },
+      bowls: {
+        title: "Pour les bols",
+        items: {
+          "beef-shank": { prep: "à trancher fin" },
+          egg: { prep: "pour le bò tái" },
+          scallion: { prep: "émincées" },
+        },
+      },
+      garnishes: {
+        title: "Pour le service",
+        note: "Tout arrive cru sur la table, chacun compose son bol.",
+        items: {
+          "thai-basil": {
+            comment: "anisé, le parfum du Nord",
+            alternatives: { mint: { comment: "plus fraîche, moins anisée" } },
+          },
+          lime: { prep: "en quartiers" },
+          "birds-eye-chili": {
+            comment: "le piquant de Hanoï",
+            alternatives: {
+              chili: {
+                name: "piment rouge long",
+                prep: "épépiné",
+                label: "Plus doux",
+                comment: "juste une chaleur",
+              },
+              "cayenne-pepper": { label: "Plus fort", comment: "une chaleur qui dure" },
+            },
+          },
+        },
+      },
+      "hot-sauce": {
+        title: "Pour la sauce piquante",
+        note: "Les puristes de Hanoï s'en passent — c'est une habitude du Sud.",
+      },
+    },
+    steps: {
+      broth: {
+        title: "Le bouillon",
+        body: "Fais [[dry-toast|griller à sec]] oignons et gingembre coupés en deux, jusqu'à ce qu'ils noircissent légèrement. Ajoute-les à l'eau avec les os, [[star-anise|l'anis étoilé]], [[cinnamon-stick|la cannelle]] et [[black-cardamom|la cardamome noire]]. Trois heures de [[simmer|frémissement]], pas une ébullition.",
+        cook: { timer: { label: "3 h" }, tip: phoTip },
+      },
+      skim: {
+        title: "L'écume",
+        body: "[[skim|Écume]] régulièrement : un bouillon de phở se juge à sa clarté. Sale [[fish-sauce|au nuoc-mâm]] en fin de cuisson seulement.",
+      },
+      noodles: {
+        title: "Les nouilles",
+        body: "Trente secondes dans l'eau bouillante pour [[blanch|blanchir]] les bánh phở, pas plus, une portion à la fois dans le [[noodle-basket|vợt trụng]]. Égoutte et répartis dans les bols chauds.",
+        cook: { timer: { label: "30 s" } },
+      },
+      assembly: {
+        title: "Le dressage",
+        body: "Tranches de bœuf cru [[slice-against-grain|taillées contre le fil]], posées sur les nouilles — le bouillon brûlant les saisit. [[scallion|Ciboule]] [[slice-thin|émincée]], [[cilantro|coriandre]], citron vert{{garlic-vinegar|, un filet de [[garlic-vinegar|dấm tỏi]] si tu en as}}, et sers sans attendre.",
+      },
+      "hot-sauce": {
+        title: "La sauce piquante",
+        body: "Mélange la sauce hoisin et la sriracha, une coupelle par convive : chacun y trempe sa viande.",
+      },
+    },
+    tip: phoTip,
+    equipment: {
+      stockpot: {
+        name: "Grande marmite, 8 l environ",
+        fallback:
+          "Si tu n'en as pas, prends ta plus grande cocotte et rajoute de l'eau chaude en cours de cuisson.",
+      },
+      "cast-iron-pan": {
+        name: "Poêle en fonte, pour griller oignons et gingembre",
+        fallback:
+          "Si tu n'en as pas, passe-les directement sur la flamme du gaz, ou sous le gril du four.",
+      },
+      "fine-strainer": {
+        name: "Passoire fine",
+        fallback: "Si tu n'en as pas, tapisse une passoire ordinaire d'un linge propre.",
+      },
+      "noodle-basket": {
+        name: "Vợt trụng, le panier à nouilles",
+        fallback: "Si tu n'en as pas, une petite passoire à manche fait l'affaire.",
+      },
+      "dipping-bowls": dippingBowls,
+    },
+  },
+
+  /* ===== Phở gà — near: the same bowl, another broth ======================== */
+  "pho-ga": {
+    short: "au poulet",
+    lead: "Le phở des matins sans bœuf — un poulet fermier, un bouillon clair où le gingembre parle plus fort.",
+    difficulty: "difficulté : plus court que le bò, et pas moins bon",
+    place: { label: "Hanoï", note: "rue Lý Quốc Sư, la marmite sent le gingembre" },
+    story: {
+      text: "Rue Lý Quốc Sư, la même aube que rue Bát Đàn, une autre marmite : celle-là sent le gingembre. On y vient les jours où le bœuf a manqué au marché, on y revient pour les feuilles de combava ciselées qui tombent sur le bol au dernier moment.",
+      place: "Hà Nội, mars 2026",
+    },
+    photo: {
+      caption: "deux rues plus loin, le phở gà",
+      imageNote: "bol de phở gà, feuilles de combava",
+    },
+    ingredients: {
+      broth: {
+        note: "Une heure et demie de frémissement suffit — le poulet tient moins longtemps que le bœuf.",
+        items: { chicken: { name: "poulet fermier", prep: "entier, poché puis effiloché" } },
+      },
+      garnishes: { items: { "makrut-lime-leaf": { prep: "ciselées très fin" } } },
+    },
+    steps: {
+      broth: {
+        body: "Fais [[dry-toast|griller à sec]] oignons et gingembre coupés en deux. Mets le poulet entier et les carcasses dans l'eau froide, ajoute-les avec [[star-anise|l'anis étoilé]] et [[cinnamon-stick|la cannelle]]. Une heure et demie de [[simmer|frémissement]] : le poulet doit rester entier.",
+        cook: { timer: { label: "1 h 30" }, tip: chickenTip },
+      },
+      chicken: {
+        title: "Le poulet",
+        body: "Sors le poulet, laisse-le tiédir, puis effiloche la chair à la main. La peau et les os retournent dans la marmite : ils n'ont pas fini leur travail.",
+      },
+      assembly: {
+        body: "Le poulet effiloché sur les nouilles, la [[scallion|ciboule]] [[slice-thin|émincée]], la [[cilantro|coriandre]], les feuilles de combava, le citron vert{{garlic-vinegar|, un filet de [[garlic-vinegar|dấm tỏi]] si tu en as}}, et sers sans attendre.",
+      },
+    },
+    tip: chickenTip,
+    changes: [
+      "Un poulet fermier au lieu des os à moelle et du gîte de bœuf",
+      "Une heure et demie de bouillon au lieu de trois",
+      "Plus de gingembre, pas de cardamome noire",
+      "Des feuilles de combava ciselées au service",
+    ],
+  },
+
+  /* ===== Phở chay — far: another broth, another town, another story ========= */
+  "pho-chay": {
+    short: "végétarien",
+    lead: "Le phở des pagodes : un bouillon de champignons et de radis blanc, du tofu doré, et pas une goutte de nuoc-mâm.",
+    difficulty: "difficulté : tranquille, comme la cour d'une pagode",
+    place: { label: "Huế", note: "pagode Từ Hiếu, le bouillon des moines" },
+    story: {
+      text: "À la pagode Từ Hiếu, on m'a servi un phở sans une once de viande, et j'ai cherché le bœuf pendant trois cuillerées avant de comprendre que le champignon faisait tout le travail. La nonne qui tenait la marmite m'a donné son secret en riant : une pomme, coupée en deux, qui sucre le bouillon sans qu'on la devine.",
+      place: "Huế, avril 2026",
+    },
+    photo: {
+      caption: "chez les moines, la soupe se mange en silence",
+      imageNote: "bol de phở chay, tofu doré",
+    },
+    ingredients: {
+      broth: {
+        title: "Pour le bouillon",
+        note: "Une heure suffit : au-delà, le radis rend le bouillon amer.",
+        items: {
+          daikon: { prep: "en gros tronçons" },
+          shiitake: { prep: "séchés, réhydratés" },
+          apple: { prep: "coupée en deux" },
+          onion: { prep: "à griller à sec" },
+          ginger: { prep: "coupé en deux" },
+          "soy-sauce": { comment: "le sel du bouillon" },
+        },
+      },
+      bowls: { items: { tofu: { note: "ferme", prep: "en tranches, doré à la poêle" } } },
+    },
+    steps: {
+      broth: {
+        title: "Le bouillon",
+        body: "Fais [[dry-toast|griller à sec]] oignons et gingembre. Mets-les dans l'eau froide avec le radis, les carottes, les shiitakés et leur eau de trempage, la pomme, [[star-anise|l'anis étoilé]] et [[cinnamon-stick|la cannelle]]. Une heure de [[simmer|frémissement]], pas plus.",
+        cook: { timer: { label: "1 h" }, tip: vegetableTip },
+      },
+      skim: {
+        body: "[[skim|Écume]] les premières minutes, puis filtre. Sale à la sauce soja en fin de cuisson, goûte, resale s'il le faut.",
+      },
+      tofu: {
+        title: "Le tofu",
+        body: "Éponge le tofu, coupe-le en tranches d'un demi-centimètre et dore-le à la poêle, deux minutes par face, dans un filet d'huile.",
+      },
+      assembly: {
+        body: "Le tofu doré sur les nouilles, la [[scallion|ciboule]] [[slice-thin|émincée]], la [[cilantro|coriandre]], le citron vert{{garlic-vinegar|, un filet de [[garlic-vinegar|dấm tỏi]] si tu en as}}, et le bouillon brûlant par-dessus.",
+      },
+    },
+    tip: vegetableTip,
+    changes: [
+      "Un bouillon de shiitakés, de radis blanc et de pomme au lieu des os",
+      "Du tofu doré au lieu du bœuf",
+      "La sauce soja au lieu du nuoc-mâm",
+      "Un autre lieu : une pagode de Huế",
+    ],
+  },
+
+  /* ===== Phở cuốn — very far: no broth at all, the same noodle ============== */
+  "pho-cuon": {
+    short: "en rouleaux",
+    lead: "Le phở qui a perdu son bouillon : la nouille en grande feuille, roulée sur du bœuf sauté à l'ail, trempée dans une sauce aigre-douce.",
+    difficulty: "difficulté : se roule à table, en bavardant",
+    place: { label: "Ngũ Xã", note: "île de Ngũ Xã, sur le lac Trúc Bạch" },
+    story: {
+      text: "Sur l'île de Ngũ Xã, les cuisinières ont un jour manqué de bouillon et roulé la nouille autour du bœuf. On le raconte comme ça, en tout cas. Ce soir-là, au bord du lac Trúc Bạch, on en a roulé une quarantaine à quatre, et personne n'a regretté la soupe.",
+      place: "Hà Nội, mars 2026",
+    },
+    photo: {
+      caption: "les rouleaux de Ngũ Xã",
+      imageNote: "rouleaux de phở cuốn, sauce à tremper",
+    },
+    ingredients: {
+      rolls: {
+        title: "Pour les rouleaux",
+        items: {
+          "rice-noodle-sheet": { note: "fraîches" },
+          beef: { prep: "en fines lanières" },
+          garlic: { prep: "haché" },
+          "fish-sauce": {
+            comment: "pour mariner le bœuf",
+            alternatives: { "soy-sauce": soyForFish("le nuoc-mâm", "la sauce soja") },
+          },
+          lettuce: { prep: "en feuilles" },
+          mint: { alternatives: { "thai-basil": { comment: "plus anisé" } } },
+        },
+      },
+      "dipping-sauce": {
+        title: "Pour la sauce à tremper",
+        note: "Elle se fait en premier : le sucre a besoin de temps pour fondre.",
+        items: {
+          "fish-sauce": {
+            comment: "la base de la sauce",
+            alternatives: { "soy-sauce": soyForFish("le nuoc-mâm", "la sauce soja") },
+          },
+          lime: { prep: "pressé" },
+          garlic: { prep: "pilé" },
+          "birds-eye-chili": {
+            prep: "émincé",
+            alternatives: { "birds-eye-chili": { label: "Plus fort", comment: "à pleurer" } },
+          },
+        },
+      },
+    },
+    steps: {
+      sauce: {
+        title: "La sauce",
+        body: "Fais fondre le sucre dans l'eau tiède, ajoute [[dipping-sauce:fish-sauce|le nuoc-mâm]], le jus de citron vert, l'ail pilé{{birds-eye-chili| et le piment}}. Goûte : ni trop salée, ni trop sucrée.",
+      },
+      beef: {
+        title: "Le bœuf",
+        body: "Mélange le bœuf avec l'ail haché et [[rolls:fish-sauce|le nuoc-mâm]], laisse mariner dix minutes, puis saisis-le à feu vif dans l'huile, deux minutes à peine : il doit rester rosé.",
+        cook: { timer: { label: "10 min" } },
+      },
+      roll: {
+        title: "Les rouleaux",
+        body: "Déplie une feuille de nouille, pose une feuille de laitue, quelques brins d'herbes et une cuillerée de bœuf, puis roule serré, sans replier les côtés.",
+      },
+      serve: {
+        title: "À table",
+        body: "Dresse les rouleaux côte à côte, la sauce dans des coupelles : chacun y trempe le sien, et on recommence.",
+      },
+    },
+    tip: "Les feuilles se déchirent froides : passe-les dix secondes à la vapeur avant de rouler.",
+    equipment: {
+      wok: {
+        name: "Poêle ou wok",
+        fallback: "Si tu n'en as pas, la plus grande poêle de la cuisine.",
+      },
+      "dipping-bowls": dippingBowls,
+    },
+    changes: [
+      "Pas de bouillon : la nouille reste en feuille, roulée",
+      "Du bœuf sauté à l'ail au lieu du bœuf cru",
+      "Une sauce à tremper au nuoc-mâm",
+      "Un autre lieu : l'île de Ngũ Xã, sur le lac Trúc Bạch",
+    ],
+  },
+} satisfies RecipePageTexts;

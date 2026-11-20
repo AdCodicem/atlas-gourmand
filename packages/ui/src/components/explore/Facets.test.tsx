@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { I18nextProvider } from "react-i18next";
+import { createUiI18n } from "../../i18n/i18n";
 import { FacetOptions } from "./FacetOptions";
 import { FacetTree, type FacetTreeItem } from "./FacetTree";
 import { FacetPanel } from "./FacetPanel";
@@ -326,5 +328,148 @@ describe("TermFacet", () => {
     await user.type(screen.getByRole("textbox"), "citr");
     expect(screen.getByRole("button", { name: /citron vert/ })).toHaveTextContent("4");
     expect(screen.getByRole("button", { name: /^avec citron\W+5/ })).toHaveTextContent("5");
+  });
+});
+
+describe("the search's parts in English", () => {
+  const english = (ui: ReactNode) =>
+    render(<I18nextProvider i18n={createUiI18n("en")}>{ui}</I18nextProvider>);
+
+  it("FacetOptions reads counts, groups and hints in English", () => {
+    english(
+      <FacetOptions
+        label="Time"
+        groups={[
+          {
+            id: "active",
+            title: "Hands-on",
+            hint: "The time you’re busy.",
+            options: [{ value: "45", label: "Under 45 min", count: 1 }],
+          },
+        ]}
+        selected={[]}
+        onToggle={() => {}}
+      />,
+    );
+    expect(screen.getByRole("group", { name: "Time: Hands-on" })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: /^Under 45 min\W+1 result$/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "About: Hands-on" })).toHaveAccessibleDescription(
+      "The time you’re busy.",
+    );
+  });
+
+  it("FacetOptions says so when every value has folded", () => {
+    english(
+      <FacetOptions
+        label="Cost"
+        options={[{ value: "1", label: "Cheap", count: 0 }]}
+        selected={[]}
+        onToggle={() => {}}
+      />,
+    );
+    expect(screen.getByText("Nothing else here with your other choices.")).toBeInTheDocument();
+  });
+
+  it("FacetTree unfolds in English", () => {
+    english(
+      <FacetTree
+        label="Country and region"
+        items={[
+          {
+            value: "k:TH",
+            label: "Thailand",
+            count: 2,
+            children: [{ value: "r:TH|Isan", label: "Isan", count: 2 }],
+          },
+        ]}
+        selected={[]}
+        onChange={() => {}}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Expand Thailand" })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: /^Thailand\W+2 results$/ })).toBeInTheDocument();
+  });
+
+  it("FacetPanel badges and clears in English", () => {
+    english(<FacetPanel title="Cost" selected={2} onClear={() => {}} />);
+    expect(screen.getByRole("button", { name: /^Cost\W+2 chosen$/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Clear “Cost”" })).toHaveTextContent("Clear");
+  });
+
+  it("ActiveFilters joins with OR and AND", () => {
+    english(
+      <ActiveFilters
+        groups={[
+          {
+            id: "type",
+            label: "On the menu",
+            filters: [
+              { id: "soup", label: "Soup", onRemove: () => {} },
+              { id: "main", label: "Main", onRemove: () => {} },
+            ],
+          },
+          {
+            id: "diet",
+            label: "Diet",
+            join: "and",
+            filters: [
+              { id: "veg", label: "Vegetarian", onRemove: () => {} },
+              { id: "gf", label: "Gluten-free", onRemove: () => {} },
+            ],
+          },
+        ]}
+        onClearAll={() => {}}
+      />,
+    );
+    expect(screen.getByRole("group", { name: "Active filters" })).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("group", { name: "On the menu" })).getByText("OR"),
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("group", { name: "Diet" })).getByText("AND"),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Remove the filter “Soup”" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Clear all" })).toBeInTheDocument();
+  });
+
+  it("SortMenu names itself in English", () => {
+    english(
+      <SortMenu options={[{ value: "quick", label: "Speed" }]} value="quick" onChange={() => {}} />,
+    );
+    expect(screen.getByRole("button", { name: "Sort Speed" })).toBeInTheDocument();
+  });
+
+  it("TermFacet writes each term as one English phrase", async () => {
+    const user = userEvent.setup();
+    function Picker() {
+      const [chosen, setChosen] = useState<TermChoice[]>([]);
+      return (
+        <TermFacet
+          label="Ingredients"
+          options={[
+            { value: "lime", label: "lime" },
+            { value: "pork", label: "pork" },
+            { value: "beef", label: "beef" },
+          ]}
+          chosen={chosen}
+          onChange={setChosen}
+          countOf={() => 5}
+          suggestions={[{ value: "beef", label: "beef", count: 3 }]}
+        />
+      );
+    }
+    english(<Picker />);
+    expect(screen.getByRole("group", { name: "With or without" })).toBeInTheDocument();
+    expect(screen.getByText("In these recipes")).toBeInTheDocument();
+    // « with » is said, not shown, before the suggestion
+    expect(screen.getByRole("button", { name: /^with\s*beef\W+3 results$/ })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Without" }));
+    await user.type(screen.getByRole("textbox", { name: "An ingredient to avoid…" }), "li");
+    expect(screen.getByRole("button", { name: /^without lime\W+5 results$/ })).toBeInTheDocument();
+    await user.keyboard("{Enter}");
+    expect(screen.getByRole("group", { name: "Ingredients chosen" })).toHaveTextContent(
+      "without lime",
+    );
+    expect(screen.getByRole("button", { name: "Remove “without lime”" })).toBeInTheDocument();
   });
 });

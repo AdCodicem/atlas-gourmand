@@ -1,7 +1,11 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import {
   IconAccessible,
   IconAdjustmentsHorizontal,
+  IconCheck,
+  IconChevronDown,
+  IconLanguage,
   IconMenu2,
   IconSearch,
   IconX,
@@ -11,10 +15,13 @@ import {
   BasketButton,
   DEFAULT_DISPLAY,
   isFullyAccessible,
+  LANGS,
   type DisplayPrefs,
+  type Lang,
 } from "@atlas-gourmand/ui";
+import { LANGUAGE_NAMES, useLang } from "../i18n";
 import { Icon } from "../icons";
-import { hrefOf, SiteLink } from "./routes";
+import { hrefOf, SiteLink, useHref, type Route } from "./routes";
 import s from "./site.module.css";
 
 // « shopping » has no menu entry: the shopping page is reached from the basket's drawer;
@@ -34,15 +41,15 @@ export type ScreenId =
 /** A screen the menu leads to — a recipe and the cooking mode are reached from their pages. */
 type MenuScreen = Exclude<ScreenId, "recipe" | "cook">;
 
-const ITEMS: Array<[MenuScreen, string]> = [
-  ["home", "Accueil"],
-  ["map", "Carte"],
-  ["explore", "Explorer"],
-  ["encyclopedia", "L'encyclopédie"],
+const ITEMS = [
+  "home",
+  "map",
+  "explore",
+  "encyclopedia",
   // no « Recherche »: the magnifier is the way in, its field ending on « Recherche avancée »
-  ["convert", "Conversions"],
-  ["profile", "Ton carnet"],
-];
+  "convert",
+  "profile",
+] as const satisfies MenuScreen[];
 
 /** The magnifier that unfolds the header's search field. */
 const SEARCH_TOGGLE_ID = "ag-search-toggle";
@@ -61,6 +68,7 @@ export interface HeaderSearchSlot {
 
 export function Header({
   active,
+  route,
   basketCount,
   basketOpen,
   onBasket,
@@ -69,6 +77,8 @@ export function Header({
   onDisplay,
 }: {
   active: ScreenId;
+  /** The page shown — the language switcher leads to the same page in the other language */
+  route: Route;
   /** Lines in the shopping list — the basket's dot */
   basketCount: number;
   basketOpen: boolean;
@@ -80,6 +90,8 @@ export function Header({
   display: DisplayPrefs;
   onDisplay: (prefs: DisplayPrefs) => void;
 }) {
+  const { t } = useTranslation();
+  const href = useHref();
   // All four on: pressed; some of them (set in the profile): half-pressed. A press turns them all
   // on, or all off once they all are.
   const allOn = isFullyAccessible(display);
@@ -101,6 +113,8 @@ export function Header({
   // could land after a navigation and steal the new heading's focus. Stable, so it runs once.
   const focusOnMount = useCallback((el: HTMLButtonElement | null) => el?.focus(), []);
   const closeSearch = () => setSearchMode("returning");
+  /** The field has served (a pick, Enter): it folds away, the focus goes with the navigation. */
+  const doneSearching = () => setSearchMode("closed");
 
   // The menu also closes on Escape, like the basket's drawer.
   useEffect(() => {
@@ -119,7 +133,7 @@ export function Header({
   };
   /** The menu's address for a screen — the encyclopedia's lands on the tab last read. */
   const hrefFor = (id: MenuScreen) =>
-    hrefOf(id === "encyclopedia" ? { screen: "encyclopedia" } : { screen: id });
+    href(id === "encyclopedia" ? { screen: "encyclopedia" } : { screen: id });
 
   return (
     <header className={s.header}>
@@ -132,19 +146,19 @@ export function Header({
           onClick={leave}
         >
           <span className={s.brandName}>Atlas Gourmand</span>
-          <span className={s.brandTag}>carnet de recettes du monde</span>
+          <span className={s.brandTag}>{t("brand.tagline")}</span>
         </SiteLink>
         {searching ? (
           <div className={s.headerSearch} role="search">
             {search({
-              onDone: () => setSearchMode("closed"),
+              onDone: doneSearching,
               onClose: closeSearch,
               autoFocus: true,
             })}
           </div>
         ) : (
-          <nav className={s.nav} aria-label="Menu principal">
-            {ITEMS.map(([id, label]) => (
+          <nav className={s.nav} aria-label={t("menu.label")}>
+            {ITEMS.map((id) => (
               <SiteLink
                 key={id}
                 className={`${s.navLink}${active === id ? ` ${s.navLinkOn}` : ""}`}
@@ -152,17 +166,18 @@ export function Header({
                 href={hrefFor(id)}
                 onClick={leave}
               >
-                {label}
+                {t(`menu.${id}`)}
               </SiteLink>
             ))}
           </nav>
         )}
+        <LanguageMenu route={route} onPick={leave} />
         <button
           type="button"
           className={`${s.displayToggle}${someOn ? ` ${s.displayToggleOn}` : ""}`}
           aria-pressed={displayPressed}
-          aria-label="Affichage accessible"
-          title="Affichage accessible"
+          aria-label={t("display.label")}
+          title={t("display.label")}
           onClick={flipDisplay}
         >
           <Icon icon={IconAccessible} size={22} />
@@ -173,7 +188,7 @@ export function Header({
             ref={searchMode === "returning" ? focusOnMount : undefined}
             type="button"
             className={`${s.searchToggle}${active === "search" ? ` ${s.searchToggleOn}` : ""}`}
-            aria-label="Rechercher"
+            aria-label={t("search.open")}
             onClick={() => {
               setOpen(false);
               setSearchMode("open");
@@ -200,7 +215,7 @@ export function Header({
           className={s.burger}
           aria-expanded={open}
           aria-controls="ag-nav-drawer"
-          aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
+          aria-label={open ? t("menu.close") : t("menu.open")}
           onClick={() => setOpen((o) => !o)}
         >
           <Icon icon={open ? IconX : IconMenu2} size={22} />
@@ -217,11 +232,11 @@ export function Header({
               onClick={leave}
             >
               <Icon icon={IconAdjustmentsHorizontal} size={20} />
-              Recherche avancée
+              {t("menu.advancedSearch")}
             </SiteLink>
           </div>
-          <nav className={s.container} aria-label="Menu principal">
-            {ITEMS.map(([id, label]) => (
+          <nav className={s.container} aria-label={t("menu.label")}>
+            {ITEMS.map((id) => (
               <SiteLink
                 key={id}
                 className={`${s.drawerLink}${active === id ? ` ${s.drawerLinkOn}` : ""}`}
@@ -229,7 +244,7 @@ export function Header({
                 href={hrefFor(id)}
                 onClick={leave}
               >
-                {label}
+                {t(`menu.${id}`)}
               </SiteLink>
             ))}
           </nav>
@@ -241,11 +256,12 @@ export function Header({
               onClick={flipDisplay}
             >
               <Icon icon={IconAccessible} size={20} />
-              Affichage accessible
+              {t("display.label")}
               <span className={s.drawerState} aria-hidden="true">
-                {allOn ? "activé" : someOn ? "en partie" : "désactivé"}
+                {allOn ? t("display.on") : someOn ? t("display.partly") : t("display.off")}
               </span>
             </button>
+            <DrawerLanguages route={route} onPick={leave} />
           </div>
         </div>
       )}
@@ -253,13 +269,167 @@ export function Header({
   );
 }
 
+/**
+ * The language switcher, from 1024: the code of the language being read, in small capitals, before
+ * the accessible display's switch. It folds out a little card with each language written in itself,
+ * the one being read ticked; each is a link to the same page in that language. Escape or a press
+ * outside folds it, Escape putting the focus back on its button.
+ */
+function LanguageMenu({ route, onPick }: { route: Route; onPick: () => void }) {
+  const { t } = useTranslation();
+  const lang = useLang();
+  const [open, setOpen] = useState(false);
+  const menuId = useId();
+  const wrap = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      button.current?.focus();
+    };
+    const onPress = (e: PointerEvent) => {
+      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPress);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPress);
+    };
+  }, [open]);
+  return (
+    <div ref={wrap} className={s.langWrap}>
+      <button
+        ref={button}
+        type="button"
+        className={s.langToggle}
+        aria-expanded={open}
+        aria-controls={menuId}
+        // The name begins with what the button shows, the code (WCAG 2.5.3).
+        aria-label={t("language.current", {
+          code: lang.toLocaleUpperCase(lang),
+          name: LANGUAGE_NAMES[lang],
+        })}
+        title={t("language.label")}
+        onClick={() => setOpen((o) => !o)}
+      >
+        {lang.toLocaleUpperCase(lang)}
+        <span className={s.langChevron} aria-hidden="true">
+          <Icon icon={IconChevronDown} size={16} />
+        </span>
+      </button>
+      <ul id={menuId} className={s.langMenu} hidden={!open} role="list">
+        {LANGS.map((l) => (
+          <li key={l}>
+            <LanguageLink
+              lang={l}
+              current={l === lang}
+              route={route}
+              className={s.langOption}
+              onClick={() => {
+                setOpen(false);
+                onPick();
+              }}
+            >
+              <span className={s.langCode} aria-hidden="true">
+                {l.toLocaleUpperCase(l)}
+              </span>
+            </LanguageLink>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Below 1024, in the burger menu under « Affichage accessible »: a line that folds the languages out. */
+function DrawerLanguages({ route, onPick }: { route: Route; onPick: () => void }) {
+  const { t } = useTranslation();
+  const lang = useLang();
+  const [open, setOpen] = useState(false);
+  const listId = useId();
+  return (
+    <>
+      <button
+        type="button"
+        className={`${s.drawerLink} ${s.drawerFilters}`}
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <Icon icon={IconLanguage} size={20} />
+        {t("language.label")}
+        <span className={s.drawerState}>
+          <span lang={lang}>{LANGUAGE_NAMES[lang]}</span>
+          <span className={s.langChevron} data-open={open || undefined} aria-hidden="true">
+            <Icon icon={IconChevronDown} size={16} />
+          </span>
+        </span>
+      </button>
+      <ul id={listId} className={s.drawerLangs} hidden={!open} role="list">
+        {LANGS.map((l) => (
+          <li key={l}>
+            <LanguageLink
+              lang={l}
+              current={l === lang}
+              route={route}
+              className={s.drawerLang}
+              onClick={onPick}
+            />
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+/** A language, written in itself, linking to the same page in it — ticked when it is the one read. */
+function LanguageLink({
+  lang,
+  current,
+  route,
+  className,
+  onClick,
+  children,
+}: {
+  lang: Lang;
+  current: boolean;
+  route: Route;
+  className: string;
+  onClick: () => void;
+  children?: ReactNode;
+}) {
+  return (
+    <SiteLink
+      className={className}
+      href={hrefOf(route, lang)}
+      hrefLang={lang}
+      lang={lang}
+      aria-current={current ? "true" : undefined}
+      onClick={onClick}
+    >
+      <span className={s.langTick} aria-hidden="true">
+        {current && <Icon icon={IconCheck} size={16} />}
+      </span>
+      {LANGUAGE_NAMES[lang]}
+      {children}
+    </SiteLink>
+  );
+}
+
+/** The footer's copyright — a sign and a year, the same in every language. */
+const COPYRIGHT = "© 2026";
+
 export function Footer() {
+  const { t } = useTranslation();
   return (
     <footer className={s.footer}>
       <div className={`${s.container} ${s.footerBar}`}>
         <span className={s.footerName}>Atlas Gourmand</span>
-        <span className={s.footerLine}>Chaque recette est un visa pour ailleurs.</span>
-        <span className={s.footerCopy}>© 2026</span>
+        <span className={s.footerLine}>{t("footer.line")}</span>
+        <span className={s.footerCopy}>{COPYRIGHT}</span>
       </div>
     </footer>
   );

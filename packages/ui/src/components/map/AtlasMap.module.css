@@ -204,6 +204,17 @@
   left: calc(100% + 15px);
 }
 
+/* The dish's own name, under the label in the same hand, smaller: its script upright, the
+   romanization in italics. */
+.tagNative {
+  display: block;
+  font-size: 0.82em;
+  -webkit-text-stroke: 0;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* The recipe count is in the same hand, but with a lighter stroke: it
    counts, it doesn't name. */
 .count {

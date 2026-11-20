@@ -1,4 +1,5 @@
 import { useId, type MouseEvent, type ReactNode } from "react";
+import { useUiTranslation } from "../../i18n/i18n";
 import styles from "./InfoTip.module.css";
 
 /**
@@ -15,6 +16,7 @@ export interface InfoTipProps {
 
 export function InfoTip({ about, children }: InfoTipProps) {
   const id = useId();
+  const { t } = useUiTranslation();
   const stop = (e: MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -24,7 +26,7 @@ export function InfoTip({ about, children }: InfoTipProps) {
       <button
         type="button"
         className={styles.sign}
-        aria-label={`À propos de : ${about}`}
+        aria-label={t("infoTip.about", { about })}
         aria-describedby={id}
         onClick={stop}
       >

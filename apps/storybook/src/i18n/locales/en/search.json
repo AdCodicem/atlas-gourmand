@@ -1,0 +1,79 @@
+{
+  "title": "Where are we headed today?",
+  "field": {
+    "label": "Search",
+    "placeholder": "A dish, a country, an ingredient…"
+  },
+  "header": {
+    "label": "Search for a recipe",
+    "close": "Close the search"
+  },
+  "aside": {
+    "label": "Refine the search",
+    "title": "Refine"
+  },
+  "clearAll": "Clear all",
+  "results": {
+    "label": "Results",
+    "found_one": "{{count}} recipe found",
+    "found_other": "{{count}} recipes found",
+    "none": "No recipes found",
+    "grouped": "{{dishes}} · {{recipes}}"
+  },
+  "count": {
+    "recipes_one": "{{count}} recipe",
+    "recipes_other": "{{count}} recipes",
+    "dishes_one": "{{count}} dish",
+    "dishes_other": "{{count}} dishes"
+  },
+  "group": "Group variations together",
+  "filters": {
+    "button": "Filters",
+    "buttonCount": "Filters ({{n}})",
+    "title": "Filters",
+    "chosen_one": "{{count}} chosen",
+    "chosen_other": "{{count}} chosen",
+    "close": "Close the filters",
+    "none": "No recipes",
+    "show_one": "See the recipe",
+    "show_other": "See the {{count}} recipes"
+  },
+  "hints": {
+    "active": "The time you’re actually at work. The rest simmers, marinates or rests on its own.",
+    "spice": "Chiles set out separately on the table don’t count.",
+    "season": "A year-round recipe goes with every season.",
+    "journalNew": "No stamp from this country in your passport."
+  },
+  "map": {
+    "places": "Map: {{places}}",
+    "world": "Map: the whole world"
+  },
+  "encyclopedia": {
+    "title": "In the encyclopedia"
+  },
+  "zero": {
+    "lead": "No recipe checks all those boxes… yet.",
+    "text": "One filter fewer, and the road opens up again:",
+    "relax_one": "Remove “{{label}}” · {{count}} recipe",
+    "relax_other": "Remove “{{label}}” · {{count}} recipes",
+    "clear": "Clear everything and start over"
+  },
+  "card": {
+    "kicker": "A variation of <dish>{{dish}}</dish>"
+  },
+  "family": {
+    "declinations_one": "One variation",
+    "declinations_other": "{{count}} variations"
+  },
+  "meta": {
+    "label": "{{label}}: ",
+    "cost": "Cost: {{cost}}",
+    "spice": "Heat: {{spice}}"
+  },
+  "suggest": {
+    "ingredient": "Ingredient",
+    "recipe": "Recipe",
+    "without": "without",
+    "withoutLabel": "without {{label}}"
+  }
+}

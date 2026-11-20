@@ -1,0 +1,124 @@
+{
+  "tabs": {
+    "label": "The encyclopedia",
+    "ingredients": "Ingredients",
+    "utensils": "Utensils",
+    "gestures": "Techniques"
+  },
+  "index": {
+    "title": "The encyclopedia",
+    "lead": "What the journal’s recipes call for, seen up close: where it comes from, how to use it, where to find it.",
+    "filter": {
+      "ingredients": "Type",
+      "utensils": "Use"
+    }
+  },
+  "sketch": "[sketch: {{subject}}]",
+  "sheet": {
+    "geography": "Geography",
+    "names": "Its names"
+  },
+  "usedIn": {
+    "label": "In the journal",
+    "listWith": "Recipes with {{of}}",
+    "list": "Recipes {{which}}",
+    "previous": "Previous recipe",
+    "next": "Next recipe",
+    "position": "Recipe {{current}} of {{total}}",
+    "seeAllWith_one": "Find more recipes with {{of}}",
+    "seeAllWith_other": "See the {{count}} recipes with {{of}}",
+    "seeAll_one": "Find more recipes {{which}}",
+    "seeAll_other": "See the {{count}} recipes {{which}}"
+  },
+  "buy": {
+    "title": "Where to find it",
+    "where": "In stores"
+  },
+  "ingredient": {
+    "reference": "No. {{number}}",
+    "record": {
+      "family": "Family",
+      "determined": "Det.",
+      "localName": "Local name",
+      "place": "Place",
+      "date": "Date"
+    },
+    "botany": {
+      "title": "Botany",
+      "species": "Species",
+      "habit": "Habit",
+      "part": "Part eaten"
+    },
+    "making": {
+      "title": "Origin and making",
+      "making": "How it’s made"
+    },
+    "kitchen": {
+      "title": "In the kitchen",
+      "taste": "Flavor",
+      "uses": "Uses",
+      "substitute": "If you don’t have any"
+    },
+    "practice": {
+      "title": "In practice",
+      "season": "Season",
+      "choose": "Choosing",
+      "keep": "Storing"
+    }
+  },
+  "add": {
+    "title": "Put it on your shopping list",
+    "quantity": "Quantity",
+    "unit": "Unit",
+    "submit": "Add to your list",
+    "hint": "It adds to what your recipes have already put there.",
+    "doneUnit": "Added: {{qty}} {{unit}} of {{name}}.",
+    "donePieces": "Added: {{qty}} {{name}}."
+  },
+  "utensil": {
+    "reference": "Object no. {{number}}",
+    "record": {
+      "object": "Object",
+      "provenance": "Provenance",
+      "materials": "Materials",
+      "acquired": "Acquired",
+      "state": "Condition"
+    },
+    "history": {
+      "title": "History",
+      "origin": "Origin"
+    },
+    "gesture": {
+      "title": "How to use it",
+      "materials": "Materials"
+    },
+    "care": {
+      "title": "Care",
+      "before": "Before",
+      "after": "After",
+      "store": "Storing"
+    },
+    "fallback": "If you don’t have one"
+  },
+  "gestures": {
+    "anchors": "Jump to an action",
+    "plate": {
+      "title": "The plate of cuts",
+      "scale": "life size: one square, 5 mm"
+    }
+  },
+  "technique": {
+    "eyebrow": "{{family}} · technique no. {{number}}",
+    "reference": "Technique no. {{number}}",
+    "lifeSize": "life size · one square, 5 mm",
+    "record": {
+      "measure": "Measure",
+      "tool": "Tool",
+      "learned": "Learned"
+    },
+    "gesture": "How it’s done",
+    "trap": "The pitfall",
+    "tools": "The tools",
+    "names": "Elsewhere they say"
+  }
+}

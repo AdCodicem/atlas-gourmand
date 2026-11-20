@@ -1,4 +1,5 @@
 import { useEffect, useRef, type KeyboardEvent, type SyntheticEvent } from "react";
+import { useUiTranslation } from "../../i18n/i18n";
 import { ShoppingList, type ShoppingListProps } from "./ShoppingList";
 import styles from "./BasketDrawer.module.css";
 
@@ -24,7 +25,7 @@ export interface BasketDrawerProps extends Omit<ShoppingListProps, "style"> {
   onClose: () => void;
   /** The dialog's id, for the basket button's `aria-controls` */
   id?: string;
-  /** The cross's accessible name, default « Fermer la liste » */
+  /** The cross's accessible name, default « Fermer la liste » (the catalog's `basketDrawer.close`) */
   closeLabel?: string;
   /**
    * Puts « Faire les courses » under the title: the parent puts the drawer away and opens the
@@ -37,12 +38,14 @@ export function BasketDrawer({
   open,
   onClose,
   id,
-  closeLabel = "Fermer la liste",
+  closeLabel,
   onShop,
-  title = "Liste de courses",
+  title: titleProp,
   ...list
 }: BasketDrawerProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  const { t } = useUiTranslation();
+  const title = titleProp ?? t("shoppingList.title");
 
   // A dialog element opens and closes through its own methods. Where it has none (an
   // older browser, a test DOM), the attribute does — without the top layer and the trap.
@@ -106,7 +109,12 @@ export function BasketDrawer({
     >
       <div className={styles.panel}>
         <div className={styles.bar}>
-          <button type="button" className={styles.close} aria-label={closeLabel} onClick={onClose}>
+          <button
+            type="button"
+            className={styles.close}
+            aria-label={closeLabel ?? t("basketDrawer.close")}
+            onClick={onClose}
+          >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M18 6l-12 12" />
               <path d="M6 6l12 12" />
@@ -116,8 +124,8 @@ export function BasketDrawer({
         {open && onShop && (
           <button type="button" className={styles.shop} onClick={onShop}>
             <span className={styles.shopText}>
-              <span className={styles.shopTitle}>Faire les courses</span>
-              <span className={styles.shopHint}>rayon par rayon, dans l'ordre de ton magasin</span>
+              <span className={styles.shopTitle}>{t("basketDrawer.shop")}</span>
+              <span className={styles.shopHint}>{t("basketDrawer.shopHint")}</span>
             </span>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M5 12l14 0" />

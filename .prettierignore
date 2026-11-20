@@ -2,3 +2,4 @@ node_modules
 dist
 storybook-static
 pnpm-lock.yaml
+**/__snapshots__

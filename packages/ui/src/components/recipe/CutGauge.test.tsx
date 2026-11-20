@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { CUT_MM, CutGauge, cutGaugeSize, formatCutMeasure } from "./CutGauge";
+import { I18nextProvider } from "react-i18next";
+import { grammarOf } from "../../i18n/grammar";
+import { createUiI18n } from "../../i18n/i18n";
+import { CUT_MM, CutGauge, cutGaugeSize, formatCutMeasure, formatCutRange } from "./CutGauge";
 
 describe("formatCutMeasure", () => {
   it("writes a range by its upper bound, approximate, and a fixed value as is", () => {
@@ -70,5 +73,52 @@ describe("CutGauge", () => {
       dimensions: false,
     });
     expect(wide.width).toBeGreaterThan(steep.width);
+  });
+});
+
+describe("formatCutRange", () => {
+  it("writes both bounds in the upper one's unit — « 1 à 2 mm »", () => {
+    expect(formatCutRange([1, 2])).toBe("1 à 2 mm");
+    expect(formatCutRange([5, 15])).toBe("0,5 à 1,5 cm");
+    expect(formatCutRange(10)).toBe("1 cm");
+  });
+});
+
+describe("CutGauge — in English", () => {
+  const en = grammarOf("en");
+
+  it("writes a measure with a decimal point, a range with an en dash", () => {
+    expect(formatCutMeasure([10, 15], en)).toBe("≈ 1.5 cm");
+    expect(formatCutMeasure(1.5, en)).toBe("1.5 mm");
+    expect(formatCutRange([1, 2], en)).toBe("1–2 mm");
+    expect(formatCutRange([40, 50], en)).toBe("4–5 cm");
+  });
+
+  it("is an image named in English, and names its views in English", () => {
+    const { container } = render(
+      <I18nextProvider i18n={createUiI18n("en")}>
+        <CutGauge shape="stick" section={[1, 2]} length={[40, 50]} />
+        <CutGauge shape="bevel" section={[10, 15]} length={[20, 30]} angle={45} />
+        <CutGauge shape="plate" section={10} thickness={[1, 2]} />
+      </I18nextProvider>,
+    );
+    expect(
+      screen.getByRole("img", { name: "Stick: cross-section ≈ 2 mm, length ≈ 5 cm" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", {
+        name: "Bias-cut piece: thickness ≈ 1.5 cm, length ≈ 3 cm, faces cut at 45°",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: "Thin square: side 1 cm, thickness ≈ 2 mm" }),
+    ).toBeInTheDocument();
+    const texts = [...container.querySelectorAll("text")].map((t) => t.textContent);
+    expect(texts).toEqual(expect.arrayContaining(["face", "side", "edge", "≈ 1.5 cm"]));
+  });
+
+  it("draws the same size in both languages: the dimensions are as long", () => {
+    const props = { shape: "stick", section: [10, 15], length: [40, 50] } as const;
+    expect(cutGaugeSize(props, en)).toEqual(cutGaugeSize(props));
   });
 });

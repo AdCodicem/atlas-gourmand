@@ -1,32 +1,39 @@
 import { useId, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Card,
   convert,
   formatConversion,
-  MEASURE_UNITS,
+  measureName,
   UnitConverter,
+  type Grammar,
   type MeasureUnit,
 } from "@atlas-gourmand/ui";
-import { pantry } from "./data";
+import { useGrammar } from "../i18n";
+import { useContent } from "./content";
 import s from "./site.module.css";
 
+type ConvertOptions = Parameters<typeof convert>[3];
+
 /** One conversion as a table cell writes it: « ≈ 200 ml », « 125 g ». */
-function cell(qty: number, from: string, to: string, opts?: Parameters<typeof convert>[3]) {
-  const c = convert(qty, from, to, opts);
+function cell(qty: number, from: string, to: string, grammar: Grammar, opts?: ConvertOptions) {
+  const c = convert(qty, from, to, opts, grammar);
   if (!c.ok) return "—";
   return `${c.approx ? "≈ " : ""}${formatConversion(c.parts)}`;
 }
 /** Without the « ≈ »: for a column whose heading already says it's approximate. */
-function bare(qty: number, from: string, to: string, opts?: Parameters<typeof convert>[3]) {
-  const c = convert(qty, from, to, opts);
+function bare(qty: number, from: string, to: string, grammar: Grammar, opts?: ConvertOptions) {
+  const c = convert(qty, from, to, opts, grammar);
   return c.ok ? formatConversion(c.parts) : "—";
 }
 /** The number alone, for a column whose heading names the unit: « 175 », « 6-7 », « ½ ». */
-function reading(qty: number, from: string, to: string) {
-  const c = convert(qty, from, to);
+function reading(qty: number, from: string, to: string, grammar: Grammar) {
+  const c = convert(qty, from, to, {}, grammar);
   return c.ok ? c.parts[0].qty : "—";
 }
-const sentence = (t: string) => t.charAt(0).toLocaleUpperCase("fr") + t.slice(1);
+/** A name opening a table row: its first letter in capitals, as the reader's language writes it. */
+const sentence = (text: string, grammar: Grammar) =>
+  text.charAt(0).toLocaleUpperCase(grammar.intl) + text.slice(1);
 
 /** The French measures, spoons first, then the old household ones, smallest first. */
 const FRENCH: MeasureUnit[] = [
@@ -69,8 +76,8 @@ const AU: Array<[MeasureUnit, string]> = [
 /** A French dial runs from th. 1 to th. 10. */
 const THERMOSTATS = Array.from({ length: 10 }, (_, i) => i + 1);
 
-const rowsOf = (units: Array<[MeasureUnit, string]>) =>
-  units.map(([u, to]) => [sentence(MEASURE_UNITS[u].name), cell(1, u, to)]);
+const rowsOf = (units: Array<[MeasureUnit, string]>, grammar: Grammar) =>
+  units.map(([u, to]) => [sentence(measureName(u, grammar), grammar), cell(1, u, to, grammar)]);
 
 function Memo({
   title,
@@ -118,93 +125,76 @@ function Memo({
 }
 
 export function Conversions() {
+  const { t } = useTranslation("conversions");
+  const { pantry, lang } = useContent();
+  const grammar = useGrammar();
   const weighed = Object.entries(pantry)
     .filter(([, f]) => f.density)
-    .sort(([, a], [, b]) => a.name.localeCompare(b.name, "fr"));
+    .sort(([, a], [, b]) => a.name.localeCompare(b.name, lang));
+  const byCountry = [t("memo.measure"), t("memo.equivalent")];
 
   return (
     <main className={s.container}>
       <header className={s.pageHead}>
-        <h1 className={s.h1Page}>Les mesures du monde</h1>
-        <p className={s.lead}>
-          Une recette de Chicago en cups, un gâteau de grand-mère au verre à moutarde, un four
-          anglais au gas mark : ramène tout à ta balance et à ton thermostat.
-        </p>
+        <h1 className={s.h1Page}>{t("head.title")}</h1>
+        <p className={s.lead}>{t("head.lead")}</p>
       </header>
 
       <div className={s.convertLayout}>
         <UnitConverter pantry={pantry} defaultFood="wheat-flour" defaultTo="l" titleAs="h2" />
         <Card dashed tilt={-1} className={s.convertTip}>
-          <span className={s.tip}>
-            Astuce du carnet : pèse plutôt que de mesurer. Selon la main qui la remplit, une cup de
-            farine varie d'un bon quart.
-          </span>
+          <span className={s.tip}>{t("tip")}</span>
         </Card>
       </div>
 
       <section className={s.section}>
-        <h2 className={s.blockTitle}>Le mémento</h2>
+        <h2 className={s.blockTitle}>{t("memo.title")}</h2>
         <div className={s.memoGrid}>
           <Memo
-            title="Cuillères, tasses et verres"
-            head={["Mesure", "Contenance"]}
-            rows={FRENCH.map((u) => [sentence(MEASURE_UNITS[u].name), cell(1, u, "ml")])}
-            note={<>Les cuillères se mesurent rases, les tasses et les verres à ras bord.</>}
-          />
-          <Memo
-            title="Une cuillère de…"
-            head={["Aliment", "1 c. à s.", "1 c. à c."]}
-            rows={weighed.map(([, f]) => [
-              sentence(f.name),
-              bare(1, "tbsp", "g", { food: f }),
-              bare(1, "tsp", "g", { food: f }),
+            title={t("memo.french.title")}
+            head={[t("memo.measure"), t("memo.capacity")]}
+            rows={FRENCH.map((u) => [
+              sentence(measureName(u, grammar), grammar),
+              cell(1, u, "ml", grammar),
             ])}
-            note={
-              <>
-                En grammes, à quelques grammes près. Les poudres sont versées à la cuillère puis
-                arasées, jamais tassées.
-              </>
-            }
+            note={t("memo.french.note")}
           />
           <Memo
-            title="Le four"
-            head={["Thermostat", "°C"]}
-            rows={THERMOSTATS.map((th) => [String(th), reading(th, "thermostat", "celsius")])}
-            note={<>Four à chaleur tournante : retire 20 °C.</>}
+            title={t("memo.spoon.title")}
+            head={[t("memo.food"), t("memo.perTbsp"), t("memo.perTsp")]}
+            rows={weighed.map(([, f]) => [
+              sentence(f.name, grammar),
+              bare(1, "tbsp", "g", grammar, { food: f }),
+              bare(1, "tsp", "g", grammar, { food: f }),
+            ])}
+            note={t("memo.spoon.note")}
           />
           <Memo
-            title="Mesures américaines"
-            head={["Mesure", "Équivalent"]}
-            rows={rowsOf(US)}
-            note={
-              <>
-                Un stick de beurre pèse 113 g : c'est une demi-cup. Les onces et les livres sont les
-                mêmes qu'au Royaume-Uni.
-              </>
-            }
+            title={t("memo.oven.title")}
+            head={[t("memo.thermostat"), t("memo.celsius")]}
+            rows={THERMOSTATS.map((th) => [
+              grammar.decimal(th, 0),
+              reading(th, "thermostat", "celsius", grammar),
+            ])}
+            note={t("memo.oven.note")}
           />
           <Memo
-            title="Mesures britanniques"
-            head={["Mesure", "Équivalent"]}
-            rows={rowsOf(UK)}
-            note={
-              <>
-                Une pint anglaise contient un cinquième de plus que l'américaine : 20 fl oz contre
-                16, et des fl oz un peu plus petits. La cuillère à soupe britannique d'aujourd'hui
-                fait 15 ml, comme la nôtre ; les vieux livres la comptent parfois à 17,7 ml.
-              </>
-            }
+            title={t("memo.us.title")}
+            head={byCountry}
+            rows={rowsOf(US, grammar)}
+            note={t("memo.us.note")}
           />
           <Memo
-            title="Mesures australiennes"
-            head={["Mesure", "Équivalent"]}
-            rows={rowsOf(AU)}
-            note={
-              <>
-                La cup métrique sert aussi en Nouvelle-Zélande et au Canada. La cuillère à café
-                australienne fait 5 ml, comme la nôtre.
-              </>
-            }
+            title={t("memo.uk.title")}
+            head={byCountry}
+            rows={rowsOf(UK, grammar)}
+            note={t("memo.uk.note")}
+          />
+          <Memo
+            title={t("memo.au.title")}
+            head={byCountry}
+            rows={rowsOf(AU, grammar)}
+            note={t("memo.au.note")}
           />
         </div>
       </section>

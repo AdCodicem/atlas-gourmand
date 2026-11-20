@@ -1,4 +1,5 @@
 import { useId, useState, type CSSProperties } from "react";
+import { useUiTranslation } from "../../i18n/i18n";
 import { Checkbox } from "../core/Checkbox";
 import { Input } from "../core/Input";
 import { Select } from "../core/Select";
@@ -10,6 +11,7 @@ import {
   parseQty,
   resolveUnit,
   targetUnits,
+  writeQty,
   type Conversion,
   type MeasureUnit,
 } from "./conversion";
@@ -35,21 +37,12 @@ export interface UnitConverterProps {
   defaultTo?: MeasureUnit | (string & {});
   /** Foodstuff `ref` selected on first render — none by default */
   defaultFood?: string;
-  /** Default « Convertisseur » */
+  /** Default « Convertisseur » (the catalog's `unitConverter.title`) */
   title?: string;
   /** The title's heading level, to fit the page's outline — default `h3` */
   titleAs?: "h2" | "h3" | "h4";
   style?: CSSProperties;
 }
-
-/** « Farine de blé »: a list entry takes sentence case, the catalog keeps its lowercase. */
-const sentence = (s: string) => s.charAt(0).toLocaleUpperCase("fr") + s.slice(1);
-/**
- * « de farine », « d'huile » — elided before a vowel, and before the mute h of the few
- * foodstuffs that have one: an aspirated h keeps its « de » (« de haricots », « de hareng »).
- */
-const of = (name: string) =>
-  /^([aeiouàâéèêëîïôœû]|h(uile|erbe|uître|ydromel))/i.test(name) ? `d'${name}` : `de ${name}`;
 
 /** The target a source falls back to: the other scale for a temperature, cups for grams. */
 function fallbackTo(from: string, food?: Foodstuff): string {
@@ -58,26 +51,17 @@ function fallbackTo(from: string, food?: Foodstuff): string {
   return from === "g" ? "us-cup" : "g";
 }
 
-const REASONS: Record<Exclude<Conversion, { ok: true }>["reason"], string> = {
-  "needs-food":
-    "Choisis un aliment : 100 g de farine et 100 g de miel ne prennent pas la même place.",
-  "no-density": "Le carnet ne connaît pas encore la densité de cet aliment.",
-  "out-of-range": "Hors du cadran : aucun four ne se règle jusque-là.",
-  incompatible: "Une température ne se convertit qu'en température.",
-  invalid: "Écris une quantité : 100, 1,5, ¾ ou 1 ½.",
-  "unknown-unit": "Cette mesure n'existe pas pour cet aliment.",
-};
-
 export function UnitConverter({
   pantry = {},
   defaultQty = "100",
   defaultFrom = "g",
   defaultTo = "us-cup",
   defaultFood = "",
-  title = "Convertisseur",
+  title,
   titleAs: Title = "h3",
   style,
 }: UnitConverterProps) {
+  const { t, lang, grammar } = useUiTranslation();
   const [text, setText] = useState(defaultQty);
   const [ref, setRef] = useState(defaultFood);
   // The defaults are checked like a choice: a unit the foodstuff doesn't know falls back to
@@ -93,19 +77,25 @@ export function UnitConverter({
   const [fan, setFan] = useState(false);
   const resultId = useId();
 
+  /** « Farine de blé »: a list entry takes sentence case, the catalog keeps its lowercase. */
+  const sentence = (s: string) => s.charAt(0).toLocaleUpperCase(lang) + s.slice(1);
+
   const foods = Object.entries(pantry)
     .filter(([, f]) => f.density || f.measures?.length)
-    .sort(([, a], [, b]) => a.name.localeCompare(b.name, "fr"));
+    .sort(([, a], [, b]) => a.name.localeCompare(b.name, lang));
   const food: Foodstuff | undefined = ref ? pantry[ref] : undefined;
-  const src = resolveUnit(from, food);
+  const src = resolveUnit(from, food, grammar);
   const oven = src?.dimension === "temperature";
 
-  // Every unit in the table, then the foodstuff's own under its name.
   // One section per system or country — ounces and pounds under both the US and the UK —,
   // then the foodstuff's own measures under its name.
   const options = (codes: string[]) => [
-    ...groupUnits(codes).flatMap(([group, list]) =>
-      list.map((code) => ({ value: code, label: sentence(resolveUnit(code)!.name), group })),
+    ...groupUnits(codes, grammar).flatMap(([group, list]) =>
+      list.map((code) => ({
+        value: code,
+        label: sentence(resolveUnit(code, undefined, grammar)!.name),
+        group,
+      })),
     ),
     ...(food?.measures ?? [])
       .filter((m) => codes.includes(m.id))
@@ -140,19 +130,25 @@ export function UnitConverter({
     setTo(from);
   };
 
-  const qty = parseQty(text);
+  const qty = parseQty(text, grammar);
   const result: Conversion | undefined =
     text.trim() === ""
       ? undefined
       : qty === undefined
         ? { ok: false, reason: "invalid" }
-        : convert(qty, from, to, { food, fan });
+        : convert(qty, from, to, { food, fan }, grammar);
 
   // What was typed, read back: « 100 g de farine de blé », « th. 6 ».
-  const typed = text.trim().replace(".", ",");
-  const srcLabel = src ? (qty !== undefined && qty >= 2 ? src.label[1] : src.label[0]) : "";
-  const source = src?.prefix ? `${srcLabel} ${typed}` : `${typed} ${srcLabel}`;
+  const typed = writeQty(text, grammar);
+  const srcLabel = src ? src.label[qty !== undefined && grammar.isPluralMeasure(qty) ? 1 : 0] : "";
+  const amount = src?.prefix ? `${srcLabel} ${typed}` : `${typed} ${srcLabel}`;
   const fanOn = oven && fan && to !== "gas-mark";
+  const source =
+    food && !oven && !src?.namesFood
+      ? t("unitConverter.amountOfFood", { amount, food: grammar.of(food.name) })
+      : fanOn
+        ? t("unitConverter.amountWithFan", { amount })
+        : amount;
   // How the numbers were taken: the density's note, the foodstuff's measures' own.
   const notes = result?.ok
     ? [
@@ -161,14 +157,16 @@ export function UnitConverter({
         resolveUnit(to, food)?.note,
       ].filter((n, i, all): n is string => !!n && all.indexOf(n) === i)
     : [];
+  const swapLabel = t("unitConverter.swap");
+  const heading = title ?? t("unitConverter.title");
 
   return (
     <section className={styles.converter} style={style}>
-      {title && <Title className={styles.title}>{title}</Title>}
+      {heading && <Title className={styles.title}>{heading}</Title>}
       <div className={styles.form}>
         <div className={styles.qty}>
           <Input
-            label="Quantité"
+            label={t("unitConverter.quantity")}
             inputMode="decimal"
             autoComplete="off"
             value={text}
@@ -178,7 +176,7 @@ export function UnitConverter({
         </div>
         <div className={styles.from}>
           <Select
-            label="De"
+            label={t("unitConverter.from")}
             value={from}
             onChange={(e) => pickFrom(e.target.value)}
             options={options(all)}
@@ -187,8 +185,8 @@ export function UnitConverter({
         <button
           type="button"
           className={styles.swap}
-          aria-label="Inverser les unités"
-          title="Inverser les unités"
+          aria-label={swapLabel}
+          title={swapLabel}
           onClick={swap}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -200,7 +198,7 @@ export function UnitConverter({
         </button>
         <div className={styles.to}>
           <Select
-            label="Vers"
+            label={t("unitConverter.to")}
             value={to}
             onChange={(e) => setTo(e.target.value)}
             options={options(targets)}
@@ -210,16 +208,16 @@ export function UnitConverter({
           {oven ? (
             to !== "gas-mark" && (
               <Checkbox checked={fan} onChange={(e) => setFan(e.target.checked)}>
-                Four à chaleur tournante (−{FAN_OFFSET_C} °C)
+                {t("unitConverter.fan", { offset: FAN_OFFSET_C })}
               </Checkbox>
             )
           ) : (
             <Select
-              label="Aliment"
+              label={t("unitConverter.food")}
               value={ref}
               onChange={(e) => pickFood(e.target.value)}
               options={[
-                { value: "", label: "Aucun aliment" },
+                { value: "", label: t("unitConverter.noFood") },
                 ...foods.map(([key, f]) => ({ value: key, label: sentence(f.name) })),
               ]}
             />
@@ -232,15 +230,13 @@ export function UnitConverter({
           <>
             <span className={styles.source}>
               {source}
-              {food && !oven && !src?.namesFood && ` ${of(food.name)}`}
-              {fanOn && ", en chaleur tournante"}
-              <span className={styles.srOnly}> :</span>
+              <span className={styles.srOnly}>{t("unitConverter.colon")}</span>
             </span>{" "}
             <span className={styles.value}>
               {result.approx && <span className={styles.approx}>≈ </span>}
               {result.parts.map((p, i) => (
                 <span key={i} className={styles.part}>
-                  {i > 0 && <span className={styles.plus}> + </span>}
+                  {i > 0 && <span className={styles.plus}>{p.join ?? " + "}</span>}
                   {p.prefix ? (
                     <>
                       <em>{p.unit}</em> {p.qty}
@@ -260,9 +256,9 @@ export function UnitConverter({
             ))}
           </>
         ) : result ? (
-          <span className={styles.reason}>{REASONS[result.reason]}</span>
+          <span className={styles.reason}>{t(`unitConverter.reasons.${result.reason}`)}</span>
         ) : (
-          <span className={styles.reason}>{REASONS.invalid}</span>
+          <span className={styles.reason}>{t("unitConverter.reasons.invalid")}</span>
         )}
       </output>
     </section>

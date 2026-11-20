@@ -19,9 +19,12 @@ const meta: Meta<typeof RangeMap> = {
           "pasted-objects rule — the wash's translucency belongs to that map paper and goes nowhere else. Outlines come " +
           "from `@atlas-gourmand/ui/world-map`; without it, the areas still land in the right place, on the bare grid.\n\n" +
           "**Inks**: green for the origin, then teal (grown, used), rust, purple — by position unless `ink` says otherwise. " +
-          "**The legend names every area** in French (« Origine : Mexique, Amérique centrale, Caraïbes »): the map itself " +
+          "**The legend names every area** in the page's language (« Origine : Mexique, Amérique centrale, Caraïbes »): the map itself " +
           'is decorative. **Framing**: `frame="fit"` (default) opens a window around the areas; `frame="world"` keeps the ' +
-          "journal's whole-world crop, for a range that spans continents.",
+          "journal's whole-world crop, for a range that spans continents.\n\n" +
+          "**Seed**: `seed` is the sheet's stable key (an ingredient's ref, a utensil's id) and the only input of the " +
+          "folds and the crumple, so the sheet is the same in every language. Without it the area labels seed the paper — " +
+          "and a translated legend would refold it.",
       },
     },
   },

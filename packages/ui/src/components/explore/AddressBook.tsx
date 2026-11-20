@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { useUiTranslation } from "../../i18n/i18n";
 import { useHeadingLevel, type HeadingLevel } from "../core/heading";
 import type { TagInk } from "../core/Tag";
 import btn from "../core/Button.module.css";
@@ -10,7 +11,7 @@ export interface PartnerOffer {
   id: string;
   /** Shop name, as it writes itself (« L'Épicerie du Mékong ») */
   partner: string;
-  /** What is sold, in French (« Botte fraîche, environ 50 g ») */
+  /** What is sold, in the page's language (« Botte fraîche, environ 50 g ») */
   product: string;
   /** Delivery, pickup — one short line */
   details?: string;
@@ -18,13 +19,13 @@ export interface PartnerOffer {
   note?: string;
   /** Kind of offer, as a small capital label (« Frais », « Surgelé », « Kit ») */
   kind?: { label: string; ink?: TagInk };
-  /** Price, in the currency's unit — formatted in French (2.4 → « 2,40 € ») */
+  /** Price, in the currency's unit — formatted in the page's language (2.4 → « 2,40 € », "€2.40") */
   price: number;
   /** ISO 4217 currency — default "EUR" */
   currency?: string;
   /** The offer's page on the partner's site — opens in a new tab */
   href: string;
-  /** A paid partnership — default true: labeled « partenaire », linked `rel="sponsored"` */
+  /** A paid partnership — default true: labeled « partenaire » (“partner”), linked `rel="sponsored"` */
   sponsored?: boolean;
 }
 
@@ -34,20 +35,23 @@ export interface PartnerOffer {
  * One entry per offer: the shop, the « partenaire » label when the link is paid,
  * what is sold, the delivery, the kind of offer, the price written by hand and a
  * secondary link out — never the page's primary button. A sentence at the foot
- * says what « partenaire » means, as French law asks of paid links.
+ * says what « partenaire » means, as French law asks of paid links. Its words come from the
+ * `explore` catalog, in the page's language; the price is written in it too, in the
+ * partner's currency.
  * @startingPoint section="Explore" subtitle="Partner offers in a spiral-bound address book" viewport="620x460"
  */
 export interface AddressBookProps {
-  /** Default « Carnet d'adresses » */
+  /** Default « Carnet d'adresses » (the catalog's `addressBook.title`) */
   title?: string;
   offers: PartnerOffer[];
-  /** Link label — default « Voir l'offre » */
+  /** Link label — default « Voir l'offre » (`addressBook.link`) */
   linkLabel?: string;
   /** Icon after the link label (an external-link arrow, 17px) */
   linkIcon?: ReactNode;
   /**
    * Transparency sentence at the foot, shown as soon as one offer is sponsored —
-   * default: the French disclosure; `false` to remove it (only if it is said elsewhere)
+   * default: the catalog's disclosure (`addressBook.disclosure`); `false` to remove it (only if
+   * it is said elsewhere)
    */
   disclosure?: ReactNode | false;
   /** Forces the heading's level — default: its `Section`'s */
@@ -56,24 +60,25 @@ export interface AddressBookProps {
   style?: CSSProperties;
 }
 
-const DISCLOSURE =
-  "Les adresses marquées « partenaire » nous rémunèrent : si tu achètes par ces liens, Atlas Gourmand touche une commission. Le prix reste le même pour toi.";
-
-function formatPrice(value: number, currency = "EUR") {
-  return new Intl.NumberFormat("fr-FR", { style: "currency", currency }).format(value);
+/** A price written in the reader's language (« 2,40 € », "€2.40"), in the partner's currency. */
+function formatPrice(value: number, intl: string, currency = "EUR") {
+  return new Intl.NumberFormat(intl, { style: "currency", currency }).format(value);
 }
 
 export function AddressBook({
-  title = "Carnet d'adresses",
+  title,
   offers,
-  linkLabel = "Voir l'offre",
+  linkLabel: linkLabelProp,
   linkIcon,
-  disclosure = DISCLOSURE,
+  disclosure: disclosureProp,
   headingLevel,
   className,
   style,
 }: AddressBookProps) {
   const Title = `h${useHeadingLevel(headingLevel)}` as const;
+  const { t, grammar } = useUiTranslation();
+  const linkLabel = linkLabelProp ?? t("addressBook.link");
+  const disclosure = disclosureProp === undefined ? t("addressBook.disclosure") : disclosureProp;
   const anySponsored = offers.some((o) => o.sponsored !== false);
   return (
     <section className={[styles.book, className].filter(Boolean).join(" ")} style={style}>
@@ -82,7 +87,7 @@ export function AddressBook({
         <span className={styles.back} />
         <span className={styles.front} />
       </span>
-      <Title className={styles.title}>{title}</Title>
+      <Title className={styles.title}>{title ?? t("addressBook.title")}</Title>
       <ul className={styles.list}>
         {offers.map((o) => {
           const sponsored = o.sponsored !== false;
@@ -91,7 +96,7 @@ export function AddressBook({
               <div className={styles.main}>
                 <p className={styles.partner}>
                   {o.partner}
-                  {sponsored && <span className={styles.paid}>partenaire</span>}
+                  {sponsored && <span className={styles.paid}>{t("addressBook.partner")}</span>}
                 </p>
                 <p className={styles.product}>{o.product}</p>
                 {(o.details || o.note) && (
@@ -108,13 +113,19 @@ export function AddressBook({
                     {o.kind.label}
                   </span>
                 )}
-                <span className={styles.price}>{formatPrice(o.price, o.currency)}</span>
+                <span className={styles.price}>
+                  {formatPrice(o.price, grammar.intl, o.currency)}
+                </span>
                 <a
                   className={`${btn.btn} ${btn.sm} ${btn.secondary} ${styles.link}`}
                   href={o.href}
                   target="_blank"
                   rel={sponsored ? "sponsored noopener noreferrer" : "noopener noreferrer"}
-                  aria-label={`${linkLabel} : ${o.product}, ${o.partner} (nouvel onglet)`}
+                  aria-label={t("addressBook.linkLabel", {
+                    link: linkLabel,
+                    product: o.product,
+                    partner: o.partner,
+                  })}
                 >
                   {linkLabel}
                   {linkIcon}

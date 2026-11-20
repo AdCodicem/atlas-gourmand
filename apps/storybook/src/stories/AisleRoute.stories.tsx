@@ -85,7 +85,8 @@ const meta: Meta<typeof AisleRoute> = {
           "door, frozen food last. A supermarket keeps the world in one aisle, « produits du monde », with a " +
           'small heading per zone; a world grocery (`kind: "world"`) gives each zone its own aisle, and a ' +
           "foodstuff with a zone goes there — star anise is with the spices at the supermarket, in « Asie de " +
-          "l'Est » at the Asian grocery.\n\n" +
+          "l'Est » at the Asian grocery. Their names are the page's language's (`shelfLabel(stand, locale)`: " +
+          "« Fruits et légumes », “Produce”), the French supermarket's aisles translated.\n\n" +
           "**Checking.** A checked line stays in its aisle, in that aisle's own « Déjà pris », folded the first " +
           "time it appears, then the visitor's. Once everything on an aisle is checked, the aisle folds itself " +
           "and its « Déjà pris » opens for good; a line unchecked there — or in the drawer — opens it again. " +

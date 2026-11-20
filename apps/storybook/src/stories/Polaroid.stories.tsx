@@ -14,7 +14,8 @@ const meta: Meta<typeof Polaroid> = {
           "Use it to illustrate a recipe (the wide format sits well at the top of a column), a travel story or a photo wall on the profile.\n\n" +
           "**Caption voice**: handwritten, lowercase, one line, as if jotted down in felt-tip that same evening — " +
           "« le bouillon mijotait depuis 4 h du matin », not « Bouillon de bœuf traditionnel ». Dish names keep their language and diacritics. " +
-          "The caption's tilt is deterministic: the same caption always leans the same way.\n\n" +
+          "The caption's tilt is deterministic: the same caption always leans the same way — and with `seed` (a stable id: the " +
+          "recipe's, the place's), the caption and the fastener lean from it alone, the same way in every language.\n\n" +
           "**Fasteners**: `attach` fixes the photo by hand — `tape` (tape with torn ends), " +
           "`staple` (steel staple), `pin` (domed pushpin) or `paperclip` (paperclip). `attachAt` places it — a single spot (`top`, `top-left`, `top-right`, `bottom-left`, `bottom-right`) " +
           "or two fasteners with `corners` (top left + top right) or `diagonal` (top left + bottom right); " +
@@ -28,7 +29,8 @@ const meta: Meta<typeof Polaroid> = {
           'Fasteners fall under the pasted-objects rule: only the photoreal material of an object pasted into the journal escapes "no gradients, no transparency", never a UI surface; ' +
           "kraft stays opaque, only translucent tape lets the paper show through. Two fasteners max per photo.\n\n" +
           '**A "pasted" object**: it\'s one of the few components that accept a `tilt` (−3 to 2°, tokens `--tilt-1..3`). ' +
-          "Without `image`, the window shows the striped « [croquis : …] » placeholder — the brand's imagery remains the notebook sketch.",
+          "Without `image`, the window shows the striped « [croquis : …] » placeholder (“[sketch: …]” on an English page) — the " +
+          "brand's imagery remains the notebook sketch.",
       },
     },
   },

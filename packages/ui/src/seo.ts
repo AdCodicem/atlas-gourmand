@@ -13,6 +13,7 @@ import {
   type IngredientGroup,
   type Pantry,
 } from "./components/recipe/scaling";
+import { grammarOf, type Grammar } from "./i18n/grammar";
 
 export type JsonLd = { "@context"?: string; "@type": string } & Record<string, unknown>;
 
@@ -31,6 +32,10 @@ export function isoDuration(minutes: number): string {
  * The recipe's ingredient lines as the journal writes them, quantity first (« 1,5 kg os de bœuf »,
  * « 2 citrons verts »), scaled through `scaleQty` — the recipe of the journal, never an
  * adapted one: its defaults, no alternative taken, the optionals it keeps by default.
+ *
+ * Written by the page's grammar (French by default): the pantry and the recipe give the names in
+ * that language, the grammar the numbers, the units and the agreement — "1.5 kg ginger",
+ * "2 limes" with `grammarOf("en")`.
  */
 export function ingredientLines(
   ingredients: Ingredient[] | IngredientGroup[],
@@ -39,9 +44,10 @@ export function ingredientLines(
     servings,
     baseServings = servings,
   }: { pantry?: Pantry; servings: number; baseServings?: number },
+  grammar: Grammar = grammarOf(),
 ): string[] {
   return selectIngredients(ingredients, defaultChoice(ingredients), pantry).map((ing) => {
-    const s = scaleQty(ing.qty, ing.unit, servings, baseServings, ing);
+    const s = scaleQty(ing.qty, ing.unit, servings, baseServings, ing, grammar);
     return [s.qty, s.unit, s.name ?? ing.name].filter(Boolean).join(" ");
   });
 }
@@ -65,8 +71,13 @@ export interface RecipeSchema {
   url: string;
   /** The dish's name as the page titles it */
   name: string;
-  /** BCP 47 language of the page (« fr ») */
-  inLanguage: string;
+  /**
+   * Its other names: its own, in its own script, and that script's romanization (« 비빔밥 »,
+   * « bibimbap ») — what a reader may search the dish by
+   */
+  alternateNames?: string[];
+  /** BCP 47 language of the page (« fr », "en") — default: the language of `recipeJsonLd`'s grammar */
+  inLanguage?: string;
   /** One or two sentences — the page's lede */
   description?: string;
   /** Absolute URLs of the dish's photos — Google shows no rich result without one */
@@ -79,7 +90,7 @@ export interface RecipeSchema {
   totalMinutes?: number;
   /** Servings the quantities are written for */
   servings: number;
-  /** The ingredient lines, written — see `ingredientLines` */
+  /** The ingredient lines, written in the page's language — see `ingredientLines`, given the same grammar */
   ingredients: string[];
   /** The steps in plain text — no « [[ref|…]] » marks left */
   steps: Array<{ name?: string; text: string; url?: string }>;
@@ -91,8 +102,12 @@ export interface RecipeSchema {
   diets?: SchemaDiet[];
 }
 
-/** A recipe page's `Recipe` object. */
-export function recipeJsonLd(r: RecipeSchema): JsonLd {
+/**
+ * A recipe page's `Recipe` object, in the page's language: `grammar` (French by default) says which
+ * — its `inLanguage` unless the schema names one — and should be the one its `ingredients` were
+ * written with (`ingredientLines`).
+ */
+export function recipeJsonLd(r: RecipeSchema, grammar: Grammar = grammarOf()): JsonLd {
   const total =
     r.totalMinutes ??
     (r.prepMinutes !== undefined || r.cookMinutes !== undefined
@@ -105,7 +120,8 @@ export function recipeJsonLd(r: RecipeSchema): JsonLd {
     url: r.url,
     mainEntityOfPage: r.url,
     name: r.name,
-    inLanguage: r.inLanguage,
+    alternateName: r.alternateNames?.length ? r.alternateNames : undefined,
+    inLanguage: r.inLanguage ?? grammar.lang,
     description: r.description,
     image: r.images?.length ? r.images : undefined,
     author: r.author && { "@type": "Person", ...r.author },

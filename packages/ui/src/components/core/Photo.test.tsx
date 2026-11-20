@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
+import { I18nextProvider } from "react-i18next";
+import { createUiI18n } from "../../i18n/i18n";
 import { Photo, type PhotoProps } from "./Photo";
 
 const LAKE = "le lac, avant que la ville se réveille";
@@ -298,5 +300,60 @@ describe("Photo", () => {
     expect(id).toMatch(/^ph[a-zA-Z0-9]+$/);
     // CSSOM serializes a url() quoted, as browsers do.
     expect(fibers?.style.filter).toBe(`url("#${id}")`);
+  });
+
+  describe("languages", () => {
+    const english = (props: PhotoProps) => {
+      const { container } = render(
+        <I18nextProvider i18n={createUiI18n("en")}>
+          <Photo {...props} />
+        </I18nextProvider>,
+      );
+      const figure = container.querySelector("figure") as HTMLElement;
+      return { figure, paper: figure.querySelector<HTMLElement>('[class*="_paper_"]') };
+    };
+
+    it("writes the striped placeholder in English on an English page", () => {
+      expect(english({ imageNote: "the tower in the middle of the lake" }).figure.textContent).toBe(
+        "[sketch: the tower in the middle of the lake]",
+      );
+      expect(english({}).figure.textContent).toBe("[sketch: photo]");
+      expect(photo({}).figure.textContent).toBe("[croquis : photo]");
+    });
+
+    it("wears the same way in every language when given a seed", () => {
+      const props: PhotoProps = {
+        image: "/lake.jpg",
+        edge: "torn",
+        postcard: "heavy",
+        attach: "paperclip",
+        attachAt: "diagonal",
+        seed: "hoan-kiem",
+      };
+      const fr = photo({ ...props, caption: LAKE, postcardCaption: "HÀ NỘI — Le lac Hoàn Kiếm" });
+      const en = english({
+        ...props,
+        caption: "the lake, before the city wakes up",
+        postcardCaption: "HANOI — Hoàn Kiếm Lake",
+      });
+      const wear = ({ figure, paper }: { figure: HTMLElement; paper: HTMLElement | null }) => ({
+        side: figure.getAttribute("data-torn-side"),
+        clip: paper?.style.clipPath,
+        foxing: paper?.style.getPropertyValue("--foxing"),
+        deckle: paper?.style.getPropertyValue("--dk-k"),
+        fasteners: Array.from(figure.querySelectorAll<HTMLElement>("[data-attach]")).map(
+          (a) => a.style.transform,
+        ),
+        caption: figure.querySelector<HTMLElement>("figcaption > span")?.style.transform,
+      });
+      expect(wear(fr).clip).toMatch(/^polygon\(/);
+      expect(wear(fr).foxing).toMatch(/radial-gradient/);
+      expect(wear(en)).toEqual(wear(fr));
+      // The seed is the only input: without it, the words decide.
+      const unseeded = { ...props, seed: undefined };
+      expect(wear(photo({ ...unseeded, caption: LAKE })).clip).not.toBe(
+        wear(photo({ ...unseeded, caption: "the lake, before the city wakes up" })).clip,
+      );
+    });
   });
 });

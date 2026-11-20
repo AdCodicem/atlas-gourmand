@@ -7,7 +7,9 @@ import {
   type FacetSelection,
 } from "@atlas-gourmand/ui";
 import { IconSearch, IconX } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 import { Icon } from "../icons";
+import { useContent } from "./content";
 import { suggestionGroups, useSearchFacets } from "./searchSuggest";
 import s from "./site.module.css";
 
@@ -42,6 +44,8 @@ export function HeaderSearch({
   onClose?: () => void;
   autoFocus?: boolean;
 }) {
+  const { t } = useTranslation("search");
+  const content = useContent();
   const uid = useId();
   const fieldId = `${uid}-field`;
   const listId = `${uid}-list`;
@@ -71,6 +75,8 @@ export function HeaderSearch({
       openRecipe(id);
       done();
     },
+    content,
+    t,
   });
   // In the burger menu the way to the filters is a line of the menu: the list waits for words.
   const showList = focused && !listOff && (onClose !== undefined || text.trim().length > 0);
@@ -88,8 +94,8 @@ export function HeaderSearch({
         id={fieldId}
         icon={<Icon icon={IconSearch} />}
         type="search"
-        aria-label="Rechercher une recette"
-        placeholder="Un plat, un pays, un ingrédient…"
+        aria-label={t("header.label")}
+        placeholder={t("field.placeholder")}
         autoComplete="off"
         // eslint-disable-next-line jsx-a11y/no-autofocus -- the field opens from a click on the magnifier: the focus goes where the reader asked
         autoFocus={autoFocus}
@@ -115,7 +121,7 @@ export function HeaderSearch({
         <button
           type="button"
           className={s.headerSearchClose}
-          aria-label="Fermer la recherche"
+          aria-label={t("header.close")}
           onClick={onClose}
         >
           <Icon icon={IconX} size={20} />
@@ -139,7 +145,7 @@ export function HeaderSearch({
       )}
       {/* The list is seen as it changes; a screen reader hears how many filters it offers. */}
       <span className={s.srOnly} aria-live="polite">
-        {showList && text.trim() ? summarizeSuggestions(groups) : ""}
+        {showList && text.trim() ? summarizeSuggestions(groups, content.locale) : ""}
       </span>
     </div>
   );

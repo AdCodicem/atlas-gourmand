@@ -25,7 +25,8 @@ const meta: Meta<typeof Photo> = {
           "an old postcard brought back from the trip. Use it beside a story (`StoryCard`) or a waypoint (`Waypoint`), " +
           "to show the place rather than the dish — the dish is the Polaroid's job. " +
           "The image keeps its proportions, unless `ratio` crops it; `width` (300 px by default) stays capped by the column. " +
-          "Without `image`, the striped « [croquis : …] » placeholder — the brand's imagery remains the notebook sketch.\n\n" +
+          "Without `image`, the striped « [croquis : …] » placeholder (“[sketch: …]” on an English page) — the brand's imagery " +
+          "remains the notebook sketch.\n\n" +
           "**Edges** (`edge`): `cut` (clean cut, default), `crumpled` (crumpled edges, legible center — the creases run in a band " +
           "along the edges and fade toward the center, the outline barely ripples) or `torn` (torn-out magazine page: " +
           "a single torn side, the other three clean, and between the image's tear and the paper's a fibrous cream fringe). " +
@@ -41,8 +42,10 @@ const meta: Meta<typeof Photo> = {
           "**Fasteners**: the same API as the Polaroid (`attach`, `attachAt`, `attachInk`, `attachFinish`, `attachAngle`) — the paperclip " +
           "grips the photo's edge and sticks out a third of its length. Two fasteners at most, of the same kind: `corners` or `diagonal`. " +
           "They go on the photo, never under the handwritten caption. Leave room above: the paperclip sticks out past the top edge.\n\n" +
-          "Everything that varies — torn side, teeth, fringe, ripple, creases, notches, foxing — derives from a seed drawn from the content " +
-          "(captions, note, alt text): the same photo always wears the same way. These effects are reserved for `Photo`: the Polaroid " +
+          "Everything that varies — torn side, teeth, fringe, ripple, creases, notches, foxing, the lean of the fasteners and of the " +
+          "caption — derives from a seed: `seed` when the page gives one, a stable id (the recipe's, the place's) that is then the " +
+          "only input, so the English page wears the photo exactly as the French one; otherwise drawn from the content " +
+          "(captions, note, alt text). Either way the same photo always wears the same way. These effects are reserved for `Photo`: the Polaroid " +
           "gets neither crumpling nor aging.\n\n" +
           "Creases, fibers, yellowing, foxing and toning fall under the pasted-objects rule: only the photoreal material " +
           'of an object pasted into the journal escapes "no gradients, no transparency", never a UI surface. They disappear ' +

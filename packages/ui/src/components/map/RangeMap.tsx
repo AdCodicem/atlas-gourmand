@@ -38,7 +38,11 @@ export interface RangeMapProps {
   legend?: boolean;
   /** Paper wear: true/"light" (default), "heavy", false */
   wear?: MapWear;
-  /** Seed text for the folds — default: the area labels */
+  /**
+   * A stable id the paper grows from — the sheet's key (an ingredient's ref, a utensil's id).
+   * Given, it is the only input of the folds and the crumple, so the sheet is the same in every
+   * language; without it they derive from the area labels, as before.
+   */
   seed?: string;
   className?: string;
   style?: CSSProperties;

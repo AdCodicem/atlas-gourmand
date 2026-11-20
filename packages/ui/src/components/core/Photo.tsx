@@ -13,6 +13,7 @@ import {
 import { CrumpleFilter, type CrumpleSettings } from "./crumple";
 import { hashStr, jitter, seededRandom } from "../../seed";
 import { tiltRotate } from "../../display";
+import { useUiTranslation } from "../../i18n/i18n";
 
 /** The picture's edge: cleanly cut, crumpled, or torn on one side. */
 export type PhotoEdge = "cut" | "crumpled" | "torn";
@@ -32,23 +33,33 @@ export type PhotoAttachFinish = AttachFinish;
  * torn-out magazine page, an old postcard. The edge is a choice (`edge`:
  * cleanly cut, crumpled, torn on one side), the postcard layers over any edge
  * (`postcard`: sepia toning, deckled cream margin, yellowed edges, foxing,
- * worn corners). Without `image`, the striped « [croquis : …] » placeholder.
- * A "pasted" object: it accepts a `tilt` and one or two fasteners (tape,
- * staple, pushpin, paperclip), like the Polaroid. Everything that varies —
- * torn side, teeth, fringe, ripple, creases, nicks, foxing — derives from a
- * seed drawn from the content: the same photo always wears the same way.
+ * worn corners). Without `image`, the striped « [croquis : …] » placeholder
+ * (“[sketch: …]” in English). A "pasted" object: it accepts a `tilt` and one
+ * or two fasteners (tape, staple, pushpin, paperclip), like the Polaroid.
+ * Everything that varies — torn side, teeth, fringe, ripple, creases, nicks,
+ * foxing, the fasteners' and the caption's lean — derives from a seed: `seed`
+ * when given (a stable id, so a page reads the same in every language),
+ * otherwise drawn from the content. The same photo always wears the same way.
  * The handwritten caption is written on the page, below the pasted object.
  * @startingPoint section="Core" subtitle="Print, torn-out magazine page or old postcard, held by a paperclip" viewport="760x560"
  */
 export interface PhotoProps {
-  /** The photo — a URL, or `{ src, width, height }` so the page keeps its room; otherwise the striped « [croquis : …] » placeholder */
+  /** The photo — a URL, or `{ src, width, height }` so the page keeps its room; otherwise the striped « [croquis : …] » placeholder (“[sketch: …]”, `photo.sketch`) */
   image?: ImageSource;
   /** The page's main picture: fetched at once instead of lazily — one per page at most */
   priority?: boolean;
   /** Image alt text (default: the handwritten caption if it is text, otherwise "") */
   alt?: string;
-  /** Placeholder caption when there is no image (default = caption) */
+  /** Placeholder caption when there is no image (default = caption, else « photo ») */
   imageNote?: string;
+  /**
+   * Seed of everything that varies (torn side, teeth, fringe, ripple, creases, foxing, the
+   * fasteners' and the caption's lean) — a stable id (the recipe's or the place's), never a
+   * displayed text: when given, it is the only input, so the photo wears the same way in every
+   * language. Default: the printed caption, the handwritten caption, `imageNote` and `alt`, else
+   * the image URL.
+   */
+  seed?: string;
   /**
    * Picture proportions, as a CSS `aspect-ratio` (e.g. "3 / 2", "4 / 5"): the
    * photo is then cropped (`object-fit: cover`). Without a ratio, it keeps its
@@ -110,6 +121,10 @@ export interface PhotoProps {
 }
 
 const SIDES: readonly PhotoTornSide[] = ["top", "right", "bottom", "left"];
+
+/** The handwritten caption's lean: from the seed when given, else from its words; fixed for markup. */
+const captionTilt = (seed: string | undefined, text: string | undefined) =>
+  seed !== undefined ? jitter(seed, 1.2) : text ? jitter(text, 1.2) : -0.8;
 
 /** A point on an edge: position along the edge (0 → 1, clockwise), depth in px. */
 type Pt = readonly [along: number, depth: number];
@@ -281,6 +296,7 @@ export function Photo({
   priority,
   alt,
   imageNote,
+  seed: seedText,
   ratio,
   width = 300,
   caption,
@@ -301,14 +317,17 @@ export function Photo({
   /* useId() punctuates its identifier, which is unreadable in a CSS url(): only
      the alphanumerics are kept (see StoryCard). */
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const { t } = useUiTranslation();
   const text = typeof caption === "string" ? caption : undefined;
   const aged = postcard === true ? "light" : postcard || undefined;
-  /* The seed comes from the content, never from the render; the image URL is
-     only a last resort — it changes between dev and build. */
+  /* The seed is the given id, or comes from the content — never from the
+     render; the image URL is only a last resort — it changes between dev and
+     build. */
   const key =
-    [postcardCaption, text, imageNote, alt].filter(Boolean).join(" ") ||
-    (image && imageSrc(image)) ||
-    "";
+    seedText ??
+    ([postcardCaption, text, imageNote, alt].filter(Boolean).join(" ") ||
+      (image && imageSrc(image)) ||
+      "");
   const seed = hashStr(key);
 
   const side = edge === "torn" ? (tornSide ?? SIDES[seed % 4]) : undefined;
@@ -388,7 +407,9 @@ export function Photo({
                     alt={alt ?? text ?? ""}
                   />
                 ) : (
-                  <span className={styles.ph}>[croquis : {imageNote || text || "photo"}]</span>
+                  <span className={styles.ph}>
+                    {t("photo.sketch", { subject: imageNote || text || t("photo.subject") })}
+                  </span>
                 )}
               </div>
               {!printedOnTop && printedLine}
@@ -440,7 +461,7 @@ export function Photo({
       </div>
       {caption && (
         <figcaption className={styles.caption}>
-          <span style={{ transform: tiltRotate(text ? jitter(text, 1.2) : -0.8) }}>{caption}</span>
+          <span style={{ transform: tiltRotate(captionTilt(seedText, text)) }}>{caption}</span>
         </figcaption>
       )}
     </figure>

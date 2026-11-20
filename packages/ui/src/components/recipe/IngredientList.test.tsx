@@ -1,6 +1,9 @@
+import type { ReactElement } from "react";
+import { I18nextProvider } from "react-i18next";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { createUiI18n } from "../../i18n/i18n";
 import { IngredientList } from "./IngredientList";
 import type { IngredientGroup, Pantry } from "./scaling";
 
@@ -410,5 +413,105 @@ describe("IngredientList", () => {
     );
     await user.click(screen.getByRole("button", { name: "coriandre" }));
     expect(open).toHaveBeenCalledWith("cilantro");
+  });
+});
+
+describe("IngredientList in English", () => {
+  const en = (ui: ReactElement) =>
+    render(<I18nextProvider i18n={createUiI18n("en")}>{ui}</I18nextProvider>);
+  const EN_PANTRY: Pantry = {
+    "marrow-bone": { name: "marrow bones", aisle: "meat" },
+    ginger: { name: "fresh ginger", aisle: "produce" },
+    cilantro: { name: "cilantro", aisle: "produce" },
+    lime: { name: "lime", aisle: "produce" },
+    egg: { name: "egg", aisle: "dairy", caliber: true },
+    "birds-eye-chili": { name: "bird’s-eye chili", aisle: "produce" },
+    "espelette-pepper": { name: "Espelette pepper", aisle: "spices" },
+    "cayenne-pepper": { name: "cayenne pepper", aisle: "spices" },
+    "fish-sauce": { name: "fish sauce", aisle: "world" },
+    "soy-sauce": { name: "light soy sauce", aisle: "sauces" },
+    "hoisin-sauce": { name: "hoisin sauce", aisle: "world" },
+  };
+
+  it("writes the quantities by the English grammar", () => {
+    en(
+      <IngredientList
+        pantry={EN_PANTRY}
+        ingredients={[
+          { ref: "marrow-bone", qty: 1500, unit: "g" },
+          { ref: "lime", qty: 2 },
+          { ref: "egg", qty: 1.33 },
+          { ref: "cilantro", qty: 1.5, unit: "bunch" },
+        ]}
+      />,
+    );
+    expect(screen.getByText("1.5")).toBeInTheDocument();
+    expect(screen.getByText("kg", { selector: "em" })).toBeInTheDocument();
+    expect(screen.getByText("limes")).toBeInTheDocument();
+    expect(screen.getByText("1 large")).toBeInTheDocument();
+    expect(screen.getByText("bunches", { selector: "em" })).toBeInTheDocument();
+  });
+
+  it("counts a group's ingredients and removes an optional in English", async () => {
+    const user = userEvent.setup();
+    en(
+      <IngredientList
+        pantry={EN_PANTRY}
+        ingredients={[
+          {
+            id: "broth",
+            title: "For the broth",
+            items: [
+              { ref: "marrow-bone", qty: 1500, unit: "g" },
+              { ref: "birds-eye-chili", qty: 2, optional: true },
+            ],
+          },
+          {
+            id: "hot-sauce",
+            title: "For the Saigon hot sauce",
+            optional: true,
+            items: [{ ref: "hoisin-sauce", qty: 2, unit: "tbsp" }],
+          },
+        ]}
+      />,
+    );
+    expect(screen.getByText("2 ingredients")).toBeInTheDocument();
+    expect(screen.getByText("1 ingredient")).toBeInTheDocument();
+    expect(screen.getAllByText("optional", { selector: "em" })).toHaveLength(2);
+    await user.click(screen.getByRole("button", { name: "Remove: bird’s-eye chili" }));
+    expect(screen.getByText("(removed)")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add back: bird’s-eye chili" })).toBeInTheDocument();
+    // The group's title lowered at its first letter only: a proper noun keeps its capital.
+    await user.click(screen.getByRole("button", { name: "Remove: for the Saigon hot sauce" }));
+    expect(
+      screen.getByRole("button", { name: "Add back: for the Saigon hot sauce" }),
+    ).toBeInTheDocument();
+  });
+
+  it("writes an alternative's type, and the recipe's own once it is taken", async () => {
+    const user = userEvent.setup();
+    en(
+      <IngredientList
+        pantry={EN_PANTRY}
+        ingredients={[
+          {
+            ref: "fish-sauce",
+            qty: 3,
+            unit: "tbsp",
+            comment: "the broth’s deep salt",
+            alternatives: [{ ref: "soy-sauce", sense: "fallback" }],
+          },
+        ]}
+      />,
+    );
+    expect(
+      screen.getByRole("group", { name: "Other choices for: fish sauce" }),
+    ).toBeInTheDocument();
+    const take = screen.getByRole("button", { name: /^Failing that/ });
+    expect(take).toHaveTextContent("Failing that: 3 tbsp light soy sauce");
+    await user.click(take);
+    expect(screen.getByRole("button", { name: /^The recipe/ })).toHaveTextContent(
+      "The recipe: 3 tbsp fish sauce – the broth’s deep salt",
+    );
   });
 });

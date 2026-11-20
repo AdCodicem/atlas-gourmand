@@ -1,0 +1,281 @@
+{
+  "senses": {
+    "choice": "Or",
+    "fallback": "Failing that",
+    "diet": "For a diet",
+    "taste": "To your taste"
+  },
+  "cookTimer": {
+    "group": "Timer",
+    "groupOf": "Timer: {{label}}",
+    "adjust": "Adjust the timer, {{time}}",
+    "snooze": "One more minute",
+    "snoozeSign": "+1",
+    "pause": "Pause",
+    "resume": "Resume",
+    "reset": "Reset the timer",
+    "resetTitle": "Reset",
+    "stop": "Stop the timer"
+  },
+  "timerDial": {
+    "title": "Adjust the timer",
+    "close": "Close without changing",
+    "minutes": "Adjust the minutes",
+    "minuteUnit": "min",
+    "field": "Time left, typed as h:mm:ss",
+    "placeholder": "h:mm:ss",
+    "cancel": "Cancel",
+    "apply": "Set"
+  },
+  "ingredientList": {
+    "recipe": "The recipe",
+    "optionType": "{{type}}:",
+    "optional": "optional",
+    "removed": "(removed)",
+    "count_one": "{{count}} ingredient",
+    "count_other": "{{count}} ingredients",
+    "remove": "Remove: {{name}}",
+    "restore": "Add back: {{name}}",
+    "otherChoices": "Other choices for: {{name}}"
+  },
+  "portionCalculator": {
+    "label": "Explorers at the table",
+    "fewer": "Fewer",
+    "more": "More",
+    "unit_one": "serving",
+    "unit_other": "servings"
+  },
+  "stampAction": {
+    "prompt": "Did you make it?",
+    "label": "Stamp my journal",
+    "tasted": "tasted on {{date}}"
+  },
+  "storyCard": {
+    "title": "Travel journal"
+  },
+  "recipeCard": {
+    "placeholder": "[sketch: {{note}}]",
+    "cooked": "done!"
+  },
+  "recipeMention": {
+    "placeholder": "[sketch: {{note}}]"
+  },
+  "waypoint": {
+    "eyebrow": "Where it comes from"
+  },
+  "conversion": {
+    "units": {
+      "g": {
+        "label": "g",
+        "name": "gram"
+      },
+      "kg": {
+        "label": "kg",
+        "name": "kilogram"
+      },
+      "ml": {
+        "label": "ml",
+        "name": "milliliter"
+      },
+      "cl": {
+        "label": "cl",
+        "name": "centiliter"
+      },
+      "dl": {
+        "label": "dl",
+        "name": "deciliter"
+      },
+      "l": {
+        "label": "l",
+        "name": "liter"
+      },
+      "tsp": {
+        "label": "tsp",
+        "name": "teaspoon"
+      },
+      "dessert-spoon": {
+        "label_one": "dessert spoon",
+        "label_other": "dessert spoons",
+        "name": "dessert spoon"
+      },
+      "tbsp": {
+        "label": "tbsp",
+        "name": "tablespoon"
+      },
+      "us-tsp": {
+        "label": "US tsp",
+        "name": "US teaspoon"
+      },
+      "us-tbsp": {
+        "label": "US tbsp",
+        "name": "US tablespoon"
+      },
+      "au-tbsp": {
+        "label_one": "Australian tbsp",
+        "label_other": "Australian tbsp",
+        "name": "Australian tablespoon"
+      },
+      "us-cup": {
+        "label_one": "US cup",
+        "label_other": "US cups",
+        "name": "US cup"
+      },
+      "metric-cup": {
+        "label_one": "metric cup",
+        "label_other": "metric cups",
+        "name": "metric cup"
+      },
+      "us-fl-oz": {
+        "label": "US fl oz",
+        "name": "US fluid ounce"
+      },
+      "us-pint": {
+        "label_one": "US pint",
+        "label_other": "US pints",
+        "name": "US pint"
+      },
+      "us-quart": {
+        "label_one": "US quart",
+        "label_other": "US quarts",
+        "name": "US quart"
+      },
+      "us-gallon": {
+        "label_one": "US gallon",
+        "label_other": "US gallons",
+        "name": "US gallon"
+      },
+      "uk-fl-oz": {
+        "label": "UK fl oz",
+        "name": "UK fluid ounce"
+      },
+      "uk-pint": {
+        "label_one": "UK pint",
+        "label_other": "UK pints",
+        "name": "UK pint"
+      },
+      "uk-quart": {
+        "label_one": "UK quart",
+        "label_other": "UK quarts",
+        "name": "UK quart"
+      },
+      "uk-gallon": {
+        "label_one": "UK gallon",
+        "label_other": "UK gallons",
+        "name": "UK gallon"
+      },
+      "oz": {
+        "label": "oz",
+        "name": "ounce"
+      },
+      "lb": {
+        "label": "lb",
+        "name": "pound"
+      },
+      "liqueur-glass": {
+        "label_one": "liqueur glass",
+        "label_other": "liqueur glasses",
+        "name": "liqueur glass"
+      },
+      "coffee-cup": {
+        "label_one": "coffee cup",
+        "label_other": "coffee cups",
+        "name": "coffee cup"
+      },
+      "yogurt-pot": {
+        "label_one": "yogurt pot",
+        "label_other": "yogurt pots",
+        "name": "yogurt pot"
+      },
+      "teacup": {
+        "label_one": "teacup",
+        "label_other": "teacups",
+        "name": "teacup"
+      },
+      "mustard-glass": {
+        "label_one": "mustard glass",
+        "label_other": "mustard glasses",
+        "name": "mustard glass"
+      },
+      "water-glass": {
+        "label_one": "large glass",
+        "label_other": "large glasses",
+        "name": "large water glass"
+      },
+      "bowl": {
+        "label_one": "bowl",
+        "label_other": "bowls",
+        "name": "bowl"
+      },
+      "celsius": {
+        "label": "°C",
+        "name": "degree Celsius"
+      },
+      "fahrenheit": {
+        "label": "°F",
+        "name": "degree Fahrenheit"
+      },
+      "thermostat": {
+        "label": "thermostat",
+        "name": "French thermostat"
+      },
+      "gas-mark": {
+        "label": "gas mark",
+        "name": "British gas mark"
+      }
+    },
+    "groups": {
+      "metric": "Metric",
+      "spoons": "Spoons",
+      "traditional": "Old household measures",
+      "us": "United States",
+      "uk": "United Kingdom",
+      "au": "Australia",
+      "oven": "Oven"
+    },
+    "dialRange": "{{low}}–{{high}}",
+    "betweenPoundsAndOunces": " "
+  },
+  "unitConverter": {
+    "title": "Converter",
+    "quantity": "Quantity",
+    "from": "From",
+    "to": "To",
+    "swap": "Swap the units",
+    "food": "Ingredient",
+    "noFood": "No ingredient",
+    "fan": "Convection oven (−{{offset}} °C)",
+    "amountOfFood": "{{amount}} {{food}}",
+    "amountWithFan": "{{amount}}, in a convection oven",
+    "colon": ":",
+    "reasons": {
+      "needs-food": "Pick an ingredient: 100 g of flour and 100 g of honey don’t take up the same room.",
+      "no-density": "The journal doesn’t know this ingredient’s density yet.",
+      "out-of-range": "Off the dial: no oven goes that far.",
+      "incompatible": "A temperature only converts to a temperature.",
+      "invalid": "Write a quantity: 100, 1.5, ¾, or 1 ½.",
+      "unknown-unit": "This measure doesn’t exist for this ingredient."
+    }
+  },
+  "cutGauge": {
+    "shapes": {
+      "cube": "Cube",
+      "stick": "Stick",
+      "plate": "Thin square",
+      "bevel": "Bias-cut piece"
+    },
+    "views": {
+      "face": "face",
+      "side": "side",
+      "edge": "edge"
+    },
+    "measures": {
+      "section": "cross-section {{measure}}",
+      "side": "side {{measure}}",
+      "thickness": "thickness {{measure}}",
+      "length": "length {{measure}}",
+      "angle": "faces cut at {{angle}}°"
+    },
+    "description": "{{shape}}: {{measures}}",
+    "range": "{{low}}–{{high}} {{unit}}"
+  }
+}

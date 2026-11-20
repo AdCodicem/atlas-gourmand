@@ -1,9 +1,10 @@
 import { useId, useMemo, type CSSProperties, type ReactNode } from "react";
 import styles from "./sheet.module.css";
 import { hasWorldMap, worldMap } from "./geo";
-import { latAtY, lonAtX, project, type Box } from "./projection";
+import { cardinals, latAtY, lonAtX, project, type Box } from "./projection";
 import { CrumpleFilter, type CrumpleSettings } from "../core/crumple";
 import { hashStr, jitter, seededRandom } from "../../seed";
+import { useUiTranslation } from "../../i18n/i18n";
 
 /** The journal's nine inks, as a pin or a country can carry them. */
 export type MapInk =
@@ -230,6 +231,9 @@ export function MapCanvas({
   onCountry?: (code: string) => void;
 }) {
   const { viewBox, scale, tx, ty } = camera;
+  // The graduations write the reading language's letters: 30°O in French, 30°W in English.
+  const { locale } = useUiTranslation();
+  const card = useMemo(() => cardinals(locale), [locale]);
   const countries = hasWorldMap() ? Object.entries(worldMap()) : [];
   const grid = useMemo(() => graticule(camera), [camera]);
   const toVB = (pt: readonly [number, number]) => [pt[0] * scale + tx, pt[1] * scale + ty];
@@ -302,7 +306,7 @@ export function MapCanvas({
             }
             return (
               <text key={`m${lon}`} x={x} y={viewBox[1] + degrees * 1.5} textAnchor="middle">
-                {label(lon, "E", "O")}
+                {label(lon, card.east, card.west)}
               </text>
             );
           })}
@@ -319,7 +323,7 @@ export function MapCanvas({
                 y={y + degrees * 0.35}
                 textAnchor="end"
               >
-                {label(lat, "N", "S")}
+                {label(lat, card.north, card.south)}
               </text>
             );
           })}
@@ -428,6 +432,7 @@ export function PinMark({
  * only north named — enough to get oriented, not enough to decorate.
  */
 export function CompassRose({ className }: { className?: string }) {
+  const { locale } = useUiTranslation();
   return (
     <span className={[styles.rose, className].filter(Boolean).join(" ")} aria-hidden="true">
       {/* The frame hugs the drawing — from the N to the tips — so that the
@@ -450,7 +455,7 @@ export function CompassRose({ className }: { className?: string }) {
         ))}
         <circle className={styles.roseHub} cx="32" cy="36" r="1.7" />
         <text className={styles.roseN} x="32" y="10.6" textAnchor="middle">
-          N
+          {cardinals(locale).north}
         </text>
       </svg>
     </span>
@@ -490,6 +495,7 @@ export function Wear({ level, seed = "" }: { level: MapWear; seed?: string }): R
   const fid = `wr${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   if (!level) return null;
   const heavy = level === "heavy";
+  const crumple = CRUMPLE[heavy ? "heavy" : "light"];
   return (
     <>
       <span className={styles.crumple} style={{ filter: `url(#${fid})` }} aria-hidden="true" />
@@ -498,7 +504,7 @@ export function Wear({ level, seed = "" }: { level: MapWear; seed?: string }): R
         aria-hidden="true"
       />
       <svg className={styles.defs} aria-hidden="true" focusable="false">
-        <CrumpleFilter id={fid} seed={hashStr(seed)} {...CRUMPLE[heavy ? "heavy" : "light"]} />
+        <CrumpleFilter id={fid} seed={hashStr(seed)} {...crumple} />
       </svg>
     </>
   );

@@ -165,17 +165,19 @@ export function relaxations<T>(
 
 /**
  * How often each value turns up among the items — the ingredients of the current results, say
- * — most frequent first, ties in alphabetical order (French collation).
+ * — most frequent first, ties in alphabetical order, collated in the reading language (`lang`, a
+ * BCP 47 tag — French by default).
  */
 export function tally<T>(
   items: readonly T[],
   valuesOf: (item: T) => readonly string[],
+  lang = "fr",
 ): { value: string; count: number }[] {
   const n = new Map<string, number>();
   for (const it of items) for (const v of new Set(valuesOf(it))) n.set(v, (n.get(v) ?? 0) + 1);
   return [...n]
     .map(([value, count]) => ({ value, count }))
-    .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value, "fr"));
+    .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value, lang));
 }
 
 /**

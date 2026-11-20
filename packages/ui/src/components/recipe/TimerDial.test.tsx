@@ -1,6 +1,8 @@
+import { I18nextProvider } from "react-i18next";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { createUiI18n } from "../../i18n/i18n";
 import { TimerDial } from "./TimerDial";
 
 const field = () => screen.getByRole("textbox", { name: /Temps restant/ });
@@ -59,5 +61,30 @@ describe("TimerDial", () => {
     await user.click(screen.getByRole("button", { name: "Fermer sans changer" }));
     expect(onCancel).toHaveBeenCalledTimes(2);
     expect(onApply).not.toHaveBeenCalled();
+  });
+});
+
+describe("TimerDial in English", () => {
+  it("speaks the reader's language and takes a time as English writes it", async () => {
+    const user = userEvent.setup();
+    const onApply = vi.fn();
+    const onCancel = vi.fn();
+    render(
+      <I18nextProvider i18n={createUiI18n("en")}>
+        <TimerDial value={600} step="The broth" onApply={onApply} onCancel={onCancel} />
+      </I18nextProvider>,
+    );
+    expect(screen.getByRole("heading", { name: "Adjust the timer" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Adjust the minutes" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Close without changing" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "+15 min" }));
+    const time = screen.getByRole("textbox", { name: "Time left, typed as h:mm:ss" });
+    expect(time).toHaveValue("25:00");
+    await user.clear(time);
+    await user.type(time, "1h 30m");
+    await user.click(screen.getByRole("button", { name: "Set" }));
+    expect(onApply).toHaveBeenCalledWith(5400);
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(onCancel).toHaveBeenCalledTimes(1);
   });
 });

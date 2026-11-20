@@ -20,6 +20,7 @@ export {
   type SectionProps,
 } from "./components/core/heading";
 export { type ImageSource } from "./components/core/image";
+export { useBrowserLayoutEffect } from "./components/core/useLayoutEffect";
 export { Breadcrumb, type BreadcrumbProps, type Crumb } from "./components/core/Breadcrumb";
 export { Carousel, type CarouselProps } from "./components/core/Carousel";
 export {
@@ -62,6 +63,7 @@ export {
   Stamp,
   STAMP_SHAPES,
   type StampProps,
+  type StampPrint,
   type StampInk,
   type StampShape,
 } from "./components/stamps/Stamp";
@@ -125,6 +127,7 @@ export {
   CUT_MM,
   cutGaugeSize,
   formatCutMeasure,
+  formatCutRange,
   type CutGaugeProps,
   type CutShape,
   type CutMeasure,
@@ -138,7 +141,7 @@ export {
   defaultChoice,
   lineKey,
   selectIngredients,
-  SENSE_LABELS,
+  senseLabel,
   DEMO_INGREDIENTS,
   DEMO_INGREDIENT_GROUPS,
   DEMO_PANTRY,
@@ -170,12 +173,15 @@ export {
   formatConversion,
   groupUnits,
   isMeasureUnit,
+  measureGroups,
+  measureLabel,
+  measureName,
   parseQty,
   resolveUnit,
   targetUnits,
+  writeQty,
   FAN_OFFSET_C,
   GAS_MARKS,
-  MEASURE_GROUPS,
   MEASURE_UNITS,
   type Conversion,
   type ConvertedPart,
@@ -201,7 +207,7 @@ export { FacetMap, type FacetMapProps, type FacetMapPin } from "./components/map
 export { type MapArea } from "./components/map/sheet";
 export {
   CONTINENT_IDS,
-  CONTINENT_LABELS,
+  continentLabel,
   continentView,
   countryLabel,
   hasWorldMap,
@@ -213,12 +219,14 @@ export {
   type WorldCountry,
 } from "./components/map/geo";
 export {
+  cardinals,
   formatCoords,
   project,
   WORLD_H,
   WORLD_VIEW,
   WORLD_W,
   type Box,
+  type Cardinals,
 } from "./components/map/projection";
 export {
   FilterChips,
@@ -295,6 +303,7 @@ export {
   addToBasket,
   removeFromBasket,
   formatLine,
+  relabelBasket,
   type BasketAmount,
   type BasketLine,
   type BasketOptions,
@@ -302,10 +311,9 @@ export {
 } from "./components/explore/basket";
 export {
   AISLES,
-  AISLE_LABELS,
   OTHERS,
   WORLD_ZONES,
-  ZONE_LABELS,
+  aisleLabel,
   fileLine,
   homeShelf,
   isZone,
@@ -326,6 +334,7 @@ export {
   visibleShelves,
   walk,
   zoneGroups,
+  zoneLabel,
   zonedShelf,
   type Aisle,
   type Shelf,
@@ -357,3 +366,24 @@ export {
   type SchemaDiet,
   type TrailStep,
 } from "./seo";
+export {
+  addUiResources,
+  BASE_OPTIONS,
+  createUiI18n,
+  langOf,
+  LANGS,
+  localeOf,
+  UI_NS,
+  uiResources,
+  uiT,
+  useUiI18n,
+  useUiTranslation,
+  type Lang,
+  type Locale,
+  type UiCatalog,
+  type UiKey,
+  type UiT,
+} from "./i18n/i18n";
+export { grammarOf, type Grammar } from "./i18n/grammar";
+export { isPseudo, PSEUDO, pseudoDeep, pseudoLocalize, pseudoWords } from "./i18n/pseudo";
+export { NativeNameText, shownNativeName, type NativeName } from "./components/core/nativeName";

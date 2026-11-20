@@ -1,9 +1,21 @@
-import { addToBasket, AISLES, storeLayout, WORLD_ZONES } from "@atlas-gourmand/ui";
+import {
+  AISLES,
+  grammarOf,
+  PSEUDO,
+  pseudoWords,
+  storeLayout,
+  WORLD_ZONES,
+} from "@atlas-gourmand/ui";
 import type {
-  BasketLine,
   Batch,
+  FoodMeasure,
+  Foodstuff,
+  Ingredient,
+  Lang,
+  Locale,
   MapInk,
-  Pantry,
+  NativeName,
+  StampPrint,
   StampInk,
   StampShape,
   StoreLayout,
@@ -12,15 +24,25 @@ import type {
 } from "@atlas-gourmand/ui";
 import type { ReactNode } from "react";
 import { tagSign } from "./facetIcons";
+import { batchesOf, type DataStructures } from "./content/dataTexts";
 
+/** What a recipe card writes in words — in each language's text module (`content/<lang>/recipes.ts`). */
+export type RecipeTextKey = "title" | "subtitle" | "country" | "region" | "time" | "sketch";
+
+/** A recipe card without its words: the same in every language. */
+export type RecipeStructure = Omit<DemoRecipe, RecipeTextKey | "tags" | "native" | "stamp"> & {
+  tags: Array<Omit<DemoRecipe["tags"][number], "label">>;
+};
+
+/** A recipe card as a screen reads it: its structure dressed in one language's words. */
 export interface DemoRecipe {
   /** Canonical English id — every reference (stamps, basket, map) goes through it; never displayed */
   id: string;
   /**
    * The recipe's URL slug, per language: the address stays in the reader's language
-   * while the id stays put. French only for now; a new language only adds a key.
+   * while the id stays put — the dish's name as each language writes it (« riz-jollof », "jollof-rice").
    */
-  slugs: { fr: string };
+  slugs: Record<Lang, string>;
   /**
    * The dish's name: its French name when French has one (« Moussaka », « Houmous »), otherwise
    * its own, in Latin letters with its diacritics (« Phở bò », « Bibimbap »)
@@ -28,10 +50,17 @@ export interface DemoRecipe {
   title: string;
   /** BCP 47 language of the title when it isn't French (« vi » for Phở bò, « ko-Latn » for Bibimbap) */
   lang?: string;
-  /** The name in its own script, when that script isn't Latin (« 비빔밥 », « Μουσακάς ») — or its own spelling, under a French name (« Gazpacho ») */
-  native?: string;
-  /** BCP 47 language of `native` */
-  nativeLang?: string;
+  /**
+   * The dish's name in its own language and script, with the romanization of a script that isn't
+   * Latin (`DISH_NAMES`, origins.ts) — the same in every language, written under `title` whenever
+   * the two differ: « 비빔밥 · bibimbap », « Gazpacho » under « Gaspacho »
+   */
+  native?: NativeName;
+  /**
+   * What its stamp prints — the country and the region in their own language and script
+   * (`stampPrint`, origins.ts); `country` and `region` are the reader's names for them
+   */
+  stamp?: StampPrint;
   subtitle: string;
   /** ISO 3166-1 alpha-2 code — the country's identity */
   countryCode: string;
@@ -39,6 +68,12 @@ export interface DemoRecipe {
   country: string;
   /** Where in the country — none when the dish belongs to the whole country (the jollof rice) */
   region?: string;
+  /**
+   * The region's id — ASCII, English, the same in every language (« hanoi », « fez »): what the
+   * search's tree (`r:VN|hanoi`), its map's pins (`regionCoords`) and the map's groups key on,
+   * while `region` is only displayed. Set exactly when `region` is.
+   */
+  regionId?: string;
   ink: StampInk;
   stampShape: StampShape;
   time: string;
@@ -135,48 +170,60 @@ export interface RecipeFacets {
   ahead: Ahead[];
 }
 
-export interface DemoCountry {
-  countryCode: string;
-  country: string;
-  region?: string;
-  count?: number;
-  ink?: StampInk;
-  shape?: StampShape;
-}
-
 /** A recipe stamped in the journal: the recipe, and the day it was made. */
 export interface CookedStamp {
   id: string;
-  /** Date written as in the journal: « 4 septembre 2026 » */
+  /**
+   * The day it was made, as an ISO date (« 2026-09-04 », `isoDate()`): the journal writes it in
+   * the reader's language only when it shows it (`formatStampDate`). A stamp from an earlier visit
+   * may still hold the date as French wrote it (« 4 septembre 2026 »), and is shown as it is.
+   */
   date: string;
 }
 
-const DATE_FR = new Intl.DateTimeFormat("fr-FR", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-});
-
-/** Today's date, as you'd write it by hand in the journal. */
-export function stampDate(d = new Date()): string {
-  return DATE_FR.format(d);
+/** A day as an ISO date, `YYYY-MM-DD` — in the cook's own time zone: the day they cooked. */
+export function isoDate(d = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-export const recipes: DemoRecipe[] = [
+/** One date format per `Intl` locale, made the first time it is asked for. */
+const STAMP_DATES = new Map<string, Intl.DateTimeFormat>();
+
+/**
+ * An ISO date as you'd write it by hand in the journal, in the reader's language: « 4 septembre
+ * 2026 », "September 4, 2026" — the pseudo-locale's mirrored like its other words. Anything that
+ * isn't an ISO date (a date stored by an earlier visit, already written out) is returned as it is.
+ */
+export function formatStampDate(date: string, locale: Locale = "fr"): string {
+  const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (!day) return date;
+  const { intl } = grammarOf(locale);
+  let format = STAMP_DATES.get(intl);
+  if (!format) {
+    // The day is read in UTC and written in UTC: no time zone can move it to the day before.
+    format = new Intl.DateTimeFormat(intl, {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+    STAMP_DATES.set(intl, format);
+  }
+  const text = format.format(new Date(Date.UTC(+day[1], +day[2] - 1, +day[3])));
+  return locale === PSEUDO ? pseudoWords(text) : text;
+}
+
+export const recipeStructures: RecipeStructure[] = [
   {
     id: "pho-bo",
     lang: "vi",
-    slugs: { fr: "pho-bo" },
-    title: "Phở bò",
-    subtitle: "Soupe de bœuf, bouillon d'épices du petit matin",
+    slugs: { fr: "pho-bo", en: "pho-bo" },
     countryCode: "VN",
-    country: "Việt Nam",
-    region: "Hanoï",
+    regionId: "hanoi",
     ink: "red",
     stampShape: "round",
-    time: "3 h 30",
-    tags: [{ label: "Réconfort", icon: tagSign("occasion:comfort") }],
-    sketch: "bol de phở fumant",
+    tags: [{ icon: tagSign("occasion:comfort") }],
     facets: {
       courses: ["soup", "main"],
       spirit: ["traditional"],
@@ -209,17 +256,12 @@ export const recipes: DemoRecipe[] = [
     id: "pho-ga",
     mother: "pho-bo",
     lang: "vi",
-    slugs: { fr: "pho-ga" },
-    title: "Phở gà",
-    subtitle: "Soupe de poulet, bouillon clair au gingembre",
+    slugs: { fr: "pho-ga", en: "pho-ga" },
     countryCode: "VN",
-    country: "Việt Nam",
-    region: "Hanoï",
+    regionId: "hanoi",
     ink: "teal",
     stampShape: "round",
-    time: "1 h 45",
-    tags: [{ label: "Réconfort", icon: tagSign("occasion:comfort") }],
-    sketch: "bol de phở gà, feuilles de combava",
+    tags: [{ icon: tagSign("occasion:comfort") }],
     facets: {
       courses: ["soup", "main"],
       spirit: ["traditional"],
@@ -252,17 +294,12 @@ export const recipes: DemoRecipe[] = [
     id: "pho-chay",
     mother: "pho-bo",
     lang: "vi",
-    slugs: { fr: "pho-chay" },
-    title: "Phở chay",
-    subtitle: "Soupe végétarienne, bouillon de champignons et de radis blanc",
+    slugs: { fr: "pho-chay", en: "pho-chay" },
     countryCode: "VN",
-    country: "Việt Nam",
-    region: "Huế",
+    regionId: "hue",
     ink: "green",
     stampShape: "round",
-    time: "1 h 15",
-    tags: [{ label: "Végétarien", ink: "green", icon: tagSign("diet:vegetarian") }],
-    sketch: "bol de phở chay, tofu doré",
+    tags: [{ ink: "green", icon: tagSign("diet:vegetarian") }],
     facets: {
       courses: ["soup", "main"],
       spirit: ["traditional"],
@@ -297,17 +334,12 @@ export const recipes: DemoRecipe[] = [
     id: "pho-cuon",
     mother: "pho-bo",
     lang: "vi",
-    slugs: { fr: "pho-cuon" },
-    title: "Phở cuốn",
-    subtitle: "Feuilles de nouilles roulées sur du bœuf sauté",
+    slugs: { fr: "pho-cuon", en: "pho-cuon" },
     countryCode: "VN",
-    country: "Việt Nam",
-    region: "Hanoï",
+    regionId: "hanoi",
     ink: "rust",
     stampShape: "round",
-    time: "40 min",
-    tags: [{ label: "À partager", icon: tagSign("occasion:sharing") }],
-    sketch: "rouleaux de phở cuốn, sauce à tremper",
+    tags: [{ icon: tagSign("occasion:sharing") }],
     facets: {
       courses: ["starter", "main"],
       spirit: ["street"],
@@ -328,17 +360,12 @@ export const recipes: DemoRecipe[] = [
   {
     id: "bun-cha",
     lang: "vi",
-    slugs: { fr: "bun-cha" },
-    title: "Bún chả",
-    subtitle: "Porc grillé au charbon, vermicelles, herbes fraîches",
+    slugs: { fr: "bun-cha", en: "bun-cha" },
     countryCode: "VN",
-    country: "Việt Nam",
-    region: "Hanoï",
+    regionId: "hanoi",
     ink: "blue",
     stampShape: "rect",
-    time: "40 min",
-    tags: [{ label: "Facile", ink: "green", icon: tagSign("ease") }],
-    sketch: "brochettes sur braises",
+    tags: [{ ink: "green", icon: tagSign("ease") }],
     facets: {
       courses: ["main"],
       spirit: ["traditional", "express", "street"],
@@ -369,17 +396,12 @@ export const recipes: DemoRecipe[] = [
   {
     id: "mole-poblano",
     lang: "es",
-    slugs: { fr: "mole-poblano" },
-    title: "Mole poblano",
-    subtitle: "Dinde mijotée, sauce cacao et piments séchés",
+    slugs: { fr: "mole-poblano", en: "mole-poblano" },
     countryCode: "MX",
-    country: "Mexique",
-    region: "Puebla",
+    regionId: "puebla",
     ink: "purple",
     stampShape: "octagon",
-    time: "2 h",
-    tags: [{ label: "Épicé", ink: "red", icon: tagSign("heat") }],
-    sketch: "marmite de mole",
+    tags: [{ ink: "red", icon: tagSign("heat") }],
     facets: {
       courses: ["main"],
       spirit: ["traditional", "festive"],
@@ -409,19 +431,12 @@ export const recipes: DemoRecipe[] = [
   },
   {
     id: "mrouzia-tagine",
-    slugs: { fr: "tajine-mrouzia" },
-    title: "Tajine mrouzia",
-    native: "المروزية",
-    nativeLang: "ar",
-    subtitle: "Agneau confit au miel, raisins et ras el-hanout",
+    slugs: { fr: "tajine-mrouzia", en: "mrouzia-tagine" },
     countryCode: "MA",
-    country: "Maroc",
-    region: "Fès",
+    regionId: "fez",
     ink: "green",
     stampShape: "oval",
-    time: "2 h 30",
-    tags: [{ label: "Mijoté", icon: tagSign("cooking:simmered") }],
-    sketch: "tajine en terre cuite",
+    tags: [{ icon: tagSign("cooking:simmered") }],
     facets: {
       courses: ["main"],
       spirit: ["traditional", "festive"],
@@ -450,19 +465,12 @@ export const recipes: DemoRecipe[] = [
   },
   {
     id: "moussaka",
-    slugs: { fr: "moussaka" },
-    title: "Moussaka",
-    native: "Μουσακάς",
-    nativeLang: "el",
-    subtitle: "Aubergines, agneau, béchamel dorée",
+    slugs: { fr: "moussaka", en: "moussaka" },
     countryCode: "GR",
-    country: "Grèce",
-    region: "Náxos",
+    regionId: "naxos",
     ink: "blue",
     stampShape: "diamond",
-    time: "1 h 30",
-    tags: [{ label: "Au four", icon: tagSign("cooking:baked") }],
-    sketch: "plat gratiné",
+    tags: [{ icon: tagSign("cooking:baked") }],
     facets: {
       courses: ["main"],
       spirit: ["family"],
@@ -492,20 +500,12 @@ export const recipes: DemoRecipe[] = [
   {
     id: "ceviche",
     lang: "es",
-    slugs: { fr: "ceviche-clasico" },
-    title: "Ceviche clásico",
-    subtitle: "Poisson cru au citron vert, leche de tigre",
+    slugs: { fr: "ceviche-clasico", en: "ceviche-clasico" },
     countryCode: "PE",
-    country: "Pérou",
-    region: "Lima",
+    regionId: "lima",
     ink: "red",
     stampShape: "rect",
-    time: "30 min",
-    tags: [
-      { label: "Sans gluten", ink: "green", icon: tagSign("diet:no-gluten") },
-      { label: "Cru", icon: tagSign("cooking:raw") },
-    ],
-    sketch: "ceviche et maïs",
+    tags: [{ ink: "green", icon: tagSign("diet:no-gluten") }, { icon: tagSign("cooking:raw") }],
     facets: {
       courses: ["starter"],
       spirit: ["traditional", "chef"],
@@ -527,18 +527,12 @@ export const recipes: DemoRecipe[] = [
   {
     id: "recaito",
     lang: "es",
-    slugs: { fr: "recaito" },
-    title: "Recaíto",
-    subtitle:
-      "Pâte verte crue de culantro, ail, oignon et ají dulce, la base de la cuisine portoricaine",
+    slugs: { fr: "recaito", en: "recaito" },
     countryCode: "PR",
-    country: "Porto Rico",
-    region: "San Juan",
+    regionId: "san-juan",
     ink: "green",
     stampShape: "oval",
-    time: "15 min",
-    tags: [{ label: "Cru", ink: "green", icon: tagSign("cooking:raw") }],
-    sketch: "bocal de recaíto vert",
+    tags: [{ ink: "green", icon: tagSign("cooking:raw") }],
     facets: {
       courses: ["preparation"],
       spirit: ["local"],
@@ -559,20 +553,15 @@ export const recipes: DemoRecipe[] = [
   },
   {
     id: "chadon-beni-sauce",
-    slugs: { fr: "sauce-chadon-beni" },
-    title: "Sauce chadon béni",
-    subtitle: "Sauce verte crue au culantro, à l'ail et au piment, versée sur les doubles",
+    slugs: { fr: "sauce-chadon-beni", en: "chadon-beni-sauce" },
     countryCode: "TT",
-    country: "Trinité-et-Tobago",
-    region: "Port-d'Espagne",
+    regionId: "port-of-spain",
     ink: "teal",
     stampShape: "diamond",
-    time: "10 min",
     tags: [
-      { label: "Cru", ink: "green", icon: tagSign("cooking:raw") },
-      { label: "Épicé", ink: "red", icon: tagSign("heat") },
+      { ink: "green", icon: tagSign("cooking:raw") },
+      { ink: "red", icon: tagSign("heat") },
     ],
-    sketch: "doubles nappés de sauce verte",
     facets: {
       courses: ["preparation"],
       spirit: ["traditional", "street"],
@@ -594,19 +583,12 @@ export const recipes: DemoRecipe[] = [
   {
     id: "larb-kai",
     lang: "lo-Latn",
-    slugs: { fr: "larb-kai" },
-    title: "Larb kai",
-    native: "ລາບໄກ່",
-    nativeLang: "lo",
-    subtitle: "Poulet haché au riz grillé, à la menthe et au citron vert, servi avec le riz gluant",
+    slugs: { fr: "larb-kai", en: "larb-kai" },
     countryCode: "LA",
-    country: "Laos",
-    region: "Luang Prabang",
+    regionId: "luang-prabang",
     ink: "rust",
     stampShape: "round",
-    time: "40 min",
-    tags: [{ label: "Facile", ink: "green", icon: tagSign("ease") }],
-    sketch: "larb et panier de riz gluant",
+    tags: [{ ink: "green", icon: tagSign("ease") }],
     facets: {
       courses: ["main", "salad"],
       spirit: ["traditional"],
@@ -627,22 +609,12 @@ export const recipes: DemoRecipe[] = [
   {
     id: "som-tam",
     lang: "th-Latn",
-    slugs: { fr: "som-tam" },
-    title: "Som tam",
-    native: "ส้มตำ",
-    nativeLang: "th",
-    subtitle: "Salade de papaye verte pilée au mortier, piment, citron vert et sauce de poisson",
+    slugs: { fr: "som-tam", en: "som-tam" },
     countryCode: "TH",
-    country: "Thaïlande",
-    region: "Isan",
+    regionId: "isan",
     ink: "purple",
     stampShape: "rect",
-    time: "20 min",
-    tags: [
-      { label: "Épicé", ink: "red", icon: tagSign("heat") },
-      { label: "Cru", icon: tagSign("cooking:raw") },
-    ],
-    sketch: "mortier de terre et papaye râpée",
+    tags: [{ ink: "red", icon: tagSign("heat") }, { icon: tagSign("cooking:raw") }],
     facets: {
       courses: ["salad", "starter"],
       spirit: ["traditional", "local", "street"],
@@ -674,17 +646,12 @@ export const recipes: DemoRecipe[] = [
   {
     id: "dam-toi",
     lang: "vi",
-    slugs: { fr: "dam-toi" },
-    title: "Dấm tỏi",
-    subtitle: "Vinaigre de riz à l'ail et au piment, celui des tables de phở à Hanoï",
+    slugs: { fr: "dam-toi", en: "dam-toi" },
     countryCode: "VN",
-    country: "Việt Nam",
-    region: "Hanoï",
+    regionId: "hanoi",
     ink: "teal",
     stampShape: "oval",
-    time: "10 min",
-    tags: [{ label: "Condiment", icon: tagSign("course:preparation") }],
-    sketch: "bocal d'ail au vinaigre",
+    tags: [{ icon: tagSign("course:preparation") }],
     facets: {
       courses: ["preparation"],
       spirit: ["traditional"],
@@ -708,18 +675,11 @@ export const recipes: DemoRecipe[] = [
   {
     id: "bibimbap",
     lang: "ko-Latn",
-    slugs: { fr: "bibimbap" },
-    title: "Bibimbap",
-    native: "비빔밥",
-    nativeLang: "ko",
-    subtitle: "Riz, légumes sautés un à un, bœuf mariné et œuf au plat",
+    slugs: { fr: "bibimbap", en: "bibimbap" },
     countryCode: "KR",
-    country: "Corée du Sud",
     ink: "red",
     stampShape: "round",
-    time: "1 h",
     tags: [],
-    sketch: "bol de pierre",
     facets: {
       courses: ["main"],
       spirit: ["revisited"],
@@ -751,19 +711,12 @@ export const recipes: DemoRecipe[] = [
   {
     id: "dal-tadka",
     lang: "hi-Latn",
-    slugs: { fr: "dal-tadka" },
-    title: "Dal tadka",
-    native: "दाल तड़का",
-    nativeLang: "hi",
-    subtitle: "Lentilles corail, beurre clarifié crépitant d’épices",
+    slugs: { fr: "dal-tadka", en: "dal-tadka" },
     countryCode: "IN",
-    country: "Inde",
-    region: "Pendjab",
+    regionId: "punjab",
     ink: "rust",
     stampShape: "rect",
-    time: "45 min",
     tags: [],
-    sketch: "bol de dal",
     facets: {
       courses: ["main", "side"],
       spirit: ["traditional", "family"],
@@ -794,19 +747,12 @@ export const recipes: DemoRecipe[] = [
   },
   {
     id: "shakshuka",
-    slugs: { fr: "chakchouka" },
-    title: "Chakchouka",
-    native: "شكشوكة",
-    nativeLang: "ar",
-    subtitle: "Œufs pochés dans une sauce de tomates et de poivrons",
+    slugs: { fr: "chakchouka", en: "shakshuka" },
     countryCode: "TN",
-    country: "Tunisie",
-    region: "Tunis",
+    regionId: "tunis",
     ink: "red",
     stampShape: "oval",
-    time: "35 min",
     tags: [],
-    sketch: "poêle et œufs",
     facets: {
       courses: ["main", "breakfast"],
       spirit: ["traditional", "family"],
@@ -828,17 +774,12 @@ export const recipes: DemoRecipe[] = [
   {
     id: "empanadas",
     lang: "es",
-    slugs: { fr: "empanadas-saltenas" },
-    title: "Empanadas salteñas",
-    subtitle: "Chaussons de bœuf au cumin, cuits au four",
+    slugs: { fr: "empanadas-saltenas", en: "empanadas-saltenas" },
     countryCode: "AR",
-    country: "Argentine",
-    region: "Salta",
+    regionId: "salta",
     ink: "blue",
     stampShape: "hex",
-    time: "1 h 30",
     tags: [],
-    sketch: "chaussons dorés",
     facets: {
       courses: ["snack", "starter"],
       spirit: ["family"],
@@ -859,17 +800,12 @@ export const recipes: DemoRecipe[] = [
   {
     id: "feijoada",
     lang: "pt",
-    slugs: { fr: "feijoada" },
-    title: "Feijoada",
-    subtitle: "Haricots noirs mijotés avec les morceaux du cochon",
+    slugs: { fr: "feijoada", en: "feijoada" },
     countryCode: "BR",
-    country: "Brésil",
-    region: "Rio de Janeiro",
+    regionId: "rio-de-janeiro",
     ink: "black",
     stampShape: "diamond",
-    time: "3 h",
     tags: [],
-    sketch: "marmite de haricots",
     facets: {
       courses: ["main"],
       spirit: ["traditional"],
@@ -899,17 +835,12 @@ export const recipes: DemoRecipe[] = [
   {
     id: "pastel-de-nata",
     lang: "pt",
-    slugs: { fr: "pastel-de-nata" },
-    title: "Pastel de nata",
-    subtitle: "Flan à la crème dans sa pâte feuilletée, brûlé au four",
+    slugs: { fr: "pastel-de-nata", en: "pastel-de-nata" },
     countryCode: "PT",
-    country: "Portugal",
-    region: "Lisbonne",
+    regionId: "lisbon",
     ink: "sepia",
     stampShape: "octagon",
-    time: "1 h 15",
     tags: [],
-    sketch: "tartelettes caramélisées",
     facets: {
       courses: ["dessert", "snack"],
       spirit: ["traditional"],
@@ -930,17 +861,12 @@ export const recipes: DemoRecipe[] = [
   {
     id: "cacio-e-pepe",
     lang: "it",
-    slugs: { fr: "cacio-e-pepe" },
-    title: "Cacio e pepe",
-    subtitle: "Spaghetti, pecorino et poivre noir, rien d'autre",
+    slugs: { fr: "cacio-e-pepe", en: "cacio-e-pepe" },
     countryCode: "IT",
-    country: "Italie",
-    region: "Rome",
+    regionId: "rome",
     ink: "black",
     stampShape: "trapezoid",
-    time: "20 min",
     tags: [],
-    sketch: "assiette de spaghetti",
     facets: {
       courses: ["main"],
       spirit: ["traditional"],
@@ -961,19 +887,12 @@ export const recipes: DemoRecipe[] = [
   },
   {
     id: "gazpacho",
-    slugs: { fr: "gaspacho" },
-    title: "Gaspacho",
-    native: "Gazpacho",
-    nativeLang: "es",
-    subtitle: "Soupe froide de tomates, poivron et concombre",
+    slugs: { fr: "gaspacho", en: "gazpacho" },
     countryCode: "ES",
-    country: "Espagne",
-    region: "Andalousie",
+    regionId: "andalusia",
     ink: "red",
     stampShape: "postage",
-    time: "20 min",
     tags: [],
-    sketch: "verres de soupe froide",
     facets: {
       courses: ["soup", "starter"],
       spirit: ["traditional"],
@@ -1003,19 +922,12 @@ export const recipes: DemoRecipe[] = [
   {
     id: "shoyu-ramen",
     lang: "ja-Latn",
-    slugs: { fr: "shoyu-ramen" },
-    title: "Shōyu rāmen",
-    native: "醤油ラーメン",
-    nativeLang: "ja",
-    subtitle: "Bouillon de porc et de poulet, nouilles, œuf mariné",
+    slugs: { fr: "shoyu-ramen", en: "shoyu-ramen" },
     countryCode: "JP",
-    country: "Japon",
-    region: "Tokyo",
+    regionId: "tokyo",
     ink: "bordeaux",
     stampShape: "banner",
-    time: "5 h",
     tags: [],
-    sketch: "bol de ramen",
     facets: {
       courses: ["soup", "main"],
       spirit: ["traditional"],
@@ -1044,19 +956,12 @@ export const recipes: DemoRecipe[] = [
   },
   {
     id: "mapo-tofu",
-    slugs: { fr: "mapo-tofu" },
-    title: "Mapo tofu",
-    native: "麻婆豆腐",
-    nativeLang: "zh",
-    subtitle: "Tofu soyeux, porc haché, piment et poivre du Sichuan",
+    slugs: { fr: "mapo-tofu", en: "mapo-tofu" },
     countryCode: "CN",
-    country: "Chine",
-    region: "Sichuan",
+    regionId: "sichuan",
     ink: "red",
     stampShape: "triangle",
-    time: "30 min",
     tags: [],
-    sketch: "wok rouge",
     facets: {
       courses: ["main"],
       spirit: ["traditional"],
@@ -1086,16 +991,11 @@ export const recipes: DemoRecipe[] = [
   },
   {
     id: "jollof-rice",
-    slugs: { fr: "riz-jollof" },
-    title: "Riz jollof",
-    subtitle: "Riz cuit dans une sauce de tomates et de piments",
+    slugs: { fr: "riz-jollof", en: "jollof-rice" },
     countryCode: "NG",
-    country: "Nigeria",
     ink: "rust",
     stampShape: "round",
-    time: "1 h 10",
     tags: [],
-    sketch: "marmite de riz rouge",
     facets: {
       courses: ["main", "side"],
       spirit: ["traditional"],
@@ -1126,19 +1026,12 @@ export const recipes: DemoRecipe[] = [
   {
     id: "doro-wat",
     lang: "am-Latn",
-    slugs: { fr: "doro-wat" },
-    title: "Doro wat",
-    native: "ዶሮ ወጥ",
-    nativeLang: "am",
-    subtitle: "Poulet mijoté au berbéré, œufs durs, injera",
+    slugs: { fr: "doro-wat", en: "doro-wat" },
     countryCode: "ET",
-    country: "Éthiopie",
-    region: "Addis-Abeba",
+    regionId: "addis-ababa",
     ink: "bordeaux",
     stampShape: "rect",
-    time: "2 h 30",
     tags: [],
-    sketch: "injera et ragoût",
     facets: {
       courses: ["main"],
       spirit: ["traditional", "festive"],
@@ -1159,17 +1052,12 @@ export const recipes: DemoRecipe[] = [
   {
     id: "pao-de-queijo",
     lang: "pt",
-    slugs: { fr: "pao-de-queijo" },
-    title: "Pão de queijo",
-    subtitle: "Petits pains au fromage, à la fécule de manioc",
+    slugs: { fr: "pao-de-queijo", en: "pao-de-queijo" },
     countryCode: "BR",
-    country: "Brésil",
-    region: "Minas Gerais",
+    regionId: "minas-gerais",
     ink: "green",
     stampShape: "oval",
-    time: "40 min",
     tags: [],
-    sketch: "panier de petits pains",
     facets: {
       courses: ["snack", "breakfast"],
       spirit: ["traditional"],
@@ -1191,17 +1079,12 @@ export const recipes: DemoRecipe[] = [
   {
     id: "tacos-al-pastor",
     lang: "es",
-    slugs: { fr: "tacos-al-pastor" },
-    title: "Tacos al pastor",
-    subtitle: "Porc mariné aux piments et à l'ananas, sur tortillas de maïs",
+    slugs: { fr: "tacos-al-pastor", en: "tacos-al-pastor" },
     countryCode: "MX",
-    country: "Mexique",
-    region: "Mexico",
+    regionId: "mexico-city",
     ink: "purple",
     stampShape: "hex",
-    time: "4 h",
     tags: [],
-    sketch: "tacos et ananas",
     facets: {
       courses: ["snack", "main"],
       spirit: ["traditional", "fusion", "street"],
@@ -1229,18 +1112,11 @@ export const recipes: DemoRecipe[] = [
   },
   {
     id: "hummus",
-    slugs: { fr: "houmous" },
-    title: "Houmous",
-    native: "حمص بطحينة",
-    nativeLang: "ar",
-    subtitle: "Purée de pois chiches au tahini, citron et ail",
+    slugs: { fr: "houmous", en: "hummus" },
     countryCode: "LB",
-    country: "Liban",
     ink: "sepia",
     stampShape: "diamond",
-    time: "15 min",
     tags: [],
-    sketch: "assiette de houmous",
     facets: {
       courses: ["preparation", "starter"],
       spirit: ["traditional"],
@@ -1261,19 +1137,12 @@ export const recipes: DemoRecipe[] = [
   },
   {
     id: "harira",
-    slugs: { fr: "harira" },
-    title: "Harira",
-    native: "الحريرة",
-    nativeLang: "ar",
-    subtitle: "Soupe de tomates, lentilles et pois chiches qui rompt le jeûne",
+    slugs: { fr: "harira", en: "harira" },
     countryCode: "MA",
-    country: "Maroc",
-    region: "Marrakech",
+    regionId: "marrakesh",
     ink: "green",
     stampShape: "octagon",
-    time: "1 h 30",
     tags: [],
-    sketch: "bol de harira",
     facets: {
       courses: ["soup"],
       spirit: ["traditional", "family", "festive"],
@@ -1304,19 +1173,12 @@ export const recipes: DemoRecipe[] = [
   {
     id: "tom-kha-kai",
     lang: "th-Latn",
-    slugs: { fr: "tom-kha-kai" },
-    title: "Tom kha kai",
-    native: "ต้มข่าไก่",
-    nativeLang: "th",
-    subtitle: "Soupe de poulet au lait de coco et au galanga",
+    slugs: { fr: "tom-kha-kai", en: "tom-kha-kai" },
     countryCode: "TH",
-    country: "Thaïlande",
-    region: "Bangkok",
+    regionId: "bangkok",
     ink: "teal",
     stampShape: "trapezoid",
-    time: "35 min",
     tags: [],
-    sketch: "bol de soupe au coco",
     facets: {
       courses: ["soup"],
       spirit: ["traditional"],
@@ -1347,17 +1209,12 @@ export const recipes: DemoRecipe[] = [
   {
     id: "bacalhau-a-bras",
     lang: "pt",
-    slugs: { fr: "bacalhau-a-bras" },
-    title: "Bacalhau à Brás",
-    subtitle: "Morue effilochée, pommes paille et œufs brouillés",
+    slugs: { fr: "bacalhau-a-bras", en: "bacalhau-a-bras" },
     countryCode: "PT",
-    country: "Portugal",
-    region: "Lisbonne",
+    regionId: "lisbon",
     ink: "blue",
     stampShape: "postage",
-    time: "1 jour",
     tags: [],
-    sketch: "poêlée dorée",
     facets: {
       courses: ["main"],
       spirit: ["traditional"],
@@ -1378,17 +1235,12 @@ export const recipes: DemoRecipe[] = [
   {
     id: "gambas-al-ajillo",
     lang: "es",
-    slugs: { fr: "gambas-al-ajillo" },
-    title: "Gambas al ajillo",
-    subtitle: "Crevettes à l'ail et au piment, dans l'huile qui grésille",
+    slugs: { fr: "gambas-al-ajillo", en: "gambas-al-ajillo" },
     countryCode: "ES",
-    country: "Espagne",
-    region: "Madrid",
+    regionId: "madrid",
     ink: "rust",
     stampShape: "banner",
-    time: "15 min",
     tags: [],
-    sketch: "cassolette fumante",
     facets: {
       courses: ["starter", "snack"],
       spirit: ["traditional"],
@@ -1408,19 +1260,12 @@ export const recipes: DemoRecipe[] = [
   },
   {
     id: "kimchi",
-    slugs: { fr: "kimchi" },
-    title: "Kimchi",
-    native: "김치",
-    nativeLang: "ko",
-    subtitle: "Chou napa lacto-fermenté au piment, à l'ail et au gingembre",
+    slugs: { fr: "kimchi", en: "kimchi" },
     countryCode: "KR",
-    country: "Corée du Sud",
-    region: "Séoul",
+    regionId: "seoul",
     ink: "red",
     stampShape: "triangle",
-    time: "3 jours",
     tags: [],
-    sketch: "grand bocal",
     facets: {
       courses: ["preparation", "side"],
       spirit: ["traditional"],
@@ -1450,18 +1295,11 @@ export const recipes: DemoRecipe[] = [
   {
     id: "mango-lassi",
     lang: "hi-Latn",
-    slugs: { fr: "aam-lassi" },
-    title: "Aam lassi",
-    native: "आम लस्सी",
-    nativeLang: "hi",
-    subtitle: "Lassi à la mangue et à la cardamome",
+    slugs: { fr: "aam-lassi", en: "aam-lassi" },
     countryCode: "IN",
-    country: "Inde",
     ink: "rust",
     stampShape: "round",
-    time: "5 min",
     tags: [],
-    sketch: "grand verre",
     facets: {
       courses: ["drink", "breakfast"],
       spirit: ["traditional"],
@@ -1482,19 +1320,12 @@ export const recipes: DemoRecipe[] = [
   {
     id: "ichigo-daifuku",
     lang: "ja-Latn",
-    slugs: { fr: "ichigo-daifuku" },
-    title: "Ichigo daifuku",
-    native: "いちご大福",
-    nativeLang: "ja",
-    subtitle: "Fraise entière dans une pâte de riz gluant et de haricots rouges",
+    slugs: { fr: "ichigo-daifuku", en: "ichigo-daifuku" },
     countryCode: "JP",
-    country: "Japon",
-    region: "Kyoto",
+    regionId: "kyoto",
     ink: "purple",
     stampShape: "rect",
-    time: "1 h",
     tags: [],
-    sketch: "trois daifuku",
     facets: {
       courses: ["dessert"],
       spirit: ["traditional"],
@@ -1515,17 +1346,12 @@ export const recipes: DemoRecipe[] = [
   {
     id: "chili-con-carne",
     lang: "es",
-    slugs: { fr: "chili-con-carne" },
-    title: "Chili con carne",
-    subtitle: "Bœuf mijoté aux piments séchés et aux haricots rouges",
+    slugs: { fr: "chili-con-carne", en: "chili-con-carne" },
     countryCode: "US",
-    country: "États-Unis",
-    region: "Texas",
+    regionId: "texas",
     ink: "bordeaux",
     stampShape: "oval",
-    time: "2 h 30",
     tags: [],
-    sketch: "cocotte de chili",
     facets: {
       courses: ["main"],
       spirit: ["fusion"],
@@ -1545,235 +1371,188 @@ export const recipes: DemoRecipe[] = [
   },
 ];
 
+/** A measure only one foodstuff knows, without its words: its key and its weight. */
+export type FoodMeasureStructure = Omit<FoodMeasure, "label" | "name" | "note">;
+
+/**
+ * A foodstuff without its words — its aisle, its world zone, how it's counted, its density, the
+ * diets it breaks: the same in every language. Its name, its plural, its density note and its
+ * measures' words are in each language's text module (`content/<lang>/pantry.ts`).
+ */
+export type FoodstuffStructure = Omit<Foodstuff, "name" | "plural" | "densityNote" | "measures"> & {
+  measures?: FoodMeasureStructure[];
+};
+
 /**
  * The journal's pantry: one entry per foodstuff, and that entry is what carries the name, the
  * agreements, the supermarket aisle and the world zone it is bought in (tap water: never).
  * Recipes only cite the `ref` — that is what lets the beef of the phở and that of another
- * recipe end up on the same basket line.
+ * recipe end up on the same basket line. Here without its words, which each language writes.
  */
-export const pantry: Pantry = {
-  "marrow-bone": { name: "os à moelle", aisle: "meat" },
-  "beef-short-rib": { name: "plat de côte de bœuf", aisle: "meat" },
-  "beef-shank": { name: "gîte de bœuf", aisle: "meat" },
-  "sea-bass-fillet": { name: "filet de bar", aisle: "seafood" },
-  water: { name: "eau", aisle: "drinks", bought: false },
-  onion: { name: "oignon", aisle: "produce" },
-  "red-onion": { name: "oignon rouge", aisle: "produce" },
-  ginger: { name: "gingembre frais", aisle: "produce" },
-  "star-anise": { name: "anis étoilé", aisle: "spices", zone: "east-asia", whole: true },
-  "black-cardamom": {
-    name: "cardamome noire",
-    aisle: "world",
-    zone: "southeast-asia",
-    whole: true,
-  },
-  "cinnamon-stick": { name: "bâton de cannelle", aisle: "spices" },
-  "fish-sauce": { name: "nuoc-mâm", aisle: "world", zone: "southeast-asia" },
-  "soy-sauce": { name: "sauce soja claire", aisle: "sauces", zone: "east-asia" },
+export const pantryStructures: Record<string, FoodstuffStructure> = {
+  "marrow-bone": { aisle: "meat" },
+  "beef-short-rib": { aisle: "meat" },
+  "beef-shank": { aisle: "meat" },
+  "sea-bass-fillet": { aisle: "seafood" },
+  water: { aisle: "drinks", bought: false },
+  onion: { aisle: "produce" },
+  "red-onion": { aisle: "produce" },
+  ginger: { aisle: "produce" },
+  "star-anise": { aisle: "spices", zone: "east-asia", whole: true },
+  "black-cardamom": { aisle: "world", zone: "southeast-asia", whole: true },
+  "cinnamon-stick": { aisle: "spices" },
+  "fish-sauce": { aisle: "world", zone: "southeast-asia" },
+  "soy-sauce": { aisle: "sauces", zone: "east-asia" },
   // Made at home, not bought: a preparation (`preparations`) — the journal has its recipe,
   // and the basket takes what a jar of it needs instead.
-  "garlic-vinegar": { name: "dấm tỏi", aisle: "sauces" },
-  "rice-vinegar": { name: "vinaigre de riz", aisle: "world", zone: "east-asia" },
-  garlic: { name: "ail", aisle: "produce" },
-  "banh-pho-noodles": { name: "nouilles de riz bánh phở", aisle: "world", zone: "southeast-asia" },
+  "garlic-vinegar": { aisle: "sauces" },
+  "rice-vinegar": { aisle: "world", zone: "east-asia" },
+  garlic: { aisle: "produce" },
+  "banh-pho-noodles": { aisle: "world", zone: "southeast-asia" },
+  // Eggs are weighed in the shell, the middle of each size grade: M 53–63 g, L 63–73 g.
   egg: {
-    name: "œuf",
     aisle: "dairy",
     caliber: true,
-    // Weighed in the shell, the middle of each size grade: M 53–63 g, L 63–73 g.
     measures: [
-      {
-        id: "medium",
-        label: ["œuf moyen", "œufs moyens"],
-        name: "œuf moyen (calibre M)",
-        grams: 58,
-        approx: true,
-        namesFood: true,
-        note: "coquille comprise",
-      },
-      {
-        id: "large",
-        label: ["gros œuf", "gros œufs"],
-        name: "gros œuf (calibre L)",
-        grams: 68,
-        approx: true,
-        namesFood: true,
-        note: "coquille comprise",
-      },
+      { id: "medium", grams: 58, approx: true, namesFood: true },
+      { id: "large", grams: 68, approx: true, namesFood: true },
     ],
   },
-  cilantro: { name: "coriandre", aisle: "produce" },
-  "thai-basil": { name: "basilic thaï", aisle: "produce", zone: "southeast-asia" },
-  culantro: { name: "ngò gai", aisle: "world", zone: "southeast-asia", plural: "ngò gai" },
-  scallion: { name: "ciboule", aisle: "produce" },
-  "bean-sprouts": { name: "germes de soja", aisle: "produce" },
-  lime: { name: "citron vert", aisle: "produce" },
-  "birds-eye-chili": {
-    name: "piment oiseau",
-    aisle: "produce",
-    zone: "southeast-asia",
-    plural: "piments oiseau",
-  },
-  "cayenne-pepper": { name: "piment de Cayenne", aisle: "spices" },
-  "hoisin-sauce": { name: "sauce hoisin", aisle: "world", zone: "east-asia" },
-  sriracha: { name: "sriracha", aisle: "sauces", zone: "southeast-asia" },
-  "giant-corn": { name: "maïs géant", aisle: "world", zone: "south-america" },
+  cilantro: { aisle: "produce" },
+  "thai-basil": { aisle: "produce", zone: "southeast-asia" },
+  culantro: { aisle: "world", zone: "southeast-asia" },
+  scallion: { aisle: "produce" },
+  "bean-sprouts": { aisle: "produce" },
+  lime: { aisle: "produce" },
+  "birds-eye-chili": { aisle: "produce", zone: "southeast-asia" },
+  "cayenne-pepper": { aisle: "spices" },
+  "hoisin-sauce": { aisle: "world", zone: "east-asia" },
+  sriracha: { aisle: "sauces", zone: "southeast-asia" },
+  "giant-corn": { aisle: "world", zone: "south-america" },
   // The cupboard's basics: no demo recipe calls for them yet, but they are what readers
   // weigh in the converter — a density (g/ml, as measured in the kitchen) and, for a few,
   // measures only they know.
-  "wheat-flour": {
-    name: "farine de blé",
-    aisle: "baking",
-    density: 0.53,
-    densityNote: "versée à la cuillère puis arasée, non tassée",
-  },
-  "caster-sugar": { name: "sucre en poudre", aisle: "baking", density: 0.85 },
-  "icing-sugar": {
-    name: "sucre glace",
-    aisle: "baking",
-    density: 0.51,
-    densityNote: "versé à la cuillère, non tassé",
-  },
+  "wheat-flour": { aisle: "baking", density: 0.53 },
+  "caster-sugar": { aisle: "baking", density: 0.85 },
+  "icing-sugar": { aisle: "baking", density: 0.51 },
   butter: {
-    name: "beurre",
     aisle: "dairy",
     density: 0.96,
     measures: [
-      { id: "stick", label: ["stick", "sticks"], name: "stick américain", grams: 113.4 },
-      { id: "knob", label: ["noix", "noix"], name: "noix de beurre", grams: 15, approx: true },
-      {
-        id: "hazelnut",
-        label: ["noisette", "noisettes"],
-        name: "noisette de beurre",
-        grams: 5,
-        approx: true,
-      },
+      { id: "stick", grams: 113.4 },
+      { id: "knob", grams: 15, approx: true },
+      { id: "hazelnut", grams: 5, approx: true },
     ],
   },
-  milk: { name: "lait entier", aisle: "dairy", density: 1.03 },
-  cream: { name: "crème liquide entière", aisle: "dairy", density: 1.0 },
-  "neutral-oil": { name: "huile neutre", aisle: "oils", density: 0.92 },
-  honey: { name: "miel", aisle: "breakfast", density: 1.42 },
+  milk: { aisle: "dairy", density: 1.03 },
+  cream: { aisle: "dairy", density: 1 },
+  "neutral-oil": { aisle: "oils", density: 0.92 },
+  honey: { aisle: "breakfast", density: 1.42 },
   "fine-salt": {
-    name: "sel fin",
     aisle: "spices",
     density: 1.2,
-    measures: [{ id: "pinch", label: ["pincée", "pincées"], grams: 0.4, approx: true }],
+    measures: [{ id: "pinch", grams: 0.4, approx: true }],
   },
-  "long-grain-rice": {
-    name: "riz long",
-    aisle: "starches",
-    density: 0.8,
-    densityNote: "grains crus",
-  },
-  "cocoa-powder": {
-    name: "cacao en poudre non sucré",
-    aisle: "baking",
-    density: 0.36,
-    densityNote: "versé à la cuillère, non tassé",
-  },
-  "rolled-oats": { name: "flocons d'avoine", aisle: "breakfast", density: 0.38 },
+  "long-grain-rice": { aisle: "starches", density: 0.8 },
+  "cocoa-powder": { aisle: "baking", density: 0.36 },
+  "rolled-oats": { aisle: "breakfast", density: 0.38 },
   // What the search's recipes call for: a sheet of the encyclopedia may come for some of them.
-  beef: { name: "bœuf", aisle: "meat" },
-  pork: { name: "porc", aisle: "meat" },
-  "rice-vermicelli": { name: "vermicelles de riz", aisle: "world", zone: "southeast-asia" },
-  shallot: { name: "échalote", aisle: "produce" },
-  mint: { name: "menthe", aisle: "produce" },
-  lettuce: { name: "laitue", aisle: "produce" },
-  turkey: { name: "dinde", aisle: "meat" },
-  "dried-chili": { name: "piment séché", aisle: "world", zone: "central-america" },
-  "dark-chocolate": { name: "chocolat noir", aisle: "baking" },
-  almond: { name: "amande", aisle: "baking" },
-  "sesame-seeds": { name: "graines de sésame", aisle: "spices" },
-  tomato: { name: "tomate", aisle: "produce" },
-  "corn-tortilla": { name: "tortilla de maïs", aisle: "world", zone: "central-america" },
-  lamb: { name: "agneau", aisle: "meat" },
-  raisin: { name: "raisin sec", aisle: "baking" },
-  "ras-el-hanout": { name: "ras el-hanout", aisle: "spices", zone: "maghreb" },
-  saffron: { name: "safran", aisle: "spices" },
-  eggplant: { name: "aubergine", aisle: "produce" },
-  cheese: { name: "fromage", aisle: "dairy" },
-  "white-fish": { name: "poisson blanc", aisle: "seafood" },
-  chili: { name: "piment", aisle: "produce" },
-  "sweet-potato": { name: "patate douce", aisle: "produce" },
-  corn: { name: "maïs", aisle: "produce" },
-  "bell-pepper": { name: "poivron", aisle: "produce" },
-  chicken: { name: "poulet", aisle: "meat" },
-  "sticky-rice": { name: "riz gluant", aisle: "world", zone: "southeast-asia" },
-  "green-papaya": { name: "papaye verte", aisle: "world", zone: "southeast-asia" },
-  "yardlong-bean": { name: "haricot kilomètre", aisle: "world", zone: "southeast-asia" },
-  "dried-shrimp": { name: "crevette séchée", aisle: "world", zone: "southeast-asia" },
-  peanut: { name: "cacahuète", aisle: "baking" },
-  spinach: { name: "épinards", aisle: "produce", plural: "épinards" },
-  carrot: { name: "carotte", aisle: "produce" },
-  shiitake: { name: "shiitaké", aisle: "world", zone: "east-asia" },
-  gochujang: { name: "gochujang", aisle: "world", zone: "east-asia" },
-  "red-lentil": { name: "lentille corail", aisle: "starches" },
-  ghee: { name: "ghee", aisle: "world", zone: "south-asia" },
-  cumin: { name: "cumin", aisle: "spices" },
-  turmeric: { name: "curcuma", aisle: "spices" },
-  harissa: { name: "harissa", aisle: "sauces", zone: "maghreb" },
-  olive: { name: "olive", aisle: "canned" },
-  paprika: { name: "paprika", aisle: "spices" },
-  "black-bean": { name: "haricot noir", aisle: "starches", zone: "south-america" },
-  "smoked-pork-belly": { name: "poitrine fumée", aisle: "deli" },
-  sausage: { name: "saucisse", aisle: "deli" },
-  "pork-ribs": { name: "travers de porc", aisle: "meat" },
-  "bay-leaf": { name: "feuille de laurier", aisle: "spices" },
-  orange: { name: "orange", aisle: "produce" },
-  "puff-pastry": { name: "pâte feuilletée", aisle: "dairy" },
-  lemon: { name: "citron", aisle: "produce" },
-  spaghetti: { name: "spaghetti", aisle: "starches", plural: "spaghetti" },
-  pecorino: { name: "pecorino romano", aisle: "dairy" },
-  "black-pepper": { name: "poivre noir", aisle: "spices" },
-  cucumber: { name: "concombre", aisle: "produce" },
-  "olive-oil": { name: "huile d'olive", aisle: "oils" },
-  "sherry-vinegar": { name: "vinaigre de xérès", aisle: "oils" },
-  bread: { name: "pain", aisle: "bakery" },
-  "pork-bone": { name: "os de porc", aisle: "meat" },
-  "chicken-carcass": { name: "carcasse de poulet", aisle: "meat" },
-  "ramen-noodles": { name: "nouilles de blé pour rāmen", aisle: "world", zone: "east-asia" },
-  "pork-belly": { name: "poitrine de porc", aisle: "meat" },
-  leek: { name: "poireau", aisle: "produce" },
-  nori: { name: "feuille de nori", aisle: "world", zone: "east-asia" },
-  tofu: { name: "tofu", aisle: "world", zone: "east-asia" },
-  doubanjiang: { name: "doubanjiang", aisle: "world", zone: "east-asia" },
-  "sichuan-pepper": { name: "poivre du Sichuan", aisle: "world", zone: "east-asia" },
-  "tomato-paste": { name: "concentré de tomate", aisle: "canned" },
-  thyme: { name: "thym", aisle: "spices" },
-  berbere: { name: "berbéré", aisle: "world", zone: "africa" },
-  "tapioca-starch": { name: "fécule de manioc", aisle: "world", zone: "south-america" },
-  pineapple: { name: "ananas", aisle: "produce" },
-  chickpea: { name: "pois chiche", aisle: "canned" },
-  tahini: { name: "tahini", aisle: "world", zone: "middle-east" },
-  lentil: { name: "lentille", aisle: "starches" },
-  celery: { name: "céleri", aisle: "produce" },
-  parsley: { name: "persil plat", aisle: "produce" },
-  "coconut-milk": { name: "lait de coco", aisle: "world", zone: "southeast-asia" },
-  galangal: { name: "galanga", aisle: "world", zone: "southeast-asia" },
-  lemongrass: { name: "citronnelle", aisle: "world", zone: "southeast-asia" },
-  "makrut-lime-leaf": { name: "feuille de combava", aisle: "world", zone: "southeast-asia" },
-  mushroom: { name: "champignon de Paris", aisle: "produce" },
-  "salt-cod": { name: "morue salée", aisle: "seafood" },
-  potato: { name: "pomme de terre", aisle: "produce" },
-  shrimp: { name: "crevette", aisle: "seafood" },
-  "napa-cabbage": { name: "chou chinois", aisle: "produce", zone: "east-asia" },
-  "coarse-salt": { name: "gros sel", aisle: "spices" },
-  gochugaru: { name: "gochugaru", aisle: "world", zone: "east-asia" },
-  daikon: { name: "radis blanc", aisle: "produce" },
-  apple: { name: "pomme", aisle: "produce", caliber: "f" },
-  "rice-noodle-sheet": {
-    name: "nouilles de riz en feuilles",
-    aisle: "world",
-    zone: "southeast-asia",
-  },
-  mango: { name: "mangue", aisle: "produce" },
-  yogurt: { name: "yaourt nature", aisle: "dairy" },
-  "green-cardamom": { name: "cardamome verte", aisle: "spices" },
-  "glutinous-rice-flour": { name: "farine de riz gluant", aisle: "world", zone: "east-asia" },
-  "red-bean-paste": { name: "pâte de haricots rouges", aisle: "world", zone: "east-asia" },
-  strawberry: { name: "fraise", aisle: "produce" },
-  "kidney-bean": { name: "haricot rouge", aisle: "canned" },
+  beef: { aisle: "meat" },
+  pork: { aisle: "meat" },
+  "rice-vermicelli": { aisle: "world", zone: "southeast-asia" },
+  shallot: { aisle: "produce" },
+  mint: { aisle: "produce" },
+  lettuce: { aisle: "produce" },
+  turkey: { aisle: "meat" },
+  "dried-chili": { aisle: "world", zone: "central-america" },
+  "dark-chocolate": { aisle: "baking" },
+  almond: { aisle: "baking" },
+  "sesame-seeds": { aisle: "spices" },
+  tomato: { aisle: "produce" },
+  "corn-tortilla": { aisle: "world", zone: "central-america" },
+  lamb: { aisle: "meat" },
+  raisin: { aisle: "baking" },
+  "ras-el-hanout": { aisle: "spices", zone: "maghreb" },
+  saffron: { aisle: "spices" },
+  eggplant: { aisle: "produce" },
+  cheese: { aisle: "dairy" },
+  "white-fish": { aisle: "seafood" },
+  chili: { aisle: "produce" },
+  "sweet-potato": { aisle: "produce" },
+  corn: { aisle: "produce" },
+  "bell-pepper": { aisle: "produce" },
+  chicken: { aisle: "meat" },
+  "sticky-rice": { aisle: "world", zone: "southeast-asia" },
+  "green-papaya": { aisle: "world", zone: "southeast-asia" },
+  "yardlong-bean": { aisle: "world", zone: "southeast-asia" },
+  "dried-shrimp": { aisle: "world", zone: "southeast-asia" },
+  peanut: { aisle: "baking" },
+  spinach: { aisle: "produce" },
+  carrot: { aisle: "produce" },
+  shiitake: { aisle: "world", zone: "east-asia" },
+  gochujang: { aisle: "world", zone: "east-asia" },
+  "red-lentil": { aisle: "starches" },
+  ghee: { aisle: "world", zone: "south-asia" },
+  cumin: { aisle: "spices" },
+  turmeric: { aisle: "spices" },
+  harissa: { aisle: "sauces", zone: "maghreb" },
+  olive: { aisle: "canned" },
+  paprika: { aisle: "spices" },
+  "black-bean": { aisle: "starches", zone: "south-america" },
+  "smoked-pork-belly": { aisle: "deli" },
+  sausage: { aisle: "deli" },
+  "pork-ribs": { aisle: "meat" },
+  "bay-leaf": { aisle: "spices" },
+  orange: { aisle: "produce" },
+  "puff-pastry": { aisle: "dairy" },
+  lemon: { aisle: "produce" },
+  spaghetti: { aisle: "starches" },
+  pecorino: { aisle: "dairy" },
+  "black-pepper": { aisle: "spices" },
+  cucumber: { aisle: "produce" },
+  "olive-oil": { aisle: "oils" },
+  "sherry-vinegar": { aisle: "oils" },
+  bread: { aisle: "bakery" },
+  "pork-bone": { aisle: "meat" },
+  "chicken-carcass": { aisle: "meat" },
+  "ramen-noodles": { aisle: "world", zone: "east-asia" },
+  "pork-belly": { aisle: "meat" },
+  leek: { aisle: "produce" },
+  nori: { aisle: "world", zone: "east-asia" },
+  tofu: { aisle: "world", zone: "east-asia" },
+  doubanjiang: { aisle: "world", zone: "east-asia" },
+  "sichuan-pepper": { aisle: "world", zone: "east-asia" },
+  "tomato-paste": { aisle: "canned" },
+  thyme: { aisle: "spices" },
+  berbere: { aisle: "world", zone: "africa" },
+  "tapioca-starch": { aisle: "world", zone: "south-america" },
+  pineapple: { aisle: "produce" },
+  chickpea: { aisle: "canned" },
+  tahini: { aisle: "world", zone: "middle-east" },
+  lentil: { aisle: "starches" },
+  celery: { aisle: "produce" },
+  parsley: { aisle: "produce" },
+  "coconut-milk": { aisle: "world", zone: "southeast-asia" },
+  galangal: { aisle: "world", zone: "southeast-asia" },
+  lemongrass: { aisle: "world", zone: "southeast-asia" },
+  "makrut-lime-leaf": { aisle: "world", zone: "southeast-asia" },
+  mushroom: { aisle: "produce" },
+  "salt-cod": { aisle: "seafood" },
+  potato: { aisle: "produce" },
+  shrimp: { aisle: "seafood" },
+  "napa-cabbage": { aisle: "produce", zone: "east-asia" },
+  "coarse-salt": { aisle: "spices" },
+  gochugaru: { aisle: "world", zone: "east-asia" },
+  daikon: { aisle: "produce" },
+  apple: { aisle: "produce", caliber: "f" },
+  "rice-noodle-sheet": { aisle: "world", zone: "southeast-asia" },
+  mango: { aisle: "produce" },
+  yogurt: { aisle: "dairy" },
+  "green-cardamom": { aisle: "spices" },
+  "glutinous-rice-flour": { aisle: "world", zone: "east-asia" },
+  "red-bean-paste": { aisle: "world", zone: "east-asia" },
+  strawberry: { aisle: "produce" },
+  "kidney-bean": { aisle: "canned" },
 };
 
 /*
@@ -1840,8 +1619,11 @@ const BREAKERS: Record<string, string[]> = {
 };
 for (const [diet, refs] of Object.entries(BREAKERS))
   for (const ref of refs)
-    if (pantry[ref])
-      pantry[ref] = { ...pantry[ref], breaks: [...(pantry[ref].breaks ?? []), diet] };
+    if (pantryStructures[ref])
+      pantryStructures[ref] = {
+        ...pantryStructures[ref],
+        breaks: [...(pantryStructures[ref].breaks ?? []), diet],
+      };
 
 /**
  * A base recipe of the journal that other recipes call for as an ingredient — a condiment, a
@@ -1869,14 +1651,16 @@ export interface Preparation {
   batch: Batch;
 }
 
-export const preparations: Preparation[] = [
+/** What a preparation writes in words — in each language's text module (`content/<lang>/preparations.ts`). */
+export type PreparationTextKey = "the" | "vessel" | "rest" | "keeps";
+
+/** A preparation without its words: its ref, its recipe, its batch — the same in every language. */
+export type PreparationStructure = Omit<Preparation, PreparationTextKey>;
+
+export const preparationStructures: PreparationStructure[] = [
   {
     ref: "garlic-vinegar",
     recipe: "dam-toi",
-    the: "le dấm tỏi",
-    vessel: "un bocal",
-    rest: "trois jours de repos",
-    keeps: "un mois au frais, bocal fermé",
     batch: {
       yield: { qty: 250, unit: "ml" },
       items: [
@@ -1888,32 +1672,33 @@ export const preparations: Preparation[] = [
   },
 ];
 
-/** The batches by pantry ref, as `addToBasket` takes them. */
-export const batches: Record<string, Batch> = Object.fromEntries(
-  preparations.map((p) => [p.ref, p.batch]),
-);
+/** The batches by pantry ref, as `addToBasket` takes them — they hold no word: one for every language. */
+export const batches: Record<string, Batch> = batchesOf(preparationStructures);
 
 /**
- * What the basket already holds on arrival: the ceviche from a previous visit.
+ * What the basket already holds on arrival: the ceviche from a previous visit, as its lines were
+ * written — without their comments, which each language writes (`content/<lang>/stores.ts`).
  * It shares three foodstuffs with the phở — that is where you see the quantities add up.
  */
-export const startingBasket: BasketLine[] = addToBasket(
-  [],
-  [
-    { ref: "sea-bass-fillet", qty: 600, unit: "g", note: "extra-frais" },
-    { ref: "lime", qty: 8 },
-    { ref: "red-onion", qty: 1, prep: "en fines lamelles" },
-    { ref: "cilantro", qty: 1, unit: "bunch" },
-    { ref: "giant-corn", qty: 150, unit: "g" },
-  ],
-  { pantry },
-);
+export const startingBasketStructures: Ingredient[] = [
+  { ref: "sea-bass-fillet", qty: 600, unit: "g" },
+  { ref: "lime", qty: 8 },
+  { ref: "red-onion", qty: 1 },
+  { ref: "cilantro", qty: 1, unit: "bunch" },
+  { ref: "giant-corn", qty: 150, unit: "g" },
+];
 
 /** A store the visitor shops in, and what it is in a few handwritten words. */
 export interface DemoStore {
   layout: StoreLayout;
   note: string;
 }
+
+/**
+ * A store without its words: how its layout starts — everything `storeLayout` takes but the name
+ * the visitor calls it by, which each language writes with its note (`content/<lang>/stores.ts`).
+ */
+export type StoreStructure = Omit<Parameters<typeof storeLayout>[0], "name">;
 
 /**
  * The visitor's stores — fictional, like the partners. The supermarket is walked in the default
@@ -1923,75 +1708,57 @@ export interface DemoStore {
  */
 const STALLS = ["bakery", "produce", "dairy", "seafood", "meat"] as const;
 const ASIAN = ["produce", "southeast-asia", "east-asia", "south-asia", "frozen"] as const;
-export const stores: DemoStore[] = [
+export const storeStructures: StoreStructure[] = [
+  { id: "supermarket", kind: "classic" },
   {
-    layout: storeLayout({ id: "supermarket", name: "Mon supermarché", kind: "classic" }),
-    note: "supermarché : les produits du monde en un rayon",
+    id: "market",
+    kind: "classic",
+    order: [...STALLS],
+    hidden: AISLES.filter((a) => !(STALLS as readonly string[]).includes(a)),
   },
   {
-    layout: storeLayout({
-      id: "market",
-      name: "Le marché du samedi",
-      kind: "classic",
-      order: [...STALLS],
-      hidden: AISLES.filter((a) => !(STALLS as readonly string[]).includes(a)),
-    }),
-    note: "cinq étals, le reste se prend ailleurs",
-  },
-  {
-    layout: storeLayout({
-      id: "asian-grocery",
-      name: "L'épicerie asiatique",
-      kind: "world",
-      order: [...ASIAN],
-      hidden: [...WORLD_ZONES, ...AISLES].filter(
-        (s) => s !== "world" && !(ASIAN as readonly string[]).includes(s),
-      ),
-      moves: { "thai-basil": "produce", culantro: "produce", "birds-eye-chili": "produce" },
-    }),
-    note: "épicerie du monde : une zone, un rayon",
+    id: "asian-grocery",
+    kind: "world",
+    order: [...ASIAN],
+    hidden: [...WORLD_ZONES, ...AISLES].filter(
+      (s) => s !== "world" && !(ASIAN as readonly string[]).includes(s),
+    ),
+    moves: { "thai-basil": "produce", culantro: "produce", "birds-eye-chili": "produce" },
   },
 ];
 
-export const countries: DemoCountry[] = [
-  {
-    countryCode: "VN",
-    country: "Việt Nam",
-    region: "Hanoï",
-    count: 4,
-    ink: "red",
-    shape: "round",
-  },
-  {
-    countryCode: "MX",
-    country: "Mexique",
-    region: "Puebla",
-    count: 2,
-    ink: "purple",
-    shape: "octagon",
-  },
-  {
-    countryCode: "MA",
-    country: "Maroc",
-    region: "Fès",
-    count: 1,
-    ink: "green",
-    shape: "postage",
-  },
-  {
-    countryCode: "GR",
-    country: "Grèce",
-    region: "Náxos",
-    count: 1,
-    ink: "blue",
-    shape: "diamond",
-  },
-  { countryCode: "PE", country: "Pérou" },
-  { countryCode: "JP", country: "Japon" },
-  { countryCode: "TH", country: "Thaïlande" },
-  { countryCode: "LB", country: "Liban" },
-  { countryCode: "ET", country: "Éthiopie" },
-  { countryCode: "IT", country: "Italie" },
+/** A country of the passport — its name and its region in the journal's words. */
+export interface DemoCountry {
+  countryCode: string;
+  country: string;
+  region?: string;
+  /**
+   * The region's id — ASCII, English, the same in every language (« hanoi »), keyed like the
+   * recipes' (`regionId`). Set exactly when `region` is.
+   */
+  regionId?: string;
+  count?: number;
+  ink?: StampInk;
+  shape?: StampShape;
+}
+
+/**
+ * A country of the passport without its words: its code, its region's id, its stamp. Its name and
+ * its region's are each language's (`content/<lang>/places.ts`).
+ */
+export type CountryStructure = Omit<DemoCountry, "country" | "region">;
+
+export const countryStructures: CountryStructure[] = [
+  { countryCode: "VN", regionId: "hanoi", count: 4, ink: "red", shape: "round" },
+  { countryCode: "MX", regionId: "puebla", count: 2, ink: "purple", shape: "octagon" },
+  { countryCode: "MA", regionId: "fez", count: 1, ink: "green", shape: "postage" },
+  { countryCode: "GR", regionId: "naxos", count: 1, ink: "blue", shape: "diamond" },
+  { countryCode: "PE" },
+  { countryCode: "JP" },
+  { countryCode: "TH" },
+  { countryCode: "LB" },
+  { countryCode: "ET" },
+  { countryCode: "IT" },
 ];
 
 /**
@@ -2001,253 +1768,134 @@ export const countries: DemoCountry[] = [
  */
 export interface DemoPlace {
   id: string;
+  /** The reader's name for the dish, in Latin letters */
   label: string;
+  /** The dish's own name, language and script (`DISH_NAMES`) — written under the label */
+  native?: NativeName;
   lat: number;
   lon: number;
   countryCode: string;
   country: string;
   region: string;
+  /** The region's id — ASCII, English, the same in every language (« ho-chi-minh-city ») */
+  regionId: string;
   ink?: MapInk;
   /** Featured recipe: the memo clip holds its vignette on the map */
   photo?: boolean;
 }
 
-export const places: DemoPlace[] = [
+/**
+ * A place without its words: the recipe's id, its coordinates, its country's code and its
+ * region's id, its ink. The label, the country and the region are each language's
+ * (`content/<lang>/places.ts`).
+ */
+export type PlaceStructure = Omit<DemoPlace, "native" | "label" | "country" | "region">;
+
+export const placeStructures: PlaceStructure[] = [
   {
     id: "pho-bo",
-    label: "Phở bò",
     lat: 21.03,
     lon: 105.85,
     countryCode: "VN",
-    country: "Việt Nam",
-    region: "Hanoï",
+    regionId: "hanoi",
     ink: "red",
     photo: true,
   },
-  {
-    id: "pho-ga",
-    label: "Phở gà",
-    lat: 21.0306,
-    lon: 105.8484,
-    countryCode: "VN",
-    country: "Việt Nam",
-    region: "Hanoï",
-    ink: "teal",
-  },
-  {
-    id: "pho-chay",
-    label: "Phở chay",
-    lat: 16.4537,
-    lon: 107.5629,
-    countryCode: "VN",
-    country: "Việt Nam",
-    region: "Huế",
-    ink: "green",
-  },
-  {
-    id: "pho-cuon",
-    label: "Phở cuốn",
-    lat: 21.0453,
-    lon: 105.838,
-    countryCode: "VN",
-    country: "Việt Nam",
-    region: "Hanoï",
-    ink: "rust",
-  },
-  {
-    id: "bun-cha",
-    label: "Bún chả",
-    lat: 21.02,
-    lon: 105.84,
-    countryCode: "VN",
-    country: "Việt Nam",
-    region: "Hanoï",
-    ink: "blue",
-  },
+  { id: "pho-ga", lat: 21.0306, lon: 105.8484, countryCode: "VN", regionId: "hanoi", ink: "teal" },
+  { id: "pho-chay", lat: 16.4537, lon: 107.5629, countryCode: "VN", regionId: "hue", ink: "green" },
+  { id: "pho-cuon", lat: 21.0453, lon: 105.838, countryCode: "VN", regionId: "hanoi", ink: "rust" },
+  { id: "bun-cha", lat: 21.02, lon: 105.84, countryCode: "VN", regionId: "hanoi", ink: "blue" },
   {
     id: "banh-mi",
-    label: "Bánh mì",
     lat: 10.78,
     lon: 106.7,
     countryCode: "VN",
-    country: "Việt Nam",
-    region: "Hồ Chí Minh-Ville",
+    regionId: "ho-chi-minh-city",
     ink: "rust",
   },
   {
     id: "mole-poblano",
-    label: "Mole poblano",
     lat: 19.04,
     lon: -98.2,
     countryCode: "MX",
-    country: "Mexique",
-    region: "Puebla",
+    regionId: "puebla",
     ink: "purple",
     photo: true,
   },
   {
     id: "cochinita-pibil",
-    label: "Cochinita pibil",
     lat: 20.97,
     lon: -89.62,
     countryCode: "MX",
-    country: "Mexique",
-    region: "Mérida",
+    regionId: "merida",
     ink: "rust",
   },
-  {
-    id: "mrouzia-tagine",
-    label: "Tajine mrouzia",
-    lat: 34.03,
-    lon: -5.0,
-    countryCode: "MA",
-    country: "Maroc",
-    region: "Fès",
-    ink: "green",
-  },
-  {
-    id: "moussaka",
-    label: "Μουσακάς",
-    lat: 37.1,
-    lon: 25.53,
-    countryCode: "GR",
-    country: "Grèce",
-    region: "Náxos",
-    ink: "blue",
-  },
-  {
-    id: "horiatiki",
-    label: "Χωριάτικη",
-    lat: 37.98,
-    lon: 23.73,
-    countryCode: "GR",
-    country: "Grèce",
-    region: "Athènes",
-    ink: "teal",
-  },
-  {
-    id: "ceviche",
-    label: "Ceviche clásico",
-    lat: -12.05,
-    lon: -77.04,
-    countryCode: "PE",
-    country: "Pérou",
-    region: "Lima",
-    ink: "red",
-  },
+  { id: "mrouzia-tagine", lat: 34.03, lon: -5, countryCode: "MA", regionId: "fez", ink: "green" },
+  { id: "moussaka", lat: 37.1, lon: 25.53, countryCode: "GR", regionId: "naxos", ink: "blue" },
+  { id: "horiatiki", lat: 37.98, lon: 23.73, countryCode: "GR", regionId: "athens", ink: "teal" },
+  { id: "ceviche", lat: -12.05, lon: -77.04, countryCode: "PE", regionId: "lima", ink: "red" },
   {
     id: "tonkotsu-ramen",
-    label: "豚骨ラーメン",
     lat: 33.59,
     lon: 130.4,
     countryCode: "JP",
-    country: "Japon",
-    region: "Fukuoka",
+    regionId: "fukuoka",
     ink: "black",
     photo: true,
   },
-  {
-    id: "okonomiyaki",
-    label: "お好み焼き",
-    lat: 34.69,
-    lon: 135.5,
-    countryCode: "JP",
-    country: "Japon",
-    region: "Osaka",
-    ink: "sepia",
-  },
-  {
-    id: "som-tam",
-    label: "ส้มตำ",
-    lat: 13.75,
-    lon: 100.5,
-    countryCode: "TH",
-    country: "Thaïlande",
-    region: "Bangkok",
-    ink: "green",
-  },
-  {
-    id: "manakish",
-    label: "مناقيش",
-    lat: 33.89,
-    lon: 35.5,
-    countryCode: "LB",
-    country: "Liban",
-    region: "Beyrouth",
-    ink: "teal",
-  },
+  { id: "okonomiyaki", lat: 34.69, lon: 135.5, countryCode: "JP", regionId: "osaka", ink: "sepia" },
+  { id: "som-tam", lat: 13.75, lon: 100.5, countryCode: "TH", regionId: "bangkok", ink: "green" },
+  { id: "manakish", lat: 33.89, lon: 35.5, countryCode: "LB", regionId: "beirut", ink: "teal" },
   {
     id: "doro-wat",
-    label: "ዶሮ ወጥ",
     lat: 9.03,
     lon: 38.74,
     countryCode: "ET",
-    country: "Éthiopie",
-    region: "Addis-Abeba",
+    regionId: "addis-ababa",
     ink: "bordeaux",
   },
-  {
-    id: "cacio-e-pepe",
-    label: "Cacio e pepe",
-    lat: 41.9,
-    lon: 12.5,
-    countryCode: "IT",
-    country: "Italie",
-    region: "Rome",
-    ink: "sepia",
-  },
+  { id: "cacio-e-pepe", lat: 41.9, lon: 12.5, countryCode: "IT", regionId: "rome", ink: "sepia" },
   {
     id: "ragu-alla-bolognese",
-    label: "Ragù alla bolognese",
     lat: 44.49,
     lon: 11.34,
     countryCode: "IT",
-    country: "Italie",
-    region: "Bologne",
+    regionId: "bologna",
     ink: "bordeaux",
   },
   {
     id: "feijoada",
-    label: "Feijoada",
     lat: -12.97,
     lon: -38.5,
     countryCode: "BR",
-    country: "Brésil",
-    region: "Salvador",
+    regionId: "salvador",
     ink: "black",
   },
-  {
-    id: "bobotie",
-    label: "Bobotie",
-    lat: -33.92,
-    lon: 18.42,
-    countryCode: "ZA",
-    country: "Afrique du Sud",
-    region: "Le Cap",
-    ink: "rust",
-  },
-  {
-    id: "khinkali",
-    label: "ხინკალი",
-    lat: 41.72,
-    lon: 44.79,
-    countryCode: "GE",
-    country: "Géorgie",
-    region: "Tbilissi",
-    ink: "purple",
-  },
+  { id: "bobotie", lat: -33.92, lon: 18.42, countryCode: "ZA", regionId: "cape-town", ink: "rust" },
+  { id: "khinkali", lat: 41.72, lon: 44.79, countryCode: "GE", regionId: "tbilisi", ink: "purple" },
   {
     id: "hangi",
-    label: "Hāngī",
     lat: -38.14,
     lon: 176.25,
     countryCode: "NZ",
-    country: "Nouvelle-Zélande",
-    region: "Rotorua",
+    regionId: "rotorua",
     ink: "green",
     photo: true,
   },
 ];
+
+/**
+ * Every structure of this module beyond the recipe cards, as `dressData` takes them — the content
+ * of a language is these, dressed in its words (`content/dataTexts.ts`).
+ */
+export const dataStructures: DataStructures = {
+  pantry: pantryStructures,
+  preparations: preparationStructures,
+  startingBasket: startingBasketStructures,
+  stores: storeStructures,
+  countries: countryStructures,
+  places: placeStructures,
+};
 
 /* ===== The search's geography ===== */
 
@@ -2310,33 +1958,33 @@ export const countryZone: Record<string, WorldZone> = {
   TO: "oceania",
 };
 
-/** Where the regions the recipes name lie, by `countryCode|region` — the pins of the search's map. */
+/** Where the regions the recipes name lie, by `countryCode|regionId` — the pins of the search's map. */
 export const regionCoords: Record<string, { lat: number; lon: number }> = {
-  "VN|Hanoï": { lat: 21.03, lon: 105.85 },
-  "MX|Puebla": { lat: 19.04, lon: -98.2 },
-  "MX|Mexico": { lat: 19.43, lon: -99.13 },
-  "MA|Fès": { lat: 34.03, lon: -5 },
-  "MA|Marrakech": { lat: 31.63, lon: -8 },
-  "GR|Náxos": { lat: 37.1, lon: 25.4 },
-  "PE|Lima": { lat: -12.05, lon: -77.04 },
-  "PR|San Juan": { lat: 18.47, lon: -66.1 },
-  "TT|Port-d'Espagne": { lat: 10.66, lon: -61.5 },
-  "LA|Luang Prabang": { lat: 19.89, lon: 102.13 },
-  "TH|Isan": { lat: 16.43, lon: 102.83 },
-  "TH|Bangkok": { lat: 13.75, lon: 100.5 },
-  "KR|Séoul": { lat: 37.57, lon: 126.98 },
-  "IN|Pendjab": { lat: 31.63, lon: 74.87 },
-  "TN|Tunis": { lat: 36.8, lon: 10.18 },
-  "AR|Salta": { lat: -24.78, lon: -65.41 },
-  "BR|Rio de Janeiro": { lat: -22.9, lon: -43.2 },
-  "BR|Minas Gerais": { lat: -19.92, lon: -43.94 },
-  "PT|Lisbonne": { lat: 38.72, lon: -9.14 },
-  "IT|Rome": { lat: 41.9, lon: 12.5 },
-  "ES|Andalousie": { lat: 37.39, lon: -5.98 },
-  "ES|Madrid": { lat: 40.42, lon: -3.7 },
-  "JP|Tokyo": { lat: 35.68, lon: 139.69 },
-  "JP|Kyoto": { lat: 35.01, lon: 135.77 },
-  "CN|Sichuan": { lat: 30.66, lon: 104.07 },
-  "ET|Addis-Abeba": { lat: 9.03, lon: 38.74 },
-  "US|Texas": { lat: 30.27, lon: -97.74 },
+  "VN|hanoi": { lat: 21.03, lon: 105.85 },
+  "MX|puebla": { lat: 19.04, lon: -98.2 },
+  "MX|mexico-city": { lat: 19.43, lon: -99.13 },
+  "MA|fez": { lat: 34.03, lon: -5 },
+  "MA|marrakesh": { lat: 31.63, lon: -8 },
+  "GR|naxos": { lat: 37.1, lon: 25.4 },
+  "PE|lima": { lat: -12.05, lon: -77.04 },
+  "PR|san-juan": { lat: 18.47, lon: -66.1 },
+  "TT|port-of-spain": { lat: 10.66, lon: -61.5 },
+  "LA|luang-prabang": { lat: 19.89, lon: 102.13 },
+  "TH|isan": { lat: 16.43, lon: 102.83 },
+  "TH|bangkok": { lat: 13.75, lon: 100.5 },
+  "KR|seoul": { lat: 37.57, lon: 126.98 },
+  "IN|punjab": { lat: 31.63, lon: 74.87 },
+  "TN|tunis": { lat: 36.8, lon: 10.18 },
+  "AR|salta": { lat: -24.78, lon: -65.41 },
+  "BR|rio-de-janeiro": { lat: -22.9, lon: -43.2 },
+  "BR|minas-gerais": { lat: -19.92, lon: -43.94 },
+  "PT|lisbon": { lat: 38.72, lon: -9.14 },
+  "IT|rome": { lat: 41.9, lon: 12.5 },
+  "ES|andalusia": { lat: 37.39, lon: -5.98 },
+  "ES|madrid": { lat: 40.42, lon: -3.7 },
+  "JP|tokyo": { lat: 35.68, lon: 139.69 },
+  "JP|kyoto": { lat: 35.01, lon: 135.77 },
+  "CN|sichuan": { lat: 30.66, lon: 104.07 },
+  "ET|addis-ababa": { lat: 9.03, lon: 38.74 },
+  "US|texas": { lat: 30.27, lon: -97.74 },
 };

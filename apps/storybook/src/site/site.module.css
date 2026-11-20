@@ -231,6 +231,127 @@
     margin-right: -28px;
   }
 }
+/* The language switcher, from 1024 (in the burger menu below): the code of the language being
+   read in small capitals, before the accessible display's switch, folding out a little card. */
+.langWrap {
+  position: relative;
+  display: none;
+}
+@media (min-width: 1024px) {
+  .langWrap {
+    display: block;
+    margin-left: -12px;
+    margin-right: -16px;
+  }
+}
+@media (min-width: 1280px) {
+  .langWrap {
+    margin-right: -28px;
+  }
+}
+.langToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--hit-target);
+  padding: 0 8px 0 12px;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font: var(--weight-semibold) 13px var(--font-body);
+  letter-spacing: var(--tracking-label);
+  color: var(--text-secondary);
+  transition: background var(--duration-fast) var(--ease-out);
+}
+.langToggle:hover,
+.langToggle[aria-expanded="true"] {
+  background: var(--surface-inset);
+  color: var(--text-body);
+}
+.langToggle:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.langChevron {
+  display: inline-flex;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+.langToggle[aria-expanded="true"] .langChevron,
+.langChevron[data-open] {
+  transform: rotate(180deg);
+}
+.langMenu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 25;
+  min-width: 196px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--surface-card);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lift);
+}
+.langOption,
+.drawerLang {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text-secondary);
+}
+.langOption {
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  font: var(--weight-medium) 15px var(--font-body);
+}
+.langOption:hover {
+  background: var(--surface-inset);
+  color: var(--text-body);
+}
+.langOption[aria-current],
+.drawerLang[aria-current] {
+  font-weight: var(--weight-semibold);
+  color: var(--text-body);
+}
+.langTick {
+  display: inline-flex;
+  width: 16px;
+  color: var(--text-body);
+}
+.langCode {
+  margin-left: auto;
+  font: var(--weight-semibold) 11px var(--font-body);
+  letter-spacing: var(--tracking-label);
+  color: var(--text-muted);
+}
+.drawerLangs {
+  margin: 0 0 8px;
+  padding: 0 0 0 30px;
+  list-style: none;
+}
+.drawerLang {
+  min-height: 44px;
+  font: var(--weight-medium) 15.5px var(--font-body);
+}
+.drawerDisplay .drawerFilters[aria-expanded] {
+  border-top: 1px dashed var(--line-soft);
+}
+/* Forced colors: the language being read is said by its tick, the menu by a system border. */
+@media (forced-colors: active) {
+  .langMenu {
+    border-color: CanvasText;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .langChevron {
+    transition: none;
+  }
+}
 .drawerDisplay {
   border-top: 1px dashed var(--line-soft);
 }
@@ -1053,6 +1174,12 @@
 .h1Recipe {
   font: 600 clamp(30px, 4.6vw, 42px) / 1.1 var(--font-display);
 }
+/* The dish's own name under the title: its script upright, the romanization in italics. */
+.recipeNative {
+  margin: 6px 0 0;
+  font: 400 19px/1.35 var(--font-display);
+  color: var(--text-secondary);
+}
 .recipeLead {
   font: italic 500 19px/1.5 var(--font-display);
   color: var(--text-secondary);
@@ -1195,6 +1322,10 @@
 }
 .familyName {
   font: 600 17px/1.3 var(--font-display);
+}
+.familyNative {
+  font: 400 14px/1.3 var(--font-display);
+  color: var(--text-secondary);
 }
 .familyMeta {
   display: flex;
@@ -1477,6 +1608,11 @@
   font: 19px/1.2 var(--font-hand);
   color: var(--text-body);
 }
+/* The dish's own name, by hand too, under the one the reader reads. */
+.stampLogNative {
+  font: 16px/1.2 var(--font-hand);
+  color: var(--text-secondary);
+}
 .profileDiets p {
   margin: 0;
 }
@@ -1566,6 +1702,12 @@
 .mapRowName {
   font: 600 var(--text-body-md) var(--font-body);
   color: var(--text-body);
+}
+/* The dish's own name, after the reader's: its script upright, the romanization in italics. */
+.mapRowNative {
+  margin-left: 8px;
+  font-weight: 400;
+  color: var(--text-secondary);
 }
 .mapRowWhere {
   font: var(--text-body-sm) / 1.4 var(--font-body);
@@ -1822,6 +1964,16 @@
   text-transform: uppercase;
   letter-spacing: var(--tracking-label);
   color: var(--text-muted);
+}
+/* The thing's own name under the sheet's title: its script upright, the romanization in italics. */
+.sheetNative {
+  margin: 6px 0 0;
+  font: 400 19px/1.35 var(--font-display);
+  color: var(--text-secondary);
+}
+.encyclopediaNative {
+  font: 400 14px/1.3 var(--font-display);
+  color: var(--text-secondary);
 }
 .sheetLede {
   margin: 0;
@@ -2465,6 +2617,11 @@
   font: var(--weight-semibold) 19px / 1.15 var(--font-display);
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+.cookNative {
+  margin-left: 10px;
+  font: var(--weight-regular) 15px / 1.15 var(--font-display);
+  color: var(--text-secondary);
 }
 .cookMode {
   flex: none;

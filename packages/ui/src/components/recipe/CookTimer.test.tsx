@@ -1,6 +1,9 @@
+import type { ReactElement } from "react";
+import { I18nextProvider } from "react-i18next";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { createUiI18n } from "../../i18n/i18n";
 import { CookTimer } from "./CookTimer";
 
 describe("CookTimer", () => {
@@ -63,5 +66,39 @@ describe("CookTimer", () => {
       />,
     );
     expect(screen.queryByText("Le bouillon")).not.toBeInTheDocument();
+  });
+});
+
+describe("CookTimer in English", () => {
+  const en = (ui: ReactElement) =>
+    render(<I18nextProvider i18n={createUiI18n("en")}>{ui}</I18nextProvider>);
+
+  it("names its group and its controls in the reader's language", () => {
+    en(
+      <CookTimer
+        label="The broth"
+        remaining={90}
+        duration={180}
+        status="running"
+        onAdjust={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole("group", { name: "Timer: The broth" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Adjust the timer, 1:30" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reset the timer" })).toHaveAttribute(
+      "title",
+      "Reset",
+    );
+    expect(screen.getByRole("button", { name: "Stop the timer" })).toBeInTheDocument();
+  });
+
+  it("offers one more minute once it rings, and resumes when paused", () => {
+    const { unmount } = en(<CookTimer remaining={0} duration={30} status="ringing" />);
+    expect(screen.getByRole("button", { name: "One more minute" })).toHaveTextContent("+1");
+    expect(screen.getByRole("group", { name: "Timer" })).toBeInTheDocument();
+    unmount();
+    en(<CookTimer remaining={45} duration={60} status="paused" />);
+    expect(screen.getByRole("button", { name: "Resume" })).toBeInTheDocument();
   });
 });

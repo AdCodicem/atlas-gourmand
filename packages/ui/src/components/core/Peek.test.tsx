@@ -1,6 +1,9 @@
+import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { I18nextProvider } from "react-i18next";
+import { createUiI18n } from "../../i18n/i18n";
 import { Peek, PeekCard, type PeekSheet } from "./Peek";
 
 const NGO_GAI: PeekSheet = {
@@ -177,6 +180,50 @@ describe("Peek", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  describe("on an English page", () => {
+    const english = (peek: ReactElement) =>
+      render(<I18nextProvider i18n={createUiI18n("en")}>{peek}</I18nextProvider>);
+
+    it("names the card, its link and its sketch in English", async () => {
+      const user = userEvent.setup();
+      english(
+        <Peek {...NGO_GAI} heading="Encyclopedia · herb" onOpen={vi.fn()}>
+          culantro
+        </Peek>,
+      );
+      await user.tab();
+      expect(screen.getByRole("dialog", { name: "Preview: Ngò gai" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "See the entry" })).toBeInTheDocument();
+      expect(screen.getByText("[sketch: Ngò gai]")).toBeInTheDocument();
+    });
+
+    it("leads a preparation to its recipe", async () => {
+      const user = userEvent.setup();
+      english(
+        <Peek
+          {...DAM_TOI}
+          heading="Journal · base recipe"
+          imageNote="jar of garlic in vinegar"
+          href="#dam-toi"
+        >
+          dấm tỏi
+        </Peek>,
+      );
+      await user.tab();
+      expect(screen.getByRole("dialog", { name: "Preview: Dấm tỏi" })).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "See the recipe" })).toHaveAttribute(
+        "href",
+        "#dam-toi",
+      );
+      expect(screen.getByText("[sketch: jar of garlic in vinegar]")).toBeInTheDocument();
+    });
+
+    it("names the sign alone after what it shows", () => {
+      english(<Peek variant="icon" {...NGO_GAI} onOpen={vi.fn()} />);
+      expect(screen.getByRole("button", { name: "Preview: Ngò gai" })).toBeInTheDocument();
+    });
+  });
+
   it("stands as a sign alone at the end of a line, named for what it shows", async () => {
     const user = userEvent.setup();
     const onOpen = vi.fn();
@@ -199,6 +246,23 @@ describe("PeekCard", () => {
     rerender(<PeekCard {...NGO_GAI} tilt={-3} />);
     expect((container.firstChild as HTMLElement).style.transform).toBe(
       "rotate(calc(-3deg * var(--tilt-scale, 1)))",
+    );
+  });
+
+  it("leans by its seed alone, whatever language its name is written in", () => {
+    const tilt = (el: ReactElement) =>
+      (render(el).container.firstChild as HTMLElement).style.transform;
+    const french = tilt(<PeekCard {...NGO_GAI} name="Coriandre longue" seed="culantro" />);
+    const english = tilt(
+      <I18nextProvider i18n={createUiI18n("en")}>
+        <PeekCard {...NGO_GAI} name="Culantro" heading="Encyclopedia · herb" seed="culantro" />
+      </I18nextProvider>,
+    );
+    expect(french).toMatch(/^rotate\(calc\(-?\d/);
+    expect(english).toBe(french);
+    // The seed is the only input: without it, the name decides.
+    expect(tilt(<PeekCard {...NGO_GAI} name="Culantro" />)).not.toBe(
+      tilt(<PeekCard {...NGO_GAI} name="Coriandre longue" />),
     );
   });
 

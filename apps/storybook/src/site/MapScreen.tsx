@@ -1,34 +1,46 @@
 import { useState } from "react";
-import { AtlasMap, Tag, lookupCountry, type AtlasView } from "@atlas-gourmand/ui";
+import { useTranslation } from "react-i18next";
+import {
+  AtlasMap,
+  lookupCountry,
+  NativeNameText,
+  shownNativeName,
+  Tag,
+  type AtlasView,
+} from "@atlas-gourmand/ui";
 import { IconWorld } from "@tabler/icons-react";
 import { Icon } from "../icons";
-import { places } from "./data";
+import { useContent } from "./content";
+import type { DemoPlace } from "./data";
 import s from "./site.module.css";
 
-/** The recipes the map's current level lets you see. */
-function atLevel(view: AtlasView) {
+/**
+ * The recipes the map's current level lets you see. A region is matched by its id first — the
+ * same in every language —, by its name only when the view carries none.
+ */
+function atLevel(view: AtlasView, places: DemoPlace[]) {
   return places.filter((p) => {
     if (view.level === "world") return true;
     const geo = lookupCountry(p.countryCode);
     if (view.level === "continent") return geo?.c === view.continent;
     if (p.countryCode.toLowerCase() !== view.countryCode?.toLowerCase()) return false;
-    return view.level === "country" || p.region === view.region;
+    if (view.level === "country") return true;
+    return view.regionId !== undefined ? p.regionId === view.regionId : p.region === view.region;
   });
 }
 
 export function MapScreen({ openRecipe }: { openRecipe: (id?: string) => void }) {
+  const { t } = useTranslation("map");
+  const { places } = useContent();
   const [view, setView] = useState<AtlasView>({ level: "world" });
   const [picked, setPicked] = useState<string>();
-  const list = atLevel(view);
+  const list = atLevel(view, places);
 
   return (
     <main className={s.container}>
       <header className={s.pageHead}>
-        <h1 className={s.h1Page}>La carte du carnet</h1>
-        <p className={s.lead}>
-          Déplie-la et descends jusqu'à la rue : le monde entier, un continent, un pays, une région.
-          Chaque punaise est une recette rapportée de là-bas.
-        </p>
+        <h1 className={s.h1Page}>{t("head.title")}</h1>
+        <p className={s.lead}>{t("head.lead")}</p>
       </header>
 
       <AtlasMap
@@ -41,21 +53,22 @@ export function MapScreen({ openRecipe }: { openRecipe: (id?: string) => void })
         selected={picked}
         onSelectPlace={(p) => setPicked(p.id)}
         seed="journal-map"
-        label="Carte des recettes d'Atlas Gourmand"
+        label={t("map.label")}
       />
 
       <section className={s.mapCatch}>
         <div className={s.sectionHead}>
           <h2 className={s.h2}>
-            {list.length} recette{list.length > 1 ? "s" : ""}
-            {view.level === "world" ? " au carnet" : " par ici"}
+            {view.level === "world"
+              ? t("list.world", { count: list.length })
+              : t("list.here", { count: list.length })}
           </h2>
           <span className={s.hand}>
             {view.level === "world"
-              ? "clique un pays pour t'en approcher"
+              ? t("list.hintWorld")
               : view.level === "region"
-                ? "tu y es"
-                : "descends encore d'un cran"}
+                ? t("list.hintRegion")
+                : t("list.hintDeeper")}
           </span>
         </div>
         <ul className={s.mapList}>
@@ -70,7 +83,14 @@ export function MapScreen({ openRecipe }: { openRecipe: (id?: string) => void })
                   if (p.id === picked) openRecipe(p.id);
                 }}
               >
-                <span className={s.mapRowName}>{p.label}</span>
+                <span className={s.mapRowName}>
+                  {p.label}
+                  {shownNativeName(p.label, p.native) && (
+                    <span className={s.mapRowNative}>
+                      <NativeNameText native={p.native!} />
+                    </span>
+                  )}
+                </span>
                 <span className={s.mapRowWhere}>
                   {p.region} · {p.country}
                 </span>
@@ -80,11 +100,9 @@ export function MapScreen({ openRecipe }: { openRecipe: (id?: string) => void })
         </ul>
         {view.level !== "world" && (
           <div className={s.nextStop}>
-            <span className={s.handLg}>
-              rien ne t'oblige à rester : le monde tient sur une feuille pliée.
-            </span>
+            <span className={s.handLg}>{t("next.note")}</span>
             <Tag icon={<Icon icon={IconWorld} />} onClick={() => setView({ level: "world" })}>
-              Revenir au monde
+              {t("next.world")}
             </Tag>
           </div>
         )}

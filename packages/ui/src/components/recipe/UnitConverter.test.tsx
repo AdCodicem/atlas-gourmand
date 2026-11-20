@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
+import type { ReactElement } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { I18nextProvider } from "react-i18next";
+import { createUiI18n } from "../../i18n/i18n";
 import { UnitConverter } from "./UnitConverter";
-import { DEMO_PANTRY } from "./scaling";
+import { DEMO_PANTRY, type Pantry } from "./scaling";
 
 const result = () => screen.getByRole("status");
 
@@ -126,5 +129,103 @@ describe("UnitConverter — defaults", () => {
     render(<UnitConverter pantry={DEMO_PANTRY} defaultFrom="stick" defaultTo="oz" />);
     expect(screen.getByLabelText("De")).toHaveValue("g");
     expect(result()).toHaveTextContent("3,53 oz");
+  });
+});
+
+describe("UnitConverter — in English", () => {
+  const en = createUiI18n("en");
+  const renderEn = (ui: ReactElement) => render(<I18nextProvider i18n={en}>{ui}</I18nextProvider>);
+  /** The demo pantry's structure with English words — content comes in the page's language. */
+  const pantry: Pantry = {
+    "wheat-flour": {
+      ...DEMO_PANTRY["wheat-flour"],
+      name: "wheat flour",
+      densityNote: "spooned in and leveled, not packed",
+    },
+    butter: {
+      ...DEMO_PANTRY.butter,
+      name: "butter",
+      measures: [{ id: "stick", label: ["stick", "sticks"], name: "US stick", grams: 113.4 }],
+    },
+  };
+
+  it("converts 100 g of wheat flour into liters, in English words and numbers", async () => {
+    const user = userEvent.setup();
+    renderEn(<UnitConverter pantry={pantry} defaultTo="l" />);
+    expect(screen.getByRole("heading", { name: "Converter" })).toBeInTheDocument();
+    expect(result()).toHaveTextContent(
+      "Pick an ingredient: 100 g of flour and 100 g of honey don’t take up the same room.",
+    );
+    await user.selectOptions(screen.getByLabelText("Ingredient"), "wheat-flour");
+    expect(result()).toHaveTextContent(
+      "100 g of wheat flour: ≈ 0.19 l Spooned in and leveled, not packed.",
+    );
+  });
+
+  it("writes a cup and its spoons, and reads a decimal comma back as a point", async () => {
+    const user = userEvent.setup();
+    renderEn(<UnitConverter defaultQty="207" defaultFrom="ml" defaultTo="us-cup" />);
+    expect(result()).toHaveTextContent("207 ml: ¾ US cup + 2 tbsp");
+    const qty = screen.getByLabelText("Quantity");
+    await user.clear(qty);
+    await user.type(qty, "1,5");
+    expect(result()).toHaveTextContent("1.5 ml:");
+    await user.clear(qty);
+    await user.type(qty, "a lot");
+    expect(result()).toHaveTextContent("Write a quantity: 100, 1.5, ¾, or 1 ½.");
+  });
+
+  it("reads thousands grouped by a comma", () => {
+    renderEn(<UnitConverter defaultQty="1,500" defaultFrom="g" defaultTo="kg" />);
+    expect(result()).toHaveTextContent("1,500 g: 1.5 kg");
+  });
+
+  it("writes pounds and ounces side by side, and an ingredient's own measures", () => {
+    renderEn(
+      <UnitConverter
+        pantry={pantry}
+        defaultQty="4.5"
+        defaultFood="butter"
+        defaultFrom="stick"
+        defaultTo="lb"
+      />,
+    );
+    expect(result()).toHaveTextContent("4.5 sticks of butter: 1 lb 2 oz");
+    expect(screen.getByLabelText("From").querySelector('optgroup[label="Butter"]')).not.toBeNull();
+  });
+
+  it("names its controls and its unit sections in English", () => {
+    renderEn(<UnitConverter pantry={pantry} />);
+    expect(screen.getByRole("button", { name: "Swap the units" })).toBeInTheDocument();
+    expect(screen.getByLabelText("To")).toHaveValue("us-cup");
+    expect(screen.getByLabelText("Ingredient")).toHaveTextContent("No ingredient");
+    const groups = [...screen.getByLabelText("From").querySelectorAll("optgroup")].map(
+      (g) => g.label,
+    );
+    expect(groups).toEqual([
+      "Metric",
+      "Spoons",
+      "Old household measures",
+      "United States",
+      "United Kingdom",
+      "Australia",
+      "Oven",
+    ]);
+    expect(screen.getAllByRole("option", { name: "US tablespoon" })).toHaveLength(2);
+  });
+
+  it("takes 20 °C off for a convection oven, and reads a French thermostat in full", async () => {
+    const user = userEvent.setup();
+    renderEn(<UnitConverter defaultQty="180" defaultFrom="celsius" defaultTo="fahrenheit" />);
+    expect(result()).toHaveTextContent("180 °C: ≈ 355 °F");
+    await user.click(screen.getByLabelText("Convection oven (−20 °C)"));
+    expect(result()).toHaveTextContent("180 °C, in a convection oven: 320 °F");
+    await user.selectOptions(screen.getByLabelText("To"), "thermostat");
+    expect(result()).toHaveTextContent("thermostat 5–6");
+  });
+
+  it("says in English when a reading is off the dial", () => {
+    renderEn(<UnitConverter defaultQty="12" defaultFrom="thermostat" defaultTo="celsius" />);
+    expect(result()).toHaveTextContent("Off the dial: no oven goes that far.");
   });
 });

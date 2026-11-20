@@ -1,0 +1,158 @@
+{
+  "basketButton": {
+    "label": "Liste de courses",
+    "lines_one": "{{label}}, {{count}} ligne",
+    "lines_other": "{{label}}, {{count}} lignes",
+    "empty": "{{label}}, vide"
+  },
+  "aisles": {
+    "produce": "Fruits et légumes",
+    "bakery": "Boulangerie",
+    "meat": "Boucherie",
+    "seafood": "Poissonnerie",
+    "deli": "Traiteur",
+    "dairy": "Crèmerie et œufs",
+    "starches": "Pâtes, riz et féculents",
+    "canned": "Conserves",
+    "world": "Produits du monde",
+    "sauces": "Sauces et condiments",
+    "oils": "Huiles et vinaigres",
+    "spices": "Sel, poivre et épices",
+    "baking": "Farine, sucre et pâtisserie",
+    "breakfast": "Petit-déjeuner",
+    "drinks": "Boissons",
+    "wine": "Cave",
+    "frozen": "Surgelés",
+    "others": "Autres",
+    "zones": {
+      "southeast-asia": "Asie du Sud-Est",
+      "east-asia": "Asie de l'Est",
+      "south-asia": "Asie du Sud",
+      "central-asia": "Asie centrale et Caucase",
+      "middle-east": "Moyen-Orient",
+      "maghreb": "Maghreb",
+      "africa": "Afrique",
+      "north-america": "Amérique du Nord",
+      "central-america": "Mexique et Amérique centrale",
+      "caribbean": "Caraïbes",
+      "south-america": "Amérique du Sud",
+      "europe": "Europe",
+      "oceania": "Océanie"
+    }
+  },
+  "shoppingList": {
+    "title": "Liste de courses",
+    "progress": "{{done}} / {{total}} dans le panier",
+    "empty": "Rien dans la liste — les ingrédients d'une recette viennent s'y ajouter.",
+    "peek": "Aperçu et adresses : {{name}}",
+    "open": "Où trouver : {{name}}",
+    "openTitle": "Fiche et adresses",
+    "remove": "Retirer {{name}}",
+    "clear": "Tout effacer"
+  },
+  "basketDrawer": {
+    "close": "Fermer la liste",
+    "shop": "Faire les courses",
+    "shopHint": "rayon par rayon, dans l'ordre de ton magasin"
+  },
+  "aisleRoute": {
+    "step": "Rayon {{step}} : {{name}}",
+    "taken": "Déjà pris",
+    "start": "Entrée du magasin",
+    "finish": "Fond du magasin",
+    "peek": "Aperçu et adresses : {{name}}",
+    "empty": "Rien dans la liste — les ingrédients d'une recette viennent s'y ajouter."
+  },
+  "aisleArranger": {
+    "gripShelf": "Déplacer {{shelf}}, {{position}} sur {{total}}. Flèches haut et bas pour le déplacer.",
+    "gripZone": "Déplacer {{zone}} dans le rayon. Flèches haut et bas pour la déplacer.",
+    "gripLine": "Déplacer {{name}}. Flèches haut et bas pour le ranger dans le rayon ; glisser pour le changer de place ou de rayon.",
+    "position": "{{name}} : {{position}} sur {{total}}",
+    "filed": "{{name}} : rangé en {{shelf}}",
+    "filedAt": "{{name}} : rangé en {{shelf}}, {{position}} sur {{total}}",
+    "backHome": "{{name}} : de retour en {{shelf}}",
+    "backOthers": "{{name}} : de retour dans « autres », son rayon n'est pas dans ce magasin",
+    "movedHere": "rangé ici par toi",
+    "putBack": "Remettre à sa place : {{shelf}}",
+    "putBackAbsent": "Remettre à sa place : {{shelf}} (absent d'ici)",
+    "putBackLabel": "Remettre {{name}} à sa place : {{shelf}}",
+    "swap": "Changer de rayon : {{name}}",
+    "nothing": "rien de ton panier dans ce rayon",
+    "items_one": "{{count}} article",
+    "items_other": "{{count}} articles",
+    "nothingToTake": "rien à prendre",
+    "absent": "absent de ce magasin",
+    "up": "Monter {{shelf}}",
+    "down": "Descendre {{shelf}}",
+    "hide": "Absent de ce magasin : {{shelf}}",
+    "show": "Remettre dans ce magasin : {{shelf}}",
+    "hidden": "{{shelf}} : absent de ce magasin",
+    "shown": "{{shelf}} : remis dans ce magasin",
+    "reset": "Remettre ce magasin comme au départ"
+  },
+  "addressBook": {
+    "title": "Carnet d'adresses",
+    "link": "Voir l'offre",
+    "linkLabel": "{{link}} : {{product}}, {{partner}} (nouvel onglet)",
+    "partner": "partenaire",
+    "disclosure": "Les adresses marquées « partenaire » nous rémunèrent : si tu achètes par ces liens, Atlas Gourmand touche une commission. Le prix reste le même pour toi."
+  },
+  "explorerBadge": {
+    "tasted_one": "{{count}} recette goûtée",
+    "tasted_other": "{{count}} recettes goûtées",
+    "toExplore": "à explorer…"
+  },
+  "fold": {
+    "results_one": "{{count}} résultat",
+    "results_other": "{{count}} résultats"
+  },
+  "facetOptions": {
+    "group": "{{label}} : {{title}}",
+    "empty": "Rien d'autre ici avec tes autres choix."
+  },
+  "facetPanel": {
+    "chosen_one": "{{count}} choisi",
+    "chosen_other": "{{count}} choisis",
+    "clear": "Effacer",
+    "clearLabel": "Effacer « {{title}} »"
+  },
+  "facetTree": {
+    "expand": "Déplier {{name}}",
+    "collapse": "Replier {{name}}"
+  },
+  "termFacet": {
+    "switch": "Avec ou sans",
+    "withMode": "Avec",
+    "withoutMode": "Sans",
+    "with": "avec {{label}}",
+    "without": "sans {{label}}",
+    "chosen": "{{label}} choisis",
+    "remove": "Retirer « {{term}} »",
+    "suggestions": "Dans ces recettes",
+    "placeholderWith": "Un ingrédient à mettre…",
+    "placeholderWithout": "Un ingrédient à éviter…"
+  },
+  "activeFilters": {
+    "label": "Filtres actifs",
+    "or": "OU",
+    "and": "ET",
+    "remove": "Retirer le filtre « {{label}} »",
+    "clearAll": "Tout effacer"
+  },
+  "infoTip": {
+    "about": "À propos de : {{about}}"
+  },
+  "searchSuggestions": {
+    "label": "Suggestions",
+    "with": "avec {{label}}",
+    "free": "Chercher « {{query}} » dans tout le texte",
+    "enter": "Entrée",
+    "filters": "Recherche avancée",
+    "summary_one": "{{count}} suggestion sous le champ, flèche bas pour les parcourir.",
+    "summary_other": "{{count}} suggestions sous le champ, flèche bas pour les parcourir.",
+    "none": "Aucune suggestion de filtre."
+  },
+  "sortMenu": {
+    "label": "Trier"
+  }
+}

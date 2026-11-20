@@ -1,6 +1,8 @@
+import { I18nextProvider } from "react-i18next";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { createUiI18n } from "../../i18n/i18n";
 import { PortionCalculator } from "./PortionCalculator";
 
 describe("PortionCalculator", () => {
@@ -33,5 +35,27 @@ describe("PortionCalculator", () => {
     // controlled value: the display doesn't move, the parent is notified
     expect(screen.getByText("8")).toBeInTheDocument();
     expect(onChange).toHaveBeenCalledWith(9);
+  });
+
+  it("writes « pers. » whatever the count, in French", () => {
+    render(<PortionCalculator defaultValue={1} />);
+    expect(screen.getByText("Explorateurs à table")).toBeInTheDocument();
+    expect(screen.getByText("pers.")).toBeInTheDocument();
+  });
+});
+
+describe("PortionCalculator in English", () => {
+  it("names its buttons and agrees its unit with the count", async () => {
+    const user = userEvent.setup();
+    render(
+      <I18nextProvider i18n={createUiI18n("en")}>
+        <PortionCalculator defaultValue={1} />
+      </I18nextProvider>,
+    );
+    expect(screen.getByText("Explorers at the table")).toBeInTheDocument();
+    expect(screen.getByText("serving")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Fewer" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "More" }));
+    expect(screen.getByText("servings")).toBeInTheDocument();
   });
 });

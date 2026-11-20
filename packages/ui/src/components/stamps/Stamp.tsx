@@ -4,6 +4,8 @@ import { STAMP_MOTIFS, resolveCuratedMotifId, lookupCountryMap, type StampMotifI
 import { normalizeName } from "../../countryIndex";
 import { hashStr } from "../../seed";
 import { tiltRotate } from "../../display";
+import { useUiTranslation, type Lang } from "../../i18n/i18n";
+import { PSEUDO, pseudoWords } from "../../i18n/pseudo";
 
 export type StampShape =
   | "round"
@@ -39,8 +41,9 @@ export const STAMP_SHAPES: StampShape[] = [
  * is imported), else a compass rose. The texts are constrained inside the
  * borders (downsizing + compression), and follow the border on complex
  * shapes (inscribed arcs, edges of the triangle). The ink wear is
- * deterministic: the seed derives from the country/region, no two stamps are
- * ever worn alike, yet each stamp stays stable across renders.
+ * deterministic: it grows from `seed` (or, without one, from the printed
+ * country/region), no two stamps are ever worn alike, yet each stamp stays
+ * stable across renders — and, given a seed, across languages.
  * @startingPoint section="Stamps" subtitle="10 shapes × 9 inks, country motif, worn ink at 2 levels" viewport="820x560"
  */
 export interface StampProps {
@@ -50,14 +53,43 @@ export interface StampProps {
   ink?: StampInk;
   /** The country's identity: ISO 3166-1 alpha-2 code, any case (e.g. "VN") — picks the motif */
   countryCode: string;
-  /** Country as printed, in capitals on the stamp — the journal's spelling (e.g. "Việt Nam") */
+  /**
+   * Country as printed, in capitals — the visited country's own name, in its own language and
+   * script, as a stamp struck there would print it (« VIỆT NAM », « 日本 », « المغرب »)
+   */
   country: string;
-  /** Region/city (e.g. "Hanoï") */
+  /** BCP 47 language of the printed `country` (« vi », « ja », « ar ») */
+  countryLang?: string;
+  /**
+   * A second name for the country, printed after the first: English under a script that isn't
+   * Latin (« JAPAN »), a co-official language (« PIRUW »). On a straight line it takes a line of
+   * its own; along an arc or an edge it follows the first, after a dot.
+   */
+  countryAlt?: string;
+  /** BCP 47 language of `countryAlt` */
+  countryAltLang?: string;
+  /** Region/city as printed — the place's own name too (« HÀ NỘI », « 東京 ») */
   region?: string;
+  /** BCP 47 language of the printed `region` */
+  regionLang?: string;
+  /**
+   * How the stamp is named aloud, in the reader's language — the printed names are the place's:
+   * `{ country: "Japon", region: "Tokyo" }`. Default: the printed names.
+   */
+  readAs?: { country: string; region?: string };
   /** Illustrated motif — library id; default: the country's motif, then its map silhouette, then the compass rose */
   motif?: StampMotifId;
-  /** Fictional visa-style code (e.g. "HAN · VN") — defaults to one derived from the country/region; "" hides it */
+  /**
+   * Fictional visa-style code (e.g. "HAN · VN") — defaults to one derived from the `seed` when
+   * given (its first three letters · the ISO code), else from the printed country/region; "" hides it
+   */
   code?: string;
+  /**
+   * A stable id the stamp's randomness grows from — the region's id, the recipe's id. Given, it is
+   * the only input of the wear, the ghost strike, the « N° » and the default code, so the stamp is
+   * the same in every language; without it they derive from the printed country/region, as before.
+   */
+  seed?: string;
   /** Corner radius of the straight-edged shapes (rect, hex, triangle, diamond, octagon, trapezoid, banner). Default depends on the shape */
   radius?: number;
   /** Desired width in px (default depends on the shape) — capped by the container's width */
@@ -102,19 +134,78 @@ const T: CSSProperties = {
 };
 const T2: CSSProperties = { ...T, fontWeight: 600 };
 
+/** A run of printed text in one language — a stamp may print two (« 日本 · JAPAN »). */
+interface Seg {
+  text: string;
+  lang?: string;
+}
+type Printed = string | Seg[];
+const segsOf = (t: Printed): Seg[] => (typeof t === "string" ? [{ text: t }] : t);
+const plainOf = (t: Printed) =>
+  segsOf(t)
+    .map((s) => s.text)
+    .join("");
+
 /**
- * Font size that fits within `budget` px (≈ `factor` em/glyph + letter-spacing);
+ * `translate="no"` on an SVG run — a global attribute, SVG's included, that React's SVG typings
+ * don't list.
+ */
+const NO_TRANSLATE = { translate: "no" } as Record<string, string>;
+
+/** Scripts whose letters join: spacing them out would break the word apart. */
+const JOINED = /[\u0600-\u06ff\u0750-\u077f]/;
+
+/**
+ * How wide a glyph runs, in em, by script — a Han character or a Hangul block fills its square, an
+ * Arabic letter joins its neighbors narrowly, a capital Latin letter takes about `factor`.
+ */
+function glyphEm(ch: string, factor: number): number {
+  if (/[\u1100-\u11ff\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff]/.test(ch)) return 1;
+  if (JOINED.test(ch)) return 0.5;
+  if (/[\u0e00-\u0eff]/.test(ch)) return 0.6; // Thai, Lao
+  if (/[\u1200-\u139f]/.test(ch)) return 0.85; // Ethiopic
+  if (/[\u0900-\u097f]/.test(ch)) return 0.7; // Devanagari
+  if (/\s/.test(ch)) return 0.3;
+  return factor;
+}
+
+/**
+ * Font size that fits within `budget` px (glyph widths by script + letter-spacing);
  * if the estimate comes close to the budget, `textLength` compresses the
  * rendering to guarantee zero overflow whatever font is loaded.
  */
 function fitText(text: string, maxFs: number, budget: number, ls: number, factor = 0.72) {
-  const n = Math.max(1, text.length);
-  const fs = Math.max(5.5, Math.min(maxFs, (budget - ls * (n - 1)) / (n * factor)));
-  const est = n * fs * factor + ls * (n - 1);
+  const chars = [...text];
+  const n = Math.max(1, chars.length);
+  const em = Math.max(
+    0.5,
+    chars.reduce((sum, ch) => sum + glyphEm(ch, factor), 0),
+  );
+  const fs = Math.max(5.5, Math.min(maxFs, (budget - ls * (n - 1)) / em));
+  const est = em * fs + ls * (n - 1);
   return {
     fontSize: Math.round(fs * 10) / 10,
     textLength: est > budget * 0.95 ? budget : undefined,
   };
+}
+
+/** The runs of a printed line, each in its language; a joined script is never spaced out. */
+function Runs({ segs }: { segs: Seg[] }) {
+  return (
+    <>
+      {segs.map((s, i) => (
+        <tspan
+          key={i}
+          lang={s.lang}
+          // A run that names its language is a place's own name: never translated.
+          {...(s.lang ? NO_TRANSLATE : {})}
+          style={JOINED.test(s.text) ? { letterSpacing: 0 } : undefined}
+        >
+          {s.text}
+        </tspan>
+      ))}
+    </>
+  );
 }
 
 function FitText({
@@ -130,7 +221,7 @@ function FitText({
 }: {
   x: number;
   y: number;
-  text: string;
+  text: Printed;
   maxFs: number;
   budget: number;
   ls?: number;
@@ -138,7 +229,7 @@ function FitText({
   style: CSSProperties;
   anchor?: "middle" | "end";
 }) {
-  const { fontSize, textLength } = fitText(text, maxFs, budget, ls, factor);
+  const { fontSize, textLength } = fitText(plainOf(text), maxFs, budget, ls, factor);
   return (
     <text
       x={x}
@@ -149,8 +240,59 @@ function FitText({
       lengthAdjust={textLength ? "spacingAndGlyphs" : undefined}
       style={{ ...style, fontSize, letterSpacing: ls }}
     >
-      {text}
+      <Runs segs={segsOf(text)} />
     </text>
+  );
+}
+
+/**
+ * The country on a straight line: its name, and under it — a line of its own, smaller — its second
+ * name when it has one (« 日本 » over « JAPAN »).
+ */
+function CountryLines({
+  x,
+  y,
+  first,
+  second,
+  maxFs,
+  budget,
+  ls,
+  style,
+}: {
+  x: number;
+  y: number;
+  first: Seg;
+  second?: Seg;
+  maxFs: number;
+  budget: number;
+  ls: number;
+  style: CSSProperties;
+}) {
+  if (!second)
+    return (
+      <FitText x={x} y={y} text={[first]} maxFs={maxFs} budget={budget} ls={ls} style={style} />
+    );
+  return (
+    <>
+      <FitText
+        x={x}
+        y={y - maxFs * 0.32}
+        text={[first]}
+        maxFs={maxFs * 0.82}
+        budget={budget}
+        ls={ls}
+        style={style}
+      />
+      <FitText
+        x={x}
+        y={y + maxFs * 0.42}
+        text={[second]}
+        maxFs={maxFs * 0.5}
+        budget={budget}
+        ls={ls * 0.8}
+        style={style}
+      />
+    </>
   );
 }
 
@@ -166,19 +308,19 @@ function PathText({
 }: {
   id: string;
   d: string;
-  text: string;
+  text: Printed;
   maxFs: number;
   budget: number;
   ls?: number;
   style: CSSProperties;
 }) {
-  const { fontSize } = fitText(text, maxFs, budget, ls);
+  const { fontSize } = fitText(plainOf(text), maxFs, budget, ls);
   return (
     <>
       <path id={id} d={d} fill="none" />
       <text fill="currentColor" style={{ ...style, fontSize, letterSpacing: ls }}>
         <textPath href={`#${id}`} startOffset="50%" textAnchor="middle">
-          {text}
+          <Runs segs={segsOf(text)} />
         </textPath>
       </text>
     </>
@@ -202,10 +344,10 @@ const WEAR = {
 } as const;
 
 /**
- * "Worn ink" filter — three layered noises, all deterministic (the
- * seed derives from the country/region): stroke displacement (rough edges,
- * bleed without blur), fine speckle (the paper absorbs poorly in places) and
- * broad paler patches (uneven pressure of the stamp strike).
+ * "Worn ink" filter — three layered noises, all deterministic (the seed is
+ * the stamp's: its `seed`, else its country/region): stroke displacement
+ * (rough edges, bleed without blur), fine speckle (the paper absorbs poorly in
+ * places) and broad paler patches (uneven pressure of the stamp strike).
  */
 function WearFilter({
   id,
@@ -265,10 +407,10 @@ function WearFilter({
 }
 
 /** Fictional visa-style code: 3 letters of the city · the country's initials. */
-function defaultCode(country: string, region?: string): string {
+function defaultCode(country: string, region: string | undefined, lang: Lang): string {
   const up = (s: string) =>
     normalizeName(s)
-      .toUpperCase()
+      .toLocaleUpperCase(lang)
       .replace(/[^A-Z ]/g, "");
   const c = up(country).trim();
   const cc = c.includes(" ")
@@ -279,7 +421,21 @@ function defaultCode(country: string, region?: string): string {
         .slice(0, 3)
     : c.slice(0, 2);
   const r = up(region || country).replace(/\s+/g, "");
+  if (!r) return cc;
   return `${r.slice(0, 3)} · ${cc}`;
+}
+
+/**
+ * The code a seed gives — its first three letters · the ISO code: « HAN · VN » from `hanoi`,
+ * « PHO · VN » from `pho-bo`. Neither depends on a displayed name, so it is the same in every
+ * language.
+ */
+function seededCode(seed: string, countryCode: string): string {
+  const r = normalizeName(seed)
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "");
+  const cc = countryCode.toUpperCase();
+  return r ? `${r.slice(0, 3)} · ${cc}` : cc;
 }
 
 const rnd = (v: number) => Math.round(v * 10) / 10;
@@ -393,9 +549,15 @@ export function Stamp({
   ink = "red",
   countryCode,
   country = "",
+  countryLang,
+  countryAlt,
+  countryAltLang,
   region = "",
+  regionLang,
+  readAs,
   motif,
   code,
+  seed: seedProp,
   radius,
   size,
   tilt = 0,
@@ -404,20 +566,40 @@ export function Stamp({
   children,
   style,
 }: StampProps) {
+  const { t, lang, locale } = useUiTranslation();
   const uid = useId().replace(/[^a-zA-Z0-9-]/g, "");
   const wornLevel = worn === false ? undefined : worn === true ? "light" : worn;
   const cls = `${styles.stamp}${wornLevel ? ` ${styles.worn}` : ""}${animate ? ` ${styles.animate}` : ""}`;
   const cc = "currentColor";
 
-  // The code picks the motif; the printed name seeds the wear — it's content, and a
-  // stamp must wear the same way whatever the code that identifies its country.
+  // The code picks the motif. The `seed` alone, when given, grows the wear, the ghost strike, the
+  // number and the default code — the same stamp in every language; otherwise the printed name
+  // does, as it always has.
   const curatedId = motif ?? resolveCuratedMotifId(countryCode);
   const mapD = curatedId ? undefined : lookupCountryMap(countryCode);
   const motifId: StampMotifId = curatedId ?? "compass";
-  const seed = hashStr(normalizeName(country + (region || "")));
-  const codeText = code ?? defaultCode(country, region || undefined);
-  const sub = [region, codeText].filter(Boolean).join(" · ");
-  const visaNo = `N° ${1000 + (seed % 9000)}`;
+  const seed = hashStr(seedProp ?? normalizeName(country + (region || "")));
+  // The default code is made of letters the page shows: the pseudo-locale mirrors them like
+  // every other word (a code the caller writes is the caller's).
+  const derived =
+    seedProp !== undefined
+      ? seededCode(seedProp, countryCode)
+      : defaultCode(country, region || undefined, lang);
+  const codeText = code ?? (locale === PSEUDO ? pseudoWords(derived) : derived);
+  // What the stamp prints, each run in its language: the country (and its second name — a line of
+  // its own where the line is straight, after a dot along an arc), the region with the code.
+  const first: Seg = { text: country, lang: countryLang };
+  const second: Seg | undefined = countryAlt
+    ? { text: countryAlt, lang: countryAltLang }
+    : undefined;
+  const countryRun: Seg[] = second ? [first, { text: " · " }, second] : [first];
+  const sub: Seg[] = [
+    ...(region ? [{ text: region, lang: regionLang }] : []),
+    ...(region && codeText ? [{ text: " · " }] : []),
+    ...(codeText ? [{ text: codeText }] : []),
+  ];
+  const spoken = readAs ?? { country, region: region || undefined };
+  const visaNo = t("stamp.number", { number: 1000 + (seed % 9000) });
 
   const [vw, vh] = VIEWBOX[shape];
   const box = MOTIF_BOX[shape];
@@ -495,12 +677,18 @@ export function Stamp({
       {children}
     </span>
   );
+  const ghostSymbol = customSymbol("ghost");
+  const inkSymbol = customSymbol("ink");
 
   const wrap = (svg: ReactNode) => (
     <span
       className={cls}
       role="img"
-      aria-label={`Tampon ${country}${region ? `, ${region}` : ""}`}
+      aria-label={
+        spoken.region
+          ? t("stamp.labelRegion", { country: spoken.country, region: spoken.region })
+          : t("stamp.label", { country: spoken.country })
+      }
       data-shape={shape}
       style={{
         // `size` is a desired size, not a floor: in a narrower container
@@ -543,8 +731,8 @@ export function Stamp({
       </svg>
       {children && (
         <>
-          {wornLevel === "heavy" && customSymbol("ghost")}
-          {customSymbol("ink")}
+          {wornLevel === "heavy" && ghostSymbol}
+          {inkSymbol}
         </>
       )}
     </span>
@@ -582,9 +770,26 @@ export function Stamp({
           strokeDasharray="1 7"
           strokeLinecap="round"
         />
-        <FitText x={190} y={47} text={country} maxFs={19} budget={108} ls={1.5} style={T} />
+        <CountryLines
+          x={190}
+          y={47}
+          first={first}
+          second={second}
+          maxFs={19}
+          budget={108}
+          ls={1.5}
+          style={T}
+        />
         {region && (
-          <FitText x={190} y={67} text={region} maxFs={11} budget={106} ls={2.2} style={T2} />
+          <FitText
+            x={190}
+            y={67}
+            text={[{ text: region, lang: regionLang }]}
+            maxFs={11}
+            budget={106}
+            ls={2.2}
+            style={T2}
+          />
         )}
         <circle cx="150" cy="87" r="2" fill={cc} />
         <path
@@ -617,7 +822,7 @@ export function Stamp({
         <PathText
           id={`${uid}t`}
           d="M 18,80 A 112,62 0 0 1 242,80"
-          text={country}
+          text={countryRun}
           maxFs={11}
           budget={200}
           ls={2.5}
@@ -652,7 +857,7 @@ export function Stamp({
         <PathText
           id={`${uid}t`}
           d="M 42,100 A 58,58 0 0 1 158,100"
-          text={country}
+          text={countryRun}
           maxFs={12}
           budget={150}
           ls={2.5}
@@ -692,7 +897,7 @@ export function Stamp({
         <PathText
           id={`${uid}l`}
           d="M 44.7,142.6 L 100.5,46.3"
-          text={country}
+          text={countryRun}
           maxFs={11.5}
           budget={100}
           ls={1.8}
@@ -730,7 +935,16 @@ export function Stamp({
         <path d={roundedPolyPath(inner, rad * 0.7)} fill="none" stroke={cc} strokeWidth="1.5" />
         {star(100, 36, 3.5)}
         {motifArt()}
-        <FitText x={100} y={131} text={country} maxFs={14} budget={100} ls={1.5} style={T} />
+        <CountryLines
+          x={100}
+          y={131}
+          first={first}
+          second={second}
+          maxFs={14}
+          budget={100}
+          ls={1.5}
+          style={T}
+        />
         <PathText
           id={`${uid}s`}
           d="M 44,100 A 56,56 0 0 0 156,100"
@@ -757,7 +971,7 @@ export function Stamp({
         <PathText
           id={`${uid}t`}
           d="M 38,100 A 62,62 0 0 1 162,100"
-          text={country}
+          text={countryRun}
           maxFs={13}
           budget={160}
           ls={2.5}
@@ -797,7 +1011,16 @@ export function Stamp({
         <path d={roundedPolyPath(outer, rad)} fill="none" stroke={cc} strokeWidth="3.5" />
         <path d={roundedPolyPath(inner, rad * 0.7)} fill="none" stroke={cc} strokeWidth="1.5" />
         {motifArt()}
-        <FitText x={120} y={128} text={country} maxFs={15} budget={150} ls={1.8} style={T} />
+        <CountryLines
+          x={120}
+          y={128}
+          first={first}
+          second={second}
+          maxFs={15}
+          budget={150}
+          ls={1.8}
+          style={T}
+        />
         <FitText x={120} y={145} text={sub} maxFs={9.5} budget={160} ls={1.8} style={T2} />
       </>,
     );
@@ -814,7 +1037,16 @@ export function Stamp({
           strokeLinecap="round"
         />
         <rect x="26" y="26" width="148" height="188" fill="none" stroke={cc} strokeWidth="1.5" />
-        <FitText x={100} y={56} text={country} maxFs={17} budget={136} ls={1.8} style={T} />
+        <CountryLines
+          x={100}
+          y={56}
+          first={first}
+          second={second}
+          maxFs={17}
+          budget={136}
+          ls={1.8}
+          style={T}
+        />
         {motifArt()}
         <FitText x={100} y={194} text={sub} maxFs={9.5} budget={136} ls={1.8} style={T2} />
       </>,
@@ -852,7 +1084,16 @@ export function Stamp({
           strokeLinejoin="round"
         />
         <rect x="44" y="146" width="172" height="30" fill="none" stroke={cc} strokeWidth="3" />
-        <FitText x={130} y={166.5} text={country} maxFs={15} budget={150} ls={2.5} style={T} />
+        <CountryLines
+          x={130}
+          y={166.5}
+          first={first}
+          second={second}
+          maxFs={15}
+          budget={150}
+          ls={2.5}
+          style={T}
+        />
       </>,
     );
   }
@@ -865,7 +1106,7 @@ export function Stamp({
       <PathText
         id={`${uid}t`}
         d="M 24,100 A 76,76 0 0 1 176,100"
-        text={country}
+        text={countryRun}
         maxFs={15}
         budget={190}
         ls={3}
@@ -886,3 +1127,12 @@ export function Stamp({
     </>,
   );
 }
+
+/**
+ * What a stamp prints, as the visited place writes it — what a card or a page hands to the stamp it
+ * shows, beside the names the reader reads (`readAs`).
+ */
+export type StampPrint = Pick<
+  StampProps,
+  "country" | "countryLang" | "countryAlt" | "countryAltLang" | "region" | "regionLang"
+>;
