@@ -8,6 +8,8 @@ import {
   RecipeCard,
   Section,
   ShoppingList,
+  NativeNameText,
+  shownNativeName,
   Stamp,
   type DisplayPrefs,
   type ShoppingListProps,
@@ -18,6 +20,7 @@ import { tagSign } from "./facetIcons";
 import { dietLabel, PROFILE_DIETS } from "./searchModel";
 import { useMedia } from "./useMedia";
 import { useHref } from "./routes";
+import { stampPrint } from "./origins";
 import s from "./site.module.css";
 
 /** The accessible display's four settings, in the profile's order — their words are the catalog's. */
@@ -167,6 +170,8 @@ export function Profile({
                         countryCode={recipe.countryCode}
                         country={recipe.country}
                         region={recipe.region}
+                        {...recipe.stamp}
+                        readAs={{ country: recipe.country, region: recipe.region }}
                         ink={recipe.ink}
                         shape={recipe.stampShape}
                         seed={recipe.id}
@@ -174,7 +179,14 @@ export function Profile({
                         tilt={-2}
                         worn="heavy"
                       />
-                      <span className={s.stampLogTitle}>{recipe.title}</span>
+                      <span className={s.stampLogTitle} lang={recipe.lang}>
+                        {recipe.title}
+                      </span>
+                      {shownNativeName(recipe.title, recipe.native) && (
+                        <span className={s.stampLogNative}>
+                          <NativeNameText native={recipe.native!} />
+                        </span>
+                      )}
                       <span className={s.stampLogDate}>
                         {t("passport.tasted", { date: formatStampDate(stamp.date, locale) })}
                       </span>
@@ -191,12 +203,19 @@ export function Profile({
                 <ExplorerBadge
                   key={c.countryCode}
                   {...c}
+                  stamp={stampPrint(c.countryCode, c.regionId)}
                   seed={c.regionId ?? c.countryCode}
                   count={(c.count ?? 0) + madeIn(c.countryCode)}
                 />
               ))}
               {UNEXPLORED.map((cc) => (
-                <ExplorerBadge key={cc} {...passport(cc)} seed={cc} explored={false} />
+                <ExplorerBadge
+                  key={cc}
+                  {...passport(cc)}
+                  stamp={stampPrint(cc)}
+                  seed={cc}
+                  explored={false}
+                />
               ))}
             </div>
           </Card>

@@ -85,8 +85,7 @@ export interface UtensilSheetStructure {
 export const utensilSheetStructures: UtensilSheetStructure[] = [
   {
     id: "sticky-rice-steamer",
-    slugs: { fr: "huad", en: "huad" },
-    lang: "lo",
+    slugs: { fr: "panier-a-riz-gluant", en: "sticky-rice-steamer" },
     category: "steam",
     names: [
       { name: "huad", lang: "lo" },
@@ -212,7 +211,7 @@ export const utensilSheetStructures: UtensilSheetStructure[] = [
   {
     id: "krok",
     slugs: { fr: "krok", en: "krok" },
-    lang: "th",
+    lang: "th-Latn",
     category: "mortar",
     names: [
       { name: "krok din", lang: "th" },
@@ -253,7 +252,6 @@ export const utensilSheetStructures: UtensilSheetStructure[] = [
   {
     id: "couscoussier",
     slugs: { fr: "couscoussier", en: "couscoussier" },
-    lang: "ar",
     category: "steam",
     names: [
       { name: "keskes", lang: "ar" },
@@ -295,8 +293,7 @@ export const utensilSheetStructures: UtensilSheetStructure[] = [
   },
   {
     id: "noodle-basket",
-    slugs: { fr: "vot-trung", en: "vot-trung" },
-    lang: "vi",
+    slugs: { fr: "panier-a-nouilles", en: "noodle-basket" },
     category: "blanch",
     names: [
       { name: "vợt trụng", lang: "vi" },

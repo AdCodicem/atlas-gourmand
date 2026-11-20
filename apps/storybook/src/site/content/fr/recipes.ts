@@ -5,7 +5,7 @@ export const recipes = {
   "pho-bo": {
     title: "Phở bò",
     subtitle: "Soupe de bœuf, bouillon d'épices du petit matin",
-    country: "Việt Nam",
+    country: "Viêt Nam",
     region: "Hanoï",
     time: "3 h 30",
     sketch: "bol de phở fumant",
@@ -14,7 +14,7 @@ export const recipes = {
   "pho-ga": {
     title: "Phở gà",
     subtitle: "Soupe de poulet, bouillon clair au gingembre",
-    country: "Việt Nam",
+    country: "Viêt Nam",
     region: "Hanoï",
     time: "1 h 45",
     sketch: "bol de phở gà, feuilles de combava",
@@ -23,7 +23,7 @@ export const recipes = {
   "pho-chay": {
     title: "Phở chay",
     subtitle: "Soupe végétarienne, bouillon de champignons et de radis blanc",
-    country: "Việt Nam",
+    country: "Viêt Nam",
     region: "Huế",
     time: "1 h 15",
     sketch: "bol de phở chay, tofu doré",
@@ -32,7 +32,7 @@ export const recipes = {
   "pho-cuon": {
     title: "Phở cuốn",
     subtitle: "Feuilles de nouilles roulées sur du bœuf sauté",
-    country: "Việt Nam",
+    country: "Viêt Nam",
     region: "Hanoï",
     time: "40 min",
     sketch: "rouleaux de phở cuốn, sauce à tremper",
@@ -41,7 +41,7 @@ export const recipes = {
   "bun-cha": {
     title: "Bún chả",
     subtitle: "Porc grillé au charbon, vermicelles, herbes fraîches",
-    country: "Việt Nam",
+    country: "Viêt Nam",
     region: "Hanoï",
     time: "40 min",
     sketch: "brochettes sur braises",
@@ -69,7 +69,7 @@ export const recipes = {
     title: "Moussaka",
     subtitle: "Aubergines, agneau, béchamel dorée",
     country: "Grèce",
-    region: "Náxos",
+    region: "Naxos",
     time: "1 h 30",
     sketch: "plat gratiné",
     tags: ["Au four"],
@@ -123,7 +123,7 @@ export const recipes = {
   "dam-toi": {
     title: "Dấm tỏi",
     subtitle: "Vinaigre de riz à l'ail et au piment, celui des tables de phở à Hanoï",
-    country: "Việt Nam",
+    country: "Viêt Nam",
     region: "Hanoï",
     time: "10 min",
     sketch: "bocal d'ail au vinaigre",
@@ -201,7 +201,7 @@ export const recipes = {
     tags: [],
   },
   "shoyu-ramen": {
-    title: "Shōyu rāmen",
+    title: "Shoyu ramen",
     subtitle: "Bouillon de porc et de poulet, nouilles, œuf mariné",
     country: "Japon",
     region: "Tokyo",

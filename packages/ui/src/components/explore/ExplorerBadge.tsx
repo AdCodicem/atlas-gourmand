@@ -1,15 +1,20 @@
 import type { CSSProperties } from "react";
 import { useUiTranslation } from "../../i18n/i18n";
-import { Stamp, type StampInk, type StampShape } from "../stamps/Stamp";
+import { Stamp, type StampInk, type StampPrint, type StampShape } from "../stamps/Stamp";
 import styles from "./ExplorerBadge.module.css";
 
 /** The profile's "explored country" badge — a stamp earned, or a slot still to discover. */
 export interface ExplorerBadgeProps {
   /** The country's identity: ISO 3166-1 alpha-2 code, any case (« VN ») */
   countryCode: string;
-  /** Country as displayed, on the stamp and under it (« Việt Nam ») */
+  /** The country in the reader's language, under the stamp and as its accessible name (« Viêt Nam ») */
   country: string;
   region?: string;
+  /**
+   * What the stamp prints — the place's own names, language and script (« VIỆT NAM », « 日本 » over
+   * « JAPAN »). Default: `country` and `region`, which also name it aloud.
+   */
+  stamp?: StampPrint;
   /** Number of recipes tasted (if explored) */
   count?: number;
   /** false = locked slot « ? à explorer » */
@@ -33,6 +38,7 @@ export function ExplorerBadge({
   ink = "red",
   shape = "round",
   seed,
+  stamp,
   style,
 }: ExplorerBadgeProps) {
   const { t } = useUiTranslation();
@@ -43,6 +49,8 @@ export function ExplorerBadge({
           countryCode={countryCode}
           country={country}
           region={region}
+          {...stamp}
+          readAs={{ country, region }}
           ink={ink}
           shape={shape}
           seed={seed}

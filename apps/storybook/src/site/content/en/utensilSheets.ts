@@ -4,8 +4,8 @@ import type { UtensilSheetText } from "../utensilSheetTexts";
 /** The utensil sheets in English — every sheet the French journal has, no more, no less. */
 export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
   "sticky-rice-steamer": {
-    name: "Huad and mo nueng",
-    of: "a huad",
+    name: "Sticky rice steamer",
+    of: "a sticky rice steamer",
     categoryLabel: "Steaming",
     region: "Laos, Isan",
     lede: "The conical basket and its pot. Sticky rice cooks in the steam without ever touching the water.",
@@ -252,8 +252,8 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
     recipes: { "som-tam": { role: "For pounding the papaya without turning it to mush." } },
   },
   couscoussier: {
-    name: "Keskes",
-    of: "a keskes",
+    name: "Couscoussier",
+    of: "a couscoussier",
     categoryLabel: "Steaming",
     region: "Maghreb",
     lede: "The pot and its perforated basket. The broth cooks below, the semolina swells above, in its steam.",
@@ -304,10 +304,10 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
     },
   },
   "noodle-basket": {
-    name: "Vợt trụng",
-    of: "a vợt trụng",
+    name: "Noodle basket",
+    of: "a noodle basket",
     categoryLabel: "Blanching",
-    region: "Việt Nam",
+    region: "Vietnam",
     lede: "The phở vendor’s little long-handled basket. One portion of noodles, a second or two in boiling water, and the bowl is ready.",
     peek: {
       fallback: "a small long-handled strainer",
@@ -319,8 +319,8 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
       { gloss: "the wire-mesh net" },
     ],
     history:
-      "Phở was born in the early 20th century in northern Việt Nam, in Nam Định province, then in Hanoi. The first vendors carried their kitchen on their shoulders, slung from a carrying pole: the gánh phở. The fresh noodles, already cooked, only pass through boiling water to warm up. The vợt trụng is made for that gesture, bowl after bowl.",
-    areas: { grown: { label: "Everyday use: all of Việt Nam" } },
+      "Phở was born in the early 20th century in northern Vietnam, in Nam Định province, then in Hanoi. The first vendors carried their kitchen on their shoulders, slung from a carrying pole: the gánh phở. The fresh noodles, already cooked, only pass through boiling water to warm up. The vợt trụng is made for that gesture, bowl after bowl.",
+    areas: { grown: { label: "Everyday use: all of Vietnam" } },
     materials:
       "A deep basket of stainless steel mesh, about 14 cm across. A long handle of wood or bamboo, which doesn’t heat up, often ending in a hook.",
     steps: [

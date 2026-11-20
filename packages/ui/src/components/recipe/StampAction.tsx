@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Button } from "../core/Button";
-import { Stamp, type StampInk, type StampShape } from "../stamps/Stamp";
+import { Stamp, type StampInk, type StampPrint, type StampShape } from "../stamps/Stamp";
 import { useUiTranslation } from "../../i18n/i18n";
 import styles from "./StampAction.module.css";
 
@@ -23,10 +23,15 @@ import styles from "./StampAction.module.css";
 export interface StampActionProps {
   /** The stamp country's identity: ISO 3166-1 alpha-2 code, any case (e.g. "VN") */
   countryCode: string;
-  /** Stamp country, as printed (e.g. "Việt Nam") */
+  /** The stamp's country, in the reader's language — its accessible name (« Viêt Nam », "Vietnam") */
   country: string;
-  /** Region/city carried by the stamp (e.g. "Hanoï") */
+  /** The stamp's region/city, in the reader's language (« Hanoï ») */
   region?: string;
+  /**
+   * What the stamp prints — the place's own names, language and script (« VIỆT NAM », « 日本 » over
+   * « JAPAN »). Default: `country` and `region`, which also name it aloud.
+   */
+  stamp?: StampPrint;
   /** Stamp ink (default "red") */
   ink?: StampInk;
   /** Stamp shape (default "round") */
@@ -90,6 +95,7 @@ export function StampAction({
   onStamp,
   size = 150,
   seed,
+  stamp,
   style,
 }: StampActionProps) {
   const { t, grammar } = useUiTranslation();
@@ -150,6 +156,8 @@ export function StampAction({
               countryCode={countryCode}
               country={country}
               region={region}
+              {...stamp}
+              readAs={{ country, region }}
               ink={ink}
               shape={shape}
               size={size}

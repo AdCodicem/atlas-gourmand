@@ -1,6 +1,7 @@
 import { useEffect, type CSSProperties, type ElementType } from "react";
 import { Link } from "../core/link";
 import { imageAttrs, warnMissingAlt, type ImageSource } from "../core/image";
+import { NativeNameText, shownNativeName, type NativeName } from "../core/nativeName";
 import { useUiTranslation } from "../../i18n/i18n";
 import styles from "./RecipeMention.module.css";
 
@@ -18,11 +19,13 @@ import styles from "./RecipeMention.module.css";
  * @startingPoint section="Recipe" subtitle="Compact recipe link with the role of an ingredient" viewport="420x140"
  */
 export interface RecipeMentionProps {
-  /** Dish name in its original language (diacritics respected) */
+  /** Dish name — the reader's name for it when their language has one, else its own (« Phở bò ») */
   title: string;
   /** BCP 47 language of the title when it isn't the page's (« vi » for Phở bò) */
   lang?: string;
-  /** Country as the journal writes it (« Việt Nam ») */
+  /** The dish's name in its own language, under the title when it differs: « 비빔밥 · bibimbap » */
+  native?: NativeName;
+  /** Country in the reader's language (« Viêt Nam », "Vietnam") */
   country: string;
   /** The role played in that recipe — one line, in the page's language */
   note?: string;
@@ -46,6 +49,7 @@ const BUTTON = { type: "button" } as const;
 export function RecipeMention({
   title,
   lang,
+  native,
   country,
   note,
   image,
@@ -59,6 +63,7 @@ export function RecipeMention({
   const { t } = useUiTranslation();
   useEffect(() => warnMissingAlt("RecipeMention", image, imageAlt), [image, imageAlt]);
   const Root: ElementType = href ? Link : "button";
+  const shown = shownNativeName(title, native);
   return (
     <Root
       className={[styles.root, className].filter(Boolean).join(" ")}
@@ -78,6 +83,11 @@ export function RecipeMention({
         <span className={styles.title} lang={lang}>
           {title}
         </span>
+        {shown && (
+          <span className={styles.native}>
+            <NativeNameText native={shown} />
+          </span>
+        )}
         {note && <span className={styles.note}>{note}</span>}
       </span>
     </Root>

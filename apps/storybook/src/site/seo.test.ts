@@ -47,7 +47,7 @@ describe("a recipe's structured data", () => {
     expect(recipe.inLanguage).toBe("fr");
     expect(recipe.url).toBe(`${ORIGIN}/fr/recettes/pho-bo`);
     expect(recipe.recipeIngredient).toContain("2 citrons verts");
-    expect(crumbs(data)).toEqual(["Accueil", "Việt Nam", "Phở bò"]);
+    expect(crumbs(data)).toEqual(["Accueil", "Viêt Nam", "Phở bò"]);
   });
 
   it("is written in English on the English page", () => {
@@ -60,7 +60,7 @@ describe("a recipe's structured data", () => {
     expect(recipe.recipeCategory).toBe("Soup");
     expect(recipe.keywords).toBe("Comfort food");
     expect(JSON.stringify(recipe.recipeInstructions)).not.toMatch(/\[\[|\]\]|\{\{/);
-    expect(crumbs(data)).toEqual(["Home", "Việt Nam", "Phở bò"]);
+    expect(crumbs(data)).toEqual(["Home", "Vietnam", "Phở bò"]);
     expect(trailOf(data).itemListElement).toContainEqual(
       expect.objectContaining({ item: `${ORIGIN}/en/explore` }),
     );

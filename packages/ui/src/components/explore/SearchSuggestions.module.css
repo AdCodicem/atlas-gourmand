@@ -126,3 +126,9 @@
     min-height: var(--hit-target);
   }
 }
+
+/* A recipe's own name after its title: its script upright, the romanization in italics. */
+.native {
+  font: var(--weight-regular) 14px / 1.3 var(--font-display);
+  color: var(--text-secondary);
+}

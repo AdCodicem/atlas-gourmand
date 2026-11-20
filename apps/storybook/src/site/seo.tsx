@@ -14,6 +14,7 @@ import {
   type JsonLd,
   type Locale,
   type SchemaDiet,
+  shownNativeName,
 } from "@atlas-gourmand/ui";
 import type { TFunction } from "i18next";
 import phoBo from "../assets/photos/pho-bo.jpg";
@@ -141,6 +142,9 @@ export function recipeStructuredData(id: string, locale: Locale): JsonLd[] {
       {
         url,
         name: card.title,
+        alternateNames: shownNativeName(card.title, card.native)
+          ? [card.native!.name, card.native!.romanized].filter((n): n is string => !!n)
+          : undefined,
         inLanguage: lang,
         description: card.subtitle,
         images: photo ? [absolute(photo.src)] : undefined,

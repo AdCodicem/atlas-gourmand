@@ -1174,6 +1174,12 @@
 .h1Recipe {
   font: 600 clamp(30px, 4.6vw, 42px) / 1.1 var(--font-display);
 }
+/* The dish's own name under the title: its script upright, the romanization in italics. */
+.recipeNative {
+  margin: 6px 0 0;
+  font: 400 19px/1.35 var(--font-display);
+  color: var(--text-secondary);
+}
 .recipeLead {
   font: italic 500 19px/1.5 var(--font-display);
   color: var(--text-secondary);
@@ -1316,6 +1322,10 @@
 }
 .familyName {
   font: 600 17px/1.3 var(--font-display);
+}
+.familyNative {
+  font: 400 14px/1.3 var(--font-display);
+  color: var(--text-secondary);
 }
 .familyMeta {
   display: flex;
@@ -1598,6 +1608,11 @@
   font: 19px/1.2 var(--font-hand);
   color: var(--text-body);
 }
+/* The dish's own name, by hand too, under the one the reader reads. */
+.stampLogNative {
+  font: 16px/1.2 var(--font-hand);
+  color: var(--text-secondary);
+}
 .profileDiets p {
   margin: 0;
 }
@@ -1687,6 +1702,12 @@
 .mapRowName {
   font: 600 var(--text-body-md) var(--font-body);
   color: var(--text-body);
+}
+/* The dish's own name, after the reader's: its script upright, the romanization in italics. */
+.mapRowNative {
+  margin-left: 8px;
+  font-weight: 400;
+  color: var(--text-secondary);
 }
 .mapRowWhere {
   font: var(--text-body-sm) / 1.4 var(--font-body);
@@ -1943,6 +1964,16 @@
   text-transform: uppercase;
   letter-spacing: var(--tracking-label);
   color: var(--text-muted);
+}
+/* The thing's own name under the sheet's title: its script upright, the romanization in italics. */
+.sheetNative {
+  margin: 6px 0 0;
+  font: 400 19px/1.35 var(--font-display);
+  color: var(--text-secondary);
+}
+.encyclopediaNative {
+  font: 400 14px/1.3 var(--font-display);
+  color: var(--text-secondary);
 }
 .sheetLede {
   margin: 0;
@@ -2586,6 +2617,11 @@
   font: var(--weight-semibold) 19px / 1.15 var(--font-display);
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+.cookNative {
+  margin-left: 10px;
+  font: var(--weight-regular) 15px / 1.15 var(--font-display);
+  color: var(--text-secondary);
 }
 .cookMode {
   flex: none;

@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { uiT, useUiTranslation, type Locale } from "../../i18n/i18n";
 import { around } from "./around";
+import { NativeNameText, type NativeName } from "../core/nativeName";
 import styles from "./SearchSuggestions.module.css";
 
 /** One thing the typed words could mean. */
@@ -12,6 +13,8 @@ export interface Suggestion {
   lang?: string;
   /** Set in the display face — a recipe's name */
   title?: boolean;
+  /** A recipe's own name, after the label: « 비빔밥 · bibimbap » — give it only when it differs */
+  native?: NativeName;
   /** A green « avec » (“with”) before the label: picking it requires the term */
   withPrefix?: boolean;
   /** Where it belongs, after the label (« Thaïlande », « Asie ») */
@@ -117,6 +120,11 @@ export function SearchSuggestions({
                 <span lang={it.lang} className={it.title ? styles.recipe : undefined}>
                   {it.label}
                 </span>
+                {it.native && (
+                  <span className={styles.native}>
+                    <NativeNameText native={it.native} />
+                  </span>
+                )}
                 {it.withPrefix && withAfter && <span className={styles.with}>{withAfter}</span>}
                 {it.sub && <span className={styles.sub}>{it.sub}</span>}
                 {it.count !== undefined && <span className={styles.count}>{it.count}</span>}

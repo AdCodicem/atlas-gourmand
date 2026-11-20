@@ -7,6 +7,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { NativeNameText, shownNativeName, type NativeName } from "../core/nativeName";
 import styles from "./AtlasMap.module.css";
 import {
   cameraOf,
@@ -35,6 +36,11 @@ export interface MapPlace {
   id: string;
   /** What the label carries: the dish's name, or the place's */
   label: string;
+  /**
+   * The dish's name in its own language — written under the label, by hand too, where the pin
+   * stands for that one recipe and the label names it otherwise (« 비빔밥 · bibimbap »)
+   */
+  native?: NativeName;
   /** Latitude in decimal degrees (north positive) */
   lat: number;
   /** Longitude in decimal degrees (east positive) */
@@ -42,7 +48,7 @@ export interface MapPlace {
   /** The country's identity: ISO 3166-1 alpha-2 code, any case (« VN ») */
   countryCode: string;
   /**
-   * Country as displayed, written as in the journal — « Việt Nam », « Grèce ».
+   * Country as displayed, in the reader's language — « Viêt Nam », « Grèce ».
    * Default: the dataset's name (`countryLabel`)
    */
   country?: string;
@@ -160,6 +166,8 @@ interface Cluster {
   at: [number, number];
   /** What the label announces: the country, the region, or the dish */
   label: string;
+  /** The dish's own name under the label — only where the pin stands for that one dish */
+  native?: NativeName;
   /** Vignette held by the clip, if the pin stands for a single featured recipe */
   photo?: string | boolean;
 }
@@ -339,6 +347,10 @@ export function AtlasMap({
             : current.level === "country"
               ? (first.region ?? first.label)
               : nameOf(first.countryCode),
+        native:
+          current.level === "region" && group.length === 1
+            ? shownNativeName(first.label, first.native)
+            : undefined,
         // A photo only shows if the pin stands for that very recipe: at world
         // and continent level a pin stands for a whole country, and the photo
         // would lie about what a click will open.
@@ -357,7 +369,6 @@ export function AtlasMap({
   const laid = useMemo(() => {
     const taken: Array<[number, number, number, number]> = [];
     const marks: Array<[number, number]> = [];
-    const hPct = (24 / size.h) * 100;
     const step = (24 / size.h) * 100;
 
     // Positions first, and only then the labels: a photo vignette takes up the
@@ -389,6 +400,8 @@ export function AtlasMap({
 
     return placed.map(({ pin, x, y }) => {
       const side: "left" | "right" = x > 58 ? "left" : "right";
+      // A dish's own name adds a line under the label.
+      const hPct = ((pin.native ? 40 : 24) / size.h) * 100;
       const text = pin.label.length + (pin.places.length > 1 ? 3 : 0);
       // Estimated width: measuring it would cost a layout round trip per pin,
       // for a placement that only needs an order of magnitude.
@@ -568,6 +581,11 @@ export function AtlasMap({
                   <span className={styles.tag}>
                     {pin.label}
                     {more > 0 && <span className={styles.count}>+{more}</span>}
+                    {pin.native && (
+                      <span className={styles.tagNative}>
+                        <NativeNameText native={pin.native} />
+                      </span>
+                    )}
                   </span>
                 )}
               </button>

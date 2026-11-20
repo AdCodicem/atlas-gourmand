@@ -6,7 +6,7 @@ export const recipes: Record<keyof typeof fr, RecipeCardText> = {
   "pho-bo": {
     title: "Phở bò",
     subtitle: "Beef noodle soup, an early-morning broth of spices",
-    country: "Việt Nam",
+    country: "Vietnam",
     region: "Hanoi",
     time: "3 hr 30 min",
     sketch: "steaming bowl of phở",
@@ -15,7 +15,7 @@ export const recipes: Record<keyof typeof fr, RecipeCardText> = {
   "pho-ga": {
     title: "Phở gà",
     subtitle: "Chicken noodle soup, a clear broth with ginger",
-    country: "Việt Nam",
+    country: "Vietnam",
     region: "Hanoi",
     time: "1 hr 45 min",
     sketch: "bowl of phở gà, makrut lime leaves",
@@ -24,7 +24,7 @@ export const recipes: Record<keyof typeof fr, RecipeCardText> = {
   "pho-chay": {
     title: "Phở chay",
     subtitle: "Vegetarian noodle soup, a broth of mushrooms and daikon",
-    country: "Việt Nam",
+    country: "Vietnam",
     region: "Huế",
     time: "1 hr 15 min",
     sketch: "bowl of phở chay, golden tofu",
@@ -33,7 +33,7 @@ export const recipes: Record<keyof typeof fr, RecipeCardText> = {
   "pho-cuon": {
     title: "Phở cuốn",
     subtitle: "Sheets of rice noodle rolled around stir-fried beef",
-    country: "Việt Nam",
+    country: "Vietnam",
     region: "Hanoi",
     time: "40 min",
     sketch: "phở cuốn rolls, dipping sauce",
@@ -42,7 +42,7 @@ export const recipes: Record<keyof typeof fr, RecipeCardText> = {
   "bun-cha": {
     title: "Bún chả",
     subtitle: "Charcoal-grilled pork, rice vermicelli, fresh herbs",
-    country: "Việt Nam",
+    country: "Vietnam",
     region: "Hanoi",
     time: "40 min",
     sketch: "skewers over embers",
@@ -124,7 +124,7 @@ export const recipes: Record<keyof typeof fr, RecipeCardText> = {
   "dam-toi": {
     title: "Dấm tỏi",
     subtitle: "Rice vinegar with garlic and chile, the one on every phở table in Hanoi",
-    country: "Việt Nam",
+    country: "Vietnam",
     region: "Hanoi",
     time: "10 min",
     sketch: "jar of pickled garlic",
@@ -202,7 +202,7 @@ export const recipes: Record<keyof typeof fr, RecipeCardText> = {
     tags: [],
   },
   "shoyu-ramen": {
-    title: "Shōyu rāmen",
+    title: "Shoyu ramen",
     subtitle: "Pork and chicken broth, noodles, marinated egg",
     country: "Japan",
     region: "Tokyo",
@@ -308,7 +308,8 @@ export const recipes: Record<keyof typeof fr, RecipeCardText> = {
     tags: [],
   },
   "mango-lassi": {
-    title: "Aam lassi",
+    title: "Mango lassi",
+    lang: null,
     subtitle: "Mango and cardamom lassi",
     country: "India",
     time: "5 min",

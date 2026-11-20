@@ -20,6 +20,8 @@ import {
   Waypoint,
   type Ingredient,
   type IngredientChoice,
+  NativeNameText,
+  shownNativeName,
 } from "@atlas-gourmand/ui";
 import {
   IconChefHat,
@@ -202,6 +204,12 @@ export function Recipe({
           <h1 className={s.h1Recipe} lang={card.lang}>
             {card.title}
           </h1>
+          {/* The dish's name in its own language, when the page gives it another: « 비빔밥 · bibimbap ». */}
+          {shownNativeName(card.title, card.native) && (
+            <p className={s.recipeNative}>
+              <NativeNameText native={card.native!} />
+            </p>
+          )}
           <p className={s.recipeLead}>{page.lead}</p>
           <div className={s.recipeNote}>{page.difficulty}</div>
           {/* The family, in one line: the sisters a click away, the mother named on a daughter. */}
@@ -362,6 +370,7 @@ export function Recipe({
                       className={s.dietNoteSuggest}
                       title={suits.title}
                       lang={suits.lang}
+                      native={suits.native}
                       country={suits.country}
                       note={t("diet.suits", { subtitle: lower(suits.subtitle) })}
                       imageNote={suits.sketch}
@@ -474,6 +483,7 @@ export function Recipe({
             countryCode={card.countryCode}
             country={card.country}
             region={card.region}
+            stamp={card.stamp}
             ink={card.ink}
             shape={card.stampShape}
             icon={<Icon icon={IconRubberStamp} />}
@@ -509,6 +519,11 @@ export function Recipe({
                     <span className={s.familyName} lang={r.lang}>
                       {r.title}
                     </span>
+                    {shownNativeName(r.title, r.native) && (
+                      <span className={s.familyNative}>
+                        <NativeNameText native={r.native!} />
+                      </span>
+                    )}
                     <span className={s.familyMeta}>
                       <span>{recipePage(r.id, locale).short} ·</span>
                       <Icon icon={IconClock} size={14} className={s.familyClock} />

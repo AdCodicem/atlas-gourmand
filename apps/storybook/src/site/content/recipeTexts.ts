@@ -1,4 +1,5 @@
 import type { DemoRecipe, RecipeStructure } from "../data";
+import { DISH_NAMES, stampPrint } from "../origins";
 
 /**
  * A recipe card's words in one language. The rest of the card — its id, slugs, country code,
@@ -10,8 +11,13 @@ export interface RecipeCardText {
    * otherwise its own, in Latin letters with its diacritics (« Phở bò », « Bibimbap »)
    */
   title: string;
+  /**
+   * The title's language when it differs from the structure's `lang` — `null` where this language
+   * has its own name for the dish ("Mango lassi") while the other writes the original ("Aam lassi")
+   */
+  lang?: string | null;
   subtitle: string;
-  /** The country as the journal writes it in this language (« Việt Nam », « Maroc », "Morocco") */
+  /** The country in this language — always the reader's (« Viêt Nam », "Vietnam", « Maroc ») */
   country: string;
   /** Where in the country — none when the dish belongs to the whole country */
   region?: string;
@@ -45,13 +51,16 @@ export function dressRecipes(structures: RecipeStructure[], texts: RecipeTexts):
     const { tags, ...words } = t;
     if (tags.length !== r.tags.length)
       throw new Error(`The recipe "${r.id}" has ${r.tags.length} tags`);
-    const card = { ...r, ...words, tags: r.tags.map((tag, i) => ({ ...tag, label: tags[i] })) };
-    // A spelling of its own under a name of this language (« Gazpacho » under « Gaspacho ») says
-    // nothing more once this language writes the dish the same way (English "Gazpacho").
-    if (card.native === card.title) {
-      delete card.native;
-      delete card.nativeLang;
-    }
+    const { lang, ...rest } = words;
+    const card: DemoRecipe = {
+      ...r,
+      ...rest,
+      tags: r.tags.map((tag, i) => ({ ...tag, label: tags[i] })),
+      native: DISH_NAMES[r.id],
+      stamp: stampPrint(r.countryCode, r.regionId),
+    };
+    if (lang === null) delete card.lang;
+    else if (lang) card.lang = lang;
     return card;
   });
 }

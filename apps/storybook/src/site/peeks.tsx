@@ -2,6 +2,7 @@ import { useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { CutGauge, cutGaugeSize, grammarOf, Peek, type PeekSheet } from "@atlas-gourmand/ui";
+import { SHEET_NAMES } from "./origins";
 import { useContent, type SiteContent } from "./content";
 import { hrefOf } from "./routes";
 
@@ -51,6 +52,7 @@ export function peekOf(
       reference: t("peek.ingredientReference", { number: ingredient.record.number }),
       name: ingredient.name,
       lang: ingredient.lang,
+      native: SHEET_NAMES[ingredient.ref],
       lede: ingredient.lede,
       image: ingredient.drawing.src,
       imageAlt: ingredient.drawing.alt,
@@ -75,6 +77,7 @@ export function peekOf(
       reference: t("peek.utensilReference", { number: utensil.record.number }),
       name: utensil.name,
       lang: utensil.lang,
+      native: SHEET_NAMES[utensil.id],
       lede: utensil.lede,
       image: utensil.sketch.src,
       imageAlt: utensil.sketch.alt,
@@ -125,6 +128,7 @@ export function peekOf(
       reference: recipe.country,
       name: recipe.title,
       lang: recipe.lang,
+      native: recipe.native,
       lede: recipe.subtitle,
       imageNote: recipe.sketch,
       rows: [

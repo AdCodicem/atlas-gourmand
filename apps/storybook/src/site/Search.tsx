@@ -697,7 +697,7 @@ export function Search({
                     title={r.title}
                     lang={r.lang}
                     native={r.native}
-                    nativeLang={r.nativeLang}
+                    stamp={r.stamp}
                     kicker={
                       grouped && mother ? (
                         <Trans

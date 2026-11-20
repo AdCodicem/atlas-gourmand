@@ -4,8 +4,8 @@ import type { IngredientSheetText } from "../ingredientSheetTexts";
 /** The encyclopedia's ingredient sheets in English — every sheet the French journal has, by pantry ref. */
 export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
   culantro: {
-    name: "Ngò gai",
-    of: "ngò gai",
+    name: "Culantro",
+    of: "culantro",
     familyLabel: "Carrot family",
     lede: "Long coriander. An herb from tropical America that ended up on the phở’s herb plate.",
     peek: {
@@ -18,7 +18,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       part: "Fresh leaves, picked before the plant bolts.",
     },
     names: [
-      { where: "Việt Nam", gloss: "“thorny cilantro”" },
+      { where: "Vietnam", gloss: "“thorny cilantro”" },
       { where: "Thailand", gloss: "“Westerners’ cilantro”" },
       { where: "French Antilles", gloss: "“blessed thistle”" },
       { where: "Puerto Rico" },
@@ -73,7 +73,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     },
   },
   "thai-basil": {
-    name: "Húng quế",
+    name: "Thai basil",
     of: "Thai basil",
     familyLabel: "Mint family",
     lede: "Thai basil. Purple stems, mauve flowers and an aniseed scent that stands up to hot broth.",
@@ -87,7 +87,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       part: "Fresh leaves and flowering tops.",
     },
     names: [
-      { where: "Việt Nam", gloss: "“cinnamon basil”" },
+      { where: "Vietnam", gloss: "“cinnamon basil”" },
       { where: "Thailand" },
       { where: "Taiwan", gloss: "“nine-story pagoda”" },
       { where: "France" },
@@ -97,7 +97,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     },
     taste:
       "Anise-like, with a hint of licorice and pepper. It stands up to heat better than Mediterranean basil.",
-    uses: "Raw on the phở’s herb plate in southern Việt Nam. Tossed into Thai curries and stir-fries at the last minute.",
+    uses: "Raw on the phở’s herb plate in southern Vietnam. Tossed into Thai curries and stir-fries at the last minute.",
     substitute: "Sweet basil, milder and less anise-like.",
     season:
       "Imported all year round. In a temperate garden, it grows in a pot in summer, in sun and warmth.",
@@ -140,10 +140,10 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     },
   },
   cilantro: {
-    name: "Ngò rí",
+    name: "Cilantro",
     of: "cilantro",
     familyLabel: "Carrot family",
-    lede: "Cilantro. In Việt Nam it lands chopped on the bowl of phở with the scallions, in the North as in the South.",
+    lede: "Cilantro. In Vietnam it lands chopped on the bowl of phở with the scallions, in the North as in the South.",
     peek: { substitute: "ngò gai, half as much", where: "everywhere, in the produce section" },
     botany: {
       habit:
@@ -151,8 +151,8 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       part: "Fresh leaves and stems. The roots in Thailand; the dried seeds, coriander, as a spice.",
     },
     names: [
-      { where: "Southern Việt Nam" },
-      { where: "Northern Việt Nam" },
+      { where: "Southern Vietnam" },
+      { where: "Northern Vietnam" },
       { where: "Thailand" },
       { where: "Peru" },
       { where: "France" },
@@ -203,10 +203,10 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     },
   },
   scallion: {
-    name: "Hành lá",
+    name: "Scallion",
     of: "scallions",
     familyLabel: "Amaryllis family",
-    lede: "The scallion. No bulb, hollow leaves, and a sliced handful on nearly every bowl in Việt Nam.",
+    lede: "The scallion. No bulb, hollow leaves, and a sliced handful on nearly every bowl in Vietnam.",
     peek: {
       substitute: "green onions, or spring onion tops",
       where: "everywhere, in the produce section",
@@ -217,7 +217,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       part: "The green leaves and the white base, fresh.",
     },
     names: [
-      { where: "Việt Nam", gloss: "“leaf onion”" },
+      { where: "Vietnam", gloss: "“leaf onion”" },
       { where: "Hanoi" },
       { where: "China" },
       { where: "Japan" },
@@ -225,7 +225,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     ],
     areas: {
       origin: "Origin: Mongolia, Siberia, northwestern China",
-      grown: "Grown: China, Korea, Japan, Việt Nam",
+      grown: "Grown: China, Korea, Japan, Vietnam",
     },
     taste: "A mild, green onion. The white has a little bite, the green is more grassy.",
     uses: "Sliced raw over phở. In Hanoi, the whites are also served whole on the side, just blanched.",
@@ -264,7 +264,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     },
   },
   "star-anise": {
-    name: "Hồi",
+    name: "Star anise",
     of: "star anise",
     familyLabel: "Schisandra family",
     lede: "Star anise. An eight-pointed star, picked green in the mountains of Lạng Sơn, that gives phở broth its sweet note.",
@@ -274,24 +274,24 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     },
     botany: {
       habit:
-        "An evergreen tree, 2 to 6 m tall in Việt Nam. Its fruit is a star of six to eight points, each holding one seed.",
+        "An evergreen tree, 2 to 6 m tall in Vietnam. Its fruit is a star of six to eight points, each holding one seed.",
       part: "The fruit, picked unripe and dried until it turns reddish brown.",
     },
     names: [
-      { where: "Việt Nam" },
+      { where: "Vietnam" },
       { where: "China", gloss: "“eight horns”" },
       { where: "France", gloss: "from the Persian bādiyān, “anise”" },
       { where: "France" },
     ],
     areas: {
-      origin: "Origin: Guangxi and northeastern Việt Nam (Lạng Sơn, Cao Bằng)",
+      origin: "Origin: Guangxi and northeastern Vietnam (Lạng Sơn, Cao Bằng)",
     },
     taste:
       "Anise-like, warm and sweet, stronger than aniseed. Both owe their taste to the same molecule, anethole.",
     uses: "Dry-toasted, then steeped in the phở broth. It also goes into Chinese five-spice powder.",
     substitute: "Aniseed or fennel seeds, more subtle, tied up in a muslin bag.",
     season:
-      "Two harvests in Việt Nam, in July–August and in November–December. Dried, you’ll find it all year round.",
+      "Two harvests in Vietnam, in July–August and in November–December. Dried, you’ll find it all year round.",
     choose:
       "Whole, reddish-brown stars with eight even points. Buy it in the food aisle: its Japanese cousin, Illicium anisatum, is toxic and can’t be told apart by eye once dried.",
     keep: "A year in a closed jar, away from light. Ground, it goes stale within a few months.",
@@ -313,7 +313,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
           details: "Ships within 48 hours",
         },
         {
-          product: "100 g bag, from Việt Nam",
+          product: "100 g bag, from Vietnam",
           details: "Delivered in the Paris region within 24 hours",
           note: "lots of broken stars",
         },
@@ -328,28 +328,28 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     },
   },
   "cinnamon-stick": {
-    name: "Quế",
+    name: "Chinese cinnamon",
     of: "Chinese cinnamon",
     familyLabel: "Laurel family",
-    lede: "Việt Nam’s cinnamon. A thick cassia bark, stronger and sweeter than Ceylon cinnamon.",
+    lede: "Vietnam’s cinnamon. A thick cassia bark, stronger and sweeter than Ceylon cinnamon.",
     peek: {
       substitute: "Ceylon cinnamon, a little more of it",
       where: "Asian grocery stores, sold as cassia",
     },
     botany: {
       habit:
-        "An evergreen tree, grown on plantations in northern Việt Nam. In central Việt Nam, a related species, Cinnamomum loureiroi, gives quế Trà My.",
+        "An evergreen tree, grown on plantations in northern Vietnam. In central Vietnam, a related species, Cinnamomum loureiroi, gives quế Trà My.",
       part: "The dried bark, rolled into thick sticks.",
     },
     names: [
-      { where: "Việt Nam" },
+      { where: "Vietnam" },
       { where: "China" },
       { where: "International trade" },
       { where: "France" },
     ],
     areas: {
       origin: "Origin: southern China",
-      grown: "Grown: northern and central Việt Nam (Yên Bái, Quảng Nam, Quảng Ngãi)",
+      grown: "Grown: northern and central Vietnam (Yên Bái, Quảng Nam, Quảng Ngãi)",
     },
     taste:
       "Warm, sweet, almost hot. Far bolder than Ceylon cinnamon, which is finer and more floral.",
@@ -392,7 +392,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     },
   },
   "black-cardamom": {
-    name: "Thảo quả",
+    name: "Black cardamom",
     of: "black cardamom",
     familyLabel: "Ginger family",
     lede: "The phở’s black cardamom. A big, wrinkled pod, dried over a wood fire in the mountains of the North.",
@@ -406,13 +406,13 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       part: "The fruit, dried over a fire, then split for its seeds.",
     },
     names: [
-      { where: "Việt Nam" },
+      { where: "Vietnam" },
       { where: "Lào Cai" },
       { where: "China", gloss: "“herb fruit”" },
       { where: "France" },
     ],
     areas: {
-      origin: "Origin: Yunnan and the highlands of northern Việt Nam",
+      origin: "Origin: Yunnan and the highlands of northern Vietnam",
     },
     taste: "Smoky, resinous, with an almost minty coolness. Nothing like green cardamom.",
     uses: "Split, dry-toasted, then dropped into the phở broth with [[star-anise|the star anise]] and [[cinnamon-stick|the cinnamon]].",
@@ -438,7 +438,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
           details: "Delivered in the Paris region within 24 hours",
         },
         {
-          product: "Tsaoko from Việt Nam, 30 g",
+          product: "Tsaoko from Vietnam, 30 g",
           details: "Ships within 48 hours",
           note: "beautifully smoky",
         },
@@ -449,8 +449,8 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     },
   },
   "fish-sauce": {
-    name: "Nước mắm",
-    of: "nước mắm",
+    name: "Fish sauce",
+    of: "fish sauce",
     lede: "Fish sauce. Anchovies and salt, nothing else, and a year of patience in wooden vats.",
     peek: {
       substitute: "light soy sauce, for no fish",
@@ -459,13 +459,13 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     making:
       "Fresh anchovies, cá cơm, are mixed with salt, about three parts fish to one of salt. On Phú Quốc, they ferment for twelve to eighteen months in large wooden vats bound with rattan, then the liquid is drawn off.",
     names: [
-      { where: "Việt Nam", gloss: "“fish water”" },
+      { where: "Vietnam", gloss: "“fish water”" },
       { where: "France" },
       { where: "Thailand" },
       { where: "Laos" },
     ],
     areas: {
-      origin: "Production: the coasts of Việt Nam, Phú Quốc island",
+      origin: "Production: the coasts of Vietnam, Phú Quốc island",
     },
     taste: "Salty, deep, very umami. The richer it is in nitrogen, the less salty it tastes.",
     uses: "It salts the phở broth at the end of cooking and makes the sauce for bún chả. In Thailand, it’s pounded into som tam.",

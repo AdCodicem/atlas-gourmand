@@ -103,11 +103,12 @@
   color: var(--text-body);
   margin: 0 64px 4px 0;
 }
-/* The name in its own script: an italic line under the title, set left even when it reads right
-   to left, so it hangs under the title it echoes. */
+/* The name in its own language under the title, set left even when it reads right to left, so it
+   hangs under the title it echoes: its script upright (a slanted Han or Arabic letter is a fake),
+   the scholarly romanization after it in italics (`NativeNameText`). */
 .native {
   margin: -2px 64px 4px 0;
-  font: italic 400 15px/1.3 var(--font-display);
+  font: 400 15px/1.3 var(--font-display);
   color: var(--text-secondary);
   text-align: left;
 }

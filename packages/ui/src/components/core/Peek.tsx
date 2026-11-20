@@ -13,6 +13,7 @@ import {
 import { useBrowserLayoutEffect } from "./useLayoutEffect";
 import { createPortal } from "react-dom";
 import { jitter } from "../../seed";
+import { NativeNameText, shownNativeName, type NativeName } from "./nativeName";
 import styles from "./Peek.module.css";
 import { Link } from "./link";
 import { imageAttrs, type ImageSource } from "./image";
@@ -41,12 +42,14 @@ export interface PeekSheet {
   kind?: PeekKind;
   /** Header, left: where the card comes out of (« Encyclopédie · herbe », « Carnet · recette de base ») */
   heading: string;
-  /** Header, right, written as is (« n° 027 », « Objet n° 017 », « Việt Nam ») */
+  /** Header, right, written as is (« n° 027 », « Objet n° 017 », « Viêt Nam ») */
   reference?: string;
-  /** Name in its original language (« Ngò gai ») */
+  /** The thing's name — the reader's (« Coriandre longue », "Culantro") */
   name: string;
-  /** BCP 47 language of the name when it isn't French (« vi ») */
+  /** BCP 47 language of the name when it isn't the page's (« th-Latn » for « Krok ») */
   lang?: string;
+  /** Its own name, in its own language and script, under the name when it differs (« ngò gai ») */
+  native?: NativeName;
   /** One or two sentences under the name — the full page's own lede */
   lede?: string;
   /** Thumbnail, shown flat — a URL or `{ src, width, height }`; otherwise the striped « [croquis : …] » placeholder (“[sketch: …]”, `peek.sketch`) */
@@ -165,6 +168,7 @@ export function PeekCard({
   reference,
   name,
   lang,
+  native,
   lede,
   image,
   imageAlt,
@@ -229,6 +233,11 @@ export function PeekCard({
           <span className={styles.name} lang={lang}>
             {name}
           </span>
+          {shownNativeName(name, native) && (
+            <span className={styles.native}>
+              <NativeNameText native={native!} />
+            </span>
+          )}
           {lede && <span className={styles.lede}>{lede}</span>}
         </span>
       </span>

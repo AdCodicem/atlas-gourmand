@@ -16,6 +16,7 @@ import type { DemoCountry } from "./data";
 import type { ScreenId } from "./Header";
 import { useHref } from "./routes";
 import { homeStructuredData, StructuredData } from "./seo";
+import { stampPrint } from "./origins";
 import s from "./site.module.css";
 
 export function Home({
@@ -65,6 +66,8 @@ export function Home({
               countryCode="VN"
               country={vn.country}
               region={vn.region}
+              {...stampPrint("VN", vn.regionId)}
+              readAs={{ country: vn.country, region: vn.region }}
               seed={vn.regionId ?? "VN"}
               size={136}
               tilt={-6}
@@ -77,6 +80,8 @@ export function Home({
               countryCode="MX"
               country={mx.country}
               region={mx.region}
+              {...stampPrint("MX", mx.regionId)}
+              readAs={{ country: mx.country, region: mx.region }}
               seed={mx.regionId ?? "MX"}
               size={150}
               tilt={3}

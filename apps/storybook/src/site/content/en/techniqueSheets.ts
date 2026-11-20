@@ -24,7 +24,7 @@ export const techniqueSheets: {
       names: [
         { where: "China", gloss: "cutting into threads" },
         { where: "Japan", gloss: "the thousand cut" },
-        { where: "Việt Nam", gloss: "slicing into threads" },
+        { where: "Vietnam", gloss: "slicing into threads" },
       ],
       steps: [
         "Cut the vegetable into 5 cm lengths, then take a thin slice off one side so it sits flat.",
@@ -226,7 +226,7 @@ export const techniqueSheets: {
       },
       names: [
         { where: "Japan", gloss: "the thin cut" },
-        { where: "Việt Nam", gloss: "slicing into thin strips" },
+        { where: "Vietnam", gloss: "slicing into thin strips" },
         { where: "China", gloss: "cutting into slices" },
       ],
       steps: [
@@ -263,7 +263,7 @@ export const techniqueSheets: {
         alt: "Sketch: a piece of beef, the fibers drawn as lines, the blade laid across them",
       },
       names: [
-        { where: "Việt Nam", gloss: "slicing across the fiber" },
+        { where: "Vietnam", gloss: "slicing across the fiber" },
         { where: "Spain", gloss: "against the fiber" },
       ],
       steps: [
@@ -305,7 +305,7 @@ export const techniqueSheets: {
       },
       names: [
         { where: "Mexico", gloss: "to toast until blackened, on the comal" },
-        { where: "Việt Nam", gloss: "to dry-roast" },
+        { where: "Vietnam", gloss: "to dry-roast" },
         { where: "Thailand, Laos", gloss: "to dry-roast, hence khao khua" },
       ],
       steps: [
@@ -347,7 +347,7 @@ export const techniqueSheets: {
       peek: { tool: "a heavy-bottomed pot", measure: "85–95 °C, a few bubbles on the surface" },
       sketch: { alt: "Sketch: a pot seen from the side, a few bubbles rising from the bottom" },
       names: [
-        { where: "Việt Nam", gloss: "to simmer for a long time, bones above all" },
+        { where: "Vietnam", gloss: "to simmer for a long time, bones above all" },
         { where: "Japan", gloss: "the gentlest flame" },
       ],
       steps: [
@@ -381,7 +381,7 @@ export const techniqueSheets: {
       },
       sketch: { alt: "Sketch: a skimmer drawn flat just under the surface of the broth" },
       names: [
-        { where: "Việt Nam", gloss: "to remove the foam" },
+        { where: "Vietnam", gloss: "to remove the foam" },
         { where: "Japan", gloss: "removing the bitterness" },
       ],
       steps: [
@@ -420,7 +420,7 @@ export const techniqueSheets: {
         alt: "Sketch: a long-handled basket plunged into a pan of boiling water",
       },
       names: [
-        { where: "Việt Nam", gloss: "to pass through boiling water" },
+        { where: "Vietnam", gloss: "to pass through boiling water" },
         { where: "China", gloss: "to blanch" },
         {
           where: "Japan",
@@ -550,7 +550,7 @@ export const techniqueSheets: {
       },
       names: [
         { where: "Thailand", gloss: "to pound, hence som tam" },
-        { where: "Việt Nam", gloss: "to pound" },
+        { where: "Vietnam", gloss: "to pound" },
         { where: "Mexico", gloss: "to crush coarsely" },
       ],
       steps: [
@@ -596,7 +596,7 @@ export const techniqueSheets: {
         alt: "Sketch: a jar of vinegar, the garlic cloves and the chile rings floating in it",
       },
       names: [
-        { where: "Việt Nam", gloss: "to soak" },
+        { where: "Vietnam", gloss: "to soak" },
         { where: "Japan", gloss: "to marinate, to pickle" },
       ],
       steps: [

@@ -3,8 +3,8 @@ import type { UtensilSheetTexts } from "../utensilSheetTexts";
 /** The utensil sheets in French — the journal's own words, by sheet id. */
 export const utensilSheets = {
   "sticky-rice-steamer": {
-    name: "Huad et mo nueng",
-    of: "un huad",
+    name: "Panier à riz gluant",
+    of: "un panier à riz gluant",
     categoryLabel: "Cuisson vapeur",
     region: "Laos, Isan",
     lede: "Le panier conique et sa marmite. Le riz gluant cuit dans la vapeur, sans jamais toucher l'eau.",
@@ -249,8 +249,8 @@ export const utensilSheets = {
     recipes: { "som-tam": { role: "Pour piler la papaye sans la réduire en purée." } },
   },
   couscoussier: {
-    name: "Keskes",
-    of: "un keskes",
+    name: "Couscoussier",
+    of: "un couscoussier",
     categoryLabel: "Cuisson vapeur",
     region: "Maghreb",
     lede: "La marmite et son panier percé. Le bouillon cuit en bas, la semoule gonfle en haut, dans sa vapeur.",
@@ -302,10 +302,10 @@ export const utensilSheets = {
     },
   },
   "noodle-basket": {
-    name: "Vợt trụng",
-    of: "un vợt trụng",
+    name: "Panier à nouilles",
+    of: "un panier à nouilles",
     categoryLabel: "Blanchiment",
-    region: "Việt Nam",
+    region: "Viêt Nam",
     lede: "Le petit panier à long manche du marchand de phở. Une portion de nouilles, une ou deux secondes dans l'eau bouillante, et le bol est prêt.",
     peek: {
       fallback: "une petite passoire à manche",
@@ -317,8 +317,8 @@ export const utensilSheets = {
       { gloss: "l'épuisette en grillage" },
     ],
     history:
-      "Le phở naît au début du XXe siècle dans le Nord du Việt Nam, dans la province de Nam Định puis à Hanoï. Les premiers marchands portaient leur cuisine à l'épaule, au bout d'une palanche : c'était le gánh phở. Les nouilles fraîches, déjà cuites, ne font que passer dans l'eau bouillante pour se réchauffer. Le vợt trụng sert à ce geste, bol après bol.",
-    areas: { grown: { label: "Usage quotidien : tout le Việt Nam" } },
+      "Le phở naît au début du XXe siècle dans le Nord du Viêt Nam, dans la province de Nam Định puis à Hanoï. Les premiers marchands portaient leur cuisine à l'épaule, au bout d'une palanche : c'était le gánh phở. Les nouilles fraîches, déjà cuites, ne font que passer dans l'eau bouillante pour se réchauffer. Le vợt trụng sert à ce geste, bol après bol.",
+    areas: { grown: { label: "Usage quotidien : tout le Viêt Nam" } },
     materials:
       "Un panier profond en grillage d'inox, d'environ 14 cm de diamètre. Un long manche en bois ou en bambou, qui ne chauffe pas, souvent terminé par un crochet.",
     steps: [

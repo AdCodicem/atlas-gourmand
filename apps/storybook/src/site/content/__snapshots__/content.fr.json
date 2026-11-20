@@ -26,7 +26,7 @@
  "countries": [
   {
    "count": 4,
-   "country": "Việt Nam",
+   "country": "Viêt Nam",
    "countryCode": "VN",
    "ink": "red",
    "region": "Hanoï",
@@ -56,7 +56,7 @@
    "country": "Grèce",
    "countryCode": "GR",
    "ink": "blue",
-   "region": "Náxos",
+   "region": "Naxos",
    "regionId": "naxos",
    "shape": "diamond"
   },
@@ -280,15 +280,14 @@
    "familyLabel": "Apiacées",
    "frame": "world",
    "keep": "Roulée dans un papier humide, une semaine au réfrigérateur. Elle se congèle et se sèche bien.",
-   "lang": "vi",
    "lede": "La coriandre longue. Une herbe d'Amérique tropicale, qui a fini sur le plateau d'herbes du phở.",
-   "name": "Ngò gai",
+   "name": "Coriandre longue",
    "names": [
     {
      "gloss": "« la coriandre à épines »",
      "lang": "vi",
      "name": "ngò gai",
-     "where": "Việt Nam"
+     "where": "Viêt Nam"
     },
     {
      "gloss": "« la coriandre des Occidentaux »",
@@ -319,7 +318,7 @@
     "text": "Au marché Bến Thành, la marchande m'a tendu une feuille à froisser avant de me laisser payer. L'odeur est restée sur mes doigts jusqu'au soir. Si tu en trouves, froisse-la aussi : c'est la coriandre, en plus fort.",
     "title": "Au marché"
    },
-   "of": "du ngò gai",
+   "of": "de la coriandre longue",
    "peek": {
     "substitute": "la coriandre, en doublant la dose",
     "where": "épiceries asiatiques et antillaises, au frais"
@@ -346,8 +345,8 @@
    "ref": "culantro",
    "season": "Toute l'année en importation. Au jardin, l'été, à mi-ombre : en plein soleil, elle monte vite en fleurs.",
    "slugs": {
-    "en": "ngo-gai",
-    "fr": "ngo-gai"
+    "en": "culantro",
+    "fr": "coriandre-longue"
    },
    "substitute": "[[cilantro|La coriandre]], en doublant la dose et en l'ajoutant au dernier moment.",
    "taste": "Plus puissante que la coriandre, avec la même note verte et citronnée. Elle tient à la cuisson et au séchage, là où la coriandre s'éteint.",
@@ -470,15 +469,14 @@
    "familyLabel": "Lamiacées",
    "frame": "fit",
    "keep": "Jamais au froid : il noircit sous 10 °C. Tiges dans un verre d'eau, à température ambiante, deux ou trois jours.",
-   "lang": "vi",
    "lede": "Le basilic thaï. Des tiges violettes, des fleurs mauves et un parfum d'anis qui tient tête au bouillon chaud.",
-   "name": "Húng quế",
+   "name": "Basilic thaï",
    "names": [
     {
      "gloss": "« le basilic-cannelle »",
      "lang": "vi",
      "name": "húng quế",
-     "where": "Việt Nam"
+     "where": "Viêt Nam"
     },
     {
      "lang": "th",
@@ -522,12 +520,12 @@
    "ref": "thai-basil",
    "season": "Toute l'année en importation. En France, il pousse en pot l'été, au soleil et au chaud.",
    "slugs": {
-    "en": "hung-que",
-    "fr": "hung-que"
+    "en": "thai-basil",
+    "fr": "basilic-thai"
    },
    "substitute": "Du basilic commun, plus doux et moins anisé.",
    "taste": "Anisé, avec une pointe de réglisse et de poivre. Il supporte mieux la chaleur que le basilic méditerranéen.",
-   "uses": "Cru sur le plateau du phở dans le Sud du Việt Nam. Jeté à la dernière minute dans les currys et les sautés thaïs."
+   "uses": "Cru sur le plateau du phở dans le Sud du Viêt Nam. Jeté à la dernière minute dans les currys et les sautés thaïs."
   },
   {
    "areas": [
@@ -650,19 +648,18 @@
    "familyLabel": "Apiacées",
    "frame": "fit",
    "keep": "Tiges dans un verre d'eau, sous un sac, au réfrigérateur : deux à trois semaines. Séchée ou congelée, elle perd son parfum.",
-   "lang": "vi",
-   "lede": "La coriandre. Au Việt Nam, elle tombe hachée sur le bol de phở avec la ciboule, au Nord comme au Sud.",
-   "name": "Ngò rí",
+   "lede": "La coriandre. Au Viêt Nam, elle tombe hachée sur le bol de phở avec la ciboule, au Nord comme au Sud.",
+   "name": "Coriandre",
    "names": [
     {
      "lang": "vi",
      "name": "ngò rí",
-     "where": "Sud du Việt Nam"
+     "where": "Sud du Viêt Nam"
     },
     {
      "lang": "vi",
      "name": "rau mùi",
-     "where": "Nord du Việt Nam"
+     "where": "Nord du Viêt Nam"
     },
     {
      "lang": "th",
@@ -713,8 +710,8 @@
    "ref": "cilantro",
    "season": "Toute l'année. Au jardin, au printemps et à l'automne : la chaleur la fait monter en graines.",
    "slugs": {
-    "en": "ngo-ri",
-    "fr": "ngo-ri"
+    "en": "cilantro",
+    "fr": "coriandre"
    },
    "substitute": "Le [[culantro|ngò gai]], plus puissant : divise la dose par deux.",
    "taste": "Verte et citronnée. Certains lui trouvent un goût de savon : c'est génétique, affaire d'un récepteur sensible aux aldéhydes.",
@@ -780,7 +777,7 @@
     {
      "id": "grown",
      "ink": "teal",
-     "label": "Cultivée : Chine, Corée, Japon, Việt Nam",
+     "label": "Cultivée : Chine, Corée, Japon, Viêt Nam",
      "points": [
       [
        100,
@@ -891,15 +888,14 @@
    "familyLabel": "Amaryllidacées",
    "frame": "fit",
    "keep": "Une semaine au réfrigérateur, dans un sac. Racines dans un verre d'eau, elle repousse.",
-   "lang": "vi",
-   "lede": "La ciboule. Pas de bulbe, des feuilles creuses, et une poignée émincée sur presque tous les bols du Việt Nam.",
-   "name": "Hành lá",
+   "lede": "La ciboule. Pas de bulbe, des feuilles creuses, et une poignée émincée sur presque tous les bols du Viêt Nam.",
+   "name": "Ciboule",
    "names": [
     {
      "gloss": "« l'oignon à feuilles »",
      "lang": "vi",
      "name": "hành lá",
-     "where": "Việt Nam"
+     "where": "Viêt Nam"
     },
     {
      "lang": "vi",
@@ -951,8 +947,8 @@
    "ref": "scallion",
    "season": "Toute l'année, avec un pic du printemps à l'automne.",
    "slugs": {
-    "en": "hanh-la",
-    "fr": "hanh-la"
+    "en": "scallion",
+    "fr": "ciboule"
    },
    "substitute": "La cébette, ou le vert des oignons nouveaux.",
    "taste": "Un oignon doux et vert. Le blanc pique un peu, le vert est plus herbacé.",
@@ -963,7 +959,7 @@
     {
      "id": "origin",
      "ink": "green",
-     "label": "Origine : Guangxi et nord-est du Việt Nam (Lạng Sơn, Cao Bằng)",
+     "label": "Origine : Guangxi et nord-est du Viêt Nam (Lạng Sơn, Cao Bằng)",
      "points": [
       [
        104.5,
@@ -1011,7 +1007,7 @@
    "botany": {
     "authority": "Hook.f.",
     "family": "Schisandraceae",
-    "habit": "Arbre toujours vert, de 2 à 6 m au Việt Nam. Son fruit est une étoile de six à huit branches, chacune portant une graine.",
+    "habit": "Arbre toujours vert, de 2 à 6 m au Viêt Nam. Son fruit est une étoile de six à huit branches, chacune portant une graine.",
     "part": "Fruit cueilli avant maturité, séché jusqu'à virer au brun-rouge.",
     "species": "Illicium verum"
    },
@@ -1032,7 +1028,7 @@
       "note": "beaucoup d'étoiles cassées",
       "partner": "mekong",
       "price": 3.9,
-      "product": "Sachet de 100 g, origine Việt Nam"
+      "product": "Sachet de 100 g, origine Viêt Nam"
      },
      {
       "details": "Expédition sous 48 h",
@@ -1058,14 +1054,13 @@
    "familyLabel": "Schisandracées",
    "frame": "fit",
    "keep": "Un an dans un bocal fermé, à l'abri de la lumière. Moulue, elle s'évente en quelques mois.",
-   "lang": "vi",
    "lede": "La badiane. Une étoile à huit branches, cueillie verte dans les montagnes de Lạng Sơn, qui donne au bouillon du phở sa note douce.",
-   "name": "Hồi",
+   "name": "Anis étoilé",
    "names": [
     {
      "lang": "vi",
      "name": "hồi",
-     "where": "Việt Nam"
+     "where": "Viêt Nam"
     },
     {
      "gloss": "« huit cornes »",
@@ -1108,10 +1103,10 @@
     "place": "chợ Kỳ Lừa, Lạng Sơn"
    },
    "ref": "star-anise",
-   "season": "Deux récoltes au Việt Nam, en juillet-août et en novembre-décembre. Séchée, on la trouve toute l'année.",
+   "season": "Deux récoltes au Viêt Nam, en juillet-août et en novembre-décembre. Séchée, on la trouve toute l'année.",
    "slugs": {
-    "en": "hoi",
-    "fr": "hoi"
+    "en": "star-anise",
+    "fr": "anis-etoile"
    },
    "substitute": "Des graines d'anis vert ou de fenouil, plus discrètes, enfermées dans une mousseline.",
    "taste": "Anisé, chaud et doux, plus puissant que l'anis vert. Les deux doivent leur goût à la même molécule, l'anéthol.",
@@ -1173,7 +1168,7 @@
     {
      "id": "grown",
      "ink": "teal",
-     "label": "Cultivée : nord et centre du Việt Nam (Yên Bái, Quảng Nam, Quảng Ngãi)",
+     "label": "Cultivée : nord et centre du Viêt Nam (Yên Bái, Quảng Nam, Quảng Ngãi)",
      "points": [
       [
        103.5,
@@ -1233,7 +1228,7 @@
    "botany": {
     "authority": "(L.) J.Presl",
     "family": "Lauraceae",
-    "habit": "Arbre toujours vert, cultivé en plantations dans le nord du Việt Nam. Dans le Centre, une espèce voisine, Cinnamomum loureiroi, donne la quế Trà My.",
+    "habit": "Arbre toujours vert, cultivé en plantations dans le nord du Viêt Nam. Dans le Centre, une espèce voisine, Cinnamomum loureiroi, donne la quế Trà My.",
     "part": "Écorce séchée, roulée en bâtons épais.",
     "species": "Cinnamomum cassia"
    },
@@ -1280,14 +1275,13 @@
    "familyLabel": "Lauracées",
    "frame": "fit",
    "keep": "Un an ou deux en bâtons, dans un bocal fermé. Riche en coumarine, elle se dose : pas de grosses quantités tous les jours.",
-   "lang": "vi",
-   "lede": "La cannelle du Việt Nam. Une écorce épaisse de casse, plus puissante et plus sucrée que la cannelle de Ceylan.",
-   "name": "Quế",
+   "lede": "La cannelle du Viêt Nam. Une écorce épaisse de casse, plus puissante et plus sucrée que la cannelle de Ceylan.",
+   "name": "Cannelle de Chine",
    "names": [
     {
      "lang": "vi",
      "name": "quế",
-     "where": "Việt Nam"
+     "where": "Viêt Nam"
     },
     {
      "lang": "zh",
@@ -1330,8 +1324,8 @@
    "ref": "cinnamon-stick",
    "season": "Épice sèche, disponible toute l'année.",
    "slugs": {
-    "en": "que",
-    "fr": "que"
+    "en": "chinese-cinnamon",
+    "fr": "cannelle-de-chine"
    },
    "substitute": "La cannelle de Ceylan, plus douce : prévois-en un peu plus.",
    "taste": "Chaude, sucrée, presque piquante. Bien plus franche que la cannelle de Ceylan, plus fine et florale.",
@@ -1342,7 +1336,7 @@
     {
      "id": "origin",
      "ink": "green",
-     "label": "Origine : Yunnan et hautes terres du nord du Việt Nam",
+     "label": "Origine : Yunnan et hautes terres du nord du Viêt Nam",
      "points": [
       [
        98.5,
@@ -1411,7 +1405,7 @@
       "note": "fumé à souhait",
       "partner": "ferrand",
       "price": 5.9,
-      "product": "Tsaoko du Việt Nam, 30 g"
+      "product": "Tsaoko du Viêt Nam, 30 g"
      }
     ],
     "units": [
@@ -1428,14 +1422,13 @@
    "familyLabel": "Zingibéracées",
    "frame": "fit",
    "keep": "Un an entière, en bocal fermé. Ouvre-la au dernier moment.",
-   "lang": "vi",
    "lede": "La cardamome noire du phở. Un gros fruit ridé, séché au feu de bois dans les montagnes du Nord.",
-   "name": "Thảo quả",
+   "name": "Cardamome noire",
    "names": [
     {
      "lang": "vi",
      "name": "thảo quả",
-     "where": "Việt Nam"
+     "where": "Viêt Nam"
     },
     {
      "lang": "vi",
@@ -1479,8 +1472,8 @@
    "ref": "black-cardamom",
    "season": "Récoltée d'août à octobre et séchée au feu sur place. Sèche, on la trouve toute l'année.",
    "slugs": {
-    "en": "thao-qua",
-    "fr": "thao-qua"
+    "en": "black-cardamom",
+    "fr": "cardamome-noire"
    },
    "substitute": "La cardamome noire de l'Inde, Amomum subulatum, plus petite et fumée elle aussi.",
    "taste": "Fumé, résineux, avec une fraîcheur presque mentholée. Rien à voir avec la cardamome verte.",
@@ -1491,7 +1484,7 @@
     {
      "id": "origin",
      "ink": "green",
-     "label": "Production : côtes du Việt Nam, île de Phú Quốc",
+     "label": "Production : côtes du Viêt Nam, île de Phú Quốc",
      "points": [
       [
        103.6,
@@ -1603,16 +1596,15 @@
    },
    "frame": "fit",
    "keep": "Bouchon bien fermé, à l'abri de la lumière et de la chaleur. Il fonce en vieillissant.",
-   "lang": "vi",
    "lede": "La sauce de poisson. Des anchois et du sel, rien d'autre, et un an de patience dans des cuves de bois.",
    "making": "Des anchois frais, les cá cơm, sont mêlés à du sel, environ trois parts de poisson pour une de sel. À Phú Quốc, ils fermentent douze à dix-huit mois dans de grandes cuves de bois cerclées de rotin, puis on soutire le jus.",
-   "name": "Nước mắm",
+   "name": "Nuoc-mâm",
    "names": [
     {
      "gloss": "« eau de poisson »",
      "lang": "vi",
      "name": "nước mắm",
-     "where": "Việt Nam"
+     "where": "Viêt Nam"
     },
     {
      "lang": "fr",
@@ -1636,7 +1628,7 @@
     "text": "Dans une nhà thùng de Dương Đông, le patron a ouvert le robinet d'une cuve pour me faire goûter le premier jus. Une goutte sur le dos de la main a suffi. Fais pareil en boutique si on te laisse : un bon nước mắm finit rond, pas âpre.",
     "title": "À la fabrique"
    },
-   "of": "du nước mắm",
+   "of": "du nuoc-mâm",
    "peek": {
     "substitute": "la sauce soja claire, sans poisson",
     "where": "épiceries asiatiques, appellation Phú Quốc"
@@ -1663,7 +1655,7 @@
    "ref": "fish-sauce",
    "season": "Toute l'année. À Phú Quốc, les anchois se pêchent surtout d'août à novembre.",
    "slugs": {
-    "en": "nuoc-mam",
+    "en": "fish-sauce",
     "fr": "nuoc-mam"
    },
    "substitute": "La sauce soja claire, pour une version sans poisson. Le goût change, le salé reste.",
@@ -2336,7 +2328,7 @@
    "breaks": [
     "no-gluten"
    ],
-   "name": "nouilles de blé pour rāmen",
+   "name": "nouilles de blé pour ramen",
    "zone": "east-asia"
   },
   "ras-el-hanout": {
@@ -2590,69 +2582,93 @@
  },
  "places": [
   {
-   "country": "Việt Nam",
+   "country": "Viêt Nam",
    "countryCode": "VN",
    "id": "pho-bo",
    "ink": "red",
    "label": "Phở bò",
    "lat": 21.03,
    "lon": 105.85,
+   "native": {
+    "lang": "vi",
+    "name": "Phở bò"
+   },
    "photo": true,
    "region": "Hanoï",
    "regionId": "hanoi"
   },
   {
-   "country": "Việt Nam",
+   "country": "Viêt Nam",
    "countryCode": "VN",
    "id": "pho-ga",
    "ink": "teal",
    "label": "Phở gà",
    "lat": 21.0306,
    "lon": 105.8484,
+   "native": {
+    "lang": "vi",
+    "name": "Phở gà"
+   },
    "region": "Hanoï",
    "regionId": "hanoi"
   },
   {
-   "country": "Việt Nam",
+   "country": "Viêt Nam",
    "countryCode": "VN",
    "id": "pho-chay",
    "ink": "green",
    "label": "Phở chay",
    "lat": 16.4537,
    "lon": 107.5629,
+   "native": {
+    "lang": "vi",
+    "name": "Phở chay"
+   },
    "region": "Huế",
    "regionId": "hue"
   },
   {
-   "country": "Việt Nam",
+   "country": "Viêt Nam",
    "countryCode": "VN",
    "id": "pho-cuon",
    "ink": "rust",
    "label": "Phở cuốn",
    "lat": 21.0453,
    "lon": 105.838,
+   "native": {
+    "lang": "vi",
+    "name": "Phở cuốn"
+   },
    "region": "Hanoï",
    "regionId": "hanoi"
   },
   {
-   "country": "Việt Nam",
+   "country": "Viêt Nam",
    "countryCode": "VN",
    "id": "bun-cha",
    "ink": "blue",
    "label": "Bún chả",
    "lat": 21.02,
    "lon": 105.84,
+   "native": {
+    "lang": "vi",
+    "name": "Bún chả"
+   },
    "region": "Hanoï",
    "regionId": "hanoi"
   },
   {
-   "country": "Việt Nam",
+   "country": "Viêt Nam",
    "countryCode": "VN",
    "id": "banh-mi",
    "ink": "rust",
    "label": "Bánh mì",
    "lat": 10.78,
    "lon": 106.7,
+   "native": {
+    "lang": "vi",
+    "name": "Bánh mì"
+   },
    "region": "Hồ Chí Minh-Ville",
    "regionId": "ho-chi-minh-city"
   },
@@ -2664,6 +2680,10 @@
    "label": "Mole poblano",
    "lat": 19.04,
    "lon": -98.2,
+   "native": {
+    "lang": "es",
+    "name": "Mole poblano"
+   },
    "photo": true,
    "region": "Puebla",
    "regionId": "puebla"
@@ -2676,6 +2696,10 @@
    "label": "Cochinita pibil",
    "lat": 20.97,
    "lon": -89.62,
+   "native": {
+    "lang": "es",
+    "name": "Cochinita pibil"
+   },
    "region": "Mérida",
    "regionId": "merida"
   },
@@ -2687,6 +2711,11 @@
    "label": "Tajine mrouzia",
    "lat": 34.03,
    "lon": -5,
+   "native": {
+    "lang": "ar",
+    "name": "المروزية",
+    "romanized": "al-mrūziyya"
+   },
    "region": "Fès",
    "regionId": "fez"
   },
@@ -2695,10 +2724,15 @@
    "countryCode": "GR",
    "id": "moussaka",
    "ink": "blue",
-   "label": "Μουσακάς",
+   "label": "Moussaka",
    "lat": 37.1,
    "lon": 25.53,
-   "region": "Náxos",
+   "native": {
+    "lang": "el",
+    "name": "Μουσακάς",
+    "romanized": "mousakás"
+   },
+   "region": "Naxos",
    "regionId": "naxos"
   },
   {
@@ -2706,9 +2740,14 @@
    "countryCode": "GR",
    "id": "horiatiki",
    "ink": "teal",
-   "label": "Χωριάτικη",
+   "label": "Salade grecque",
    "lat": 37.98,
    "lon": 23.73,
+   "native": {
+    "lang": "el",
+    "name": "Χωριάτικη",
+    "romanized": "choriátiki"
+   },
    "region": "Athènes",
    "regionId": "athens"
   },
@@ -2720,6 +2759,10 @@
    "label": "Ceviche clásico",
    "lat": -12.05,
    "lon": -77.04,
+   "native": {
+    "lang": "es",
+    "name": "Ceviche clásico"
+   },
    "region": "Lima",
    "regionId": "lima"
   },
@@ -2728,9 +2771,14 @@
    "countryCode": "JP",
    "id": "tonkotsu-ramen",
    "ink": "black",
-   "label": "豚骨ラーメン",
+   "label": "Tonkotsu ramen",
    "lat": 33.59,
    "lon": 130.4,
+   "native": {
+    "lang": "ja",
+    "name": "豚骨ラーメン",
+    "romanized": "tonkotsu rāmen"
+   },
    "photo": true,
    "region": "Fukuoka",
    "regionId": "fukuoka"
@@ -2740,9 +2788,14 @@
    "countryCode": "JP",
    "id": "okonomiyaki",
    "ink": "sepia",
-   "label": "お好み焼き",
+   "label": "Okonomiyaki",
    "lat": 34.69,
    "lon": 135.5,
+   "native": {
+    "lang": "ja",
+    "name": "お好み焼き",
+    "romanized": "okonomiyaki"
+   },
    "region": "Osaka",
    "regionId": "osaka"
   },
@@ -2751,9 +2804,14 @@
    "countryCode": "TH",
    "id": "som-tam",
    "ink": "green",
-   "label": "ส้มตำ",
+   "label": "Som tam",
    "lat": 13.75,
    "lon": 100.5,
+   "native": {
+    "lang": "th",
+    "name": "ส้มตำ",
+    "romanized": "sôm tam"
+   },
    "region": "Bangkok",
    "regionId": "bangkok"
   },
@@ -2762,9 +2820,14 @@
    "countryCode": "LB",
    "id": "manakish",
    "ink": "teal",
-   "label": "مناقيش",
+   "label": "Manakish",
    "lat": 33.89,
    "lon": 35.5,
+   "native": {
+    "lang": "ar",
+    "name": "مناقيش",
+    "romanized": "manāqīš"
+   },
    "region": "Beyrouth",
    "regionId": "beirut"
   },
@@ -2773,9 +2836,14 @@
    "countryCode": "ET",
    "id": "doro-wat",
    "ink": "bordeaux",
-   "label": "ዶሮ ወጥ",
+   "label": "Doro wat",
    "lat": 9.03,
    "lon": 38.74,
+   "native": {
+    "lang": "am",
+    "name": "ዶሮ ወጥ",
+    "romanized": "doro wäṭ"
+   },
    "region": "Addis-Abeba",
    "regionId": "addis-ababa"
   },
@@ -2787,6 +2855,10 @@
    "label": "Cacio e pepe",
    "lat": 41.9,
    "lon": 12.5,
+   "native": {
+    "lang": "it",
+    "name": "Cacio e pepe"
+   },
    "region": "Rome",
    "regionId": "rome"
   },
@@ -2798,6 +2870,10 @@
    "label": "Ragù alla bolognese",
    "lat": 44.49,
    "lon": 11.34,
+   "native": {
+    "lang": "it",
+    "name": "Ragù alla bolognese"
+   },
    "region": "Bologne",
    "regionId": "bologna"
   },
@@ -2809,6 +2885,10 @@
    "label": "Feijoada",
    "lat": -12.97,
    "lon": -38.5,
+   "native": {
+    "lang": "pt",
+    "name": "Feijoada"
+   },
    "region": "Salvador",
    "regionId": "salvador"
   },
@@ -2820,6 +2900,10 @@
    "label": "Bobotie",
    "lat": -33.92,
    "lon": 18.42,
+   "native": {
+    "lang": "af",
+    "name": "Bobotie"
+   },
    "region": "Le Cap",
    "regionId": "cape-town"
   },
@@ -2828,9 +2912,14 @@
    "countryCode": "GE",
    "id": "khinkali",
    "ink": "purple",
-   "label": "ხინკალი",
+   "label": "Khinkali",
    "lat": 41.72,
    "lon": 44.79,
+   "native": {
+    "lang": "ka",
+    "name": "ხინკალი",
+    "romanized": "khink’ali"
+   },
    "region": "Tbilissi",
    "regionId": "tbilisi"
   },
@@ -2842,6 +2931,10 @@
    "label": "Hāngī",
    "lat": -38.14,
    "lon": 176.25,
+   "native": {
+    "lang": "mi",
+    "name": "Hāngī"
+   },
    "photo": true,
    "region": "Rotorua",
    "regionId": "rotorua"
@@ -4282,7 +4375,7 @@
  },
  "recipes": [
   {
-   "country": "Việt Nam",
+   "country": "Viêt Nam",
    "countryCode": "VN",
    "facets": {
     "ahead": [
@@ -4334,12 +4427,22 @@
    "id": "pho-bo",
    "ink": "red",
    "lang": "vi",
+   "native": {
+    "lang": "vi",
+    "name": "Phở bò"
+   },
    "region": "Hanoï",
    "regionId": "hanoi",
    "sketch": "bol de phở fumant",
    "slugs": {
     "en": "pho-bo",
     "fr": "pho-bo"
+   },
+   "stamp": {
+    "country": "Việt Nam",
+    "countryLang": "vi",
+    "region": "Hà Nội",
+    "regionLang": "vi"
    },
    "stampShape": "round",
    "subtitle": "Soupe de bœuf, bouillon d'épices du petit matin",
@@ -4353,7 +4456,7 @@
    "title": "Phở bò"
   },
   {
-   "country": "Việt Nam",
+   "country": "Viêt Nam",
    "countryCode": "VN",
    "facets": {
     "ahead": [
@@ -4405,12 +4508,22 @@
    "ink": "teal",
    "lang": "vi",
    "mother": "pho-bo",
+   "native": {
+    "lang": "vi",
+    "name": "Phở gà"
+   },
    "region": "Hanoï",
    "regionId": "hanoi",
    "sketch": "bol de phở gà, feuilles de combava",
    "slugs": {
     "en": "pho-ga",
     "fr": "pho-ga"
+   },
+   "stamp": {
+    "country": "Việt Nam",
+    "countryLang": "vi",
+    "region": "Hà Nội",
+    "regionLang": "vi"
    },
    "stampShape": "round",
    "subtitle": "Soupe de poulet, bouillon clair au gingembre",
@@ -4424,7 +4537,7 @@
    "title": "Phở gà"
   },
   {
-   "country": "Việt Nam",
+   "country": "Viêt Nam",
    "countryCode": "VN",
    "facets": {
     "ahead": [
@@ -4478,12 +4591,22 @@
    "ink": "green",
    "lang": "vi",
    "mother": "pho-bo",
+   "native": {
+    "lang": "vi",
+    "name": "Phở chay"
+   },
    "region": "Huế",
    "regionId": "hue",
    "sketch": "bol de phở chay, tofu doré",
    "slugs": {
     "en": "pho-chay",
     "fr": "pho-chay"
+   },
+   "stamp": {
+    "country": "Việt Nam",
+    "countryLang": "vi",
+    "region": "Huế",
+    "regionLang": "vi"
    },
    "stampShape": "round",
    "subtitle": "Soupe végétarienne, bouillon de champignons et de radis blanc",
@@ -4498,7 +4621,7 @@
    "title": "Phở chay"
   },
   {
-   "country": "Việt Nam",
+   "country": "Viêt Nam",
    "countryCode": "VN",
    "facets": {
     "ahead": [],
@@ -4546,12 +4669,22 @@
    "ink": "rust",
    "lang": "vi",
    "mother": "pho-bo",
+   "native": {
+    "lang": "vi",
+    "name": "Phở cuốn"
+   },
    "region": "Hanoï",
    "regionId": "hanoi",
    "sketch": "rouleaux de phở cuốn, sauce à tremper",
    "slugs": {
     "en": "pho-cuon",
     "fr": "pho-cuon"
+   },
+   "stamp": {
+    "country": "Việt Nam",
+    "countryLang": "vi",
+    "region": "Hà Nội",
+    "regionLang": "vi"
    },
    "stampShape": "round",
    "subtitle": "Feuilles de nouilles roulées sur du bœuf sauté",
@@ -4565,7 +4698,7 @@
    "title": "Phở cuốn"
   },
   {
-   "country": "Việt Nam",
+   "country": "Viêt Nam",
    "countryCode": "VN",
    "facets": {
     "ahead": [],
@@ -4613,12 +4746,22 @@
    "id": "bun-cha",
    "ink": "blue",
    "lang": "vi",
+   "native": {
+    "lang": "vi",
+    "name": "Bún chả"
+   },
    "region": "Hanoï",
    "regionId": "hanoi",
    "sketch": "brochettes sur braises",
    "slugs": {
     "en": "bun-cha",
     "fr": "bun-cha"
+   },
+   "stamp": {
+    "country": "Việt Nam",
+    "countryLang": "vi",
+    "region": "Hà Nội",
+    "regionLang": "vi"
    },
    "stampShape": "rect",
    "subtitle": "Porc grillé au charbon, vermicelles, herbes fraîches",
@@ -4687,12 +4830,22 @@
    "id": "mole-poblano",
    "ink": "purple",
    "lang": "es",
+   "native": {
+    "lang": "es",
+    "name": "Mole poblano"
+   },
    "region": "Puebla",
    "regionId": "puebla",
    "sketch": "marmite de mole",
    "slugs": {
     "en": "mole-poblano",
     "fr": "mole-poblano"
+   },
+   "stamp": {
+    "country": "México",
+    "countryLang": "es",
+    "region": "Puebla",
+    "regionLang": "es"
    },
    "stampShape": "octagon",
    "subtitle": "Dinde mijotée, sauce cacao et piments séchés",
@@ -4758,14 +4911,25 @@
    },
    "id": "mrouzia-tagine",
    "ink": "green",
-   "native": "المروزية",
-   "nativeLang": "ar",
+   "native": {
+    "lang": "ar",
+    "name": "المروزية",
+    "romanized": "al-mrūziyya"
+   },
    "region": "Fès",
    "regionId": "fez",
    "sketch": "tajine en terre cuite",
    "slugs": {
     "en": "mrouzia-tagine",
     "fr": "tajine-mrouzia"
+   },
+   "stamp": {
+    "country": "المغرب",
+    "countryAlt": "Morocco",
+    "countryAltLang": "en",
+    "countryLang": "ar",
+    "region": "فاس",
+    "regionLang": "ar"
    },
    "stampShape": "oval",
    "subtitle": "Agneau confit au miel, raisins et ras el-hanout",
@@ -4829,14 +4993,25 @@
    },
    "id": "moussaka",
    "ink": "blue",
-   "native": "Μουσακάς",
-   "nativeLang": "el",
-   "region": "Náxos",
+   "native": {
+    "lang": "el",
+    "name": "Μουσακάς",
+    "romanized": "mousakás"
+   },
+   "region": "Naxos",
    "regionId": "naxos",
    "sketch": "plat gratiné",
    "slugs": {
     "en": "moussaka",
     "fr": "moussaka"
+   },
+   "stamp": {
+    "country": "Ελλάδα",
+    "countryAlt": "Greece",
+    "countryAltLang": "en",
+    "countryLang": "el",
+    "region": "Νάξος",
+    "regionLang": "el"
    },
    "stampShape": "diamond",
    "subtitle": "Aubergines, agneau, béchamel dorée",
@@ -4896,12 +5071,24 @@
    "id": "ceviche",
    "ink": "red",
    "lang": "es",
+   "native": {
+    "lang": "es",
+    "name": "Ceviche clásico"
+   },
    "region": "Lima",
    "regionId": "lima",
    "sketch": "ceviche et maïs",
    "slugs": {
     "en": "ceviche-clasico",
     "fr": "ceviche-clasico"
+   },
+   "stamp": {
+    "country": "Perú",
+    "countryAlt": "Piruw",
+    "countryAltLang": "qu",
+    "countryLang": "es",
+    "region": "Lima",
+    "regionLang": "es"
    },
    "stampShape": "rect",
    "subtitle": "Poisson cru au citron vert, leche de tigre",
@@ -4961,12 +5148,22 @@
    "id": "recaito",
    "ink": "green",
    "lang": "es",
+   "native": {
+    "lang": "es",
+    "name": "Recaíto"
+   },
    "region": "San Juan",
    "regionId": "san-juan",
    "sketch": "bocal de recaíto vert",
    "slugs": {
     "en": "recaito",
     "fr": "recaito"
+   },
+   "stamp": {
+    "country": "Puerto Rico",
+    "countryLang": "es",
+    "region": "San Juan",
+    "regionLang": "es"
    },
    "stampShape": "oval",
    "subtitle": "Pâte verte crue de culantro, ail, oignon et ají dulce, la base de la cuisine portoricaine",
@@ -5019,12 +5216,22 @@
    },
    "id": "chadon-beni-sauce",
    "ink": "teal",
+   "native": {
+    "lang": "en",
+    "name": "Chadon beni sauce"
+   },
    "region": "Port-d'Espagne",
    "regionId": "port-of-spain",
    "sketch": "doubles nappés de sauce verte",
    "slugs": {
     "en": "chadon-beni-sauce",
     "fr": "sauce-chadon-beni"
+   },
+   "stamp": {
+    "country": "Trinidad and Tobago",
+    "countryLang": "en",
+    "region": "Port of Spain",
+    "regionLang": "en"
    },
    "stampShape": "diamond",
    "subtitle": "Sauce verte crue au culantro, à l'ail et au piment, versée sur les doubles",
@@ -5090,14 +5297,25 @@
    "id": "larb-kai",
    "ink": "rust",
    "lang": "lo-Latn",
-   "native": "ລາບໄກ່",
-   "nativeLang": "lo",
+   "native": {
+    "lang": "lo",
+    "name": "ລາບໄກ່",
+    "romanized": "lâap kài"
+   },
    "region": "Luang Prabang",
    "regionId": "luang-prabang",
    "sketch": "larb et panier de riz gluant",
    "slugs": {
     "en": "larb-kai",
     "fr": "larb-kai"
+   },
+   "stamp": {
+    "country": "ລາວ",
+    "countryAlt": "Laos",
+    "countryAltLang": "en",
+    "countryLang": "lo",
+    "region": "ຫຼວງພະບາງ",
+    "regionLang": "lo"
    },
    "stampShape": "round",
    "subtitle": "Poulet haché au riz grillé, à la menthe et au citron vert, servi avec le riz gluant",
@@ -5161,14 +5379,25 @@
    "id": "som-tam",
    "ink": "purple",
    "lang": "th-Latn",
-   "native": "ส้มตำ",
-   "nativeLang": "th",
+   "native": {
+    "lang": "th",
+    "name": "ส้มตำ",
+    "romanized": "sôm tam"
+   },
    "region": "Isan",
    "regionId": "isan",
    "sketch": "mortier de terre et papaye râpée",
    "slugs": {
     "en": "som-tam",
     "fr": "som-tam"
+   },
+   "stamp": {
+    "country": "ประเทศไทย",
+    "countryAlt": "Thailand",
+    "countryAltLang": "en",
+    "countryLang": "th",
+    "region": "อีสาน",
+    "regionLang": "th"
    },
    "stampShape": "rect",
    "subtitle": "Salade de papaye verte pilée au mortier, piment, citron vert et sauce de poisson",
@@ -5187,7 +5416,7 @@
    "title": "Som tam"
   },
   {
-   "country": "Việt Nam",
+   "country": "Viêt Nam",
    "countryCode": "VN",
    "facets": {
     "ahead": [
@@ -5225,12 +5454,22 @@
    "id": "dam-toi",
    "ink": "teal",
    "lang": "vi",
+   "native": {
+    "lang": "vi",
+    "name": "Dấm tỏi"
+   },
    "region": "Hanoï",
    "regionId": "hanoi",
    "sketch": "bocal d'ail au vinaigre",
    "slugs": {
     "en": "dam-toi",
     "fr": "dam-toi"
+   },
+   "stamp": {
+    "country": "Việt Nam",
+    "countryLang": "vi",
+    "region": "Hà Nội",
+    "regionLang": "vi"
    },
    "stampShape": "oval",
    "subtitle": "Vinaigre de riz à l'ail et au piment, celui des tables de phở à Hanoï",
@@ -5293,12 +5532,21 @@
    "id": "bibimbap",
    "ink": "red",
    "lang": "ko-Latn",
-   "native": "비빔밥",
-   "nativeLang": "ko",
+   "native": {
+    "lang": "ko",
+    "name": "비빔밥",
+    "romanized": "bibimbap"
+   },
    "sketch": "bol de pierre",
    "slugs": {
     "en": "bibimbap",
     "fr": "bibimbap"
+   },
+   "stamp": {
+    "country": "대한민국",
+    "countryAlt": "South Korea",
+    "countryAltLang": "en",
+    "countryLang": "ko"
    },
    "stampShape": "round",
    "subtitle": "Riz, légumes sautés un à un, bœuf mariné et œuf au plat",
@@ -5363,14 +5611,25 @@
    "id": "dal-tadka",
    "ink": "rust",
    "lang": "hi-Latn",
-   "native": "दाल तड़का",
-   "nativeLang": "hi",
+   "native": {
+    "lang": "hi",
+    "name": "दाल तड़का",
+    "romanized": "dāl taṛkā"
+   },
    "region": "Pendjab",
    "regionId": "punjab",
    "sketch": "bol de dal",
    "slugs": {
     "en": "dal-tadka",
     "fr": "dal-tadka"
+   },
+   "stamp": {
+    "country": "भारत",
+    "countryAlt": "India",
+    "countryAltLang": "en",
+    "countryLang": "hi",
+    "region": "पंजाब",
+    "regionLang": "hi"
    },
    "stampShape": "rect",
    "subtitle": "Lentilles corail, beurre clarifié crépitant d’épices",
@@ -5426,14 +5685,25 @@
    },
    "id": "shakshuka",
    "ink": "red",
-   "native": "شكشوكة",
-   "nativeLang": "ar",
+   "native": {
+    "lang": "ar",
+    "name": "شكشوكة",
+    "romanized": "šakšūka"
+   },
    "region": "Tunis",
    "regionId": "tunis",
    "sketch": "poêle et œufs",
    "slugs": {
     "en": "shakshuka",
     "fr": "chakchouka"
+   },
+   "stamp": {
+    "country": "تونس",
+    "countryAlt": "Tunisia",
+    "countryAltLang": "en",
+    "countryLang": "ar",
+    "region": "تونس",
+    "regionLang": "ar"
    },
    "stampShape": "oval",
    "subtitle": "Œufs pochés dans une sauce de tomates et de poivrons",
@@ -5493,12 +5763,22 @@
    "id": "empanadas",
    "ink": "blue",
    "lang": "es",
+   "native": {
+    "lang": "es",
+    "name": "Empanadas salteñas"
+   },
    "region": "Salta",
    "regionId": "salta",
    "sketch": "chaussons dorés",
    "slugs": {
     "en": "empanadas-saltenas",
     "fr": "empanadas-saltenas"
+   },
+   "stamp": {
+    "country": "Argentina",
+    "countryLang": "es",
+    "region": "Salta",
+    "regionLang": "es"
    },
    "stampShape": "hex",
    "subtitle": "Chaussons de bœuf au cumin, cuits au four",
@@ -5556,12 +5836,22 @@
    "id": "feijoada",
    "ink": "black",
    "lang": "pt",
+   "native": {
+    "lang": "pt",
+    "name": "Feijoada"
+   },
    "region": "Rio de Janeiro",
    "regionId": "rio-de-janeiro",
    "sketch": "marmite de haricots",
    "slugs": {
     "en": "feijoada",
     "fr": "feijoada"
+   },
+   "stamp": {
+    "country": "Brasil",
+    "countryLang": "pt",
+    "region": "Rio de Janeiro",
+    "regionLang": "pt"
    },
    "stampShape": "diamond",
    "subtitle": "Haricots noirs mijotés avec les morceaux du cochon",
@@ -5614,12 +5904,22 @@
    "id": "pastel-de-nata",
    "ink": "sepia",
    "lang": "pt",
+   "native": {
+    "lang": "pt",
+    "name": "Pastel de nata"
+   },
    "region": "Lisbonne",
    "regionId": "lisbon",
    "sketch": "tartelettes caramélisées",
    "slugs": {
     "en": "pastel-de-nata",
     "fr": "pastel-de-nata"
+   },
+   "stamp": {
+    "country": "Portugal",
+    "countryLang": "pt",
+    "region": "Lisboa",
+    "regionLang": "pt"
    },
    "stampShape": "octagon",
    "subtitle": "Flan à la crème dans sa pâte feuilletée, brûlé au four",
@@ -5669,12 +5969,22 @@
    "id": "cacio-e-pepe",
    "ink": "black",
    "lang": "it",
+   "native": {
+    "lang": "it",
+    "name": "Cacio e pepe"
+   },
    "region": "Rome",
    "regionId": "rome",
    "sketch": "assiette de spaghetti",
    "slugs": {
     "en": "cacio-e-pepe",
     "fr": "cacio-e-pepe"
+   },
+   "stamp": {
+    "country": "Italia",
+    "countryLang": "it",
+    "region": "Roma",
+    "regionLang": "it"
    },
    "stampShape": "trapezoid",
    "subtitle": "Spaghetti, pecorino et poivre noir, rien d'autre",
@@ -5731,14 +6041,22 @@
    },
    "id": "gazpacho",
    "ink": "red",
-   "native": "Gazpacho",
-   "nativeLang": "es",
+   "native": {
+    "lang": "es",
+    "name": "Gazpacho"
+   },
    "region": "Andalousie",
    "regionId": "andalusia",
    "sketch": "verres de soupe froide",
    "slugs": {
     "en": "gazpacho",
     "fr": "gaspacho"
+   },
+   "stamp": {
+    "country": "España",
+    "countryLang": "es",
+    "region": "Andalucía",
+    "regionLang": "es"
    },
    "stampShape": "postage",
    "subtitle": "Soupe froide de tomates, poivron et concombre",
@@ -5798,8 +6116,11 @@
    "id": "shoyu-ramen",
    "ink": "bordeaux",
    "lang": "ja-Latn",
-   "native": "醤油ラーメン",
-   "nativeLang": "ja",
+   "native": {
+    "lang": "ja",
+    "name": "醤油ラーメン",
+    "romanized": "shōyu rāmen"
+   },
    "region": "Tokyo",
    "regionId": "tokyo",
    "sketch": "bol de ramen",
@@ -5807,11 +6128,19 @@
     "en": "shoyu-ramen",
     "fr": "shoyu-ramen"
    },
+   "stamp": {
+    "country": "日本",
+    "countryAlt": "Japan",
+    "countryAltLang": "en",
+    "countryLang": "ja",
+    "region": "東京",
+    "regionLang": "ja"
+   },
    "stampShape": "banner",
    "subtitle": "Bouillon de porc et de poulet, nouilles, œuf mariné",
    "tags": [],
    "time": "5 h",
-   "title": "Shōyu rāmen"
+   "title": "Shoyu ramen"
   },
   {
    "country": "Chine",
@@ -5863,14 +6192,25 @@
    },
    "id": "mapo-tofu",
    "ink": "red",
-   "native": "麻婆豆腐",
-   "nativeLang": "zh",
+   "native": {
+    "lang": "zh-Hans",
+    "name": "麻婆豆腐",
+    "romanized": "mápó dòufu"
+   },
    "region": "Sichuan",
    "regionId": "sichuan",
    "sketch": "wok rouge",
    "slugs": {
     "en": "mapo-tofu",
     "fr": "mapo-tofu"
+   },
+   "stamp": {
+    "country": "中国",
+    "countryAlt": "China",
+    "countryAltLang": "en",
+    "countryLang": "zh-Hans",
+    "region": "四川",
+    "regionLang": "zh-Hans"
    },
    "stampShape": "triangle",
    "subtitle": "Tofu soyeux, porc haché, piment et poivre du Sichuan",
@@ -5926,10 +6266,18 @@
    },
    "id": "jollof-rice",
    "ink": "rust",
+   "native": {
+    "lang": "en",
+    "name": "Jollof rice"
+   },
    "sketch": "marmite de riz rouge",
    "slugs": {
     "en": "jollof-rice",
     "fr": "riz-jollof"
+   },
+   "stamp": {
+    "country": "Nigeria",
+    "countryLang": "en"
    },
    "stampShape": "round",
    "subtitle": "Riz cuit dans une sauce de tomates et de piments",
@@ -5990,14 +6338,25 @@
    "id": "doro-wat",
    "ink": "bordeaux",
    "lang": "am-Latn",
-   "native": "ዶሮ ወጥ",
-   "nativeLang": "am",
+   "native": {
+    "lang": "am",
+    "name": "ዶሮ ወጥ",
+    "romanized": "doro wäṭ"
+   },
    "region": "Addis-Abeba",
    "regionId": "addis-ababa",
    "sketch": "injera et ragoût",
    "slugs": {
     "en": "doro-wat",
     "fr": "doro-wat"
+   },
+   "stamp": {
+    "country": "ኢትዮጵያ",
+    "countryAlt": "Ethiopia",
+    "countryAltLang": "en",
+    "countryLang": "am",
+    "region": "አዲስ አበባ",
+    "regionLang": "am"
    },
    "stampShape": "rect",
    "subtitle": "Poulet mijoté au berbéré, œufs durs, injera",
@@ -6051,12 +6410,22 @@
    "id": "pao-de-queijo",
    "ink": "green",
    "lang": "pt",
+   "native": {
+    "lang": "pt",
+    "name": "Pão de queijo"
+   },
    "region": "Minas Gerais",
    "regionId": "minas-gerais",
    "sketch": "panier de petits pains",
    "slugs": {
     "en": "pao-de-queijo",
     "fr": "pao-de-queijo"
+   },
+   "stamp": {
+    "country": "Brasil",
+    "countryLang": "pt",
+    "region": "Minas Gerais",
+    "regionLang": "pt"
    },
    "stampShape": "oval",
    "subtitle": "Petits pains au fromage, à la fécule de manioc",
@@ -6110,12 +6479,22 @@
    "id": "tacos-al-pastor",
    "ink": "purple",
    "lang": "es",
+   "native": {
+    "lang": "es",
+    "name": "Tacos al pastor"
+   },
    "region": "Mexico",
    "regionId": "mexico-city",
    "sketch": "tacos et ananas",
    "slugs": {
     "en": "tacos-al-pastor",
     "fr": "tacos-al-pastor"
+   },
+   "stamp": {
+    "country": "México",
+    "countryLang": "es",
+    "region": "Ciudad de México",
+    "regionLang": "es"
    },
    "stampShape": "hex",
    "subtitle": "Porc mariné aux piments et à l'ananas, sur tortillas de maïs",
@@ -6169,12 +6548,21 @@
    },
    "id": "hummus",
    "ink": "sepia",
-   "native": "حمص بطحينة",
-   "nativeLang": "ar",
+   "native": {
+    "lang": "ar",
+    "name": "حمص بطحينة",
+    "romanized": "ḥummuṣ bi-ṭaḥīna"
+   },
    "sketch": "assiette de houmous",
    "slugs": {
     "en": "hummus",
     "fr": "houmous"
+   },
+   "stamp": {
+    "country": "لبنان",
+    "countryAlt": "Lebanon",
+    "countryAltLang": "en",
+    "countryLang": "ar"
    },
    "stampShape": "diamond",
    "subtitle": "Purée de pois chiches au tahini, citron et ail",
@@ -6238,14 +6626,25 @@
    },
    "id": "harira",
    "ink": "green",
-   "native": "الحريرة",
-   "nativeLang": "ar",
+   "native": {
+    "lang": "ar",
+    "name": "الحريرة",
+    "romanized": "al-ḥarīra"
+   },
    "region": "Marrakech",
    "regionId": "marrakesh",
    "sketch": "bol de harira",
    "slugs": {
     "en": "harira",
     "fr": "harira"
+   },
+   "stamp": {
+    "country": "المغرب",
+    "countryAlt": "Morocco",
+    "countryAltLang": "en",
+    "countryLang": "ar",
+    "region": "مراكش",
+    "regionLang": "ar"
    },
    "stampShape": "octagon",
    "subtitle": "Soupe de tomates, lentilles et pois chiches qui rompt le jeûne",
@@ -6299,14 +6698,25 @@
    "id": "tom-kha-kai",
    "ink": "teal",
    "lang": "th-Latn",
-   "native": "ต้มข่าไก่",
-   "nativeLang": "th",
+   "native": {
+    "lang": "th",
+    "name": "ต้มข่าไก่",
+    "romanized": "tôm khàa kài"
+   },
    "region": "Bangkok",
    "regionId": "bangkok",
    "sketch": "bol de soupe au coco",
    "slugs": {
     "en": "tom-kha-kai",
     "fr": "tom-kha-kai"
+   },
+   "stamp": {
+    "country": "ประเทศไทย",
+    "countryAlt": "Thailand",
+    "countryAltLang": "en",
+    "countryLang": "th",
+    "region": "กรุงเทพฯ",
+    "regionLang": "th"
    },
    "stampShape": "trapezoid",
    "subtitle": "Soupe de poulet au lait de coco et au galanga",
@@ -6357,12 +6767,22 @@
    "id": "bacalhau-a-bras",
    "ink": "blue",
    "lang": "pt",
+   "native": {
+    "lang": "pt",
+    "name": "Bacalhau à Brás"
+   },
    "region": "Lisbonne",
    "regionId": "lisbon",
    "sketch": "poêlée dorée",
    "slugs": {
     "en": "bacalhau-a-bras",
     "fr": "bacalhau-a-bras"
+   },
+   "stamp": {
+    "country": "Portugal",
+    "countryLang": "pt",
+    "region": "Lisboa",
+    "regionLang": "pt"
    },
    "stampShape": "postage",
    "subtitle": "Morue effilochée, pommes paille et œufs brouillés",
@@ -6413,12 +6833,22 @@
    "id": "gambas-al-ajillo",
    "ink": "rust",
    "lang": "es",
+   "native": {
+    "lang": "es",
+    "name": "Gambas al ajillo"
+   },
    "region": "Madrid",
    "regionId": "madrid",
    "sketch": "cassolette fumante",
    "slugs": {
     "en": "gambas-al-ajillo",
     "fr": "gambas-al-ajillo"
+   },
+   "stamp": {
+    "country": "España",
+    "countryLang": "es",
+    "region": "Madrid",
+    "regionLang": "es"
    },
    "stampShape": "banner",
    "subtitle": "Crevettes à l'ail et au piment, dans l'huile qui grésille",
@@ -6473,14 +6903,25 @@
    },
    "id": "kimchi",
    "ink": "red",
-   "native": "김치",
-   "nativeLang": "ko",
+   "native": {
+    "lang": "ko",
+    "name": "김치",
+    "romanized": "gimchi"
+   },
    "region": "Séoul",
    "regionId": "seoul",
    "sketch": "grand bocal",
    "slugs": {
     "en": "kimchi",
     "fr": "kimchi"
+   },
+   "stamp": {
+    "country": "대한민국",
+    "countryAlt": "South Korea",
+    "countryAltLang": "en",
+    "countryLang": "ko",
+    "region": "서울",
+    "regionLang": "ko"
    },
    "stampShape": "triangle",
    "subtitle": "Chou napa lacto-fermenté au piment, à l'ail et au gingembre",
@@ -6532,12 +6973,21 @@
    "id": "mango-lassi",
    "ink": "rust",
    "lang": "hi-Latn",
-   "native": "आम लस्सी",
-   "nativeLang": "hi",
+   "native": {
+    "lang": "hi",
+    "name": "आम लस्सी",
+    "romanized": "ām lassī"
+   },
    "sketch": "grand verre",
    "slugs": {
     "en": "aam-lassi",
     "fr": "aam-lassi"
+   },
+   "stamp": {
+    "country": "भारत",
+    "countryAlt": "India",
+    "countryAltLang": "en",
+    "countryLang": "hi"
    },
    "stampShape": "round",
    "subtitle": "Lassi à la mangue et à la cardamome",
@@ -6585,14 +7035,25 @@
    "id": "ichigo-daifuku",
    "ink": "purple",
    "lang": "ja-Latn",
-   "native": "いちご大福",
-   "nativeLang": "ja",
+   "native": {
+    "lang": "ja",
+    "name": "いちご大福",
+    "romanized": "ichigo daifuku"
+   },
    "region": "Kyoto",
    "regionId": "kyoto",
    "sketch": "trois daifuku",
    "slugs": {
     "en": "ichigo-daifuku",
     "fr": "ichigo-daifuku"
+   },
+   "stamp": {
+    "country": "日本",
+    "countryAlt": "Japan",
+    "countryAltLang": "en",
+    "countryLang": "ja",
+    "region": "京都",
+    "regionLang": "ja"
    },
    "stampShape": "rect",
    "subtitle": "Fraise entière dans une pâte de riz gluant et de haricots rouges",
@@ -6650,12 +7111,22 @@
    "id": "chili-con-carne",
    "ink": "bordeaux",
    "lang": "es",
+   "native": {
+    "lang": "es",
+    "name": "Chili con carne"
+   },
    "region": "Texas",
    "regionId": "texas",
    "sketch": "cocotte de chili",
    "slugs": {
     "en": "chili-con-carne",
     "fr": "chili-con-carne"
+   },
+   "stamp": {
+    "country": "United States",
+    "countryLang": "en",
+    "region": "Texas",
+    "regionLang": "en"
    },
    "stampShape": "oval",
    "subtitle": "Bœuf mijoté aux piments séchés et aux haricots rouges",
@@ -7521,7 +7992,7 @@
      "gloss": "trancher en fils",
      "lang": "vi",
      "name": "thái sợi",
-     "where": "Việt Nam"
+     "where": "Viêt Nam"
     }
    ],
    "note": {
@@ -7942,7 +8413,7 @@
      "gloss": "trancher en lamelles",
      "lang": "vi",
      "name": "thái lát",
-     "where": "Việt Nam"
+     "where": "Viêt Nam"
     },
     {
      "gloss": "couper en tranches",
@@ -8010,7 +8481,7 @@
      "gloss": "trancher en travers de la fibre",
      "lang": "vi",
      "name": "thái ngang thớ",
-     "where": "Việt Nam"
+     "where": "Viêt Nam"
     },
     {
      "gloss": "contre la fibre",
@@ -8073,7 +8544,7 @@
      "gloss": "torréfier à sec",
      "lang": "vi",
      "name": "rang",
-     "where": "Việt Nam"
+     "where": "Viêt Nam"
     },
     {
      "gloss": "torréfier, d'où le khao khua",
@@ -8144,7 +8615,7 @@
      "gloss": "mijoter longtemps, les os surtout",
      "lang": "vi",
      "name": "ninh",
-     "where": "Việt Nam"
+     "where": "Viêt Nam"
     },
     {
      "gloss": "le feu le plus doux",
@@ -8209,7 +8680,7 @@
      "gloss": "enlever la mousse",
      "lang": "vi",
      "name": "hớt bọt",
-     "where": "Việt Nam"
+     "where": "Viêt Nam"
     },
     {
      "gloss": "retirer l'amertume",
@@ -8276,7 +8747,7 @@
      "gloss": "passer à l'eau bouillante",
      "lang": "vi",
      "name": "trụng",
-     "where": "Việt Nam"
+     "where": "Viêt Nam"
     },
     {
      "gloss": "blanchir",
@@ -8476,7 +8947,7 @@
      "gloss": "piler",
      "lang": "vi",
      "name": "giã",
-     "where": "Việt Nam"
+     "where": "Viêt Nam"
     },
     {
      "gloss": "concasser grossièrement",
@@ -8557,7 +9028,7 @@
      "gloss": "faire tremper",
      "lang": "vi",
      "name": "ngâm",
-     "where": "Việt Nam"
+     "where": "Viêt Nam"
     },
     {
      "gloss": "faire mariner, confire",
@@ -8703,10 +9174,10 @@
    "frame": "fit",
    "history": "Le riz gluant est l'aliment de base du Laos et de l'Isan, le nord-est de la Thaïlande. On le trempe, puis on le cuit à la vapeur dans un cône de bambou tressé posé sur une marmite à col étroit. La vapeur traverse le riz sans que l'eau le touche : les grains restent entiers et collent sans devenir pâteux. Une fois cuit, il passe dans un petit panier à couvercle, où chacun le prend à la main.",
    "id": "sticky-rice-steamer",
-   "lang": "lo",
+   "lang": "fr",
    "lede": "Le panier conique et sa marmite. Le riz gluant cuit dans la vapeur, sans jamais toucher l'eau.",
    "materials": "Le huad est en bambou tressé serré. Le mo nueng est une marmite en aluminium, dont le col reçoit la pointe du cône.",
-   "name": "Huad et mo nueng",
+   "name": "Panier à riz gluant",
    "names": [
     {
      "gloss": "le panier conique",
@@ -8729,7 +9200,7 @@
      "name": "kratip"
     }
    ],
-   "of": "un huad",
+   "of": "un panier à riz gluant",
    "peek": {
     "fallback": "un panier vapeur tapissé d'un linge humide",
     "where": "épiceries asiatiques, souvent en kit avec la marmite"
@@ -8753,8 +9224,8 @@
     "src": "/src/assets/sketches/sticky-rice-steamer.jpg"
    },
    "slugs": {
-    "en": "huad",
-    "fr": "huad"
+    "en": "sticky-rice-steamer",
+    "fr": "panier-a-riz-gluant"
    },
    "steps": [
     "Fais tremper le riz gluant une nuit, quatre heures au minimum.",
@@ -9150,7 +9621,7 @@
    "frame": "fit",
    "history": "Le mortier de terre à pilon de bois est un vieil ustensile du nord-est de la Thaïlande et du Laos. Il sert d'abord au som tam, la salade de papaye verte pilée, née chez les Lao. Plus léger que le mortier de granit, il meurtrit les légumes sans les réduire en purée. Les Thaïs appellent son bruit « pok pok ».",
    "id": "krok",
-   "lang": "th",
+   "lang": "th-Latn",
    "lede": "Le mortier de terre et son pilon de bois. On n'y broie pas, on meurtrit : c'est l'outil du som tam.",
    "materials": "Terre cuite brute, cuite une seule fois à température modérée, donc fragile. Pilon en bois dur.",
    "name": "Krok",
@@ -9303,10 +9774,10 @@
    "frame": "fit",
    "history": "Le couscous est inscrit depuis 2020 au patrimoine immatériel de l'Unesco, au nom de l'Algérie, de la Mauritanie, du Maroc et de la Tunisie. Des ustensiles proches du couscoussier ont été retrouvés à Tiaret, en Algérie, datés du IXe siècle. Les premières recettes écrites de couscous figurent dans des livres de cuisine arabes du XIIIe siècle. Le couscoussier, autrefois en terre cuite percée, se fait aujourd'hui en aluminium ou en inox.",
    "id": "couscoussier",
-   "lang": "ar",
+   "lang": "fr",
    "lede": "La marmite et son panier percé. Le bouillon cuit en bas, la semoule gonfle en haut, dans sa vapeur.",
    "materials": "Aluminium ou inox aujourd'hui, terre cuite autrefois. Deux pièces : la marmite et le panier percé qui s'y emboîte.",
-   "name": "Keskes",
+   "name": "Couscoussier",
    "names": [
     {
      "gloss": "le panier percé du haut",
@@ -9323,7 +9794,7 @@
      "name": "couscoussier"
     }
    ],
-   "of": "un keskes",
+   "of": "un couscoussier",
    "peek": {
     "fallback": "une passoire métallique sur un faitout",
     "where": "épiceries orientales, magasins d'ustensiles"
@@ -9358,7 +9829,7 @@
     {
      "id": "grown",
      "ink": "teal",
-     "label": "Usage quotidien : tout le Việt Nam",
+     "label": "Usage quotidien : tout le Viêt Nam",
      "points": [
       [
        102.2,
@@ -9456,12 +9927,12 @@
    "categoryLabel": "Blanchiment",
    "fallback": "Si tu n'en as pas, une petite passoire à manche ou une large écumoire font l'affaire. Plonge et ressors aussitôt, sans laisser les nouilles dans l'eau.",
    "frame": "fit",
-   "history": "Le phở naît au début du XXe siècle dans le Nord du Việt Nam, dans la province de Nam Định puis à Hanoï. Les premiers marchands portaient leur cuisine à l'épaule, au bout d'une palanche : c'était le gánh phở. Les nouilles fraîches, déjà cuites, ne font que passer dans l'eau bouillante pour se réchauffer. Le vợt trụng sert à ce geste, bol après bol.",
+   "history": "Le phở naît au début du XXe siècle dans le Nord du Viêt Nam, dans la province de Nam Định puis à Hanoï. Les premiers marchands portaient leur cuisine à l'épaule, au bout d'une palanche : c'était le gánh phở. Les nouilles fraîches, déjà cuites, ne font que passer dans l'eau bouillante pour se réchauffer. Le vợt trụng sert à ce geste, bol après bol.",
    "id": "noodle-basket",
-   "lang": "vi",
+   "lang": "fr",
    "lede": "Le petit panier à long manche du marchand de phở. Une portion de nouilles, une ou deux secondes dans l'eau bouillante, et le bol est prêt.",
    "materials": "Un panier profond en grillage d'inox, d'environ 14 cm de diamètre. Un long manche en bois ou en bambou, qui ne chauffe pas, souvent terminé par un crochet.",
-   "name": "Vợt trụng",
+   "name": "Panier à nouilles",
    "names": [
     {
      "gloss": "l'épuisette à ébouillanter",
@@ -9479,7 +9950,7 @@
      "name": "vợt lưới"
     }
    ],
-   "of": "un vợt trụng",
+   "of": "un panier à nouilles",
    "peek": {
     "fallback": "une petite passoire à manche",
     "where": "épiceries asiatiques, rayon ustensiles"
@@ -9497,14 +9968,14 @@
     "provenance": "chợ Đồng Xuân, Hanoï",
     "state": "grillage un peu cabossé, manche noirci au bout"
    },
-   "region": "Việt Nam",
+   "region": "Viêt Nam",
    "sketch": {
     "alt": "Croquis annoté du vợt trụng plongé dans la marmite d'eau bouillante. Notes manuscrites : manche bambou, crochet pour pendre ; grillage inox, Ø ≈ 14 cm ; 1 à 2 s ; 1 portion à la fois. Chợ Đồng Xuân, Hanoï.",
     "src": "/src/assets/sketches/noodle-basket.jpg"
    },
    "slugs": {
-    "en": "vot-trung",
-    "fr": "vot-trung"
+    "en": "noodle-basket",
+    "fr": "panier-a-nouilles"
    },
    "steps": [
     "Garde une petite casserole d'eau à gros bouillons, à part du bouillon.",

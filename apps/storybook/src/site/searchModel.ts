@@ -355,7 +355,8 @@ export function queryHit(
   if (!q) return true;
   const texts = [
     r.title,
-    r.native,
+    r.native?.name,
+    r.native?.romanized,
     r.subtitle,
     r.country,
     r.region,

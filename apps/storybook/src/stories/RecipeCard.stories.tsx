@@ -109,7 +109,7 @@ export const NativeScript: Story = {
         story:
           "The title is the dish's French name when French has one, otherwise its own in Latin letters " +
           "(`lang` says which, « ko-Latn » here). When the dish's own script isn't Latin, `native` writes it " +
-          "under the title, in italics (« 비빔밥 »). The search writes its own `meta`: the total time, the time " +
+          "under the title — its own script, then its scholarly romanization in italics (« 비빔밥 · bibimbap »). The search writes its own `meta`: the total time, the time " +
           "at the stove, the cost in coins, the heat in flames, the ease.",
       },
     },
@@ -117,8 +117,7 @@ export const NativeScript: Story = {
   args: {
     title: "Bibimbap",
     lang: "ko-Latn",
-    native: "비빔밥",
-    nativeLang: "ko",
+    native: { name: "비빔밥", lang: "ko", romanized: "bibimbap" },
     subtitle: "Riz, légumes sautés un à un, bœuf mariné et œuf au plat",
     countryCode: "KR",
     country: "Corée du Sud",

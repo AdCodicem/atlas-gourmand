@@ -91,7 +91,7 @@ export function lookupCountryCode(country: string): string | undefined {
   const codes = Object.keys(registry);
   if (!codes.length) return undefined;
   // The dataset's spellings take precedence over CLDR's: Natural Earth writes
-  // « Viêt Nam », the journal « Việt Nam », CLDR « Vietnam » — all three must
+  // « Viêt Nam », the country itself « Việt Nam », CLDR « Vietnam » — all three must
   // answer, and normalization brings them down to the same word.
   // `countryLabel`'s English answers too, where they part from CLDR's long names.
   index ??= buildIsoIndex(codes, (cc) => [registry[cc].n, registry[cc].e, COUNTRY_NAMES_EN[cc]]);
@@ -110,10 +110,10 @@ export function lookupCountry(country: string): WorldCountry | undefined {
  * (Natural Earth, so it needs `@atlas-gourmand/ui/world-map`); English is CLDR's
  * (`country-names.generated.ts`, always there). The pseudo-locale reads French.
  *
- * The journal's spelling always wins over the dataset's: the content writes
- * « Việt Nam », Natural Earth « Viêt Nam », CLDR “Vietnam”, and the journal is
- * right — place names keep their language and their diacritics. Callers
- * therefore pass their own name first:
+ * The content's spelling always wins over the dataset's: a country is written in
+ * the reader's language as the journal spells it there (« Viêt Nam », "Vietnam",
+ * « Corée du Sud »), which a dataset doesn't always match. Callers therefore pass
+ * their own name first:
  * `place.country ?? countryLabel(place.countryCode, locale)`.
  */
 export function countryLabel(countryCode: string, locale: Locale = "fr"): string {

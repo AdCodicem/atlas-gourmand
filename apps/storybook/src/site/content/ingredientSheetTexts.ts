@@ -26,7 +26,7 @@ import type {
  * ref stays, the words are the language's.
  */
 export interface IngredientSheetText {
-  /** The sheet's title: its original name where that is its name (« Ngò gai »), otherwise the language's */
+  /** The sheet's title: the reader's name for it (« Coriandre longue », "Culantro") — its own name comes from `SHEET_NAMES` (origins.ts) */
   name: string;
   /** The name as it completes « Voir les 3 recettes avec … » (« du ngò gai », “ngò gai”) */
   of: string;

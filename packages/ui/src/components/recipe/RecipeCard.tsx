@@ -1,5 +1,6 @@
 import { useEffect, type CSSProperties, type ReactNode } from "react";
-import { Stamp, type StampInk, type StampShape } from "../stamps/Stamp";
+import { Stamp, type StampInk, type StampPrint, type StampShape } from "../stamps/Stamp";
+import { NativeNameText, shownNativeName, type NativeName } from "../core/nativeName";
 import { Tag, type TagInk } from "../core/Tag";
 import { Link } from "../core/link";
 import { useHeadingLevel, type HeadingLevel } from "../core/heading";
@@ -25,17 +26,24 @@ export interface RecipeCardProps {
   kicker?: ReactNode;
   /** BCP 47 language of the title when it isn't the page's (« vi », « ko-Latn ») */
   lang?: string;
-  /** The name in its own script, under the title, when that script differs (« 비빔밥 ») */
-  native?: string;
-  /** BCP 47 language of `native` */
-  nativeLang?: string;
+  /**
+   * The dish's name in its own language, written under the title when it differs from it:
+   * « 비빔밥 · bibimbap » (its script and its scholarly romanization), « Gazpacho » under « Gaspacho »
+   */
+  native?: NativeName;
   /** Short description, in the page's language */
   subtitle?: string;
   /** The stamp country's identity: ISO 3166-1 alpha-2 code, any case (« VN ») */
   countryCode: string;
-  /** Country as printed on the stamp (« Việt Nam ») */
+  /** The country, in the reader's language — the stamp's accessible name (« Viêt Nam », "Vietnam") */
   country: string;
+  /** The region, in the reader's language */
   region?: string;
+  /**
+   * What the stamp prints — the place's own names, language and script (« VIỆT NAM », « 日本 » over
+   * « JAPAN »). Default: `country` and `region`.
+   */
+  stamp?: StampPrint;
   /** Stamp ink (default "red") */
   ink?: StampInk;
   /** Stamp shape (default "round") */
@@ -77,7 +85,7 @@ export function RecipeCard({
   kicker,
   lang,
   native,
-  nativeLang,
+  stamp,
   subtitle,
   countryCode,
   country,
@@ -101,6 +109,7 @@ export function RecipeCard({
 }: RecipeCardProps) {
   const { t } = useUiTranslation();
   const level = useHeadingLevel(headingLevel);
+  const shown = shownNativeName(title, native);
   useEffect(() => warnMissingAlt("RecipeCard", image, imageAlt), [image, imageAlt]);
   // A link holds a heading; a button holds phrasing content only.
   const Title = href || !onClick ? (`h${level}` as const) : "span";
@@ -121,6 +130,8 @@ export function RecipeCard({
             countryCode={countryCode}
             country={country}
             region={region}
+            {...stamp}
+            readAs={{ country, region }}
             ink={ink}
             shape={stampShape}
             size={stampShape === "round" || stampShape === "hex" ? 84 : 110}
@@ -134,9 +145,9 @@ export function RecipeCard({
         <Title className={styles.title} lang={lang}>
           {title}
         </Title>
-        {native && (
-          <p className={styles.native} lang={nativeLang} dir="auto">
-            {native}
+        {shown && (
+          <p className={styles.native}>
+            <NativeNameText native={shown} />
           </p>
         )}
         {subtitle && <p className={styles.sub}>{subtitle}</p>}

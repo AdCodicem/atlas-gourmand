@@ -99,7 +99,20 @@ rather than in German later.
 The English is the explorer's journal too: first person in the stories, the informal “you” where
 French says « tu », sentence case, US spelling, curly quotes “ ” and ’, no space before `: ; ? !`,
 never an emoji. A dish takes its English name when English has one (Hummus, Shakshuka, Mrouzia
-tagine), otherwise its own in Latin letters with its diacritics (Phở bò). Ingredients are in
-English; places in their English form (Morocco, Fez, Hanoi) — except « Việt Nam », kept as the
-journal writes it. The French culinary words English uses stay French: julienne, brunoise,
-bouquet garni.
+tagine), otherwise its own in Latin letters — the usual romanization (Mapo tofu, Shoyu ramen), the
+diacritics of a language already written in Latin letters (Phở bò). Ingredients are in English;
+countries and places in their English form (Vietnam, Morocco, Fez, Hanoi). The French culinary
+words English uses stay French: julienne, brunoise, bouquet garni.
+
+## The reader's names, the place's names
+
+The page speaks the reader's language — a country, a city, a dish, a sheet by the name the reader
+knows. Under a dish's or a sheet's title, its own name, as its language writes it: its script
+upright, then its scholarly romanization in italics (« 비빔밥 · bibimbap », « 麻婆豆腐 · mápó
+dòufu »), or the Latin original alone (« Gazpacho » under « Gaspacho »); nothing when the two are
+the same (Phở bò). What was struck or pasted on the spot speaks the place's language: a stamp
+prints its country and its region in their own script (« 日本 » / « 東京 »), the country's English
+name as a second line under a script that isn't Latin; a postcard's printed caption and a story's
+signature keep the local spelling. The tables live in `apps/storybook/src/site/origins.ts`
+(`DISH_NAMES`, `SHEET_NAMES`, `STAMP_COUNTRIES`, `STAMP_REGIONS`); the scripts are drawn by Noto
+(`--font-scripts`).

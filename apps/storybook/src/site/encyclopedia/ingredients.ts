@@ -16,8 +16,7 @@ import fishSaucePlate from "../../assets/drawings/fish-sauce.jpg";
 export const ingredientSheetStructures: IngredientSheetStructure[] = [
   {
     ref: "culantro",
-    slugs: { fr: "ngo-gai", en: "ngo-gai" },
-    lang: "vi",
+    slugs: { fr: "coriandre-longue", en: "culantro" },
     category: "herb",
     nature: "plant",
     botany: { species: "Eryngium foetidum", authority: "L.", family: "Apiaceae" },
@@ -88,8 +87,7 @@ export const ingredientSheetStructures: IngredientSheetStructure[] = [
   },
   {
     ref: "thai-basil",
-    slugs: { fr: "hung-que", en: "hung-que" },
-    lang: "vi",
+    slugs: { fr: "basilic-thai", en: "thai-basil" },
     category: "herb",
     nature: "plant",
     botany: {
@@ -142,8 +140,7 @@ export const ingredientSheetStructures: IngredientSheetStructure[] = [
   },
   {
     ref: "cilantro",
-    slugs: { fr: "ngo-ri", en: "ngo-ri" },
-    lang: "vi",
+    slugs: { fr: "coriandre", en: "cilantro" },
     category: "herb",
     nature: "plant",
     botany: { species: "Coriandrum sativum", authority: "L.", family: "Apiaceae" },
@@ -194,8 +191,7 @@ export const ingredientSheetStructures: IngredientSheetStructure[] = [
   },
   {
     ref: "scallion",
-    slugs: { fr: "hanh-la", en: "hanh-la" },
-    lang: "vi",
+    slugs: { fr: "ciboule", en: "scallion" },
     category: "herb",
     nature: "plant",
     botany: { species: "Allium fistulosum", authority: "L.", family: "Amaryllidaceae" },
@@ -264,8 +260,7 @@ export const ingredientSheetStructures: IngredientSheetStructure[] = [
   },
   {
     ref: "star-anise",
-    slugs: { fr: "hoi", en: "hoi" },
-    lang: "vi",
+    slugs: { fr: "anis-etoile", en: "star-anise" },
     category: "spice",
     nature: "plant",
     botany: { species: "Illicium verum", authority: "Hook.f.", family: "Schisandraceae" },
@@ -310,8 +305,7 @@ export const ingredientSheetStructures: IngredientSheetStructure[] = [
   },
   {
     ref: "cinnamon-stick",
-    slugs: { fr: "que", en: "que" },
-    lang: "vi",
+    slugs: { fr: "cannelle-de-chine", en: "chinese-cinnamon" },
     category: "spice",
     nature: "plant",
     botany: { species: "Cinnamomum cassia", authority: "(L.) J.Presl", family: "Lauraceae" },
@@ -376,8 +370,7 @@ export const ingredientSheetStructures: IngredientSheetStructure[] = [
   },
   {
     ref: "black-cardamom",
-    slugs: { fr: "thao-qua", en: "thao-qua" },
-    lang: "vi",
+    slugs: { fr: "cardamome-noire", en: "black-cardamom" },
     category: "spice",
     nature: "plant",
     botany: {
@@ -425,8 +418,7 @@ export const ingredientSheetStructures: IngredientSheetStructure[] = [
   },
   {
     ref: "fish-sauce",
-    slugs: { fr: "nuoc-mam", en: "nuoc-mam" },
-    lang: "vi",
+    slugs: { fr: "nuoc-mam", en: "fish-sauce" },
     category: "condiment",
     nature: "fermented",
     names: [

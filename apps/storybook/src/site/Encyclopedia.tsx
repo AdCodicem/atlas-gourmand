@@ -22,6 +22,9 @@ import {
   type Ingredient,
   type Unit,
   prefersReducedMotion,
+  NativeNameText,
+  shownNativeName,
+  type NativeName,
 } from "@atlas-gourmand/ui";
 import { useBrowserLayoutEffect } from "@atlas-gourmand/ui";
 import {
@@ -48,6 +51,7 @@ import { usePeeks } from "./peeks";
 import { absolute, buyAnchor, SiteLink, useHref } from "./routes";
 import { recipePhoto, StructuredData, trailStructuredData } from "./seo";
 import { useMedia } from "./useMedia";
+import { SHEET_NAMES } from "./origins";
 import s from "./site.module.css";
 
 export type EncyclopediaTab = "ingredients" | "utensils" | "gestures";
@@ -219,6 +223,7 @@ function EncyclopediaIndex({ tab }: { tab: Exclude<EncyclopediaTab, "gestures"> 
                   key={i.ref}
                   name={i.name}
                   lang={i.lang}
+                  native={SHEET_NAMES[i.ref]}
                   eyebrow={i.familyLabel ?? content.ingredientCategories[i.category]}
                   sub={i.botany ? <i>{i.botany.species}</i> : content.pantry[i.ref]?.name}
                   image={i.drawing.src}
@@ -234,6 +239,7 @@ function EncyclopediaIndex({ tab }: { tab: Exclude<EncyclopediaTab, "gestures"> 
                   key={u.id}
                   name={u.name}
                   lang={u.lang}
+                  native={SHEET_NAMES[u.id]}
                   eyebrow={u.categoryLabel}
                   sub={u.region}
                   image={u.sketch.src}
@@ -251,6 +257,7 @@ function EncyclopediaIndex({ tab }: { tab: Exclude<EncyclopediaTab, "gestures"> 
 export function EncyclopediaEntry({
   name,
   lang,
+  native,
   eyebrow,
   sub,
   image,
@@ -260,6 +267,8 @@ export function EncyclopediaEntry({
 }: {
   name: string;
   lang?: string;
+  /** The thing's own name, under the reader's when they differ (« ngò gai », « ครก · khrok ») */
+  native?: NativeName;
   eyebrow: string;
   sub?: ReactNode;
   image?: string;
@@ -285,6 +294,11 @@ export function EncyclopediaEntry({
       <span className={s.encyclopediaName} lang={lang}>
         {name}
       </span>
+      {shownNativeName(name, native) && (
+        <span className={s.encyclopediaNative}>
+          <NativeNameText native={native!} />
+        </span>
+      )}
       {sub && <span className={s.encyclopediaSub}>{sub}</span>}
     </SiteLink>
   );
@@ -296,11 +310,14 @@ function SheetHead({
   eyebrow,
   name,
   lang,
+  native,
   lede,
 }: {
   eyebrow: string;
   name: string;
   lang?: string;
+  /** The thing's own name, under the title when it differs: « ngò gai », « ครก · khrok » */
+  native?: NativeName;
   lede: string;
 }) {
   return (
@@ -309,6 +326,11 @@ function SheetHead({
       <h1 className={s.h1Page} lang={lang}>
         {name}
       </h1>
+      {shownNativeName(name, native) && (
+        <p className={s.sheetNative}>
+          <NativeNameText native={native!} />
+        </p>
+      )}
       <p className={s.sheetLede}>{lede}</p>
     </header>
   );
@@ -426,6 +448,7 @@ function UsedIn({
             key={r.id}
             title={r.title}
             lang={r.lang}
+            native={r.native}
             country={r.country}
             note={m.role}
             image={recipePhoto(r.id, content.locale)}
@@ -501,6 +524,7 @@ function IngredientPage({
           .join(" · ")}
         name={sheet.name}
         lang={sheet.lang}
+        native={SHEET_NAMES[sheet.ref]}
         lede={sheet.lede}
       />
       <div className={s.sheetGrid}>
@@ -718,6 +742,7 @@ function UtensilPage({
         eyebrow={`${sheet.categoryLabel} · ${sheet.region}`}
         name={sheet.name}
         lang={sheet.lang}
+        native={SHEET_NAMES[sheet.id]}
         lede={sheet.lede}
       />
       <div className={s.sheetGrid}>

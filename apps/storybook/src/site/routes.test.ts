@@ -20,8 +20,10 @@ describe("addresses", () => {
       "/en/recipes/mrouzia-tagine",
     );
     expect(hrefOf({ screen: "profile" }, "en")).toBe("/en/journal");
-    expect(hrefOf(pages[6], "fr")).toBe("/fr/encyclopedie/ingredients/ngo-gai#ou-le-trouver");
-    expect(hrefOf(pages[6], "en")).toBe("/en/encyclopedia/ingredients/ngo-gai#where-to-find");
+    expect(hrefOf(pages[6], "fr")).toBe(
+      "/fr/encyclopedie/ingredients/coriandre-longue#ou-le-trouver",
+    );
+    expect(hrefOf(pages[6], "en")).toBe("/en/encyclopedia/ingredients/culantro#where-to-find");
   });
 
   it("lead back to their page, in their language", () => {

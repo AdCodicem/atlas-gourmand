@@ -1,6 +1,13 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AtlasMap, Tag, lookupCountry, type AtlasView } from "@atlas-gourmand/ui";
+import {
+  AtlasMap,
+  lookupCountry,
+  NativeNameText,
+  shownNativeName,
+  Tag,
+  type AtlasView,
+} from "@atlas-gourmand/ui";
 import { IconWorld } from "@tabler/icons-react";
 import { Icon } from "../icons";
 import { useContent } from "./content";
@@ -76,7 +83,14 @@ export function MapScreen({ openRecipe }: { openRecipe: (id?: string) => void })
                   if (p.id === picked) openRecipe(p.id);
                 }}
               >
-                <span className={s.mapRowName}>{p.label}</span>
+                <span className={s.mapRowName}>
+                  {p.label}
+                  {shownNativeName(p.label, p.native) && (
+                    <span className={s.mapRowNative}>
+                      <NativeNameText native={p.native!} />
+                    </span>
+                  )}
+                </span>
                 <span className={s.mapRowWhere}>
                   {p.region} · {p.country}
                 </span>

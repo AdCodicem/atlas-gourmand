@@ -22,7 +22,7 @@ export interface EncyclopediaName {
   name: string;
   /** BCP 47 language of the name (« vi », « th », « es ») */
   lang?: string;
-  /** Where it is said, as the journal writes it in the reading language (« Việt Nam », « Thaïlande », “Thailand”) */
+  /** Where it is said, as the journal writes it in the reading language (« Viêt Nam », « Thaïlande », “Vietnam”) */
   where?: string;
   /** What it means, in the reading language, between its quotation marks (« la coriandre des étrangers ») */
   gloss?: string;
@@ -143,8 +143,8 @@ export interface IngredientSheet {
   /** URL slug, per language */
   slugs: Record<Lang, string>;
   /**
-   * The sheet's title: its name in its original language where that is its name (« Ngò gai »),
-   * otherwise the reading language's (« Coriandre », “Cilantro”)
+   * The sheet's title: the reader's name for it (« Coriandre longue », “Culantro”) — its own name,
+   * in its own language and script, is written under it (`SHEET_NAMES`, origins.ts)
    */
   name: string;
   /** BCP 47 language of `name` when it isn't the reading language's */

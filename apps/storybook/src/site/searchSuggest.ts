@@ -10,6 +10,7 @@ import {
   type SuggestionGroup,
   type TreeIndex,
   type TreeNode,
+  shownNativeName,
 } from "@atlas-gourmand/ui";
 import type { DemoRecipe } from "./data";
 import { useContent } from "./content";
@@ -129,7 +130,11 @@ export function suggestionGroups({
     courses.map(([v]) => v),
   );
   const named = recipes
-    .filter((r) => [r.title, r.native, r.subtitle].some((x) => x && foldText(x).includes(q)))
+    .filter((r) =>
+      [r.title, r.native?.name, r.native?.romanized, r.subtitle].some(
+        (x) => x && foldText(x).includes(q),
+      ),
+    )
     .slice(0, 3);
   const zone = (cc: string) => {
     const parent = placeIndex.parent.get(`k:${cc}`);
@@ -197,6 +202,7 @@ export function suggestionGroups({
         label: r.title,
         lang: r.lang,
         title: true,
+        native: shownNativeName(r.title, r.native),
         sub: r.country,
         onPick: () => openRecipe(r.id),
       })),

@@ -39,7 +39,7 @@ export interface WaypointProps {
   place: string;
   /** The country's identity: ISO 3166-1 alpha-2 code, any case (« VN ») */
   countryCode: string;
-  /** Country as displayed, written as in the journal (« Việt Nam ») — default: the dataset's name */
+  /** Country as displayed, in the reader's language (« Viêt Nam ») — default: the dataset's name */
   country?: string;
   /** Latitude in decimal degrees (north positive) */
   lat: number;

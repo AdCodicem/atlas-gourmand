@@ -31,6 +31,8 @@ import {
   type KitchenTimer,
   type Locale,
   type Pantry,
+  NativeNameText,
+  shownNativeName,
 } from "@atlas-gourmand/ui";
 import { useBrowserLayoutEffect } from "@atlas-gourmand/ui";
 import {
@@ -654,6 +656,7 @@ export function CookingMode({
             countryCode={card?.countryCode ?? ""}
             country={card?.country ?? ""}
             region={card?.region}
+            stamp={card?.stamp}
             ink={card?.ink}
             shape={card?.stampShape}
             seed={recipeId}
@@ -828,8 +831,14 @@ export function CookingMode({
             <path d="M4 18h16" />
           </svg>
         </button>
-        <h1 className={s.cookTitle} lang={card?.lang}>
-          {title}
+        {/* The dish, and on the same line its own name when the page gives it another. */}
+        <h1 className={s.cookTitle}>
+          <span lang={card?.lang}>{title}</span>
+          {card && shownNativeName(title, card.native) && (
+            <span className={s.cookNative}>
+              <NativeNameText native={card.native!} />
+            </span>
+          )}
         </h1>
         <span className={s.cookMode}>{t("band.mode")}</span>
       </div>

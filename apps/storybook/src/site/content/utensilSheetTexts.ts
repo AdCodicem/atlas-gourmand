@@ -40,9 +40,9 @@ export interface EncyclopediaDrawingText {
 /** One utensil sheet's words in one language. */
 export interface UtensilSheetText {
   /**
-   * Its name: its own when the language has no other (« Molcajete », « Vợt trụng » — “Huad and mo
-   * nueng” keeps both names and translates the “and”), the language's word otherwise (« Tajine »,
-   * “Tagine”)
+   * Its name: the reader's word for it (« Panier à nouilles », “Noodle basket”, « Tajine »,
+   * “Tagine”), its own only when the language has no other (« Molcajete », « Krok ») — its own name,
+   * in its own script, is written under it (`SHEET_NAMES`, origins.ts)
    */
   name: string;
   /** The name with its article, completing « Voir les recettes avec … » (« un huad », “a huad”) */

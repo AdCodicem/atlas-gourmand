@@ -71,6 +71,11 @@ export interface RecipeSchema {
   url: string;
   /** The dish's name as the page titles it */
   name: string;
+  /**
+   * Its other names: its own, in its own script, and that script's romanization (« 비빔밥 »,
+   * « bibimbap ») — what a reader may search the dish by
+   */
+  alternateNames?: string[];
   /** BCP 47 language of the page (« fr », "en") — default: the language of `recipeJsonLd`'s grammar */
   inLanguage?: string;
   /** One or two sentences — the page's lede */
@@ -115,6 +120,7 @@ export function recipeJsonLd(r: RecipeSchema, grammar: Grammar = grammarOf()): J
     url: r.url,
     mainEntityOfPage: r.url,
     name: r.name,
+    alternateName: r.alternateNames?.length ? r.alternateNames : undefined,
     inLanguage: r.inLanguage ?? grammar.lang,
     description: r.description,
     image: r.images?.length ? r.images : undefined,

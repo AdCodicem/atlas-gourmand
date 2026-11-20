@@ -134,7 +134,7 @@ export const pantry: Words<typeof fr> = {
   bread: { name: "bread" },
   "pork-bone": { name: "pork bones" },
   "chicken-carcass": { name: "chicken carcass" },
-  "ramen-noodles": { name: "rāmen noodles" },
+  "ramen-noodles": { name: "ramen noodles" },
   "pork-belly": { name: "pork belly" },
   leek: { name: "leek" },
   nori: { name: "nori sheet" },

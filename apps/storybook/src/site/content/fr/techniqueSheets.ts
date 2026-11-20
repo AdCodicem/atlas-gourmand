@@ -22,7 +22,7 @@ export const techniqueSheets = {
       names: [
         { where: "Chine", gloss: "couper en fils" },
         { where: "Japon", gloss: "la coupe en mille" },
-        { where: "Việt Nam", gloss: "trancher en fils" },
+        { where: "Viêt Nam", gloss: "trancher en fils" },
       ],
       steps: [
         "Coupe le légume en tronçons de 5 cm, puis retire une fine tranche sur un côté pour qu'il tienne à plat.",
@@ -232,7 +232,7 @@ export const techniqueSheets = {
       },
       names: [
         { where: "Japon", gloss: "la coupe fine" },
-        { where: "Việt Nam", gloss: "trancher en lamelles" },
+        { where: "Viêt Nam", gloss: "trancher en lamelles" },
         { where: "Chine", gloss: "couper en tranches" },
       ],
       steps: [
@@ -269,7 +269,7 @@ export const techniqueSheets = {
         alt: "Croquis : une pièce de bœuf, les fibres en lignes, la lame posée en travers",
       },
       names: [
-        { where: "Việt Nam", gloss: "trancher en travers de la fibre" },
+        { where: "Viêt Nam", gloss: "trancher en travers de la fibre" },
         { where: "Espagne", gloss: "contre la fibre" },
       ],
       steps: [
@@ -308,7 +308,7 @@ export const techniqueSheets = {
       },
       names: [
         { where: "Mexique", gloss: "griller jusqu'à noircir, sur le comal" },
-        { where: "Việt Nam", gloss: "torréfier à sec" },
+        { where: "Viêt Nam", gloss: "torréfier à sec" },
         { where: "Thaïlande, Laos", gloss: "torréfier, d'où le khao khua" },
       ],
       steps: [
@@ -348,7 +348,7 @@ export const techniqueSheets = {
       peek: { tool: "une marmite à fond épais", measure: "85 à 95 °C, quelques bulles en surface" },
       sketch: { alt: "Croquis : une marmite vue de côté, quelques bulles qui montent du fond" },
       names: [
-        { where: "Việt Nam", gloss: "mijoter longtemps, les os surtout" },
+        { where: "Viêt Nam", gloss: "mijoter longtemps, les os surtout" },
         { where: "Japon", gloss: "le feu le plus doux" },
       ],
       steps: [
@@ -384,7 +384,7 @@ export const techniqueSheets = {
       },
       sketch: { alt: "Croquis : une écumoire passée à plat sous la surface du bouillon" },
       names: [
-        { where: "Việt Nam", gloss: "enlever la mousse" },
+        { where: "Viêt Nam", gloss: "enlever la mousse" },
         { where: "Japon", gloss: "retirer l'amertume" },
       ],
       steps: [
@@ -421,7 +421,7 @@ export const techniqueSheets = {
       },
       sketch: { alt: "Croquis : un panier à long manche plongé dans une casserole d'eau qui bout" },
       names: [
-        { where: "Việt Nam", gloss: "passer à l'eau bouillante" },
+        { where: "Viêt Nam", gloss: "passer à l'eau bouillante" },
         { where: "Chine", gloss: "blanchir" },
         { where: "Japon", gloss: "givrer : blanchir une viande jusqu'à ce qu'elle pâlisse" },
       ],
@@ -537,7 +537,7 @@ export const techniqueSheets = {
       },
       names: [
         { where: "Thaïlande", gloss: "piler, d'où le som tam" },
-        { where: "Việt Nam", gloss: "piler" },
+        { where: "Viêt Nam", gloss: "piler" },
         { where: "Mexique", gloss: "concasser grossièrement" },
       ],
       steps: [
@@ -582,7 +582,7 @@ export const techniqueSheets = {
         alt: "Croquis : un bocal de vinaigre, les gousses d'ail et les rondelles de piment qui flottent",
       },
       names: [
-        { where: "Việt Nam", gloss: "faire tremper" },
+        { where: "Viêt Nam", gloss: "faire tremper" },
         { where: "Japon", gloss: "faire mariner, confire" },
       ],
       steps: [

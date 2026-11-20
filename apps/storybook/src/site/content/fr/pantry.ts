@@ -128,7 +128,7 @@ export const pantry = {
   bread: { name: "pain" },
   "pork-bone": { name: "os de porc" },
   "chicken-carcass": { name: "carcasse de poulet" },
-  "ramen-noodles": { name: "nouilles de blé pour rāmen" },
+  "ramen-noodles": { name: "nouilles de blé pour ramen" },
   "pork-belly": { name: "poitrine de porc" },
   leek: { name: "poireau" },
   nori: { name: "feuille de nori" },

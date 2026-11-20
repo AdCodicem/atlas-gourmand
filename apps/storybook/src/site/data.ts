@@ -14,6 +14,8 @@ import type {
   Lang,
   Locale,
   MapInk,
+  NativeName,
+  StampPrint,
   StampInk,
   StampShape,
   StoreLayout,
@@ -28,7 +30,7 @@ import { batchesOf, type DataStructures } from "./content/dataTexts";
 export type RecipeTextKey = "title" | "subtitle" | "country" | "region" | "time" | "sketch";
 
 /** A recipe card without its words: the same in every language. */
-export type RecipeStructure = Omit<DemoRecipe, RecipeTextKey | "tags"> & {
+export type RecipeStructure = Omit<DemoRecipe, RecipeTextKey | "tags" | "native" | "stamp"> & {
   tags: Array<Omit<DemoRecipe["tags"][number], "label">>;
 };
 
@@ -48,10 +50,17 @@ export interface DemoRecipe {
   title: string;
   /** BCP 47 language of the title when it isn't French (« vi » for Phở bò, « ko-Latn » for Bibimbap) */
   lang?: string;
-  /** The name in its own script, when that script isn't Latin (« 비빔밥 », « Μουσακάς ») — or its own spelling, under a French name (« Gazpacho ») */
-  native?: string;
-  /** BCP 47 language of `native` */
-  nativeLang?: string;
+  /**
+   * The dish's name in its own language and script, with the romanization of a script that isn't
+   * Latin (`DISH_NAMES`, origins.ts) — the same in every language, written under `title` whenever
+   * the two differ: « 비빔밥 · bibimbap », « Gazpacho » under « Gaspacho »
+   */
+  native?: NativeName;
+  /**
+   * What its stamp prints — the country and the region in their own language and script
+   * (`stampPrint`, origins.ts); `country` and `region` are the reader's names for them
+   */
+  stamp?: StampPrint;
   subtitle: string;
   /** ISO 3166-1 alpha-2 code — the country's identity */
   countryCode: string;
@@ -423,8 +432,6 @@ export const recipeStructures: RecipeStructure[] = [
   {
     id: "mrouzia-tagine",
     slugs: { fr: "tajine-mrouzia", en: "mrouzia-tagine" },
-    native: "المروزية",
-    nativeLang: "ar",
     countryCode: "MA",
     regionId: "fez",
     ink: "green",
@@ -459,8 +466,6 @@ export const recipeStructures: RecipeStructure[] = [
   {
     id: "moussaka",
     slugs: { fr: "moussaka", en: "moussaka" },
-    native: "Μουσακάς",
-    nativeLang: "el",
     countryCode: "GR",
     regionId: "naxos",
     ink: "blue",
@@ -579,8 +584,6 @@ export const recipeStructures: RecipeStructure[] = [
     id: "larb-kai",
     lang: "lo-Latn",
     slugs: { fr: "larb-kai", en: "larb-kai" },
-    native: "ລາບໄກ່",
-    nativeLang: "lo",
     countryCode: "LA",
     regionId: "luang-prabang",
     ink: "rust",
@@ -607,8 +610,6 @@ export const recipeStructures: RecipeStructure[] = [
     id: "som-tam",
     lang: "th-Latn",
     slugs: { fr: "som-tam", en: "som-tam" },
-    native: "ส้มตำ",
-    nativeLang: "th",
     countryCode: "TH",
     regionId: "isan",
     ink: "purple",
@@ -675,8 +676,6 @@ export const recipeStructures: RecipeStructure[] = [
     id: "bibimbap",
     lang: "ko-Latn",
     slugs: { fr: "bibimbap", en: "bibimbap" },
-    native: "비빔밥",
-    nativeLang: "ko",
     countryCode: "KR",
     ink: "red",
     stampShape: "round",
@@ -713,8 +712,6 @@ export const recipeStructures: RecipeStructure[] = [
     id: "dal-tadka",
     lang: "hi-Latn",
     slugs: { fr: "dal-tadka", en: "dal-tadka" },
-    native: "दाल तड़का",
-    nativeLang: "hi",
     countryCode: "IN",
     regionId: "punjab",
     ink: "rust",
@@ -751,8 +748,6 @@ export const recipeStructures: RecipeStructure[] = [
   {
     id: "shakshuka",
     slugs: { fr: "chakchouka", en: "shakshuka" },
-    native: "شكشوكة",
-    nativeLang: "ar",
     countryCode: "TN",
     regionId: "tunis",
     ink: "red",
@@ -893,8 +888,6 @@ export const recipeStructures: RecipeStructure[] = [
   {
     id: "gazpacho",
     slugs: { fr: "gaspacho", en: "gazpacho" },
-    native: "Gazpacho",
-    nativeLang: "es",
     countryCode: "ES",
     regionId: "andalusia",
     ink: "red",
@@ -930,8 +923,6 @@ export const recipeStructures: RecipeStructure[] = [
     id: "shoyu-ramen",
     lang: "ja-Latn",
     slugs: { fr: "shoyu-ramen", en: "shoyu-ramen" },
-    native: "醤油ラーメン",
-    nativeLang: "ja",
     countryCode: "JP",
     regionId: "tokyo",
     ink: "bordeaux",
@@ -966,8 +957,6 @@ export const recipeStructures: RecipeStructure[] = [
   {
     id: "mapo-tofu",
     slugs: { fr: "mapo-tofu", en: "mapo-tofu" },
-    native: "麻婆豆腐",
-    nativeLang: "zh",
     countryCode: "CN",
     regionId: "sichuan",
     ink: "red",
@@ -1038,8 +1027,6 @@ export const recipeStructures: RecipeStructure[] = [
     id: "doro-wat",
     lang: "am-Latn",
     slugs: { fr: "doro-wat", en: "doro-wat" },
-    native: "ዶሮ ወጥ",
-    nativeLang: "am",
     countryCode: "ET",
     regionId: "addis-ababa",
     ink: "bordeaux",
@@ -1126,8 +1113,6 @@ export const recipeStructures: RecipeStructure[] = [
   {
     id: "hummus",
     slugs: { fr: "houmous", en: "hummus" },
-    native: "حمص بطحينة",
-    nativeLang: "ar",
     countryCode: "LB",
     ink: "sepia",
     stampShape: "diamond",
@@ -1153,8 +1138,6 @@ export const recipeStructures: RecipeStructure[] = [
   {
     id: "harira",
     slugs: { fr: "harira", en: "harira" },
-    native: "الحريرة",
-    nativeLang: "ar",
     countryCode: "MA",
     regionId: "marrakesh",
     ink: "green",
@@ -1191,8 +1174,6 @@ export const recipeStructures: RecipeStructure[] = [
     id: "tom-kha-kai",
     lang: "th-Latn",
     slugs: { fr: "tom-kha-kai", en: "tom-kha-kai" },
-    native: "ต้มข่าไก่",
-    nativeLang: "th",
     countryCode: "TH",
     regionId: "bangkok",
     ink: "teal",
@@ -1280,8 +1261,6 @@ export const recipeStructures: RecipeStructure[] = [
   {
     id: "kimchi",
     slugs: { fr: "kimchi", en: "kimchi" },
-    native: "김치",
-    nativeLang: "ko",
     countryCode: "KR",
     regionId: "seoul",
     ink: "red",
@@ -1317,8 +1296,6 @@ export const recipeStructures: RecipeStructure[] = [
     id: "mango-lassi",
     lang: "hi-Latn",
     slugs: { fr: "aam-lassi", en: "aam-lassi" },
-    native: "आम लस्सी",
-    nativeLang: "hi",
     countryCode: "IN",
     ink: "rust",
     stampShape: "round",
@@ -1344,8 +1321,6 @@ export const recipeStructures: RecipeStructure[] = [
     id: "ichigo-daifuku",
     lang: "ja-Latn",
     slugs: { fr: "ichigo-daifuku", en: "ichigo-daifuku" },
-    native: "いちご大福",
-    nativeLang: "ja",
     countryCode: "JP",
     regionId: "kyoto",
     ink: "purple",
@@ -1793,8 +1768,10 @@ export const countryStructures: CountryStructure[] = [
  */
 export interface DemoPlace {
   id: string;
-  /** The dish's name as the map writes it — in its own script when that isn't Latin */
+  /** The reader's name for the dish, in Latin letters */
   label: string;
+  /** The dish's own name, language and script (`DISH_NAMES`) — written under the label */
+  native?: NativeName;
   lat: number;
   lon: number;
   countryCode: string;
@@ -1812,7 +1789,7 @@ export interface DemoPlace {
  * region's id, its ink. The label, the country and the region are each language's
  * (`content/<lang>/places.ts`).
  */
-export type PlaceStructure = Omit<DemoPlace, "label" | "country" | "region">;
+export type PlaceStructure = Omit<DemoPlace, "native" | "label" | "country" | "region">;
 
 export const placeStructures: PlaceStructure[] = [
   {

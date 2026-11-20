@@ -7,8 +7,8 @@ import type { IngredientSheetTexts } from "../ingredientSheetTexts";
  */
 export const ingredientSheets = {
   culantro: {
-    name: "Ngò gai",
-    of: "du ngò gai",
+    name: "Coriandre longue",
+    of: "de la coriandre longue",
     familyLabel: "Apiacées",
     lede: "La coriandre longue. Une herbe d'Amérique tropicale, qui a fini sur le plateau d'herbes du phở.",
     peek: {
@@ -21,7 +21,7 @@ export const ingredientSheets = {
       part: "Feuilles fraîches, cueillies avant la montée en fleurs.",
     },
     names: [
-      { where: "Việt Nam", gloss: "« la coriandre à épines »" },
+      { where: "Viêt Nam", gloss: "« la coriandre à épines »" },
       { where: "Thaïlande", gloss: "« la coriandre des Occidentaux »" },
       { where: "Antilles", gloss: "« le chardon béni »" },
       { where: "Porto Rico" },
@@ -74,7 +74,7 @@ export const ingredientSheets = {
     },
   },
   "thai-basil": {
-    name: "Húng quế",
+    name: "Basilic thaï",
     of: "du basilic thaï",
     familyLabel: "Lamiacées",
     lede: "Le basilic thaï. Des tiges violettes, des fleurs mauves et un parfum d'anis qui tient tête au bouillon chaud.",
@@ -88,7 +88,7 @@ export const ingredientSheets = {
       part: "Feuilles et sommités fraîches.",
     },
     names: [
-      { where: "Việt Nam", gloss: "« le basilic-cannelle »" },
+      { where: "Viêt Nam", gloss: "« le basilic-cannelle »" },
       { where: "Thaïlande" },
       { where: "Taïwan", gloss: "« la pagode à neuf étages »" },
       { where: "France" },
@@ -96,7 +96,7 @@ export const ingredientSheets = {
     areas: { origin: "Origine : Asie du Sud-Est" },
     taste:
       "Anisé, avec une pointe de réglisse et de poivre. Il supporte mieux la chaleur que le basilic méditerranéen.",
-    uses: "Cru sur le plateau du phở dans le Sud du Việt Nam. Jeté à la dernière minute dans les currys et les sautés thaïs.",
+    uses: "Cru sur le plateau du phở dans le Sud du Viêt Nam. Jeté à la dernière minute dans les currys et les sautés thaïs.",
     substitute: "Du basilic commun, plus doux et moins anisé.",
     season:
       "Toute l'année en importation. En France, il pousse en pot l'été, au soleil et au chaud.",
@@ -128,10 +128,10 @@ export const ingredientSheets = {
     recipes: { "pho-bo": "Effeuillé cru dans le bol, à la mode du Sud." },
   },
   cilantro: {
-    name: "Ngò rí",
+    name: "Coriandre",
     of: "de la coriandre",
     familyLabel: "Apiacées",
-    lede: "La coriandre. Au Việt Nam, elle tombe hachée sur le bol de phở avec la ciboule, au Nord comme au Sud.",
+    lede: "La coriandre. Au Viêt Nam, elle tombe hachée sur le bol de phở avec la ciboule, au Nord comme au Sud.",
     peek: { substitute: "le ngò gai, moitié moins", where: "partout, au rayon frais" },
     botany: {
       habit:
@@ -139,8 +139,8 @@ export const ingredientSheets = {
       part: "Feuilles et tiges fraîches. Les racines en Thaïlande, les graines sèches comme épice.",
     },
     names: [
-      { where: "Sud du Việt Nam" },
-      { where: "Nord du Việt Nam" },
+      { where: "Sud du Viêt Nam" },
+      { where: "Nord du Viêt Nam" },
       { where: "Thaïlande" },
       { where: "Pérou" },
       { where: "France" },
@@ -187,10 +187,10 @@ export const ingredientSheets = {
     },
   },
   scallion: {
-    name: "Hành lá",
+    name: "Ciboule",
     of: "de la ciboule",
     familyLabel: "Amaryllidacées",
-    lede: "La ciboule. Pas de bulbe, des feuilles creuses, et une poignée émincée sur presque tous les bols du Việt Nam.",
+    lede: "La ciboule. Pas de bulbe, des feuilles creuses, et une poignée émincée sur presque tous les bols du Viêt Nam.",
     peek: {
       substitute: "la cébette, ou le vert d'un oignon nouveau",
       where: "partout, au rayon frais",
@@ -201,7 +201,7 @@ export const ingredientSheets = {
       part: "Feuilles vertes et base blanche, fraîches.",
     },
     names: [
-      { where: "Việt Nam", gloss: "« l'oignon à feuilles »" },
+      { where: "Viêt Nam", gloss: "« l'oignon à feuilles »" },
       { where: "Hanoï" },
       { where: "Chine" },
       { where: "Japon" },
@@ -209,7 +209,7 @@ export const ingredientSheets = {
     ],
     areas: {
       origin: "Origine : Mongolie, Sibérie, nord-ouest de la Chine",
-      grown: "Cultivée : Chine, Corée, Japon, Việt Nam",
+      grown: "Cultivée : Chine, Corée, Japon, Viêt Nam",
     },
     taste: "Un oignon doux et vert. Le blanc pique un peu, le vert est plus herbacé.",
     uses: "Émincée crue sur le phở. À Hanoï, on sert aussi les blancs entiers à part, juste blanchis.",
@@ -242,7 +242,7 @@ export const ingredientSheets = {
     },
   },
   "star-anise": {
-    name: "Hồi",
+    name: "Anis étoilé",
     of: "de l'anis étoilé",
     familyLabel: "Schisandracées",
     lede: "La badiane. Une étoile à huit branches, cueillie verte dans les montagnes de Lạng Sơn, qui donne au bouillon du phở sa note douce.",
@@ -252,23 +252,23 @@ export const ingredientSheets = {
     },
     botany: {
       habit:
-        "Arbre toujours vert, de 2 à 6 m au Việt Nam. Son fruit est une étoile de six à huit branches, chacune portant une graine.",
+        "Arbre toujours vert, de 2 à 6 m au Viêt Nam. Son fruit est une étoile de six à huit branches, chacune portant une graine.",
       part: "Fruit cueilli avant maturité, séché jusqu'à virer au brun-rouge.",
     },
     names: [
-      { where: "Việt Nam" },
+      { where: "Viêt Nam" },
       { where: "Chine", gloss: "« huit cornes »" },
       { where: "France", gloss: "du persan bādiyān, « anis »" },
       { where: "France" },
     ],
-    areas: { origin: "Origine : Guangxi et nord-est du Việt Nam (Lạng Sơn, Cao Bằng)" },
+    areas: { origin: "Origine : Guangxi et nord-est du Viêt Nam (Lạng Sơn, Cao Bằng)" },
     taste:
       "Anisé, chaud et doux, plus puissant que l'anis vert. Les deux doivent leur goût à la même molécule, l'anéthol.",
     uses: "Grillée à sec puis infusée dans le bouillon du phở. Elle entre aussi dans le cinq-épices chinois.",
     substitute:
       "Des graines d'anis vert ou de fenouil, plus discrètes, enfermées dans une mousseline.",
     season:
-      "Deux récoltes au Việt Nam, en juillet-août et en novembre-décembre. Séchée, on la trouve toute l'année.",
+      "Deux récoltes au Viêt Nam, en juillet-août et en novembre-décembre. Séchée, on la trouve toute l'année.",
     choose:
       "Des étoiles entières, brun-rouge, à huit branches régulières. Achète-la au rayon alimentaire : sa cousine japonaise, Illicium anisatum, est toxique et ne se distingue pas à l'œil une fois sèche.",
     keep: "Un an dans un bocal fermé, à l'abri de la lumière. Moulue, elle s'évente en quelques mois.",
@@ -287,7 +287,7 @@ export const ingredientSheets = {
       offers: [
         { product: "Étoiles entières, 50 g", details: "Expédition sous 48 h" },
         {
-          product: "Sachet de 100 g, origine Việt Nam",
+          product: "Sachet de 100 g, origine Viêt Nam",
           details: "Livraison en Île-de-France sous 24 h",
           note: "beaucoup d'étoiles cassées",
         },
@@ -297,28 +297,28 @@ export const ingredientSheets = {
     recipes: { "pho-bo": "Grillée à sec, elle infuse le bouillon pendant toute la cuisson." },
   },
   "cinnamon-stick": {
-    name: "Quế",
+    name: "Cannelle de Chine",
     of: "de la cannelle de Chine",
     familyLabel: "Lauracées",
-    lede: "La cannelle du Việt Nam. Une écorce épaisse de casse, plus puissante et plus sucrée que la cannelle de Ceylan.",
+    lede: "La cannelle du Viêt Nam. Une écorce épaisse de casse, plus puissante et plus sucrée que la cannelle de Ceylan.",
     peek: {
       substitute: "la cannelle de Ceylan, un peu plus",
       where: "épiceries asiatiques, sous le nom de cassia",
     },
     botany: {
       habit:
-        "Arbre toujours vert, cultivé en plantations dans le nord du Việt Nam. Dans le Centre, une espèce voisine, Cinnamomum loureiroi, donne la quế Trà My.",
+        "Arbre toujours vert, cultivé en plantations dans le nord du Viêt Nam. Dans le Centre, une espèce voisine, Cinnamomum loureiroi, donne la quế Trà My.",
       part: "Écorce séchée, roulée en bâtons épais.",
     },
     names: [
-      { where: "Việt Nam" },
+      { where: "Viêt Nam" },
       { where: "Chine" },
       { where: "Commerce international" },
       { where: "France" },
     ],
     areas: {
       origin: "Origine : Chine du Sud",
-      grown: "Cultivée : nord et centre du Việt Nam (Yên Bái, Quảng Nam, Quảng Ngãi)",
+      grown: "Cultivée : nord et centre du Viêt Nam (Yên Bái, Quảng Nam, Quảng Ngãi)",
     },
     taste:
       "Chaude, sucrée, presque piquante. Bien plus franche que la cannelle de Ceylan, plus fine et florale.",
@@ -357,7 +357,7 @@ export const ingredientSheets = {
     recipes: { "pho-bo": "Un bâton dans le bouillon, avec la badiane." },
   },
   "black-cardamom": {
-    name: "Thảo quả",
+    name: "Cardamome noire",
     of: "de la cardamome noire",
     familyLabel: "Zingibéracées",
     lede: "La cardamome noire du phở. Un gros fruit ridé, séché au feu de bois dans les montagnes du Nord.",
@@ -371,12 +371,12 @@ export const ingredientSheets = {
       part: "Fruit séché au-dessus d'un feu, puis fendu pour ses graines.",
     },
     names: [
-      { where: "Việt Nam" },
+      { where: "Viêt Nam" },
       { where: "Lào Cai" },
       { where: "Chine", gloss: "« fruit d'herbe »" },
       { where: "France" },
     ],
-    areas: { origin: "Origine : Yunnan et hautes terres du nord du Việt Nam" },
+    areas: { origin: "Origine : Yunnan et hautes terres du nord du Viêt Nam" },
     taste:
       "Fumé, résineux, avec une fraîcheur presque mentholée. Rien à voir avec la cardamome verte.",
     uses: "Fendue, grillée à sec, puis plongée dans le bouillon du phở avec [[star-anise|la badiane]] et [[cinnamon-stick|la cannelle]].",
@@ -399,7 +399,7 @@ export const ingredientSheets = {
       offers: [
         { product: "Fruits entiers, 50 g", details: "Livraison en Île-de-France sous 24 h" },
         {
-          product: "Tsaoko du Việt Nam, 30 g",
+          product: "Tsaoko du Viêt Nam, 30 g",
           details: "Expédition sous 48 h",
           note: "fumé à souhait",
         },
@@ -408,8 +408,8 @@ export const ingredientSheets = {
     recipes: { "pho-bo": "Fendue et grillée, elle donne au bouillon sa note fumée." },
   },
   "fish-sauce": {
-    name: "Nước mắm",
-    of: "du nước mắm",
+    name: "Nuoc-mâm",
+    of: "du nuoc-mâm",
     lede: "La sauce de poisson. Des anchois et du sel, rien d'autre, et un an de patience dans des cuves de bois.",
     peek: {
       substitute: "la sauce soja claire, sans poisson",
@@ -418,12 +418,12 @@ export const ingredientSheets = {
     making:
       "Des anchois frais, les cá cơm, sont mêlés à du sel, environ trois parts de poisson pour une de sel. À Phú Quốc, ils fermentent douze à dix-huit mois dans de grandes cuves de bois cerclées de rotin, puis on soutire le jus.",
     names: [
-      { where: "Việt Nam", gloss: "« eau de poisson »" },
+      { where: "Viêt Nam", gloss: "« eau de poisson »" },
       { where: "France" },
       { where: "Thaïlande" },
       { where: "Laos" },
     ],
-    areas: { origin: "Production : côtes du Việt Nam, île de Phú Quốc" },
+    areas: { origin: "Production : côtes du Viêt Nam, île de Phú Quốc" },
     taste: "Salé, profond, très umami. Plus il est riche en azote, moins il paraît salé.",
     uses: "Il sale le bouillon du phở en fin de cuisson et fait la sauce du bún chả. En Thaïlande, on le pile dans le som tam.",
     substitute:

@@ -1,4 +1,5 @@
 import { addToBasket, storeLayout } from "@atlas-gourmand/ui";
+import { DISH_NAMES } from "../origins";
 import type {
   BasketLine,
   Batch,
@@ -185,14 +186,14 @@ export function dressStartingBasket(
 
 /** The geography's words in one language. */
 export interface PlaceTexts {
-  /** Each country's name as the journal writes it, by ISO 3166-1 alpha-2 code (« Việt Nam », "Morocco") */
+  /** Each country's name as the journal writes it, by ISO 3166-1 alpha-2 code in the reader's language (« Viêt Nam », "Vietnam", "Morocco") */
   countries: Record<string, string>;
   /** Each region's name, by `countryCode|regionId` (« VN|hanoi »: « Hanoï », "Hanoi") */
   regions: Record<string, string>;
   /**
-   * Each place's label, by recipe id: the dish's name as the map writes it — in its own script
-   * when that isn't Latin (« Μουσακάς »), else as the language names it (« Tajine mrouzia »,
-   * "Mrouzia tagine")
+   * Each place's label, by recipe id: the reader's name for the dish, in Latin letters (« Tajine
+   * mrouzia », "Mrouzia tagine", « Salade grecque ») — its own name, in its own script, comes from
+   * `DISH_NAMES` (origins.ts) and is written under it
    */
   labels: Record<string, string>;
 }
@@ -227,6 +228,7 @@ export function dressPlaces(structures: PlaceStructure[], texts: PlaceTexts): De
     return {
       ...p,
       label,
+      native: DISH_NAMES[p.id],
       country: countryName(texts, p.countryCode),
       region: regionName(texts, p.countryCode, p.regionId),
     };

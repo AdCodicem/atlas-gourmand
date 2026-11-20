@@ -2,12 +2,12 @@ import type { places as fr } from "../fr/places";
 import type { Words } from "../dataTexts";
 
 /**
- * The passport's countries and the map's places, in English — English names for the countries and
- * the cities that have one, « Việt Nam » as the journal writes it; a dish keeps its own script.
+ * The passport's countries and the map's places, in English — every country and every city by its
+ * English name (Vietnam, Fez); a dish keeps its own script.
  */
 export const places: Words<typeof fr> = {
   countries: {
-    VN: "Việt Nam",
+    VN: "Vietnam",
     MX: "Mexico",
     MA: "Morocco",
     GR: "Greece",
@@ -54,19 +54,19 @@ export const places: Words<typeof fr> = {
     "mole-poblano": "Mole poblano",
     "cochinita-pibil": "Cochinita pibil",
     "mrouzia-tagine": "Mrouzia tagine",
-    moussaka: "Μουσακάς",
-    horiatiki: "Χωριάτικη",
+    moussaka: "Moussaka",
+    horiatiki: "Greek salad",
     ceviche: "Ceviche clásico",
-    "tonkotsu-ramen": "豚骨ラーメン",
-    okonomiyaki: "お好み焼き",
-    "som-tam": "ส้มตำ",
-    manakish: "مناقيش",
-    "doro-wat": "ዶሮ ወጥ",
+    "tonkotsu-ramen": "Tonkotsu ramen",
+    okonomiyaki: "Okonomiyaki",
+    "som-tam": "Som tam",
+    manakish: "Manakish",
+    "doro-wat": "Doro wat",
     "cacio-e-pepe": "Cacio e pepe",
     "ragu-alla-bolognese": "Ragù alla bolognese",
     feijoada: "Feijoada",
     bobotie: "Bobotie",
-    khinkali: "ხინკალი",
+    khinkali: "Khinkali",
     hangi: "Hāngī",
   },
 };
