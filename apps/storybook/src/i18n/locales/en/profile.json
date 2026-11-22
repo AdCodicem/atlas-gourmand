@@ -1,23 +1,209 @@
 {
   "head": {
     "title": "Your travel journal",
-    "since": "explorer since March 2026"
+    "titleNamed": "{{name}}’s journal",
+    "since": "exploring since {{date}}",
+    "device": "on this device",
+    "photo": "passport photo: {{name}}",
+    "photoChange": "change"
   },
+  "pitch": "What you keep here lives on this device only. Create your journal to find it everywhere.",
   "stats": {
     "countries_one": "country stamped",
     "countries_other": "countries stamped",
     "recipes_one": "recipe tasted",
     "recipes_other": "recipes tasted",
+    "labels_one": "label",
+    "labels_other": "labels",
     "lists_one": "shopping list wrapped up",
-    "lists_other": "shopping lists wrapped up"
+    "lists_other": "shopping lists wrapped up",
+    "outOf": "{{n}} of {{of}}"
   },
-  "diets": {
-    "title": "Your diet",
-    "label": "What I don’t eat",
-    "hint": "Every recipe picks the swaps that suit you on its own, and tells you so."
+  "labels": {
+    "latest": "Your latest labels",
+    "all": "All your labels · {{n}} of {{of}}",
+    "none": "Your first label goes on with your first stamp."
+  },
+  "passport": {
+    "title": "Your stamps",
+    "latest": "Latest stamps",
+    "tasted": "tasted on {{date}}",
+    "collected": "Stamps collected",
+    "empty": "Your passport is waiting for its first stamp: you earn it at the foot of a recipe, once it’s cooked."
+  },
+  "favorites": {
+    "title": "Your favorites",
+    "all_one": "The favorite",
+    "all_other": "All {{count}} favorites",
+    "fewer": "Fewer favorites",
+    "empty": "Keep a recipe with its bookmark: it’ll be waiting for you here."
+  },
+  "again": {
+    "title": "To make again soon",
+    "times_one": "cooked {{count}} time",
+    "times_other": "cooked {{count}} times"
+  },
+  "prefs": {
+    "title": "Your preferences",
+    "lede": "Say them once: every recipe, the search and the list follow them.",
+    "saved": "Saved in your journal",
+    "savedDevice": "Saved on this device",
+    "anchors": {
+      "label": "On this page",
+      "food": "Food",
+      "allergy": "Allergies",
+      "kitchen": "Kitchen",
+      "shop": "Shopping",
+      "units": "Measures",
+      "display": "Display"
+    },
+    "food": {
+      "title": "Your food preferences",
+      "why": "Your diet first, then what else you avoid — it all adds up. Every recipe picks the swaps that suit you on its own, and tells you so."
+    },
+    "regime": {
+      "legend": "Your diet",
+      "one": "just one"
+    },
+    "regimes": {
+      "omnivore": {
+        "label": "Omnivore",
+        "hint": "A bit of everything, as the journal writes it."
+      },
+      "pescatarian": {
+        "label": "Pescatarian",
+        "hint": "No meat, no poultry; fish and seafood, yes."
+      },
+      "vegetarian": {
+        "label": "Vegetarian",
+        "hint": "No meat, no fish; eggs and dairy, yes."
+      },
+      "vegan": {
+        "label": "Vegan",
+        "hint": "Nothing from an animal: no milk, no egg, no honey."
+      }
+    },
+    "avoid": {
+      "legend": "What else you avoid",
+      "many": "as many as you like",
+      "included": "included",
+      "includedNote": "“Included”: what your diet already leaves out. Choosing it again changes nothing."
+    },
+    "avoids": {
+      "no-red-meat": "No red meat",
+      "no-pork": "No pork",
+      "no-alcohol": "No alcohol",
+      "no-poultry": "No poultry",
+      "no-offal": "No offal",
+      "no-fish": "No fish",
+      "no-seafood": "No seafood",
+      "no-milk": "No milk",
+      "no-gluten": "No gluten",
+      "no-alliums": "No garlic or onion",
+      "no-coriander": "No cilantro",
+      "no-mushroom": "No mushrooms"
+    },
+    "summary": {
+      "none": "Your recipes open as the journal writes them.",
+      "some": "Your recipes open without {{list}}."
+    },
+    "words": {
+      "no-red-meat": "red meat",
+      "no-pork": "pork",
+      "no-alcohol": "alcohol",
+      "no-poultry": "poultry",
+      "no-offal": "offal",
+      "no-fish": "fish",
+      "no-seafood": "seafood",
+      "no-milk": "milk",
+      "no-gluten": "gluten",
+      "garlic": "garlic",
+      "onion": "onion",
+      "no-coriander": "cilantro",
+      "no-mushroom": "mushrooms"
+    },
+    "allergy": {
+      "title": "What makes you ill",
+      "why": "Your allergies. Stronger than a choice: a recipe that can’t do without one is flagged in red, and the search leaves it out from the start.",
+      "label": "Your allergies",
+      "note": "The fourteen allergens EU labeling requires. The journal flags, it doesn’t guarantee: always read the package."
+    },
+    "allergens": {
+      "no-sesame": "Sesame",
+      "no-peanut": "Peanut",
+      "no-nuts": "Tree nuts",
+      "no-celery": "Celery",
+      "no-shellfish": "Crustaceans",
+      "no-molluscs": "Mollusks",
+      "no-fish": "Fish",
+      "no-milk": "Milk",
+      "no-egg": "Egg",
+      "no-gluten": "Gluten",
+      "no-soy": "Soy",
+      "no-mustard": "Mustard",
+      "no-lupin": "Lupin",
+      "no-sulphites": "Sulfites"
+    },
+    "kitchen": {
+      "title": "Your kitchen",
+      "why": "How many servings each recipe opens with — you can always change it on the page — and the oven you turn on."
+    },
+    "servings": {
+      "legend": "Your servings",
+      "recipe": "As the recipe writes it",
+      "recipeHint": "Each recipe opens with the journal’s number of servings.",
+      "mine": "A number of your own",
+      "count_one": "{{count}} person",
+      "count_other": "{{count}} people",
+      "fewer": "One serving fewer",
+      "more": "One serving more"
+    },
+    "oven": {
+      "legend": "Your oven",
+      "fan": "Convection",
+      "fanHint": "The recipes’ temperatures, and the converter’s, are given 20 °C lower: “180 °C” becomes “160 °C, convection”.",
+      "conventional": "Conventional",
+      "conventionalHint": "Top and bottom heat: the temperatures stay the journal’s."
+    },
+    "shop": {
+      "title": "Your shopping",
+      "why": "The store your list opens in. Its aisles stay arranged the way you left them.",
+      "legend": "Your store"
+    },
+    "units": {
+      "title": "Measures and seasons",
+      "why": "The recipes stay metric. The converter offers your measures first, and “In season” follows your hemisphere.",
+      "legend": "The measures you also read"
+    },
+    "systems": {
+      "fr": {
+        "label": "Traditional French",
+        "examples": "“1 verre à moutarde”, “1 pot de yaourt”, “1 tasse à café”, “1 bol”, “th. 6”"
+      },
+      "us": {
+        "label": "American",
+        "examples": "“1 US cup”, “2 US tbsp”, “1 stick” of butter, “8 US fl oz”, “1 lb”, “350 °F”"
+      },
+      "uk": {
+        "label": "British",
+        "examples": "“1 UK pint”, “10 UK fl oz”, “4 oz”, “1 lb”, “gas mark 4”"
+      },
+      "au": {
+        "label": "Australian",
+        "examples": "“1 metric cup” of 250 ml, “1 Australian tbsp” of 20 ml"
+      }
+    },
+    "hemisphere": {
+      "legend": "Your hemisphere",
+      "north": "North",
+      "northHint": "summer in July",
+      "south": "South",
+      "southHint": "summer in January"
+    }
   },
   "display": {
     "title": "Your display",
+    "why": "The header’s switch turns them all on; here, one at a time. What your system already asks for stays ticked.",
     "bySystem": "{{hint}} Your system already asks for it.",
     "highContrast": {
       "label": "Stronger contrast",
@@ -35,13 +221,5 @@
       "label": "Readable handwriting",
       "hint": "Handwritten notes switch to print."
     }
-  },
-  "passport": {
-    "latest": "Latest stamps",
-    "tasted": "tasted on {{date}}",
-    "collected": "Stamps collected"
-  },
-  "again": {
-    "title": "To make again soon"
   }
 }

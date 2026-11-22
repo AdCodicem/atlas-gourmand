@@ -3,5 +3,9 @@
     "label": "{{country}} stamp",
     "labelRegion": "{{country}} stamp, {{region}}",
     "number": "No. {{number}}"
+  },
+  "luggageLabel": {
+    "placeholder": "[label: {{name}}]",
+    "progress": "{{n}} of {{of}}"
   }
 }

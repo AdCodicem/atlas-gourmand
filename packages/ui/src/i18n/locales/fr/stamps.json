@@ -3,5 +3,9 @@
     "label": "Tampon {{country}}",
     "labelRegion": "Tampon {{country}}, {{region}}",
     "number": "N° {{number}}"
+  },
+  "luggageLabel": {
+    "placeholder": "[étiquette : {{name}}]",
+    "progress": "{{n}} sur {{of}}"
   }
 }

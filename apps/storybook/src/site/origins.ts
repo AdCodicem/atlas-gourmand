@@ -43,6 +43,7 @@ export const STAMP_COUNTRIES: Record<string, StampCountry> = {
   NG: { name: "Nigeria", lang: "en" },
   NZ: { name: "New Zealand", lang: "en", alt: "Aotearoa", altLang: "mi" },
   PE: { name: "Perú", lang: "es", alt: "Piruw", altLang: "qu" },
+  PF: { name: "Polynésie française", lang: "fr", alt: "Pōrīnetia Farāni", altLang: "ty" },
   PR: { name: "Puerto Rico", lang: "es" },
   PT: { name: "Portugal", lang: "pt" },
   TH: { name: "ประเทศไทย", lang: "th", alt: "Thailand", altLang: "en" },
@@ -90,6 +91,7 @@ export const STAMP_REGIONS: Record<string, { name: string; lang: string }> = {
   "san-juan": { name: "San Juan", lang: "es" },
   seoul: { name: "서울", lang: "ko" },
   sichuan: { name: "四川", lang: "zh-Hans" },
+  tahiti: { name: "Tahiti", lang: "ty" },
   tbilisi: { name: "თბილისი", lang: "ka" },
   texas: { name: "Texas", lang: "en" },
   tokyo: { name: "東京", lang: "ja" },
@@ -156,6 +158,7 @@ export const DISH_NAMES: Record<string, NativeName> = {
   "mango-lassi": { name: "आम लस्सी", lang: "hi", romanized: "ām lassī" },
   "ichigo-daifuku": { name: "いちご大福", lang: "ja", romanized: "ichigo daifuku" },
   "chili-con-carne": { name: "Chili con carne", lang: "es" },
+  "poisson-cru": { name: "ʻIa ota", lang: "ty" },
   // The map's other dishes — places the journal went to, without a recipe yet.
   "banh-mi": { name: "Bánh mì", lang: "vi" },
   "cochinita-pibil": { name: "Cochinita pibil", lang: "es" },

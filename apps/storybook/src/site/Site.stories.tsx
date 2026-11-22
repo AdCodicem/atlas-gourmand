@@ -1,6 +1,22 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { App } from "./App";
+import type { AuthState } from "./auth";
+import { contentOf } from "./content";
+import { demoAuthState } from "./demoAccount";
+
+/**
+ * What the browser would keep, held in memory for a story: the demo account (Lou, since March, six
+ * countries, eight labels), signed in until `expires` — or nobody signed in.
+ */
+function demoStorage(expires?: string): AuthState {
+  const c = contentOf("fr");
+  const layouts = Object.fromEntries(c.stores.map((st) => [st.layout.id, st.layout]));
+  const state = demoAuthState(c.startingBasket, layouts);
+  return expires ? { ...state, session: { accountId: "demo-lou", expires } } : state;
+}
+const SIGNED_IN = "2099-01-01T00:00:00.000Z";
+const RAN_OUT = "2000-01-01T00:00:00.000Z";
 
 const meta: Meta<typeof App> = {
   title: "Site/Mockup",
@@ -23,7 +39,13 @@ const meta: Meta<typeof App> = {
     docs: {
       description: {
         component:
-          "Interactive mockup of the site — Home, Recipe (Phở bò), Map, Explore, Search, Conversions, Profile. " +
+          "Interactive mockup of the site — Home, Recipe (Phở bò), Map, Explore, Search, Conversions, the journal " +
+          "(its page, its labels, the preferences, the account) and the sign-in pages. " +
+          "The journal's icon sits beside the basket at every width: without an account everything works on the " +
+          "device; the fake account service (`auth.ts`, memory and `localStorage`) opens the demo account — « Remplir " +
+          "avec le compte de démo » on the sign-in page — and a sign-in merges the device's journal into it without a " +
+          "question. Labels are computed from the journal's history; one earned during the visit sticks at the foot " +
+          "of the page. The stories below open on a page with the browser's storage held in memory. " +
           "In-memory navigation through the shared Header (burger menu below 1024px). " +
           "Layout in `site.module.css`: mobile-first, switching at 480 / 768 / 1024 / 1280. " +
           "The Map screen drives `AtlasMap` (the list under the map follows the zoom level); Home shows " +
@@ -46,6 +68,83 @@ export default meta;
 type Story = StoryObj<typeof App>;
 
 export const Mockup: Story = {};
+
+export const Journal: Story = {
+  name: "Journal, signed in",
+  args: { storage: demoStorage(SIGNED_IN), start: { screen: "profile" } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The demo account's journal: the passport photo's placeholder stapled to the page, real numbers counted " +
+          "from its history, the last three labels, the stamps, the favorites, the recipes cooked most. A label not " +
+          "seen yet put a dot on the header's icon; this page has shown it.",
+      },
+    },
+  },
+};
+
+export const Labels: Story = {
+  args: { storage: demoStorage(SIGNED_IN), start: { screen: "labels" } },
+};
+
+export const LabelPublicPage: Story = {
+  name: "A label's public page",
+  args: { storage: demoStorage(), start: { screen: "label", id: "golden-pestle" } },
+};
+
+export const Preferences: Story = {
+  name: "Preferences, without an account",
+  args: { storage: demoStorage(), start: { screen: "preferences" } },
+};
+
+export const Account: Story = {
+  args: { storage: demoStorage(SIGNED_IN), start: { screen: "account" } },
+};
+
+export const SignIn: Story = {
+  name: "Sign in",
+  args: { storage: demoStorage(), start: { screen: "signin" } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A wrong pair gets one message, never which of the two; the demo account then opens the journal — the " +
+          "device's journal merged into it, the page the reader came from opened again.",
+      },
+    },
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    await step("A wrong pair is said, without saying which", async () => {
+      await userEvent.type(canvas.getByLabelText("Adresse e-mail"), "lou@example.com");
+      await userEvent.type(canvas.getByLabelText("Mot de passe"), "pas-le-bon-mot");
+      await userEvent.click(canvas.getByRole("button", { name: "Se connecter" }));
+      await expect(await canvas.findByRole("alert")).toHaveTextContent("ne vont pas ensemble");
+    });
+    await step("The demo account opens the journal", async () => {
+      await userEvent.click(canvas.getByRole("button", { name: "Remplir avec le compte de démo" }));
+      await userEvent.click(canvas.getByRole("button", { name: "Se connecter" }));
+      await expect(
+        await canvas.findByRole("heading", { level: 1, name: "Le carnet de Lou" }),
+      ).toBeInTheDocument();
+    });
+  },
+};
+
+export const SessionExpired: Story = {
+  name: "Session expired",
+  args: { storage: demoStorage(RAN_OUT), start: { screen: "recipe", id: "pho-bo" } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The session ran out while the reader was away: the sign-in page says so, and signing in goes back to " +
+          "the recipe they were reading.",
+      },
+    },
+  },
+};
 
 /** The visible one among the elements a query found — the header shows the menu or the burger. */
 const shown = <T extends HTMLElement>(els: T[]) => els.find((el) => el.checkVisibility())!;

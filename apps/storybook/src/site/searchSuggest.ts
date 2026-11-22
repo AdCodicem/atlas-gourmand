@@ -13,6 +13,7 @@ import {
   shownNativeName,
 } from "@atlas-gourmand/ui";
 import type { DemoRecipe } from "./data";
+import { useJournal } from "./journalContext";
 import { useContent } from "./content";
 import type { SearchContent } from "./content/searchTexts";
 import {
@@ -61,10 +62,11 @@ export function searchLists(content: SearchContent): SearchLists {
 /** The reader's context and the facets built on it — the Search screen's and the header's. */
 export function useSearchFacets(isCooked: (id: string) => boolean) {
   const { recipes } = useContent();
+  const { hemisphere } = useJournal().prefs;
   const ctx: SearchContext = useMemo(() => {
     const tasted = new Set(recipes.filter((r) => isCooked(r.id)).map((r) => r.countryCode));
-    return { isCooked, tasted, season: currentSeason() };
-  }, [isCooked, recipes]);
+    return { isCooked, tasted, season: currentSeason(new Date(), hemisphere) };
+  }, [isCooked, recipes, hemisphere]);
   const facets = useMemo(() => searchFacets(ctx), [ctx]);
   return { ctx, facets };
 }

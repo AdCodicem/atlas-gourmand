@@ -22,6 +22,8 @@
     "swap": "{{alternative}} plutôt que {{original}}",
     "asWritten": "Voir la recette du carnet, sans adaptation",
     "conflict": "Pas adaptable à ton profil : {{diets}}",
+    "allergy_one": "Contient un de tes allergènes : {{allergens}}.",
+    "allergy_other": "Contient {{count}} de tes allergènes : {{allergens}}.",
     "nothingReplaces": "Rien ne remplace ici {{names}}.",
     "nor_one": "{{first}} ni {{last}}",
     "nor_other": "{{first}} ni {{last}}",
@@ -39,5 +41,8 @@
   },
   "trail": {
     "home": "Accueil"
+  },
+  "oven": {
+    "fan": "{{c}} °C, chaleur tournante"
   }
 }

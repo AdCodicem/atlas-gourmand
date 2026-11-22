@@ -174,6 +174,7 @@ export {
   groupUnits,
   isMeasureUnit,
   measureGroups,
+  measureGroupOf,
   measureLabel,
   measureName,
   parseQty,
@@ -234,6 +235,12 @@ export {
   type FilterChipOption,
 } from "./components/explore/FilterChips";
 export { ExplorerBadge, type ExplorerBadgeProps } from "./components/explore/ExplorerBadge";
+export {
+  LuggageLabel,
+  type LuggageLabelProps,
+  type LuggageLabelShape,
+} from "./components/stamps/LuggageLabel";
+export { BookmarkButton, type BookmarkButtonProps } from "./components/recipe/BookmarkButton";
 export { ShoppingList, type ShoppingListProps } from "./components/explore/ShoppingList";
 export { BasketButton, type BasketButtonProps } from "./components/explore/BasketButton";
 export { BasketDrawer, type BasketDrawerProps } from "./components/explore/BasketDrawer";
@@ -301,6 +308,7 @@ export {
 } from "./components/explore/AddressBook";
 export {
   addToBasket,
+  mergeBaskets,
   removeFromBasket,
   formatLine,
   relabelBasket,

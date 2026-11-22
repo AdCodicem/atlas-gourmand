@@ -7,8 +7,10 @@ import {
   measureName,
   UnitConverter,
   type Grammar,
+  type MeasureGroup,
   type MeasureUnit,
 } from "@atlas-gourmand/ui";
+import type { MeasureSystem } from "./journal";
 import { useGrammar } from "../i18n";
 import { useContent } from "./content";
 import s from "./site.module.css";
@@ -124,7 +126,26 @@ function Memo({
   );
 }
 
-export function Conversions() {
+/** The profile's measure systems, as the converter files them. */
+const GROUP_OF: Record<MeasureSystem, MeasureGroup> = {
+  fr: "traditional",
+  us: "us",
+  uk: "uk",
+  au: "au",
+};
+
+export function Conversions({
+  fan = false,
+  measures = [],
+  onConvert,
+}: {
+  /** The reader's oven is a fan oven: the converter opens with « Chaleur tournante » ticked */
+  fan?: boolean;
+  /** The measures the reader reads: the converter lists them first */
+  measures?: readonly MeasureSystem[];
+  /** A conversion was made — the journal counts the systems used (« Changeur de mesures ») */
+  onConvert?: (from: string, to: string) => void;
+} = {}) {
   const { t } = useTranslation("conversions");
   const { pantry, lang } = useContent();
   const grammar = useGrammar();
@@ -141,7 +162,15 @@ export function Conversions() {
       </header>
 
       <div className={s.convertLayout}>
-        <UnitConverter pantry={pantry} defaultFood="wheat-flour" defaultTo="l" titleAs="h2" />
+        <UnitConverter
+          pantry={pantry}
+          defaultFood="wheat-flour"
+          defaultTo="l"
+          titleAs="h2"
+          defaultFan={fan}
+          firstGroups={measures.map((m) => GROUP_OF[m])}
+          onConvert={onConvert}
+        />
         <Card dashed tilt={-1} className={s.convertTip}>
           <span className={s.tip}>{t("tip")}</span>
         </Card>

@@ -2,6 +2,7 @@ import { createContext, forwardRef, useContext, type MouseEvent } from "react";
 import { LANGS, type Lang, type LinkComponent, type LinkProps } from "@atlas-gourmand/ui";
 import { useLang } from "../i18n";
 import { recipeStructures } from "./data";
+import { labelStructures } from "./labels";
 import {
   ingredientSheetStructures,
   techniqueSheetStructures,
@@ -29,13 +30,18 @@ export type Route =
   | { screen: "recipe" | "cook"; id: string }
   /** Without a view: the index, on the tab last read — the menu's entry */
   | { screen: "encyclopedia"; view?: EncyclopediaView }
-  | { screen: Exclude<ScreenId, "recipe" | "cook" | "encyclopedia"> };
+  /** A label's public page — the same for everyone, nothing personal on it */
+  | { screen: "label"; id: string }
+  | { screen: PlainScreen };
 
-type PlainScreen = Exclude<ScreenId, "recipe" | "cook" | "encyclopedia">;
+type PlainScreen = Exclude<ScreenId, "recipe" | "cook" | "encyclopedia" | "label">;
 
 /** The words of a language's addresses. */
 interface PathWords {
+  /** A plain screen's path — one segment or two (« carnet/preferences ») */
   screens: Record<PlainScreen, string>;
+  /** Where the labels' public pages live */
+  label: string;
   recipes: string;
   cook: string;
   encyclopedia: string;
@@ -53,8 +59,16 @@ const PATHS: Record<Lang, PathWords> = {
       search: "recherche",
       convert: "conversions",
       profile: "carnet",
+      preferences: "carnet/preferences",
+      account: "carnet/compte",
+      labels: "carnet/etiquettes",
+      signin: "connexion",
+      forgot: "connexion/mot-de-passe",
+      reset: "connexion/nouveau-mot-de-passe",
+      signup: "inscription",
       shopping: "courses",
     },
+    label: "etiquettes",
     recipes: "recettes",
     cook: "en-cuisine",
     encyclopedia: "encyclopedie",
@@ -69,8 +83,16 @@ const PATHS: Record<Lang, PathWords> = {
       search: "search",
       convert: "conversions",
       profile: "journal",
+      preferences: "journal/preferences",
+      account: "journal/account",
+      labels: "journal/labels",
+      signin: "sign-in",
+      forgot: "sign-in/password",
+      reset: "sign-in/new-password",
+      signup: "sign-up",
       shopping: "shopping",
     },
+    label: "labels",
     recipes: "recipes",
     cook: "cook",
     encyclopedia: "encyclopedia",
@@ -107,6 +129,10 @@ export function hrefOf(route: Route, lang: Lang): string {
       return `${base}${w.encyclopedia}/${w.tabs[tab]}${slug ? `/${slug}` : ""}${
         slug && section === "buy" ? `#${w.buy}` : ""
       }`;
+    }
+    case "label": {
+      const slug = labelStructures.find((l) => l.id === route.id)?.slugs[lang] ?? route.id;
+      return `${base}${w.label}/${slug}`;
     }
     default:
       return base + w.screens[route.screen];
@@ -147,8 +173,13 @@ function pageOf(segments: string[], hash: string, lang: Lang): Route | undefined
       view: { tab, item, ...(item && hash === `#${w.buy}` ? { section: "buy" } : null) },
     };
   }
-  const screen = (Object.keys(w.screens) as PlainScreen[]).find((k) => w.screens[k] === first);
-  return screen && !second ? { screen } : undefined;
+  if (first === w.label && second && !third) {
+    const id = labelStructures.find((l) => l.slugs[lang] === second)?.id;
+    return id ? { screen: "label", id } : undefined;
+  }
+  const path = segments.join("/");
+  const screen = (Object.keys(w.screens) as PlainScreen[]).find((k) => w.screens[k] === path);
+  return screen ? { screen } : undefined;
 }
 
 /** The reader's link maker: a page's address in the language being read. */

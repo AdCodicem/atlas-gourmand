@@ -9,6 +9,7 @@ import {
 } from "@atlas-gourmand/ui";
 import {
   countryZone,
+  pantryStructures,
   type Ahead,
   type Cooking,
   type Course,
@@ -83,6 +84,11 @@ export const searchStructures = {
       "no-soy",
       "no-sesame",
       "no-celery",
+      // read from the key ingredients' `breaks`, not entered by hand (`BREAKS_ONLY`)
+      "no-molluscs",
+      "no-mustard",
+      "no-lupin",
+      "no-sulphites",
     ],
     spice: ["0", "1", "2"],
     cooking: ["raw", "simmered", "baked", "grilled", "sauteed", "fried", "steamed", "boiled"],
@@ -185,10 +191,19 @@ export const PANEL_FACETS: Record<PanelId, string[]> = {
   journal: ["journal"],
 };
 
-/** The season it is, in the northern hemisphere — where the journal's kitchen stands. */
-export function currentSeason(d = new Date()): Season {
+/** The season it is in the reader's hemisphere — the northern one, where the journal's kitchen stands, by default. */
+export function currentSeason(d = new Date(), hemisphere: "north" | "south" = "north"): Season {
   const m = d.getMonth();
-  return m < 2 || m === 11 ? "winter" : m < 5 ? "spring" : m < 8 ? "summer" : "autumn";
+  const north: Season =
+    m < 2 || m === 11 ? "winter" : m < 5 ? "spring" : m < 8 ? "summer" : "autumn";
+  if (hemisphere === "north") return north;
+  const opposite: Record<Season, Season> = {
+    winter: "summer",
+    spring: "autumn",
+    summer: "winter",
+    autumn: "spring",
+  };
+  return opposite[north];
 }
 
 /* ===== Places: zone › country › region ===== */
@@ -293,6 +308,14 @@ const ALLERGEN_OF: Record<string, string> = {
   "no-celery": "celery",
 };
 
+/**
+ * The allergies a card doesn't enter by hand: they are read from its key ingredients — what the
+ * pantry says each one breaks — so the profile's fourteen allergens are all filters.
+ */
+const BREAKS_ONLY = new Set(["no-molluscs", "no-mustard", "no-lupin", "no-sulphites"]);
+const breaksAllergy = (r: DemoRecipe, key: string) =>
+  r.facets.ingredients.some((ref) => pantryStructures[ref]?.breaks?.includes(key));
+
 export function searchFacets(ctx: SearchContext): FacetDef<DemoRecipe>[] {
   return [
     { id: "course", match: (r, v) => r.facets.courses.includes(v as never) },
@@ -315,6 +338,7 @@ export function searchFacets(ctx: SearchContext): FacetDef<DemoRecipe>[] {
         if (v === "vegetarian") return r.facets.diet === "vegetarian" || r.facets.diet === "vegan";
         if (v === "vegan") return r.facets.diet === "vegan";
         if (v === "no-pork") return !r.facets.pork;
+        if (BREAKS_ONLY.has(v)) return !breaksAllergy(r, v);
         return !r.facets.allergens.includes(ALLERGEN_OF[v] as never);
       },
     },

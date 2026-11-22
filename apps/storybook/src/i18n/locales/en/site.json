@@ -11,7 +11,6 @@
     "explore": "Explore",
     "encyclopedia": "The encyclopedia",
     "convert": "Conversions",
-    "profile": "Your journal",
     "advancedSearch": "Advanced search"
   },
   "search": {
@@ -38,7 +37,14 @@
     "search": "Search",
     "convert": "Conversions",
     "profile": "Your journal",
-    "shopping": "Shopping"
+    "shopping": "Shopping",
+    "preferences": "Your preferences",
+    "account": "Your account",
+    "labels": "Your labels",
+    "signin": "Sign in",
+    "forgot": "Forgot your password",
+    "reset": "New password",
+    "signup": "Create your journal"
   },
   "peek": {
     "ingredientHeading": "Encyclopedia · {{category}}",
@@ -56,6 +62,8 @@
     "time": "Time",
     "timeThenRest": "{{time}}, then {{rest}}",
     "inside": "What’s in it",
-    "keeps": "Keeps"
+    "keeps": "Keeps",
+    "allergy_one": "Contains one of your allergens: {{allergens}}.",
+    "allergy_other": "Contains {{count}} of your allergens: {{allergens}}."
   }
 }

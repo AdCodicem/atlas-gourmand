@@ -1,0 +1,182 @@
+{
+  "providers": {
+    "google": "Google",
+    "apple": "Apple"
+  },
+  "menu": {
+    "label": "Ton carnet",
+    "button": "Ton carnet",
+    "buttonNamed": "Ton carnet, {{name}}",
+    "buttonNew_one": "Ton carnet, {{count}} nouvelle étiquette",
+    "buttonNew_other": "Ton carnet, {{count}} nouvelles étiquettes",
+    "buttonNamedNew_one": "Ton carnet, {{name}}, {{count}} nouvelle étiquette",
+    "buttonNamedNew_other": "Ton carnet, {{name}}, {{count}} nouvelles étiquettes",
+    "journal": "Ton carnet",
+    "prefs": "Tes préférences",
+    "account": "Ton compte",
+    "signOut": "Se déconnecter",
+    "new_one": "{{count}} nouvelle",
+    "new_other": "{{count}} nouvelles",
+    "pitch": "Ton carnet vit sur cet appareil. Garde-le sur tous tes appareils, et ne perds plus un tampon.",
+    "signIn": "Se connecter",
+    "signUp": "Créer ton carnet",
+    "close": "Fermer le menu du carnet"
+  },
+  "tabs": {
+    "label": "Ton carnet",
+    "journal": "Carnet",
+    "prefs": "Préférences",
+    "account": "Compte"
+  },
+  "fields": {
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "show": "Afficher le mot de passe",
+    "hide": "Masquer le mot de passe",
+    "name": "Ton prénom ou ton pseudo",
+    "nameHint": "Le carnet t'appellera ainsi. Personne d'autre ne le voit.",
+    "passwordLeft_one": "Au moins {{min}} caractères — encore {{count}}. Une phrase marche bien : « trois-graines-de-cumin ».",
+    "passwordLeft_other": "Au moins {{min}} caractères — encore {{count}}. Une phrase marche bien : « trois-graines-de-cumin ».",
+    "passwordOk": "Assez long"
+  },
+  "errors": {
+    "credentials": "Cette adresse et ce mot de passe ne vont pas ensemble. Vérifie-les, ou reçois un lien pour en choisir un autre.",
+    "email-invalid": "Cette adresse ne ressemble pas à une adresse e-mail.",
+    "email-taken": "Un carnet existe déjà à cette adresse. <0>Te connecter ?</0>",
+    "name-missing": "Écris ton prénom ou un pseudo.",
+    "password-short": "Au moins {{min}} caractères.",
+    "link-expired": "Ce lien a déjà servi ou n'est plus valable.",
+    "last-method": "Il te faut au moins un moyen d'ouvrir ton carnet : choisis d'abord un mot de passe."
+  },
+  "or": "ou avec ton adresse",
+  "continueWith": "Continuer avec {{provider}}",
+  "providerName": "Explorateur",
+  "signIn": {
+    "title": "Retrouve ton carnet",
+    "lede": "Tes tampons, tes étiquettes et ta liste t'attendent.",
+    "expired": "Ta session a pris fin. Reconnecte-toi : tu reviendras là où tu étais.",
+    "forgot": "Mot de passe oublié ?",
+    "submit": "Se connecter",
+    "noAccount": "Pas encore de carnet ? <0>Crée le tien</0>",
+    "demo": "Maquette : le service est simulé.",
+    "demoFill": "Remplir avec le compte de démo",
+    "keepsTitle": "Ce que ton carnet garde",
+    "keeps": {
+      "stamps": "tes tampons, datés",
+      "labels": "tes étiquettes de voyage",
+      "favorites": "tes favoris et tes choix sur chaque recette",
+      "list": "ta liste et tes rayons, magasin par magasin",
+      "diet": "ce que tu ne manges pas, et ce qui te rend malade"
+    },
+    "keepsNote": "Sans compte, tout marche aussi — mais seulement sur cet appareil."
+  },
+  "signUp": {
+    "title": "Crée ton carnet",
+    "lede": "Ce que tu as déjà tamponné sur cet appareil y entre tout de suite.",
+    "submit": "Créer ton carnet",
+    "terms": "En créant ton carnet, tu acceptes les conditions du site et sa politique de confidentialité.",
+    "haveAccount": "Déjà un carnet ? <0>Connecte-toi</0>"
+  },
+  "forgot": {
+    "title": "Mot de passe oublié",
+    "text": "Donne l'adresse de ton carnet : on t'envoie un lien pour en choisir un nouveau.",
+    "submit": "Recevoir le lien",
+    "back": "Revenir à la connexion",
+    "sentTitle": "Regarde ta boîte",
+    "sent": "Si un carnet existe à <0>{{email}}</0>, le lien y est. Il sert une fois, pendant une heure.",
+    "resend": "Rien reçu ? Regarde les indésirables, ou renvoie le lien.",
+    "resendButton": "Renvoyer le lien",
+    "demo": "Maquette : le lien n'est pas envoyé, il est ici.",
+    "demoOpen": "Suivre le lien reçu"
+  },
+  "reset": {
+    "title": "Un nouveau mot de passe",
+    "label": "Nouveau mot de passe",
+    "submit": "Enregistrer et ouvrir mon carnet",
+    "expiredTitle": "Lien expiré ou déjà servi",
+    "expired": "Ce lien a déjà servi ou n'est plus valable. Demande-en un autre : il arrive en une minute.",
+    "again": "Recevoir un nouveau lien"
+  },
+  "banners": {
+    "verify": "Confirme ton adresse : un lien est parti vers <0>{{email}}</0>. En attendant, ton carnet marche déjà.",
+    "verifyResend": "Renvoyer le lien",
+    "verifyDemo": "Confirmer l'adresse (maquette)",
+    "verifyChange": "Changer d'adresse",
+    "welcome": "Bienvenue, {{name}}.",
+    "merged": "Bienvenue, {{name}}. Ce que tu avais sur cet appareil a rejoint ton carnet : {{what}}. Tes préférences sont celles de ton compte.",
+    "stamps_one": "{{count}} tampon",
+    "stamps_other": "{{count}} tampons",
+    "labels_one": "{{count}} étiquette",
+    "labels_other": "{{count}} étiquettes",
+    "lines_one": "{{count}} ligne ajoutée à ta liste",
+    "lines_other": "{{count}} lignes ajoutées à ta liste",
+    "signedOut": "Session fermée. Ton carnet t'attend sur ton compte.",
+    "deleted": "Ton compte est supprimé.",
+    "close": "Fermer"
+  },
+  "page": {
+    "title": "Ton compte",
+    "signedOut": "Ton compte, c'est ton carnet sur tous tes appareils. Sur celui-ci, il marche déjà sans.",
+    "who": {
+      "title": "Qui tient ce carnet",
+      "why": "Ce que le carnet sait de toi. Rien de tout cela n'est public.",
+      "photoAdd": "Ajouter une photo",
+      "photoChange": "Changer la photo",
+      "photoRemove": "Retirer",
+      "photo": "photo d'identité : {{name}}",
+      "since": "Explorateur depuis le <0>{{date}}</0>. Sans photo, l'en-tête montre ton initiale."
+    },
+    "connect": {
+      "title": "Te connecter",
+      "why": "Ton adresse, ton mot de passe, et les comptes qui ouvrent ton carnet.",
+      "verified": "vérifiée",
+      "pending": "à confirmer",
+      "emailNote": "La nouvelle adresse ne remplace l'ancienne qu'une fois confirmée.",
+      "newEmail": "Nouvelle adresse e-mail",
+      "password": "Mot de passe",
+      "passwordChanged": "Changé le {{date}}.",
+      "passwordNone": "Pas encore de mot de passe.",
+      "newPassword": "Nouveau mot de passe",
+      "change": "Changer",
+      "choose": "Choisir",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "linked": "lié",
+      "unlinked": "Pas lié",
+      "link": "Lier",
+      "unlink": "Délier",
+      "note": "Il reste toujours au moins un moyen d'ouvrir ton carnet : un compte entré par Google seul choisit d'abord un mot de passe avant de délier Google."
+    },
+    "data": {
+      "title": "Tes données",
+      "why": "Tout ce que ton carnet garde, à emporter.",
+      "export": "Exporter ton carnet",
+      "exportHint": "Un fichier JSON : tampons, étiquettes, favoris, choix par recette, préférences, liste et magasins.",
+      "download": "Télécharger"
+    },
+    "delete": {
+      "title": "Supprimer ton compte",
+      "why": "Définitif. Le compte et ce qu'il garde disparaissent de nos serveurs.",
+      "button": "Supprimer mon compte",
+      "dialogTitle": "Supprimer le carnet de {{name}} ?",
+      "dialogText": "{{what}} quittent nos serveurs. On ne pourra pas les retrouver.",
+      "dialogEmpty": "Ton compte quitte nos serveurs. On ne pourra pas le retrouver.",
+      "stamps_one": "{{count}} tampon",
+      "stamps_other": "{{count}} tampons",
+      "labels_one": "{{count}} étiquette",
+      "labels_other": "{{count}} étiquettes",
+      "favorites_one": "{{count}} favori",
+      "favorites_other": "{{count}} favoris",
+      "here": "Et sur cet appareil ?",
+      "keep": "Garder une copie ici",
+      "keepHint": "Le carnet continue sans compte, sur ce seul appareil.",
+      "wipe": "Tout effacer aussi ici",
+      "wipeHint": "Le site repart d'une page blanche.",
+      "confirmLabel": "Écris « {{word}} » pour confirmer",
+      "word": "supprimer",
+      "cancel": "Garder mon compte",
+      "confirm": "Supprimer définitivement",
+      "close": "Fermer"
+    }
+  }
+}

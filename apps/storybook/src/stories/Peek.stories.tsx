@@ -348,3 +348,21 @@ export const Cards: StoryObj<typeof PeekCard> = {
     </div>
   ),
 };
+
+export const WithAnAllergen: StoryObj<typeof PeekCard> = {
+  name: "With one of the reader's allergens",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`warning`: what the reader must see first — one of the allergens they declared in what the card names. " +
+          "A red line under the header, before the picture; the site writes it from the profile.",
+      },
+    },
+  },
+  render: () => (
+    <div style={cards}>
+      <PeekCard {...DAM_TOI} warning="Contient un de tes allergènes : sulfites." />
+    </div>
+  ),
+};

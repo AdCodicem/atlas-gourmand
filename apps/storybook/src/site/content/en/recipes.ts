@@ -334,6 +334,15 @@ export const recipes: Record<keyof typeof fr, RecipeCardText> = {
     sketch: "pot of chili",
     tags: [],
   },
+  "poisson-cru": {
+    title: "Tahitian raw fish",
+    subtitle: "Raw white fish cured in lime juice, drowned in coconut milk and crunchy vegetables",
+    country: "French Polynesia",
+    region: "Tahiti",
+    time: "30 min",
+    sketch: "bowl of raw fish",
+    tags: [],
+  },
 };
 
 /** What the dish photos show, in English — every photo the French journal describes. */

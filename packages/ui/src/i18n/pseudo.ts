@@ -5,7 +5,7 @@
  * longer language breaks now rather than in German later.
  *
  * Interpolations (`{{count}}`), nesting (`$t(…)`), tags (`<b>`) and the journal's marks
- * (`[[ref|words]]`, `{{ref|words}}` — only their words are changed) are left alone.
+ * (`[[ref|words]]`, `{{ref|words}}` — only their words are changed; `[[oven:180]]` whole) are left alone.
  */
 
 /** The pseudo-locale's language code: a private-use region on French, so it falls back to French. */
@@ -20,7 +20,8 @@ const ACCENTED: Record<string, string> = {
 }; // prettier-ignore
 
 /** What must survive untouched: interpolations, nestings, tags, and a mark's ref. */
-const PROTECTED = /(\{\{[^}|]+\}\}|\$t\([^)]*\)|<[^>]+>|\[\[[^\]|]+\||\{\{[a-z0-9-]+\|)/g;
+const PROTECTED =
+  /(\[\[oven:\d+\]\]|\{\{[^}|]+\}\}|\$t\([^)]*\)|<[^>]+>|\[\[[^\]|]+\||\{\{[a-z0-9-]+\|)/g;
 
 const mirror = (text: string) => text.replace(/[a-zA-Z]/g, (c) => ACCENTED[c] ?? c);
 

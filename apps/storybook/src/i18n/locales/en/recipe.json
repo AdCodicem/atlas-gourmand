@@ -22,6 +22,8 @@
     "swap": "{{alternative}} instead of {{original}}",
     "asWritten": "See the journal’s recipe, as written",
     "conflict": "Can’t be adapted to your profile: {{diets}}",
+    "allergy_one": "Contains one of your allergens: {{allergens}}.",
+    "allergy_other": "Contains {{count}} of your allergens: {{allergens}}.",
     "nothingReplaces": "Nothing here stands in for {{names}}.",
     "nor_one": "{{first}} or {{last}}",
     "nor_other": "{{first}}, or {{last}}",
@@ -39,5 +41,8 @@
   },
   "trail": {
     "home": "Home"
+  },
+  "oven": {
+    "fan": "{{c}} °C, convection"
   }
 }

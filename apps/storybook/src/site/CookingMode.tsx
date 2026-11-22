@@ -55,7 +55,7 @@ import { useGrammar } from "../i18n";
 import { useContent } from "./content";
 import type { CookedStamp } from "./data";
 import { adaptRecipe, type CookCut, type RecipePage } from "./recipePages";
-import { plain } from "./peeks";
+import { plain, useOvenWords } from "./peeks";
 import { useMedia } from "./useMedia";
 import s from "./site.module.css";
 
@@ -194,6 +194,8 @@ export function CookingMode({
   const { t } = useTranslation("cook");
   const content = useContent();
   const grammar = useGrammar();
+  // The temperatures written for the cook's oven.
+  const ovenSay = useOvenWords();
   const card = content.recipes.find((r) => r.id === recipeId);
   const title = card?.title ?? "";
   const page = content.recipePages[recipeId];
@@ -580,7 +582,7 @@ export function CookingMode({
                 )}
                 {open && (
                   <>
-                    <p className={s.cookText}>{plain(step.body)}</p>
+                    <p className={s.cookText}>{plain(step.body, ovenSay)}</p>
                     {uses.length > 0 && (
                       <div className={s.cookUses}>
                         <span className={s.cookUsesLabel}>{t("step.uses")}</span>

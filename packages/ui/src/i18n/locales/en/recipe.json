@@ -57,6 +57,9 @@
     "placeholder": "[sketch: {{note}}]",
     "cooked": "done!"
   },
+  "bookmarkButton": {
+    "label": "Keep as a favorite"
+  },
   "recipeMention": {
     "placeholder": "[sketch: {{note}}]"
   },

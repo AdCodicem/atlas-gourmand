@@ -17,6 +17,7 @@ import type { ScreenId } from "./Header";
 import { useHref } from "./routes";
 import { homeStructuredData, StructuredData } from "./seo";
 import { stampPrint } from "./origins";
+import { useFavoriteProps } from "./journalContext";
 import s from "./site.module.css";
 
 export function Home({
@@ -29,6 +30,7 @@ export function Home({
   const { t } = useTranslation("home");
   const { countries, places, recipes, locale } = useContent();
   const href = useHref();
+  const favoriteOf = useFavoriteProps();
   /** A country of the passport, by its code — its name and its region in the reader's words. */
   const passport = (cc: string): DemoCountry =>
     countries.find((c) => c.countryCode === cc) ?? {
@@ -109,6 +111,7 @@ export function Home({
                   cooked={isCooked(r.id)}
                   timeIcon={<Icon icon={IconClock} size={14} />}
                   href={href({ screen: "recipe", id: r.id })}
+                  {...favoriteOf(r.id)}
                 />
               ))}
           </div>

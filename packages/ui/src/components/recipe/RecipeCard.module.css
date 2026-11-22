@@ -81,6 +81,21 @@
   transform: rotate(calc(-4deg * var(--tilt-scale, 1)));
   pointer-events: none;
 }
+/* With a bookmark: the card and its ribbon side by side in one box, the ribbon over the picture. */
+.holder {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.holder > .rcard {
+  flex: 1;
+}
+.bookmark {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+}
 .stamp {
   position: absolute;
   right: 10px;

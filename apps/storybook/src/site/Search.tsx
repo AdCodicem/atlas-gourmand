@@ -63,6 +63,7 @@ import {
 } from "./searchModel";
 import { searchLists, suggestionGroups, useSearchFacets } from "./searchSuggest";
 import { useMedia } from "./useMedia";
+import { useFavoriteProps } from "./journalContext";
 import s from "./site.module.css";
 
 /** The sign of what each sort orders by. */
@@ -104,6 +105,7 @@ export function Search({
   const values = search.values;
   const lists = searchLists(content);
   const href = useHref();
+  const favoriteOf = useFavoriteProps();
   const sayRecipes = (count: number) => t("count.recipes", { count });
   const title = (id: PanelId) => panelTitle(id, content);
   const wide = useMedia("(min-width: 1024px)");
@@ -719,6 +721,7 @@ export function Search({
                     meta={<CardMeta r={r} />}
                     href={href({ screen: "recipe", id: r.id })}
                     seed={r.id}
+                    {...favoriteOf(r.id)}
                   />
                   {kids.length > 0 && (
                     <div className={s.familyFold}>

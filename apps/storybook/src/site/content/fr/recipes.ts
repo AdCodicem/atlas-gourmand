@@ -332,6 +332,15 @@ export const recipes = {
     sketch: "cocotte de chili",
     tags: [],
   },
+  "poisson-cru": {
+    title: "Poisson cru à la tahitienne",
+    subtitle: "Poisson blanc cru mariné au citron vert, noyé de lait de coco et de crudités",
+    country: "Polynésie française",
+    region: "Tahiti",
+    time: "30 min",
+    sketch: "bol de poisson cru",
+    tags: [],
+  },
 } satisfies RecipeTexts;
 
 /** What the dish photos show, in French — by recipe id, for the recipes that have one. */

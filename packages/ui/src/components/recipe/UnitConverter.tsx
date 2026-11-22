@@ -1,4 +1,4 @@
-import { useId, useState, type CSSProperties } from "react";
+import { useEffect, useId, useState, type CSSProperties } from "react";
 import { useUiTranslation } from "../../i18n/i18n";
 import { Checkbox } from "../core/Checkbox";
 import { Input } from "../core/Input";
@@ -13,6 +13,7 @@ import {
   targetUnits,
   writeQty,
   type Conversion,
+  type MeasureGroup,
   type MeasureUnit,
 } from "./conversion";
 import type { Foodstuff, Pantry } from "./scaling";
@@ -41,6 +42,12 @@ export interface UnitConverterProps {
   title?: string;
   /** The title's heading level, to fit the page's outline — default `h3` */
   titleAs?: "h2" | "h3" | "h4";
+  /** « Chaleur tournante » ticked on first render — the reader's oven */
+  defaultFan?: boolean;
+  /** The systems the reader reads, listed right after the metric units and the spoons */
+  firstGroups?: readonly MeasureGroup[];
+  /** A conversion was made between these two units — once per pair, as it shows */
+  onConvert?: (from: string, to: string) => void;
   style?: CSSProperties;
 }
 
@@ -59,6 +66,9 @@ export function UnitConverter({
   defaultFood = "",
   title,
   titleAs: Title = "h3",
+  defaultFan = false,
+  firstGroups,
+  onConvert,
   style,
 }: UnitConverterProps) {
   const { t, lang, grammar } = useUiTranslation();
@@ -74,7 +84,7 @@ export function UnitConverter({
       ? defaultTo
       : fallbackTo(from, pantry[defaultFood]),
   );
-  const [fan, setFan] = useState(false);
+  const [fan, setFan] = useState(defaultFan);
   const resultId = useId();
 
   /** « Farine de blé »: a list entry takes sentence case, the catalog keeps its lowercase. */
@@ -90,7 +100,7 @@ export function UnitConverter({
   // One section per system or country — ounces and pounds under both the US and the UK —,
   // then the foodstuff's own measures under its name.
   const options = (codes: string[]) => [
-    ...groupUnits(codes, grammar).flatMap(([group, list]) =>
+    ...groupUnits(codes, grammar, firstGroups).flatMap(([group, list]) =>
       list.map((code) => ({
         value: code,
         label: sentence(resolveUnit(code, undefined, grammar)!.name),
@@ -137,6 +147,13 @@ export function UnitConverter({
       : qty === undefined
         ? { ok: false, reason: "invalid" }
         : convert(qty, from, to, { food, fan }, grammar);
+
+  // The page hears of a conversion once it shows, once per pair of units.
+  const ok = !!result?.ok;
+  useEffect(() => {
+    if (ok) onConvert?.(from, to);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the callback changes every render; the pair is what counts
+  }, [ok, from, to]);
 
   // What was typed, read back: « 100 g de farine de blé », « th. 6 ».
   const typed = writeQty(text, grammar);

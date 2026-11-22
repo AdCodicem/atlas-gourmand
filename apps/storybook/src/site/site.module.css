@@ -1195,6 +1195,9 @@
 }
 .recipeCook {
   margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 /* ===== The family: a line under the lead, vignettes at the foot ===== */
@@ -1362,6 +1365,15 @@
 }
 .dietNote[data-kind="conflict"] {
   background: var(--visa-rust-soft);
+}
+/* An allergy: stronger than a choice, said in red. */
+.dietNote[data-kind="allergy"] {
+  background: var(--visa-red-soft);
+  border: 1px solid color-mix(in oklch, var(--visa-red) 40%, var(--visa-red-soft));
+}
+.dietNote[data-kind="allergy"] .dietNoteSign,
+.dietNote[data-kind="allergy"] .dietNoteTitle {
+  color: var(--visa-red-text);
 }
 .dietNote p {
   margin: 0;
@@ -3368,4 +3380,1299 @@ button.cookStepHead {
     outline: 3px solid Highlight;
     outline-offset: -3px;
   }
+}
+
+/* ===== The journal: its icon, its pages, its labels ================ */
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.eyebrow {
+  font: 600 var(--text-caption) var(--font-body);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* The journal's icon, beside the basket at every width. */
+.journalMenuWrap {
+  position: relative;
+}
+.journalButton {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--hit-target);
+  height: var(--hit-target);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-body);
+  cursor: pointer;
+}
+.journalButton:hover,
+.journalButtonOn {
+  background: var(--surface-inset);
+}
+.journalButton:focus-visible,
+.journalMenuItem:focus-visible,
+.journalTab:focus-visible,
+.prefsAnchor:focus-visible,
+.prefsChip:focus-visible,
+.trunkButton:focus-visible,
+.bannerClose:focus-visible,
+.authEye:focus-visible,
+.authSmallLink:focus-visible,
+.moreLink:focus-visible,
+.linkButton:focus-visible,
+.linkButtonGhost:focus-visible,
+.linkButtonPrimary:focus-visible,
+.dangerButton:focus-visible,
+.accountDialogClose:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .journalButtonOn {
+    outline: 2px solid Highlight;
+  }
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1.5px solid var(--visa-blue);
+  background: var(--visa-blue-soft);
+  color: var(--visa-blue-text);
+  font: 600 14px var(--font-display);
+  object-fit: cover;
+  overflow: hidden;
+}
+.avatarLg {
+  width: 44px;
+  height: 44px;
+  font-size: 20px;
+}
+.journalDot {
+  position: absolute;
+  top: 7px;
+  right: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--surface-page);
+}
+/* The menu: a sheet of paper from the bottom on a phone, a card under the icon from 1024. */
+.journalMenu {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 30;
+  padding: 10px 12px 24px;
+  background: var(--surface-card);
+  border-top: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: 0 -8px 24px rgba(43, 38, 32, 0.12);
+}
+.journalMenu[hidden] {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .journalMenu {
+    position: absolute;
+    inset: calc(100% + 6px) 0 auto auto;
+    width: 300px;
+    padding: 8px;
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lift);
+  }
+}
+.journalMenuHead {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 10px 14px;
+  border-bottom: var(--border-dashed);
+  margin-bottom: 6px;
+}
+.journalMenuName {
+  font: 600 16px var(--font-display);
+}
+.journalMenuMail {
+  font-size: var(--text-body-sm);
+  color: var(--text-muted);
+}
+.journalMenuList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.journalMenuItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  font: 500 var(--text-body-md) var(--font-body);
+  color: var(--text-body);
+  text-decoration: none;
+  cursor: pointer;
+}
+.journalMenuItem:hover {
+  background: var(--surface-inset);
+}
+.journalMenuCount {
+  margin-left: auto;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--visa-red-soft);
+  color: var(--visa-red-text);
+  font: 600 12px var(--font-body);
+}
+.journalMenuSep {
+  margin: 6px 4px;
+  border-top: var(--border-dashed);
+}
+.journalMenuPitch {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 10px 6px;
+}
+.journalMenuPitch p {
+  margin: 0 0 4px;
+  font: italic 15px/1.45 var(--font-display);
+  color: var(--text-secondary);
+}
+
+/* Links dressed as buttons: a page never goes somewhere through a <button>. */
+.linkButton,
+.linkButtonGhost,
+.linkButtonPrimary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-md);
+  font: 600 var(--text-body-md) var(--font-body);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.linkButton {
+  background: var(--surface-card);
+  color: var(--text-body);
+  border: 1.5px solid var(--border-ink);
+}
+.linkButton:hover {
+  background: var(--surface-inset);
+}
+.linkButtonGhost {
+  background: transparent;
+  color: var(--text-secondary);
+}
+.linkButtonGhost:hover {
+  background: var(--surface-inset);
+  color: var(--text-body);
+}
+.linkButtonPrimary {
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+.linkButtonPrimary:hover {
+  background: var(--accent-hover);
+}
+.moreLink {
+  padding: 4px 0;
+  border: none;
+  background: none;
+  font: 600 var(--text-body-md) var(--font-body);
+  color: var(--visa-blue-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.dangerButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1.5px solid var(--visa-red);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  font: 600 var(--text-body-md) var(--font-body);
+  color: var(--visa-red-text);
+  cursor: pointer;
+}
+.dangerButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* The banners under the header, and inside the pages. */
+.accountBanners {
+  display: grid;
+  gap: 8px;
+  padding-top: 16px;
+}
+.accountBanner {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-soft);
+  background: var(--surface-card);
+  font: var(--text-body-sm) / 1.5 var(--font-body);
+}
+.accountBanner > svg {
+  flex: none;
+  margin-top: 1px;
+}
+.accountBanner p {
+  margin: 0;
+}
+.accountBanner[data-kind="info"] {
+  background: var(--visa-blue-soft);
+  border-color: color-mix(in oklch, var(--visa-blue) 35%, var(--visa-blue-soft));
+}
+.accountBanner[data-kind="info"] > svg {
+  color: var(--visa-blue-text);
+}
+.accountBanner[data-kind="done"] {
+  background: var(--visa-green-soft);
+  border-color: color-mix(in oklch, var(--visa-green) 35%, var(--visa-green-soft));
+}
+.accountBanner[data-kind="done"] > svg {
+  color: var(--visa-green-text);
+}
+.accountBanner[data-kind="error"] {
+  background: var(--visa-red-soft);
+  border-color: color-mix(in oklch, var(--visa-red) 40%, var(--visa-red-soft));
+}
+.accountBanner[data-kind="error"] > svg {
+  color: var(--visa-red-text);
+}
+.accountBannerBody {
+  flex: 1;
+  min-width: 0;
+}
+.accountBannerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin-top: 10px;
+}
+.bannerClose {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin: -8px -8px -8px 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.bannerClose:hover {
+  background: var(--surface-inset);
+}
+
+/* The journal's head: the passport photo stapled to the page, the title, the day it began. */
+.journalHead {
+  display: flex;
+  gap: 20px;
+  align-items: flex-end;
+  padding-block: 28px 8px;
+}
+@media (min-width: 768px) {
+  .journalHead {
+    gap: 32px;
+    padding-block: 40px 12px;
+  }
+}
+.journalHeadText {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 6px;
+  min-width: 0;
+}
+.passportPhoto {
+  position: relative;
+  flex: none;
+  width: clamp(96px, 22vw, 132px);
+  padding: 7px 7px 24px;
+  background: var(--paper-0);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-card);
+  transform: rotate(calc(-2.5deg * var(--tilt-scale, 1)));
+}
+.passportPhoto img,
+.passportPhotoPh {
+  display: block;
+  width: 100%;
+  aspect-ratio: 35 / 45;
+  object-fit: cover;
+}
+.passportPhotoPh {
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  box-sizing: border-box;
+  background: repeating-linear-gradient(-45deg, var(--paper-2) 0 6px, var(--paper-1) 6px 12px);
+  font: 11px/1.3 var(--font-body);
+  color: var(--text-muted);
+  text-align: center;
+}
+/* The staple through the photo's top edge: steel, a pasted object's material. */
+.staple {
+  position: absolute;
+  top: -4px;
+  left: 24%;
+  width: 32px;
+  height: 8px;
+  border: 2px solid #8a8478;
+  border-bottom: 0;
+  border-radius: 2px 2px 0 0;
+}
+.passportPhotoLink {
+  position: absolute;
+  inset: auto 0 2px;
+  text-align: center;
+  font: 15px var(--font-hand);
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.passportPhotoLink:hover {
+  color: var(--text-body);
+  text-decoration: underline;
+}
+.statOf {
+  font-size: 0.6em;
+  color: var(--text-muted);
+}
+
+/* Carnet · Préférences · Compte */
+.journalTabs {
+  display: flex;
+  gap: 4px;
+  margin: 12px 0 24px;
+  border-bottom: var(--border-dashed);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.journalTab {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  margin-bottom: -1.5px;
+  border-bottom: 2.5px solid transparent;
+  font: 500 var(--text-body-md) var(--font-body);
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+.journalTab:hover {
+  color: var(--text-body);
+}
+.journalTabOn {
+  border-bottom-color: var(--ink-900);
+  color: var(--text-body);
+  font-weight: 600;
+}
+@media (forced-colors: active) {
+  .journalTabOn {
+    border-bottom-color: CanvasText;
+  }
+}
+.journalSection {
+  margin-top: 36px;
+}
+.journalSectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.journalEmpty {
+  margin: 0;
+  font: italic 16px/1.5 var(--font-display);
+  color: var(--text-secondary);
+}
+.trioGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+@media (min-width: 480px) {
+  .trioGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .trioGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.cookedTimes {
+  font: 17px var(--font-hand);
+  color: var(--visa-red-text);
+}
+
+/* A label and its handwritten date, as the journal shows them. */
+.labelShelf {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  gap: 24px 32px;
+  padding: 28px 20px;
+}
+.labelFigure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+.labelCaption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+.labelName {
+  font: 600 14px/1.2 var(--font-display);
+  color: var(--text-body);
+  text-align: center;
+}
+.labelHand {
+  font: 16px/1.15 var(--font-hand);
+  color: var(--text-muted);
+  text-align: center;
+}
+.labelHandBig {
+  margin: 0;
+  font: 20px/1.2 var(--font-hand);
+  color: var(--ink-700);
+}
+
+/* « Tes étiquettes »: the trunk, and the label up close beside it. */
+.labelsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding-block: 12px 24px;
+}
+.labelsLayout {
+  display: grid;
+  gap: 28px;
+  padding-bottom: 56px;
+}
+@media (min-width: 1024px) {
+  .labelsLayout {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
+  }
+}
+.trunk {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 28px 16px;
+  margin: 0;
+  padding: 24px 16px;
+  list-style: none;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  background: var(--surface-inset);
+}
+.trunkSlot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.trunkButton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 100%;
+  min-height: 130px;
+  padding: 6px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  cursor: pointer;
+}
+.trunkButton[aria-pressed="true"] {
+  background: var(--surface-card);
+  box-shadow: inset 0 0 0 1.5px var(--line-ink);
+}
+@media (forced-colors: active) {
+  .trunkButton[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+}
+.labelDetail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 28px 22px;
+  text-align: center;
+}
+.labelDetail p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+@media (min-width: 1024px) {
+  .labelDetail {
+    position: sticky;
+    top: calc(var(--ag-header-h) + 16px);
+  }
+}
+.labelDetailTitle {
+  font: 600 var(--text-h3) var(--font-display);
+}
+.labelProgress {
+  font-weight: 600;
+}
+.labelShare {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+.labelCopied {
+  font: 16px var(--font-hand);
+  color: var(--visa-green-text);
+}
+/* A label's public page: the same for everyone. */
+.labelPublic {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  max-width: 720px;
+  padding-block: 40px 56px;
+  text-align: center;
+}
+.labelPublicRecipes {
+  width: 100%;
+  display: grid;
+  gap: 12px;
+  text-align: left;
+}
+/* The toast: a label just earned, stuck at the foot of the page. */
+.labelToast {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 12px 12px 14px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lift);
+  animation: labelToastIn 400ms var(--ease-out) both;
+}
+@media (min-width: 768px) {
+  .labelToast {
+    right: auto;
+    left: 32px;
+    bottom: 28px;
+    width: 460px;
+  }
+}
+@keyframes labelToastIn {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .labelToast {
+    animation: none;
+  }
+}
+:root[data-motion="reduce"] .labelToast {
+  animation: none;
+}
+.labelToastText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.labelToastTitle {
+  font: 600 17px var(--font-display);
+}
+
+/* « Tes préférences » and « Ton compte »: a section is its title and why, then its settings. */
+.prefsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding-block: 28px 4px;
+}
+@media (min-width: 768px) {
+  .prefsHead {
+    padding-block: 40px 8px;
+  }
+}
+.savedNote {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-body-sm);
+  color: var(--visa-green-text);
+}
+/* The page's anchors: they stay under the header as the page scrolls (a phone's long page). */
+.prefsAnchors {
+  position: sticky;
+  top: var(--ag-header-h);
+  z-index: 5;
+  display: flex;
+  gap: 6px;
+  margin: -12px calc(-1 * var(--container-pad)) 0;
+  padding: 10px var(--container-pad);
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--surface-page);
+  border-bottom: var(--border-dashed);
+}
+.prefsAnchor {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-soft);
+  background: var(--surface-card);
+  font: 500 var(--text-body-sm) var(--font-body);
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+.prefsAnchor:hover {
+  color: var(--text-body);
+  border-color: var(--line-ink);
+}
+@media (pointer: coarse) {
+  .prefsAnchor {
+    position: relative;
+  }
+  .prefsAnchor::after {
+    content: "";
+    position: absolute;
+    inset: -6px 0;
+  }
+}
+.prefsSection {
+  display: grid;
+  gap: 14px;
+  padding-block: 28px;
+  border-top: var(--border-dashed);
+  scroll-margin-top: calc(var(--ag-header-h) + 60px);
+}
+.prefsSection:first-of-type {
+  border-top: 0;
+}
+@media (min-width: 1024px) {
+  .prefsSection {
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 40px;
+    padding-block: 32px;
+  }
+}
+.prefsTitle {
+  font: 600 21px/1.2 var(--font-display);
+}
+.prefsWhy {
+  margin: 8px 0 0;
+  font-size: var(--text-body-sm);
+  color: var(--text-secondary);
+}
+.prefsBody {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+.prefsSet {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.prefsLegend {
+  margin-bottom: 10px;
+  padding: 0;
+  font: 600 var(--text-body-sm) var(--font-body);
+  color: var(--text-body);
+}
+.prefsLegendHint {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.prefsCards {
+  display: grid;
+  gap: 8px;
+}
+@media (min-width: 768px) {
+  .prefsCards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 760px;
+  }
+}
+.prefsCard,
+.prefsRadio {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border: 1.5px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  font: var(--text-body-md) / 1.4 var(--font-body);
+  color: var(--text-body);
+  cursor: pointer;
+}
+.prefsCard[data-on],
+.prefsRadio[data-on] {
+  border-color: var(--line-ink);
+  box-shadow: inset 0 0 0 1px var(--line-ink);
+}
+.prefsCard:has(input:focus-visible),
+.prefsRadio:has(input:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.prefsCard input,
+.prefsRadio input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  accent-color: var(--ink-900);
+}
+.prefsCard input {
+  position: absolute;
+  opacity: 0;
+}
+.prefsCardSign {
+  display: inline-flex;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+}
+.prefsCardSign svg {
+  width: 100%;
+  height: 100%;
+}
+.prefsCardTitle {
+  display: block;
+  font-weight: 600;
+}
+.prefsCardHint {
+  display: block;
+  font-size: var(--text-body-sm);
+  color: var(--text-muted);
+}
+@media (forced-colors: active) {
+  .prefsCard[data-on],
+  .prefsRadio[data-on] {
+    outline: 2px solid Highlight;
+  }
+}
+.prefsRadios {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 640px;
+}
+.prefsRadiosDuo {
+  flex-direction: row;
+  max-width: 520px;
+}
+.prefsRadiosDuo > * {
+  flex: 1;
+}
+/* The label covers its whole card: a press anywhere picks the choice. */
+.prefsChoiceLabel {
+  flex: 1;
+  cursor: pointer;
+}
+.prefsChoiceLabel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.prefsRadio:has(.stepper) {
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  cursor: default;
+}
+.stepper {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  border: var(--border-frame);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  overflow: hidden;
+}
+.stepper button {
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: none;
+  font: 600 20px var(--font-body);
+  color: var(--text-body);
+  cursor: pointer;
+}
+.stepper button:disabled {
+  color: var(--text-faint);
+  cursor: not-allowed;
+}
+.stepper button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: -2px;
+}
+.stepper output {
+  min-width: 112px;
+  text-align: center;
+  font: 600 16px var(--font-display);
+}
+.prefsChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.prefsChip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-soft);
+  background: var(--surface-card);
+  font: 500 14px var(--font-body);
+  color: var(--text-body);
+  cursor: pointer;
+}
+@media (pointer: coarse) {
+  .prefsChip::after {
+    content: "";
+    position: absolute;
+    inset: -5px 0;
+  }
+}
+.prefsChip[data-state="on"] {
+  background: var(--ink-900);
+  border-color: var(--ink-900);
+  color: var(--text-on-ink);
+}
+.prefsChip[data-state="danger"] {
+  background: var(--visa-red-text);
+  border-color: var(--visa-red-text);
+  color: var(--text-on-accent);
+}
+.prefsChip[data-state="implied"] {
+  background: var(--surface-inset);
+  border-style: dashed;
+  border-color: var(--ink-300);
+  color: var(--text-secondary);
+  cursor: default;
+}
+@media (forced-colors: active) {
+  .prefsChip[data-state="on"],
+  .prefsChip[data-state="danger"] {
+    outline: 2px solid Highlight;
+  }
+}
+.prefsChipSign {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+}
+.prefsChipSign svg {
+  width: 100%;
+  height: 100%;
+}
+.prefsIncluded {
+  margin-left: 2px;
+  font: 600 10.5px var(--font-body);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.prefsSummary {
+  margin: 0;
+  font: 19px/1.3 var(--font-hand);
+  color: var(--text-body);
+}
+.prefsNote {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  color: var(--text-muted);
+}
+.prefsBoxes {
+  display: grid;
+  gap: 14px;
+}
+@media (min-width: 768px) {
+  .prefsBoxes {
+    max-width: 760px;
+  }
+}
+
+/* The sign-in pages: the form, and the note pasted beside it. */
+.authPage {
+  display: grid;
+  gap: 32px;
+  padding-block: 28px 56px;
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .authPage {
+    grid-template-columns: minmax(0, 460px) minmax(0, 420px);
+    gap: 72px;
+    padding-block: 56px 64px;
+  }
+}
+.authCard {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: clamp(20px, 5vw, 36px);
+}
+.authCard p {
+  margin: 0;
+}
+.authProviders,
+.authForm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.authForm {
+  gap: 16px;
+}
+.authOr {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--text-body-sm);
+  color: var(--text-muted);
+}
+.authOr::before,
+.authOr::after {
+  content: "";
+  flex: 1;
+  border-top: var(--border-dashed);
+}
+.authField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.authLabel {
+  font: 600 var(--text-body-sm) var(--font-body);
+  color: var(--text-body);
+}
+.authInput {
+  width: 100%;
+  height: 46px;
+  padding: 0 12px;
+  border: var(--border-frame);
+  border-radius: var(--radius-sm);
+  background: var(--surface-card);
+  font: var(--text-body-md) var(--font-body);
+  color: var(--text-body);
+  box-sizing: border-box;
+}
+.authInput:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 1px;
+}
+.authInput[aria-invalid="true"] {
+  border: 2px solid var(--visa-red);
+}
+.authPassword {
+  position: relative;
+}
+.authPassword .authInput {
+  padding-right: 48px;
+}
+.authEye {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.authHint {
+  font-size: var(--text-body-sm);
+  color: var(--text-muted);
+}
+.authOk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-body-sm);
+  color: var(--visa-green-text);
+}
+.authError {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  font: 500 var(--text-body-sm) var(--font-body);
+  color: var(--visa-red-text);
+}
+.authError svg {
+  flex: none;
+  margin-top: 2px;
+}
+.authSmallLink {
+  align-self: flex-start;
+  padding: 2px 0;
+  border: none;
+  background: none;
+  font: 500 var(--text-body-sm) var(--font-body);
+  color: var(--visa-blue-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.authSmallLink:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+.authFoot {
+  text-align: center;
+  font-size: var(--text-body-sm);
+  color: var(--text-secondary);
+}
+.authDemo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+  padding-top: 12px;
+  border-top: var(--border-dashed);
+  font-size: var(--text-body-sm);
+  color: var(--text-muted);
+}
+.authKeeps {
+  max-width: 420px;
+  padding: 28px 30px 30px;
+}
+.authKeepsList {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  font: 20px/1.3 var(--font-hand);
+  color: var(--text-body);
+}
+.authKeepsList li::before {
+  content: "\2014\00a0";
+}
+.authKeepsNote {
+  margin: 14px 0 0;
+  font-size: var(--text-body-sm);
+  color: var(--text-muted);
+}
+
+/* « Ton compte » */
+.accountPitch {
+  display: grid;
+  gap: 4px;
+  max-width: 640px;
+}
+.accountPitch p {
+  margin: 0;
+}
+.accountWho {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 32px;
+  align-items: flex-start;
+}
+.accountPhotoCol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.accountPhotoCol .passportPhoto {
+  padding-bottom: 7px;
+}
+.accountPhotoActions {
+  display: flex;
+  gap: 4px;
+}
+.accountWhoFields {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 220px;
+  max-width: 420px;
+}
+.accountWhoFields p {
+  margin: 0;
+}
+.handInline {
+  font: 18px var(--font-hand);
+  color: var(--text-body);
+}
+.accountLineWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 640px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+}
+.accountLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.accountLine > svg {
+  flex: none;
+  color: var(--text-secondary);
+}
+.prefsBody > .accountLine {
+  max-width: 640px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+}
+.accountLineText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 160px;
+  overflow-wrap: anywhere;
+}
+.accountBadge {
+  margin-left: 4px;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--visa-green-soft);
+  color: var(--visa-green-text);
+  font: 600 12px var(--font-body);
+}
+.accountEditor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: var(--border-dashed);
+}
+.accountEditorActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+.accountDialog {
+  width: min(560px, calc(100vw - 32px));
+  padding: 26px 26px 22px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  color: var(--text-body);
+  box-shadow: var(--shadow-lift);
+}
+.accountDialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.accountDialog p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+.accountDialog::backdrop {
+  background: transparent;
+}
+.accountDialogClose {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+/* An encyclopedia sheet that holds one of the reader's allergens. */
+.sheetAllergy {
+  max-width: 760px;
+  margin: 0 0 24px;
 }

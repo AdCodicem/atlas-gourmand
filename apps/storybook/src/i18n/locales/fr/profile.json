@@ -1,23 +1,209 @@
 {
   "head": {
     "title": "Ton carnet de route",
-    "since": "explorateur depuis mars 2026"
+    "titleNamed": "Le carnet de {{name}}",
+    "since": "explorateur depuis le {{date}}",
+    "device": "sur cet appareil",
+    "photo": "photo d'identité : {{name}}",
+    "photoChange": "changer"
   },
+  "pitch": "Ce que tu gardes ici ne vit que sur cet appareil. Crée ton carnet pour le retrouver partout.",
   "stats": {
     "countries_one": "pays tamponné",
     "countries_other": "pays tamponnés",
     "recipes_one": "recette goûtée",
     "recipes_other": "recettes goûtées",
+    "labels_one": "étiquette",
+    "labels_other": "étiquettes",
     "lists_one": "liste de courses bouclée",
-    "lists_other": "listes de courses bouclées"
+    "lists_other": "listes de courses bouclées",
+    "outOf": "{{n}} sur {{of}}"
   },
-  "diets": {
-    "title": "Ton régime",
-    "label": "Ce que je ne mange pas",
-    "hint": "Chaque recette prend d'elle-même les remplacements qui te conviennent, et te le dit."
+  "labels": {
+    "latest": "Tes dernières étiquettes",
+    "all": "Toutes tes étiquettes · {{n}} sur {{of}}",
+    "none": "Ta première étiquette se colle avec ton premier tampon."
+  },
+  "passport": {
+    "title": "Tes tampons",
+    "latest": "Derniers tampons",
+    "tasted": "goûtée le {{date}}",
+    "collected": "Tampons collectionnés",
+    "empty": "Ton passeport attend son premier tampon : il se gagne au pied d'une recette, une fois cuisinée."
+  },
+  "favorites": {
+    "title": "Tes favoris",
+    "all_one": "Le favori",
+    "all_other": "Les {{count}} favoris",
+    "fewer": "Moins de favoris",
+    "empty": "Garde une recette avec son signet : elle t'attendra ici."
+  },
+  "again": {
+    "title": "À refaire très vite",
+    "times_one": "cuisinée {{count}} fois",
+    "times_other": "cuisinée {{count}} fois"
+  },
+  "prefs": {
+    "title": "Tes préférences",
+    "lede": "Dis-les une fois : chaque recette, la recherche et la liste les suivent.",
+    "saved": "Enregistré dans ton carnet",
+    "savedDevice": "Enregistré sur cet appareil",
+    "anchors": {
+      "label": "Sur cette page",
+      "food": "Alimentation",
+      "allergy": "Allergies",
+      "kitchen": "Cuisine",
+      "shop": "Courses",
+      "units": "Mesures",
+      "display": "Affichage"
+    },
+    "food": {
+      "title": "Tes préférences alimentaires",
+      "why": "Ton régime d'abord, puis ce que tu évites en plus — ça se cumule. Chaque recette prend d'elle-même les remplacements qui te conviennent, et te le dit."
+    },
+    "regime": {
+      "legend": "Ton régime",
+      "one": "un seul"
+    },
+    "regimes": {
+      "omnivore": {
+        "label": "Omnivore",
+        "hint": "De tout, comme le carnet l'écrit."
+      },
+      "pescatarian": {
+        "label": "Pescétarien",
+        "hint": "Ni viande ni volaille ; poisson et fruits de mer, oui."
+      },
+      "vegetarian": {
+        "label": "Végétarien",
+        "hint": "Ni viande, ni poisson ; œufs et laitages, oui."
+      },
+      "vegan": {
+        "label": "Végan",
+        "hint": "Rien d'origine animale : ni lait, ni œuf, ni miel."
+      }
+    },
+    "avoid": {
+      "legend": "Ce que tu évites en plus",
+      "many": "autant que tu veux",
+      "included": "compris",
+      "includedNote": "« Compris » : ce que ton régime écarte déjà. Le choisir de nouveau ne change rien."
+    },
+    "avoids": {
+      "no-red-meat": "Sans viande rouge",
+      "no-pork": "Sans porc",
+      "no-alcohol": "Sans alcool",
+      "no-poultry": "Sans volaille",
+      "no-offal": "Sans abats",
+      "no-fish": "Sans poisson",
+      "no-seafood": "Sans fruits de mer",
+      "no-milk": "Sans lait",
+      "no-gluten": "Sans gluten",
+      "no-alliums": "Sans ail ni oignon",
+      "no-coriander": "Sans coriandre",
+      "no-mushroom": "Sans champignons"
+    },
+    "summary": {
+      "none": "Tes recettes s'ouvrent comme le carnet les écrit.",
+      "some": "Tes recettes s'ouvrent sans {{list}}."
+    },
+    "words": {
+      "no-red-meat": "viande rouge",
+      "no-pork": "porc",
+      "no-alcohol": "alcool",
+      "no-poultry": "volaille",
+      "no-offal": "abats",
+      "no-fish": "poisson",
+      "no-seafood": "fruits de mer",
+      "no-milk": "lait",
+      "no-gluten": "gluten",
+      "garlic": "ail",
+      "onion": "oignon",
+      "no-coriander": "coriandre",
+      "no-mushroom": "champignons"
+    },
+    "allergy": {
+      "title": "Ce qui te rend malade",
+      "why": "Tes allergies. Plus fort qu'un choix : une recette qui ne peut pas s'en passer est signalée en rouge, et la recherche les écarte d'office.",
+      "label": "Tes allergies",
+      "note": "Les quatorze allergènes que l'étiquetage européen impose. Le carnet signale, il ne garantit pas : relis toujours l'emballage."
+    },
+    "allergens": {
+      "no-sesame": "Sésame",
+      "no-peanut": "Arachide",
+      "no-nuts": "Fruits à coque",
+      "no-celery": "Céleri",
+      "no-shellfish": "Crustacés",
+      "no-molluscs": "Mollusques",
+      "no-fish": "Poisson",
+      "no-milk": "Lait",
+      "no-egg": "Œuf",
+      "no-gluten": "Gluten",
+      "no-soy": "Soja",
+      "no-mustard": "Moutarde",
+      "no-lupin": "Lupin",
+      "no-sulphites": "Sulfites"
+    },
+    "kitchen": {
+      "title": "Ta cuisine",
+      "why": "Le nombre de couverts que chaque recette ouvre — tu peux toujours le changer sur la page —, et le four que tu allumes."
+    },
+    "servings": {
+      "legend": "Tes couverts",
+      "recipe": "Comme la recette l'écrit",
+      "recipeHint": "Chaque recette s'ouvre pour le nombre de couverts du carnet.",
+      "mine": "Pour un nombre à toi",
+      "count_one": "{{count}} personne",
+      "count_other": "{{count}} personnes",
+      "fewer": "Un couvert de moins",
+      "more": "Un couvert de plus"
+    },
+    "oven": {
+      "legend": "Ton four",
+      "fan": "Chaleur tournante",
+      "fanHint": "Les températures des recettes, et du convertisseur, te sont données 20 °C plus bas : « 180 °C » devient « 160 °C, chaleur tournante ».",
+      "conventional": "Traditionnel",
+      "conventionalHint": "Sole et voûte : les températures restent celles du carnet."
+    },
+    "shop": {
+      "title": "Tes courses",
+      "why": "Le magasin où ta liste s'ouvre. Ses rayons restent rangés comme tu les as laissés.",
+      "legend": "Ton magasin"
+    },
+    "units": {
+      "title": "Mesures et saisons",
+      "why": "Les recettes restent en métrique. Le convertisseur propose d'abord tes mesures, et « De saison » suit ton hémisphère.",
+      "legend": "Les mesures que tu lis aussi"
+    },
+    "systems": {
+      "fr": {
+        "label": "Traditionnelles françaises",
+        "examples": "« 1 verre à moutarde », « 1 pot de yaourt », « 1 tasse à café », « 1 bol », « th. 6 »"
+      },
+      "us": {
+        "label": "Américaines",
+        "examples": "« 1 cup US », « 2 tbsp US », « 1 stick » de beurre, « 8 fl oz US », « 1 lb », « 350 °F »"
+      },
+      "uk": {
+        "label": "Britanniques",
+        "examples": "« 1 pint UK », « 10 fl oz UK », « 4 oz », « 1 lb », « gas mark 4 »"
+      },
+      "au": {
+        "label": "Australiennes",
+        "examples": "« 1 cup métrique » de 250 ml, « 1 c. à s. australienne » de 20 ml"
+      }
+    },
+    "hemisphere": {
+      "legend": "Ton hémisphère",
+      "north": "Nord",
+      "northHint": "l'été en juillet",
+      "south": "Sud",
+      "southHint": "l'été en janvier"
+    }
   },
   "display": {
     "title": "Ton affichage",
+    "why": "L'interrupteur de l'en-tête les allume tous ; ici, un par un. Ce que ton système demande déjà reste coché.",
     "bySystem": "{{hint}} Ton système le demande déjà.",
     "highContrast": {
       "label": "Contraste renforcé",
@@ -35,13 +221,5 @@
       "label": "Écriture lisible",
       "hint": "Les annotations manuscrites passent en caractères d'imprimerie."
     }
-  },
-  "passport": {
-    "latest": "Derniers tampons",
-    "tasted": "goûtée le {{date}}",
-    "collected": "Tampons collectionnés"
-  },
-  "again": {
-    "title": "À refaire très vite"
   }
 }

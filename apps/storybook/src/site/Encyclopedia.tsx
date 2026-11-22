@@ -28,6 +28,7 @@ import {
 } from "@atlas-gourmand/ui";
 import { useBrowserLayoutEffect } from "@atlas-gourmand/ui";
 import {
+  IconAlertTriangle,
   IconArrowDown,
   IconArrowRight,
   IconExternalLink,
@@ -47,7 +48,7 @@ import {
   type TechniqueSheet,
   type UtensilSheet,
 } from "./encyclopediaData";
-import { usePeeks } from "./peeks";
+import { useAllergyWarning, usePeeks } from "./peeks";
 import { absolute, buyAnchor, SiteLink, useHref } from "./routes";
 import { recipePhoto, StructuredData, trailStructuredData } from "./seo";
 import { useMedia } from "./useMedia";
@@ -512,6 +513,7 @@ function IngredientPage({
   const content = useContent();
   const lang = useLang();
   const { linked } = usePeeks();
+  const warning = useAllergyWarning()(sheet.ref);
   const plant = sheet.nature === "plant" && sheet.botany;
   // A sheet that cites another one gives a quick look at it before sending the reader there.
   return (
@@ -527,6 +529,15 @@ function IngredientPage({
         native={SHEET_NAMES[sheet.ref]}
         lede={sheet.lede}
       />
+      {/* One of the reader's allergens: said before anything else on the sheet, in red. */}
+      {warning && (
+        <div className={`${s.dietNote} ${s.sheetAllergy}`} data-kind="allergy" role="note">
+          <span className={s.dietNoteSign}>
+            <Icon icon={IconAlertTriangle} />
+          </span>
+          <p className={s.dietNoteTitle}>{warning}</p>
+        </div>
+      )}
       <div className={s.sheetGrid}>
         <div className={s.sheetObject}>
           <Photo

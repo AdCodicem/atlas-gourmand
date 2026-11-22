@@ -1369,6 +1369,33 @@ export const recipeStructures: RecipeStructure[] = [
       ahead: ["better-next-day", "keeps", "freezes", "batch"],
     },
   },
+  // Oceania, so the journal reaches all five inhabited continents (« Le grand tour »).
+  {
+    id: "poisson-cru",
+    lang: "fr",
+    slugs: { fr: "poisson-cru-tahitien", en: "tahitian-raw-fish" },
+    countryCode: "PF",
+    regionId: "tahiti",
+    ink: "teal",
+    stampShape: "round",
+    tags: [],
+    facets: {
+      courses: ["starter"],
+      spirit: ["traditional"],
+      minutes: { total: 30, active: 20 },
+      ease: 1,
+      cost: 2,
+      protein: "fish",
+      ingredients: ["white-fish", "lime", "coconut-milk", "cucumber", "tomato", "carrot", "onion"],
+      pork: false,
+      allergens: ["fish"],
+      spice: 0,
+      cooking: ["raw"],
+      seasons: ["summer"],
+      occasions: ["aperitif", "sharing"],
+      ahead: [],
+    },
+  },
 ];
 
 /** A measure only one foodstuff knows, without its words: its key and its weight. */
@@ -1576,9 +1603,16 @@ const MEAT = [
   "chicken-carcass",
   "pork-belly",
 ];
+const RED_MEAT = ["marrow-bone", "beef-short-rib", "beef-shank", "beef", "lamb"];
+const PORK = ["pork", "smoked-pork-belly", "sausage", "pork-ribs", "pork-bone", "pork-belly"];
+const POULTRY = ["turkey", "chicken", "chicken-carcass"];
 const FISH = ["sea-bass-fillet", "fish-sauce", "white-fish", "salt-cod"];
 const SHELLFISH = ["dried-shrimp", "shrimp"];
+/** Molluscs: none in the pantry yet — the allergy is declared all the same */
+const MOLLUSCS: string[] = [];
 const BREAKERS: Record<string, string[]> = {
+  // The profile's regimes: one at a time, each implying the « sans » below it (`journal.ts`).
+  pescatarian: MEAT,
   vegetarian: [...MEAT, ...FISH, ...SHELLFISH],
   vegan: [
     ...MEAT,
@@ -1594,9 +1628,26 @@ const BREAKERS: Record<string, string[]> = {
     "pecorino",
     "honey",
   ],
-  "no-pork": ["pork", "smoked-pork-belly", "sausage", "pork-ribs", "pork-bone", "pork-belly"],
+  "no-pork": PORK,
+  // What the profile avoids besides: cumulative.
+  "no-red-meat": RED_MEAT,
+  "no-poultry": POULTRY,
+  // bone marrow is offal (« abats rouges »)
+  "no-offal": ["marrow-bone"],
+  "no-seafood": [...SHELLFISH, ...MOLLUSCS],
+  "no-alcohol": [],
+  "no-alliums": ["onion", "red-onion", "garlic", "shallot", "scallion", "leek", "garlic-vinegar"],
+  // culantro carries the same aldehydes as coriander: the same soapy taste for those who find it
+  "no-coriander": ["cilantro", "culantro"],
+  "no-mushroom": ["shiitake", "mushroom"],
+  // The allergies — the fourteen the EU labeling lists.
   "no-fish": FISH,
   "no-shellfish": SHELLFISH,
+  "no-molluscs": MOLLUSCS,
+  "no-mustard": [],
+  "no-lupin": [],
+  // a sherry vinegar is sulphited, and so are most dried fruits
+  "no-sulphites": ["sherry-vinegar", "raisin"],
   "no-egg": ["egg"],
   "no-milk": ["butter", "milk", "cream", "cheese", "ghee", "yogurt", "pecorino"],
   // soy sauce, hoisin, gochujang and doubanjiang are brewed with wheat
@@ -1987,4 +2038,5 @@ export const regionCoords: Record<string, { lat: number; lon: number }> = {
   "CN|sichuan": { lat: 30.66, lon: 104.07 },
   "ET|addis-ababa": { lat: 9.03, lon: 38.74 },
   "US|texas": { lat: 30.27, lon: -97.74 },
+  "PF|tahiti": { lat: -17.54, lon: -149.57 },
 };

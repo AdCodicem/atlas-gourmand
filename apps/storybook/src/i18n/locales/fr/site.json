@@ -11,7 +11,6 @@
     "explore": "Explorer",
     "encyclopedia": "L'encyclopédie",
     "convert": "Conversions",
-    "profile": "Ton carnet",
     "advancedSearch": "Recherche avancée"
   },
   "search": {
@@ -38,7 +37,14 @@
     "search": "Recherche",
     "convert": "Conversions",
     "profile": "Ton carnet",
-    "shopping": "Les courses"
+    "shopping": "Les courses",
+    "preferences": "Tes préférences",
+    "account": "Ton compte",
+    "labels": "Tes étiquettes",
+    "signin": "Connexion",
+    "forgot": "Mot de passe oublié",
+    "reset": "Nouveau mot de passe",
+    "signup": "Créer ton carnet"
   },
   "peek": {
     "ingredientHeading": "Encyclopédie · {{category}}",
@@ -56,6 +62,8 @@
     "time": "Temps",
     "timeThenRest": "{{time}}, puis {{rest}}",
     "inside": "Dedans",
-    "keeps": "Se garde"
+    "keeps": "Se garde",
+    "allergy_one": "Contient un de tes allergènes : {{allergens}}.",
+    "allergy_other": "Contient {{count}} de tes allergènes : {{allergens}}."
   }
 }

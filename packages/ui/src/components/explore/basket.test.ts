@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   addToBasket,
   formatLine,
+  mergeBaskets,
   relabelBasket,
   removeFromBasket,
   type Batch,
@@ -363,5 +364,42 @@ describe("the basket in another language", () => {
     const back = relabelBasket(relabelBasket(fr, EN_PANTRY), DEMO_PANTRY);
     expect(back).toEqual(fr);
     expect(written(back, "birds-eye-chili")).toMatchObject({ qty: "3", name: "piments oiseau" });
+  });
+});
+
+describe("mergeBaskets", () => {
+  const a = addToBasket(
+    [],
+    [
+      { ref: "egg", qty: 2 },
+      { ref: "butter", qty: 50, unit: "g" },
+    ],
+    opts,
+  );
+  const b = addToBasket(
+    [],
+    [
+      { ref: "butter", qty: 0.1, unit: "kg", note: "doux" },
+      { ref: "milk", qty: 20, unit: "cl" },
+    ],
+    opts,
+  );
+
+  it("sums a foodstuff on both lists, unit by unit, and keeps the device's notes", () => {
+    const { basket } = mergeBaskets(a, b);
+    expect(written(basket, "butter").qty).toBe("150 g");
+    expect(basket.find((l) => l.ref === "butter")!.notes).toEqual(["doux"]);
+  });
+
+  it("puts what only the device had at the end, and counts it", () => {
+    const { basket, added } = mergeBaskets(a, b);
+    expect(basket.map((l) => l.ref)).toEqual(["egg", "butter", "milk"]);
+    expect(added).toBe(1);
+  });
+
+  it("changes neither basket", () => {
+    mergeBaskets(a, b);
+    expect(written(a, "butter").qty).toBe("50 g");
+    expect(a).toHaveLength(2);
   });
 });

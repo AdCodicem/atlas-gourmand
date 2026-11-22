@@ -1,0 +1,182 @@
+{
+  "providers": {
+    "google": "Google",
+    "apple": "Apple"
+  },
+  "menu": {
+    "label": "Your journal",
+    "button": "Your journal",
+    "buttonNamed": "Your journal, {{name}}",
+    "buttonNew_one": "Your journal, {{count}} new label",
+    "buttonNew_other": "Your journal, {{count}} new labels",
+    "buttonNamedNew_one": "Your journal, {{name}}, {{count}} new label",
+    "buttonNamedNew_other": "Your journal, {{name}}, {{count}} new labels",
+    "journal": "Your journal",
+    "prefs": "Your preferences",
+    "account": "Your account",
+    "signOut": "Sign out",
+    "new_one": "{{count}} new",
+    "new_other": "{{count}} new",
+    "pitch": "Your journal lives on this device. Keep it on all your devices, and never lose a stamp again.",
+    "signIn": "Sign in",
+    "signUp": "Create your journal",
+    "close": "Close the journal menu"
+  },
+  "tabs": {
+    "label": "Your journal",
+    "journal": "Journal",
+    "prefs": "Preferences",
+    "account": "Account"
+  },
+  "fields": {
+    "email": "Email address",
+    "password": "Password",
+    "show": "Show the password",
+    "hide": "Hide the password",
+    "name": "Your first name or a nickname",
+    "nameHint": "That’s what the journal will call you. Nobody else sees it.",
+    "passwordLeft_one": "At least {{min}} characters — {{count}} more to go. A sentence works well: “three-cumin-seeds-please”.",
+    "passwordLeft_other": "At least {{min}} characters — {{count}} more to go. A sentence works well: “three-cumin-seeds-please”.",
+    "passwordOk": "Long enough"
+  },
+  "errors": {
+    "credentials": "This address and this password don’t go together. Check them, or get a link to choose another password.",
+    "email-invalid": "This doesn’t look like an email address.",
+    "email-taken": "There’s already a journal at this address. <0>Sign in?</0>",
+    "name-missing": "Write your first name or a nickname.",
+    "password-short": "At least {{min}} characters.",
+    "link-expired": "This link has already been used or is no longer valid.",
+    "last-method": "You need at least one way into your journal: choose a password first."
+  },
+  "or": "or with your address",
+  "continueWith": "Continue with {{provider}}",
+  "providerName": "Explorer",
+  "signIn": {
+    "title": "Back to your journal",
+    "lede": "Your stamps, your labels and your list are waiting for you.",
+    "expired": "Your session has ended. Sign in again: you’ll come back right where you were.",
+    "forgot": "Forgot your password?",
+    "submit": "Sign in",
+    "noAccount": "No journal yet? <0>Create yours</0>",
+    "demo": "Mockup: the service is simulated.",
+    "demoFill": "Fill in the demo account",
+    "keepsTitle": "What your journal keeps",
+    "keeps": {
+      "stamps": "your stamps, dated",
+      "labels": "your travel labels",
+      "favorites": "your favorites and your choices on each recipe",
+      "list": "your list and your aisles, store by store",
+      "diet": "what you don’t eat, and what makes you ill"
+    },
+    "keepsNote": "Without an account everything works too — but only on this device."
+  },
+  "signUp": {
+    "title": "Create your journal",
+    "lede": "Whatever you’ve already stamped on this device goes straight in.",
+    "submit": "Create your journal",
+    "terms": "By creating your journal, you accept the site’s terms and its privacy policy.",
+    "haveAccount": "Already have a journal? <0>Sign in</0>"
+  },
+  "forgot": {
+    "title": "Forgot your password",
+    "text": "Give your journal’s address: we’ll send you a link to choose a new one.",
+    "submit": "Get the link",
+    "back": "Back to sign-in",
+    "sentTitle": "Check your inbox",
+    "sent": "If there’s a journal at <0>{{email}}</0>, the link is there. It works once, for an hour.",
+    "resend": "Nothing came? Check your spam folder, or send the link again.",
+    "resendButton": "Send the link again",
+    "demo": "Mockup: the link isn’t sent, it’s right here.",
+    "demoOpen": "Follow the link you got"
+  },
+  "reset": {
+    "title": "A new password",
+    "label": "New password",
+    "submit": "Save and open my journal",
+    "expiredTitle": "Link expired or already used",
+    "expired": "This link has already been used or is no longer valid. Ask for another: it arrives within a minute.",
+    "again": "Get a new link"
+  },
+  "banners": {
+    "verify": "Confirm your address: a link is on its way to <0>{{email}}</0>. Meanwhile, your journal already works.",
+    "verifyResend": "Send the link again",
+    "verifyDemo": "Confirm the address (mockup)",
+    "verifyChange": "Change the address",
+    "welcome": "Welcome, {{name}}.",
+    "merged": "Welcome, {{name}}. What you had on this device has joined your journal: {{what}}. Your preferences are your account’s.",
+    "stamps_one": "{{count}} stamp",
+    "stamps_other": "{{count}} stamps",
+    "labels_one": "{{count}} label",
+    "labels_other": "{{count}} labels",
+    "lines_one": "{{count}} line added to your list",
+    "lines_other": "{{count}} lines added to your list",
+    "signedOut": "Session closed. Your journal is waiting on your account.",
+    "deleted": "Your account has been deleted.",
+    "close": "Close"
+  },
+  "page": {
+    "title": "Your account",
+    "signedOut": "An account is your journal on all your devices. On this one, it already works without one.",
+    "who": {
+      "title": "Who keeps this journal",
+      "why": "What the journal knows about you. None of it is public.",
+      "photoAdd": "Add a photo",
+      "photoChange": "Change the photo",
+      "photoRemove": "Remove",
+      "photo": "passport photo: {{name}}",
+      "since": "Exploring since <0>{{date}}</0>. Without a photo, the header shows your initial."
+    },
+    "connect": {
+      "title": "Signing in",
+      "why": "Your address, your password, and the accounts that open your journal.",
+      "verified": "verified",
+      "pending": "to confirm",
+      "emailNote": "A new address only replaces the old one once it’s confirmed.",
+      "newEmail": "New email address",
+      "password": "Password",
+      "passwordChanged": "Changed on {{date}}.",
+      "passwordNone": "No password yet.",
+      "newPassword": "New password",
+      "change": "Change",
+      "choose": "Choose",
+      "save": "Save",
+      "cancel": "Cancel",
+      "linked": "linked",
+      "unlinked": "Not linked",
+      "link": "Link",
+      "unlink": "Unlink",
+      "note": "There’s always at least one way into your journal left: an account opened through Google alone chooses a password before unlinking Google."
+    },
+    "data": {
+      "title": "Your data",
+      "why": "Everything your journal keeps, to take with you.",
+      "export": "Export your journal",
+      "exportHint": "A JSON file: stamps, labels, favorites, choices per recipe, preferences, list and stores.",
+      "download": "Download"
+    },
+    "delete": {
+      "title": "Delete your account",
+      "why": "For good. The account and what it keeps disappear from our servers.",
+      "button": "Delete my account",
+      "dialogTitle": "Delete {{name}}’s journal?",
+      "dialogText": "{{what}} leave our servers. We won’t be able to get them back.",
+      "dialogEmpty": "Your account leaves our servers. We won’t be able to get it back.",
+      "stamps_one": "{{count}} stamp",
+      "stamps_other": "{{count}} stamps",
+      "labels_one": "{{count}} label",
+      "labels_other": "{{count}} labels",
+      "favorites_one": "{{count}} favorite",
+      "favorites_other": "{{count}} favorites",
+      "here": "And on this device?",
+      "keep": "Keep a copy here",
+      "keepHint": "The journal carries on without an account, on this device only.",
+      "wipe": "Erase it here too",
+      "wipeHint": "The site starts again from a blank page.",
+      "confirmLabel": "Type “{{word}}” to confirm",
+      "word": "delete",
+      "cancel": "Keep my account",
+      "confirm": "Delete for good",
+      "close": "Close"
+    }
+  }
+}

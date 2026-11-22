@@ -1748,24 +1748,30 @@
   "beef": {
    "aisle": "meat",
    "breaks": [
+    "pescatarian",
     "vegetarian",
-    "vegan"
+    "vegan",
+    "no-red-meat"
    ],
    "name": "bœuf"
   },
   "beef-shank": {
    "aisle": "meat",
    "breaks": [
+    "pescatarian",
     "vegetarian",
-    "vegan"
+    "vegan",
+    "no-red-meat"
    ],
    "name": "gîte de bœuf"
   },
   "beef-short-rib": {
    "aisle": "meat",
    "breaks": [
+    "pescatarian",
     "vegetarian",
-    "vegan"
+    "vegan",
+    "no-red-meat"
    ],
    "name": "plat de côte de bœuf"
   },
@@ -1877,16 +1883,20 @@
   "chicken": {
    "aisle": "meat",
    "breaks": [
+    "pescatarian",
     "vegetarian",
-    "vegan"
+    "vegan",
+    "no-poultry"
    ],
    "name": "poulet"
   },
   "chicken-carcass": {
    "aisle": "meat",
    "breaks": [
+    "pescatarian",
     "vegetarian",
-    "vegan"
+    "vegan",
+    "no-poultry"
    ],
    "name": "carcasse de poulet"
   },
@@ -1900,6 +1910,9 @@
   },
   "cilantro": {
    "aisle": "produce",
+   "breaks": [
+    "no-coriander"
+   ],
    "name": "coriandre"
   },
   "cinnamon-stick": {
@@ -1945,6 +1958,9 @@
   },
   "culantro": {
    "aisle": "world",
+   "breaks": [
+    "no-coriander"
+   ],
    "name": "ngò gai",
    "plural": "ngò gai",
    "zone": "southeast-asia"
@@ -1980,6 +1996,7 @@
    "breaks": [
     "vegetarian",
     "vegan",
+    "no-seafood",
     "no-shellfish"
    ],
    "name": "crevette séchée",
@@ -2057,10 +2074,16 @@
   },
   "garlic": {
    "aisle": "produce",
+   "breaks": [
+    "no-alliums"
+   ],
    "name": "ail"
   },
   "garlic-vinegar": {
    "aisle": "sauces",
+   "breaks": [
+    "no-alliums"
+   ],
    "name": "dấm tỏi"
   },
   "ghee": {
@@ -2144,13 +2167,18 @@
   "lamb": {
    "aisle": "meat",
    "breaks": [
+    "pescatarian",
     "vegetarian",
-    "vegan"
+    "vegan",
+    "no-red-meat"
    ],
    "name": "agneau"
   },
   "leek": {
    "aisle": "produce",
+   "breaks": [
+    "no-alliums"
+   ],
    "name": "poireau"
   },
   "lemon": {
@@ -2192,8 +2220,11 @@
   "marrow-bone": {
    "aisle": "meat",
    "breaks": [
+    "pescatarian",
     "vegetarian",
-    "vegan"
+    "vegan",
+    "no-red-meat",
+    "no-offal"
    ],
    "name": "os à moelle"
   },
@@ -2212,6 +2243,9 @@
   },
   "mushroom": {
    "aisle": "produce",
+   "breaks": [
+    "no-mushroom"
+   ],
    "name": "champignon de Paris"
   },
   "napa-cabbage": {
@@ -2239,6 +2273,9 @@
   },
   "onion": {
    "aisle": "produce",
+   "breaks": [
+    "no-alliums"
+   ],
    "name": "oignon"
   },
   "orange": {
@@ -2275,6 +2312,7 @@
   "pork": {
    "aisle": "meat",
    "breaks": [
+    "pescatarian",
     "vegetarian",
     "vegan",
     "no-pork"
@@ -2284,6 +2322,7 @@
   "pork-belly": {
    "aisle": "meat",
    "breaks": [
+    "pescatarian",
     "vegetarian",
     "vegan",
     "no-pork"
@@ -2293,6 +2332,7 @@
   "pork-bone": {
    "aisle": "meat",
    "breaks": [
+    "pescatarian",
     "vegetarian",
     "vegan",
     "no-pork"
@@ -2302,6 +2342,7 @@
   "pork-ribs": {
    "aisle": "meat",
    "breaks": [
+    "pescatarian",
     "vegetarian",
     "vegan",
     "no-pork"
@@ -2321,6 +2362,9 @@
   },
   "raisin": {
    "aisle": "baking",
+   "breaks": [
+    "no-sulphites"
+   ],
    "name": "raisin sec"
   },
   "ramen-noodles": {
@@ -2347,6 +2391,9 @@
   },
   "red-onion": {
    "aisle": "produce",
+   "breaks": [
+    "no-alliums"
+   ],
    "name": "oignon rouge"
   },
   "rice-noodle-sheet": {
@@ -2385,6 +2432,7 @@
   "sausage": {
    "aisle": "deli",
    "breaks": [
+    "pescatarian",
     "vegetarian",
     "vegan",
     "no-pork"
@@ -2393,6 +2441,9 @@
   },
   "scallion": {
    "aisle": "produce",
+   "breaks": [
+    "no-alliums"
+   ],
    "name": "ciboule"
   },
   "sea-bass-fillet": {
@@ -2413,14 +2464,23 @@
   },
   "shallot": {
    "aisle": "produce",
+   "breaks": [
+    "no-alliums"
+   ],
    "name": "échalote"
   },
   "sherry-vinegar": {
    "aisle": "oils",
+   "breaks": [
+    "no-sulphites"
+   ],
    "name": "vinaigre de xérès"
   },
   "shiitake": {
    "aisle": "world",
+   "breaks": [
+    "no-mushroom"
+   ],
    "name": "shiitaké",
    "zone": "east-asia"
   },
@@ -2429,6 +2489,7 @@
    "breaks": [
     "vegetarian",
     "vegan",
+    "no-seafood",
     "no-shellfish"
    ],
    "name": "crevette"
@@ -2441,6 +2502,7 @@
   "smoked-pork-belly": {
    "aisle": "deli",
    "breaks": [
+    "pescatarian",
     "vegetarian",
     "vegan",
     "no-pork"
@@ -2534,8 +2596,10 @@
   "turkey": {
    "aisle": "meat",
    "breaks": [
+    "pescatarian",
     "vegetarian",
-    "vegan"
+    "vegan",
+    "no-poultry"
    ],
    "name": "dinde"
   },
@@ -7133,6 +7197,77 @@
    "tags": [],
    "time": "2 h 30",
    "title": "Chili con carne"
+  },
+  {
+   "country": "Polynésie française",
+   "countryCode": "PF",
+   "facets": {
+    "ahead": [],
+    "allergens": [
+     "fish"
+    ],
+    "cooking": [
+     "raw"
+    ],
+    "cost": 2,
+    "courses": [
+     "starter"
+    ],
+    "ease": 1,
+    "ingredients": [
+     "white-fish",
+     "lime",
+     "coconut-milk",
+     "cucumber",
+     "tomato",
+     "carrot",
+     "onion"
+    ],
+    "minutes": {
+     "active": 20,
+     "total": 30
+    },
+    "occasions": [
+     "aperitif",
+     "sharing"
+    ],
+    "pork": false,
+    "protein": "fish",
+    "seasons": [
+     "summer"
+    ],
+    "spice": 0,
+    "spirit": [
+     "traditional"
+    ]
+   },
+   "id": "poisson-cru",
+   "ink": "teal",
+   "lang": "fr",
+   "native": {
+    "lang": "ty",
+    "name": "ʻIa ota"
+   },
+   "region": "Tahiti",
+   "regionId": "tahiti",
+   "sketch": "bol de poisson cru",
+   "slugs": {
+    "en": "tahitian-raw-fish",
+    "fr": "poisson-cru-tahitien"
+   },
+   "stamp": {
+    "country": "Polynésie française",
+    "countryAlt": "Pōrīnetia Farāni",
+    "countryAltLang": "ty",
+    "countryLang": "fr",
+    "region": "Tahiti",
+    "regionLang": "ty"
+   },
+   "stampShape": "round",
+   "subtitle": "Poisson blanc cru mariné au citron vert, noyé de lait de coco et de crudités",
+   "tags": [],
+   "time": "30 min",
+   "title": "Poisson cru à la tahitienne"
   }
  ],
  "search": {
@@ -7384,6 +7519,22 @@
     [
      "no-celery",
      "Sans céleri"
+    ],
+    [
+     "no-molluscs",
+     "Sans mollusques"
+    ],
+    [
+     "no-mustard",
+     "Sans moutarde"
+    ],
+    [
+     "no-lupin",
+     "Sans lupin"
+    ],
+    [
+     "no-sulphites",
+     "Sans sulfites"
     ]
    ],
    "cooking": [

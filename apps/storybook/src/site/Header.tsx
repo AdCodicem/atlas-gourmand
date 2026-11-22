@@ -36,10 +36,18 @@ export type ScreenId =
   | "search"
   | "convert"
   | "profile"
+  | "preferences"
+  | "account"
+  | "labels"
+  | "label"
+  | "signin"
+  | "forgot"
+  | "reset"
+  | "signup"
   | "shopping";
 
-/** A screen the menu leads to — a recipe and the cooking mode are reached from their pages. */
-type MenuScreen = Exclude<ScreenId, "recipe" | "cook">;
+/** A screen the menu leads to — a recipe, the cooking mode and a label are reached from their pages. */
+type MenuScreen = Exclude<ScreenId, "recipe" | "cook" | "label">;
 
 const ITEMS = [
   "home",
@@ -48,7 +56,7 @@ const ITEMS = [
   "encyclopedia",
   // no « Recherche »: the magnifier is the way in, its field ending on « Recherche avancée »
   "convert",
-  "profile",
+  // no « Ton carnet »: the header's journal icon is the way in, beside the basket
 ] as const satisfies MenuScreen[];
 
 /** The magnifier that unfolds the header's search field. */
@@ -73,6 +81,7 @@ export function Header({
   basketOpen,
   onBasket,
   search,
+  journal,
   display,
   onDisplay,
 }: {
@@ -86,6 +95,11 @@ export function Header({
   onBasket: () => void;
   /** The search field, laid over the links from the magnifier, and at the head of the burger menu */
   search: (slot: HeaderSearchSlot) => ReactNode;
+  /**
+   * The journal's icon and its menu, beside the basket — at every width, never in the burger.
+   * `onOpen`: its menu opens, the burger's and the search field fold away.
+   */
+  journal: (slot: { onOpen: () => void }) => ReactNode;
   /** The accessible display's four settings — the switch turns them all on, or all off */
   display: DisplayPrefs;
   onDisplay: (prefs: DisplayPrefs) => void;
@@ -126,6 +140,11 @@ export function Header({
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  /** The journal's menu opens: the burger's and the search field fold away. */
+  const foldForJournal = () => {
+    setOpen(false);
+    setSearchMode("closed");
+  };
   /** A menu link was followed: the menu and the field fold away, the link navigates. */
   const leave = () => {
     setOpen(false);
@@ -210,6 +229,7 @@ export function Header({
             onBasket();
           }}
         />
+        {journal({ onOpen: foldForJournal })}
         <button
           type="button"
           className={s.burger}

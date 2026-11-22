@@ -6,6 +6,7 @@ import { Link } from "../core/link";
 import { useHeadingLevel, type HeadingLevel } from "../core/heading";
 import { imageAttrs, warnMissingAlt, type ImageSource } from "../core/image";
 import { useUiTranslation } from "../../i18n/i18n";
+import { BookmarkButton } from "./BookmarkButton";
 import styles from "./RecipeCard.module.css";
 
 /**
@@ -66,6 +67,13 @@ export interface RecipeCardProps {
   meta?: ReactNode;
   /** Recipe already cooked — handwritten « fait ! » ("done!") mark in the sketch's free corner */
   cooked?: boolean;
+  /** Kept among the reader's favorites — the ribbon bookmark shows filled */
+  favorite?: boolean;
+  /**
+   * The ribbon bookmark was pressed: with it, the card carries the bookmark over its picture — a
+   * button beside the card's link, never inside it (a link can't hold a button).
+   */
+  onFavorite?: () => void;
   /**
    * The only input of the stamp's wear and « N° » when given — the recipe's id, so the card's stamp
    * is the same in every language; absent, they derive from the printed country/region.
@@ -99,6 +107,8 @@ export function RecipeCard({
   priority,
   imageNote,
   cooked,
+  favorite = false,
+  onFavorite,
   meta,
   timeIcon,
   href,
@@ -173,21 +183,34 @@ export function RecipeCard({
       </div>
     </>
   );
-  if (href)
-    return (
-      <Link className={styles.rcard} href={href} onClick={onClick} style={style}>
-        {body}
-      </Link>
-    );
-  if (onClick)
-    return (
-      <button type="button" className={styles.rcard} onClick={onClick} style={style}>
-        {body}
-      </button>
-    );
-  return (
-    <article className={`${styles.rcard} ${styles.still}`} style={style}>
+  const card = href ? (
+    <Link
+      className={styles.rcard}
+      href={href}
+      onClick={onClick}
+      style={onFavorite ? undefined : style}
+    >
+      {body}
+    </Link>
+  ) : onClick ? (
+    <button
+      type="button"
+      className={styles.rcard}
+      onClick={onClick}
+      style={onFavorite ? undefined : style}
+    >
+      {body}
+    </button>
+  ) : (
+    <article className={`${styles.rcard} ${styles.still}`} style={onFavorite ? undefined : style}>
       {body}
     </article>
+  );
+  if (!onFavorite) return card;
+  return (
+    <div className={styles.holder} style={style}>
+      {card}
+      <BookmarkButton className={styles.bookmark} pressed={favorite} onToggle={onFavorite} />
+    </div>
   );
 }

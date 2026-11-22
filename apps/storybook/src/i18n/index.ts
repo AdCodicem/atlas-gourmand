@@ -25,6 +25,8 @@ import frSearch from "./locales/fr/search.json";
 import frConversions from "./locales/fr/conversions.json";
 import frProfile from "./locales/fr/profile.json";
 import frShopping from "./locales/fr/shopping.json";
+import frAccount from "./locales/fr/account.json";
+import frLabels from "./locales/fr/labels.json";
 import enSite from "./locales/en/site.json";
 import enHome from "./locales/en/home.json";
 import enRecipe from "./locales/en/recipe.json";
@@ -36,6 +38,8 @@ import enSearch from "./locales/en/search.json";
 import enConversions from "./locales/en/conversions.json";
 import enProfile from "./locales/en/profile.json";
 import enShopping from "./locales/en/shopping.json";
+import enAccount from "./locales/en/account.json";
+import enLabels from "./locales/en/labels.json";
 
 /*
  * The site's words: one namespace per screen (`recipe`, `search`…) and `site` for what every page
@@ -56,6 +60,8 @@ const fr = {
   conversions: frConversions,
   profile: frProfile,
   shopping: frShopping,
+  account: frAccount,
+  labels: frLabels,
 };
 export type SiteCatalogs = typeof fr;
 export type SiteNamespace = keyof SiteCatalogs;
@@ -72,6 +78,8 @@ const en: SiteCatalogs = {
   conversions: enConversions,
   profile: enProfile,
   shopping: enShopping,
+  account: enAccount,
+  labels: enLabels,
 };
 
 /** Every catalog of the site, by locale. */

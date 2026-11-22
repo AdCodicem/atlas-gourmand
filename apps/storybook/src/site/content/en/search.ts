@@ -65,6 +65,10 @@ export const search: SearchTexts = {
       "no-soy": "No soy",
       "no-sesame": "No sesame",
       "no-celery": "No celery",
+      "no-molluscs": "No mollusks",
+      "no-mustard": "No mustard",
+      "no-lupin": "No lupin",
+      "no-sulphites": "No sulfites",
     },
     spice: {
       0: "Not spicy",

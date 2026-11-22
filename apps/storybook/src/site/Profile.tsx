@@ -1,245 +1,273 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { IconCloud } from "@tabler/icons-react";
 import {
   Card,
-  Checkbox,
-  countryLabel,
-  ExplorerBadge,
-  FilterChips,
+  NativeNameText,
   RecipeCard,
   Section,
-  ShoppingList,
-  NativeNameText,
   shownNativeName,
   Stamp,
-  type DisplayPrefs,
-  type ShoppingListProps,
 } from "@atlas-gourmand/ui";
+import { Icon } from "../icons";
 import { useContent } from "./content";
-import { formatStampDate, type CookedStamp, type DemoCountry, type DemoRecipe } from "./data";
-import { tagSign } from "./facetIcons";
-import { dietLabel, PROFILE_DIETS } from "./searchModel";
-import { useMedia } from "./useMedia";
-import { useHref } from "./routes";
-import { stampPrint } from "./origins";
+import { formatStampDate, recipeStructures, type CookedStamp, type DemoRecipe } from "./data";
+import type { Account } from "./auth";
+import type { JournalData } from "./journal";
+import { earnedLabels, labelStructures, type LabelState } from "./labels";
+import { useFavoriteProps } from "./journalContext";
+import { JournalTabs, LabelFigure } from "./journalUi";
+import { SiteLink, useHref } from "./routes";
 import s from "./site.module.css";
 
-/** The accessible display's four settings, in the profile's order — their words are the catalog's. */
-const DISPLAY_SETTINGS: Array<{
-  key: keyof DisplayPrefs;
-  /** The system preference that already turns it on */
-  media?: string;
-}> = [
-  { key: "highContrast", media: "(prefers-contrast: more)" },
-  { key: "plainPaper", media: "(prefers-contrast: more)" },
-  { key: "reducedMotion", media: "(prefers-reduced-motion: reduce)" },
-  { key: "readableHand" },
-];
+/** How many favorites and labels the page shows before « Les N favoris ». */
+const SHOWN = 3;
+/** Every country the journal's recipes come from — the passport's « / 24 ». */
+const COUNTRIES = new Set(recipeStructures.map((r) => r.countryCode)).size;
 
-/** The countries of the passport still to discover — slots, no stamp yet. */
-const UNEXPLORED = ["PE", "JP", "TH", "LB"];
-
+/**
+ * « Ton carnet » — the passport's identity page: who keeps it, what the history says (real numbers,
+ * counted from the journal), the last labels pasted on the trunk, the stamps, the favorites and the
+ * recipes cooked most. Without an account it all works on the device, and a banner says so.
+ */
 export function Profile({
-  cooked,
-  list,
-  diets,
-  onDiets,
-  display,
-  onDisplay,
+  account,
+  journal,
+  states,
+  storeName,
 }: {
-  cooked: CookedStamp[];
-  /** The shopping list, as the header's drawer shows it — same basket, same checks */
-  list: ShoppingListProps;
-  /** The diets declared: every recipe picks the alternatives that suit them */
-  diets: string[];
-  onDiets: (diets: string[]) => void;
-  /** « Affichage accessible »: the header's switch turns all four on, here they go one by one */
-  display: DisplayPrefs;
-  onDisplay: (prefs: DisplayPrefs) => void;
+  account?: Account;
+  journal: JournalData;
+  states: LabelState[];
+  storeName: (id: string) => string;
 }) {
   const { t } = useTranslation("profile");
+  const { t: ta } = useTranslation("account");
   const content = useContent();
-  const { countries, recipes, locale } = content;
+  const { recipes, locale } = content;
   const href = useHref();
-  // What the system already asks for: the box shows it ticked, and can't untick it.
-  const systemContrast = useMedia("(prefers-contrast: more)");
-  const systemMotion = useMedia("(prefers-reduced-motion: reduce)");
-  const bySystem = (media?: string) =>
-    media === "(prefers-contrast: more)"
-      ? systemContrast
-      : media === "(prefers-reduced-motion: reduce)"
-        ? systemMotion
-        : false;
-  // The countries already stamped before this visit — the journal's four badges.
-  const explored = countries.slice(0, 4);
-  /** A country of the passport, by its code, in the reader's words. */
-  const passport = (cc: string): DemoCountry =>
-    countries.find((c) => c.countryCode === cc) ?? {
-      countryCode: cc,
-      country: countryLabel(cc, locale),
-    };
-  // The stamps earned during the visit, the most recent stop first.
-  const journal = cooked
-    .map((c) => ({ stamp: c, recipe: recipes.find((r) => r.id === c.id) }))
+  const favoriteOf = useFavoriteProps();
+  const signUp = ta("menu.signUp");
+  const signIn = ta("menu.signIn");
+  const [allFavorites, setAllFavorites] = useState(false);
+
+  const recipe = (id: string) => recipes.find((r) => r.id === id);
+  const journalStamps = journal.cooked
+    .map((c) => ({ stamp: c, recipe: recipe(c.id) }))
     .filter((e): e is { stamp: CookedStamp; recipe: DemoRecipe } => !!e.recipe);
-
-  const madeIn = (code: string) => journal.filter((e) => e.recipe.countryCode === code).length;
-  // A country only adds to the count if it wasn't already in the journal.
-  const newCountries = new Set(
-    journal
-      .map((e) => e.recipe.countryCode)
-      .filter((cc) => !explored.some((e) => e.countryCode === cc)),
-  );
-
-  const countryCount = explored.length + newCountries.size;
-  const recipeCount = 8 + journal.length;
-  const listCount = 3;
-  const stats: Array<[string, string, string]> = [
-    ["countries", `${countryCount} / 24`, t("stats.countries", { count: countryCount })],
-    ["recipes", `${recipeCount}`, t("stats.recipes", { count: recipeCount })],
-    ["lists", `${listCount}`, t("stats.lists", { count: listCount })],
+  const countries = new Set(journalStamps.map((e) => e.recipe.countryCode)).size;
+  const earned = earnedLabels(states);
+  const stats: Array<[string, string, string | undefined, string]> = [
+    ["countries", `${countries}`, `/ ${COUNTRIES}`, t("stats.countries", { count: countries })],
+    [
+      "recipes",
+      `${journalStamps.length}`,
+      undefined,
+      t("stats.recipes", { count: journalStamps.length }),
+    ],
+    [
+      "labels",
+      `${earned.length}`,
+      `/ ${labelStructures.length}`,
+      t("stats.labels", { count: earned.length }),
+    ],
+    [
+      "lists",
+      `${journal.history.listsDone.length}`,
+      undefined,
+      t("stats.lists", { count: journal.history.listsDone.length }),
+    ],
   ];
+  const favorites = journal.favorites.flatMap((id) => recipe(id) ?? []);
+  const shownFavorites = allFavorites ? favorites : favorites.slice(0, SHOWN);
+  // The recipes cooked most, then the most recent: what to make again soon.
+  const again = [...journalStamps]
+    .sort(
+      (a, b) =>
+        (journal.cookedTimes[b.recipe.id] ?? 1) - (journal.cookedTimes[a.recipe.id] ?? 1) ||
+        b.stamp.date.localeCompare(a.stamp.date),
+    )
+    .slice(0, SHOWN);
+  const name = account?.name;
+
   return (
     <main className={s.container}>
-      <header className={s.profileHead}>
-        <h1 className={s.h1Page}>{t("head.title")}</h1>
-        <span className={s.profileSince}>{t("head.since")}</span>
+      {!account && (
+        <div className={s.accountBanner} data-kind="info" role="note">
+          <Icon icon={IconCloud} size={20} />
+          <div className={s.accountBannerBody}>
+            <p>{t("pitch")}</p>
+            <div className={s.accountBannerActions}>
+              <SiteLink className={s.linkButton} href={href({ screen: "signup" })}>
+                {signUp}
+              </SiteLink>
+              <SiteLink className={s.linkButtonGhost} href={href({ screen: "signin" })}>
+                {signIn}
+              </SiteLink>
+            </div>
+          </div>
+        </div>
+      )}
+      <header className={s.journalHead}>
+        {/* The passport photo, stapled to the page — or its striped placeholder. */}
+        <div className={s.passportPhoto}>
+          {account?.photo ? (
+            <img src={account.photo} alt="" />
+          ) : (
+            <span className={s.passportPhotoPh} aria-hidden="true">
+              {t("head.photo", { name: name ?? "?" })}
+            </span>
+          )}
+          <span className={s.staple} aria-hidden="true" />
+          {account && (
+            <SiteLink className={s.passportPhotoLink} href={href({ screen: "account" })}>
+              {t("head.photoChange")}
+            </SiteLink>
+          )}
+        </div>
+        <div className={s.journalHeadText}>
+          <h1 className={s.h1Page}>{name ? t("head.titleNamed", { name }) : t("head.title")}</h1>
+          <span className={s.profileSince}>
+            {account
+              ? t("head.since", { date: formatStampDate(account.since, locale) })
+              : t("head.device")}
+          </span>
+        </div>
       </header>
+      <JournalTabs current="profile" />
+
       <div className={s.statGrid}>
-        {stats.map(([id, n, l]) => (
+        {stats.map(([id, n, of, l]) => (
           <Card key={id} className={s.statTile}>
-            <div className={s.statN}>{n}</div>
+            <div className={s.statN}>
+              {n}
+              {of && <span className={s.statOf}> {of}</span>}
+            </div>
             <div className={s.statLabel}>{l}</div>
           </Card>
         ))}
       </div>
-      <div className={s.profileLayout}>
-        <section>
-          {/* Declared once, followed everywhere: a recipe opens with the alternatives that suit,
-              and says so — or says what nothing replaces, and which sister suits. */}
-          <h2 className={s.blockTitle}>{t("diets.title")}</h2>
-          <Card className={s.profileDiets}>
-            <FilterChips
-              label={t("diets.label")}
-              options={PROFILE_DIETS.map((d) => ({
-                id: d,
-                label: dietLabel(d, content),
-                icon: tagSign(`diet:${d}`),
-              }))}
-              selected={diets}
-              onToggle={(d) =>
-                onDiets(diets.includes(d) ? diets.filter((x) => x !== d) : [...diets, d])
-              }
-            />
-            <p className={s.profileDietsHint}>{t("diets.hint")}</p>
+
+      <section className={s.journalSection}>
+        <div className={s.journalSectionHead}>
+          <h2 className={s.blockTitle}>{t("labels.latest")}</h2>
+          <SiteLink className={s.moreLink} href={href({ screen: "labels" })}>
+            {t("labels.all", { n: earned.length, of: labelStructures.length })}
+          </SiteLink>
+        </div>
+        {earned.length > 0 ? (
+          <Card className={s.labelShelf}>
+            {earned.slice(0, SHOWN).map((l) => (
+              <LabelFigure key={l.id} state={l} width={170} storeName={storeName} />
+            ))}
           </Card>
-          {/* The accessible display, one setting at a time; the header's switch sets all four. */}
-          <h2 className={`${s.blockTitle} ${s.blockTitleGap}`} id="display-title">
-            {t("display.title")}
-          </h2>
-          <Card className={s.profileDisplay}>
-            <fieldset className={s.profileDisplaySet} aria-labelledby="display-title">
-              {DISPLAY_SETTINGS.map(({ key, media }) => {
-                const system = bySystem(media);
-                const hint = t(`display.${key}.hint`);
-                return (
-                  <Checkbox
-                    key={key}
-                    checked={system || display[key]}
-                    disabled={system}
-                    onChange={(e) => onDisplay({ ...display, [key]: e.target.checked })}
-                    hint={system ? t("display.bySystem", { hint }) : hint}
-                  >
-                    {t(`display.${key}.label`)}
-                  </Checkbox>
-                );
-              })}
-            </fieldset>
-          </Card>
-          {/* The stamps of the current visit: this is where the gesture just
-              made at the bottom of a recipe lands. Nothing to show as long as
-              nothing has been stamped — the journal doesn't display a blank page. */}
-          {journal.length > 0 && (
-            <>
-              <h2 className={`${s.blockTitle} ${s.blockTitleGap}`}>{t("passport.latest")}</h2>
-              <Card style={{ backgroundImage: "var(--texture-paper)" }}>
-                <ul className={s.stampLog}>
-                  {journal.map(({ stamp, recipe }) => (
-                    <li key={stamp.id} className={s.stampLogItem}>
-                      {/* The stamp a recipe earned grows from the recipe's id, as on its page. */}
-                      <Stamp
-                        countryCode={recipe.countryCode}
-                        country={recipe.country}
-                        region={recipe.region}
-                        {...recipe.stamp}
-                        readAs={{ country: recipe.country, region: recipe.region }}
-                        ink={recipe.ink}
-                        shape={recipe.stampShape}
-                        seed={recipe.id}
-                        size={96}
-                        tilt={-2}
-                        worn="heavy"
-                      />
-                      <span className={s.stampLogTitle} lang={recipe.lang}>
-                        {recipe.title}
-                      </span>
-                      {shownNativeName(recipe.title, recipe.native) && (
-                        <span className={s.stampLogNative}>
-                          <NativeNameText native={recipe.native!} />
-                        </span>
-                      )}
-                      <span className={s.stampLogDate}>
-                        {t("passport.tasted", { date: formatStampDate(stamp.date, locale) })}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </Card>
-            </>
-          )}
-          <h2 className={`${s.blockTitle} ${s.blockTitleGap}`}>{t("passport.collected")}</h2>
+        ) : (
+          <p className={s.journalEmpty}>{t("labels.none")}</p>
+        )}
+      </section>
+
+      <section className={s.journalSection}>
+        <h2 className={s.blockTitle}>{t("passport.title")}</h2>
+        {journalStamps.length > 0 ? (
           <Card style={{ backgroundImage: "var(--texture-paper)" }}>
-            <div className={s.profileBadges}>
-              {explored.map((c) => (
-                <ExplorerBadge
-                  key={c.countryCode}
-                  {...c}
-                  stamp={stampPrint(c.countryCode, c.regionId)}
-                  seed={c.regionId ?? c.countryCode}
-                  count={(c.count ?? 0) + madeIn(c.countryCode)}
-                />
+            <ul className={s.stampLog}>
+              {journalStamps.map(({ stamp, recipe: r }) => (
+                <li key={stamp.id} className={s.stampLogItem}>
+                  {/* The stamp a recipe earned grows from the recipe's id, as on its page. */}
+                  <Stamp
+                    countryCode={r.countryCode}
+                    country={r.country}
+                    region={r.region}
+                    {...r.stamp}
+                    readAs={{ country: r.country, region: r.region }}
+                    ink={r.ink}
+                    shape={r.stampShape}
+                    seed={r.id}
+                    size={96}
+                    tilt={-2}
+                    worn="heavy"
+                  />
+                  <span className={s.stampLogTitle} lang={r.lang}>
+                    {r.title}
+                  </span>
+                  {shownNativeName(r.title, r.native) && (
+                    <span className={s.stampLogNative}>
+                      <NativeNameText native={r.native!} />
+                    </span>
+                  )}
+                  <span className={s.stampLogDate}>
+                    {t("passport.tasted", { date: formatStampDate(stamp.date, locale) })}
+                  </span>
+                </li>
               ))}
-              {UNEXPLORED.map((cc) => (
-                <ExplorerBadge
-                  key={cc}
-                  {...passport(cc)}
-                  stamp={stampPrint(cc)}
-                  seed={cc}
-                  explored={false}
+            </ul>
+          </Card>
+        ) : (
+          <p className={s.journalEmpty}>{t("passport.empty")}</p>
+        )}
+      </section>
+
+      <section className={s.journalSection}>
+        <div className={s.journalSectionHead}>
+          <h2 className={s.blockTitle}>{t("favorites.title")}</h2>
+          {favorites.length > SHOWN && (
+            <button
+              type="button"
+              className={s.moreLink}
+              aria-expanded={allFavorites}
+              onClick={() => setAllFavorites((a) => !a)}
+            >
+              {allFavorites
+                ? t("favorites.fewer")
+                : t("favorites.all", { count: favorites.length })}
+            </button>
+          )}
+        </div>
+        {favorites.length > 0 ? (
+          <Section>
+            <div className={s.trioGrid}>
+              {shownFavorites.map((r) => (
+                <RecipeCard
+                  key={r.id}
+                  {...r}
+                  seed={r.id}
+                  imageNote={r.sketch}
+                  cooked={journal.cooked.some((c) => c.id === r.id)}
+                  href={href({ screen: "recipe", id: r.id })}
+                  {...favoriteOf(r.id)}
                 />
               ))}
             </div>
-          </Card>
-          <h2 className={`${s.blockTitle} ${s.blockTitleGap}`}>{t("again.title")}</h2>
+          </Section>
+        ) : (
+          <p className={s.journalEmpty}>{t("favorites.empty")}</p>
+        )}
+      </section>
+
+      {again.length > 0 && (
+        <section className={s.journalSection}>
+          <h2 className={s.blockTitle}>{t("again.title")}</h2>
           <Section>
-            <div className={s.duoGrid}>
-              {recipes
-                .filter((r) => !r.mother)
-                .slice(0, 2)
-                .map((r) => (
-                  <RecipeCard
-                    key={r.id}
-                    {...r}
-                    seed={r.id}
-                    imageNote={r.sketch}
-                    cooked={journal.some((e) => e.recipe.id === r.id)}
-                    href={href({ screen: "recipe", id: r.id })}
-                  />
-                ))}
+            <div className={s.trioGrid}>
+              {again.map(({ recipe: r }) => (
+                <RecipeCard
+                  key={r.id}
+                  {...r}
+                  seed={r.id}
+                  imageNote={r.sketch}
+                  href={href({ screen: "recipe", id: r.id })}
+                  meta={
+                    <span className={s.cookedTimes}>
+                      {t("again.times", { count: journal.cookedTimes[r.id] ?? 1 })}
+                    </span>
+                  }
+                  {...favoriteOf(r.id)}
+                />
+              ))}
             </div>
           </Section>
         </section>
-        <ShoppingList {...list} />
-      </div>
+      )}
     </main>
   );
 }

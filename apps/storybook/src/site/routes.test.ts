@@ -6,6 +6,9 @@ describe("addresses", () => {
     { screen: "home" },
     { screen: "map" },
     { screen: "profile" },
+    { screen: "preferences" },
+    { screen: "signin" },
+    { screen: "label", id: "golden-pestle" },
     { screen: "recipe", id: "mrouzia-tagine" },
     { screen: "cook", id: "pho-bo" },
     { screen: "encyclopedia", view: { tab: "gestures", item: "julienne" } },
@@ -20,10 +23,15 @@ describe("addresses", () => {
       "/en/recipes/mrouzia-tagine",
     );
     expect(hrefOf({ screen: "profile" }, "en")).toBe("/en/journal");
-    expect(hrefOf(pages[6], "fr")).toBe(
+    expect(hrefOf({ screen: "preferences" }, "fr")).toBe("/fr/carnet/preferences");
+    expect(hrefOf({ screen: "label", id: "golden-pestle" }, "fr")).toBe(
+      "/fr/etiquettes/pilon-d-or",
+    );
+    expect(hrefOf({ screen: "label", id: "golden-pestle" }, "en")).toBe("/en/labels/golden-pestle");
+    expect(hrefOf(pages[9], "fr")).toBe(
       "/fr/encyclopedie/ingredients/coriandre-longue#ou-le-trouver",
     );
-    expect(hrefOf(pages[6], "en")).toBe("/en/encyclopedia/ingredients/culantro#where-to-find");
+    expect(hrefOf(pages[9], "en")).toBe("/en/encyclopedia/ingredients/culantro#where-to-find");
   });
 
   it("lead back to their page, in their language", () => {

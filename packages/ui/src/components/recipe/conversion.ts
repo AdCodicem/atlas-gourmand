@@ -401,10 +401,28 @@ export const MEASURE_UNITS: Record<MeasureUnit, MeasureUnitDef> = UNIT_TABLE;
 /** The unit list's sections, in the order the page shows them. */
 const GROUP_ORDER: MeasureGroup[] = ["metric", "spoons", "traditional", "us", "uk", "au", "oven"];
 
-/** The unit list's headings, in the order the page shows them, in the grammar's language. */
-export function measureGroups(grammar = grammarOf()): Array<[MeasureGroup, string]> {
+/**
+ * The unit list's headings, in the order the page shows them, in the grammar's language — the
+ * reader's own systems (`first`) right after the metric units and the spoons.
+ */
+export function measureGroups(
+  grammar = grammarOf(),
+  first: readonly MeasureGroup[] = [],
+): Array<[MeasureGroup, string]> {
   const t = uiT(grammar.locale);
-  return GROUP_ORDER.map((g) => [g, t(`conversion.groups.${g}`)]);
+  const lead: MeasureGroup[] = ["metric", "spoons"];
+  const own = first.filter((g) => !lead.includes(g) && g !== "oven");
+  const order = [
+    ...lead,
+    ...own,
+    ...GROUP_ORDER.filter((g) => !lead.includes(g) && !own.includes(g)),
+  ];
+  return order.map((g) => [g, t(`conversion.groups.${g}`)]);
+}
+
+/** The section a unit is filed under — `undefined` for a foodstuff's own measure. */
+export function measureGroupOf(code: string): MeasureGroup | undefined {
+  return isMeasureUnit(code) ? UNIT_TABLE[code].group : undefined;
 }
 
 /**
@@ -415,9 +433,10 @@ export function measureGroups(grammar = grammarOf()): Array<[MeasureGroup, strin
 export function groupUnits(
   codes: string[],
   grammar = grammarOf(),
+  first: readonly MeasureGroup[] = [],
 ): Array<[heading: string, codes: string[]]> {
   const known = codes.filter(isMeasureUnit);
-  return measureGroups(grammar)
+  return measureGroups(grammar, first)
     .map(([g, heading]): [string, string[]] => [
       heading,
       known.filter((c) => UNIT_TABLE[c].group === g || UNIT_TABLE[c].also?.includes(g)),

@@ -1,0 +1,73 @@
+.bookmark {
+  position: relative;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font: 600 var(--text-body-md) var(--font-body);
+}
+.bookmark:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.ribbon {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bookmark[aria-pressed="true"] {
+  color: var(--visa-red-text);
+}
+.bookmark[aria-pressed="true"] .ribbon {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+/* Over a card's picture: a round of card paper so the ribbon reads on any photo. */
+.card {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
+}
+@media (pointer: coarse) {
+  .card::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+  }
+}
+
+/* At the head of a page: a ghost button. */
+.page {
+  min-height: 44px;
+  padding: 0 14px 0 10px;
+  border-radius: var(--radius-md);
+  background: none;
+  border: 1.5px solid var(--border-soft);
+  color: var(--text-body);
+}
+.page[aria-pressed="true"] {
+  border-color: var(--visa-red);
+  background: var(--visa-red-soft);
+}
+
+@media (forced-colors: active) {
+  .bookmark[aria-pressed="true"] .ribbon {
+    fill: Highlight;
+    stroke: Highlight;
+  }
+  .page[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+}

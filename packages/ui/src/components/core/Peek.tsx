@@ -68,6 +68,11 @@ export interface PeekSheet {
   /** Two or three answers, a line or two each */
   rows?: PeekRow[];
   /**
+   * What the reader must see first — one of their allergens in it: a red line under the header,
+   * before anything else on the card
+   */
+  warning?: string;
+  /**
    * Foot link — default « Voir la fiche », « Voir la recette » for a preparation; “See the entry”,
    * “See the recipe” in English (`peek.seeSheet`, `peek.seeRecipe`)
    */
@@ -176,6 +181,7 @@ export function PeekCard({
   visual,
   visualWide = false,
   rows = [],
+  warning,
   linkLabel,
   href,
   onOpen,
@@ -212,6 +218,16 @@ export function PeekCard({
         <span>{heading}</span>
         {reference && <span>{reference}</span>}
       </span>
+      {warning && (
+        <span className={styles.warning}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 9v4" />
+            <path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z" />
+            <path d="M12 16h.01" />
+          </svg>
+          {warning}
+        </span>
+      )}
       {visual && visualWide && <span className={styles.band}>{visual}</span>}
       <span
         className={[styles.top, visual && visualWide ? styles.topWide : null]

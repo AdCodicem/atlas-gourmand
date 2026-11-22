@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import {
+  BookmarkButton,
   Breadcrumb,
   Button,
   Card,
@@ -24,6 +25,7 @@ import {
   shownNativeName,
 } from "@atlas-gourmand/ui";
 import {
+  IconAlertTriangle,
   IconChefHat,
   IconClock,
   IconPencil,
@@ -47,6 +49,8 @@ import {
   type AdaptedRecipe,
 } from "./recipePages";
 import { dietLabel } from "./searchModel";
+import { ALLERGENS, AVOIDS, REGIMES } from "./journal";
+import { useJournal } from "./journalContext";
 import s from "./site.module.css";
 
 /** The recipe a card opens when it has no page of its own — the mockup's example. */
@@ -78,6 +82,8 @@ export function Recipe({
   onAddToBasket,
   onCook,
   diets,
+  allergies = [],
+  servings,
   storedChoice,
   onChoice,
 }: {
@@ -89,11 +95,17 @@ export function Recipe({
   onCook: (adapted: AdaptedRecipe, servings: number) => void;
   /** The diets of the reader's profile: they pick the alternatives when nothing is stored */
   diets: readonly string[];
+  /** Among the diets, the reader's allergies: what nothing replaces is said in red */
+  allergies?: readonly string[];
+  /** The servings the reader's profile opens a recipe with — the recipe's own when absent */
+  servings?: number | null;
   /** What the reader left chosen on this recipe, last time */
   storedChoice?: IngredientChoice;
   onChoice: (choice: IngredientChoice) => void;
 }) {
   const { t } = useTranslation("recipe");
+  const { t: tp } = useTranslation("profile");
+  const { isFavorite, toggleFavorite } = useJournal();
   const content = useContent();
   const { lang, locale, pantry } = content;
   const href = useHref();
@@ -107,7 +119,7 @@ export function Recipe({
   const mother = family[0];
   const isDaughter = mother.id !== recipeId;
   const motherPage = recipePage(mother.id, locale);
-  const [n, setN] = useState(page.baseServings);
+  const [n, setN] = useState(servings ?? page.baseServings);
   const [added, setAdded] = useState(false);
 
   const opening = openingChoice(page, diets, storedChoice, pantry);
@@ -125,14 +137,22 @@ export function Recipe({
     diets.length > 0 &&
     !sameChoice(fromDiets.choice, defaultChoice(page.ingredients)) &&
     sameChoice(choice, fromDiets.choice);
-  const { conflicts } = dietChoice(page.ingredients, diets, pantry, choice);
+  const { conflicts: all } = dietChoice(page.ingredients, diets, pantry, choice);
+  // An allergy is stronger than a choice: what nothing replaces for it is said apart, in red.
+  const isAllergy = (d: string) => allergies.includes(d);
+  const allergic = all.filter((c) => c.diets.some(isAllergy));
+  const conflicts = all.filter((c) => !c.diets.some(isAllergy));
   const conflictDiets = [...new Set(conflicts.flatMap((c) => c.diets))];
-  const suits = family.find(
-    (r) =>
-      r.id !== recipeId &&
-      hasPage(r.id) &&
-      dietChoice(recipePage(r.id, locale).ingredients, diets, pantry).conflicts.length === 0,
-  );
+  const allergens = [...new Set(allergic.flatMap((c) => c.diets.filter(isAllergy)))];
+  const sister = (keys: readonly string[]) =>
+    family.find(
+      (r) =>
+        r.id !== recipeId &&
+        hasPage(r.id) &&
+        dietChoice(recipePage(r.id, locale).ingredients, keys, pantry).conflicts.length === 0,
+    );
+  const suits = sister(diets);
+  const suitsAllergies = sister(allergies);
   // The swaps are keyed twice, by line (« group:ref ») and by ref: the lines alone are said, and a
   // swap two lines share (the fish sauce of the rolls and of the sauce) is said once.
   const swapped = [
@@ -149,18 +169,26 @@ export function Recipe({
       }),
     ),
   ];
-  const dietNames = (keys: readonly string[]) =>
-    keys.map((d) => lower(dietLabel(d, content))).join(", ");
+  /** A diet's name as the profile writes it — a regime, a « sans », an allergen. */
+  const dietName = (d: string) =>
+    (REGIMES as readonly string[]).includes(d)
+      ? lower(tp(`prefs.regimes.${d as (typeof REGIMES)[number]}.label`))
+      : (AVOIDS as readonly string[]).includes(d)
+        ? lower(tp(`prefs.avoids.${d as (typeof AVOIDS)[number]}`))
+        : (ALLERGENS as readonly string[]).includes(d)
+          ? lower(tp(`prefs.allergens.${d as (typeof ALLERGENS)[number]}`))
+          : lower(dietLabel(d, content));
+  const dietNames = (keys: readonly string[]) => keys.map(dietName).join(", ");
   // « Rien ne remplace ici A, B ni C » — the language says how the last one joins the others.
-  const conflictNames = conflicts.map((c) => c.name);
-  const nothingReplaces =
-    conflictNames.length < 2
-      ? (conflictNames[0] ?? "")
+  const nothingFor = (names: string[]) =>
+    names.length < 2
+      ? (names[0] ?? "")
       : t("diet.nor", {
-          count: conflictNames.length - 1,
-          first: conflictNames.slice(0, -1).join(", "),
-          last: conflictNames.at(-1),
+          count: names.length - 1,
+          first: names.slice(0, -1).join(", "),
+          last: names[names.length - 1],
         });
+  const nothingReplaces = nothingFor(conflicts.map((c) => c.name));
 
   // The preparations still in the selection: made at home, poured as a batch by the basket.
   const made = content.preparations.filter((p) => picked.some((i) => i.ref === p.ref));
@@ -256,8 +284,14 @@ export function Recipe({
               </ul>
             </div>
           )}
-          {/* The way into the cooking mode: secondary — the page's vermilion button fills the basket. */}
+          {/* The way into the cooking mode: secondary — the page's vermilion button fills the basket.
+              Beside it, the ribbon that keeps the recipe among the favorites. */}
           <div className={s.recipeCook}>
+            <BookmarkButton
+              variant="page"
+              pressed={isFavorite(recipeId)}
+              onToggle={() => toggleFavorite(recipeId)}
+            />
             <Button
               variant="secondary"
               icon={<Icon icon={IconChefHat} />}
@@ -354,6 +388,36 @@ export function Recipe({
                   >
                     {t("diet.asWritten")}
                   </button>
+                </div>
+              </div>
+            )}
+            {allergic.length > 0 && (
+              <div className={s.dietNote} data-kind="allergy" role="status">
+                <span className={s.dietNoteSign}>
+                  <Icon icon={IconAlertTriangle} />
+                </span>
+                <div>
+                  <p className={s.dietNoteTitle}>
+                    {t("diet.allergy", {
+                      count: allergens.length,
+                      allergens: dietNames(allergens),
+                    })}
+                  </p>
+                  <p>
+                    {t("diet.nothingReplaces", { names: nothingFor(allergic.map((c) => c.name)) })}
+                  </p>
+                  {suitsAllergies && (
+                    <RecipeMention
+                      className={s.dietNoteSuggest}
+                      title={suitsAllergies.title}
+                      lang={suitsAllergies.lang}
+                      native={suitsAllergies.native}
+                      country={suitsAllergies.country}
+                      note={t("diet.suits", { subtitle: lower(suitsAllergies.subtitle) })}
+                      imageNote={suitsAllergies.sketch}
+                      href={href({ screen: "recipe", id: suitsAllergies.id })}
+                    />
+                  )}
                 </div>
               </div>
             )}

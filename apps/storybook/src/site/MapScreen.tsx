@@ -29,7 +29,14 @@ function atLevel(view: AtlasView, places: DemoPlace[]) {
   });
 }
 
-export function MapScreen({ openRecipe }: { openRecipe: (id?: string) => void }) {
+export function MapScreen({
+  openRecipe,
+  onRegion,
+}: {
+  openRecipe: (id?: string) => void;
+  /** The map went down to a region — the journal counts it once (« Cartographe ») */
+  onRegion?: () => void;
+}) {
   const { t } = useTranslation("map");
   const { places } = useContent();
   const [view, setView] = useState<AtlasView>({ level: "world" });
@@ -48,6 +55,7 @@ export function MapScreen({ openRecipe }: { openRecipe: (id?: string) => void })
         view={view}
         onViewChange={(next) => {
           setView(next);
+          if (next.level === "region") onRegion?.();
           setPicked(undefined);
         }}
         selected={picked}

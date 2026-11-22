@@ -103,6 +103,57 @@ export const DRAWN_SIGNS = {
     "M17.4 16v4.6",
     "M15.2 21.2h4.4",
   ],
+  // The profile's signs, asked for on the profile mockup — each drawn struck through, as a « sans ».
+  // Offal: a kidney with its pelvis and two vessels (Lucide's bean already stands for the legumes).
+  kidney: [
+    "M11 8.5C11 5 12.8 3 15.2 3C18.6 3 20.5 6.6 20.5 12C20.5 17.4 18.2 21 15 21C12.6 21 11 19 11 16.5C11 15 12 14.2 12 12.5C12 10.8 11 10 11 8.5Z",
+    "M14.4 9C15.6 10.6 15.6 14.4 14.4 16",
+    "M12 11.6C10 11 8 10 6.5 8",
+    "M12 13.2C9.5 13.6 8 15.5 8 18V21",
+  ],
+  // Garlic and onion: a head of garlic — its tip, its cloves, its roots.
+  garlic: [
+    "M12 3C12.4 5.6 13.8 6.6 16 8C19 10 20 12.5 20 15C20 18.2 16.8 20 12 20C7.2 20 4 18.2 4 15C4 12.5 5 10 8 8C10.2 6.6 11.6 5.6 12 3Z",
+    "M12 6.5C9.5 10 9.2 15.5 10.6 20",
+    "M12 6.5C14.5 10 14.8 15.5 13.4 20",
+    "M10 20L9.4 21.4",
+    "M12 20V21.6",
+    "M14 20L14.6 21.4",
+  ],
+  // Coriander: a sprig, three lobed leaflets on a forked stem.
+  coriander: [
+    "M12 21.5V12",
+    "M12 16.5L8.6 14.2",
+    "M12 16.5L15.4 14.2",
+    "M12 12L8.31 8.68A1.85 1.85 0 0 1 10.29 6.04A1.91 1.91 0 0 1 13.71 6.04A1.85 1.85 0 0 1 15.69 8.68Z",
+    "M8.6 14.2L5.14 15.46A1.37 1.37 0 0 1 4.1 13.24A1.42 1.42 0 0 1 5.29 11A1.37 1.37 0 0 1 7.71 10.63Z",
+    "M15.4 14.2L16.29 10.63A1.37 1.37 0 0 1 18.71 11A1.42 1.42 0 0 1 19.9 13.24A1.37 1.37 0 0 1 18.86 15.46Z",
+  ],
+  // Molluscs: a scallop shell, its ribs and its hinge.
+  scallop: [
+    "M10.6 18.2L3.92 16.14A2.89 2.89 0 0 1 3.57 11.5A2.89 2.89 0 0 1 5.7 7.35A2.89 2.89 0 0 1 9.67 4.92A2.89 2.89 0 0 1 14.33 4.92A2.89 2.89 0 0 1 18.3 7.35A2.89 2.89 0 0 1 20.43 11.5A2.89 2.89 0 0 1 20.08 16.14L13.4 18.2",
+    "M8 18.2h8l-.7 2.3H8.7Z",
+    "M9.97 16.58L4.75 12.43",
+    "M10.48 15.59L6.58 8.87",
+    "M11.44 15L10 6.78",
+    "M12.56 15L14 6.78",
+    "M13.52 15.59L17.42 8.87",
+    "M14.03 16.58L19.25 12.43",
+  ],
+  // Mustard: an old earthenware pot, wider at the base than at the mouth, its spoon sticking out.
+  mustard: [
+    "M6.8 9a5.2 2 0 0 1 10.4 0",
+    "M13.35 7.05L15.65 2.6A1.3 1.3 0 0 1 17.95 3.8L15.75 8.05",
+    "M6 9h12",
+    "M6.5 9L5.2 19a1.4 1.4 0 0 0 1.4 1.5h10.8a1.4 1.4 0 0 0 1.4 -1.5L17.5 9",
+    "M6 14.2h12",
+  ],
+  // Lupin: the flat round seed, seen at a slant, its hilum.
+  lupin: [
+    "M4.77 14.49A7.6 5.6 -25 1 0 18.55 8.06A7.6 5.6 -25 1 0 4.77 14.49",
+    "M4.77 14.49L5.45 15.94A7.6 5.6 -25 0 0 19.23 9.51L18.55 8.06",
+    "M6.01 11.93Q7.54 11.43 8.76 12.63Q7.4 13.48 6.01 11.93Z",
+  ],
 } as const;
 
 export type DrawnSignName = keyof typeof DRAWN_SIGNS;

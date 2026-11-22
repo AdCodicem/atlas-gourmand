@@ -57,6 +57,9 @@
     "placeholder": "[croquis : {{note}}]",
     "cooked": "fait !"
   },
+  "bookmarkButton": {
+    "label": "Garder en favori"
+  },
   "recipeMention": {
     "placeholder": "[croquis : {{note}}]"
   },

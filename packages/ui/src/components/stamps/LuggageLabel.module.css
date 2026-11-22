@@ -1,0 +1,145 @@
+/* A luggage label: a pasted object (earned) or a dashed slot of its shape (still to earn). */
+.label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  text-align: center;
+  font: var(--text-caption) / 1.25 var(--font-body);
+  color: var(--text-secondary);
+  --lbl-ink: var(--visa-red);
+}
+.label[data-ink="blue"] {
+  --lbl-ink: var(--visa-blue);
+}
+.label[data-ink="green"] {
+  --lbl-ink: var(--visa-green);
+}
+.label[data-ink="purple"] {
+  --lbl-ink: var(--visa-purple);
+}
+.label[data-ink="sepia"] {
+  --lbl-ink: var(--visa-sepia);
+}
+.label[data-ink="teal"] {
+  --lbl-ink: var(--visa-teal);
+}
+.label[data-ink="rust"] {
+  --lbl-ink: var(--visa-rust);
+}
+.label[data-ink="black"] {
+  --lbl-ink: var(--visa-black);
+}
+.label[data-ink="bordeaux"] {
+  --lbl-ink: var(--visa-bordeaux);
+}
+
+.round {
+  border-radius: 50%;
+  aspect-ratio: 1;
+}
+.oval {
+  border-radius: 50%;
+  aspect-ratio: 1.45;
+}
+.rect {
+  border-radius: var(--radius-sm);
+  aspect-ratio: 1.5;
+}
+.tall {
+  border-radius: var(--radius-sm);
+  aspect-ratio: 0.78;
+}
+
+/* Earned: the label's paper, circled in its ink, with an inner rule like a printed border. */
+.earned {
+  padding: 10px;
+  background: repeating-linear-gradient(-45deg, var(--paper-0) 0 6px, var(--paper-2) 6px 12px);
+  border: 3px solid var(--lbl-ink);
+  box-shadow:
+    0 1px 2px rgba(43, 38, 32, 0.12),
+    0 6px 14px rgba(43, 38, 32, 0.1);
+}
+.earned::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid var(--lbl-ink);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.earned:has(.picture) {
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.earned:has(.picture)::after {
+  display: none;
+}
+.picture {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(43, 38, 32, 0.18));
+}
+.placeholder {
+  padding: 0 8%;
+}
+
+/* Still to earn: a dashed slot on the page, standing straight. */
+.slot {
+  padding: 10px 12px;
+  border: 2px dashed var(--ink-300);
+  background: var(--surface-page);
+  color: var(--text-muted);
+}
+.secret {
+  font: 600 var(--text-h2) var(--font-display);
+  color: var(--text-muted);
+}
+.locked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.condition {
+  max-width: 100%;
+}
+.bar {
+  display: block;
+  width: 80%;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--paper-2);
+  overflow: hidden;
+}
+.bar > span {
+  display: block;
+  height: 100%;
+  background: var(--visa-blue);
+}
+.count {
+  font-weight: 600;
+}
+
+/* Plain paper and stronger contrast: the stripes go, the ink stays. */
+@media (prefers-contrast: more) {
+  .earned {
+    background: var(--surface-card);
+  }
+}
+:root[data-textures="off"] .earned {
+  background: var(--surface-card);
+}
+@media (forced-colors: active) {
+  .earned,
+  .earned::after {
+    border-color: CanvasText;
+  }
+  .bar > span {
+    background: Highlight;
+  }
+}

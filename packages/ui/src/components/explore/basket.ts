@@ -175,6 +175,35 @@ export function removeFromBasket(basket: BasketLine[], ref: string): BasketLine[
 }
 
 /**
+ * Two baskets made one — what a sign-in does with the list kept on the device and the list kept on
+ * the account. A foodstuff on both sums its amounts unit by unit, its notes gathered without
+ * duplicates; one on the device only joins the end, in the device's order. Nothing is rounded,
+ * like every add. `added` counts the lines the device brought that the account didn't have.
+ */
+export function mergeBaskets(
+  account: BasketLine[],
+  device: BasketLine[],
+): { basket: BasketLine[]; added: number } {
+  const out = clone(account);
+  let added = 0;
+  for (const line of device) {
+    const into = out.find((l) => l.ref === line.ref);
+    if (!into) {
+      out.push(clone([line])[0]);
+      added += 1;
+      continue;
+    }
+    for (const a of line.amounts) {
+      const same = into.amounts.find((b) => b.unit === a.unit);
+      if (same) same.qty += a.qty;
+      else into.amounts.push({ ...a });
+    }
+    for (const n of line.notes) if (!into.notes.includes(n)) into.notes.push(n);
+  }
+  return { basket: out, added };
+}
+
+/**
  * What gets written on a line: the formatted quantities (fractions, g → kg crossover,
  * calibers) and the name agreed to the count. The agreement follows the unitless quantity
  * if there is one — it's the one counting pieces —, otherwise the unit already carries the

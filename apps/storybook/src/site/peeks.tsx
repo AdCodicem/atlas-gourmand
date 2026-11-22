@@ -1,7 +1,15 @@
 import { useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { CutGauge, cutGaugeSize, grammarOf, Peek, type PeekSheet } from "@atlas-gourmand/ui";
+import {
+  CutGauge,
+  cutGaugeSize,
+  FAN_OFFSET_C,
+  grammarOf,
+  Peek,
+  type PeekSheet,
+} from "@atlas-gourmand/ui";
+import { useJournal } from "./journalContext";
 import { SHEET_NAMES } from "./origins";
 import { useContent, type SiteContent } from "./content";
 import { hrefOf } from "./routes";
@@ -23,6 +31,8 @@ import { hrefOf } from "./routes";
 export interface PeekContext {
   content: SiteContent;
   t: TFunction<"site">;
+  /** One of the reader's allergens in what a ref names, said in words — or nothing */
+  warn?: (ref: string) => string | undefined;
 }
 
 /** The square frame a preview gives a cut's gauge — a longer cut takes the card's full width. */
@@ -35,7 +45,7 @@ const PEEK_FRAME = 74;
  */
 export function peekOf(
   ref: string,
-  { content, t }: PeekContext,
+  { content, t, warn }: PeekContext,
   { section }: { section?: "buy" } = {},
 ): PeekSheet | undefined {
   const { lang, locale } = content;
@@ -45,6 +55,7 @@ export function peekOf(
   if (ingredient)
     return {
       kind: "ingredient",
+      warning: warn?.(ref),
       seed: ref,
       heading: t("peek.ingredientHeading", {
         category: lower(content.ingredientCategorySingular[ingredient.category]),
@@ -123,6 +134,7 @@ export function peekOf(
   if (preparation && recipe)
     return {
       kind: "preparation",
+      warning: warn?.(ref),
       seed: ref,
       heading: t("peek.preparationHeading"),
       reference: recipe.country,
@@ -156,16 +168,77 @@ export function peekOf(
 /** « [[ref|texte]] » — how a text of the data cites something that has a page. */
 const MARK = /\[\[([a-z0-9-]+)\|([^\]]+)\]\]/g;
 
-/** The text with its marks read as their plain words — where nothing opens a preview (the cooking mode). */
-export function plain(text: string): string {
-  return text.replace(MARK, (_whole, _ref, words: string) => words);
+/**
+ * « [[oven:180]] » — an oven temperature in a step, in °C as the journal writes it (a conventional
+ * oven): the page writes it for the reader's oven, 20 °C lower for a fan oven (`FAN_OFFSET_C`).
+ */
+const OVEN = /\[\[oven:(\d+)\]\]/g;
+
+/** How a temperature reads — the journal's own by default, « 180 °C ». */
+export type OvenWords = (celsius: number) => string;
+const asWritten: OvenWords = (celsius) => `${celsius} °C`;
+
+/** The text with its oven temperatures written for the reader's oven. */
+export function ovenWords(text: string, say: OvenWords = asWritten): string {
+  return text.replace(OVEN, (_whole, c: string) => say(Number(c)));
+}
+
+/**
+ * The reader's oven, in words: a fan oven reads every temperature 20 °C lower, and says so
+ * (« 160 °C, chaleur tournante »); a conventional one reads the journal's.
+ */
+export function useOvenWords(): OvenWords {
+  const { t } = useTranslation("recipe");
+  const { oven } = useJournal().prefs;
+  return useMemo(
+    () => (oven === "fan" ? (celsius) => t("oven.fan", { c: celsius - FAN_OFFSET_C }) : asWritten),
+    [oven, t],
+  );
+}
+
+/**
+ * The reader's allergens in what a ref names — a foodstuff, or a preparation by what its batch
+ * takes —, as a sentence: « Contient un de tes allergènes : sésame. » Nothing when none is.
+ */
+export function useAllergyWarning(): (ref: string) => string | undefined {
+  const { t } = useTranslation("site");
+  const { t: tp } = useTranslation("profile");
+  const content = useContent();
+  const { allergies } = useJournal().prefs;
+  const key = allergies.join("|");
+  return useMemo(() => {
+    const mine = key ? key.split("|") : [];
+    const breaks = (ref: string, depth = 0): string[] => {
+      const own = content.pantry[ref]?.breaks ?? [];
+      const batch = depth < 3 ? content.batches[ref] : undefined;
+      return [...own, ...(batch?.items ?? []).flatMap((it) => breaks(it.ref, depth + 1))];
+    };
+    return (ref) => {
+      const found = [...new Set(breaks(ref).filter((b) => mine.includes(b)))];
+      if (found.length === 0) return undefined;
+      const names = found.map((a) =>
+        tp(`prefs.allergens.${a as "no-sesame"}`).toLocaleLowerCase(content.lang),
+      );
+      return t("peek.allergy", { count: found.length, allergens: names.join(", ") });
+    };
+  }, [key, content, t, tp]);
+}
+
+/**
+ * The text with its marks read as their plain words — where nothing opens a preview (the cooking
+ * mode, the structured data) — and its oven temperatures written by `say` (the journal's own when
+ * absent: the recipe as written).
+ */
+export function plain(text: string, say?: OvenWords): string {
+  return ovenWords(text, say).replace(MARK, (_whole, _ref, words: string) => words);
 }
 
 /**
  * A text of the data with its marks turned into previews. A mark whose key has no page
  * reads as its plain words: the text never shows its brackets.
  */
-export function linked(text: string, context: PeekContext): ReactNode {
+export function linked(text: string, context: PeekContext, say?: OvenWords): ReactNode {
+  text = ovenWords(text, say);
   const parts: ReactNode[] = [];
   let last = 0;
   for (const mark of text.matchAll(MARK)) {
@@ -198,11 +271,13 @@ export function usePeeks(): {
 } {
   const content = useContent();
   const { t } = useTranslation("site");
+  const say = useOvenWords();
+  const warn = useAllergyWarning();
   return useMemo(() => {
-    const context = { content, t };
+    const context = { content, t, warn };
     return {
       peekOf: (ref, options) => peekOf(ref, context, options),
-      linked: (text) => linked(text, context),
+      linked: (text) => linked(text, context, say),
     };
-  }, [content, t]);
+  }, [content, t, say, warn]);
 }
