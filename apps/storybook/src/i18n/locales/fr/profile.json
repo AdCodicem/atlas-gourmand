@@ -87,21 +87,22 @@
       "legend": "Ce que tu évites en plus",
       "many": "autant que tu veux",
       "included": "compris",
-      "includedNote": "« Compris » : ce que ton régime écarte déjà. Le choisir de nouveau ne change rien."
+      "includedNote": "« Compris » : ce que ton régime écarte déjà. Le choisir de nouveau ne change rien.",
+      "without": "sans {{what}}"
     },
     "avoids": {
-      "no-red-meat": "Sans viande rouge",
-      "no-pork": "Sans porc",
-      "no-alcohol": "Sans alcool",
-      "no-poultry": "Sans volaille",
-      "no-offal": "Sans abats",
-      "no-fish": "Sans poisson",
-      "no-seafood": "Sans fruits de mer",
-      "no-milk": "Sans lait",
-      "no-gluten": "Sans gluten",
-      "no-alliums": "Sans ail ni oignon",
-      "no-coriander": "Sans coriandre",
-      "no-mushroom": "Sans champignons"
+      "no-red-meat": "Viande rouge",
+      "no-pork": "Porc",
+      "no-alcohol": "Alcool",
+      "no-poultry": "Volaille",
+      "no-offal": "Abats",
+      "no-fish": "Poisson",
+      "no-seafood": "Fruits de mer",
+      "no-milk": "Lait",
+      "no-gluten": "Gluten",
+      "no-alliums": "Ail et oignon",
+      "no-coriander": "Coriandre",
+      "no-mushroom": "Champignons"
     },
     "summary": {
       "none": "Tes recettes s'ouvrent comme le carnet les écrit.",
@@ -123,8 +124,8 @@
       "no-mushroom": "champignons"
     },
     "allergy": {
-      "title": "Ce qui te rend malade",
-      "why": "Tes allergies. Plus fort qu'un choix : une recette qui ne peut pas s'en passer est signalée en rouge, et la recherche les écarte d'office.",
+      "title": "Tes allergies",
+      "why": "Plus fort qu'un choix : une recette qui ne peut pas s'en passer est signalée en rouge, et la recherche les écarte d'office.",
       "label": "Tes allergies",
       "note": "Les quatorze allergènes que l'étiquetage européen impose. Le carnet signale, il ne garantit pas : relis toujours l'emballage."
     },
@@ -149,10 +150,11 @@
       "why": "Le nombre de couverts que chaque recette ouvre — tu peux toujours le changer sur la page —, et le four que tu allumes."
     },
     "servings": {
-      "legend": "Tes couverts",
-      "recipe": "Comme la recette l'écrit",
-      "recipeHint": "Chaque recette s'ouvre pour le nombre de couverts du carnet.",
-      "mine": "Pour un nombre à toi",
+      "legend": "Tu cuisines pour combien ?",
+      "recipe": "Autant que la recette",
+      "recipeHint": "Chaque recette s'ouvre pour ses propres couverts.",
+      "mine": "Souvent",
+      "mineHint": "Chaque recette s'ouvre pour ce nombre.",
       "count_one": "{{count}} personne",
       "count_other": "{{count}} personnes",
       "fewer": "Un couvert de moins",
@@ -199,7 +201,8 @@
       "northHint": "l'été en juillet",
       "south": "Sud",
       "southHint": "l'été en janvier"
-    }
+    },
+    "reset": "Réinitialiser"
   },
   "display": {
     "title": "Ton affichage",

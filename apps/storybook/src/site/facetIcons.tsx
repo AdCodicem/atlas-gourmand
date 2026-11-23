@@ -287,6 +287,16 @@ export const SIGNS = {
  * search, so a notion keeps one sign across the site. `key` is a facet value (`occasion:comfort`),
  * a place of the « Pays et région » tree (`z:east-asia`, `k:VN`) or one of `SIGNS` (`heat`, `ease`).
  */
+/**
+ * A « sans » sign, struck or not: the profile writes what the reader still eats with its sign
+ * whole (« Viande rouge », in green) and what they avoid struck through (in red).
+ */
+export function avoidSign(key: string, struck: boolean): ReactNode {
+  const sign = FACET_SIGNS[key];
+  if (!sign) return tagSign(key);
+  return !struck && sign.kind === "off" ? renderSign(sign.base) : FACET_ICONS[key];
+}
+
 export function tagSign(key: string): ReactNode {
   if (key in FACET_ICONS) return FACET_ICONS[key];
   if (key.startsWith("z:") || key.startsWith("k:")) return <PlaceOutline id={key.slice(2)} />;

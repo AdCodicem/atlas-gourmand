@@ -87,21 +87,22 @@
       "legend": "What else you avoid",
       "many": "as many as you like",
       "included": "included",
-      "includedNote": "“Included”: what your diet already leaves out. Choosing it again changes nothing."
+      "includedNote": "“Included”: what your diet already leaves out. Choosing it again changes nothing.",
+      "without": "no {{what}}"
     },
     "avoids": {
-      "no-red-meat": "No red meat",
-      "no-pork": "No pork",
-      "no-alcohol": "No alcohol",
-      "no-poultry": "No poultry",
-      "no-offal": "No offal",
-      "no-fish": "No fish",
-      "no-seafood": "No seafood",
-      "no-milk": "No milk",
-      "no-gluten": "No gluten",
-      "no-alliums": "No garlic or onion",
-      "no-coriander": "No cilantro",
-      "no-mushroom": "No mushrooms"
+      "no-red-meat": "Red meat",
+      "no-pork": "Pork",
+      "no-alcohol": "Alcohol",
+      "no-poultry": "Poultry",
+      "no-offal": "Offal",
+      "no-fish": "Fish",
+      "no-seafood": "Seafood",
+      "no-milk": "Milk",
+      "no-gluten": "Gluten",
+      "no-alliums": "Garlic and onion",
+      "no-coriander": "Cilantro",
+      "no-mushroom": "Mushrooms"
     },
     "summary": {
       "none": "Your recipes open as the journal writes them.",
@@ -123,8 +124,8 @@
       "no-mushroom": "mushrooms"
     },
     "allergy": {
-      "title": "What makes you ill",
-      "why": "Your allergies. Stronger than a choice: a recipe that can’t do without one is flagged in red, and the search leaves it out from the start.",
+      "title": "Your allergies",
+      "why": "Stronger than a choice: a recipe that can’t do without one is flagged in red, and the search leaves it out from the start.",
       "label": "Your allergies",
       "note": "The fourteen allergens EU labeling requires. The journal flags, it doesn’t guarantee: always read the package."
     },
@@ -149,10 +150,11 @@
       "why": "How many servings each recipe opens with — you can always change it on the page — and the oven you turn on."
     },
     "servings": {
-      "legend": "Your servings",
-      "recipe": "As the recipe writes it",
-      "recipeHint": "Each recipe opens with the journal’s number of servings.",
-      "mine": "A number of your own",
+      "legend": "How many are you cooking for?",
+      "recipe": "As many as the recipe",
+      "recipeHint": "Each recipe opens for its own servings.",
+      "mine": "Usually",
+      "mineHint": "Each recipe opens for this number.",
       "count_one": "{{count}} person",
       "count_other": "{{count}} people",
       "fewer": "One serving fewer",
@@ -199,7 +201,8 @@
       "northHint": "summer in July",
       "south": "South",
       "southHint": "summer in January"
-    }
+    },
+    "reset": "Reset"
   },
   "display": {
     "title": "Your display",

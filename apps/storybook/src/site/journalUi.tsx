@@ -130,6 +130,12 @@ export function luggageProps(
   };
 }
 
+/** A list after a negation in the reader's language — « sans a, ni b, ni c », “without a, b, or c”. */
+export function useNorList(): (items: string[]) => string {
+  const grammar = useGrammar();
+  return (items) => grammar.norList(items);
+}
+
 /** A list joined in the reader's language — « A, B et C », “A, B, and C” (its grammar's). */
 export function useListFormat(): (items: string[]) => string {
   const grammar = useGrammar();

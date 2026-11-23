@@ -109,4 +109,12 @@ export const fr: Grammar = {
   },
   list: (items) =>
     items.length < 2 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} et ${items.at(-1)}`,
+  // « sans ail ni oignon », « sans viande rouge, ni porc, ni alcool »
+  norList: (items) =>
+    items.length < 3
+      ? items.join(" ni ")
+      : `${items[0]}${items
+          .slice(1)
+          .map((x) => `, ni ${x}`)
+          .join("")}`,
 };

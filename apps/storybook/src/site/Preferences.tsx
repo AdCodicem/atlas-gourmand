@@ -1,14 +1,15 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { IconCheck } from "@tabler/icons-react";
-import { Checkbox, type DisplayPrefs } from "@atlas-gourmand/ui";
+import { IconCheck, IconRestore } from "@tabler/icons-react";
+import { Checkbox, DEFAULT_DISPLAY, type DisplayPrefs } from "@atlas-gourmand/ui";
 import { Icon } from "../icons";
 import { useContent } from "./content";
-import { tagSign } from "./facetIcons";
+import { avoidSign, tagSign } from "./facetIcons";
 import {
   ALLERGENS,
   AVOIDS,
   MEASURE_SYSTEMS,
+  DEFAULT_PREFS,
   REGIME_IMPLIES,
   REGIMES,
   SERVINGS_RANGE,
@@ -16,7 +17,7 @@ import {
   type Avoid,
   type Prefs,
 } from "./journal";
-import { ChoiceCard, JournalTabs, useListFormat } from "./journalUi";
+import { ChoiceCard, JournalTabs, useNorList } from "./journalUi";
 import { useMedia } from "./useMedia";
 import s from "./site.module.css";
 
@@ -62,7 +63,7 @@ export function Preferences({
 }) {
   const { t } = useTranslation("profile");
   const { stores } = useContent();
-  const list = useListFormat();
+  const list = useNorList();
   const set = (change: Partial<Prefs>) => onPrefs({ ...prefs, ...change });
   const implied = REGIME_IMPLIES[prefs.regime];
   const out = avoided(prefs);
@@ -127,7 +128,13 @@ export function Preferences({
         ))}
       </nav>
 
-      <PrefsSection id="food" title={t("prefs.food.title")} why={t("prefs.food.why")}>
+      <PrefsSection
+        id="food"
+        title={t("prefs.food.title")}
+        why={t("prefs.food.why")}
+        isDefault={prefs.regime === DEFAULT_PREFS.regime && prefs.avoid.length === 0}
+        onReset={() => set({ regime: DEFAULT_PREFS.regime, avoid: DEFAULT_PREFS.avoid })}
+      >
         <fieldset className={s.prefsSet}>
           <legend className={s.prefsLegend}>
             {t("prefs.regime.legend")}{" "}
@@ -163,16 +170,17 @@ export function Preferences({
               const locked = implied.includes(a);
               const on = locked || prefs.avoid.includes(a);
               return (
+                // Pressed: avoided — red, the sign struck through; otherwise eaten — green, the sign whole.
                 <button
                   key={a}
                   type="button"
                   className={s.prefsChip}
-                  data-state={locked ? "implied" : on ? "on" : undefined}
+                  data-state={locked ? "implied" : on ? "without" : "with"}
                   aria-pressed={on}
                   disabled={locked}
                   onClick={() => set({ avoid: toggle(prefs.avoid, a) })}
                 >
-                  <span className={s.prefsChipSign}>{tagSign(`diet:${a}`)}</span>
+                  <span className={s.prefsChipSign}>{avoidSign(`diet:${a}`, on)}</span>
                   {t(`prefs.avoids.${a}`)}
                   {locked && <span className={s.prefsIncluded}>{t("prefs.avoid.included")}</span>}
                 </button>
@@ -186,7 +194,13 @@ export function Preferences({
         <p className={s.prefsNote}>{t("prefs.avoid.includedNote")}</p>
       </PrefsSection>
 
-      <PrefsSection id="allergy" title={t("prefs.allergy.title")} why={t("prefs.allergy.why")}>
+      <PrefsSection
+        id="allergy"
+        title={t("prefs.allergy.title")}
+        why={t("prefs.allergy.why")}
+        isDefault={prefs.allergies.length === 0}
+        onReset={() => set({ allergies: DEFAULT_PREFS.allergies })}
+      >
         <fieldset className={s.prefsSet}>
           <legend className={s.visuallyHidden}>{t("prefs.allergy.label")}</legend>
           <div className={s.prefsChips}>
@@ -197,11 +211,11 @@ export function Preferences({
                   key={a}
                   type="button"
                   className={s.prefsChip}
-                  data-state={on ? "danger" : undefined}
+                  data-state={on ? "without" : "with"}
                   aria-pressed={on}
                   onClick={() => set({ allergies: toggle(prefs.allergies, a) })}
                 >
-                  <span className={s.prefsChipSign}>{tagSign(`diet:${a}`)}</span>
+                  <span className={s.prefsChipSign}>{avoidSign(`diet:${a}`, on)}</span>
                   {t(`prefs.allergens.${a}`)}
                 </button>
               );
@@ -211,7 +225,13 @@ export function Preferences({
         <p className={s.prefsNote}>{t("prefs.allergy.note")}</p>
       </PrefsSection>
 
-      <PrefsSection id="kitchen" title={t("prefs.kitchen.title")} why={t("prefs.kitchen.why")}>
+      <PrefsSection
+        id="kitchen"
+        title={t("prefs.kitchen.title")}
+        why={t("prefs.kitchen.why")}
+        isDefault={prefs.servings === DEFAULT_PREFS.servings && prefs.oven === DEFAULT_PREFS.oven}
+        onReset={() => set({ servings: DEFAULT_PREFS.servings, oven: DEFAULT_PREFS.oven })}
+      >
         <fieldset className={s.prefsSet}>
           <legend className={s.prefsLegend}>{t("prefs.servings.legend")}</legend>
           <div className={s.prefsRadios}>
@@ -227,6 +247,7 @@ export function Preferences({
               checked={servings !== null}
               onChange={() => set({ servings: servings ?? 2 })}
               title={t("prefs.servings.mine")}
+              hint={t("prefs.servings.mineHint")}
               extra={servingsStepper}
             />
           </div>
@@ -248,7 +269,13 @@ export function Preferences({
         </fieldset>
       </PrefsSection>
 
-      <PrefsSection id="shop" title={t("prefs.shop.title")} why={t("prefs.shop.why")}>
+      <PrefsSection
+        id="shop"
+        title={t("prefs.shop.title")}
+        why={t("prefs.shop.why")}
+        isDefault={prefs.store === DEFAULT_PREFS.store}
+        onReset={() => set({ store: DEFAULT_PREFS.store })}
+      >
         <fieldset className={s.prefsSet}>
           <legend className={s.visuallyHidden}>{t("prefs.shop.legend")}</legend>
           <div className={s.prefsRadios}>
@@ -266,7 +293,18 @@ export function Preferences({
         </fieldset>
       </PrefsSection>
 
-      <PrefsSection id="units" title={t("prefs.units.title")} why={t("prefs.units.why")}>
+      <PrefsSection
+        id="units"
+        title={t("prefs.units.title")}
+        why={t("prefs.units.why")}
+        isDefault={
+          prefs.measures.join() === DEFAULT_PREFS.measures.join() &&
+          prefs.hemisphere === DEFAULT_PREFS.hemisphere
+        }
+        onReset={() =>
+          set({ measures: DEFAULT_PREFS.measures, hemisphere: DEFAULT_PREFS.hemisphere })
+        }
+      >
         <fieldset className={s.prefsSet}>
           <legend className={s.prefsLegend}>{t("prefs.units.legend")}</legend>
           <div className={s.prefsBoxes}>
@@ -305,7 +343,13 @@ export function Preferences({
         </fieldset>
       </PrefsSection>
 
-      <PrefsSection id="display" title={t("display.title")} why={t("display.why")}>
+      <PrefsSection
+        id="display"
+        title={t("display.title")}
+        why={t("display.why")}
+        isDefault={!Object.values(display).some(Boolean)}
+        onReset={() => onDisplay(DEFAULT_DISPLAY)}
+      >
         <fieldset className={s.prefsSet}>
           <legend className={s.visuallyHidden}>{t("display.title")}</legend>
           <div className={s.prefsBoxes}>
@@ -336,20 +380,45 @@ function PrefsSection({
   id,
   title,
   why,
+  isDefault,
+  onReset,
   children,
 }: {
   id: (typeof SECTIONS)[number];
   title: string;
   why: string;
+  /** The section already holds its defaults: nothing to reset */
+  isDefault: boolean;
+  /** Puts the section's settings back to their defaults */
+  onReset: () => void;
   children: ReactNode;
 }) {
+  const { t } = useTranslation("profile");
+  const heading = useRef<HTMLHeadingElement>(null);
   return (
     <section className={s.prefsSection} id={`prefs-${id}`} aria-labelledby={`prefs-${id}-title`}>
       <div className={s.prefsIntro}>
-        <h2 className={s.prefsTitle} id={`prefs-${id}-title`}>
+        <h2 ref={heading} className={s.prefsTitle} id={`prefs-${id}-title`} tabIndex={-1}>
           {title}
         </h2>
         <p className={s.prefsWhy}>{why}</p>
+        {/* Only once a setting has left its default. Named by what it shows, the section it
+            resets said in its description. */}
+        {!isDefault && (
+          <button
+            type="button"
+            className={s.prefsReset}
+            aria-describedby={`prefs-${id}-title`}
+            // Once reset the button goes away and would drop the focus: it goes to the section's title.
+            onClick={() => {
+              onReset();
+              heading.current?.focus();
+            }}
+          >
+            <Icon icon={IconRestore} size={16} />
+            {t("prefs.reset")}
+          </button>
+        )}
       </div>
       <div className={s.prefsBody}>{children}</div>
     </section>

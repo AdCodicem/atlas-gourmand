@@ -21,6 +21,7 @@ const pseudo: Grammar = {
     items.length < 2
       ? (items[0] ?? "")
       : `${items.slice(0, -1).join(", ")} ${pseudoWords("et")} ${items.at(-1)}`,
+  norList: (items) => fr.norList(items).replace(/\bni\b/g, pseudoWords("ni")),
 };
 
 const GRAMMARS: Record<Locale, Grammar> = { fr, en, [PSEUDO]: pseudo };

@@ -174,7 +174,9 @@ export function Recipe({
     (REGIMES as readonly string[]).includes(d)
       ? lower(tp(`prefs.regimes.${d as (typeof REGIMES)[number]}.label`))
       : (AVOIDS as readonly string[]).includes(d)
-        ? lower(tp(`prefs.avoids.${d as (typeof AVOIDS)[number]}`))
+        ? tp("prefs.avoid.without", {
+            what: lower(tp(`prefs.avoids.${d as (typeof AVOIDS)[number]}`)),
+          })
         : (ALLERGENS as readonly string[]).includes(d)
           ? lower(tp(`prefs.allergens.${d as (typeof ALLERGENS)[number]}`))
           : lower(dietLabel(d, content));

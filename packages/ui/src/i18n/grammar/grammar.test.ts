@@ -76,6 +76,12 @@ describe("the rules already there", () => {
     expect(en.list(["salt", "pepper", "oil"])).toBe("salt, pepper, and oil");
     expect(en.list(["salt", "pepper"])).toBe("salt and pepper");
   });
+  it("read a list after a negation", () => {
+    expect(fr.norList(["ail", "oignon"])).toBe("ail ni oignon");
+    expect(fr.norList(["viande rouge", "porc", "alcool"])).toBe("viande rouge, ni porc, ni alcool");
+    expect(en.norList(["garlic", "onion"])).toBe("garlic or onion");
+    expect(en.norList(["red meat", "pork", "alcohol"])).toBe("red meat, pork, or alcohol");
+  });
 
   it("agree a unit and a name to the count", () => {
     expect(fr.unitLabel("bunch", 2)).toBe("bottes");

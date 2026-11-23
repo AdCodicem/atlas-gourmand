@@ -49,4 +49,6 @@ export interface Grammar {
   decimal(value: number, digits?: number): string;
   /** A list read as a sentence: « a, b et c » — "a, b, and c" */
   list(items: string[]): string;
+  /** A list after a negation (« sans … », "without …"): « a, ni b, ni c » — "a, b, or c" */
+  norList(items: string[]): string;
 }

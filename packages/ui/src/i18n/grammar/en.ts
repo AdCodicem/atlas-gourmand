@@ -95,4 +95,11 @@ export const en: Grammar = {
       : items.length === 2
         ? `${items[0]} and ${items[1]}`
         : `${items.slice(0, -1).join(", ")}, and ${items.at(-1)}`,
+  // "without red meat, pork, or alcohol"
+  norList: (items) =>
+    items.length < 2
+      ? (items[0] ?? "")
+      : items.length === 2
+        ? `${items[0]} or ${items[1]}`
+        : `${items.slice(0, -1).join(", ")}, or ${items.at(-1)}`,
 };

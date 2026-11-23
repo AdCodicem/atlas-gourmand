@@ -4126,6 +4126,29 @@ button.cookStepHead {
   font-size: var(--text-body-sm);
   color: var(--text-secondary);
 }
+/* Each section's reset: a quiet link-like button under its why, there only once a setting left its default. */
+.prefsReset {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  margin-top: 8px;
+  padding: 0 10px 0 6px;
+  margin-left: -6px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  font: 600 var(--text-body-sm) var(--font-body);
+  color: var(--visa-blue-text);
+  cursor: pointer;
+}
+.prefsReset:hover {
+  background: var(--surface-inset);
+}
+.prefsReset:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
 .prefsBody {
   display: flex;
   flex-direction: column;
@@ -4311,26 +4334,28 @@ button.cookStepHead {
     inset: -5px 0;
   }
 }
-.prefsChip[data-state="on"] {
-  background: var(--ink-900);
-  border-color: var(--ink-900);
-  color: var(--text-on-ink);
+/* What the reader eats: green, its sign whole; what they avoid: red, struck through — the search's « avec » and « sans ». */
+.prefsChip[data-state="with"] {
+  border-color: color-mix(in oklch, var(--visa-green) 30%, var(--visa-green-soft));
+  background: var(--visa-green-soft);
+  color: var(--visa-green-text);
 }
-.prefsChip[data-state="danger"] {
-  background: var(--visa-red-text);
-  border-color: var(--visa-red-text);
-  color: var(--text-on-accent);
+.prefsChip[data-state="without"] {
+  border-color: color-mix(in oklch, var(--visa-red) 30%, var(--visa-red-soft));
+  background: var(--visa-red-soft);
+  color: var(--visa-red-text);
 }
+/* Left out by the regime already: red too, dashed and locked, « compris ». */
 .prefsChip[data-state="implied"] {
-  background: var(--surface-inset);
+  background: var(--visa-red-soft);
   border-style: dashed;
-  border-color: var(--ink-300);
-  color: var(--text-secondary);
+  border-color: color-mix(in oklch, var(--visa-red) 45%, var(--visa-red-soft));
+  color: var(--visa-red-text);
   cursor: default;
 }
 @media (forced-colors: active) {
-  .prefsChip[data-state="on"],
-  .prefsChip[data-state="danger"] {
+  .prefsChip[data-state="without"],
+  .prefsChip[data-state="implied"] {
     outline: 2px solid Highlight;
   }
 }
@@ -4348,7 +4373,7 @@ button.cookStepHead {
   font: 600 10.5px var(--font-body);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: inherit;
 }
 .prefsSummary {
   margin: 0;
