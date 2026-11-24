@@ -584,12 +584,87 @@ const phoCuon: DeclinationStructure = {
   prepCuts: {},
 };
 
+/* ===== Som tam — the first page outside the phở family ====================== */
+
+const somTam: RecipePageStructure = {
+  id: "som-tam",
+  place: { lat: 16.4322, lon: 102.8236 },
+  postcard: null,
+  baseServings: 2,
+  /** The papaya, shredded coarse: a stick, wider and longer than a classic julienne. */
+  cuts: {
+    papaya: { technique: "julienne", gauge: { shape: "stick", section: 2, length: [50, 80] } },
+  },
+  ingredients: [
+    {
+      id: "base",
+      items: [
+        { ref: "garlic", qty: 2, unit: "clove" },
+        {
+          ref: "birds-eye-chili",
+          qty: 3,
+          alternatives: [{ ref: "chili", qty: 1, sense: "taste" }],
+        },
+        { ref: "dried-shrimp", qty: 1, unit: "tbsp", optional: true },
+        { ref: "peanut", qty: 2, unit: "tbsp", optional: true },
+        {
+          ref: "palm-sugar",
+          qty: 1.5,
+          unit: "tbsp",
+          alternatives: [{ ref: "brown-sugar", qty: 1, unit: "tbsp", sense: "fallback" }],
+        },
+      ],
+    },
+    {
+      id: "bruise",
+      items: [
+        {
+          ref: "yardlong-bean",
+          qty: 3,
+          alternatives: [{ ref: "green-bean", qty: 80, unit: "g", sense: "fallback" }],
+        },
+        { ref: "tomato", qty: 1, caliber: "f" },
+      ],
+    },
+    {
+      id: "dressing",
+      items: [
+        { ref: "lime", qty: 1 },
+        { ref: "fish-sauce", qty: 2, unit: "tbsp", alternatives: [SOY_FOR_FISH] },
+      ],
+    },
+    {
+      id: "papaya",
+      items: [
+        {
+          ref: "green-papaya",
+          qty: 300,
+          unit: "g",
+          alternatives: [{ ref: "carrot", qty: 300, unit: "g", sense: "fallback" }],
+        },
+      ],
+    },
+  ],
+  steps: [
+    { id: "papaya", cook: { uses: ["green-papaya"], cuts: ["papaya"] } },
+    { id: "base", cook: { uses: ["garlic", "birds-eye-chili"] } },
+    { id: "crunch", cook: { uses: ["palm-sugar", "dried-shrimp", "peanut"] } },
+    { id: "bruise", cook: { uses: ["yardlong-bean", "tomato"] } },
+    { id: "dressing", cook: { uses: ["lime", "fish-sauce"] } },
+    { id: "toss", cook: { timer: { seconds: 60 }, uses: ["green-papaya"] } },
+  ],
+  equipment: [{ id: "krok", ref: "krok" }, { id: "shredder" }, { id: "spoon" }],
+  techniques: [{ id: "julienne" }, { id: "pound" }],
+  prepCuts: { "green-papaya": "papaya" },
+};
+
 /** Every page's structure — the same in every language. */
 export const recipePageStructures: RecipePageStructures = {
   "pho-bo": phoBo,
   "pho-ga": phoGa,
   "pho-chay": phoChay,
   "pho-cuon": phoCuon,
+  "som-tam": somTam,
 };
 
 /* ===== The pages in a language ============================================== */

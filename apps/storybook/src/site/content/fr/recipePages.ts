@@ -332,4 +332,143 @@ export const recipePages = {
       "Un autre lieu : l'île de Ngũ Xã, sur le lac Trúc Bạch",
     ],
   },
+  /* ===== Som tam ============================================================ */
+  "som-tam": {
+    short: "tam thai",
+    lead: "Une salade qu'on pile plus qu'on ne la mélange : papaye verte, piment, citron vert, sucre de palme et nuoc-mâm, dans un mortier de terre.",
+    difficulty: "difficulté : facile, si tu as un mortier",
+    place: {
+      label: "Khon Kaen",
+      note: "le soir, au marché de nuit, les étals de som tam s'alignent, chacun son mortier",
+    },
+    story: {
+      text: "Au marché de nuit de Khon Kaen, la vendeuse ne m'a pas demandé si je voulais du piment, mais combien : elle levait les doigts, un, deux, cinq. J'ai répondu deux, elle en a mis quatre. « Tam thai ou tam lao ? » — la version de Bangkok, sucrée, aux cacahuètes, ou celle d'ici, au poisson fermenté. J'ai pris la première, par prudence ; le pilon frappait déjà le krok, pok pok, au rythme de la file d'attente.",
+      place: "Khon Kaen, novembre 2024",
+    },
+    sketch: {
+      caption: "tam thai, deux piments demandés, quatre servis",
+      imageNote: "assiette de som tam, krok et pilon, piments",
+    },
+    cuts: { papaya: { what: "la papaye" } },
+    ingredients: {
+      base: {
+        title: "Au fond du mortier",
+        items: {
+          "birds-eye-chili": {
+            comment: "le feu de l'Isan",
+            alternatives: {
+              chili: {
+                name: "piment rouge long",
+                prep: "épépiné",
+                label: "Plus doux",
+                comment: "du parfum sans le feu",
+                rewrites: [{ from: "le piment", to: "le piment rouge long" }],
+              },
+            },
+          },
+          peanut: { note: "grillées, non salées" },
+          "palm-sugar": {
+            prep: "râpé",
+            comment: "un sucre qui sent le caramel",
+            alternatives: {
+              "brown-sugar": {
+                comment: "moins caramel",
+                rewrites: [{ from: "le sucre de palme", to: "le sucre roux" }],
+              },
+            },
+          },
+        },
+      },
+      bruise: {
+        title: "Ce qu'on meurtrit",
+        items: {
+          "yardlong-bean": {
+            prep: "en tronçons de 3 cm",
+            comment: "le croquant qui résiste au pilon",
+            alternatives: {
+              "green-bean": {
+                prep: "en tronçons",
+                comment: "un peu plus tendres",
+                rewrites: [{ from: "les haricots", to: "les haricots verts" }],
+              },
+            },
+          },
+          tomato: { prep: "en quartiers" },
+        },
+      },
+      dressing: {
+        title: "L'assaisonnement",
+        items: {
+          lime: { note: "bien juteux", prep: "à presser, les écorces dans le mortier" },
+          "fish-sauce": {
+            comment: "le sel de la salade",
+            alternatives: { "soy-sauce": soyForFish("le nuoc-mâm", "la sauce soja claire") },
+          },
+        },
+      },
+      papaya: {
+        title: "La papaye",
+        note: "Ferme et bien verte : une papaye qui jaunit ne croque plus.",
+        items: {
+          "green-papaya": {
+            note: "bien ferme",
+            prep: "en julienne grossière",
+            comment: "croquante, presque sans goût : elle boit la sauce",
+            alternatives: {
+              carrot: {
+                prep: "en julienne",
+                comment: "plus sucrées, moins croquantes",
+                rewrites: [
+                  { from: "La papaye verte : pèle-la, épépine-la", to: "Les carottes : pèle-les" },
+                  { from: "la papaye", to: "les carottes" },
+                ],
+              },
+            },
+          },
+        },
+      },
+    },
+    steps: {
+      papaya: {
+        title: "La papaye",
+        body: "[[green-papaya|La papaye verte : pèle-la, épépine-la]], puis taille en [[julienne|julienne]] grossière, en longs bâtonnets d'à peine 2 mm. Garde au frais dans l'eau froide, tout n'en sera que plus croquant, et égoutte au moment de piler.",
+      },
+      base: {
+        title: "L'ail et le piment",
+        body: "Dans le [[krok|krok]], [[pound|pile]] l'ail et [[birds-eye-chili|le piment]] jusqu'à une pâte grossière.",
+      },
+      crunch: {
+        title: "Le sucre et le croquant",
+        body: "Ajoute [[palm-sugar|le sucre de palme]]{{dried-shrimp|, les crevettes séchées}}{{peanut|, les cacahuètes}} et pile encore quelques coups : le sucre fond, le reste se brise à peine.",
+      },
+      bruise: {
+        title: "Meurtrir",
+        body: "Ajoute [[yardlong-bean|les haricots]] et la tomate, écrase-les juste assez pour qu'ils rendent leur jus.",
+      },
+      dressing: {
+        title: "L'assaisonnement",
+        body: "Presse le citron vert au-dessus du mortier, jette les écorces dedans, verse [[fish-sauce|le nuoc-mâm]]. Goûte au bout de la cuillère : acide, salé, sucré, piquant, aucun ne doit dominer.",
+      },
+      toss: {
+        title: "La papaye au pilon",
+        body: "Verse [[green-papaya|la papaye]]. Frappe d'une main, retourne de l'autre à la cuillère, une minute à peine : tout doit s'imbiber sans ramollir. Sers aussitôt, le jus au fond de l'assiette.",
+        cook: { timer: { label: "1 min" } },
+      },
+    },
+    tip: "On ne broie pas la papaye, on la meurtrit. Le pilon tape, la cuillère retourne, au même rythme — c'est ce bruit-là, « pok pok », qui a donné son surnom à la salade.",
+    equipment: {
+      krok: {
+        name: "Krok, le mortier de terre et son pilon",
+        fallback: "Si tu n'en as pas, un saladier solide et un rouleau à pâtisserie.",
+      },
+      shredder: {
+        name: "Couteau d'office ou râpe à julienne",
+        fallback: "Si tu n'en as pas, une râpe à gros trous, en longs passages.",
+      },
+      spoon: {
+        name: "Une grande cuillère, pour retourner",
+        fallback: "Si tu n'en as pas, une spatule fait l'affaire.",
+      },
+    },
+  },
 } satisfies RecipePageTexts;

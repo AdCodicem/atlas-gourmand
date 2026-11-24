@@ -334,4 +334,143 @@ export const recipePages: typeof fr = {
       "Another place: Ngũ Xã island, on Trúc Bạch Lake",
     ],
   },
+  /* ===== Som tam ============================================================ */
+  "som-tam": {
+    short: "tam thai",
+    lead: "A salad you pound more than you toss: green papaya, chile, lime, palm sugar, and fish sauce, in a clay mortar.",
+    difficulty: "difficulty: easy, if you have a mortar",
+    place: {
+      label: "Khon Kaen",
+      note: "in the evening, at the night market, the som tam stalls line up, each with its mortar",
+    },
+    story: {
+      text: "At the Khon Kaen night market, the vendor didn’t ask whether I wanted chiles, but how many: she held up fingers, one, two, five. I said two; she put in four. “Tam thai or tam lao?” — the Bangkok version, sweet, with peanuts, or the local one, with fermented fish. I took the first, to be safe; the pestle was already hitting the krok, pok pok, in time with the line.",
+      place: "Khon Kaen, November 2024",
+    },
+    sketch: {
+      caption: "tam thai, two chiles asked for, four served",
+      imageNote: "plate of som tam, krok and pestle, chiles",
+    },
+    cuts: { papaya: { what: "the papaya" } },
+    ingredients: {
+      base: {
+        title: "At the bottom of the mortar",
+        items: {
+          "birds-eye-chili": {
+            comment: "the fire of Isan",
+            alternatives: {
+              chili: {
+                name: "long red chile",
+                prep: "seeded",
+                label: "Milder",
+                comment: "the fragrance without the fire",
+                rewrites: [{ from: "the chile", to: "the long red chile" }],
+              },
+            },
+          },
+          peanut: { note: "roasted, unsalted" },
+          "palm-sugar": {
+            prep: "grated",
+            comment: "a sugar that smells of caramel",
+            alternatives: {
+              "brown-sugar": {
+                comment: "less caramel",
+                rewrites: [{ from: "the palm sugar", to: "the brown sugar" }],
+              },
+            },
+          },
+        },
+      },
+      bruise: {
+        title: "What gets bruised",
+        items: {
+          "yardlong-bean": {
+            prep: "in 1-inch pieces",
+            comment: "the crunch that stands up to the pestle",
+            alternatives: {
+              "green-bean": {
+                prep: "in pieces",
+                comment: "a little more tender",
+                rewrites: [{ from: "the beans", to: "the green beans" }],
+              },
+            },
+          },
+          tomato: { prep: "in wedges" },
+        },
+      },
+      dressing: {
+        title: "The dressing",
+        items: {
+          lime: { note: "nice and juicy", prep: "to squeeze, the rinds in the mortar" },
+          "fish-sauce": {
+            comment: "the salad’s salt",
+            alternatives: { "soy-sauce": soyForFish("the fish sauce", "the light soy sauce") },
+          },
+        },
+      },
+      papaya: {
+        title: "The papaya",
+        note: "Firm and very green: a papaya turning yellow has lost its crunch.",
+        items: {
+          "green-papaya": {
+            note: "very firm",
+            prep: "in a coarse julienne",
+            comment: "crisp, almost tasteless: it drinks the dressing",
+            alternatives: {
+              carrot: {
+                prep: "in julienne",
+                comment: "sweeter, less crisp",
+                rewrites: [
+                  { from: "Peel and seed the green papaya", to: "Peel the carrots" },
+                  { from: "the papaya", to: "the carrots" },
+                ],
+              },
+            },
+          },
+        },
+      },
+    },
+    steps: {
+      papaya: {
+        title: "The papaya",
+        body: "[[green-papaya|Peel and seed the green papaya]], then cut it into a coarse [[julienne|julienne]], long sticks barely 2 mm thick. Keep it in cold water — it only gets crisper — and drain it when you’re ready to pound.",
+      },
+      base: {
+        title: "Garlic and chile",
+        body: "In the [[krok|krok]], [[pound|pound]] the garlic and [[birds-eye-chili|the chile]] to a coarse paste.",
+      },
+      crunch: {
+        title: "Sugar and crunch",
+        body: "Add [[palm-sugar|the palm sugar]]{{dried-shrimp|, the dried shrimp}}{{peanut|, the peanuts}} and pound a few more times: the sugar melts, the rest barely breaks.",
+      },
+      bruise: {
+        title: "Bruising",
+        body: "Add [[yardlong-bean|the beans]] and the tomato and crush them just enough to release their juice.",
+      },
+      dressing: {
+        title: "The dressing",
+        body: "Squeeze the lime over the mortar, drop the rinds in, pour in [[fish-sauce|the fish sauce]]. Taste from the tip of the spoon: sour, salty, sweet, hot — none should take over.",
+      },
+      toss: {
+        title: "Papaya under the pestle",
+        body: "Add [[green-papaya|the papaya]]. Pound with one hand, turn with the spoon in the other, barely a minute: everything should soak it up without going soft. Serve right away, the juice pooled on the plate.",
+        cook: { timer: { label: "1 min" } },
+      },
+    },
+    tip: "You don’t grind the papaya, you bruise it. The pestle strikes, the spoon turns, in the same rhythm — that sound, “pok pok,” is what gave the salad its nickname.",
+    equipment: {
+      krok: {
+        name: "Krok, the clay mortar and its pestle",
+        fallback: "If you don’t have one, a sturdy bowl and a rolling pin.",
+      },
+      shredder: {
+        name: "Paring knife or julienne peeler",
+        fallback: "If you don’t have one, the coarse side of a box grater, in long strokes.",
+      },
+      spoon: {
+        name: "A large spoon, for turning",
+        fallback: "If you don’t have one, a spatula will do.",
+      },
+    },
+  },
 };

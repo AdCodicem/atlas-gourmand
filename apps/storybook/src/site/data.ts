@@ -630,8 +630,9 @@ export const recipeStructures: RecipeStructure[] = [
         "peanut",
         "fish-sauce",
         "lime",
-        "chili",
+        "birds-eye-chili",
         "garlic",
+        "palm-sugar",
       ],
       pork: false,
       allergens: ["fish", "shellfish", "peanut"],
@@ -1461,6 +1462,7 @@ export const pantryStructures: Record<string, FoodstuffStructure> = {
   // measures only they know.
   "wheat-flour": { aisle: "baking", density: 0.53 },
   "caster-sugar": { aisle: "baking", density: 0.85 },
+  "brown-sugar": { aisle: "baking", density: 0.8 },
   "icing-sugar": { aisle: "baking", density: 0.51 },
   butter: {
     aisle: "dairy",
@@ -1513,6 +1515,9 @@ export const pantryStructures: Record<string, FoodstuffStructure> = {
   "green-papaya": { aisle: "world", zone: "southeast-asia" },
   "yardlong-bean": { aisle: "world", zone: "southeast-asia" },
   "dried-shrimp": { aisle: "world", zone: "southeast-asia" },
+  // Grated from the cake it is sold in: measured loose, never packed.
+  "palm-sugar": { aisle: "world", zone: "southeast-asia", density: 0.8 },
+  "green-bean": { aisle: "produce" },
   peanut: { aisle: "baking" },
   spinach: { aisle: "produce" },
   carrot: { aisle: "produce" },
@@ -1895,7 +1900,7 @@ export const placeStructures: PlaceStructure[] = [
     photo: true,
   },
   { id: "okonomiyaki", lat: 34.69, lon: 135.5, countryCode: "JP", regionId: "osaka", ink: "sepia" },
-  { id: "som-tam", lat: 13.75, lon: 100.5, countryCode: "TH", regionId: "bangkok", ink: "green" },
+  { id: "som-tam", lat: 16.4322, lon: 102.8236, countryCode: "TH", regionId: "isan", ink: "green" },
   { id: "manakish", lat: 33.89, lon: 35.5, countryCode: "LB", regionId: "beirut", ink: "teal" },
   {
     id: "doro-wat",

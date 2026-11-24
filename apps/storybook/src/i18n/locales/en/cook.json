@@ -47,7 +47,7 @@
     "cut": "{{technique}} — {{what}}"
   },
   "end": {
-    "note": "The phở is served. All that’s left is to stamp your journal.",
+    "note": "It’s ready. All that’s left is to stamp your journal.",
     "exit": "Leave cooking mode"
   },
   "timers": {

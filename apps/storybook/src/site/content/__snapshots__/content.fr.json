@@ -1816,6 +1816,11 @@
    ],
    "name": "pain"
   },
+  "brown-sugar": {
+   "aisle": "baking",
+   "density": 0.8,
+   "name": "sucre roux"
+  },
   "butter": {
    "aisle": "dairy",
    "breaks": [
@@ -2127,6 +2132,10 @@
    "name": "gochujang",
    "zone": "east-asia"
   },
+  "green-bean": {
+   "aisle": "produce",
+   "name": "haricot vert"
+  },
   "green-cardamom": {
    "aisle": "spices",
    "name": "cardamome verte"
@@ -2285,6 +2294,13 @@
   "orange": {
    "aisle": "produce",
    "name": "orange"
+  },
+  "palm-sugar": {
+   "aisle": "world",
+   "density": 0.8,
+   "densityNote": "râpé, non tassé",
+   "name": "sucre de palme",
+   "zone": "southeast-asia"
   },
   "paprika": {
    "aisle": "spices",
@@ -2637,6 +2653,7 @@
   "yardlong-bean": {
    "aisle": "world",
    "name": "haricot kilomètre",
+   "plural": "haricots kilomètre",
    "zone": "southeast-asia"
   },
   "yogurt": {
@@ -2873,15 +2890,15 @@
    "id": "som-tam",
    "ink": "green",
    "label": "Som tam",
-   "lat": 13.75,
-   "lon": 100.5,
+   "lat": 16.4322,
+   "lon": 102.8236,
    "native": {
     "lang": "th",
     "name": "ส้มตำ",
     "romanized": "sôm tam"
    },
-   "region": "Bangkok",
-   "regionId": "bangkok"
+   "region": "Isan",
+   "regionId": "isan"
   },
   {
    "country": "Liban",
@@ -4454,6 +4471,305 @@
     }
    ],
    "tip": "Ne laisse jamais bouillir le poulet : à gros bouillons, sa chair se défait et le bouillon se trouble."
+  },
+  "som-tam": {
+   "baseServings": 2,
+   "difficulty": "difficulté : facile, si tu as un mortier",
+   "equipment": [
+    {
+     "fallback": "Si tu n'en as pas, un saladier solide et un rouleau à pâtisserie.",
+     "name": "Krok, le mortier de terre et son pilon",
+     "ref": "krok"
+    },
+    {
+     "fallback": "Si tu n'en as pas, une râpe à gros trous, en longs passages.",
+     "name": "Couteau d'office ou râpe à julienne"
+    },
+    {
+     "fallback": "Si tu n'en as pas, une spatule fait l'affaire.",
+     "name": "Une grande cuillère, pour retourner"
+    }
+   ],
+   "id": "som-tam",
+   "ingredients": [
+    {
+     "id": "base",
+     "items": [
+      {
+       "qty": 2,
+       "ref": "garlic",
+       "unit": "clove"
+      },
+      {
+       "alternatives": [
+        {
+         "comment": "du parfum sans le feu",
+         "label": "Plus doux",
+         "name": "piment rouge long",
+         "prep": "épépiné",
+         "qty": 1,
+         "ref": "chili",
+         "rewrites": {
+          "le piment": "le piment rouge long"
+         },
+         "sense": "taste"
+        }
+       ],
+       "comment": "le feu de l'Isan",
+       "qty": 3,
+       "ref": "birds-eye-chili"
+      },
+      {
+       "optional": true,
+       "qty": 1,
+       "ref": "dried-shrimp",
+       "unit": "tbsp"
+      },
+      {
+       "note": "grillées, non salées",
+       "optional": true,
+       "qty": 2,
+       "ref": "peanut",
+       "unit": "tbsp"
+      },
+      {
+       "alternatives": [
+        {
+         "comment": "moins caramel",
+         "qty": 1,
+         "ref": "brown-sugar",
+         "rewrites": {
+          "le sucre de palme": "le sucre roux"
+         },
+         "sense": "fallback",
+         "unit": "tbsp"
+        }
+       ],
+       "comment": "un sucre qui sent le caramel",
+       "prep": "râpé",
+       "qty": 1.5,
+       "ref": "palm-sugar",
+       "unit": "tbsp"
+      }
+     ],
+     "title": "Au fond du mortier"
+    },
+    {
+     "id": "bruise",
+     "items": [
+      {
+       "alternatives": [
+        {
+         "comment": "un peu plus tendres",
+         "prep": "en tronçons",
+         "qty": 80,
+         "ref": "green-bean",
+         "rewrites": {
+          "les haricots": "les haricots verts"
+         },
+         "sense": "fallback",
+         "unit": "g"
+        }
+       ],
+       "comment": "le croquant qui résiste au pilon",
+       "prep": "en tronçons de 3 cm",
+       "qty": 3,
+       "ref": "yardlong-bean"
+      },
+      {
+       "caliber": "f",
+       "prep": "en quartiers",
+       "qty": 1,
+       "ref": "tomato"
+      }
+     ],
+     "title": "Ce qu'on meurtrit"
+    },
+    {
+     "id": "dressing",
+     "items": [
+      {
+       "note": "bien juteux",
+       "prep": "à presser, les écorces dans le mortier",
+       "qty": 1,
+       "ref": "lime"
+      },
+      {
+       "alternatives": [
+        {
+         "comment": "plus sucrée, sale un peu plus",
+         "diet": "no-fish",
+         "label": "Sans poisson",
+         "ref": "soy-sauce",
+         "rewrites": {
+          "le nuoc-mâm": "la sauce soja claire"
+         },
+         "sense": "diet"
+        }
+       ],
+       "comment": "le sel de la salade",
+       "qty": 2,
+       "ref": "fish-sauce",
+       "unit": "tbsp"
+      }
+     ],
+     "title": "L'assaisonnement"
+    },
+    {
+     "id": "papaya",
+     "items": [
+      {
+       "alternatives": [
+        {
+         "comment": "plus sucrées, moins croquantes",
+         "prep": "en julienne",
+         "qty": 300,
+         "ref": "carrot",
+         "rewrites": {
+          "La papaye verte : pèle-la, épépine-la": "Les carottes : pèle-les",
+          "la papaye": "les carottes"
+         },
+         "sense": "fallback",
+         "unit": "g"
+        }
+       ],
+       "comment": "croquante, presque sans goût : elle boit la sauce",
+       "note": "bien ferme",
+       "prep": "en julienne grossière",
+       "qty": 300,
+       "ref": "green-papaya",
+       "unit": "g"
+      }
+     ],
+     "note": "Ferme et bien verte : une papaye qui jaunit ne croque plus.",
+     "title": "La papaye"
+    }
+   ],
+   "lead": "Une salade qu'on pile plus qu'on ne la mélange : papaye verte, piment, citron vert, sucre de palme et nuoc-mâm, dans un mortier de terre.",
+   "place": {
+    "label": "Khon Kaen",
+    "lat": 16.4322,
+    "lon": 102.8236,
+    "note": "le soir, au marché de nuit, les étals de som tam s'alignent, chacun son mortier"
+   },
+   "postcard": null,
+   "prepCuts": {
+    "green-papaya": {
+     "gauge": {
+      "length": [
+       50,
+       80
+      ],
+      "section": 2,
+      "shape": "stick"
+     },
+     "technique": "julienne",
+     "what": "la papaye"
+    }
+   },
+   "short": "tam thai",
+   "sketch": {
+    "caption": "tam thai, deux piments demandés, quatre servis",
+    "imageNote": "assiette de som tam, krok et pilon, piments"
+   },
+   "steps": [
+    {
+     "body": "[[green-papaya|La papaye verte : pèle-la, épépine-la]], puis taille en [[julienne|julienne]] grossière, en longs bâtonnets d'à peine 2 mm. Garde au frais dans l'eau froide, tout n'en sera que plus croquant, et égoutte au moment de piler.",
+     "cook": {
+      "cuts": [
+       {
+        "gauge": {
+         "length": [
+          50,
+          80
+         ],
+         "section": 2,
+         "shape": "stick"
+        },
+        "technique": "julienne",
+        "what": "la papaye"
+       }
+      ],
+      "uses": [
+       "green-papaya"
+      ]
+     },
+     "id": "papaya",
+     "title": "La papaye"
+    },
+    {
+     "body": "Dans le [[krok|krok]], [[pound|pile]] l'ail et [[birds-eye-chili|le piment]] jusqu'à une pâte grossière.",
+     "cook": {
+      "uses": [
+       "garlic",
+       "birds-eye-chili"
+      ]
+     },
+     "id": "base",
+     "title": "L'ail et le piment"
+    },
+    {
+     "body": "Ajoute [[palm-sugar|le sucre de palme]]{{dried-shrimp|, les crevettes séchées}}{{peanut|, les cacahuètes}} et pile encore quelques coups : le sucre fond, le reste se brise à peine.",
+     "cook": {
+      "uses": [
+       "palm-sugar",
+       "dried-shrimp",
+       "peanut"
+      ]
+     },
+     "id": "crunch",
+     "title": "Le sucre et le croquant"
+    },
+    {
+     "body": "Ajoute [[yardlong-bean|les haricots]] et la tomate, écrase-les juste assez pour qu'ils rendent leur jus.",
+     "cook": {
+      "uses": [
+       "yardlong-bean",
+       "tomato"
+      ]
+     },
+     "id": "bruise",
+     "title": "Meurtrir"
+    },
+    {
+     "body": "Presse le citron vert au-dessus du mortier, jette les écorces dedans, verse [[fish-sauce|le nuoc-mâm]]. Goûte au bout de la cuillère : acide, salé, sucré, piquant, aucun ne doit dominer.",
+     "cook": {
+      "uses": [
+       "lime",
+       "fish-sauce"
+      ]
+     },
+     "id": "dressing",
+     "title": "L'assaisonnement"
+    },
+    {
+     "body": "Verse [[green-papaya|la papaye]]. Frappe d'une main, retourne de l'autre à la cuillère, une minute à peine : tout doit s'imbiber sans ramollir. Sers aussitôt, le jus au fond de l'assiette.",
+     "cook": {
+      "timer": {
+       "label": "1 min",
+       "seconds": 60
+      },
+      "uses": [
+       "green-papaya"
+      ]
+     },
+     "id": "toss",
+     "title": "La papaye au pilon"
+    }
+   ],
+   "story": {
+    "place": "Khon Kaen, novembre 2024",
+    "text": "Au marché de nuit de Khon Kaen, la vendeuse ne m'a pas demandé si je voulais du piment, mais combien : elle levait les doigts, un, deux, cinq. J'ai répondu deux, elle en a mis quatre. « Tam thai ou tam lao ? » — la version de Bangkok, sucrée, aux cacahuètes, ou celle d'ici, au poisson fermenté. J'ai pris la première, par prudence ; le pilon frappait déjà le krok, pok pok, au rythme de la file d'attente."
+   },
+   "techniques": [
+    {
+     "id": "julienne"
+    },
+    {
+     "id": "pound"
+    }
+   ],
+   "tip": "On ne broie pas la papaye, on la meurtrit. Le pilon tape, la cuillère retourne, au même rythme — c'est ce bruit-là, « pok pok », qui a donné son surnom à la salade."
   }
  },
  "recipes": [
@@ -5439,8 +5755,9 @@
      "peanut",
      "fish-sauce",
      "lime",
-     "chili",
-     "garlic"
+     "birds-eye-chili",
+     "garlic",
+     "palm-sugar"
     ],
     "minutes": {
      "active": 20,

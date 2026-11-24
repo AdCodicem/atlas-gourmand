@@ -47,7 +47,7 @@
     "cut": "{{technique}} — {{what}}"
   },
   "end": {
-    "note": "Le phở est servi. Il ne te reste qu'à tamponner ton carnet.",
+    "note": "C'est prêt. Il ne te reste qu'à tamponner ton carnet.",
     "exit": "Quitter le mode cuisine"
   },
   "timers": {

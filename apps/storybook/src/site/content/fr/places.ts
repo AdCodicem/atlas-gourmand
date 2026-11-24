@@ -31,6 +31,7 @@ export const places = {
     "JP|fukuoka": "Fukuoka",
     "JP|osaka": "Osaka",
     "TH|bangkok": "Bangkok",
+    "TH|isan": "Isan",
     "LB|beirut": "Beyrouth",
     "ET|addis-ababa": "Addis-Abeba",
     "IT|rome": "Rome",

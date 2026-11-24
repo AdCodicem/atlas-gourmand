@@ -35,6 +35,7 @@ export const places: Words<typeof fr> = {
     "JP|fukuoka": "Fukuoka",
     "JP|osaka": "Osaka",
     "TH|bangkok": "Bangkok",
+    "TH|isan": "Isan",
     "LB|beirut": "Beirut",
     "ET|addis-ababa": "Addis Ababa",
     "IT|rome": "Rome",
