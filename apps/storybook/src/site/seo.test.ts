@@ -4,10 +4,10 @@ import {
   alternates,
   homeStructuredData,
   recipeListStructuredData,
-  recipePhoto,
   recipeStructuredData,
   recipeTrail,
 } from "./seo";
+import { dishSketch, dishSketchIds } from "./dishSketches";
 import { ORIGIN } from "./routes";
 
 /*
@@ -99,12 +99,12 @@ describe("the other pages", () => {
   });
 });
 
-describe("dish photos", () => {
+describe("dish sketches", () => {
   it("are described in every language", () => {
-    for (const id of ["pho-bo"]) {
-      const fr = recipePhoto(id, "fr")!;
-      const en = recipePhoto(id, "en")!;
-      expect(fr.alt).toMatch(/^Deux bols de phở bò/);
+    for (const id of dishSketchIds()) {
+      const fr = dishSketch(id, "fr")!;
+      const en = dishSketch(id, "en")!;
+      expect(fr.alt).toBeTruthy();
       expect(en.alt).toBeTruthy();
       expect(en.alt).not.toBe(fr.alt);
       expect({ ...en, alt: fr.alt }).toEqual(fr);
@@ -112,6 +112,6 @@ describe("dish photos", () => {
   });
 
   it("are absent where the demo has none", () => {
-    expect(recipePhoto("moussaka", "en")).toBeUndefined();
+    expect(dishSketch("moussaka", "en")).toBeUndefined();
   });
 });

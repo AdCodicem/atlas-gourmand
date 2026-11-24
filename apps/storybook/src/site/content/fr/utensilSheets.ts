@@ -230,7 +230,7 @@ export const utensilSheets = {
       state: "un éclat au bord, sinon intact",
     },
     sketch: {
-      alt: "Croquis annoté du krok, son pilon en bois dressé dans la papaye. Notes manuscrites : pilon en bois ; pilon + cuillère, « pok pok » ; terre cuite brute ; meurtrir, pas broyer ; Ø ≈ 25 cm. Marché de nuit, Khon Kaen.",
+      alt: "Croquis rapide à la plume rehaussé de lavis : le krok, mortier de terre cuite sur son pied, le pilon en bois et une cuillère dressés dedans sur de la papaye râpée et un piment. Notes manuscrites : pilon en bois dur ; meurtrir, pas broyer ; terre cuite brute ; Ø ≈ 25 cm. Khon Kaen, nov. 2024.",
     },
     buy: {
       where:

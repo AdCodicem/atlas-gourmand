@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Photo } from "@atlas-gourmand/ui";
 import hoanKiem from "../assets/photos/hoan-kiem.jpg";
-import phoBo from "../assets/photos/pho-bo.jpg";
+import phoBo from "../assets/photos/dishes/pho-bo.jpg";
 import souk from "../assets/photos/souk-marrakech.jpg";
 import merida from "../assets/photos/merida-casa-montejo.jpg";
 

@@ -36,12 +36,12 @@ export const recipePages = {
       text: "J'ai goûté ce phở un matin de brume, rue Bát Đàn. La patronne servait depuis 4 h du matin, le bouillon fumait plus que le trottoir — et personne ne parlait : on écoutait la soupe. Sa version se transmet de mère en fille depuis trois générations.",
       place: "Hà Nội, mars 2026",
     },
-    photo: {
+    sketch: {
       caption: "premier bol, avant même d'avoir posé le sac",
       imageNote: "bol de phở, baguettes, herbes",
     },
     postcard: {
-      alt: "La tour de la Tortue au milieu du lac Hoàn Kiếm, dans la brume du matin",
+      alt: "La tour de la Tortue sur son îlot herbeux, au milieu du lac Hoàn Kiếm noyé de brume au petit matin ; son reflet dans l'eau immobile, les arbres et les vieux immeubles de la rive estompés, une branche de saule au premier plan",
       caption: "la brume de mon premier matin",
       printed: "HÀ NỘI — Le lac Hoàn Kiếm",
     },
@@ -164,7 +164,7 @@ export const recipePages = {
       text: "Rue Lý Quốc Sư, la même aube que rue Bát Đàn, une autre marmite : celle-là sent le gingembre. On y vient les jours où le bœuf a manqué au marché, on y revient pour les feuilles de combava ciselées qui tombent sur le bol au dernier moment.",
       place: "Hà Nội, mars 2026",
     },
-    photo: {
+    sketch: {
       caption: "deux rues plus loin, le phở gà",
       imageNote: "bol de phở gà, feuilles de combava",
     },
@@ -207,7 +207,7 @@ export const recipePages = {
       text: "À la pagode Từ Hiếu, on m'a servi un phở sans une once de viande, et j'ai cherché le bœuf pendant trois cuillerées avant de comprendre que le champignon faisait tout le travail. La nonne qui tenait la marmite m'a donné son secret en riant : une pomme, coupée en deux, qui sucre le bouillon sans qu'on la devine.",
       place: "Huế, avril 2026",
     },
-    photo: {
+    sketch: {
       caption: "chez les moines, la soupe se mange en silence",
       imageNote: "bol de phở chay, tofu doré",
     },
@@ -262,7 +262,7 @@ export const recipePages = {
       text: "Sur l'île de Ngũ Xã, les cuisinières ont un jour manqué de bouillon et roulé la nouille autour du bœuf. On le raconte comme ça, en tout cas. Ce soir-là, au bord du lac Trúc Bạch, on en a roulé une quarantaine à quatre, et personne n'a regretté la soupe.",
       place: "Hà Nội, mars 2026",
     },
-    photo: {
+    sketch: {
       caption: "les rouleaux de Ngũ Xã",
       imageNote: "rouleaux de phở cuốn, sauce à tremper",
     },

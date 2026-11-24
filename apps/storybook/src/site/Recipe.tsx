@@ -11,7 +11,6 @@ import {
   Peek,
   Photo,
   PortionCalculator,
-  Polaroid,
   RecipeMention,
   RecipeSteps,
   Section,
@@ -51,10 +50,17 @@ import {
 import { dietLabel } from "./searchModel";
 import { ALLERGENS, AVOIDS, REGIMES } from "./journal";
 import { useJournal } from "./journalContext";
+import { useDishSketch } from "./dishSketches";
 import s from "./site.module.css";
 
 /** The recipe a card opens when it has no page of its own — the mockup's example. */
 export const EXAMPLE_RECIPE = "pho-bo";
+
+/** The page's main picture loads first (written lowercase for React 18). */
+const PRIORITY = { fetchpriority: "high" } as object;
+
+/** How wide the dish's sketch is drawn (`.recipeSketch`: the column, at most 560 px). */
+const SKETCH_SIZES = "(max-width: 600px) 100vw, 560px";
 
 /**
  * « Une déclinaison de l'… » rather than « du … »: French elides the article before a vowel or a
@@ -107,6 +113,8 @@ export function Recipe({
   const { t: tp } = useTranslation("profile");
   const { isFavorite, toggleFavorite } = useJournal();
   const content = useContent();
+  const sketchOf = useDishSketch();
+  const sketch = sketchOf(recipeId);
   const { lang, locale, pantry } = content;
   const href = useHref();
   const { peekOf, linked } = usePeeks();
@@ -309,18 +317,30 @@ export function Recipe({
           ingredients card) in between the travel journal and the steps on
           mobile, and puts it back into a sticky column on the right from 1024 up. */}
       <div className={s.recipeLayout}>
-        <div className={s.recipePhoto}>
-          <Polaroid
-            format="wide"
-            width={520}
-            tilt={-1.5}
-            attach="tape"
-            caption={page.photo.caption}
-            imageNote={page.photo.imageNote}
-            seed={recipeId}
-            style={{ marginInline: "auto" }}
-          />
-        </div>
+        {/* The dish, drawn in the journal at the table where it was served: ink and a
+            watercolor wash on the page itself — no frame, no fastener, no tilt. Its caption
+            is written under it by the same hand. Until the sketch exists, the striped
+            placeholder says what it will show. */}
+        <figure className={s.recipeSketch}>
+          {sketch.image ? (
+            <img
+              className={s.recipeSketchImage}
+              src={sketch.image.src}
+              width={sketch.image.width}
+              height={sketch.image.height}
+              srcSet={sketch.image.srcSet}
+              sizes={SKETCH_SIZES}
+              alt={sketch.imageAlt}
+              decoding="async"
+              {...PRIORITY}
+            />
+          ) : (
+            <span className={s.recipeSketchPlaceholder}>
+              {t("sketchPlaceholder", { note: page.sketch.imageNote })}
+            </span>
+          )}
+          <figcaption className={s.recipeSketchCaption}>{page.sketch.caption}</figcaption>
+        </figure>
 
         <div className={s.recipeStory}>
           <StoryCard
@@ -332,7 +352,7 @@ export function Recipe({
           </StoryCard>
           {/* The postcard of the place, brought back from the trip and slipped
               beside the story: the mist it tells of, in print. The paperclip pinches
-              the outer corner, away from the Polaroid's tape above. */}
+              the outer corner, away from the dish's sketch above. */}
           {page.postcard && (
             <div className={s.recipePostcard}>
               <Photo
@@ -416,6 +436,7 @@ export function Recipe({
                       native={suitsAllergies.native}
                       country={suitsAllergies.country}
                       note={t("diet.suits", { subtitle: lower(suitsAllergies.subtitle) })}
+                      {...sketchOf(suitsAllergies.id)}
                       imageNote={suitsAllergies.sketch}
                       href={href({ screen: "recipe", id: suitsAllergies.id })}
                     />
@@ -439,6 +460,7 @@ export function Recipe({
                       native={suits.native}
                       country={suits.country}
                       note={t("diet.suits", { subtitle: lower(suits.subtitle) })}
+                      {...sketchOf(suits.id)}
                       imageNote={suits.sketch}
                       href={href({ screen: "recipe", id: suits.id })}
                     />

@@ -1,4 +1,12 @@
-import type { Lang, MapArea, PartnerOffer, RangeMapFrame, TagInk, Unit } from "@atlas-gourmand/ui";
+import type {
+  ImageSource,
+  Lang,
+  MapArea,
+  PartnerOffer,
+  RangeMapFrame,
+  TagInk,
+  Unit,
+} from "@atlas-gourmand/ui";
 import { ingredientSheetStructures } from "./encyclopedia/ingredients";
 
 /*
@@ -93,8 +101,11 @@ export interface OfferKindLabel {
 
 /** A drawing of the thing: an image whose notes are part of the drawing. */
 export interface EncyclopediaDrawing {
-  /** Image URL (imported through Vite); without it, the striped placeholder */
-  src?: string;
+  /**
+   * The picture — an imported URL, or `responsiveImage(path, w, h)` with its smaller widths (what
+   * `/generate-images` makes); without it, the striped placeholder
+   */
+  src?: ImageSource;
   /** Alt text — it carries the drawing's notes, which a screen reader can't read in the image */
   alt: string;
   /** Credit line, for the footer and the readme */

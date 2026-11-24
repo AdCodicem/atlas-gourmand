@@ -11,6 +11,7 @@
     "original": "the original"
   },
   "cook": "Let’s cook",
+  "sketchPlaceholder": "[sketch: {{note}}]",
   "kit": {
     "title": "In the backpack",
     "equipment": "Utensils",

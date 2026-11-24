@@ -1047,9 +1047,13 @@
    "category": "spice",
    "choose": "Des étoiles entières, brun-rouge, à huit branches régulières. Achète-la au rayon alimentaire : sa cousine japonaise, Illicium anisatum, est toxique et ne se distingue pas à l'œil une fois sèche.",
    "drawing": {
-    "alt": "Gravure coloriée de l'anis étoilé : rameau aux feuilles lancéolées et fleurs jaunes, grand fruit étoilé brun-rouge en bas ; détails numérotés de 1 à 8 (étamine, carpelle, graines), légende « Anis étoilé », planche 30.",
-    "credit": "Pierre Jean François Turpin, Flore médicale, pl. 30 (domaine public)",
-    "src": "/src/assets/drawings/star-anise.jpg"
+    "alt": "Gravure coloriée de l'anis étoilé : rameau aux feuilles lancéolées vert sombre et deux fleurs roses à cramoisies, grande étoile brun-rouge à huit branches en bas, deux d'entre elles ouvertes sur leur graine ; détails numérotés de 1 à 6 (fleur vue de dessus, étamine, anneau des carpelles, follicule, graine, graine en coupe), légende « Illicium verum Hook. f. — Badianier de Chine — anis étoilé », planche 31.",
+    "src": {
+     "height": 1599,
+     "src": "/src/assets/drawings/star-anise.jpg",
+     "srcSet": "/src/assets/drawings/star-anise-480.jpg 480w, /src/assets/drawings/star-anise-800.jpg 800w, /src/assets/drawings/star-anise.jpg 1073w",
+     "width": 1073
+    }
    },
    "familyLabel": "Schisandracées",
    "frame": "fit",
@@ -3269,10 +3273,6 @@
     }
    ],
    "lead": "La soupe qui réveille Hanoï — bouillon clair mijoté toute la nuit, bœuf saisi par le bouillon brûlant.",
-   "photo": {
-    "caption": "premier bol, avant même d'avoir posé le sac",
-    "imageNote": "bol de phở, baguettes, herbes"
-   },
    "place": {
     "label": "Hanoï",
     "lat": 21.03,
@@ -3280,9 +3280,14 @@
     "note": "rue Bát Đàn, le bouillon fume depuis 4 h du matin"
    },
    "postcard": {
-    "alt": "La tour de la Tortue au milieu du lac Hoàn Kiếm, dans la brume du matin",
+    "alt": "La tour de la Tortue sur son îlot herbeux, au milieu du lac Hoàn Kiếm noyé de brume au petit matin ; son reflet dans l'eau immobile, les arbres et les vieux immeubles de la rive estompés, une branche de saule au premier plan",
     "caption": "la brume de mon premier matin",
-    "image": "/src/assets/photos/hoan-kiem.jpg",
+    "image": {
+     "height": 1073,
+     "src": "/src/assets/photos/places/pho-bo.jpg",
+     "srcSet": "/src/assets/photos/places/pho-bo-480.jpg 480w, /src/assets/photos/places/pho-bo-800.jpg 800w, /src/assets/photos/places/pho-bo-1200.jpg 1200w, /src/assets/photos/places/pho-bo.jpg 1600w",
+     "width": 1600
+    },
     "printed": "HÀ NỘI — Le lac Hoàn Kiếm"
    },
    "prepCuts": {
@@ -3312,6 +3317,10 @@
     }
    },
    "short": "au bœuf",
+   "sketch": {
+    "caption": "premier bol, avant même d'avoir posé le sac",
+    "imageNote": "bol de phở, baguettes, herbes"
+   },
    "steps": [
     {
      "body": "Fais [[dry-toast|griller à sec]] oignons et gingembre coupés en deux, jusqu'à ce qu'ils noircissent légèrement. Ajoute-les à l'eau avec les os, [[star-anise|l'anis étoilé]], [[cinnamon-stick|la cannelle]] et [[black-cardamom|la cardamome noire]]. Trois heures de [[simmer|frémissement]], pas une ébullition.",
@@ -3665,10 +3674,6 @@
     }
    ],
    "lead": "Le phở des pagodes : un bouillon de champignons et de radis blanc, du tofu doré, et pas une goutte de nuoc-mâm.",
-   "photo": {
-    "caption": "chez les moines, la soupe se mange en silence",
-    "imageNote": "bol de phở chay, tofu doré"
-   },
    "place": {
     "label": "Huế",
     "lat": 16.4537,
@@ -3691,6 +3696,10 @@
     }
    },
    "short": "végétarien",
+   "sketch": {
+    "caption": "chez les moines, la soupe se mange en silence",
+    "imageNote": "bol de phở chay, tofu doré"
+   },
    "steps": [
     {
      "body": "Fais [[dry-toast|griller à sec]] oignons et gingembre. Mets-les dans l'eau froide avec le radis, les carottes, les shiitakés et leur eau de trempage, la pomme, [[star-anise|l'anis étoilé]] et [[cinnamon-stick|la cannelle]]. Une heure de [[simmer|frémissement]], pas plus.",
@@ -3980,10 +3989,6 @@
     }
    ],
    "lead": "Le phở qui a perdu son bouillon : la nouille en grande feuille, roulée sur du bœuf sauté à l'ail, trempée dans une sauce aigre-douce.",
-   "photo": {
-    "caption": "les rouleaux de Ngũ Xã",
-    "imageNote": "rouleaux de phở cuốn, sauce à tremper"
-   },
    "place": {
     "label": "Ngũ Xã",
     "lat": 21.0453,
@@ -3991,13 +3996,22 @@
     "note": "île de Ngũ Xã, sur le lac Trúc Bạch"
    },
    "postcard": {
-    "alt": "La tour de la Tortue au milieu du lac Hoàn Kiếm, dans la brume du matin",
+    "alt": "La tour de la Tortue sur son îlot herbeux, au milieu du lac Hoàn Kiếm noyé de brume au petit matin ; son reflet dans l'eau immobile, les arbres et les vieux immeubles de la rive estompés, une branche de saule au premier plan",
     "caption": "la brume de mon premier matin",
-    "image": "/src/assets/photos/hoan-kiem.jpg",
+    "image": {
+     "height": 1073,
+     "src": "/src/assets/photos/places/pho-bo.jpg",
+     "srcSet": "/src/assets/photos/places/pho-bo-480.jpg 480w, /src/assets/photos/places/pho-bo-800.jpg 800w, /src/assets/photos/places/pho-bo-1200.jpg 1200w, /src/assets/photos/places/pho-bo.jpg 1600w",
+     "width": 1600
+    },
     "printed": "HÀ NỘI — Le lac Hoàn Kiếm"
    },
    "prepCuts": {},
    "short": "en rouleaux",
+   "sketch": {
+    "caption": "les rouleaux de Ngũ Xã",
+    "imageNote": "rouleaux de phở cuốn, sauce à tremper"
+   },
    "steps": [
     {
      "body": "Fais fondre le sucre dans l'eau tiède, ajoute [[dipping-sauce:fish-sauce|le nuoc-mâm]], le jus de citron vert, l'ail pilé{{birds-eye-chili| et le piment}}. Goûte : ni trop salée, ni trop sucrée.",
@@ -4276,10 +4290,6 @@
     }
    ],
    "lead": "Le phở des matins sans bœuf — un poulet fermier, un bouillon clair où le gingembre parle plus fort.",
-   "photo": {
-    "caption": "deux rues plus loin, le phở gà",
-    "imageNote": "bol de phở gà, feuilles de combava"
-   },
    "place": {
     "label": "Hanoï",
     "lat": 21.0306,
@@ -4287,9 +4297,14 @@
     "note": "rue Lý Quốc Sư, la marmite sent le gingembre"
    },
    "postcard": {
-    "alt": "La tour de la Tortue au milieu du lac Hoàn Kiếm, dans la brume du matin",
+    "alt": "La tour de la Tortue sur son îlot herbeux, au milieu du lac Hoàn Kiếm noyé de brume au petit matin ; son reflet dans l'eau immobile, les arbres et les vieux immeubles de la rive estompés, une branche de saule au premier plan",
     "caption": "la brume de mon premier matin",
-    "image": "/src/assets/photos/hoan-kiem.jpg",
+    "image": {
+     "height": 1073,
+     "src": "/src/assets/photos/places/pho-bo.jpg",
+     "srcSet": "/src/assets/photos/places/pho-bo-480.jpg 480w, /src/assets/photos/places/pho-bo-800.jpg 800w, /src/assets/photos/places/pho-bo-1200.jpg 1200w, /src/assets/photos/places/pho-bo.jpg 1600w",
+     "width": 1600
+    },
     "printed": "HÀ NỘI — Le lac Hoàn Kiếm"
    },
    "prepCuts": {
@@ -4307,6 +4322,10 @@
     }
    },
    "short": "au poulet",
+   "sketch": {
+    "caption": "deux rues plus loin, le phở gà",
+    "imageNote": "bol de phở gà, feuilles de combava"
+   },
    "steps": [
     {
      "body": "Fais [[dry-toast|griller à sec]] oignons et gingembre coupés en deux. Mets le poulet entier et les carcasses dans l'eau froide, ajoute-les avec [[star-anise|l'anis étoilé]] et [[cinnamon-stick|la cannelle]]. Une heure et demie de [[simmer|frémissement]] : le poulet doit rester entier.",
@@ -8598,7 +8617,13 @@
     "tool": "couteau d'office"
    },
    "sketch": {
-    "alt": "Croquis : une ciboule émincée en biais, la main en griffe qui guide la lame"
+    "alt": "Croquis rapide à la plume rehaussé de lavis : sur une planche, la main gauche en griffe tient des ciboules, la droite les émince au couteau, la lame contre les phalanges ; des rondelles vertes tombent devant, une ciboule entière attend en haut. Notes manuscrites : main en griffe ; 2 à 3 mm. Hà Nội, 2026.",
+    "src": {
+     "height": 1600,
+     "src": "/src/assets/sketches/gestures/slice-thin.jpg",
+     "srcSet": "/src/assets/sketches/gestures/slice-thin-480.jpg 480w, /src/assets/sketches/gestures/slice-thin-800.jpg 800w, /src/assets/sketches/gestures/slice-thin-1200.jpg 1200w, /src/assets/sketches/gestures/slice-thin.jpg 1600w",
+     "width": 1600
+    }
    },
    "slugs": {
     "en": "slice-thin",
@@ -9813,8 +9838,13 @@
    },
    "region": "Isan, Laos",
    "sketch": {
-    "alt": "Croquis annoté du krok, son pilon en bois dressé dans la papaye. Notes manuscrites : pilon en bois ; pilon + cuillère, « pok pok » ; terre cuite brute ; meurtrir, pas broyer ; Ø ≈ 25 cm. Marché de nuit, Khon Kaen.",
-    "src": "/src/assets/sketches/krok.jpg"
+    "alt": "Croquis rapide à la plume rehaussé de lavis : le krok, mortier de terre cuite sur son pied, le pilon en bois et une cuillère dressés dedans sur de la papaye râpée et un piment. Notes manuscrites : pilon en bois dur ; meurtrir, pas broyer ; terre cuite brute ; Ø ≈ 25 cm. Khon Kaen, nov. 2024.",
+    "src": {
+     "height": 1600,
+     "src": "/src/assets/sketches/krok.jpg",
+     "srcSet": "/src/assets/sketches/krok-480.jpg 480w, /src/assets/sketches/krok-800.jpg 800w, /src/assets/sketches/krok-1200.jpg 1200w, /src/assets/sketches/krok.jpg 1600w",
+     "width": 1600
+    }
    },
    "slugs": {
     "en": "krok",

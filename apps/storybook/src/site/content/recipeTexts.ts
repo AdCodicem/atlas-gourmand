@@ -33,15 +33,15 @@ export interface RecipeCardText {
 export type RecipeTexts = Record<string, RecipeCardText>;
 
 /**
- * A dish photo's words in one language: what it shows, for its `alt` — written for a reader who
- * can't see it, never the dish's name again. The file and its size are structure (`site/seo.tsx`).
+ * A dish sketch's words in one language: what it shows, for its `alt` — written for a reader who
+ * can't see it, never the dish's name again. The file and its size are structure (`site/dishSketches.ts`).
  */
-export interface RecipePhotoText {
+export interface DishSketchText {
   alt: string;
 }
 
-/** The dish photos' words in one language, by recipe id — only the recipes that have one. */
-export type RecipePhotoTexts = Record<string, RecipePhotoText>;
+/** The dish sketches' words in one language, by recipe id — only the recipes that have one. */
+export type DishSketchTexts = Record<string, DishSketchText>;
 
 /** The cards in a language: the structure dressed in its words. */
 export function dressRecipes(structures: RecipeStructure[], texts: RecipeTexts): DemoRecipe[] {

@@ -37,12 +37,12 @@ export const recipePages: typeof fr = {
       text: "I tasted this phở one misty morning on Bát Đàn Street. The owner had been serving since 4 a.m., the broth was steaming more than the sidewalk — and nobody spoke: we were listening to the soup. Her recipe has passed from mother to daughter for three generations.",
       place: "Hà Nội, March 2026",
     },
-    photo: {
+    sketch: {
       caption: "first bowl, before I’d even put my bag down",
       imageNote: "bowl of phở, chopsticks, herbs",
     },
     postcard: {
-      alt: "The Turtle Tower in the middle of Hoàn Kiếm Lake, in the morning mist",
+      alt: "The Turtle Tower on its grassy islet in the middle of Hoàn Kiếm Lake, wrapped in early-morning mist; its reflection in the still water, the trees and old buildings of the shore faded, a willow branch in the foreground",
       caption: "the mist of my first morning",
       printed: "HÀ NỘI — Hoàn Kiếm Lake",
     },
@@ -167,7 +167,7 @@ export const recipePages: typeof fr = {
       text: "On Lý Quốc Sư Street, the same dawn as on Bát Đàn Street, another pot: this one smells of ginger. You come here on the days the market ran out of beef, and you come back for the finely shredded makrut lime leaves that fall onto the bowl at the last moment.",
       place: "Hà Nội, March 2026",
     },
-    photo: {
+    sketch: {
       caption: "two streets away, the phở gà",
       imageNote: "bowl of phở gà, makrut lime leaves",
     },
@@ -210,7 +210,7 @@ export const recipePages: typeof fr = {
       text: "At Từ Hiếu Pagoda, I was served a phở without an ounce of meat, and I looked for the beef for three spoonfuls before I understood that the mushroom was doing all the work. The nun who kept the pot gave me her secret, laughing: an apple, cut in half, that sweetens the broth without anyone guessing it’s there.",
       place: "Huế, April 2026",
     },
-    photo: {
+    sketch: {
       caption: "with the monks, soup is eaten in silence",
       imageNote: "bowl of phở chay, golden tofu",
     },
@@ -265,7 +265,7 @@ export const recipePages: typeof fr = {
       text: "On Ngũ Xã island, the cooks once ran out of broth and rolled the noodle around the beef. That’s how the story goes, anyway. That evening, on the shore of Trúc Bạch Lake, the four of us rolled about forty of them, and nobody missed the soup.",
       place: "Hà Nội, March 2026",
     },
-    photo: { caption: "the rolls of Ngũ Xã", imageNote: "phở cuốn rolls, dipping sauce" },
+    sketch: { caption: "the rolls of Ngũ Xã", imageNote: "phở cuốn rolls, dipping sauce" },
     ingredients: {
       rolls: {
         title: "For the rolls",

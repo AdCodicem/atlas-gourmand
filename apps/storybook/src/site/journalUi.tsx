@@ -6,7 +6,7 @@ import { Icon } from "../icons";
 import { useGrammar } from "../i18n";
 import { useContent } from "./content";
 import { formatStampDate } from "./data";
-import { labelOf, type LabelState, type LabelVia } from "./labels";
+import { labelOf, labelPicture, type LabelState, type LabelVia } from "./labels";
 import { SiteLink, useHref } from "./routes";
 import type { ScreenId } from "./Header";
 import s from "./site.module.css";
@@ -127,6 +127,7 @@ export function luggageProps(
     state: state.earned ? "earned" : label.secret ? "secret" : "locked",
     condition: state.earned || label.secret ? undefined : condition,
     progress: state.earned || label.secret ? undefined : state.progress,
+    ...(state.earned ? labelPicture(label.id) : {}),
   };
 }
 

@@ -1,0 +1,160 @@
+# What a recipe touches
+
+Every file and field, in the order to write them. Paths under `apps/storybook/src/site/` unless
+noted. **S** = structure (language-neutral, English keys), **T** = text (one module per language,
+`content/fr/…` then `content/en/…`, same keys, same array lengths). The phở family (`pho-bo` and its
+three declinations, `recipePages.ts` + `content/<lang>/recipePages.ts`) is the only family with
+pages today: read `phoBo` and `phoGa` whole before writing — they are the templates. Every other
+card (`mrouzia-tagine`, `bun-cha`, `dam-toi`…) has no page and opens the phở bò's as an example.
+
+## 1. The card — `data.ts` › `recipeStructures` (S) + `content/<lang>/recipes.ts` › `recipes` (T)
+
+- S: `id` (canonical English, the dish's English name, kebab-case), `slugs: { fr, en }` (lowercase
+  ASCII, **unique per language** — nothing checks it, `routeOf` takes the first), `lang?` (BCP 47
+  of the title when it isn't French: `vi`, `es`, `ko-Latn`), `countryCode`, `regionId?` (exactly
+  when the text has `region`), `ink` (visa ink), `stampShape` (`round rect oval hex triangle diamond
+octagon trapezoid postage banner` — a declination keeps the family's shape, takes its own ink),
+  `mother?` (declinations only, one level), `tags: [{ ink?, icon: tagSign(key) }]` (keys from
+  `FACET_SIGNS`, `z:<zone>`, `k:<CC>` or `SIGNS` — an unknown key throws at import), `facets`.
+- `facets` (entered by hand, never computed): `courses` (`starter main side soup salad dessert snack
+breakfast drink preparation` — `courses[0]` is the SEO category), `spirit` (`traditional revisited
+fusion family local express chef street festive`), `minutes: { total, active }`, `ease` 1–4,
+  `cost` 1–3, `protein?` (`poultry pork beef lamb fish seafood egg cheese legumes vegetables`),
+  `ingredients` (the key pantry refs — the search's « Ingrédients »), `diet?` (`vegetarian`/`vegan`),
+  `pork`, `allergens` (`gluten milk egg fish shellfish nuts peanut soy sesame celery` — must agree
+  with the lines by hand), `spice` 0–3, `cooking` (`raw simmered baked grilled sauteed fried steamed
+boiled`), `seasons` (empty = all year), `occasions` (`weeknight comfort aperitif sharing picnic`),
+  `ahead` (`better-next-day keeps freezes batch`). A value outside these lists is a new facet value:
+  union in `data.ts`, `searchStructures.values` (`searchModel.ts`), words in `content/<lang>/search.ts`,
+  a sign in `FACET_SIGNS` — ask the user first (a new icon needs their pick).
+- Placement: the journal's recipes come before « Fictional recipes for the search »; **a mother
+  before her declinations** (`familyOf` keeps the order); Home shows the first three non-declination
+  cards — insert after them unless the user wants it on the home page.
+- T: `title`, `lang?` (`null` removes the structure's for this language), `subtitle`, `country`,
+  `region?`, `time` (written: « 3 h 30 », “3 hr 30 min”), `sketch` (the placeholder's few words),
+  `tags` (one label per structure tag, same order). `dressRecipes` throws on a missing card or a tag
+  count mismatch.
+
+## 2. Origins and the map
+
+- `origins.ts`: `DISH_NAMES[id] = { name, lang, romanized? }` (the dish's own name; `romanized` for
+  a script that isn't Latin — scholarly romanization: pinyin with tones, Revised Romanization,
+  ALA-LC for Arabic…); for a new country `STAMP_COUNTRIES[CC] = { name, lang, alt?, altLang? }`
+  (its own language and script; `alt` the English name under a non-Latin script, or the co-official
+  language), for a new region `STAMP_REGIONS[regionId] = { name, lang }`. Missing → silent fallback,
+  so check by eye.
+- `data.ts`: `countryZone[CC]` (required in practice: the search tree, the labels' zones and
+  continents, Explore), `regionCoords["CC|regionId"] = { lat, lon }` (the search map's pin),
+  `placeStructures` (the map pin: `{ id, lat, lon, countryCode, regionId, ink?, photo? }`, real
+  coordinates of the story's place, 4 decimals).
+- T `content/<lang>/places.ts`: `countries[CC]`, `regions["CC|regionId"]` (the reader's spelling:
+  « Viêt Nam », “Vietnam”, « Fès », “Fez”), `labels[placeId]` (the pin's label: the dish's title).
+  Missing names throw.
+- A new country without an outline in `COUNTRY_OUTLINES` (`packages/ui/src/components/explore/outlines.ts`)
+  gets no sign on its `k:CC` tag: offer to trace it (`packages/ui/scripts/trace-outline.mjs`, see
+  CLAUDE.md « Icons ») — only with the user's yes.
+- Home's « 132 recettes · 24 pays » (`i18n/locales/<lang>/home.json`, `hero.stats`) is static text:
+  leave it unless the user says otherwise.
+
+## 3. The page — `recipePages.ts` › `recipePageStructures` (S) + `content/<lang>/recipePages.ts` (T)
+
+A mother (`RecipePageStructure`, written as a named constant then filed under its id — the key must
+equal `id`):
+
+- `place: { lat, lon }`, `postcard: { image } | null` (null until /generate-images makes one),
+  `baseServings`, `family?: { lang? }` (the family name's language, for a mother with declinations).
+- `ingredients`: groups `{ id, optional?, defaultOpen?, defaultIncluded?, items }`; lines
+  `{ ref, qty, unit?, optional?, defaultIncluded?, whole?, caliber?, plural?, alternatives? }` —
+  `unit` only measures: `g kg ml cl dl l tbsp tsp bunch clove leaf branch stem sprig stick piece
+slice packet`; a foodstuff counted by the piece has none. Alternatives `{ ref, qty?, unit?, sense?:
+choice | fallback | diet | taste, diet? }` (a `diet` alternative names the `breaks` key it meets:
+  `no-fish`, `vegetarian`…).
+- `steps`: `{ id, needs?, cook: { timer?: { seconds }, uses, cuts? } }` — `uses` = the pantry refs
+  of the lines the step uses (`group:ref` where a ref sits in two groups), `needs` = refs it can't go
+  without (the step disappears when they are removed).
+- `equipment`: `{ id, ref?, needs? }` (`ref` = a utensil sheet id); `techniques`: `{ id, needs? }`
+  (technique sheet ids — an id without a sheet is silently dropped); `cuts?:
+{ [key]: { technique, gauge: { shape, section, length?, thickness?, angle? } } }` (mm, a range as
+  `[min, max]`); `prepCuts: { [lineRef]: cutKey }` (`{}` when none).
+
+Its words (`RecipePageText`): `short` (the few words after the family line), `family?: { name }`,
+`lead`, `difficulty`, `place: { label, note }`, `story: { text, place }`, `sketch: { caption,
+imageNote }` (the dish's sketch: its handwritten caption, and what the placeholder says until it exists), `postcard?: { alt, caption, printed }`, `cuts?: { [key]: { what } }`, `ingredients:
+{ [groupId]: { title, note?, items?: { [ref]: { name?, prep?, note?, comment?, alternatives?: {
+[altRef]: { name?, prep?, note?, label?, comment?, rewrites?: [{ from, to }] } } } } } }`, `steps:
+{ [stepId]: { title, body, cook?: { timer?: { label }, tip? } } }`, `tip`, `equipment: { [id]: {
+name, fallback? } }`. A mother must have `short, lead, difficulty, story, sketch, tip`; every group a
+title, every step a title and body, every utensil a name; a timer's `seconds` and `label` come in
+pairs; cut keys resolve. Stray or duplicate keys throw.
+
+Marks in a step's `body` (and a sheet's `uses`/`substitute`): « [[ref|mots]] » cites what has a page
+(a `Peek`) or what may change (an alternative's `rewrites.from` must equal those words exactly, in
+that language — `recipePages.test.ts`); « [[group:ref|mots]] » where a ref is in two groups;
+« {{ref|mots}} » a clause that only holds while the optional line is kept; « [[oven:180]] » an oven
+temperature in °C.
+
+A declination (`DeclinationStructure`): `{ id, mother }` plus any field replaced whole, and
+`ingredients`/`steps` either whole or as `ListPatch`es — `{ replace, with } | { remove } | { add,
+after?, before? } | { patch, set }` by group id, by line ref (`set: { lines: [...] }`), by step id.
+Its words cover only what it brings, plus `changes: string[]` (« Ce qui change par rapport au phở
+bò », by hand). Traps: a step `patch` merges shallowly (restate every `uses`); `patchList` silently
+ignores an unknown target and sends an `add` without its anchor to the end; **restate `techniques`**
+(the labels read the raw structure, not the inherited one); every member of a family needs a page
+(`recipePage` throws for a sister without one).
+
+## 4. Encyclopedia mentions
+
+A recipe that calls for something with a sheet is cited back in its « Dans le carnet »: add
+`{ id }` to the sheet's `recipes` (S, ordered indispensable → garnish) and its `role` in both
+languages (T: `ingredientSheets.ts` `recipes: { [id]: "role" }`; `utensilSheets.ts` and
+`techniqueSheets.ts` `recipes: { [id]: { role } }`). A missing role throws. Adding a recipe to a
+gesture sheet changes its gestures for the labels.
+
+## 5. Pantry — a new foodstuff
+
+- S `data.ts` › `pantryStructures[ref]`: `aisle` (`produce bakery meat seafood deli dairy starches
+canned world sauces oils spices baking breakfast drinks wine frozen` — `world` only for what is
+  found nowhere but a world grocery), `zone?` (the culinary zone a world grocery files it under),
+  `bought?: false` (tap water), `whole?: true`, `caliber?: true | "f"`, `density?` (g/ml, measured
+  as a kitchen does), `measures?: [{ id, grams, approx?, namesFood? }]`. One foodstuff per ref — never
+  a gesture in the ref or the name.
+- **`BREAKERS`** (`data.ts`): add the ref to every diet list it breaks (`MEAT` + its sub-list,
+  `FISH`, `SHELLFISH`, `MOLLUSCS`, and the keys `no-alliums`, `no-gluten`, `no-milk`, `no-egg`,
+  `no-soy`, `no-sesame`, `no-nuts`, `no-peanut`, `no-celery`, `no-mustard`, `no-sulphites`,
+  `no-alcohol`, `no-mushroom`, `no-coriander`, `no-offal`…). Forgetting it makes a diet profile
+  accept the recipe.
+- T `content/<lang>/pantry.ts`: `{ name, plural?, densityNote?, measures?: { [id]: { label: [one,
+other], name?, note? } } }` — the catalog's name, singular, lowercase; `plural` only where the
+  grammar's rule over-agrees (« piments oiseau »). English has `plural`/`densityNote` exactly where
+  French has them.
+
+## 6. A preparation
+
+A pantry entry for its ref (aisle where the finished thing would be shelved) and its words; its ref
+in `BREAKERS` for whatever its batch breaks; `preparationStructures` (S): `{ ref, recipe, batch: {
+items: [{ ref, qty, unit? }], yield?: { qty, unit } } }` (every item a pantry ref); its words in
+`content/<lang>/preparations.ts`: `{ the, vessel, rest?, keeps }` (« le dấm tỏi », « un bocal »,
+« trois jours de repos », « un mois au frais, bocal fermé »); and **its recipe card**
+(`id` = `recipe`, `courses: ["preparation"]`, `tags: [{ icon: tagSign("course:preparation") }]`).
+A page for it is optional (`dam-toi` has none). A recipe then cites it as a line
+(`{ ref, qty, unit, optional? }`), a « [[ref|…]] » mark in a step and the ref in `cook.uses`.
+
+## 7. Tests to expect
+
+- `content.test.ts`: every English path exists; `snapshot.test.ts`: update on purpose —
+  `pnpm --filter atlas-gourmand-storybook exec vitest run --project content -u` — after reading the
+  diff (only the new recipe's entries should appear).
+- `recipePages.test.ts`: fr/en/pseudo structures alike, rewrites keyed by marks; `familyOf("pho-cuon")`
+  is asserted exactly — a new phở declination updates that test.
+- `journal.test.ts`: the demo journal's « whole-family » progress (`{ n: 3, of: 4 }`) changes with a
+  new phở declination or a better-stamped family.
+- `pnpm test:stories` (`static-pseudo`): a word shown that isn't in the content or the catalogs fails.
+
+## 8. Known traps of the first page outside the phở family
+
+- The cooking mode's end note is phở's (`i18n/locales/<lang>/cook.json` › `end.note`: « Le phở est
+  servi… »): make it the dish's (interpolate the page's title, both languages) the first time.
+- The whole-family label's brief and `leadsTo` hard-code the phở (`labels.ts`, `LabelsPage.tsx`):
+  a new family of declinations should be considered there.
+- `searchSuggest.ts` hard-codes `lang: "vi"` for `k:VN` only: a place suggestion in another script
+  needs its language.

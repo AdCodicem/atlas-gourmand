@@ -11,6 +11,7 @@
     "original": "l'originale"
   },
   "cook": "Je cuisine",
+  "sketchPlaceholder": "[croquis : {{note}}]",
   "kit": {
     "title": "Dans le sac à dos",
     "equipment": "Les ustensiles",

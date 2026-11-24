@@ -1,5 +1,5 @@
-import type { recipePhotos as frPhotos, recipes as fr } from "../fr/recipes";
-import type { RecipeCardText, RecipePhotoText } from "../recipeTexts";
+import type { dishSketches as frSketches, recipes as fr } from "../fr/recipes";
+import type { DishSketchText, RecipeCardText } from "../recipeTexts";
 
 /** The recipe cards in English — every card the French journal has, no more, no less. */
 export const recipes: Record<keyof typeof fr, RecipeCardText> = {
@@ -345,9 +345,9 @@ export const recipes: Record<keyof typeof fr, RecipeCardText> = {
   },
 };
 
-/** What the dish photos show, in English — every photo the French journal describes. */
-export const recipePhotos: Record<keyof typeof frPhotos, RecipePhotoText> = {
+/** What the dish sketches show, in English — every sketch the French journal describes. */
+export const dishSketches: Record<keyof typeof frSketches, DishSketchText> = {
   "pho-bo": {
-    alt: "Two steaming bowls of phở bò on a stainless steel table, limes, chiles, and herbs on the side",
+    alt: "Ink sketch with a watercolor wash: a steaming blue-rimmed bowl of noodles, thin slices of pink beef, scallions, and cilantro on the corner of a street-stall table, a stool beneath it; beside it, a saucer of lime and chile, a little dish of hoisin sauce, a spoon, and chopsticks.",
   },
 };

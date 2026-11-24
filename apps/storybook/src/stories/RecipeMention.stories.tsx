@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { RecipeMention } from "@atlas-gourmand/ui";
-import phoBo from "../assets/photos/pho-bo.jpg";
+import phoBo from "../assets/photos/dishes/pho-bo.jpg";
 
 const meta: Meta<typeof RecipeMention> = {
   title: "Recipe/RecipeMention",

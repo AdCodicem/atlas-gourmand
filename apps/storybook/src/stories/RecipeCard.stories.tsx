@@ -3,7 +3,7 @@ import { RecipeCard } from "@atlas-gourmand/ui";
 import { IconClock } from "@tabler/icons-react";
 import { Icon } from "../icons";
 import { tagSign } from "../site/facetIcons";
-import { recipePhoto } from "../site/seo";
+import phoBo from "../assets/photos/dishes/pho-bo.jpg";
 
 const meta: Meta<typeof RecipeCard> = {
   title: "Recipe/RecipeCard",
@@ -59,9 +59,12 @@ export default meta;
 type Story = StoryObj<typeof RecipeCard>;
 
 export const Round: Story = {};
-/** A real photo, with its size and what it shows. */
+/** A picture, with its size and what it shows — the site gives a card its dish sketch; any picture works. */
 export const WithPhoto: Story = {
-  args: { image: recipePhoto("pho-bo", "fr"), imageAlt: recipePhoto("pho-bo", "fr")?.alt },
+  args: {
+    image: { src: phoBo, width: 1280, height: 885 },
+    imageAlt: "Deux bols fumants sur une table en inox, citrons verts, piments et herbes à part",
+  },
 };
 export const RectangleStamp: Story = {
   name: "Rectangle stamp",

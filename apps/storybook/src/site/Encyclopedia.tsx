@@ -24,6 +24,7 @@ import {
   prefersReducedMotion,
   NativeNameText,
   shownNativeName,
+  type ImageSource,
   type NativeName,
 } from "@atlas-gourmand/ui";
 import { useBrowserLayoutEffect } from "@atlas-gourmand/ui";
@@ -50,9 +51,10 @@ import {
 } from "./encyclopediaData";
 import { useAllergyWarning, usePeeks } from "./peeks";
 import { absolute, buyAnchor, SiteLink, useHref } from "./routes";
-import { recipePhoto, StructuredData, trailStructuredData } from "./seo";
+import { StructuredData, trailStructuredData } from "./seo";
 import { useMedia } from "./useMedia";
 import { SHEET_NAMES } from "./origins";
+import { useDishSketch } from "./dishSketches";
 import s from "./site.module.css";
 
 export type EncyclopediaTab = "ingredients" | "utensils" | "gestures";
@@ -254,6 +256,9 @@ function EncyclopediaIndex({ tab }: { tab: Exclude<EncyclopediaTab, "gestures"> 
   );
 }
 
+/** How wide a tile's picture is drawn: measured where the browser can, else a tile's width. */
+const TILE_SIZES = "auto, (max-width: 480px) 50vw, 240px";
+
 /** A tile of the encyclopedia: the drawing, cropped, and what to call it. Also used by the search. */
 export function EncyclopediaEntry({
   name,
@@ -272,7 +277,7 @@ export function EncyclopediaEntry({
   native?: NativeName;
   eyebrow: string;
   sub?: ReactNode;
-  image?: string;
+  image?: ImageSource;
   /** What the picture shows — the plate's notes, read nowhere else */
   imageAlt?: string;
   imageNote: string;
@@ -280,11 +285,19 @@ export function EncyclopediaEntry({
   href: string;
 }) {
   const { t } = useTranslation("encyclopedia");
+  const picture = typeof image === "string" ? { src: image } : image;
   return (
     <SiteLink className={s.encyclopediaEntry} href={href}>
       <span className={s.encyclopediaThumb}>
-        {image ? (
-          <img src={image} alt={imageAlt ?? ""} loading="lazy" decoding="async" />
+        {picture ? (
+          <img
+            src={picture.src}
+            srcSet={picture.srcSet}
+            sizes={picture.srcSet ? TILE_SIZES : undefined}
+            alt={imageAlt ?? ""}
+            loading="lazy"
+            decoding="async"
+          />
         ) : (
           <span className={s.encyclopediaPh} aria-hidden="true">
             {t("sketch", { subject: imageNote })}
@@ -398,6 +411,7 @@ function UsedIn({
 }) {
   const { t } = useTranslation("encyclopedia");
   const content = useContent();
+  const sketchOf = useDishSketch();
   const href = useHref();
   const wide = useMedia("(min-width: 768px)");
   const found = mentions
@@ -452,8 +466,7 @@ function UsedIn({
             native={r.native}
             country={r.country}
             note={m.role}
-            image={recipePhoto(r.id, content.locale)}
-            imageAlt={recipePhoto(r.id, content.locale)?.alt}
+            {...sketchOf(r.id)}
             imageNote={r.sketch}
             href={href({ screen: "recipe", id: r.id })}
           />

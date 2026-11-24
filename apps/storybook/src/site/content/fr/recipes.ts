@@ -1,4 +1,4 @@
-import type { RecipePhotoTexts, RecipeTexts } from "../recipeTexts";
+import type { DishSketchTexts, RecipeTexts } from "../recipeTexts";
 
 /** The recipe cards in French — the journal's own words. */
 export const recipes = {
@@ -343,9 +343,9 @@ export const recipes = {
   },
 } satisfies RecipeTexts;
 
-/** What the dish photos show, in French — by recipe id, for the recipes that have one. */
-export const recipePhotos = {
+/** What the dish sketches show, in French — by recipe id, for the recipes that have one. */
+export const dishSketches = {
   "pho-bo": {
-    alt: "Deux bols de phở bò fumants sur une table en inox, citrons verts, piments et herbes à part",
+    alt: "Croquis à l'encre rehaussé de lavis : un bol fumant au liseré bleu, nouilles, fines tranches de bœuf rosé, ciboule et coriandre, posé sur le coin d'une table de rue avec un tabouret dessous ; à côté, une soucoupe de citron vert et de piment, une coupelle de sauce hoisin, une cuillère et des baguettes.",
   },
-} satisfies RecipePhotoTexts;
+} satisfies DishSketchTexts;

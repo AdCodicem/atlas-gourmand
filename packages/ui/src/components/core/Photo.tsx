@@ -403,7 +403,7 @@ export function Photo({
                 {image ? (
                   <img
                     className={styles.img}
-                    {...imageAttrs(image, { priority })}
+                    {...imageAttrs(image, { priority, drawnWidth: width })}
                     alt={alt ?? text ?? ""}
                   />
                 ) : (

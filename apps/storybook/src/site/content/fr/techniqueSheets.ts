@@ -228,7 +228,7 @@ export const techniqueSheets = {
       lede: "Des tranches fines et toutes de la même épaisseur : la coupe la plus courante, et celle qui pardonne le moins.",
       peek: { tool: "un couteau d'office, une mandoline", measure: "tranches de 2 à 3 mm" },
       sketch: {
-        alt: "Croquis : une ciboule émincée en biais, la main en griffe qui guide la lame",
+        alt: "Croquis rapide à la plume rehaussé de lavis : sur une planche, la main gauche en griffe tient des ciboules, la droite les émince au couteau, la lame contre les phalanges ; des rondelles vertes tombent devant, une ciboule entière attend en haut. Notes manuscrites : main en griffe ; 2 à 3 mm. Hà Nội, 2026.",
       },
       names: [
         { where: "Japon", gloss: "la coupe fine" },

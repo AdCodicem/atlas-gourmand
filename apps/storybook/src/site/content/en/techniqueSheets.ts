@@ -222,7 +222,7 @@ export const techniqueSheets: {
       lede: "Thin slices, all the same thickness: the most common cut, and the least forgiving.",
       peek: { tool: "a paring knife, a mandoline", measure: "2–3 mm slices" },
       sketch: {
-        alt: "Sketch: a scallion sliced on the bias, the hand curled into a claw guiding the blade",
+        alt: "Quick pen sketch with a watercolor wash: on a board, the left hand curled into a claw holds scallions while the right slices them, the blade against the knuckles; green rings fall in front, a whole scallion waits at the top. Handwritten notes: claw grip; 2 to 3 mm. Hà Nội, 2026.",
       },
       names: [
         { where: "Japan", gloss: "the thin cut" },

@@ -9,9 +9,9 @@ import type {
 import stickyRiceSteamerSketch from "../../assets/sketches/sticky-rice-steamer.jpg";
 import molcajeteSketch from "../../assets/sketches/molcajete.jpg";
 import tagineSketch from "../../assets/sketches/tagine.jpg";
-import krokSketch from "../../assets/sketches/krok.jpg";
 import couscoussierSketch from "../../assets/sketches/couscoussier.jpg";
 import noodleBasketSketch from "../../assets/sketches/noodle-basket.jpg";
+import { responsiveImage } from "../responsiveImage";
 
 /** One sheet of the encyclopedia's utensil side, as a screen reads it: its structure dressed in one language's words. */
 export interface UtensilSheet {
@@ -240,7 +240,7 @@ export const utensilSheetStructures: UtensilSheetStructure[] = [
     ],
     frame: "fit",
     record: { number: "015" },
-    sketch: { src: krokSketch },
+    sketch: { src: responsiveImage("sketches/krok.jpg", 1600, 1600) },
     buy: {
       offers: [
         { partner: "ustensiles", kind: "kit", price: 39 },

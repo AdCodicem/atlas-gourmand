@@ -1,16 +1,18 @@
-import { type Lang, type StampInk, type WorldZone } from "@atlas-gourmand/ui";
+import { type ImageSource, type Lang, type StampInk, type WorldZone } from "@atlas-gourmand/ui";
 import { countryZone, recipeStructures, type StoreStructure } from "./data";
 import { ingredientSheetStructures } from "./encyclopediaData";
 import { techniqueSheetStructures, type TechniqueFamily } from "./encyclopedia/techniques";
 import { recipePageStructures } from "./recipePages";
 import type { JournalData } from "./journal";
+import { responsiveImage } from "./responsiveImage";
 
 /*
  * « Tes étiquettes » — the luggage labels a journal earns, like the ones pasted on a trunk at every
  * port. Each is computed from what the journal keeps (`JournalData`: the stamps and the history),
  * never stored: a rule added later counts the past too, and a sign-in that merges two journals
  * merges their labels with them. Their words — name, condition, hint, the public page's lede — are
- * the `labels` catalog's; their pictures will be images (the striped placeholder until then).
+ * the `labels` catalog's; their pictures are images (`picture`, made with `/generate-images`), the
+ * striped placeholder until then.
  */
 
 export const LABEL_FAMILIES = ["cook", "gesture", "explore", "shop"] as const;
@@ -35,6 +37,21 @@ export interface LabelStructure {
    * shape. No word on the image.
    */
   brief: string;
+  /**
+   * The finished picture, once it exists — `assets/labels/<id>.png` and its smaller widths, through
+   * `responsiveImage`, cut out in its shape (`/generate-images`). Until then the striped placeholder.
+   */
+  picture?: ImageSource;
+}
+
+/**
+ * What a `LuggageLabel` takes to show an earned label's picture. Its `alt` stays empty: the label's
+ * name is always written beside it (the caption, the title, the toast), so the picture says nothing
+ * more to a screen reader.
+ */
+export function labelPicture(id: string): { image?: ImageSource; imageAlt?: string } {
+  const picture = labelOf(id)?.picture;
+  return picture ? { image: picture, imageAlt: "" } : {};
 }
 
 export const labelStructures: LabelStructure[] = [
@@ -46,6 +63,7 @@ export const labelStructures: LabelStructure[] = [
     ink: "red",
     slugs: { fr: "premier-depart", en: "first-departure" },
     brief: "A liner leaving port at dawn, a plume of smoke, two gulls; a low sun behind.",
+    picture: responsiveImage("labels/first-departure.png", 1200, 1200),
   },
   {
     id: "five-ports",

@@ -110,7 +110,7 @@ export function Polaroid({
           {image ? (
             <img
               className={styles.photo}
-              {...imageAttrs(image, { priority })}
+              {...imageAttrs(image, { priority, drawnWidth: width })}
               alt={alt ?? text ?? ""}
             />
           ) : (

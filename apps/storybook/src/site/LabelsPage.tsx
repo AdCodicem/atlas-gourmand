@@ -17,6 +17,7 @@ import { countryZone, formatStampDate, recipeStructures } from "./data";
 import {
   LABEL_FAMILIES,
   labelOf,
+  labelPicture,
   labelStructures,
   recipeGestures,
   type LabelFamily,
@@ -25,6 +26,7 @@ import {
 import { luggageProps, useLabelWords, useVia } from "./journalUi";
 import { absolute, hrefOf, SiteLink, useHref } from "./routes";
 import { saveLabelImage } from "./shareImage";
+import { useDishSketch } from "./dishSketches";
 import s from "./site.module.css";
 
 /** The width a label takes on the trunk, by its cut. */
@@ -273,6 +275,7 @@ function leadsTo(id: string): string[] {
 export function LabelPage({ id, signedIn }: { id: string; signedIn: boolean }) {
   const { t } = useTranslation("labels");
   const content = useContent();
+  const sketchOf = useDishSketch();
   const href = useHref();
   const words = useLabelWords();
   const label = labelOf(id)!;
@@ -287,6 +290,7 @@ export function LabelPage({ id, signedIn }: { id: string; signedIn: boolean }) {
         shape={label.shape}
         ink={label.ink}
         seed={label.id}
+        {...labelPicture(id)}
         width={240}
         tilt={-3}
       />
@@ -304,6 +308,7 @@ export function LabelPage({ id, signedIn }: { id: string; signedIn: boolean }) {
                 native={r.native}
                 country={r.country}
                 note={r.subtitle}
+                {...sketchOf(r.id)}
                 imageNote={r.sketch}
                 href={href({ screen: "recipe", id: r.id })}
               />

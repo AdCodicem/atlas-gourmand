@@ -1,9 +1,9 @@
 import type { IngredientSheetStructure } from "../encyclopediaData";
+import { responsiveImage } from "../responsiveImage";
 import culantroPlate from "../../assets/drawings/culantro.jpg";
 import thaiBasilPlate from "../../assets/drawings/thai-basil.jpg";
 import cilantroPlate from "../../assets/drawings/cilantro.jpg";
 import scallionPlate from "../../assets/drawings/scallion.jpg";
-import starAnisePlate from "../../assets/drawings/star-anise.jpg";
 import cinnamonStickPlate from "../../assets/drawings/cinnamon-stick.jpg";
 import fishSaucePlate from "../../assets/drawings/fish-sauce.jpg";
 
@@ -290,7 +290,7 @@ export const ingredientSheetStructures: IngredientSheetStructure[] = [
     ],
     frame: "fit",
     record: { number: "031" },
-    drawing: { src: starAnisePlate },
+    drawing: { src: responsiveImage("drawings/star-anise.jpg", 1073, 1599) },
     buy: {
       units: ["", "g"],
       defaultQty: 50,

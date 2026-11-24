@@ -302,8 +302,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     },
     record: { place: "Kỳ Lừa market, Lạng Sơn", date: "April 8, 2025" },
     drawing: {
-      alt: "Hand-colored engraving of star anise: a sprig with lance-shaped leaves and yellow flowers, a large reddish-brown star-shaped fruit below; details numbered 1 to 8 (stamen, carpel, seeds), captioned “Anis étoilé,” plate 30.",
-      credit: "Pierre Jean François Turpin, Flore médicale, pl. 30 (public domain)",
+      alt: "Hand-colored engraving of star anise: a sprig with dark green lance-shaped leaves and two pink-to-crimson flowers, a large eight-pointed reddish-brown star below, two of its points split open on their seed; details numbered 1 to 6 (flower from above, stamen, ring of carpels, follicle, seed, seed in section), captioned “Illicium verum Hook. f. — Badianier de Chine — anis étoilé” (Chinese star anise tree, star anise), plate 31.",
     },
     buy: {
       where: "Asian grocery stores and spice shops. Go for whole stars rather than the powder.",

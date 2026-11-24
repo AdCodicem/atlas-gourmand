@@ -1433,13 +1433,48 @@
     "stamp";
   gap: 28px;
 }
-.recipePhoto {
+/* The dish's sketch, drawn on the page itself: no frame, no fastener, no tilt.
+   Its paper was brought to the page's color when the file was made
+   (/generate-images), so it melts into the journal — only the ink and the wash
+   show, as if drawn there. */
+.recipeSketch {
   grid-area: photo;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.recipeSketchImage {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.recipeSketchPlaceholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 3 / 2;
+  padding: 12px;
+  border: 1.5px dashed var(--ink-300);
+  border-radius: var(--radius-md);
+  background:
+    repeating-linear-gradient(-45deg, rgba(43, 38, 32, 0.05) 0 6px, transparent 6px 14px),
+    var(--paper-0);
+  font:
+    12px ui-monospace,
+    monospace;
+  color: var(--text-muted);
+  text-align: center;
+}
+.recipeSketchCaption {
+  margin-top: 8px;
+  font: var(--text-hand-md) / 1.2 var(--font-hand);
+  color: var(--text-muted);
+  text-align: center;
 }
 /* The travel journal: the story, the postcard of the place, then the waypoint,
    in DOM order at every size. Mobile: the three stacked, the postcard at the
    size of a keepsake slipped into the journal — not of a full-width
-   illustration, the lead Polaroid keeps that rank. From 768 it sits beside the
+   illustration, the dish's sketch keeps that rank. From 768 it sits beside the
    story, whose mist it shows, and the waypoint moves below it across the full
    width. */
 .recipeStory {
@@ -1450,7 +1485,7 @@
 }
 /* The paperclip sticks out a third of its length past the top edge, a little
    more on the side the tilt lifts: the cell keeps room for it, so that it bites
-   into neither the note nor the Polaroid above. */
+   into neither the note nor the sketch above. */
 .recipePostcard {
   display: flex;
   justify-content: center;

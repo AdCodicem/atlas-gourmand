@@ -233,7 +233,7 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
       state: "a chip on the rim, otherwise intact",
     },
     sketch: {
-      alt: "Annotated sketch of the krok, its wooden pestle standing in the papaya. Handwritten notes: wooden pestle; pestle + spoon, “pok pok”; unglazed earthenware; bruise, don’t grind; Ø ≈ 25 cm. Night market, Khon Kaen.",
+      alt: "Quick pen sketch with a watercolor wash: the krok, a terracotta mortar on its foot, the wooden pestle and a spoon standing in it on grated papaya and a chile. Handwritten notes: hardwood pestle; bruise, don’t grind; unglazed terracotta; Ø ≈ 25 cm. Khon Kaen, Nov. 2024.",
     },
     buy: {
       where:

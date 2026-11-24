@@ -11,6 +11,7 @@ import {
 } from "@atlas-gourmand/ui";
 import { useJournal } from "./journalContext";
 import { SHEET_NAMES } from "./origins";
+import { sketchProps } from "./dishSketches";
 import { useContent, type SiteContent } from "./content";
 import { hrefOf } from "./routes";
 
@@ -142,6 +143,7 @@ export function peekOf(
       lang: recipe.lang,
       native: recipe.native,
       lede: recipe.subtitle,
+      ...sketchProps(recipe.id, content.locale),
       imageNote: recipe.sketch,
       rows: [
         {

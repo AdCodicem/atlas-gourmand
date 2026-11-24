@@ -4,7 +4,7 @@ import { IconCircleCheck, IconInfoCircle, IconMailForward, IconX } from "@tabler
 import { LuggageLabel } from "@atlas-gourmand/ui";
 import { Icon } from "../icons";
 import type { Account } from "./auth";
-import { labelOf } from "./labels";
+import { labelOf, labelPicture } from "./labels";
 import { useLabelWords, useListFormat } from "./journalUi";
 import { SiteLink, useHref } from "./routes";
 import s from "./site.module.css";
@@ -141,6 +141,7 @@ export function LabelToast({
         shape={label.shape}
         ink={label.ink}
         seed={label.id}
+        {...labelPicture(id)}
         width={72}
         tilt={-6}
       />

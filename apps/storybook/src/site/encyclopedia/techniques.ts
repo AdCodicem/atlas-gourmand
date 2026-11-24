@@ -5,6 +5,7 @@ import type {
   EncyclopediaName,
   EncyclopediaNote,
 } from "../encyclopediaData";
+import { responsiveImage } from "../responsiveImage";
 
 /* ===== Gestures — « Gestes », the techniques the recipes call for ==========
    A sheet per gesture: a cut, a way of cooking, of binding, of pounding, of
@@ -184,6 +185,7 @@ export const techniqueSheetStructures: TechniqueSheetStructure[] = [
     id: "slice-thin",
     slugs: { fr: "emincer", en: "slice-thin" },
     family: "cut",
+    sketch: { src: responsiveImage("sketches/gestures/slice-thin.jpg", 1600, 1600) },
     names: [
       { name: "usugiri", lang: "ja" },
       { name: "thái lát", lang: "vi" },

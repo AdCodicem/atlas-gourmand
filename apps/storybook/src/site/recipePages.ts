@@ -15,11 +15,11 @@ import {
   type IngredientChoice,
   type IngredientGroup,
   type Lang,
+  type ImageSource,
   type ListPatch,
   type Locale,
   type Pantry,
 } from "@atlas-gourmand/ui";
-import hoanKiem from "../assets/photos/hoan-kiem.jpg";
 import { recipes as enCards } from "./content/en/recipes";
 import { recipePages as enPages } from "./content/en/recipePages";
 import { recipePages as frPages } from "./content/fr/recipePages";
@@ -32,6 +32,7 @@ import {
 import { dressRecipes, type RecipeTexts } from "./content/recipeTexts";
 import { recipeStructures, type DemoRecipe } from "./data";
 import type { EquipmentItem } from "./encyclopediaData";
+import { responsiveImage } from "./responsiveImage";
 
 /*
  * The recipe pages — everything a recipe's page shows, as data: its place, its story, its
@@ -106,9 +107,9 @@ export interface RecipePage extends Declinable {
   /** Where it was eaten: the waypoint's pin and its note */
   place: { label: string; lat: number; lon: number; note: string };
   story: { text: string; place: string };
-  photo: { caption: string; imageNote: string };
+  sketch: { caption: string; imageNote: string };
   /** The old postcard of the place — none where the journal brought none back */
-  postcard: { image: string; alt: string; caption: string; printed: string } | null;
+  postcard: { image: ImageSource; alt: string; caption: string; printed: string } | null;
   baseServings: number;
   ingredients: IngredientGroup[];
   steps: PageStep[];
@@ -179,7 +180,8 @@ export interface RecipePageStructure {
   id: string;
   family?: { lang?: string };
   place: { lat: number; lon: number };
-  postcard: { image: string } | null;
+  /** `assets/photos/places/<recipe-id>.jpg` and its smaller widths, through `responsiveImage` */
+  postcard: { image: ImageSource } | null;
   baseServings: number;
   /** The cuts its steps and its lines ask for, by key — a step's `cook.cuts` and `prepCuts` cite them */
   cuts?: Record<string, CookCutStructure>;
@@ -218,7 +220,7 @@ const phoBo: RecipePageStructure = {
   id: "pho-bo",
   family: { lang: "vi" },
   place: { lat: 21.03, lon: 105.85 },
-  postcard: { image: hoanKiem },
+  postcard: { image: responsiveImage("photos/places/pho-bo.jpg", 1600, 1073) },
   baseServings: 4,
   /** The two slices of the phở, as a gauge draws them: a plate of the slice's face and thickness. */
   cuts: {

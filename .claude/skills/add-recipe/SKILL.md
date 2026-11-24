@@ -1,0 +1,110 @@
+---
+name: add-recipe
+description: Add a recipe to Atlas Gourmand's journal — a full journal recipe (card, page, story, stamp, map pin, cooking mode, French and English), a declination of an existing one, a preparation, or a page for an existing card — from a dish name, the user's raw recipe or a guided brief, with a readable draft validated before any code. Use when the user wants a new recipe, a variation (« une déclinaison »), a base preparation, or to give an existing card its page.
+user-invocable: true
+---
+
+# Add a recipe
+
+The journal's recipes are the explorer's: researched, cooked, told. Talk with the user in French.
+Code, ids and keys in English; words in `content/fr` (the reference) and `content/en` (complete,
+same keys). Before anything, read CLAUDE.md (« Ingredient model », « Choices and diets »,
+« Declinations », « Internationalization », « Content & brand rules »), then:
+
+- [references/data-model.md](references/data-model.md) — every file and field a recipe touches, the
+  invariants, the tests, the traps;
+- [references/voice.md](references/voice.md) — the journal's voice in both languages;
+- [references/draft.md](references/draft.md) — the draft's template;
+- the templates in code: `phoBo` and `phoGa` in `apps/storybook/src/site/recipePages.ts`, their
+  words in `content/fr/recipePages.ts` and `content/en/recipePages.ts`, the `pho-bo` card in
+  `data.ts` and `content/<lang>/recipes.ts`.
+
+## 1. What are we making?
+
+Ask with `AskUserQuestion` whatever the request doesn't say:
+
+- **The kind**: a journal recipe (a mother, with its page), a **declination** of a recipe that has a
+  page (it changes the dish's name — Phở gà —, otherwise it's an alternative), a **preparation**
+  (a base another recipe calls for as an ingredient: its card, its batch, optionally its page), or
+  **a page for an existing card** (`mrouzia-tagine`, `bun-cha`, `mole-poblano`… have a card and no
+  page: same work, the card already written — re-check its facets).
+- **The way in**:
+  - _a dish name_ → research it (below), propose the version;
+  - _the user's raw recipe_ (pasted, a photo of a notebook page, a link) → structure it without
+    inventing anything; list what's missing (servings, a quantity, a time) and ask; don't "improve"
+    it — flag what looks wrong instead;
+  - _a guided brief_ → ask, a round of up to four questions at a time: the place (country, city,
+    the street or market if they have one), the version (a family's, a street stall's, a region's),
+    servings, the lines they insist on, the alternatives and diets to plan for, the season;
+  - _a declination_ → which mother, what changes (the protein, the broth, the form), how far.
+- The story is **invented but plausible** (see voice.md): the user decided so, don't ask for
+  memories unless they offer them.
+
+## 2. Research (dish name, or to check a raw recipe)
+
+Web-search several serious sources (cookbooks' authors, regional food writers, culinary
+encyclopedias, the cuisine's own sites — not a content farm), at least three that agree on the
+core. Settle on one coherent version — the traditional one of a named place unless the user wants
+another — and note where sources disagree (an ingredient, a step, a time) for the draft. Quantities
+must be cookable: cross-check ratios (liquid to rice, salt to water, flour to fat), times and
+temperatures; a recipe that can't work is a correctness bug. Real places, real coordinates (the
+story's street or market, 4 decimals), the dish's own name and script with its scholarly
+romanization.
+
+## 3. The draft — validated before any code
+
+Write it from [references/draft.md](references/draft.md) into `.image-work/drafts/<id>.md` (a
+working file, git-ignored; the user can open it in the file pane) and show it in full in the
+conversation. It holds the
+version and its sources, the card (facets included), the lines as the page will show them (with
+their `prep`, `note`, alternatives and optionals), the steps with their marks, the timers, the
+utensils and gestures, the story, the lead, the tip, the stamp (shape, ink), the new pantry
+foodstuffs (aisle, zone, diets broken), and two lists the user ticks:
+
+- **the sheets worth making** (notable only: specific to the cuisine, hard to find, a gesture the
+  recipe teaches, a utensil you can't guess — the onion and the water get none), handed to
+  /add-sheet;
+- **the declinations it could have** (to make later with this skill), and the family it may belong
+  to if the dish already declines one in the journal;
+- if one fits, **a label** it opens or brings closer (handed to /add-label).
+
+Ask for the go-ahead with `AskUserQuestion` (« Valider », « Corriger » through Other). Iterate on the
+draft until it is validated; nothing is written in the repo before that.
+
+## 4. Write it
+
+1. **Branch**: `feat/recipe-<id>` from `main` (ask if the working tree is dirty with unrelated work).
+   Nothing is committed — the user reviews the diff.
+2. In the order of data-model.md: pantry (+ `BREAKERS`) → origins and the map → the card → the page
+   → the preparation → the encyclopedia mentions. French first, then the English (a translation in
+   the journal's voice, not a calque — voice.md), each file formatted like its neighbors.
+3. Alternatives and optionals (CLAUDE.md « Choices and diets »): each alternative says why
+   (`sense`, its `label` for a diet or a taste, its `comment`), its `rewrites` turn the step's marks
+   into its own words in each language; an optional's clause is a « {{ref|…}} »; the steps that
+   can't go without a line list it in `needs`. Plan the diets the user cares about: a `diet`
+   alternative for each line that breaks a common profile when a faithful substitute exists.
+4. A declination is written as what it changes (`ListPatch`), its words cover only what it brings,
+   `changes` lists by hand what changes; the mother's family line and vignettes follow by themselves.
+5. The cooking data is structured (`cook`: timer, uses, cuts) — never read out of the text. The
+   cuts the recipe asks for are `cuts` + `prepCuts` when a technique sheet defines them.
+6. Fix the « first page outside the phở family » traps (data-model.md § 8) the first time they apply.
+
+## 5. Verify
+
+- `pnpm typecheck`, `pnpm lint`, `pnpm test` — the content snapshot fails by design: read its diff
+  (only the new entries), then update it
+  (`pnpm --filter atlas-gourmand-storybook exec vitest run --project content -u`).
+- `pnpm test:stories` (headless; the pseudo-locale catches a word left out of the content).
+- In Storybook (`preview_start` with `storybook`), « Site/Mockup »: the card in the search (its
+  facets, its count), the page in French and in English (the toolbar's Locale), the portions at 2
+  and 8 (rounding reads well: « 1 gros œuf », no « 0,33 botte »), each alternative taken (the steps
+  follow), a diet profile (« Tes préférences ») that adapts it, the basket fed from it, the
+  cooking mode to the end (timers, cuts, the stamp), the map pin. Share screenshots.
+- Re-read the page as a cook: could someone make this dish from it?
+
+## 6. Hand over
+
+Report what was written (files, the new foodstuffs and places) and what wasn't verified. Then
+offer, with `AskUserQuestion` (multi-select), the follow-ups the draft ticked: the sheets
+(/add-sheet, one by one), the images (/generate-images: the dish's sketch, the postcard, the plates
+and sketches of the new sheets), the declinations, the label (/add-label).

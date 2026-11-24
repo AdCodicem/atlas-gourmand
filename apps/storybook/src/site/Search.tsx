@@ -64,6 +64,7 @@ import {
 import { searchLists, suggestionGroups, useSearchFacets } from "./searchSuggest";
 import { useMedia } from "./useMedia";
 import { useFavoriteProps } from "./journalContext";
+import { useDishSketch } from "./dishSketches";
 import s from "./site.module.css";
 
 /** The sign of what each sort orders by. */
@@ -101,6 +102,7 @@ export function Search({
 }) {
   const { t } = useTranslation("search");
   const content = useContent();
+  const sketchOf = useDishSketch();
   const { recipes, pantry, search } = content;
   const values = search.values;
   const lists = searchLists(content);
@@ -716,6 +718,7 @@ export function Search({
                     region={r.region}
                     ink={r.ink}
                     stampShape={r.stampShape}
+                    {...sketchOf(r.id)}
                     imageNote={r.sketch}
                     cooked={isCooked(r.id)}
                     meta={<CardMeta r={r} />}

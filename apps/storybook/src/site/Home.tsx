@@ -18,6 +18,7 @@ import { useHref } from "./routes";
 import { homeStructuredData, StructuredData } from "./seo";
 import { stampPrint } from "./origins";
 import { useFavoriteProps } from "./journalContext";
+import { useDishSketch } from "./dishSketches";
 import s from "./site.module.css";
 
 export function Home({
@@ -29,6 +30,7 @@ export function Home({
 }) {
   const { t } = useTranslation("home");
   const { countries, places, recipes, locale } = useContent();
+  const sketchOf = useDishSketch();
   const href = useHref();
   const favoriteOf = useFavoriteProps();
   /** A country of the passport, by its code — its name and its region in the reader's words. */
@@ -107,6 +109,7 @@ export function Home({
                   key={r.id}
                   {...r}
                   seed={r.id}
+                  {...sketchOf(r.id)}
                   imageNote={r.sketch}
                   cooked={isCooked(r.id)}
                   timeIcon={<Icon icon={IconClock} size={14} />}

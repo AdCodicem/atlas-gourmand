@@ -101,7 +101,7 @@ export interface RecipePageText {
   difficulty?: string;
   place?: { label: string; note: string };
   story?: { text: string; place: string };
-  photo?: { caption: string; imageNote: string };
+  sketch?: { caption: string; imageNote: string };
   postcard?: { alt: string; caption: string; printed: string };
   /** What each cut of the page's `cuts` is done to, by the cut's key */
   cuts?: Record<string, { what: string }>;
@@ -352,7 +352,7 @@ function prepCutsOf(
 }
 
 /** What a mother's words must say — a declination inherits them. */
-const MOTHER_WORDS = ["short", "lead", "difficulty", "story", "photo", "tip"] as const;
+const MOTHER_WORDS = ["short", "lead", "difficulty", "story", "sketch", "tip"] as const;
 
 /** The fields dressed apart from the rest — lists by key, and the cuts. */
 const LISTS = ["cuts", "ingredients", "steps", "equipment", "prepCuts"] as const;

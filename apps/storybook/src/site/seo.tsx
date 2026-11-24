@@ -5,8 +5,6 @@ import {
   ingredientLines,
   itemListJsonLd,
   LANGS,
-  PSEUDO,
-  pseudoDeep,
   recipeJsonLd,
   serializeJsonLd,
   websiteJsonLd,
@@ -17,13 +15,10 @@ import {
   shownNativeName,
 } from "@atlas-gourmand/ui";
 import type { TFunction } from "i18next";
-import phoBo from "../assets/photos/pho-bo.jpg";
 import { createSiteI18n } from "../i18n";
 import { contentOf } from "./content";
-import { recipePhotos as enPhotos } from "./content/en/recipes";
-import { recipePhotos as frPhotos } from "./content/fr/recipes";
-import type { RecipePhotoTexts } from "./content/recipeTexts";
 import { plain } from "./peeks";
+import { dishSketch } from "./dishSketches";
 import { adaptRecipe, recipePage } from "./recipePages";
 import { absolute, hrefOf, type Route } from "./routes";
 import { valueLabel } from "./searchModel";
@@ -47,38 +42,6 @@ function wordsOf(locale: Locale) {
     words.set(locale, w);
   }
   return w;
-}
-
-/** A dish photo: its file, its size — so the page keeps its room before it arrives — and what it shows. */
-export interface RecipePhoto {
-  src: string;
-  width: number;
-  height: number;
-  alt: string;
-}
-
-/**
- * The dish photos the demo has, by recipe id: the file and its size. What each one shows is
- * content, in each language (`recipePhotos`, `content/<lang>/recipes.ts`). A recipe without one
- * goes without `image` (and without a rich result), its thumbnails on the sketch placeholder.
- */
-const PHOTO_FILES: Record<string, Omit<RecipePhoto, "alt">> = {
-  "pho-bo": { src: phoBo, width: 1280, height: 885 },
-};
-
-const PHOTO_TEXTS: Record<Locale, RecipePhotoTexts> = {
-  fr: frPhotos,
-  en: enPhotos,
-  [PSEUDO]: pseudoDeep(frPhotos),
-};
-
-/** A recipe's dish photo, described in the reader's language — `undefined` when the demo has none. */
-export function recipePhoto(id: string, locale: Locale = "fr"): RecipePhoto | undefined {
-  const file = PHOTO_FILES[id];
-  if (!file) return undefined;
-  const text = PHOTO_TEXTS[locale][id];
-  if (!text) throw new Error(`recipePhoto: no words for the photo of « ${id} » in ${locale}`);
-  return { ...file, alt: text.alt };
 }
 
 /** The site's own diets that schema.org names — the others it has no word for. */
@@ -136,7 +99,7 @@ export function recipeStructuredData(id: string, locale: Locale): JsonLd[] {
   const url = absolute(hrefOf({ screen: "recipe", id }, lang));
   const written = adaptRecipe(page, defaultChoice(page.ingredients), pantry);
   const { minutes, courses, diet } = card.facets;
-  const photo = recipePhoto(id, locale);
+  const sketch = dishSketch(id, locale);
   return [
     recipeJsonLd(
       {
@@ -147,7 +110,7 @@ export function recipeStructuredData(id: string, locale: Locale): JsonLd[] {
           : undefined,
         inLanguage: lang,
         description: card.subtitle,
-        images: photo ? [absolute(photo.src)] : undefined,
+        images: sketch ? [absolute(sketch.src)] : undefined,
         prepMinutes: minutes.active,
         totalMinutes: minutes.total,
         servings: page.baseServings,

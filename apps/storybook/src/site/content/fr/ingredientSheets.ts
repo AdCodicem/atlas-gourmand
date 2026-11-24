@@ -279,8 +279,7 @@ export const ingredientSheets = {
     },
     record: { place: "chợ Kỳ Lừa, Lạng Sơn", date: "8 avril 2025" },
     drawing: {
-      alt: "Gravure coloriée de l'anis étoilé : rameau aux feuilles lancéolées et fleurs jaunes, grand fruit étoilé brun-rouge en bas ; détails numérotés de 1 à 8 (étamine, carpelle, graines), légende « Anis étoilé », planche 30.",
-      credit: "Pierre Jean François Turpin, Flore médicale, pl. 30 (domaine public)",
+      alt: "Gravure coloriée de l'anis étoilé : rameau aux feuilles lancéolées vert sombre et deux fleurs roses à cramoisies, grande étoile brun-rouge à huit branches en bas, deux d'entre elles ouvertes sur leur graine ; détails numérotés de 1 à 6 (fleur vue de dessus, étamine, anneau des carpelles, follicule, graine, graine en coupe), légende « Illicium verum Hook. f. — Badianier de Chine — anis étoilé », planche 31.",
     },
     buy: {
       where: "Épiceries asiatiques et magasins d'épices. Préfère les étoiles entières à la poudre.",

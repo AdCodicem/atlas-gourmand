@@ -62,6 +62,9 @@ const content = {
     name: "content",
     environment: "node",
     include: ["src/**/*.test.ts"],
+    // `responsiveImage` finds the pictures with an import.meta.glob, resolved when the file is
+    // transformed: a cached transform would never see a picture added since.
+    fsModuleCache: false,
   },
 };
 

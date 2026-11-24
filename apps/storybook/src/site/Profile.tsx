@@ -18,6 +18,7 @@ import { earnedLabels, labelStructures, type LabelState } from "./labels";
 import { useFavoriteProps } from "./journalContext";
 import { JournalTabs, LabelFigure } from "./journalUi";
 import { SiteLink, useHref } from "./routes";
+import { useDishSketch } from "./dishSketches";
 import s from "./site.module.css";
 
 /** How many favorites and labels the page shows before « Les N favoris ». */
@@ -44,6 +45,7 @@ export function Profile({
   const { t } = useTranslation("profile");
   const { t: ta } = useTranslation("account");
   const content = useContent();
+  const sketchOf = useDishSketch();
   const { recipes, locale } = content;
   const href = useHref();
   const favoriteOf = useFavoriteProps();
@@ -231,6 +233,7 @@ export function Profile({
                   key={r.id}
                   {...r}
                   seed={r.id}
+                  {...sketchOf(r.id)}
                   imageNote={r.sketch}
                   cooked={journal.cooked.some((c) => c.id === r.id)}
                   href={href({ screen: "recipe", id: r.id })}
@@ -254,6 +257,7 @@ export function Profile({
                   key={r.id}
                   {...r}
                   seed={r.id}
+                  {...sketchOf(r.id)}
                   imageNote={r.sketch}
                   href={href({ screen: "recipe", id: r.id })}
                   meta={
