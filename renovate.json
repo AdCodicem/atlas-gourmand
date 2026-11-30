@@ -26,13 +26,13 @@
     {
       "description": "Microsoft.Testing.Platform and its extensions must stay on one release line.",
       "matchManagers": ["nuget"],
-      "matchPackageNames": ["/^Microsoft\.Testing\./"],
+      "matchPackageNames": ["/^Microsoft\\.Testing\\./"],
       "groupName": "Microsoft.Testing.Platform"
     },
     {
       "description": "Every Aspire package shares one version (the Keycloak hosting package is a preview of that same line).",
       "matchManagers": ["nuget"],
-      "matchPackageNames": ["/^Aspire\./"],
+      "matchPackageNames": ["/^Aspire\\./"],
       "groupName": "Aspire"
     }
   ]
