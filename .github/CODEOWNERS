@@ -1,0 +1,7 @@
+# Code owners review the paths they own: GitHub requests their review on every
+# pull request that touches them. Later lines win.
+* @AdCodicem
+
+# Workflows and their lockfile always need a code owner.
+/.github/ @AdCodicem
+/.github/workflows/actions.lock @AdCodicem
