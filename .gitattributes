@@ -2,12 +2,35 @@
 # machine's core.autocrlf says — Prettier writes LF, so the two never disagree.
 * text=auto eol=lf
 
-# Pictures are never text.
+# Windows-only scripts keep CRLF.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Visual Studio rewrites a .sln with CRLF line endings: keep them. (.slnx is XML and keeps LF.)
+*.sln text eol=crlf
+
+# Pictures, fonts and archives are never text.
+*.png binary
 *.jpg binary
 *.jpeg binary
-*.png binary
 *.gif binary
 *.webp binary
 *.ico binary
+*.pdf binary
+*.zip binary
+*.gz binary
 *.woff binary
 *.woff2 binary
+*.ttf binary
+*.otf binary
+*.dll binary
+*.exe binary
+*.nupkg binary
+*.snupkg binary
+
+# Generated files: collapsed in diffs, excluded from language statistics.
+CHANGELOG.md linguist-generated
+.github/workflows/actions.lock linguist-generated
+pnpm-lock.yaml linguist-generated
+*.generated.ts linguist-generated

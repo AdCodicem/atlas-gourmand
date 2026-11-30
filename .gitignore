@@ -1,7 +1,54 @@
+# Operating systems
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors and IDEs
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*~
+
+# Environment and secrets: never committed
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Node.js
 node_modules/
 dist/
-storybook-static/
+lib/
+coverage/
+.vitest/
+*.tgz
+.eslintcache
 *.log
-.DS_Store
 *.tsbuildinfo
+
+# Storybook
+storybook-static/
+
+# React Router (apps/site)
+.react-router/
+build/
+playwright-report/
+test-results/
+blob-report/
+
+# .NET build output
+bin/
+obj/
+artifacts/
+*.user
+*.suo
+.vs/
+TestResults/
+*.trx
+BenchmarkDotNet.Artifacts/
+
+# Image generation working files (/generate-images)
 .image-work/

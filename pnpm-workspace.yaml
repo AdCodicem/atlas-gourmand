@@ -1,6 +1,15 @@
 packages:
   - "packages/*"
   - "apps/*"
+# Fail when a package loses trust evidence it had (published by a trusted publisher
+# or with provenance before, without it now): the signature of a hijacked release.
+trustPolicy: no-downgrade
+# semver 6.3.1 is npm's own backport of the 7.5.2 ReDoS fix (2023), published from the
+# 6.x branch without the provenance 7.x had: a known false positive, pulled by Babel.
+trustPolicyExclude:
+  - semver@6.3.1
+
+# Install scripts allowed to run, reviewed one by one (pnpm approve-builds).
 allowBuilds:
   esbuild: true
 minimumReleaseAgeExclude:
