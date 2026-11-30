@@ -4,7 +4,7 @@
 
 ## Why
 
-<!-- The problem it solves. Link the issue: Closes #123 -->
+<!-- The problem it solves. `Closes #12` for each issue it completes, `Refs #12` for one it only advances. -->
 
 ## How it was tested
 
