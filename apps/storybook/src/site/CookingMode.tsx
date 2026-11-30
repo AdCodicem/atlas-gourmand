@@ -361,7 +361,7 @@ export function CookingMode({
   };
   // « C'est fait »: the finished step stays open while the pane glides down to the next one,
   // then folds away above, the scroll compensated so what is read doesn't move.
-  const foldTimer = useRef<ReturnType<typeof setTimeout>>();
+  const foldTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const finish = (i: number) => {
     const doneNow = [...done, i];
     patch({ done: doneNow, started: true });

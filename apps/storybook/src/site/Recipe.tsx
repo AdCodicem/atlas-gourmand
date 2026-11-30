@@ -56,8 +56,8 @@ import s from "./site.module.css";
 /** The recipe a card opens when it has no page of its own — the mockup's example. */
 export const EXAMPLE_RECIPE = "pho-bo";
 
-/** The page's main picture loads first (written lowercase for React 18). */
-const PRIORITY = { fetchpriority: "high" } as object;
+/** The page's main picture loads first. */
+const PRIORITY = { fetchPriority: "high" } as const;
 
 /** How wide the dish's sketch is drawn (`.recipeSketch`: the column, at most 560 px). */
 const SKETCH_SIZES = "(max-width: 600px) 100vw, 560px";

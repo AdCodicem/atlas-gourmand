@@ -58,7 +58,7 @@ export function imageAttrs(image: ImageSource, { priority, drawnWidth }: ImageLo
       : null),
     loading: priority ? ("eager" as const) : ("lazy" as const),
     decoding: "async" as const,
-    ...(priority ? ({ fetchpriority: "high" } as object) : null),
+    ...(priority ? { fetchPriority: "high" as const } : null),
   };
 }
 
