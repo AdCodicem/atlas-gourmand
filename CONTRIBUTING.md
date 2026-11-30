@@ -60,12 +60,12 @@ the title must follow [Conventional Commits](https://www.conventionalcommits.org
 <type>[optional scope]: <description>
 ```
 
-| Type | Use for |
-| --- | --- |
-| `feat` | something a visitor can do or see that they could not before |
-| `fix` | a bug fix |
-| `perf` | a performance improvement |
-| `docs`, `refactor`, `test`, `build`, `ci`, `chore`, `style` | everything else |
+| Type                                                        | Use for                                                      |
+| ----------------------------------------------------------- | ------------------------------------------------------------ |
+| `feat`                                                      | something a visitor can do or see that they could not before |
+| `fix`                                                       | a bug fix                                                    |
+| `perf`                                                      | a performance improvement                                    |
+| `docs`, `refactor`, `test`, `build`, `ci`, `chore`, `style` | everything else                                              |
 
 A breaking change adds `!` after the type (`feat!: drop the old addresses`)
 or a `BREAKING CHANGE:` footer. Scopes name the part of the monorepo:

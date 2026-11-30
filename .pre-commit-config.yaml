@@ -14,13 +14,13 @@ repos:
       - id: check-symlinks
       - id: destroyed-symlinks
       - id: check-json
-        exclude: '(^|/)(tsconfig[^/]*|\.vscode/[^/]*)\.json$'  # JSON with comments
+        exclude: '(^|/)(tsconfig[^/]*|\.vscode/[^/]*)\.json$' # JSON with comments
       - id: check-toml
       - id: check-yaml
         args: [--allow-multiple-documents]
       - id: detect-private-key
       - id: end-of-file-fixer
-        exclude: '(^|/)__snapshots__/'  # written by Vitest, byte for byte
+        exclude: "(^|/)__snapshots__/" # written by Vitest, byte for byte
       - id: mixed-line-ending
         args: [--fix=no]
       - id: trailing-whitespace
