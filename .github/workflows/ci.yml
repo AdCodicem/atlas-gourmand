@@ -148,7 +148,8 @@ jobs:
       - name: Check for pending EF Core model changes
         run: |
           dotnet tool restore
-          dotnet ef migrations has-pending-model-changes --no-build --configuration Release             --project src/AtlasGourmand.Infrastructure --startup-project src/AtlasGourmand.Infrastructure
+          dotnet ef migrations has-pending-model-changes --no-build --configuration Release \
+            --project src/AtlasGourmand.Infrastructure --startup-project src/AtlasGourmand.Infrastructure
 
       # Microsoft.Testing.Platform mode (global.json `test.runner`). The integration
       # tests start PostgreSQL with Testcontainers: ubuntu-latest runners have Docker.
