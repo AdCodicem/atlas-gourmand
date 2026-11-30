@@ -18,6 +18,8 @@ export default tseslint.config(
       "**/storybook-static/",
       "**/build/",
       "**/.react-router/",
+      "**/bin/",
+      "**/obj/",
     ],
   },
   js.configs.recommended,

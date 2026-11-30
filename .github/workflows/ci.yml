@@ -1,0 +1,205 @@
+name: ci
+
+# Every job runs on every pull request and every push to main. `gate` fails
+# unless every other job succeeded: `gate` is the one check a merge needs (plus
+# the jobs of lint.yml), so adding a job never means editing a ruleset.
+#
+# The Storybook browser suite (`pnpm test:stories`) is not here: on this private
+# repository's Actions budget it runs locally before a component or screen change.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  node-lint:
+    name: node lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Format
+        run: pnpm run format:check
+      - name: Lint
+        run: pnpm run lint
+  node-typecheck:
+    name: node typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Type check
+        run: pnpm run typecheck
+  node-test:
+    name: node test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      # packages/ui, the content tests of apps/storybook, apps/site.
+      - name: Test
+        run: pnpm run test
+  site-build:
+    name: site build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      # The same prerendered build a deployment will run; it will build again from
+      # the released commit, so nothing built for a pull request is ever deployed.
+      - name: Build
+        run: pnpm run build
+  dotnet-format:
+    name: dotnet format
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6.1.0
+        with:
+          global-json-file: global.json
+
+      # Whitespace only, in folder mode: no restore, no build. The style and
+      # naming rules of .editorconfig are enforced by the build itself
+      # (EnforceCodeStyleInBuild with TreatWarningsAsErrors).
+      - name: Check formatting
+        run: dotnet format whitespace --folder --verify-no-changes
+
+  dotnet-build:
+    name: dotnet build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --configuration Release --no-restore
+
+      # Fails when the model changed and no migration records it.
+      - name: Check for pending EF Core model changes
+        run: |
+          dotnet tool restore
+          dotnet ef migrations has-pending-model-changes --no-build --configuration Release             --project src/AtlasGourmand.Infrastructure --startup-project src/AtlasGourmand.Infrastructure
+
+      # Microsoft.Testing.Platform mode (global.json `test.runner`). The integration
+      # tests start PostgreSQL with Testcontainers: ubuntu-latest runners have Docker.
+      - name: Test
+        run: >-
+          dotnet test --configuration Release --no-build
+          --results-directory TestResults
+          --coverage --coverage-output-format cobertura
+
+  # Private repository without GitHub Code Security: Semgrep Community Edition
+  # instead of CodeQL, whose license forbids running it on this code.
+  semgrep:
+    name: semgrep
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      # renovate: datasource=pypi depName=semgrep
+      SEMGREP_VERSION: 1.187.0
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0 # --baseline-commit needs the base commit
+          persist-credentials: false
+
+      # Fails on findings of ERROR or WARNING severity (ERROR alone keeps almost
+      # no rule); on a pull request, only on the findings it adds. The rules come from the Semgrep Registry at run time:
+      # their license allows running them on your own code, never copying
+      # them into the repository.
+      - name: Scan
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          args=(--config p/default --severity ERROR --severity WARNING --error --metrics off --disable-version-check)
+          if [ -n "$BASE_SHA" ]; then
+            args+=(--baseline-commit "$BASE_SHA")
+          fi
+          pipx run --spec "semgrep==${SEMGREP_VERSION}" semgrep scan "${args[@]}"
+
+  gate:
+    name: gate
+    if: always()
+    needs: [node-lint, node-typecheck, node-test, site-build, dotnet-format, dotnet-build, semgrep]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require every job to succeed
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          echo "$RESULTS"
+          echo "$RESULTS" | jq -e 'length > 0 and all(.[]; . == "success")' > /dev/null
