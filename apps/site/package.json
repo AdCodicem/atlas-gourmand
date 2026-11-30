@@ -1,0 +1,31 @@
+{
+  "name": "atlas-gourmand-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "react-router dev",
+    "build": "react-router build",
+    "typecheck": "react-router typegen && tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@atlas-gourmand/tokens": "workspace:*",
+    "@atlas-gourmand/ui": "workspace:*",
+    "@react-router/node": "^8.5.3",
+    "i18next": "^26.5.12",
+    "isbot": "^5.2.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-i18next": "^17.1.12",
+    "react-router": "^8.5.3"
+  },
+  "devDependencies": {
+    "@react-router/dev": "^8.5.3",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}
