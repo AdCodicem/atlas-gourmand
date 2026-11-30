@@ -1,0 +1,47 @@
+{
+  "realm": "atlas-gourmand",
+  "displayName": "Atlas Gourmand (development)",
+  "enabled": true,
+  "registrationAllowed": true,
+  "resetPasswordAllowed": true,
+  "loginWithEmailAllowed": true,
+  "sslRequired": "none",
+  "clients": [
+    {
+      "clientId": "atlas-bff",
+      "name": "Atlas Gourmand BFF",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["https://localhost:7137/signin-oidc", "http://localhost:5155/signin-oidc"],
+      "webOrigins": ["+"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "https://localhost:7137/signout-callback-oidc##http://localhost:5155/signout-callback-oidc"
+      },
+      "protocolMappers": [
+        {
+          "name": "atlas-api audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "atlas-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "lou",
+      "email": "lou@example.com",
+      "emailVerified": true,
+      "firstName": "Lou",
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "carnet-de-demo", "temporary": false }]
+    }
+  ]
+}
