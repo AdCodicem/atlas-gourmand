@@ -12,7 +12,15 @@ import i18next from "eslint-plugin-i18next";
 
 export default tseslint.config(
   {
-    ignores: ["**/node_modules/", "**/dist/", "**/storybook-static/"],
+    ignores: [
+      "**/node_modules/",
+      "**/dist/",
+      "**/storybook-static/",
+      "**/build/",
+      "**/.react-router/",
+      "**/bin/",
+      "**/obj/",
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
@@ -21,7 +29,7 @@ export default tseslint.config(
     plugins: { react, "react-hooks": reactHooks, "jsx-a11y": jsxA11y },
     languageOptions: { globals: { ...globals.browser } },
     // ESLint 10 dropped context.getFilename(), which eslint-plugin-react's "detect" still calls.
-    settings: { react: { version: "18.3" } },
+    settings: { react: { version: "19.3" } },
     rules: {
       ...react.configs.flat.recommended.rules,
       ...react.configs.flat["jsx-runtime"].rules,
@@ -40,7 +48,11 @@ export default tseslint.config(
     // Every word a visitor reads comes from a catalog (`ui`, the site's namespaces) or a content
     // module, never from the JSX: a literal left in a component or a screen is a word English (and
     // the pseudo-locale) would show in French. Stories and tests write French on purpose.
-    files: ["packages/ui/src/components/**/*.tsx", "apps/storybook/src/site/**/*.tsx"],
+    files: [
+      "packages/ui/src/components/**/*.tsx",
+      "apps/storybook/src/site/**/*.tsx",
+      "apps/site/app/**/*.tsx",
+    ],
     ignores: ["**/*.stories.tsx", "**/*.test.tsx"],
     plugins: { i18next },
     rules: {

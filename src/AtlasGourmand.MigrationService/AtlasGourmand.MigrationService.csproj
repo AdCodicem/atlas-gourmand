@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+  <ItemGroup>
+    <ProjectReference Include="../AtlasGourmand.Infrastructure/AtlasGourmand.Infrastructure.csproj" />
+    <ProjectReference Include="../AtlasGourmand.ServiceDefaults/AtlasGourmand.ServiceDefaults.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -43,6 +43,7 @@ function Harness({ initial = SUPER }: { initial?: StoreLayout }) {
 }
 
 const row = (name: string) =>
+  // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- a test's own aisle names.
   screen.getByRole("button", { name: new RegExp(`^${name}`) }).closest("li")!;
 
 describe("AisleArranger", () => {

@@ -4,10 +4,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-A **TypeScript design-system monorepo** for "Atlas Gourmand," a fictional world-cuisine recipe site (content in French, translated into English) styled as an explorer's travel journal (cream paper, sepia ink, visa stamps, handwritten annotations). It is **not published**: it exists for Atlas Gourmand alone, and is consumed two ways:
+The monorepo of "Atlas Gourmand," a fictional world-cuisine recipe site (content in French, translated into English) styled as an explorer's travel journal (cream paper, sepia ink, visa stamps, handwritten annotations): its **design system**, its Storybook mockup, the **real site** and its **C# backend**. The design system is **not published**: it exists for Atlas Gourmand alone, and is consumed two ways:
 
-1. **As internal workspace packages** — `@atlas-gourmand/tokens` (CSS custom properties) and `@atlas-gourmand/ui` (React components), both `private`, unversioned and unbuilt: the app that uses them lives in this monorepo (under `apps/`) and depends on them as `workspace:*`, its own bundler compiling their sources. No npm, no registry, no changesets.
+1. **As internal workspace packages** — `@atlas-gourmand/tokens` (CSS custom properties) and `@atlas-gourmand/ui` (React components), both `private`, unversioned and unbuilt: the site that uses them lives in this monorepo (`apps/site`) and depends on them as `workspace:*`, its own bundler compiling their sources. No npm, no registry, no changesets.
 2. **As a Claude Code skill** (see `SKILL.md`) — invoked to generate on-brand HTML mocks or production React code for Atlas Gourmand.
+
+The site (`apps/site`) is React Router 8, every address prerendered to static HTML (ADR 0002); the backend (`AtlasGourmand.slnx`, `src/`, `tests/`) is .NET 11 behind a BFF (ADR 0003, `docs/architecture.md`). The work is planned in `docs/roadmap.md`.
 
 Read `readme.md` first — it's the authoritative brand/design spec (colors, type, motion, content voice).
 
@@ -19,15 +21,23 @@ Every identifier, key or reference is English too — data keys included: pantry
 
 ## Commands
 
-pnpm workspaces (Node ≥ 20, `packageManager: pnpm`):
+pnpm workspaces (Node from `.nvmrc`, `packageManager: pnpm`):
 
 - `pnpm install` — install all workspace deps
-- `pnpm test` — Vitest (jsdom + Testing Library) in `packages/ui`, then the `content` project of `apps/storybook` (Node): English completeness of every text module, the French content snapshot, the recipe pages' rewrites, the structured data
+- `pnpm dev` / `pnpm build` — the site's dev server / its prerendered build to `apps/site/build/client` (one `index.html` per address)
+- `pnpm test` — Vitest (jsdom + Testing Library) in `packages/ui`, then the `content` project of `apps/storybook` (Node): English completeness of every text module, the French content snapshot, the recipe pages' rewrites, the structured data; then `apps/site`
 - `pnpm test:stories` — every story rendered in headless Chromium (Vitest browser mode + `@storybook/addon-vitest`), play functions included, and checked by axe — **twice**: project `storybook` (the journal as drawn) and `storybook-accessible` (under « Affichage accessible »); see "Accessibility" — plus `static`, which renders every story to HTML in Node and hydrates it in jsdom (`src/static.test.tsx`; see "SEO"), once per locale: `static` (French), `static-en` (English) and `static-pseudo` (the pseudo-locale, where a site story fails on any word left out of the catalogs and the content — see "Internationalization"). Needs Playwright's browser once per Playwright version: `pnpm --filter atlas-gourmand-storybook exec playwright install chromium`
-- `pnpm typecheck` — strict TS check of `packages/ui` and `apps/storybook` (which reads `@atlas-gourmand/ui` from its sources, like everything else)
-- `pnpm lint` / `pnpm format` — ESLint flat config / Prettier
+- `pnpm typecheck` — strict TS check of `packages/ui`, `apps/storybook` and `apps/site` (each reads `@atlas-gourmand/ui` from its sources, like everything else)
+- `pnpm lint` / `pnpm format` (`format:check` in CI) — ESLint flat config, no warning allowed / Prettier
 - `pnpm storybook` — Storybook dev server on :6006 (hot reload on the packages' sources — nothing to build)
 - `pnpm build-storybook` — static Storybook to `apps/storybook/storybook-static`
+
+The backend (.NET SDK from `global.json`; Docker for the integration tests and Aspire):
+
+- `dotnet build` / `dotnet test` — the solution, warnings as errors / every test project on Microsoft.Testing.Platform (CI adds `--configuration Release --coverage --coverage-output-format cobertura`)
+- `dotnet format whitespace --folder --verify-no-changes` — what CI checks; style and analyzers are enforced by the build
+- `aspire run` (from `src/AtlasGourmand.AppHost`) — PostgreSQL, Keycloak, the migrations, the API and the BFF, with the dashboard
+- `dotnet ef migrations add <Name> --project src/AtlasGourmand.Infrastructure --startup-project src/AtlasGourmand.Infrastructure --output-dir Persistence/Migrations` — after `dotnet tool restore`
 
 ## Authoring skills
 
@@ -40,9 +50,33 @@ Content is added through project skills (`.claude/skills/`), each a workflow wit
 
 Each works on its own branch (`feat/recipe-<id>`, `feat/sheet-<id>`, `feat/label-<id>`, `feat/images-<kind>`) and leaves its changes uncommitted for review.
 
+## Repository
+
+- Work goes through a branch and a pull request, squash-merged: the title is the commit on `main`, a Conventional Commit (`feat(site): …`, `fix(api): …`; scopes `site`, `ui`, `tokens`, `storybook`, `content`, `api`), checked by `lint.yml`'s `pr-title`. On GitHub Free nothing enforces it (no rulesets, ADR 0004): merge only once `gate`, `pr-title`, `workflows` and `pre-commit` are green.
+- `ci.yml` runs every job on every pull request, and `gate` requires them all: a new job goes into `gate.needs`, never a `paths` filter.
+- `pnpm test:stories` is not in CI (the Actions budget): run it before pushing a change to a component or a screen.
+- Workflows pin every action by full SHA with its version in a comment, and are locked in `.github/workflows/actions.lock`: after changing a `uses:`, run `gh actions-lock --no-narrow` (without the flag it rewrites the pins into tags, which Semgrep refuses).
+- Semgrep (`p/default`, ERROR and WARNING) runs inside `gate` in place of CodeQL: a finding that is not one is dismissed on its line with `nosemgrep: <rule id> -- <why>`, never by narrowing the rules.
+- No version and no `CHANGELOG.md` yet: releases (semantic-release) arrive with the deployment (M02).
+- Renovate updates every ecosystem (`renovate.json`, the account's shared preset) and merges non-majors itself; a major waits for a person who reads its notes. pnpm refuses a package that lost its trust evidence (`trustPolicy: no-downgrade` in `pnpm-workspace.yaml`): exclude one only with the reason, as for `semver@6.3.1`.
+- `pre-commit install` once per clone; CI runs every hook on every file.
+- A decision that outlives a change is an ADR in `docs/adr/`; a changed decision is superseded by a new record, never edited.
+
+## Issues and milestones
+
+- `docs/roadmap.md` is the reference for the milestones; the Tracking workflow mirrors it to GitHub. Change the roadmap or a specification in `docs/milestones/`, never a milestone or a label on GitHub, because the next run puts it back. Its tables stay single-spaced (Prettier skips the file): the script reads them.
+- Labels come from `.github/labels.json`: `slice` for a slice of the milestone the issue is filed under, `debt` for a defect or missing piece recorded rather than fixed on the way, `review` for a milestone review or a finding it kept, `maintainer` for what only the maintainer can do (a setting, an account), plus the `area: *` labels. Add a label to that file, not on GitHub.
+- File every issue under the milestone that will close it; one filed under no milestone goes stale after 60 days.
+- Write dependencies in the issue body, one line each: `Blocked by: #12, #13` and `Blocks: #20`. The workflow turns them into GitHub's dependencies; never set those by hand.
+- A pull request says `Closes #12` for each issue it completes and `Refs #12` for one it only advances; commits carry the same `Refs #12` footer.
+- A milestone closes when its row says `done`, after its review slice (`docs/milestone-review.md`).
+
 ## Architecture
 
 ### Monorepo layout
+
+- `apps/site` — the real site: React Router 8 in framework mode, `ssr: false`, every address listed in `app/paths.ts` prerendered at build time and hydrated (ADR 0002). It imports `@atlas-gourmand/tokens/index.css` once in `app/root.tsx`, then `@atlas-gourmand/ui`; `<head>` (title, alternates, canonical, JSON-LD) comes from each route's `meta` and `links`. `react-router.config.ts` is loaded in Node, where the components' CSS Modules can't load: it imports `app/paths.ts`, which imports nothing of `@atlas-gourmand/ui` (`paths.test.ts` checks the languages agree). `VITE_SITE_URL` sets the absolute origin. The i18n literal rule covers `app/**/*.tsx` like the mockup's screens.
+- `AtlasGourmand.slnx`, `src/`, `tests/` — the C# backend; its layout, dependency rules and where a feature goes are in `docs/architecture.md`. The repository files (`global.json`, `Directory.Build.props`, `Directory.Packages.props` — every package version, added with `dotnet add package` —, `nuget.config`, `.editorconfig`'s C# rules, `tests/Directory.Build.props`) apply to every project.
 
 - `packages/tokens` — pure CSS token files (`src/fonts|colors|typography|spacing|effects|base|accessible.css`), imported in that order by `src/index.css`. No build step; each file is exported via package `exports`.
 - `packages/ui` — React components (TSX + CSS Modules), shipped as sources: its `exports` point to `src/index.ts` and the two opt-in entries (`src/country-maps.ts`, `src/world-map.ts`), and each component imports its own CSS Module — there is no build, no `dist`, no `styles.css`. `vitest.config.ts` only configures the unit tests. React is a peer dependency, so the app and the package share one copy. The app imports `@atlas-gourmand/tokens/index.css` once, then `@atlas-gourmand/ui`; its bundler must compile TypeScript and CSS Modules from a workspace package (Vite does, as Storybook shows).
@@ -244,15 +278,15 @@ The journal as drawn targets **WCAG 2.2 AA**; « Affichage accessible » is a re
 
 ### SEO
 
-The app will be built as static HTML (SSG), one page per address, in several languages in time. The components are made for it now, and the rules hold for the React Native rewrite too ("App first"). Load-bearing rules:
+The site is built as static HTML (SSG), one page per address, in French and English (`apps/site`, ADR 0002). The components are made for it, and the rules would hold for a React Native rewrite too (« App first », an open question of the roadmap). Load-bearing rules:
 
-- **Every component renders on a server and hydrates without a mismatch.** Nothing reads `window`, `document` or a layout during a render — only in effects and handlers; a component that measures before paint uses `useBrowserLayoutEffect` (`useLayoutEffect` warns on the server in React 18); nothing random or dated in a render (seed from a stable id, `seed.ts`). The projects `static`, `static-en` and `static-pseudo` of `pnpm test:stories` render every story with `renderToString` in Node (no throw, no React warning, the same HTML twice) then hydrates it in jsdom (no mismatch). It lists the stories with `import.meta.glob`, so its transform is never cached (`fsModuleCache: false`): a cached one wouldn't see a new story file.
+- **Every component renders on a server and hydrates without a mismatch.** Nothing reads `window`, `document` or a layout during a render — only in effects and handlers; a component that measures before paint uses `useBrowserLayoutEffect` (a layout effect that runs only in the browser); nothing random or dated in a render (seed from a stable id, `seed.ts`). The projects `static`, `static-en` and `static-pseudo` of `pnpm test:stories` render every story with `renderToString` in Node (no throw, no React warning, the same HTML twice) then hydrates it in jsdom (no mismatch). It lists the stories with `import.meta.glob`, so its transform is never cached (`fsModuleCache: false`): a cached one wouldn't see a new story file.
 - **What leads to a page is a link a crawler follows**: `href` on `RecipeCard`, `RecipeMention`, `Waypoint`, `Tag`, `Peek` (and `PeekCard`'s foot), `Breadcrumb`, `IngredientList`'s `foodstuffLink`. The anchor is drawn by the app's router link, handed down once by `LinkProvider` (`LinkComponent`: a real `<a href>`, its ref forwarded, the given `onClick` called first, the navigation left alone when that handler called `preventDefault()` — `Peek` does on a finger's first tap); without one, a plain anchor. `onClick` stays for actions; a button never goes to a page. A card that's a button can't hold a heading (phrasing content only): its title is then plain text.
 - **Heading levels follow the page, never the component.** A titled component (`RecipeCard`, `StoryCard`, `RecipeSteps`' steps, `IngredientList`'s groups, `ShoppingList`, `AddressBook`, `AisleRoute`) takes the level its `Section` hands down — h2 outside any, the h1 being the screen's — and `headingLevel` forces one. `<Section>` renders no element: what's inside sits under the heading just above it, one level deeper (`<Heading>` writes one at the current level). A heading's look never depends on its level. `TimerDial`'s title stays h2: a modal dialog is outside the outline.
-- **Pictures**: `image` takes an `ImageSource` — a URL or `{ src, width, height, srcSet?, sizes? }`, so the page keeps the picture's room before it arrives (CLS), and offers smaller widths: a picture the browser shrinks four times breaks its thin lines into dashes (aliasing, read as moiré), so `finalize` (`/generate-images`) writes `<name>-480|800|1200` beside each file, the site's `responsiveImage(path, w, h)` gathers them into a `srcSet`, and `imageAttrs` adds `sizes` (`auto` for a lazy picture, else a thumbnail's width; the page's main picture says its own) — a production image pipeline will do the same at build time; every picture loads lazily, `priority` (eager + `fetchpriority="high"`, written lowercase for React 18) only for the page's main picture, one per page. A thumbnail (`RecipeCard`, `RecipeMention`, `Peek`) says what it shows in `imageAlt`, written by the content — never the dish's name again —; missing, it renders `alt=""` and warns in development. The map's pin vignette keeps `alt=""`: the pin is a button named after its recipe. A placeholder « [croquis : …] » inside a link is `aria-hidden`: it isn't part of the link's name.
+- **Pictures**: `image` takes an `ImageSource` — a URL or `{ src, width, height, srcSet?, sizes? }`, so the page keeps the picture's room before it arrives (CLS), and offers smaller widths: a picture the browser shrinks four times breaks its thin lines into dashes (aliasing, read as moiré), so `finalize` (`/generate-images`) writes `<name>-480|800|1200` beside each file, the site's `responsiveImage(path, w, h)` gathers them into a `srcSet`, and `imageAttrs` adds `sizes` (`auto` for a lazy picture, else a thumbnail's width; the page's main picture says its own) — a production image pipeline will do the same at build time; every picture loads lazily, `priority` (eager + `fetchPriority="high"`, as React 19 names it) only for the page's main picture, one per page. A thumbnail (`RecipeCard`, `RecipeMention`, `Peek`) says what it shows in `imageAlt`, written by the content — never the dish's name again —; missing, it renders `alt=""` and warns in development. The map's pin vignette keeps `alt=""`: the pin is a button named after its recipe. A placeholder « [croquis : …] » inside a link is `aria-hidden`: it isn't part of the link's name.
 - **Structured data are pure functions in `packages/ui` (`src/seo.ts`), written into the page by the app** through `serializeJsonLd` (escapes `<`, `>`, `&` and line separators): `recipeJsonLd` — always **the journal's recipe as written** (its default choice, no alternative, no diet: a crawler has no profile), in the page's language (`inLanguage`, URLs, names), `ingredientLines` scaling it through `scaleQty` with that language's grammar, steps in plain words —, `breadcrumbJsonLd` (the same steps as the `Breadcrumb` shown), `itemListJsonLd` (a page's list of recipes, each with its own page), `websiteJsonLd` (the home page, no `SearchAction`: Google dropped its sitelinks search box). URLs absolute; an empty field is left out. What the data says — cuisine, category, keywords, the diets schema.org names (`VegetarianDiet`, `VeganDiet`) — is the site's call (`apps/storybook/src/site/seo.tsx`, story "Site/Structured data"). No photo, no `image`: no rich result.
 - **Addresses carry the language alone**, their words in that language: `/fr/recettes/<slug>`, `/fr/encyclopedie/<ingredients|ustensiles|gestes>/<slug>` (`#ou-le-trouver` for its addresses), `/fr/carte`, `/fr/explorer`, `/fr/recherche`, `/fr/conversions`, `/fr/carnet` (`/carnet/preferences`, `/carnet/compte`, `/carnet/etiquettes`), `/fr/connexion` (`/connexion/mot-de-passe`, `/connexion/nouveau-mot-de-passe`), `/fr/inscription`, `/fr/etiquettes/<slug>`, `/fr/courses` — and `/en/recipes/<slug>`, `/en/encyclopedia/<ingredients|utensils|techniques>/<slug>` (`#where-to-find`), `/en/map`, `/en/explore`, `/en/search`, `/en/conversions`, `/en/journal` (`/journal/preferences`, `/journal/account`, `/journal/labels`), `/en/sign-in` (`/sign-in/password`, `/sign-in/new-password`), `/en/sign-up`, `/en/labels/<slug>`, `/en/shopping`; lowercase; `/` leads to `/fr/`, French the x-default; a page lists its alternates (`alternates(route)`: `fr`, `en`, `x-default`). No country until some content differs by country (stores, units, seasons) — then `/fr-ca/…` joins as a real version. Slugs are data, per language (`slugs: { fr, en }` on a recipe and on every sheet); the id never moves. A search with filters is no landing page (noindex, the app's call); a value with a page of its own (a country, a diet) is a `Tag` with `href`. The mockup's router is `src/site/routes.tsx` (`hrefOf`, `routeOf`, `SiteLink`, `NavigateContext`): real hrefs, clicks followed in memory — Storybook's frame keeps its own URL; a modified click is left to the browser.
-- **Not done yet**: the mockup writes a page's alternates and JSON-LD in its body, where the app will write them in `<head>`; the `noindex` of a filtered search is the app's call.
+- **Not done yet**: the mockup writes a page's alternates and JSON-LD in its body; `apps/site` writes them in `<head>` through its routes' `meta` and `links`, and will carry the `noindex` of a filtered search.
 
 ### Internationalization
 

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "github>AdCodicem/renovate-config",
+    "github>AdCodicem/renovate-config:groups-ecosystem"
+  ],
+  "packageRules": [
+    {
+      "description": "The TypeScript compilers move together (a plain typescript today; the 6.0 API and the 7 native compiler once the workspace adopts them).",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["typescript", "@typescript/native", "@typescript/typescript6"],
+      "groupName": "TypeScript"
+    },
+    {
+      "description": "NuGet packages, the .NET SDK in global.json and the local tools: build(deps). The backend is an application, so no NuGet package ships as another package's dependency.",
+      "matchManagers": ["nuget"],
+      "semanticCommitType": "build"
+    },
+    {
+      "description": "A new major of the .NET SDK goes with a framework upgrade: never merged unattended.",
+      "matchManagers": ["nuget"],
+      "matchDepTypes": ["dotnet-sdk"],
+      "matchUpdateTypes": ["major"],
+      "automerge": false
+    },
+    {
+      "description": "Microsoft.Testing.Platform and its extensions must stay on one release line.",
+      "matchManagers": ["nuget"],
+      "matchPackageNames": ["/^Microsoft\\.Testing\\./"],
+      "groupName": "Microsoft.Testing.Platform"
+    },
+    {
+      "description": "Every Aspire package shares one version (the Keycloak hosting package is a preview of that same line).",
+      "matchManagers": ["nuget"],
+      "matchPackageNames": ["/^Aspire\\./"],
+      "groupName": "Aspire"
+    }
+  ]
+}

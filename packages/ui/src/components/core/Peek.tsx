@@ -327,7 +327,7 @@ export function Peek({
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLElement | null>(null);
   const popRef = useRef<HTMLSpanElement | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   // What last touched the word: a finger has no hover, so its tap is read differently.
   const pointer = useRef({ type: "mouse", x: -1, y: -1 });
   // A press focuses the word before it clicks it: that focus must not open the card.

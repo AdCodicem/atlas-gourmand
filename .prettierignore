@@ -3,3 +3,12 @@ dist
 storybook-static
 pnpm-lock.yaml
 **/__snapshots__
+coverage
+.react-router
+build
+bin
+obj
+CHANGELOG.md
+.github/workflows/actions.lock
+# Read by .github/scripts/sync_tracking.py, whose table rows are single-spaced.
+docs/roadmap.md

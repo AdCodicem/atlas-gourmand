@@ -4,6 +4,18 @@ A world-cuisine recipe site, designed as an **explorer's travel journal**: cream
 
 **Sources**: none — created from scratch (conversational brief, no logo, no mockup provided). There is no existing logo: the name "Atlas Gourmand" is set in Lora 600 wherever a brand mark would be expected. **Do not invent a logo.**
 
+## Develop
+
+This repository holds the design system (`packages/`), its Storybook mockup (`apps/storybook`), the real site (`apps/site`, prerendered) and its C# backend (`src/`, `tests/`). Prerequisites: Node.js (`.nvmrc`), pnpm (`packageManager`), the .NET SDK (`global.json`), Docker.
+
+```bash
+pnpm install && pnpm dev      # the site
+pnpm storybook                # the design system and the mockup, on :6006
+aspire run                    # from src/AtlasGourmand.AppHost: the backend and its database
+```
+
+[CONTRIBUTING.md](CONTRIBUTING.md) lists what CI checks, [docs/roadmap.md](docs/roadmap.md) what comes next, [docs/architecture.md](docs/architecture.md) the backend, [docs/adr/](docs/adr/) the decisions. All rights reserved.
+
 ## Product
 
 A single product: the responsive site (desktop + mobile). Key screens: Home, Recipe page (story + postcard of the place + visa stamp + portion calculator + waypoint), World map (geographic search), Explore by country, L'encyclopédie (the ingredients and utensils the recipes call for), Search/listing, Conversions (unit converter + memo tables), Profile « carnet personnel » (personal journal: countries explored, gamification), Faire les courses (the shopping list walked through the visitor's store, aisle by aisle).

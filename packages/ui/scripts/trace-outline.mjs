@@ -70,6 +70,7 @@ const map = readFileSync(MAP, "utf8");
 /** A country's rings: its path's relative moves, through translate(x y) scale(k). */
 function countryRings(cc) {
   const m = map.match(
+    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- cc is an ISO code from this script's own arguments, run by hand.
     new RegExp(`"${cc}": \\{[^\\n]*?x: ([\\d.]+), y: ([\\d.]+), k: ([\\d.]+),[^\\n]*?d: "([^"]+)"`),
   );
   if (!m) throw new Error(`No country « ${cc} » in the world map`);
@@ -356,6 +357,7 @@ console.log(path);
 console.error(`${shapes.length} shape(s), ${path.split(/[ML]/).length - 1} points`);
 
 const table = readFileSync(OUTLINES, "utf8");
+// nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- key is a zone or country key of the outlines table, never user input.
 const entryRe = (key) => new RegExp(`(\\n  "?${key}"?:\\s*\\n?\\s*")(M[^"]+)(")`);
 
 if (preview) {

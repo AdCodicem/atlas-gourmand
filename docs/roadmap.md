@@ -1,0 +1,93 @@
+# Roadmap
+
+An index of milestones. It places a piece of work in the whole; the detailed specification of
+each milestone lives in `docs/milestones/`.
+
+> **An intention, not a promise.** This roadmap says what Atlas Gourmand means to build and in
+> what order. A milestone may be delayed, reshaped, split, reordered or dropped; what exists is
+> what is deployed.
+
+GitHub mirrors this table: the Tracking workflow (`.github/workflows/tracking.yml`) keeps one
+milestone per row, titled `M00 — Name`, described by the goal of its specification, and closed
+when the row says `done`. Change this file, never the milestones. A milestone is a scope, not a
+version: releases will be numbered from the commits, whatever milestone they belong to.
+
+A milestone closes when its exit criteria are verified by tests and its last slice, the
+adversarial review (`docs/milestone-review.md`), is done.
+
+Indicative size: **S** ≈ one session, **M** ≈ two or three, **L** ≈ a handful, **XL** ≈ a
+program of work to split into smaller milestones.
+
+| # | Milestone | Size | Depends on | State |
+| --- | --- | --- | --- | --- |
+| M00 | Repository foundations | S | — | in progress |
+| M01 | Site skeleton | M | M00 | to do |
+| M02 | Hosting and releases | M | M01 | to do |
+| M03 | Recipes | L | M01 | to do |
+| M04 | Encyclopedia | M | M01 | to do |
+| M05 | Map, explore and search | L | M03 | to do |
+| M06 | Accounts and journal sync | L | M01, M02 | to do |
+| M07 | Shopping and conversions | M | M03, M06 | to do |
+
+A row's _Depends on_ names the milestones whose deliverables it builds on. The state is
+`to do`, `in progress` or `done`.
+
+---
+
+## M00 — Repository foundations
+
+**Goal**: the site, the design system and the backend build, test and check themselves the same
+way on every machine and in CI, before the first screen is written.
+**Specification**: [M00](milestones/M00.md).
+
+## M01 — Site skeleton
+
+**Goal**: `apps/site` renders the mockup's frame — header, footer, menus, language switcher,
+display settings — at the mockup's real addresses in French and English, with the router's links
+handed to the design system through `LinkProvider`, the i18n instance of each page, and each
+page's alternates, canonical link and structured data in `<head>`.
+
+## M02 — Hosting and releases
+
+**Goal**: every merge deploys the site (and the backend once it serves readers) to staging on
+Azure, and a deliberate release promotes it to production: GitHub Pro with its rulesets and
+environments, Azure Static Web Apps and the backend's hosting written in Bicep, OIDC federated
+credentials, semantic-release (ADR 0004).
+
+## M03 — Recipes
+
+**Goal**: the home and every journal recipe as static pages in both languages — story, postcard,
+waypoint, portions, choices and diets, declinations and their family, gestures and utensils,
+the stamp earned — and the cooking mode, with each recipe's JSON-LD.
+
+## M04 — Encyclopedia
+
+**Goal**: « L'encyclopédie » — the index with its three tabs and every ingredient, utensil and
+gesture sheet, with « Où le trouver », the address book and the previews (`Peek`) that recipes
+open on them.
+
+## M05 — Map, explore and search
+
+**Goal**: the folded world map down to the region, the explore pages by place, and the faceted
+search with its suggestions, reachable from the header's field on every page.
+
+## M06 — Accounts and journal sync
+
+**Goal**: a reader signs in through the BFF from the site, and their journal — stamps,
+favorites, history, preferences, display, choices, basket, store layouts — lives in the backend,
+merged with the device's on sign-in; « Ton carnet », the preferences and the luggage labels read
+it from there.
+
+## M07 — Shopping and conversions
+
+**Goal**: the basket, its drawer and the shopping screen walked through the reader's stores,
+arranged and kept in their journal; the conversions screen with its memo tables.
+
+## Open questions
+
+Neither planned nor excluded; real use is what moves one into a milestone.
+
+| Subject | What would trigger it |
+| --- | --- |
+| « App first »: Expo and React Native for Web, `packages/ui` rewritten | A native app becomes a goal, or the web site's gestures need it (ADR 0002) |
+| The content (recipes, sheets) served by the backend instead of text modules | Someone other than the maintainer writes content, or it changes without a deploy |

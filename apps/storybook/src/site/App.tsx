@@ -341,7 +341,7 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
   const unseen = earned.filter((l) => !journal.seenLabels.includes(l.id)).length;
   // A label earned while the reader is here sticks at the foot of the page; the ones the journal
   // already had when it arrived (a reload, a sign-in) don't.
-  const known = useRef<Set<string>>();
+  const known = useRef<Set<string>>(undefined);
   const [toast, setToast] = useState<string>();
   useEffect(() => {
     if (!loaded) return;

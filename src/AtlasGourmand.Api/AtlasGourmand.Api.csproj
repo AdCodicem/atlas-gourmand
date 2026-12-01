@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="../AtlasGourmand.Infrastructure/AtlasGourmand.Infrastructure.csproj" />
+    <ProjectReference Include="../AtlasGourmand.ServiceDefaults/AtlasGourmand.ServiceDefaults.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AdCodicem.ValueObjects.AspNetCore.Http" />
+    <PackageReference Include="AdCodicem.ValueObjects.OpenApi" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Scalar.AspNetCore" />
+  </ItemGroup>
+
+</Project>
