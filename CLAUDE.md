@@ -32,6 +32,11 @@ pnpm workspaces (Node from `.nvmrc`, `packageManager: pnpm`):
 - `pnpm storybook` — Storybook dev server on :6006 (hot reload on the packages' sources — nothing to build)
 - `pnpm build-storybook` — static Storybook to `apps/storybook/storybook-static`
 
+The infrastructure (`infra/`, Bicep; Azure CLI with Bicep):
+
+- `az bicep lint --file infra/main.bicep` / `az bicep build-params --file infra/main.bicepparam --stdout` — what CI's `bicep-lint` runs, with `az bicep format --pattern './infra/**/*.bicep'`
+- Deploy: the **deploy** workflow, dispatched from `main` (never a merge); pull requests get a preview from `preview.yml`
+
 The backend (.NET SDK from `global.json`; Docker for the integration tests and Aspire):
 
 - `dotnet build` / `dotnet test` — the solution, warnings as errors / every test project on Microsoft.Testing.Platform (CI adds `--configuration Release --coverage --coverage-output-format cobertura`)
@@ -52,7 +57,7 @@ Each works on its own branch (`feat/recipe-<id>`, `feat/sheet-<id>`, `feat/label
 
 ## Repository
 
-- Work goes through a branch and a pull request, squash-merged: the title is the commit on `main`, a Conventional Commit (`feat(site): …`, `fix(api): …`; scopes `site`, `ui`, `tokens`, `storybook`, `content`, `api`), checked by `lint.yml`'s `pr-title`. On GitHub Free nothing enforces it (no rulesets, ADR 0004): merge only once `gate`, `pr-title`, `workflows` and `pre-commit` are green.
+- Work goes through a branch and a pull request, squash-merged: the title is the commit on `main`, a Conventional Commit (`feat(site): …`, `fix(api): …`; scopes `site`, `ui`, `tokens`, `storybook`, `content`, `api`), checked by `lint.yml`'s `pr-title`. On GitHub Free nothing enforces it (no rulesets, ADR 0005): merge only once `gate`, `pr-title`, `workflows` and `pre-commit` are green.
 - `ci.yml` runs every job on every pull request, and `gate` requires them all: a new job goes into `gate.needs`, never a `paths` filter.
 - `pnpm test:stories` is not in CI (the Actions budget): run it before pushing a change to a component or a screen.
 - Workflows pin every action by full SHA with its version in a comment, and are locked in `.github/workflows/actions.lock`: after changing a `uses:`, run `gh actions-lock --no-narrow` (without the flag it rewrites the pins into tags, which Semgrep refuses).
@@ -60,6 +65,7 @@ Each works on its own branch (`feat/recipe-<id>`, `feat/sheet-<id>`, `feat/label
 - No version and no `CHANGELOG.md` yet: releases (semantic-release) arrive with the deployment (M02).
 - Renovate updates every ecosystem (`renovate.json`, the account's shared preset) and merges non-majors itself; a major waits for a person who reads its notes. pnpm refuses a package that lost its trust evidence (`trustPolicy: no-downgrade` in `pnpm-workspace.yaml`): exclude one only with the reason, as for `semver@6.3.1`.
 - `pre-commit install` once per clone; CI runs every hook on every file.
+- Hosting (ADR 0005): production only, on Azure, deployed by dispatching `deploy.yml` from `main`; the identities, the resource group, the budget and Log Analytics come from the private platform repository `AdCodicem/infra`, never from `infra/` here, which holds only this site's resources (static web app, DNS zone). The OIDC identities trust `main` (deploy) and `pull_request` (what-if, previews): no secret in GitHub, only variables.
 - A decision that outlives a change is an ADR in `docs/adr/`; a changed decision is superseded by a new record, never edited.
 
 ## Issues and milestones
