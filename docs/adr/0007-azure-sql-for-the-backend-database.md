@@ -1,4 +1,4 @@
-# 6. Azure SQL Database for the backend's database
+# 7. Azure SQL Database for the backend's database
 
 Date: 2026-12-11
 

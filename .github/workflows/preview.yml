@@ -1,7 +1,7 @@
 # A preview of the site for every pull request from a person, on the static web
 # app's preview environments (three on the Free plan), closed with the pull
 # request. The plan identity trusts `pull_request` and may read the deployment
-# token (ADR 0005). Bot pull requests (Renovate) get no preview: their code would
+# token (ADR 0006). Bot pull requests (Renovate) get no preview: their code would
 # otherwise run with that token.
 name: preview
 

@@ -52,7 +52,7 @@ page's alternates, canonical link and structured data in `<head>`.
 **Goal**: a deliberate release deploys the site (and the backend once it serves readers) to
 production on Azure, and every pull request gets a preview: Azure Static Web Apps and its DNS
 zone in Bicep under `infra/`, the identities and budget from the platform repository, OIDC
-federated credentials on GitHub Free, semantic-release (ADR 0005).
+federated credentials on GitHub Free, semantic-release (ADR 0006).
 
 ## M03 — Recipes
 

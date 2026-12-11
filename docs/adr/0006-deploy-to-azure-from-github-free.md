@@ -1,4 +1,4 @@
-# 5. Deploy to Azure from GitHub Free
+# 6. Deploy to Azure from GitHub Free
 
 Date: 2026-12-11
 

@@ -5,7 +5,7 @@
 # approval. The deploy identity trusts the `main` branch only
 # (repo:AdCodicem/atlas-gourmand:ref:refs/heads/main), and a deployment runs only
 # on a deliberate dispatch from `main`, after CI: a merge deploys nothing, so an
-# unattended Renovate merge never reaches production (ADR 0005).
+# unattended Renovate merge never reaches production (ADR 0006).
 name: deploy
 
 on:

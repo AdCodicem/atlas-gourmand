@@ -224,7 +224,7 @@ jobs:
 
   # Runs on every event so that `gate` sees a success, but only a pull request
   # from a branch of this repository gets an OIDC token (the plan identity trusts
-  # `pull_request` only, ADR 0005): elsewhere the steps below are skipped.
+  # `pull_request` only, ADR 0006): elsewhere the steps below are skipped.
   bicep-what-if:
     name: bicep what-if
     needs: bicep-lint
