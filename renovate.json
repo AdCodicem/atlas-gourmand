@@ -4,6 +4,20 @@
     "github>AdCodicem/renovate-config",
     "github>AdCodicem/renovate-config:groups-ecosystem"
   ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Azure Verified Modules in the public Bicep registry",
+      "managerFilePatterns": ["/\\.bicep$/"],
+      "matchStrings": [
+        "'br/public:(?<depName>avm/[^:']+):(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)'"
+      ],
+      "datasourceTemplate": "docker",
+      "registryUrlTemplate": "https://mcr.microsoft.com",
+      "packageNameTemplate": "bicep/{{{depName}}}",
+      "versioningTemplate": "semver"
+    }
+  ],
   "packageRules": [
     {
       "description": "The TypeScript compilers move together (a plain typescript today; the 6.0 API and the 7 native compiler once the workspace adopts them).",
@@ -34,6 +48,19 @@
       "matchManagers": ["nuget"],
       "matchPackageNames": ["/^Aspire\\./"],
       "groupName": "Aspire"
+    },
+    {
+      "description": "Infrastructure ships in no package: Bicep updates release nothing",
+      "matchManagers": ["bicep", "custom.regex"],
+      "matchDepNames": ["/^avm\\//", "/^Microsoft\\./"],
+      "semanticCommitType": "build"
+    },
+    {
+      "description": "AVM modules are 0.x: a minor may break, so minors wait for a person",
+      "matchManagers": ["custom.regex"],
+      "matchDepNames": ["/^avm\\//"],
+      "matchUpdateTypes": ["minor"],
+      "automerge": false
     }
   ]
 }

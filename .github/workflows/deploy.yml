@@ -1,0 +1,131 @@
+# Deploys Atlas Gourmand to production: the infrastructure (a deployment stack in
+# rg-atlas-gourmand), then the prerendered site to the static web app.
+#
+# The repository is private on GitHub Free: no `production` environment and no
+# approval. The deploy identity trusts the `main` branch only
+# (repo:AdCodicem/atlas-gourmand:ref:refs/heads/main), and a deployment runs only
+# on a deliberate dispatch from `main`, after CI: a merge deploys nothing, so an
+# unattended Renovate merge never reaches production (ADR 0006).
+name: deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      infrastructure:
+        description: Update the infrastructure before the site
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+      id-token: write
+
+  infrastructure:
+    needs: ci
+    if: github.ref == 'refs/heads/main' && inputs.infrastructure
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: What-if
+        env:
+          AZURE_CORE_NO_COLOR: "true"
+          RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+        run: |
+          {
+            echo "### What-if: production"
+            echo '```text'
+            az deployment group what-if \
+              --resource-group "$RESOURCE_GROUP" \
+              --template-file infra/main.bicep \
+              --parameters infra/main.bicepparam
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # A resource removed from the code is detached, never deleted: delete it by
+      # hand once checked. denyDelete blocks deleting a managed resource outside
+      # the stack.
+      - uses: azure/bicep-deploy@c66bb161da87636b24a64aa8e0a427645d846c57 # v2.5.0
+        with:
+          type: deploymentStack
+          operation: create
+          scope: resourceGroup
+          name: atlas-gourmand
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          resource-group-name: ${{ vars.AZURE_RESOURCE_GROUP }}
+          template-file: infra/main.bicep
+          parameters-file: infra/main.bicepparam
+          action-on-unmanage-resources: detach
+          deny-settings-mode: denyDelete
+
+  site:
+    needs: [ci, infrastructure]
+    if: always() && github.ref == 'refs/heads/main' && needs.ci.result == 'success' && (needs.infrastructure.result == 'success' || needs.infrastructure.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      # No cache: a poisoned cache must never reach a deployment.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Build
+        env:
+          VITE_SITE_URL: ${{ vars.SITE_URL }}
+        run: pnpm run build
+
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # The deployment token is read at run time and masked: nothing is stored in GitHub.
+      - name: Read the deployment token
+        id: token
+        env:
+          RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          STATIC_WEB_APP: ${{ vars.AZURE_STATIC_WEB_APP }}
+        run: |
+          token=$(az staticwebapp secrets list --name "$STATIC_WEB_APP" --resource-group "$RESOURCE_GROUP" --query properties.apiKey --output tsv)
+          echo "::add-mask::$token"
+          echo "value=$token" >> "$GITHUB_OUTPUT"
+
+      - uses: Azure/static-web-apps-deploy@1a947af9992250f3bc2e68ad0754c0b0c11566c9 # v1
+        with:
+          azure_static_web_apps_api_token: ${{ steps.token.outputs.value }}
+          action: upload
+          app_location: apps/site/build/client
+          output_location: ""
+          skip_app_build: true
+          skip_api_build: true

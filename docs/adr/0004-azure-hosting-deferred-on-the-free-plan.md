@@ -4,7 +4,7 @@ Date: 2026-11-30
 
 ## Status
 
-Accepted
+Superseded by [ADR 0006](0006-deploy-to-azure-from-github-free.md).
 
 ## Context
 
