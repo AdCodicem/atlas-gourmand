@@ -218,8 +218,10 @@ jobs:
 
       - name: Check formatting
         run: |
-          az bicep format --pattern './**/*.bicep'
-          az bicep format --pattern './*.bicepparam'
+          # The runner's Azure CLI formats one file at a time (no --pattern).
+          find . -name '*.bicep' -o -name '*.bicepparam' | while read -r file; do
+            az bicep format --file "$file"
+          done
           git diff --exit-code -- .
 
   # Runs on every event so that `gate` sees a success, but only a pull request
