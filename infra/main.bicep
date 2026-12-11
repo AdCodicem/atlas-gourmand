@@ -1,0 +1,106 @@
+// Atlas Gourmand's own Azure resources, in rg-atlas-gourmand: the static web app
+// that serves the prerendered site, and the DNS zone of its domain. The resource
+// group, the deploy and plan identities, the budget and the shared Log Analytics
+// workspace come from the platform repository (AdCodicem/infra). Deployed as a
+// deployment stack by .github/workflows/deploy.yml; values in main.bicepparam.
+targetScope = 'resourceGroup'
+
+import { mxType, txtType, cnameType } from 'br/public:avm/res/network/dns-zone:0.6.2'
+
+@description('Apex domain of the site; the site itself is served on www.')
+param domain string
+
+@description('Region of the static web app: Static Web Apps is not offered in every region.')
+param staticWebAppLocation string
+
+@description('Plan of the static web app. Free covers today\'s site: two custom domains (www and the apex), three previews, 250 MB.')
+@allowed([
+  'Free'
+  'Standard'
+])
+param staticWebAppSku string
+
+@description('Bind www to the static web app. Leave false until the registrar delegates the domain to the zone\'s name servers: validation fails before.')
+param bindCustomDomain bool
+
+@description('Mail records to keep from the previous DNS host.')
+param mxRecords mxType[]
+
+@description('TXT records to keep from the previous DNS host (SPF, DMARC, verifications).')
+param txtRecords txtType[]
+
+@description('Other CNAME records to keep from the previous DNS host (DKIM).')
+param cnameRecords cnameType[]
+
+@description('Tags applied to every resource.')
+param tags object
+
+// The API is served on its own host (api.<domain>), not as a linked backend: the
+// Free plan is enough until the site outgrows its quotas.
+module site 'br/public:avm/res/web/static-site:0.9.6' = {
+  params: {
+    name: 'stapp-atlas-gourmand'
+    location: staticWebAppLocation
+    sku: staticWebAppSku
+    stagingEnvironmentPolicy: 'Enabled'
+    allowConfigFileUpdates: true
+    provider: 'None'
+    tags: tags
+  }
+}
+
+module zone 'br/public:avm/res/network/dns-zone:0.6.2' = {
+  params: {
+    name: domain
+    tags: tags
+    // The apex can't be a CNAME: an alias record points it at the static web app.
+    a: [
+      {
+        name: '@'
+        ttl: 3600
+        targetResourceId: site.outputs.resourceId
+      }
+    ]
+    cname: concat(
+      [
+        {
+          name: 'www'
+          ttl: 3600
+          cnameRecord: {
+            cname: site.outputs.defaultHostname
+          }
+        }
+      ],
+      cnameRecords
+    )
+    mx: mxRecords
+    txt: txtRecords
+  }
+}
+
+resource staticSite 'Microsoft.Web/staticSites@2025-03-01' existing = {
+  name: 'stapp-atlas-gourmand'
+}
+
+// www is the site's address. The apex is bound once by hand in the portal
+// ("Custom domain on Azure DNS"), which writes its own TXT validation record:
+// see infra/README.md.
+resource www 'Microsoft.Web/staticSites/customDomains@2025-03-01' = if (bindCustomDomain) {
+  parent: staticSite
+  name: 'www.${domain}'
+  properties: {
+    validationMethod: 'cname-delegation'
+  }
+  dependsOn: [
+    zone
+  ]
+}
+
+@description('Name of the static web app (repository variable AZURE_STATIC_WEB_APP).')
+output staticWebAppName string = site.outputs.name
+
+@description('Default host name of the static web app.')
+output defaultHostname string = site.outputs.defaultHostname
+
+@description('Name servers to set at the registrar.')
+output nameServers array = zone.outputs.nameServers
