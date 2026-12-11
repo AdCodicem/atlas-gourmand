@@ -49,10 +49,10 @@ page's alternates, canonical link and structured data in `<head>`.
 
 ## M02 — Hosting and releases
 
-**Goal**: every merge deploys the site (and the backend once it serves readers) to staging on
-Azure, and a deliberate release promotes it to production: GitHub Pro with its rulesets and
-environments, Azure Static Web Apps and the backend's hosting written in Bicep, OIDC federated
-credentials, semantic-release (ADR 0004).
+**Goal**: a deliberate release deploys the site (and the backend once it serves readers) to
+production on Azure, and every pull request gets a preview: Azure Static Web Apps and its DNS
+zone in Bicep under `infra/`, the identities and budget from the platform repository, OIDC
+federated credentials on GitHub Free, semantic-release (ADR 0005).
 
 ## M03 — Recipes
 
