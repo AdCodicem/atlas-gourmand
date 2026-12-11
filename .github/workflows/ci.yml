@@ -190,10 +190,106 @@ jobs:
           fi
           pipx run --spec "semgrep==${SEMGREP_VERSION}" semgrep scan "${args[@]}"
 
+  bicep-lint:
+    name: bicep lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The Azure CLI is preinstalled on GitHub-hosted Ubuntu runners; this installs
+      # the Bicep CLI it drives, at its latest release.
+      - name: Install Bicep
+        run: az bicep install
+
+      # Rules set to `error` in bicepconfig.json fail these commands.
+      - name: Lint and build
+        run: |
+          az bicep lint --file main.bicep
+          az bicep build --file main.bicep --stdout > /dev/null
+          az bicep build-params --file main.bicepparam --stdout > /dev/null
+
+      - name: Check formatting
+        run: |
+          az bicep format --pattern './**/*.bicep'
+          az bicep format --pattern './*.bicepparam'
+          git diff --exit-code -- .
+
+  # Runs on every event so that `gate` sees a success, but only a pull request
+  # from a branch of this repository gets an OIDC token (the plan identity trusts
+  # `pull_request` only, ADR 0005): elsewhere the steps below are skipped.
+  bicep-what-if:
+    name: bicep what-if
+    needs: bicep-lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: infra
+    env:
+      SAME_REPO_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+    steps:
+      - name: Say why nothing runs
+        if: env.SAME_REPO_PR != 'true'
+        working-directory: .
+        run: echo "what-if runs only on pull requests from branches of this repository."
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.SAME_REPO_PR == 'true'
+        with:
+          persist-credentials: false
+
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        if: env.SAME_REPO_PR == 'true'
+        with:
+          client-id: ${{ vars.AZURE_PLAN_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # The result goes to the job summary only, never to a pull request comment.
+      # ProviderNoRbac lets the read-only plan identity run what-if.
+      - name: What-if
+        if: env.SAME_REPO_PR == 'true'
+        env:
+          AZURE_CORE_NO_COLOR: "true"
+          RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+        run: |
+          {
+            echo "### What-if: production"
+            echo '```text'
+            az deployment group what-if \
+              --resource-group "$RESOURCE_GROUP" \
+              --template-file main.bicep \
+              --parameters main.bicepparam \
+              --validation-level ProviderNoRbac
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
   gate:
     name: gate
     if: always()
-    needs: [node-lint, node-typecheck, node-test, site-build, dotnet-format, dotnet-build, semgrep]
+    needs:
+      [
+        node-lint,
+        node-typecheck,
+        node-test,
+        site-build,
+        dotnet-format,
+        dotnet-build,
+        semgrep,
+        bicep-lint,
+        bicep-what-if,
+      ]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
