@@ -239,12 +239,12 @@ jobs:
       run:
         working-directory: infra
     env:
-      SAME_REPO_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+      SAME_REPO_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && vars.AZURE_PLAN_CLIENT_ID != '' }}
     steps:
       - name: Say why nothing runs
         if: env.SAME_REPO_PR != 'true'
         working-directory: .
-        run: echo "what-if runs only on pull requests from branches of this repository."
+        run: echo "what-if runs only on pull requests from branches of this repository, once AZURE_PLAN_CLIENT_ID is set."
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: env.SAME_REPO_PR == 'true'

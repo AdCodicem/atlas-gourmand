@@ -19,7 +19,8 @@ concurrency:
 jobs:
   preview:
     name: preview
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.type != 'Bot'
+    # Waits for the platform deployment, which gives the plan identity.
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.type != 'Bot' && vars.AZURE_PLAN_CLIENT_ID != ''
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
