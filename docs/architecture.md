@@ -3,11 +3,22 @@
 The C# backend of Atlas Gourmand: the readers' accounts and journals, synced across devices, and
 later the content. The site (`apps/site`) is static HTML; it calls the backend through the BFF only.
 
-```text
-browser ──(cookie __Host-atlas)──▶ AtlasGourmand.Bff ──(Bearer access token)──▶ AtlasGourmand.Api ──▶ PostgreSQL
-              │                         │
-              └──── OIDC sign-in ───────┴──▶ OIDC provider (Keycloak in development)
+```mermaid
+flowchart LR
+  browser(["Browser"])
+  bff["AtlasGourmand.Bff"]
+  api["AtlasGourmand.Api"]
+  db[("PostgreSQL")]
+  idp["OIDC provider<br/>(Keycloak in development)"]
+
+  browser -- "cookie __Host-atlas" --> bff
+  bff -- "Bearer access token" --> api
+  api --> db
+  browser -- "OIDC sign-in" --> idp
+  bff -- "OIDC sign-in" --> idp
 ```
+
+Where it runs in production, and how it gets there: `infrastructure.md`.
 
 ## Projects
 
@@ -25,6 +36,29 @@ browser ──(cookie __Host-atlas)──▶ AtlasGourmand.Bff ──(Bearer acc
 | `tests/AtlasGourmand.ArchitectureTests`    | The dependency rules below, as tests                                                                                                | Api, Infrastructure                  |
 
 ## Dependency rules
+
+```mermaid
+flowchart BT
+  domain["Domain"]
+  vo["AdCodicem.ValueObjects"]
+  infra["Infrastructure"]
+  defaults["ServiceDefaults"]
+  api["Api"]
+  bff["Bff"]
+  migrations["MigrationService"]
+  apphost["AppHost<br/>(local only, services by path)"]
+
+  domain --> vo
+  infra --> domain
+  api --> infra
+  api --> defaults
+  bff --> defaults
+  migrations --> infra
+  migrations --> defaults
+  apphost -.-> api
+  apphost -.-> bff
+  apphost -.-> migrations
+```
 
 Enforced by `tests/AtlasGourmand.ArchitectureTests`:
 
