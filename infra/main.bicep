@@ -85,12 +85,16 @@ resource staticSite 'Microsoft.Web/staticSites@2025-03-01' existing = {
 // www is the site's address, the apex redirects to it. Both are bound once by hand
 // before they are declared here (see infra/README.md): Azure serves the status of a new
 // binding at subscription scope, where the deploy identity reads nothing, so the
-// deployment that creates one hangs. The default domain has no Bicep property.
+// deployment that creates one hangs.
 resource www 'Microsoft.Web/staticSites/customDomains@2025-03-01' = if (bindCustomDomain) {
   parent: staticSite
   name: 'www.${domain}'
   properties: {
     validationMethod: 'cname-delegation'
+    // The other names redirect to the default domain. The type lacks this property, but
+    // the API takes it, and an update that omits it turns the redirect off.
+    #disable-next-line BCP037
+    isDefault: true
   }
   dependsOn: [
     zone

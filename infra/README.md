@@ -45,11 +45,10 @@ platform's outputs: `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_CLIENT_ID
    ```
 
    The apex is ready once `hostname show` reports `Ready`, an hour or more later.
-4. In the portal, static web app › Custom domains, set `www.atlas-gourmand.fr` as the
-   default domain: the apex then redirects to it. Bicep has no property for it.
-5. Set `bindCustomDomain = true` in `infra/main.bicepparam` and deploy: both bindings
-   are then part of the stack, and the deployment drops the validation token,
-   which is no longer needed.
+
+4. Set `bindCustomDomain = true` in `infra/main.bicepparam` and deploy: both bindings
+   are then part of the stack, `www.atlas-gourmand.fr` becomes the default domain, to
+   which the apex redirects, and the validation token, no longer needed, goes away.
 
 The apex can't be a CNAME, which is why it never worked at OVH: Azure DNS
 answers it with an alias record pointing at the static web app.
