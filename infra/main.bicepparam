@@ -1,7 +1,9 @@
 using 'main.bicep'
 
 param domain = 'atlas-gourmand.fr'
-param staticWebAppLocation = 'westeurope'
+// West Europe takes no new Static Web Apps (RequestDisallowedByAzure, December 2026). On
+// the Free plan the region only holds the resource: the content is served worldwide.
+param staticWebAppLocation = 'eastus2'
 param staticWebAppSku = 'Free'
 
 // true once OVH delegates atlas-gourmand.fr to the zone's name servers.
