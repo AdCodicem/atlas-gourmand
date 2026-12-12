@@ -22,3 +22,8 @@ minimumReleaseAgeExclude:
   - eslint-plugin-storybook@10.5.6 || 10.6.0
   - storybook@10.5.6 || 10.6.0
   - "@storybook/addon-vitest@10.6.0"
+
+# Storybook 10 pulls glob 13 through this plugin, with no fix for GHSA-c6wh-w8c3-cv3g and
+# GHSA-qxr8-q827-836c below 14.0.6. Remove with Storybook 11, which drops the plugin.
+overrides:
+  "@joshwooding/vite-plugin-react-docgen-typescript>glob": ^14.0.6
