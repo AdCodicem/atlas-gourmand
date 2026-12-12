@@ -6,8 +6,8 @@ param domain = 'atlas-gourmand.fr'
 param staticWebAppLocation = 'eastus2'
 param staticWebAppSku = 'Free'
 
-// true once OVH delegates atlas-gourmand.fr to the zone's name servers.
-param bindCustomDomain = false
+// OVH delegates atlas-gourmand.fr to the zone's name servers (2026-12-12).
+param bindCustomDomain = true
 
 // Mail stays at OVH (MX Plan): its records, read from the OVH zone on 2026-12-11.
 // The OVH zone's `1|www…` TXT record (its old web redirection) is not kept.
