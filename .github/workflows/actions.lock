@@ -14,7 +14,6 @@ workflows:
         - 'actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1'
         - 'azure/bicep-deploy@c66bb161da87636b24a64aa8e0a427645d846c57'
         - 'azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906'
-        - 'azure/static-web-apps-deploy@1a947af9992250f3bc2e68ad0754c0b0c11566c9'
         - 'pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115'
     '.github/workflows/lint.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
@@ -26,7 +25,6 @@ workflows:
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1'
         - 'azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906'
-        - 'azure/static-web-apps-deploy@1a947af9992250f3bc2e68ad0754c0b0c11566c9'
         - 'pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115'
     '.github/workflows/stale.yml':
         - 'actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93'
@@ -78,11 +76,6 @@ dependencies:
         commit: 'sha1-a641126d1b8aa4d1fa005f4f92df94a3a4c4c906'
         owner_id: 6844498
         repo_id: 210798615
-    'azure/static-web-apps-deploy@1a947af9992250f3bc2e68ad0754c0b0c11566c9':
-        ref: 'v1'
-        commit: 'sha1-1a947af9992250f3bc2e68ad0754c0b0c11566c9'
-        owner_id: 6844498
-        repo_id: 256014197
     'github/codeql-action@33d7b85da1a04171e211befe2c739303b9a4c066':
         ref: 'v4.39.3'
         commit: 'sha1-33d7b85da1a04171e211befe2c739303b9a4c066'

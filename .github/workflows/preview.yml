@@ -62,13 +62,22 @@ jobs:
           echo "::add-mask::$token"
           echo "value=$token" >> "$GITHUB_OUTPUT"
 
-      # On a pull_request event, `upload` deploys to the preview environment named
-      # after the pull request, and `close` removes it.
-      - uses: Azure/static-web-apps-deploy@1a947af9992250f3bc2e68ad0754c0b0c11566c9 # v1
-        with:
-          azure_static_web_apps_api_token: ${{ steps.token.outputs.value }}
-          action: ${{ github.event.action == 'closed' && 'close' || 'upload' }}
-          app_location: apps/site/build/client
-          output_location: ""
-          skip_app_build: true
-          skip_api_build: true
+      # The Static Web Apps CLI, pinned: the Azure/static-web-apps-deploy action has
+      # a `v1` branch and a `v1` tag on different commits, which the lockfile refuses.
+      - name: Deploy the preview
+        if: github.event.action != 'closed'
+        env:
+          SWA_CLI_DEPLOYMENT_TOKEN: ${{ steps.token.outputs.value }}
+          PREVIEW: pr-${{ github.event.pull_request.number }}
+        run: pnpm dlx @azure/static-web-apps-cli@2.1.0 deploy apps/site/build/client --env "$PREVIEW"
+
+      - name: Close the preview
+        if: github.event.action == 'closed'
+        env:
+          RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          STATIC_WEB_APP: ${{ vars.AZURE_STATIC_WEB_APP }}
+          PREVIEW: pr-${{ github.event.pull_request.number }}
+        run: |
+          if az staticwebapp environment show --name "$STATIC_WEB_APP" --resource-group "$RESOURCE_GROUP" --environment-name "$PREVIEW" > /dev/null 2>&1; then
+            az staticwebapp environment delete --name "$STATIC_WEB_APP" --resource-group "$RESOURCE_GROUP" --environment-name "$PREVIEW" --yes
+          fi

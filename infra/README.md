@@ -1,7 +1,7 @@
 # Infrastructure
 
 Atlas Gourmand's own Azure resources, in `rg-atlas-gourmand`: the static web app
-`stapp-atlas-gourmand` (Free plan, West Europe) and the DNS zone `atlas-gourmand.fr`.
+`stapp-atlas-gourmand` (Free plan, East US 2) and the DNS zone `atlas-gourmand.fr`.
 The resource group, the identities, the budget and the shared Log Analytics
 workspace come from the private platform repository `AdCodicem/infra` (ADR 0006).
 

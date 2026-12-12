@@ -121,11 +121,9 @@ jobs:
           echo "::add-mask::$token"
           echo "value=$token" >> "$GITHUB_OUTPUT"
 
-      - uses: Azure/static-web-apps-deploy@1a947af9992250f3bc2e68ad0754c0b0c11566c9 # v1
-        with:
-          azure_static_web_apps_api_token: ${{ steps.token.outputs.value }}
-          action: upload
-          app_location: apps/site/build/client
-          output_location: ""
-          skip_app_build: true
-          skip_api_build: true
+      # The Static Web Apps CLI, pinned: the Azure/static-web-apps-deploy action has
+      # a `v1` branch and a `v1` tag on different commits, which the lockfile refuses.
+      - name: Deploy
+        env:
+          SWA_CLI_DEPLOYMENT_TOKEN: ${{ steps.token.outputs.value }}
+        run: pnpm dlx @azure/static-web-apps-cli@2.1.0 deploy apps/site/build/client --env production
