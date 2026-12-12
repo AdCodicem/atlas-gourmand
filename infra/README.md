@@ -31,13 +31,24 @@ platform's outputs: `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_CLIENT_ID
    (`az network dns zone show -g rg-atlas-gourmand -n atlas-gourmand.fr --query nameServers`).
    The domain stays registered at OVH. Wait for the delegation
    (`dig NS atlas-gourmand.fr` answers Azure's servers).
-3. Set `bindCustomDomain = true` and deploy: `www.atlas-gourmand.fr` is validated
-   through its CNAME and gets its certificate.
-4. In the portal, static web app › Custom domains › Add › **Custom domain on
-   Azure DNS**, pick `atlas-gourmand.fr`: the apex is validated through a TXT
-   record the portal writes. Its alias record already points at the app.
-5. Set `www.atlas-gourmand.fr` as the default domain: the apex then redirects
-   to it.
+3. Bind both names by hand, once, signed in with `az login` as an owner. The first
+   binding can't come from **deploy**: Azure serves its status at subscription
+   scope, where the deploy identity reads nothing, and the deployment hangs.
+
+   ```bash
+   az staticwebapp hostname set -g rg-atlas-gourmand -n stapp-atlas-gourmand --hostname www.atlas-gourmand.fr
+   az staticwebapp hostname set -g rg-atlas-gourmand -n stapp-atlas-gourmand --hostname atlas-gourmand.fr \
+     --validation-method dns-txt-token --no-wait
+   az staticwebapp hostname show -g rg-atlas-gourmand -n stapp-atlas-gourmand --hostname atlas-gourmand.fr \
+     --query validationToken -o tsv
+   az network dns record-set txt add-record -g rg-atlas-gourmand -z atlas-gourmand.fr -n '@' -v <token>
+   ```
+
+   The apex is ready once `hostname show` reports `Ready`, an hour or more later.
+
+4. Set `bindCustomDomain = true` in `infra/main.bicepparam` and deploy: both bindings
+   are then part of the stack, `www.atlas-gourmand.fr` becomes the default domain, to
+   which the apex redirects, and the validation token, no longer needed, goes away.
 
 The apex can't be a CNAME, which is why it never worked at OVH: Azure DNS
 answers it with an alias record pointing at the static web app.
