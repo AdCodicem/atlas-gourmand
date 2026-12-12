@@ -5,7 +5,8 @@ Date: 2026-11-30
 ## Status
 
 Accepted. Its sign-in (an external OpenID Connect provider) is superseded by
-[ADR 0005](0005-accounts-with-aspnet-core-identity.md).
+[ADR 0005](0005-accounts-with-aspnet-core-identity.md), its database (PostgreSQL) by
+[ADR 0007](0007-azure-sql-for-the-backend-database.md).
 
 ## Context
 
