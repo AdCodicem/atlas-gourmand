@@ -9,6 +9,14 @@ trustPolicy: no-downgrade
 trustPolicyExclude:
   - semver@6.3.1
 
+# Storybook 10's react-vite preset pins @joshwooding/vite-plugin-react-docgen-typescript
+# to ^0.7.0, which pulls glob 13 and minimatch 10: Dependabot alerts fixed only in glob 14
+# and minimatch 11 (the plugin's 0.8+ lost npm provenance, so trustPolicy refuses it).
+# The preset loads the plugin only for reactDocgen "react-docgen-typescript", which
+# main.ts never sets. Remove with Storybook 11, whose preset no longer depends on it.
+overrides:
+  "@joshwooding/vite-plugin-react-docgen-typescript>glob": ^14.0.9
+
 # Install scripts allowed to run, reviewed one by one (pnpm approve-builds).
 allowBuilds:
   esbuild: true
