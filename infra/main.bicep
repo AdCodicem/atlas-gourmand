@@ -20,7 +20,7 @@ param staticWebAppLocation string
 ])
 param staticWebAppSku string
 
-@description('Bind www to the static web app. Leave false until the registrar delegates the domain to the zone\'s name servers: validation fails before.')
+@description('Declare the bindings of www and the apex. Leave false until both were bound once by hand: a deployment that creates a binding hangs.')
 param bindCustomDomain bool
 
 @description('Mail records to keep from the previous DNS host.')
@@ -82,14 +82,26 @@ resource staticSite 'Microsoft.Web/staticSites@2025-03-01' existing = {
   name: 'stapp-atlas-gourmand'
 }
 
-// www is the site's address. The apex is bound once by hand in the portal
-// ("Custom domain on Azure DNS"), which writes its own TXT validation record:
-// see infra/README.md.
+// www is the site's address, the apex redirects to it. Both are bound once by hand
+// before they are declared here (see infra/README.md): Azure serves the status of a new
+// binding at subscription scope, where the deploy identity reads nothing, so the
+// deployment that creates one hangs. The default domain has no Bicep property.
 resource www 'Microsoft.Web/staticSites/customDomains@2025-03-01' = if (bindCustomDomain) {
   parent: staticSite
   name: 'www.${domain}'
   properties: {
     validationMethod: 'cname-delegation'
+  }
+  dependsOn: [
+    zone
+  ]
+}
+
+resource apex 'Microsoft.Web/staticSites/customDomains@2025-03-01' = if (bindCustomDomain) {
+  parent: staticSite
+  name: domain
+  properties: {
+    validationMethod: 'dns-txt-token'
   }
   dependsOn: [
     zone
