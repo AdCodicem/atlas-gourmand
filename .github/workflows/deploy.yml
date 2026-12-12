@@ -65,8 +65,8 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       # A resource removed from the code is detached, never deleted: delete it by
-      # hand once checked. denyDelete blocks deleting a managed resource outside
-      # the stack.
+      # hand once checked. No deny settings: the site's identity is Contributor
+      # on its own group only, which may not set them (DeploymentStackActionForbidden).
       - uses: azure/bicep-deploy@c66bb161da87636b24a64aa8e0a427645d846c57 # v2.5.0
         with:
           type: deploymentStack
@@ -78,7 +78,7 @@ jobs:
           template-file: infra/main.bicep
           parameters-file: infra/main.bicepparam
           action-on-unmanage-resources: detach
-          deny-settings-mode: denyDelete
+          deny-settings-mode: none
 
   site:
     needs: [ci, infrastructure]
