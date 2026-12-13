@@ -7,6 +7,7 @@ export { Tag, type TagProps, type TagInk } from "./components/core/Tag";
 export { Card, type CardProps } from "./components/core/Card";
 export { BrandMark, type BrandMarkProps } from "./components/core/BrandMark";
 export {
+  Link,
   LinkProvider,
   type LinkComponent,
   type LinkProps,

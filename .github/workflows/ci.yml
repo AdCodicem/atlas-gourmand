@@ -79,7 +79,7 @@ jobs:
       - name: Type check
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm run typecheck
-      # packages/ui, the content tests of apps/storybook, apps/site.
+      # packages/ui, packages/site, the content tests of apps/storybook, apps/site.
       - name: Test
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |

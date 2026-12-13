@@ -13,7 +13,7 @@ import { IconClock, IconSearch } from "@tabler/icons-react";
 import { Icon } from "../icons";
 import { useContent } from "./content";
 import type { DemoCountry } from "./data";
-import type { ScreenId } from "./Header";
+import type { ScreenId } from "./routes";
 import { useHref } from "./routes";
 import { homeStructuredData, StructuredData } from "./seo";
 import { stampPrint } from "./origins";
