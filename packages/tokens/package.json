@@ -13,5 +13,20 @@
     "./base.css": "./src/base.css",
     "./accessible.css": "./src/accessible.css"
   },
-  "sideEffects": true
+  "sideEffects": true,
+  "dependencies": {
+    "@fontsource-variable/lora": "^5.3.1",
+    "@fontsource-variable/noto-sans": "^5.3.1",
+    "@fontsource-variable/noto-sans-arabic": "^5.3.1",
+    "@fontsource-variable/noto-sans-devanagari": "^5.3.2",
+    "@fontsource-variable/noto-sans-ethiopic": "^5.3.1",
+    "@fontsource-variable/noto-sans-georgian": "^5.3.2",
+    "@fontsource-variable/noto-sans-jp": "^5.3.2",
+    "@fontsource-variable/noto-sans-kr": "^5.3.2",
+    "@fontsource-variable/noto-sans-lao": "^5.3.1",
+    "@fontsource-variable/noto-sans-sc": "^5.3.2",
+    "@fontsource-variable/noto-sans-thai": "^5.3.1",
+    "@fontsource/be-vietnam-pro": "^5.3.1",
+    "@fontsource/patrick-hand": "^5.3.1"
+  }
 }

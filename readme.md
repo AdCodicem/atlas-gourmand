@@ -100,7 +100,6 @@ pnpm + TypeScript monorepo, internal to Atlas Gourmand: the packages are never p
 
 ## Caveats
 
-- Fonts via Google Fonts (no local binaries) — supply .woff2 files if self-hosting is required.
 - Tabler icons = substitution; sketch illustrations = placeholders to be replaced by real drawings.
 - Demo photos = public domain (CC0), for the mockup only: the packages ship no image, the product supplies its own.
 - The utensils' sketches in `apps/storybook/src/assets/sketches/` are stand-ins, drawn for the mockup, except the krok's, the first of the quick field sketches `/generate-images` makes (open contours, a wash in patches, two or three notes); the others will follow it. Black cardamom has no public-domain plate yet: its sheet keeps the striped placeholder.
@@ -108,6 +107,7 @@ pnpm + TypeScript monorepo, internal to Atlas Gourmand: the packages are never p
 
 ## Credits
 
+- Fonts self-hosted from [Fontsource](https://fontsource.org) (`packages/tokens/src/fonts.css`), all under the [SIL Open Font License 1.1](https://openfontlicense.org): [Lora](https://github.com/cyrealtype/Lora-Cyrillic) (© The Lora Project Authors), [Be Vietnam Pro](https://github.com/bettergui/BeVietnamPro) (© The Be Vietnam Pro Project Authors), [Patrick Hand](https://github.com/googlefonts/patrickhand) (© Patrick Wagesreiter) and the [Noto Sans](https://notofonts.github.io) of each script (© The Noto Project Authors); each package carries its license.
 - Icons from [Tabler Icons](https://tabler.io/icons) (MIT, © Paweł Kuna), a few from [Lucide](https://lucide.dev) (ISC); `packages/ui` carries inline copies of some of their shapes.
 - Stamp country silhouettes derived from [mapsicon](https://github.com/djaiss/mapsicon) (© djaiss — free to use with attribution, resale prohibited).
 - World map borders derived from [Natural Earth](https://www.naturalearthdata.com/) 1:50m (public domain, no attribution required — it is given here as a courtesy), via [world-atlas](https://github.com/topojson/world-atlas) for the shared-arc topology. The outlines of the world's culinary zones on the shopping aisles are traced from the same borders.
