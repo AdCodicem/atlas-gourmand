@@ -12,18 +12,20 @@ workflows:
         - 'pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115'
     '.github/workflows/deploy.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
-        - 'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'
         - 'azure/bicep-deploy@c66bb161da87636b24a64aa8e0a427645d846c57'
         - 'azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906'
-        - 'pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115'
     '.github/workflows/lint.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
     '.github/workflows/pr-title.yml':
         - 'amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5'
     '.github/workflows/preview.yml':
+        - 'azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906'
+    '.github/workflows/site.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
+        - 'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333'
         - 'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'
+        - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
         - 'azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906'
         - 'pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115'
     '.github/workflows/stale.yml':
@@ -41,6 +43,11 @@ dependencies:
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
+    'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333':
+        ref: 'v8.0.2'
+        commit: 'sha1-9000827ccba6bdab643e8b6fd33ac0654aef8333'
+        owner_id: 44036562
+        repo_id: 192626254
     'actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73':
         ref: 'v6.1.0'
         commit: 'sha1-0f4a354dd5547a28c70b7853dbd95d5b67886e73'
@@ -56,6 +63,11 @@ dependencies:
         commit: 'sha1-4391f3da665fdf50b6810c1a66712fb9ba21aa93'
         owner_id: 44036562
         repo_id: 200437066
+    'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9':
+        ref: 'v7.0.2'
+        commit: 'sha1-cf430e030ddbb5b0abf93d22962f4752f3646cd9'
+        owner_id: 44036562
+        repo_id: 192625955
     'amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5':
         ref: 'v6.1.4'
         commit: 'sha1-66e72920af32222769c386d81f89656ebcb6d6d5'

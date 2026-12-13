@@ -1,8 +1,9 @@
 # A preview of the site for every pull request from a person, on the static web
 # app's preview environments (three on the Free plan), closed with the pull
 # request. The plan identity trusts `pull_request` and may read the deployment
-# token (ADR 0006). Bot pull requests (Renovate) get no preview: their code would
-# otherwise run with that token.
+# token (ADR 0006); site.yml builds the branch in a job without it and deploys
+# from another (ADR 0009). Bot pull requests (Renovate) get no preview: they
+# would take the Free plan's three, for updates nobody looks at.
 name: preview
 
 on:
@@ -17,74 +18,43 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Waits for the platform deployment, which gives the plan identity.
   preview:
     name: preview
-    # Waits for the platform deployment, which gives the plan identity.
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.type != 'Bot' && vars.AZURE_PLAN_CLIENT_ID != ''
-    # Installing and building the site on ubuntu-slim's one vCPU made this the
-    # longest check of a pull request: it runs on ubuntu-latest. Closing a
-    # preview builds nothing and stays on ubuntu-slim.
-    runs-on: ${{ github.event.action == 'closed' && 'ubuntu-slim' || 'ubuntu-latest' }}
-    timeout-minutes: 15
+    if: github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.type != 'Bot' && vars.AZURE_PLAN_CLIENT_ID != ''
+    uses: ./.github/workflows/site.yml
+    with:
+      # Azure names the environment without the hyphen: deploy and close both use `prN`.
+      environment: pr${{ github.event.pull_request.number }}
+      client-id: ${{ vars.AZURE_PLAN_CLIENT_ID }}
     permissions:
       contents: read
       id-token: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: github.event.action != 'closed'
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        if: github.event.action != 'closed'
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: github.event.action != 'closed'
-        with:
-          node-version-file: .nvmrc
-      - name: Install
-        if: github.event.action != 'closed'
-        run: pnpm install --frozen-lockfile
-      - name: Build
-        if: github.event.action != 'closed'
-        env:
-          VITE_SITE_URL: ${{ vars.SITE_URL }}
-        run: pnpm run build
 
+  # Builds nothing and reads no deployment token.
+  close:
+    name: close
+    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.type != 'Bot' && vars.AZURE_PLAN_CLIENT_ID != ''
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+    steps:
       - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
         with:
           client-id: ${{ vars.AZURE_PLAN_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Read the deployment token
-        id: token
-        env:
-          RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
-          STATIC_WEB_APP: ${{ vars.AZURE_STATIC_WEB_APP }}
-        run: |
-          token=$(az staticwebapp secrets list --name "$STATIC_WEB_APP" --resource-group "$RESOURCE_GROUP" --query properties.apiKey --output tsv)
-          echo "::add-mask::$token"
-          echo "value=$token" >> "$GITHUB_OUTPUT"
-
-      # The Static Web Apps CLI, pinned: the Azure/static-web-apps-deploy action has
-      # a `v1` branch and a `v1` tag on different commits, which the lockfile refuses.
-      - name: Deploy the preview
-        if: github.event.action != 'closed'
-        env:
-          SWA_CLI_DEPLOYMENT_TOKEN: ${{ steps.token.outputs.value }}
-          PREVIEW: pr${{ github.event.pull_request.number }}
-        run: pnpm dlx @azure/static-web-apps-cli@2.1.0 deploy apps/site/build/client --env "$PREVIEW"
-
+      # Listing fails loudly; only a preview that was never deployed (its build
+      # failed) is skipped. The deletion is sent without waiting:
+      # `az staticwebapp environment delete` polls an operation status at the
+      # subscription's scope, which the plan identity can't read.
       - name: Close the preview
-        if: github.event.action == 'closed'
         env:
           RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
           STATIC_WEB_APP: ${{ vars.AZURE_STATIC_WEB_APP }}
           PREVIEW: pr${{ github.event.pull_request.number }}
-        # Azure names the environment without the hyphen: deploy and close both
-        # use `prN`. Listing fails loudly; only a preview that was never deployed
-        # (a bot's pull request) is skipped. The deletion is sent without waiting:
-        # `az staticwebapp environment delete` polls an operation status at the
-        # subscription's scope, which the plan identity can't read.
         run: |
           names=$(az staticwebapp environment list --name "$STATIC_WEB_APP" --resource-group "$RESOURCE_GROUP" --query "[].[name, buildId]" --output tsv)
           if tr '\t' '\n' <<< "$names" | grep -qx "$PREVIEW"; then

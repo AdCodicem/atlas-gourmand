@@ -1,5 +1,5 @@
 # Deploys Atlas Gourmand to production: the infrastructure (a deployment stack in
-# rg-atlas-gourmand), then the prerendered site to the static web app.
+# rg-atlas-gourmand), then the prerendered site to the static web app (site.yml).
 #
 # The repository is private on GitHub Free: no `production` environment and no
 # approval. The deploy identity trusts the `main` branch only
@@ -80,50 +80,15 @@ jobs:
           action-on-unmanage-resources: detach
           deny-settings-mode: none
 
+  # Built in a job with no identity, deployed from another (site.yml, ADR 0009).
   site:
+    name: site
     needs: [ci, infrastructure]
     if: always() && github.ref == 'refs/heads/main' && needs.ci.result == 'success' && (needs.infrastructure.result == 'success' || needs.infrastructure.result == 'skipped')
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    uses: ./.github/workflows/site.yml
+    with:
+      environment: production
+      client-id: ${{ vars.AZURE_CLIENT_ID }}
     permissions:
       contents: read
       id-token: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      # No cache: a poisoned cache must never reach a deployment.
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-      - name: Install
-        run: pnpm install --frozen-lockfile
-      - name: Build
-        env:
-          VITE_SITE_URL: ${{ vars.SITE_URL }}
-        run: pnpm run build
-
-      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
-        with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-
-      # The deployment token is read at run time and masked: nothing is stored in GitHub.
-      - name: Read the deployment token
-        id: token
-        env:
-          RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
-          STATIC_WEB_APP: ${{ vars.AZURE_STATIC_WEB_APP }}
-        run: |
-          token=$(az staticwebapp secrets list --name "$STATIC_WEB_APP" --resource-group "$RESOURCE_GROUP" --query properties.apiKey --output tsv)
-          echo "::add-mask::$token"
-          echo "value=$token" >> "$GITHUB_OUTPUT"
-
-      # The Static Web Apps CLI, pinned: the Azure/static-web-apps-deploy action has
-      # a `v1` branch and a `v1` tag on different commits, which the lockfile refuses.
-      - name: Deploy
-        env:
-          SWA_CLI_DEPLOYMENT_TOKEN: ${{ steps.token.outputs.value }}
-        run: pnpm dlx @azure/static-web-apps-cli@2.1.0 deploy apps/site/build/client --env production
