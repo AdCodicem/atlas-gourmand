@@ -91,6 +91,15 @@ describe.each(PAGES.flatMap(({ route }) => LANGS.map((lang) => ({ route, lang })
       expect(hrefs.filter((h) => h.startsWith("/") && h !== "/" && h.endsWith("/"))).toEqual([]);
     });
 
+    it("carries its own language's words in its data, for a client navigation into it", () => {
+      // The data a client navigation reads, next to the page: `/en.data` for the English home.
+      const data = read(`${path.replace(/^\//, "")}.data`);
+      expect(data).toContain(`"lang","${lang}"`);
+      expect(data).toContain(JSON.stringify(siteCatalogs[lang].menu.open));
+      for (const other of LANGS.filter((l) => l !== lang))
+        expect(data).not.toContain(JSON.stringify(siteCatalogs[other].menu.open));
+    });
+
     it("links the legal notice from its footer", () => {
       expect(
         doc.querySelector(`footer a[href="${hrefOf({ screen: "legal" }, lang)}"]`),

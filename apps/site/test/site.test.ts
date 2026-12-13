@@ -192,6 +192,21 @@ describe("the keyboard", () => {
     await expect.poll(() => page.locator("#ag-nav-drawer").isVisible()).toBe(true);
     await page.keyboard.press("Escape");
     expect(await page.locator("#ag-nav-drawer").count()).toBe(0);
+    // Folded from inside, it hands the focus back to the burger, not to the page's top.
+    await page.keyboard.press("Enter");
+    await page.locator("#ag-nav-drawer").getByRole("link", { name: "Carte" }).focus();
+    await page.keyboard.press("Escape");
+    expect(await page.locator("#ag-nav-drawer").count()).toBe(0);
+    expect(await focused(page)).toBe("button:");
+    expect(await page.evaluate(() => document.activeElement?.getAttribute("aria-label"))).toBe(
+      "Ouvrir le menu",
+    );
+    // A press outside the header (on the page's text) folds it too.
+    await page.keyboard.press("Enter");
+    await page.locator("main p").click();
+    expect(await page.locator("#ag-nav-drawer").count()).toBe(0);
+    expect(page.url()).toBe(`${origin}/fr/explorer`);
+    await burger.focus();
     await page.keyboard.press("Enter");
     await page
       .locator("#ag-nav-drawer")
@@ -262,6 +277,20 @@ describe("a client navigation", () => {
     await page.context().close();
   });
 
+  it("changes language from a language's home, and the new page speaks it whole", async () => {
+    const { page, problems } = await open("/fr");
+    await page.getByRole("button", { name: /^FR, langue/ }).click();
+    await page.getByRole("link", { name: "English" }).click();
+    await page.waitForURL(`${origin}/en`);
+    await expect.poll(() => page.title()).toBe("A journal of world recipes · Atlas Gourmand");
+    expect(await page.evaluate(() => document.documentElement.lang)).toBe("en");
+    const menu = page.getByRole("navigation", { name: "Main menu" });
+    expect(await menu.getByRole("link", { name: "Map" }).count()).toBe(1);
+    expect(await page.getByRole("link", { name: "Legal notice" }).count()).toBe(1);
+    expect(problems).toEqual([]);
+    await page.context().close();
+  });
+
   it("shows an address the site doesn't serve inside the frame, in the page's language", async () => {
     const { page } = await open("/en/map");
     await page.evaluate(() =>
@@ -272,6 +301,24 @@ describe("a client navigation", () => {
     await expect.poll(() => focused(page)).toBe("h1:Page not found");
     expect(await page.title()).toBe("Page not found · Atlas Gourmand");
     expect(await page.locator("header nav").count()).toBe(1);
+    // The error page is no page of the menu: nothing says « current page ».
+    expect(await page.locator('[aria-current="page"]').count()).toBe(0);
+    await page.context().close();
+  });
+
+  it("downloads a page's data once, however long the pointer rested on its link", async () => {
+    const { page } = await open("/fr");
+    const data: string[] = [];
+    page.on("request", (r) => {
+      if (new URL(r.url()).pathname.endsWith(".data")) data.push(r.url().replace(origin, ""));
+    });
+    const legal = page.getByRole("link", { name: "Mentions légales" });
+    await legal.hover();
+    await page.waitForTimeout(300);
+    await legal.click();
+    await page.waitForURL(`${origin}/fr/mentions-legales`);
+    await expect.poll(() => focused(page)).toBe("h1:Mentions légales");
+    expect(data).toEqual(["/fr/mentions-legales.data"]);
     await page.context().close();
   });
 });

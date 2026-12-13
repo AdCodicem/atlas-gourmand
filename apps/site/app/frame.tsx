@@ -7,6 +7,7 @@ import {
   Header,
   SkipLink,
   type Route,
+  type ScreenId,
 } from "@atlas-gourmand/site";
 import { useDisplay } from "./display";
 import s from "./frame.module.css";
@@ -18,14 +19,25 @@ const mainOf = () => document.querySelector("main");
  * The frame every page sits in: the skip link, the header (its menu, the language menus, the
  * display's switch), the page, the footer. No magnifier, no basket, no journal yet: they arrive
  * with their milestones (M05, M07, M06), and the header's tools close up until then.
+ *
+ * `route` is where the language menus lead; `active`, the menu entry the page stands for — none
+ * on an error page, which leads to the other language's home without being it.
  */
-export function Frame({ route, children }: { route: Route; children: ReactNode }) {
+export function Frame({
+  route,
+  active,
+  children,
+}: {
+  route: Route;
+  active?: ScreenId;
+  children: ReactNode;
+}) {
   const [display, setDisplay] = useDisplay();
   useFocusOnNavigation();
   return (
     <div className={s.frame}>
       <SkipLink main={mainOf} />
-      <Header active={route.screen} route={route} display={display} onDisplay={setDisplay} />
+      <Header active={active} route={route} display={display} onDisplay={setDisplay} />
       <div className={s.page}>{children}</div>
       <Footer legal />
     </div>

@@ -414,11 +414,17 @@
   border-bottom: 1px dashed var(--line-soft);
 }
 
-/* Navigation drawer — opaque paper, no scrim and no blur. */
+/* Navigation drawer — opaque paper, no scrim and no blur. Below 1024 only: a window widened past
+   it (a tablet turned) shows the header's own links, menus and switch instead. */
 .drawer {
   border-top: var(--border-dashed);
   background: var(--surface-page);
   animation: drawerIn var(--duration-base) var(--ease-out) both;
+}
+@media (min-width: 1024px) {
+  .drawer {
+    display: none;
+  }
 }
 @keyframes drawerIn {
   from {
