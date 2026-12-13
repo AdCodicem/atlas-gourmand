@@ -9,7 +9,7 @@ The monorepo of "Atlas Gourmand," a fictional world-cuisine recipe site (content
 1. **As internal workspace packages** — `@atlas-gourmand/tokens` (CSS custom properties) and `@atlas-gourmand/ui` (React components), both `private`, unversioned and unbuilt: the site that uses them lives in this monorepo (`apps/site`) and depends on them as `workspace:*`, its own bundler compiling their sources. No npm, no registry, no changesets.
 2. **As a Claude Code skill** (see `SKILL.md`) — invoked to generate on-brand HTML mocks or production React code for Atlas Gourmand.
 
-The site (`apps/site`) is React Router 8, every address prerendered to static HTML (ADR 0002); the backend (`AtlasGourmand.slnx`, `src/`, `tests/`) is .NET 11 behind a BFF (ADR 0003, `docs/architecture.md`). The work is planned in `docs/roadmap.md`.
+The site (`apps/site`) is React Router 8, every address prerendered to static HTML (ADR 0002); the backend (`AtlasGourmand.slnx`, `src/`, `tests/`) is .NET 11 behind a BFF (ADR 0003, `docs/architecture.md`) — moving to ASP.NET Core Identity and Azure SQL (ADRs 0005 and 0007, #14). The work is planned in `docs/roadmap.md`.
 
 Read `readme.md` first — it's the authoritative brand/design spec (colors, type, motion, content voice).
 
@@ -81,7 +81,7 @@ Each works on its own branch (`feat/recipe-<id>`, `feat/sheet-<id>`, `feat/label
 
 ### Monorepo layout
 
-- `apps/site` — the real site: React Router 8 in framework mode, `ssr: false`, every address listed in `app/paths.ts` prerendered at build time and hydrated (ADR 0002). It imports `@atlas-gourmand/tokens/index.css` once in `app/root.tsx`, then `@atlas-gourmand/ui`; `<head>` (title, alternates, canonical, JSON-LD) comes from each route's `meta` and `links`. `react-router.config.ts` is loaded in Node, where the components' CSS Modules can't load: it imports `app/paths.ts`, which imports nothing of `@atlas-gourmand/ui` (`paths.test.ts` checks the languages agree). `VITE_SITE_URL` sets the absolute origin. The i18n literal rule covers `app/**/*.tsx` like the mockup's screens.
+- `apps/site` — the real site: React Router 8 in framework mode, `ssr: false`, every address listed in `app/paths.ts` prerendered at build time and hydrated (ADR 0002). It imports `@atlas-gourmand/tokens/index.css` once in `app/root.tsx`, then `@atlas-gourmand/ui`; `<head>` (title, alternates, JSON-LD — the canonical link comes with M01) comes from each route's `meta` and `links`. `react-router.config.ts` is loaded in Node, where the components' CSS Modules can't load: it imports `app/paths.ts`, which imports nothing of `@atlas-gourmand/ui` (`paths.test.ts` checks the languages agree). `VITE_SITE_URL` sets the absolute origin. The i18n literal rule covers `app/**/*.tsx` like the mockup's screens.
 - `AtlasGourmand.slnx`, `src/`, `tests/` — the C# backend; its layout, dependency rules and where a feature goes are in `docs/architecture.md`. The repository files (`global.json`, `Directory.Build.props`, `Directory.Packages.props` — every package version, added with `dotnet add package` —, `nuget.config`, `.editorconfig`'s C# rules, `tests/Directory.Build.props`) apply to every project.
 
 - `packages/tokens` — pure CSS token files (`src/fonts|colors|typography|spacing|effects|base|accessible.css`), imported in that order by `src/index.css`. No build step; each file is exported via package `exports`.

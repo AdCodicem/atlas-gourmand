@@ -4,7 +4,8 @@ Date: 2026-12-11
 
 ## Status
 
-Accepted
+Accepted. Supersedes the database part of
+[ADR 0003](0003-csharp-backend-behind-a-bff.md).
 
 ## Context
 

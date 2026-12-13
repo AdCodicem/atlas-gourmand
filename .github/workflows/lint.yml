@@ -1,8 +1,9 @@
 name: lint
 
 # Kept apart from ci.yml because it must also run when a pull request title is
-# edited, which would otherwise rerun every build. The ruleset on main requires
-# `pr-title`, `workflows` and `pre-commit`: renaming a job means updating it.
+# edited, which would otherwise rerun every build. A merge waits for `gate`, `pr-title`,
+# `workflows` and `pre-commit` (no ruleset on GitHub Free, ADR 0006): renaming a job means
+# updating CLAUDE.md.
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened]
