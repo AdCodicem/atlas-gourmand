@@ -44,6 +44,29 @@ jobs:
       - name: Install
         id: install
         run: pnpm install --frozen-lockfile
+      # Prettier, ESLint and TypeScript keep what they checked under
+      # node_modules/.cache: the next run of the pull request, or its first run
+      # from the last deployment's cache, checks only what changed. A new lock
+      # file starts afresh, so a new plugin or compiler sees every file.
+      - name: Restore the checks' caches
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            node_modules/.cache/prettier
+            node_modules/.cache/eslint
+            node_modules/.cache/tsc
+          key: node-checks-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.run_id }}
+          restore-keys: node-checks-${{ hashFiles('pnpm-lock.yaml') }}-
+      # The tests run beside format, lint and type check, which use one CPU of
+      # the runner's two; the Test step waits for them and prints their output.
+      - name: Start the tests
+        if: ${{ steps.install.outcome == 'success' }}
+        run: |
+          {
+            status=0
+            pnpm run test > "$RUNNER_TEMP/test.log" 2>&1 || status=$?
+            echo "$status" > "$RUNNER_TEMP/test.exit"
+          } > /dev/null 2>&1 &
       - name: Format
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm run format:check
@@ -56,7 +79,10 @@ jobs:
       # packages/ui, the content tests of apps/storybook, apps/site.
       - name: Test
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm run test
+        run: |
+          while [ ! -f "$RUNNER_TEMP/test.exit" ]; do sleep 1; done
+          cat "$RUNNER_TEMP/test.log"
+          exit "$(cat "$RUNNER_TEMP/test.exit")"
       # The same prerendered build a deployment will run; it will build again from
       # the released commit, so nothing built for a pull request is ever deployed.
       - name: Build
