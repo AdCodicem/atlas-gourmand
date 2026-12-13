@@ -40,7 +40,7 @@
       "groupName": "TypeScript"
     },
     {
-      "description": "TypeScript 7 ships no API, and typescript-eslint and Storybook's docgen need one: stay on 6 until they support 7 (then alias 6 beside 7, as the TypeScript 7 announcement shows).",
+      "description": "TypeScript 7 ships no API, and typescript-eslint needs one: stay on 6 until it supports 7 (then alias 6 beside 7, as the TypeScript 7 announcement shows).",
       "matchManagers": ["npm"],
       "matchPackageNames": ["typescript"],
       "allowedVersions": "<7"
