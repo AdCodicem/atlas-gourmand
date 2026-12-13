@@ -87,7 +87,7 @@ export function useHrefOf(): (route: Route, lang: Lang) => string {
 
 export interface HeaderProps {
   /** The menu entry that stands for the page shown, if any */
-  active: ScreenId;
+  active?: ScreenId;
   /** The page shown — the language switcher leads to the same page in the other language */
   route: Route;
   /** The accessible display's four settings — the switch turns them all on, or all off */
@@ -173,16 +173,7 @@ export function Header({
     <header className={s.header}>
       <div className={`${s.container} ${s.headerBar}`}>
         {/* Real addresses; the active screen said by aria-current. */}
-        <Link
-          className={s.brand}
-          aria-current={active === "home" ? "page" : undefined}
-          href={hrefFor("home")}
-          onClick={leave}
-        >
-          <BrandMark className={s.brandMark} />
-          <span className={s.brandName}>Atlas Gourmand</span>
-          <span className={s.brandTag}>{t("brand.tagline")}</span>
-        </Link>
+        <Brand current={active === "home"} onClick={leave} />
         {searching ? (
           <div className={s.headerSearch} role="search">
             {search({
@@ -293,6 +284,38 @@ export function Header({
         </div>
       )}
     </header>
+  );
+}
+
+/**
+ * The header of a page that runs no script (the page a host answers an unknown address with): the
+ * brand alone, linking to the home page — no menu, no switch, nothing that needs a script to open.
+ */
+export function BareHeader() {
+  return (
+    <header className={s.header}>
+      <div className={`${s.container} ${s.headerBar}`}>
+        <Brand current={false} />
+      </div>
+    </header>
+  );
+}
+
+/** The journal's mark, its name and its line, linking to the home page in the language read. */
+function Brand({ current, onClick }: { current: boolean; onClick?: () => void }) {
+  const { t, lang } = useSiteTranslation();
+  const hrefIn = useHrefOf();
+  return (
+    <Link
+      className={s.brand}
+      aria-current={current ? "page" : undefined}
+      href={hrefIn({ screen: "home" }, lang)}
+      onClick={onClick}
+    >
+      <BrandMark className={s.brandMark} />
+      <span className={s.brandName}>Atlas Gourmand</span>
+      <span className={s.brandTag}>{t("brand.tagline")}</span>
+    </Link>
   );
 }
 

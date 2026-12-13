@@ -5,7 +5,7 @@ import { rootData, titled, type PageHandle } from "../page";
 import { alternates, SITE_URL } from "../site";
 import s from "../page.module.css";
 
-export const handle: PageHandle = { screen: "home" };
+export const handle: PageHandle = { route: { screen: "home" } };
 
 export const meta: Route.MetaFunction = ({ matches }) => {
   const { lang, words } = rootData(matches);

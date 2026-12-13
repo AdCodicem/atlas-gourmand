@@ -10,6 +10,7 @@
 
 // ---- The frame ---------------------------------------------------------------------------------
 export {
+  BareHeader,
   Header,
   SlugsProvider,
   useHrefOf,

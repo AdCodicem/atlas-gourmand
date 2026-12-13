@@ -1,7 +1,7 @@
 import type { Route } from "./+types/encyclopedia";
 import { WaitingPage, waitingMeta, type PageHandle } from "../page";
 
-export const handle: PageHandle = { screen: "encyclopedia" };
+export const handle: PageHandle = { route: { screen: "encyclopedia" } };
 
 export const meta: Route.MetaFunction = ({ matches }) => waitingMeta("encyclopedia", matches);
 
