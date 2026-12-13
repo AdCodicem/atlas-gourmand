@@ -18,7 +18,9 @@ import { langOfPath } from "@atlas-gourmand/site/paths";
 import type { Route } from "./+types/root";
 import { i18nOf, type Words } from "./i18n";
 import { RouterLink } from "./link";
-import { ErrorPage, titled, type PageHandle } from "./page";
+import { DISPLAY_SCRIPT } from "./display";
+import { BareFrame, Frame } from "./frame";
+import { ErrorPage, titled, usePageHandle } from "./page";
 import { wordsOf } from "./words.server";
 
 /**
@@ -75,14 +77,15 @@ export function Layout({ children }: { children: ReactNode }) {
   const lang = langOfPath(useLocation().pathname);
   // A page that needs no script (the 404 page, served at any unknown address) ships none: it
   // could only hydrate against the address it was rendered for.
-  const scripts = !useMatches().some(
-    (m) => (m.handle as PageHandle | undefined)?.scripts === false,
-  );
+  const scripts = usePageHandle().scripts !== false;
   return (
-    <html lang={lang}>
+    // The head's script writes the reader's display on <html> before React hydrates it.
+    <html lang={lang} suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {/* Before the first paint, the 404 page included: no flash of the journal as drawn. */}
+        <script dangerouslySetInnerHTML={{ __html: DISPLAY_SCRIPT }} />
         <Meta />
         <Links />
       </head>
@@ -97,14 +100,26 @@ export function Layout({ children }: { children: ReactNode }) {
 
 export default function App({ loaderData }: Route.ComponentProps) {
   const words = useWords();
+  const { route, scripts } = usePageHandle();
   return (
     <I18nextProvider i18n={i18nOf(loaderData.lang, words)}>
       <LinkProvider component={RouterLink}>
-        <Outlet />
+        {scripts === false ? (
+          <BareFrame>
+            <Outlet />
+          </BareFrame>
+        ) : (
+          <Frame route={route ?? HOME}>
+            <Outlet />
+          </Frame>
+        )}
       </LinkProvider>
     </I18nextProvider>
   );
 }
+
+/** Where a page that names none stands: the language menus lead to the other language's home. */
+const HOME = { screen: "home" } as const;
 
 /**
  * What a client navigation shows when it goes wrong: an address the site doesn't serve (a link
@@ -117,7 +132,9 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   return (
     <I18nextProvider i18n={i18nOf(data.lang, data.words)}>
       <LinkProvider component={RouterLink}>
-        <ErrorPage notFound={notFound} />
+        <Frame route={HOME}>
+          <ErrorPage notFound={notFound} />
+        </Frame>
       </LinkProvider>
     </I18nextProvider>
   );

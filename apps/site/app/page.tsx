@@ -1,20 +1,28 @@
-import type { MetaDescriptor } from "react-router";
+import { useMatches, type MetaDescriptor } from "react-router";
 import { Link } from "@atlas-gourmand/ui";
 import {
   hrefOf,
   useSiteTranslation,
   type Lang,
-  type ScreenId,
+  type Route,
   type SiteCatalog,
 } from "@atlas-gourmand/site";
 import s from "./page.module.css";
 
 /** What a route module says of its page (`export const handle`). */
 export interface PageHandle {
-  /** The page it renders — the header marks its entry and links it in the other language */
-  screen?: ScreenId;
-  /** `false`: the page ships no script, it needs none (the 404 page) */
+  /** The page it renders — the header marks its entry, the language menus link it in the other language */
+  route?: Route;
+  /**
+   * `false`: the page ships no script, it needs none (the 404 page) — the frame then keeps only
+   * what works without one: the brand, the skip link, the footer
+   */
   scripts?: false;
+}
+
+/** What the routes on the page say of it, the deepest one last. */
+export function usePageHandle(): PageHandle {
+  return Object.assign({}, ...useMatches().map((m) => m.handle as PageHandle | undefined));
 }
 
 /** The menu's entries that wait for their milestone: a heading and a line, nothing else yet. */

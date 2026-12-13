@@ -1,7 +1,7 @@
 import type { Route } from "./+types/map";
 import { WaitingPage, waitingMeta, type PageHandle } from "../page";
 
-export const handle: PageHandle = { screen: "map" };
+export const handle: PageHandle = { route: { screen: "map" } };
 
 export const meta: Route.MetaFunction = ({ matches }) => waitingMeta("map", matches);
 
