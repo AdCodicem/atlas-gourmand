@@ -68,7 +68,7 @@ describe("a recipe's structured data", () => {
 
   it("follows the trail the page shows", () => {
     expect(recipeTrail("mrouzia-tagine", "en")).toEqual([
-      { label: "Home", href: "/en/" },
+      { label: "Home", href: "/en" },
       { label: "Morocco", href: "/en/explore" },
       { label: "Mrouzia tagine", lang: undefined },
     ]);
@@ -85,9 +85,9 @@ describe("the other pages", () => {
   it("describes the site in the home page's language", () => {
     const [fr] = homeStructuredData("fr");
     const [en] = homeStructuredData("en");
-    expect(fr).toMatchObject({ inLanguage: "fr", url: `${ORIGIN}/fr/` });
+    expect(fr).toMatchObject({ inLanguage: "fr", url: `${ORIGIN}/fr` });
     expect(fr.description).toBe("Carnet de recettes du monde");
-    expect(en).toMatchObject({ inLanguage: "en", url: `${ORIGIN}/en/` });
+    expect(en).toMatchObject({ inLanguage: "en", url: `${ORIGIN}/en` });
     expect(en.description).not.toBe(fr.description);
   });
 

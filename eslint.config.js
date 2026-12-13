@@ -50,6 +50,7 @@ export default tseslint.config(
     // the pseudo-locale) would show in French. Stories and tests write French on purpose.
     files: [
       "packages/ui/src/components/**/*.tsx",
+      "packages/site/src/**/*.tsx",
       "apps/storybook/src/site/**/*.tsx",
       "apps/site/app/**/*.tsx",
     ],

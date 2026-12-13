@@ -14,7 +14,7 @@ import {
 } from "@atlas-gourmand/ui";
 import { createInstance, type i18n as I18n } from "i18next";
 import { useTranslation } from "react-i18next";
-import frSite from "./locales/fr/site.json";
+import { siteCatalogs } from "@atlas-gourmand/site/catalogs";
 import frHome from "./locales/fr/home.json";
 import frRecipe from "./locales/fr/recipe.json";
 import frCook from "./locales/fr/cook.json";
@@ -27,7 +27,6 @@ import frProfile from "./locales/fr/profile.json";
 import frShopping from "./locales/fr/shopping.json";
 import frAccount from "./locales/fr/account.json";
 import frLabels from "./locales/fr/labels.json";
-import enSite from "./locales/en/site.json";
 import enHome from "./locales/en/home.json";
 import enRecipe from "./locales/en/recipe.json";
 import enCook from "./locales/en/cook.json";
@@ -43,13 +42,13 @@ import enLabels from "./locales/en/labels.json";
 
 /*
  * The site's words: one namespace per screen (`recipe`, `search`…) and `site` for what every page
- * shares (the header, the footer, the titles). French is the reference — its files type every key —
+ * shares (the header, the footer, the titles — `@atlas-gourmand/site`'s catalogs). French is the reference — its files type every key —
  * and `en` must say all of it (`catalogs.test.ts`); the pseudo-locale is French, mirrored.
  * The design system's own words come in as the `ui` namespace.
  */
 
 const fr = {
-  site: frSite,
+  site: siteCatalogs.fr,
   home: frHome,
   recipe: frRecipe,
   cook: frCook,
@@ -67,7 +66,7 @@ export type SiteCatalogs = typeof fr;
 export type SiteNamespace = keyof SiteCatalogs;
 
 const en: SiteCatalogs = {
-  site: enSite,
+  site: siteCatalogs.en,
   home: enHome,
   recipe: enRecipe,
   cook: enCook,
@@ -129,9 +128,3 @@ export function useGrammar(): Grammar {
 }
 
 export { PSEUDO, type Lang, type Locale };
-
-/**
- * Each language named in itself — « Français », "English" — never translated: a reader looks for
- * their own language's name, and a screen reader says it in its voice (`lang`).
- */
-export const LANGUAGE_NAMES: Record<Lang, string> = { fr: "Français", en: "English" };

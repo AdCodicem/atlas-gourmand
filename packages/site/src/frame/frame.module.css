@@ -1,0 +1,508 @@
+/* ===========================================================================
+   Atlas Gourmand — the frame every page sits in: the header, its menus, the
+   footer, the skip link.
+
+   Mobile-first. The breakpoints follow --bp-xs/sm/md/lg (480 / 768 / 1024 /
+   1280): the values are hardcoded here because a media query cannot read a
+   custom property — packages/tokens/src/spacing.css remains the reference.
+   =========================================================================== */
+
+/* The header's height: what the pages' sticky parts sit under. */
+:root {
+  --ag-header-h: 60px;
+}
+@media (min-width: 768px) {
+  :root {
+    --ag-header-h: 68px;
+  }
+}
+
+/* ===== Container ================================================== */
+/* Horizontal padding only: the blocks add their padding-block to it without
+   clashing with the `padding` shorthand. */
+.container {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding-inline: var(--container-pad);
+  box-sizing: border-box;
+}
+
+/* ===== Header ===================================================== */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface-page);
+  border-bottom: var(--border-dashed);
+}
+.headerBar {
+  display: flex;
+  align-items: center;
+  /* Tight on a phone: from 360 px, the mark, the name on one line and the three buttons fit. */
+  gap: 8px;
+  min-height: var(--ag-header-h);
+}
+/* Skip link: the first stop of the keyboard, out of sight until it has the focus. */
+.skipLink {
+  position: absolute;
+  left: 16px;
+  top: -100px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface-ink);
+  color: var(--text-on-ink);
+  font: 600 15px var(--font-body);
+  text-decoration: none;
+}
+.skipLink:focus-visible {
+  top: 12px;
+}
+
+/* Every page has a real address: the menu's entries are links. They share one reset. */
+.brand,
+.navLink,
+.drawerLink {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+}
+.drawerLink {
+  width: 100%;
+  padding: 0;
+}
+/* The mark before the name and its tagline, as tall as the two lines together. Below 1024, the
+   free room goes after it: the tools the page has — whichever they are — stand at the right edge. */
+.brand {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 6px;
+  align-items: center;
+  line-height: 1;
+  min-width: 0;
+  margin-right: auto;
+  padding: 0;
+  text-decoration: none;
+}
+.brandMark {
+  grid-row: span 2;
+  width: 28px;
+  height: 28px;
+}
+.brandName {
+  font: 600 18px var(--font-display);
+  color: var(--text-body);
+}
+.brandTag {
+  font: 13px var(--font-hand);
+  color: var(--visa-red-text);
+}
+@media (min-width: 480px) {
+  .headerBar {
+    gap: 16px;
+  }
+  .brand {
+    column-gap: 10px;
+  }
+  .brandMark {
+    width: 40px;
+    height: 40px;
+  }
+  .brandName {
+    font-size: 22px;
+  }
+  .brandTag {
+    font-size: 15px;
+  }
+}
+
+/* Full nav: it only reappears at 1024, where the 6 links fit without
+   squeezing the wordmark — on one line each, tighter until 1280. */
+.nav {
+  display: none;
+}
+.navLink {
+  padding: 10px 10px;
+  white-space: nowrap;
+  border-radius: var(--radius-md);
+  font: 500 15px var(--font-body);
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+.navLinkOn {
+  font-weight: 600;
+  color: var(--text-body);
+  background: var(--surface-inset);
+}
+@media (min-width: 1024px) {
+  .headerBar {
+    gap: 20px;
+  }
+  /* The menu takes the free room before it: the brand keeps its own width. */
+  .brand {
+    margin-right: 0;
+    white-space: nowrap;
+  }
+  .nav {
+    display: flex;
+    gap: 2px;
+    margin-left: auto;
+  }
+}
+@media (min-width: 1280px) {
+  .headerBar {
+    gap: 32px;
+  }
+  .nav {
+    gap: 4px;
+  }
+  .navLink {
+    padding: 10px 14px;
+  }
+}
+
+.burger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--hit-target);
+  height: var(--hit-target);
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-md);
+  color: var(--text-body);
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out);
+}
+.burger:hover {
+  background: var(--surface-inset);
+}
+@media (min-width: 1024px) {
+  .burger {
+    display: none;
+  }
+}
+
+/* The menu's search. Wide, a magnifier beside the basket unfolds the field over the links — the
+   header keeps its width and its height; narrow, the field heads the burger menu. */
+/* The accessible display's switch, beside the magnifier from 1024 (in the burger menu below):
+   dressed like it, filled while any of its settings is on. */
+.displayToggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--hit-target);
+  height: var(--hit-target);
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out);
+}
+.displayToggle:hover,
+.displayToggleOn {
+  background: var(--surface-inset);
+}
+.displayToggleOn {
+  color: var(--text-body);
+}
+.displayToggle:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+@media (min-width: 1024px) {
+  .displayToggle {
+    display: inline-flex;
+    margin-left: -12px;
+    margin-right: -16px;
+  }
+}
+@media (min-width: 1280px) {
+  .displayToggle {
+    margin-right: -28px;
+  }
+}
+/* The language switcher, from 1024 (in the burger menu below): the code of the language being
+   read in small capitals, before the accessible display's switch, folding out a little card. */
+.langWrap {
+  position: relative;
+  display: none;
+}
+@media (min-width: 1024px) {
+  .langWrap {
+    display: block;
+    margin-left: -12px;
+    margin-right: -16px;
+  }
+}
+@media (min-width: 1280px) {
+  .langWrap {
+    margin-right: -28px;
+  }
+}
+.langToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--hit-target);
+  padding: 0 8px 0 12px;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font: var(--weight-semibold) 13px var(--font-body);
+  letter-spacing: var(--tracking-label);
+  color: var(--text-secondary);
+  transition: background var(--duration-fast) var(--ease-out);
+}
+.langToggle:hover,
+.langToggle[aria-expanded="true"] {
+  background: var(--surface-inset);
+  color: var(--text-body);
+}
+.langToggle:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.langChevron {
+  display: inline-flex;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+.langToggle[aria-expanded="true"] .langChevron,
+.langChevron[data-open] {
+  transform: rotate(180deg);
+}
+.langMenu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 25;
+  min-width: 196px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--surface-card);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lift);
+}
+.langOption,
+.drawerLang {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text-secondary);
+}
+.langOption {
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  font: var(--weight-medium) 15px var(--font-body);
+}
+.langOption:hover {
+  background: var(--surface-inset);
+  color: var(--text-body);
+}
+.langOption[aria-current],
+.drawerLang[aria-current] {
+  font-weight: var(--weight-semibold);
+  color: var(--text-body);
+}
+.langTick {
+  display: inline-flex;
+  width: 16px;
+  color: var(--text-body);
+}
+.langCode {
+  margin-left: auto;
+  font: var(--weight-semibold) 11px var(--font-body);
+  letter-spacing: var(--tracking-label);
+  color: var(--text-muted);
+}
+.drawerLangs {
+  margin: 0 0 8px;
+  padding: 0 0 0 30px;
+  list-style: none;
+}
+.drawerLang {
+  min-height: 44px;
+  font: var(--weight-medium) 15.5px var(--font-body);
+}
+.drawerDisplay .drawerFilters[aria-expanded] {
+  border-top: 1px dashed var(--line-soft);
+}
+/* Forced colors: the language being read is said by its tick, the menu by a system border. */
+@media (forced-colors: active) {
+  .langMenu {
+    border-color: CanvasText;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .langChevron {
+    transition: none;
+  }
+}
+.drawerDisplay {
+  border-top: 1px dashed var(--line-soft);
+}
+.drawerDisplay .drawerFilters {
+  border-bottom: none;
+}
+.drawerState {
+  margin-left: auto;
+  font: 13.5px var(--font-body);
+  font-weight: var(--weight-regular, 400);
+  color: var(--text-muted);
+}
+.searchToggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--hit-target);
+  height: var(--hit-target);
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out);
+}
+.searchToggle:hover {
+  background: var(--surface-inset);
+}
+/* On the Search screen (and a recipe opened from it), the magnifier stands for the menu entry it
+   replaced: filled like an active link. */
+.searchToggleOn {
+  background: var(--surface-inset);
+  color: var(--text-body);
+}
+.searchToggle:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+/* Beside the basket, the two read as one pair of tools: the bar's gap is taken back on the right,
+   leaving 4px between their hit areas. */
+@media (min-width: 1024px) {
+  .searchToggle {
+    display: inline-flex;
+    margin-right: -16px;
+  }
+}
+@media (min-width: 1280px) {
+  .searchToggle {
+    margin-right: -28px;
+  }
+}
+.headerSearch {
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+  margin-left: auto;
+}
+.drawerSearch {
+  padding-block: 12px 0;
+}
+.drawerFilters {
+  gap: 10px;
+  border-bottom: 1px dashed var(--line-soft);
+}
+
+/* Navigation drawer — opaque paper, no scrim and no blur. */
+.drawer {
+  border-top: var(--border-dashed);
+  background: var(--surface-page);
+  animation: drawerIn var(--duration-base) var(--ease-out) both;
+}
+@keyframes drawerIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawer {
+    animation: none;
+  }
+}
+.drawerLink {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  font: 500 16px var(--font-body);
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-bottom: 1px dashed var(--line-soft);
+}
+.drawerLink:last-child {
+  border-bottom: none;
+}
+.drawerLinkOn {
+  font-weight: 600;
+  color: var(--text-body);
+}
+
+/* ===== Footer ===================================================== */
+.footer {
+  background: var(--surface-ink);
+  color: var(--text-on-ink);
+  margin-top: 56px;
+}
+.footerBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 24px;
+  padding-block: 28px;
+}
+.footerName {
+  font: 600 19px var(--font-display);
+}
+.footerLine {
+  font: 13.5px var(--font-body);
+  opacity: 0.7;
+}
+.footerCopy {
+  margin-left: auto;
+  font: 13.5px var(--font-body);
+  opacity: 0.5;
+}
+/* « Contraste renforcé »: the footer's small print reads at full ink. */
+@media (prefers-contrast: more) {
+  .footerLine,
+  .footerCopy {
+    opacity: 1;
+  }
+}
+:root[data-contrast="more"] .footerLine,
+:root[data-contrast="more"] .footerCopy {
+  opacity: 1;
+}
+@media (min-width: 768px) {
+  .footer {
+    margin-top: 64px;
+  }
+  .footerBar {
+    padding-block: 36px;
+  }
+}
+
+/* Windows' forced colors repaint backgrounds: a state drawn by a fill is redrawn in system colors. */
+@media (forced-colors: active) {
+  .navLinkOn,
+  .searchToggleOn,
+  .displayToggleOn {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}
