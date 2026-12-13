@@ -2,7 +2,9 @@
 
 A world-cuisine recipe site, designed as an **explorer's travel journal**: cream paper, sepia ink, visa stamps, handwritten annotations — all in a modern execution (clean grids, restrained UI, precise interactions).
 
-**Sources**: none — created from scratch (conversational brief, no logo, no mockup provided). There is no existing logo: the name "Atlas Gourmand" is set in Lora 600 wherever a brand mark would be expected. **Do not invent a logo.**
+**Sources**: none — created from scratch (conversational brief, no mockup provided).
+
+**Logo**: a compass rose whose four points are a spoon (north, in vermilion — the red north of a compass), a fork, a knife and chopsticks, in ink (`--ink-900`) and vermilion (`--visa-red`), sketched with Gemini and then vectorized. It stands before the name "Atlas Gourmand", set in Lora 600. Two drawings of it: the full logo with its graduated dial (`apps/site/brand/logo.svg`, read from 96 px up: the touch icon, the manifest) and the reduced mark (`BrandMark`, from 16 to 64 px: the header, the favicon), which leaves the dial out and fills the star's points. Never redraw, recolor or tilt it, and never set it on a stamp.
 
 ## Develop
 
@@ -76,7 +78,7 @@ The journal is written in French — the reference — and translated into Engli
 - The search's facet signs keep a few Lucide icons the user preferred (soup, salad, cake slice, croissant, wheat, leafy green, vegan, nut, shrimp, bean, cooking pot) and draw what neither set has: a hen, a cow, a sheep, a peanut, sesame, celery, an oven with its roast chicken, a bamboo steamer, a picnic basket, and the outline of each recipe country and continent. A « Sans … » strikes its sign through with one slash.
 - Drawn exceptions, only where neither Tabler nor Lucide has one: the **mortar and pestle** that marks a preparation (a base recipe another recipe calls for) beside its name (`Peek`); the **salt shaker** and the **squeeze bottle** of the « sel, poivre et épices » and « sauces et condiments » aisles; the **outlines of the world's culinary zones**, traced from the map's Natural Earth borders (`ShelfSign`). All on the same 24 grid, with the same 1.75px line.
 - No icon font, no emoji, no decorative Unicode. Loading: `@tabler/icons-react` (and `lucide-react` for the picks) in React, or inline SVG copies from the libraries.
-- No logo (see above): typographic wordmark only.
+- The logo (see above) is no icon: it never joins the iconography, and an icon never stands in for it.
 
 ## Index
 

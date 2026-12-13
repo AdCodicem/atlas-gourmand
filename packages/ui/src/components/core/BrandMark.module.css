@@ -1,0 +1,19 @@
+.mark {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+}
+/* The name's ink, and the one accent: the spoon pointing north. */
+.ink {
+  fill: var(--text-body);
+}
+.accent {
+  fill: var(--accent);
+}
+/* Forced colors: the drawing in the text's color, whole. */
+@media (forced-colors: active) {
+  .ink,
+  .accent {
+    fill: CanvasText;
+  }
+}
