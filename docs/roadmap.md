@@ -46,6 +46,7 @@ way on every machine and in CI, before the first screen is written.
 display settings — at the mockup's real addresses in French and English, with the router's links
 handed to the design system through `LinkProvider`, the i18n instance of each page, and each
 page's alternates, canonical link and structured data in `<head>`.
+**Specification**: [M01](milestones/M01.md).
 
 ## M02 — Hosting and releases
 
