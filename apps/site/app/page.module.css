@@ -1,0 +1,33 @@
+/* The pages' own layout, until their screens arrive: the frame's container width, a heading and
+   its line. The breakpoints repeat --bp-* literally (a media query can't read a custom property). */
+.page {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding-inline: var(--container-pad);
+  padding-block: 32px 20px;
+  box-sizing: border-box;
+}
+@media (min-width: 768px) {
+  .page {
+    padding-block: 48px 24px;
+  }
+}
+.title {
+  margin: 0;
+  font: 600 clamp(28px, 4.4vw, 38px) var(--font-display);
+}
+.lead {
+  max-width: 60ch;
+  margin: 10px 0 0;
+  font: 16px/1.6 var(--font-body);
+  color: var(--text-secondary);
+}
+.home {
+  display: inline-block;
+  margin-top: 12px;
+  font: 500 16px var(--font-body);
+}
+/* The 404 page's second language, under the first. */
+.other {
+  margin-top: 40px;
+}

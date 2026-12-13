@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json.schemastore.org/staticwebapp.config.json",
+  "trailingSlash": "never",
+  "routes": [
+    { "route": "/", "redirect": "/fr", "statusCode": 301 },
+    { "route": "/index.html", "redirect": "/fr", "statusCode": 301 }
+  ],
+  "responseOverrides": {
+    "404": { "rewrite": "/404/index.html" }
+  },
+  "mimeTypes": {
+    ".data": "text/x-script"
+  }
+}

@@ -1,21 +1,40 @@
-/**
- * The site's languages and the addresses rendered at build time. Kept free of any import of
- * `@atlas-gourmand/ui`: `react-router.config.ts` reads it in Node, where the components' CSS
- * Modules can't load. `paths.test.ts` checks it agrees with the design system's `LANGS`.
+import { hrefOf, LANGS, type Lang, type Route, type ScreenId } from "@atlas-gourmand/site/paths";
+
+/*
+ * The pages the site serves, and what is rendered at build time. Kept free of any import of
+ * `@atlas-gourmand/ui` and of CSS: `react-router.config.ts` and `routes.ts` read it in Node. The
+ * addresses themselves come from the site's address table (`@atlas-gourmand/site/paths`).
  */
-export const LANGS = ["fr", "en"] as const;
-export type Lang = (typeof LANGS)[number];
 
-/** French is the reference, and the x-default: `/` leads to it. */
-export const DEFAULT_LANG: Lang = "fr";
-
-/** The language an address is written in: its first segment, French otherwise. */
-export function langOf(pathname: string): Lang {
-  const first = pathname.split("/")[1];
-  return LANGS.find((lang) => lang === first) ?? DEFAULT_LANG;
+/** A page the site serves in every language, and the route module that renders it. */
+export interface Page {
+  route: Route;
+  file: string;
 }
 
-/** Every address rendered at build time. Grows with each screen the site gains. */
+/** The pages, each at its address in every language. Grows with each screen the site gains. */
+export const PAGES = [
+  { route: { screen: "home" }, file: "routes/home.tsx" },
+  // Waiting pages: the menu's entries, until their milestones replace them.
+  { route: { screen: "map" }, file: "routes/map.tsx" },
+  { route: { screen: "explore" }, file: "routes/explore.tsx" },
+  { route: { screen: "encyclopedia" }, file: "routes/encyclopedia.tsx" },
+  { route: { screen: "convert" }, file: "routes/conversions.tsx" },
+] as const satisfies readonly Page[];
+
+/**
+ * The page a static host answers an unknown address with: one page in both languages, since the
+ * host serves a single one.
+ */
+export const NOT_FOUND_PATH = "/404";
+
+/** A route's id: the page and its language (`map-fr`), the 404 page's alone. */
+export const routeId = (screen: ScreenId, lang: Lang) => `${screen}-${lang}`;
+
+/** Every address rendered at build time. */
 export async function prerenderPaths(): Promise<string[]> {
-  return ["/", ...LANGS.map((lang) => `/${lang}/`)];
+  return [
+    ...PAGES.flatMap(({ route }) => LANGS.map((lang) => hrefOf(route, lang))),
+    NOT_FOUND_PATH,
+  ];
 }
