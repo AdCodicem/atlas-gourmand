@@ -1,33 +1,29 @@
 import { createInstance, type i18n as I18n, type InitOptions } from "i18next";
 import { useContext } from "react";
 import { I18nContext, useTranslation } from "react-i18next";
-import frCore from "./locales/fr/core.json";
-import frExplore from "./locales/fr/explore.json";
-import frMap from "./locales/fr/map.json";
-import frRecipe from "./locales/fr/recipe.json";
-import frStamps from "./locales/fr/stamps.json";
-import enCore from "./locales/en/core.json";
-import enExplore from "./locales/en/explore.json";
-import enMap from "./locales/en/map.json";
-import enRecipe from "./locales/en/recipe.json";
-import enStamps from "./locales/en/stamps.json";
+import type frCore from "./locales/fr/core.json";
+import type frExplore from "./locales/fr/explore.json";
+import type frMap from "./locales/fr/map.json";
+import type frRecipe from "./locales/fr/recipe.json";
+import type frStamps from "./locales/fr/stamps.json";
 import { grammarOf, type Grammar } from "./grammar";
-import { pseudoDeep, PSEUDO } from "./pseudo";
+import { PSEUDO } from "./pseudo";
 
 /*
  * One file per category of components (`core`, `explore`, `map`, `recipe`, `stamps`), each keyed
  * by component (`basketButton.label`), all in the one `ui` namespace.
- */
-const fr = { ...frCore, ...frExplore, ...frMap, ...frRecipe, ...frStamps };
-const en = { ...enCore, ...enExplore, ...enMap, ...enRecipe, ...enStamps };
-
-/*
+ *
  * The design system's own words, in the `ui` namespace of the app's i18next instance.
  *
  * The app hands its instance down with react-i18next's `I18nextProvider`, as it hands its router
  * link down with `LinkProvider`; the components add their namespace to it the first time they
  * render. Without a provider they bring their own instance, in French — a component dropped on a
  * page with no i18n set up still speaks the journal's language.
+ *
+ * The catalogs themselves are not imported here, so that no component brings them into an app's
+ * bundle: the app hands them over — all of them by importing `@atlas-gourmand/ui/catalogs` (the
+ * mockup, the tests), or the page's language only with `registerUiCatalogs` (the site, which
+ * delivers each page's words with its HTML).
  */
 
 /** The languages the journal is written in. French is the reference: every other one follows it. */
@@ -41,14 +37,25 @@ export type Locale = Lang | typeof PSEUDO;
 export const UI_NS = "ui";
 
 /** The French catalog is the reference: its shape types every key. */
-export type UiCatalog = typeof fr;
+export type UiCatalog = typeof frCore &
+  typeof frExplore &
+  typeof frMap &
+  typeof frRecipe &
+  typeof frStamps;
 
-/** Every catalog of the design system, by language — the pseudo-locale is derived from French. */
-export const uiResources: Record<Locale, UiCatalog> = {
-  fr,
-  en: en satisfies UiCatalog,
-  [PSEUDO]: pseudoDeep(fr),
-};
+/** The catalogs the app has handed over, by locale. */
+const registry = new Map<Locale, UiCatalog>();
+
+/**
+ * Hands the design system its words, for one locale or several — what every instance then gets
+ * (`addUiResources`), the French fallback and the pure logic (`uiT`) included. Importing
+ * `@atlas-gourmand/ui/catalogs` hands over all of them; a site that delivers each page's words with
+ * its HTML hands over the page's language only.
+ */
+export function registerUiCatalogs(catalogs: Partial<Record<Locale, UiCatalog>>): void {
+  for (const [lng, catalog] of Object.entries(catalogs))
+    if (catalog) registry.set(lng as Locale, catalog);
+}
 
 /** The real language behind a locale: the pseudo-locale is French. */
 export function langOf(locale: string | undefined): Lang {
@@ -88,11 +95,11 @@ function settlePlurals(i18n: I18n): void {
 }
 
 /**
- * Adds the design system's catalogs to an instance — once; the app's own namespaces untouched —
- * and settles its plurals to `_one`/`_other`.
+ * Adds the design system's catalogs handed over so far (`registerUiCatalogs`) to an instance —
+ * once each; the app's own namespaces untouched — and settles its plurals to `_one`/`_other`.
  */
 export function addUiResources(i18n: I18n): I18n {
-  for (const [lng, catalog] of Object.entries(uiResources))
+  for (const [lng, catalog] of registry)
     if (!i18n.hasResourceBundle(lng, UI_NS)) i18n.addResourceBundle(lng, UI_NS, catalog);
   settlePlurals(i18n);
   return i18n;
@@ -135,6 +142,8 @@ const pureInstances = new Map<Locale, I18n>();
 export function uiT(locale: Locale = "fr"): UiT {
   let i18n = pureInstances.get(locale);
   if (!i18n) pureInstances.set(locale, (i18n = createUiI18n(locale)));
+  // A locale handed over after the instance was made joins it now.
+  addUiResources(i18n);
   return i18n.t.bind(i18n) as unknown as UiT;
 }
 

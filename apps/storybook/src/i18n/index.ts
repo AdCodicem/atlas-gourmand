@@ -15,6 +15,8 @@ import {
 import { createInstance, type i18n as I18n } from "i18next";
 import { useTranslation } from "react-i18next";
 import { siteCatalogs } from "@atlas-gourmand/site/catalogs";
+// The design system's words in every locale: the mockup bundles them all.
+import "@atlas-gourmand/ui/catalogs";
 import frHome from "./locales/fr/home.json";
 import frRecipe from "./locales/fr/recipe.json";
 import frCook from "./locales/fr/cook.json";

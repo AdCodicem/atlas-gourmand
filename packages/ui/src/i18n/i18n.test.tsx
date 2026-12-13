@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import { BasketButton } from "../components/explore/BasketButton";
 import { scaleQty } from "../components/recipe/scaling";
 import { grammarOf } from "./grammar";
-import { createUiI18n, uiResources, uiT, type UiCatalog } from "./i18n";
+import { uiResources } from "../catalogs";
+import { createUiI18n, uiT, type UiCatalog } from "./i18n";
 import { isPseudo, PSEUDO, pseudoLocalize } from "./pseudo";
 
 describe("the design system's words", () => {

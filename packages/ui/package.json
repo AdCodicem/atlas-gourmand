@@ -6,10 +6,12 @@
   "exports": {
     ".": "./src/index.ts",
     "./country-maps": "./src/country-maps.ts",
-    "./world-map": "./src/world-map.ts"
+    "./world-map": "./src/world-map.ts",
+    "./catalogs": "./src/catalogs.ts"
   },
   "sideEffects": [
     "**/*.css",
+    "./src/catalogs.ts",
     "./src/country-maps.ts",
     "./src/world-map.ts"
   ],

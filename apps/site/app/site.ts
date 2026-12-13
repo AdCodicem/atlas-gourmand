@@ -1,4 +1,4 @@
-import { DEFAULT_LANG, LANGS, type Lang } from "./paths";
+import { DEFAULT_LANG, LANGS, type Lang } from "@atlas-gourmand/site/paths";
 
 /** The site's absolute origin, for canonical and alternate links and the structured data. */
 export const SITE_URL = (

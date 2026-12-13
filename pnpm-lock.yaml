@@ -224,6 +224,9 @@ importers:
 
   apps/site:
     dependencies:
+      '@atlas-gourmand/site':
+        specifier: workspace:*
+        version: link:../../packages/site
       '@atlas-gourmand/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens

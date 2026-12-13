@@ -9,6 +9,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@atlas-gourmand/site": "workspace:*",
     "@atlas-gourmand/tokens": "workspace:*",
     "@atlas-gourmand/ui": "workspace:*",
     "@react-router/node": "^8.5.3",
