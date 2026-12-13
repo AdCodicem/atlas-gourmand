@@ -42,7 +42,8 @@
 .headerBar {
   display: flex;
   align-items: center;
-  gap: 16px;
+  /* Tight on a phone: from 360 px, the mark, the name on one line and the three buttons fit. */
+  gap: 8px;
   min-height: var(--ag-header-h);
 }
 /* Skip link: the first stop of the keyboard, out of sight until it has the focus. */
@@ -95,23 +96,41 @@
   width: 100%;
   padding: 0;
 }
+/* The mark before the name and its tagline, as tall as the two lines together. */
 .brand {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 6px;
+  align-items: center;
   line-height: 1;
   min-width: 0;
   padding: 0;
   text-decoration: none;
 }
+.brandMark {
+  grid-row: span 2;
+  width: 28px;
+  height: 28px;
+}
 .brandName {
-  font: 600 20px var(--font-display);
+  font: 600 18px var(--font-display);
   color: var(--text-body);
 }
 .brandTag {
-  font: 14px var(--font-hand);
+  font: 13px var(--font-hand);
   color: var(--visa-red-text);
 }
 @media (min-width: 480px) {
+  .headerBar {
+    gap: 16px;
+  }
+  .brand {
+    column-gap: 10px;
+  }
+  .brandMark {
+    width: 40px;
+    height: 40px;
+  }
   .brandName {
     font-size: 22px;
   }

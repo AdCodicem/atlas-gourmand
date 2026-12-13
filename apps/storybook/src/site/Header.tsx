@@ -13,6 +13,7 @@ import {
 import { ShoppingBasket } from "lucide-react";
 import {
   BasketButton,
+  BrandMark,
   DEFAULT_DISPLAY,
   isFullyAccessible,
   LANGS,
@@ -164,6 +165,7 @@ export function Header({
           href={hrefFor("home")}
           onClick={leave}
         >
+          <BrandMark className={s.brandMark} />
           <span className={s.brandName}>Atlas Gourmand</span>
           <span className={s.brandTag}>{t("brand.tagline")}</span>
         </SiteLink>
