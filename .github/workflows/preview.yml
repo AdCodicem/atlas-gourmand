@@ -21,8 +21,10 @@ jobs:
     name: preview
     # Waits for the platform deployment, which gives the plan identity.
     if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.type != 'Bot' && vars.AZURE_PLAN_CLIENT_ID != ''
-    # One vCPU is enough to build the site; `ubuntu-slim` caps a job at 15 minutes.
-    runs-on: ubuntu-slim
+    # Installing and building the site on ubuntu-slim's one vCPU made this the
+    # longest check of a pull request: it runs on ubuntu-latest. Closing a
+    # preview builds nothing and stays on ubuntu-slim.
+    runs-on: ${{ github.event.action == 'closed' && 'ubuntu-slim' || 'ubuntu-latest' }}
     timeout-minutes: 15
     permissions:
       contents: read
