@@ -32,7 +32,7 @@ moderate and low. pnpm refuses a package that lost the trust evidence its
 earlier versions had (`trustPolicy: no-downgrade`), and NuGet's audit fails the
 .NET build on a vulnerable package.
 
-**Code.** Semgrep Community Edition runs on every pull request and every push
-to `main`, inside the `gate` check that every change needs: a finding of
+**Code.** Semgrep Community Edition runs on every pull request and before
+every deployment, inside the `gate` check that every change needs: a finding of
 warning or error severity that the change adds blocks it. A finding is
 dismissed only with a written reason next to the code (`nosemgrep` with why).
