@@ -24,7 +24,7 @@ import { RouterLink } from "./link";
 import { DISPLAY_SCRIPT } from "./display";
 import { BareFrame, Frame } from "./frame";
 import { ErrorPage, titled, usePageHandle } from "./page";
-import { wordsOf } from "./words.server";
+import { langOfRequest, wordsOf } from "./words.server";
 
 /**
  * The journal's icons, every page alike (`scripts/generate-icons.mjs` writes them into public/):
@@ -53,7 +53,7 @@ export const links: Route.LinksFunction = () => [
  * page's data, and the other language is never downloaded.
  */
 export function loader({ request }: Route.LoaderArgs) {
-  const lang = langOfPath(new URL(request.url).pathname);
+  const lang = langOfRequest(request);
   return { lang, words: wordsOf(lang) };
 }
 
@@ -122,7 +122,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
             <Outlet />
           </BareFrame>
         ) : (
-          <Frame route={route ?? HOME}>
+          <Frame route={route ?? HOME} active={route?.screen}>
             <Outlet />
           </Frame>
         )}

@@ -2,13 +2,15 @@ import type { MetaDescriptor } from "react-router";
 import { DEFAULT_LANG, hrefOf, LANGS, type Lang, type Route } from "@atlas-gourmand/site/paths";
 
 /**
- * The site's absolute origin, for the canonical and alternate links and the structured data:
- * `www`, which the apex redirects to (`infra/`). `VITE_SITE_URL` sets another.
+ * The origin a build writes, from `VITE_SITE_URL`: `www`, which the apex redirects to (`infra/`),
+ * unless it names another. An empty value is no origin — what `${{ vars.SITE_URL }}` gives a
+ * workflow when the variable is missing —, so the default stands rather than relative links.
  */
-export const SITE_URL = (import.meta.env?.VITE_SITE_URL ?? "https://www.atlas-gourmand.fr").replace(
-  /\/$/,
-  "",
-);
+export const originOf = (value: string | undefined) =>
+  (value || "https://www.atlas-gourmand.fr").replace(/\/$/, "");
+
+/** The site's absolute origin, for the canonical and alternate links and the structured data. */
+export const SITE_URL = originOf(import.meta.env?.VITE_SITE_URL);
 
 /**
  * Whether the site asks to be indexed: not until M03 publishes its recipes, which sets

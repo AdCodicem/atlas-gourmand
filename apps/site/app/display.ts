@@ -10,11 +10,15 @@ import {
 
 /*
  * « Affichage accessible » on the site: the header's switch turns the four settings on or off, the
- * device keeps them (the mockup's key), and the page wears them before its first paint. The
- * settings one by one, and keeping them on the account, arrive with the journal (M06).
+ * device keeps them, and the page wears them before its first paint. The settings one by one, and
+ * keeping them in the journal, arrive with M06 — which must read this key into the journal once,
+ * as the mockup reads it (`legacyJournal`), or a reader's setting is lost.
  */
 
-/** Where the device keeps the settings: `Partial<DisplayPrefs>` as JSON, the mockup's key. */
+/**
+ * Where the device keeps the settings: `Partial<DisplayPrefs>` as JSON, under the key the mockup
+ * used before its journal and still reads into it.
+ */
 export const DISPLAY_KEY = "atlas-gourmand:display";
 
 /**

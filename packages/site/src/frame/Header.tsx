@@ -148,14 +148,27 @@ export function Header({
   /** The field has served (a pick, Enter): it folds away, the focus goes with the navigation. */
   const doneSearching = () => setSearchMode("closed");
 
-  // The menu also closes on Escape, like the basket's drawer.
+  const header = useRef<HTMLElement>(null);
+  const drawer = useRef<HTMLDivElement>(null);
+  const burger = useRef<HTMLButtonElement>(null);
+  // The menu also closes on Escape, like the basket's drawer — the focus it held going back to the
+  // burger rather than to the page's top —, and on a press outside the header.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key !== "Escape") return;
+      if (drawer.current?.contains(document.activeElement)) burger.current?.focus();
+      setOpen(false);
+    };
+    const onPress = (e: PointerEvent) => {
+      if (!header.current?.contains(e.target as Node)) setOpen(false);
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPress);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPress);
+    };
   }, [open]);
 
   /** A tool beside the menu opened: the burger's menu and the search field fold away. */
@@ -170,7 +183,7 @@ export function Header({
     hrefIn(id === "encyclopedia" ? { screen: "encyclopedia" } : { screen: id }, lang);
 
   return (
-    <header className={s.header}>
+    <header ref={header} className={s.header}>
       <div className={`${s.container} ${s.headerBar}`}>
         {/* Real addresses; the active screen said by aria-current. */}
         <Brand current={active === "home"} onClick={leave} />
@@ -227,6 +240,7 @@ export function Header({
         {basket?.({ onOpen: () => setOpen(false) })}
         {journal?.({ onOpen: foldForTool })}
         <button
+          ref={burger}
           type="button"
           className={s.burger}
           aria-expanded={open}
@@ -238,7 +252,7 @@ export function Header({
         </button>
       </div>
       {open && (
-        <div id="ag-nav-drawer" className={s.drawer}>
+        <div ref={drawer} id="ag-nav-drawer" className={s.drawer}>
           {search && (
             <div className={`${s.container} ${s.drawerSearch}`} role="search">
               {search({ onDone: () => setOpen(false) })}

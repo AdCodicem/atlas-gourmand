@@ -1,5 +1,5 @@
 import { siteCatalogs } from "@atlas-gourmand/site/catalogs";
-import { LANGS, type Lang } from "@atlas-gourmand/site/paths";
+import { LANGS, langOfPath, type Lang } from "@atlas-gourmand/site/paths";
 import { uiResources } from "@atlas-gourmand/ui/catalogs";
 import type { Words } from "./i18n";
 import enLegal from "./locales/en/legal.json";
@@ -10,6 +10,16 @@ import frLegal from "./locales/fr/legal.json";
  * React Router refuses to let it reach the browser's bundle, so no catalog ever does — a page
  * carries its words in its HTML, a client navigation fetches them with the page's data.
  */
+
+/**
+ * The language of the page a loader runs for. The build runs it twice per page: for its HTML at
+ * the page's address (`/en/map`), for its data at the same address ending in `.data`, which a
+ * language's home writes in its first segment (`/en.data`): read without that suffix, or the
+ * English home's data would carry the French words.
+ */
+export function langOfRequest(request: Request): Lang {
+  return langOfPath(new URL(request.url).pathname.replace(/\.data$/, ""));
+}
 
 /** What every page says, in its language: the site's shared words and the design system's. */
 export function wordsOf(lang: Lang): Words {

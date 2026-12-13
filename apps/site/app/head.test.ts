@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { head, SITE_URL } from "./head";
+import { head, originOf, SITE_URL } from "./head";
 
 describe("head", () => {
   it("writes the title, the canonical link, the alternates and the robots directive", () => {
@@ -15,6 +15,12 @@ describe("head", () => {
 
   it("defaults to the www origin, and never ends it with a slash", () => {
     expect(SITE_URL).toBe("https://www.atlas-gourmand.fr");
+    expect(originOf("https://preview.example/")).toBe("https://preview.example");
+  });
+
+  it("keeps the default when the variable is empty, as a missing workflow variable leaves it", () => {
+    expect(originOf("")).toBe("https://www.atlas-gourmand.fr");
+    expect(originOf(undefined)).toBe("https://www.atlas-gourmand.fr");
   });
 
   it("adds the structured data when the page has some", () => {

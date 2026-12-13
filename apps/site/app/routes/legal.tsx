@@ -1,9 +1,8 @@
 import { useTranslation } from "react-i18next";
-import { langOfPath } from "@atlas-gourmand/site/paths";
 import type { Route } from "./+types/legal";
 import { head } from "../head";
 import { rootData, titled, type PageHandle } from "../page";
-import { legalCatalogs } from "../words.server";
+import { langOfRequest, legalCatalogs } from "../words.server";
 import s from "../page.module.css";
 
 /*
@@ -20,7 +19,7 @@ export const handle: PageHandle = { route };
 
 /** The page's own words, in its language only: the `legal` namespace joins the site's. */
 export function loader({ request }: Route.LoaderArgs) {
-  return { words: { legal: legalCatalogs[langOfPath(new URL(request.url).pathname)] } };
+  return { words: { legal: legalCatalogs[langOfRequest(request)] } };
 }
 
 export const meta: Route.MetaFunction = ({ matches, loaderData }) => {
