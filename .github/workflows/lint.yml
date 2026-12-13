@@ -1,20 +1,21 @@
 name: lint
 
-# Kept apart from ci.yml because it must also run when a pull request title is
-# edited, which would otherwise rerun every build. A merge waits for `gate`,
-# `pr-title` and `lint` (no ruleset on GitHub Free, ADR 0006): renaming a job
-# means updating CLAUDE.md.
+# The workflow lockfile and every pre-commit hook. Kept apart from ci.yml for
+# its push to main, and from pr-title.yml so that editing a pull request's title
+# or description reruns nothing here.
+# A merge waits for `lint` here, `pr-title` in pr-title.yml and `gate` in
+# ci.yml (no ruleset on GitHub Free, ADR 0006): renaming a job means updating
+# CLAUDE.md.
 #
 # Pull requests only: a merge to main is the squash of a pull request that ran
 # these checks. Except a push to main that changes the hooks or this file: it
 # builds the hooks once and saves them in main's cache, which every pull request
-# restores (a pull request's own cache serves only that pull request). Both jobs
-# run on `ubuntu-slim` (one vCPU, a third of the price of ubuntu-latest), and
-# they are kept to two because every job is billed by the started minute:
-# Actions minutes are counted on this private repository.
+# restores (a pull request's own cache serves only that pull request). One job,
+# on `ubuntu-slim` (one vCPU, a third of the price of ubuntu-latest), because
+# every job is billed by the started minute: Actions minutes are counted on this
+# private repository.
 on:
   pull_request:
-    types: [opened, edited, synchronize, reopened]
     branches: [main]
   push:
     branches: [main]
@@ -29,33 +30,6 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  pr-title:
-    name: pr-title
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-slim
-    timeout-minutes: 5
-    permissions:
-      pull-requests: read
-    steps:
-      # The title becomes the squash commit, and the squash commit decides the
-      # next version: it must be a Conventional Commit.
-      - uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6.1.4
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          types: |
-            feat
-            fix
-            perf
-            build
-            ci
-            chore
-            docs
-            refactor
-            revert
-            style
-            test
-
   # The workflow lockfile, then every pre-commit hook: the files' hygiene,
   # gitleaks, actionlint and zizmor, the same hooks a commit runs locally. One
   # job, each check running even when the one before it failed.
