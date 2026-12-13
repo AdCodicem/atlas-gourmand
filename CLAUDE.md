@@ -66,7 +66,7 @@ Each works on its own branch (`feat/recipe-<id>`, `feat/sheet-<id>`, `feat/label
 - Semgrep (`p/default`, ERROR and WARNING) runs inside `gate` in place of CodeQL: a finding that is not one is dismissed on its line with `nosemgrep: <rule id> -- <why>`, never by narrowing the rules.
 - No version and no `CHANGELOG.md` yet: releases (semantic-release) arrive with the deployment (M02).
 - Renovate updates every ecosystem (`renovate.json`, the account's shared preset) and merges non-majors itself; a major waits for a person who reads its notes. pnpm refuses a package that lost its trust evidence (`trustPolicy: no-downgrade` in `pnpm-workspace.yaml`): exclude one only with the reason, as for `semver@6.3.1`.
-- `pre-commit install` once per clone; CI runs every hook on every file.
+- `pre-commit install` once per clone (a cloud session's `.claude/hooks/session-start.sh` does it); CI runs every hook on every file, actionlint and zizmor included, so a commit checks what `lint.yml` checks.
 - Hosting (ADR 0006): production only, on Azure, deployed by dispatching `deploy.yml` from `main`; the identities, the resource group, the budget and Log Analytics come from the private platform repository `AdCodicem/infra`, never from `infra/` here, which holds only this site's resources (static web app, DNS zone); `docs/infrastructure.md` draws it. The OIDC identities trust `main` (deploy) and `pull_request` (what-if, previews): no secret in GitHub, only variables.
 - A decision that outlives a change is an ADR in `docs/adr/`; a changed decision is superseded by a new record, never edited.
 
