@@ -27,7 +27,7 @@ export function Frame({ route, children }: { route: Route; children: ReactNode }
       <SkipLink main={mainOf} />
       <Header active={route.screen} route={route} display={display} onDisplay={setDisplay} />
       <div className={s.page}>{children}</div>
-      <Footer />
+      <Footer legal />
     </div>
   );
 }
@@ -42,7 +42,7 @@ export function BareFrame({ children }: { children: ReactNode }) {
       <SkipLink main={mainOf} />
       <BareHeader />
       <div className={s.page}>{children}</div>
-      <Footer />
+      <Footer legal />
     </div>
   );
 }

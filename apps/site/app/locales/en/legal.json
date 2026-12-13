@@ -1,0 +1,19 @@
+{
+  "title": "Legal notice",
+  "lede": "Who publishes this journal, who hosts it, and what it keeps of you.",
+  "publisher": {
+    "title": "Publisher",
+    "text": "Atlas Gourmand is a personal journal, published by a private individual on a non-professional basis. As French law on confidence in the digital economy allows in that case, its publisher stays anonymous: the host below holds their contact details."
+  },
+  "host": {
+    "title": "Host",
+    "text": "The site is served by Azure Static Web Apps, a service of:",
+    "country": "Ireland",
+    "phone": "Phone: {{phone}}"
+  },
+  "device": {
+    "title": "What the site keeps",
+    "text": "The site asks you for nothing, doesn’t measure its audience, sets no cookie and calls no third-party service: even its fonts are served with it.",
+    "display": "It keeps one thing, on your device (in your browser’s local storage): your accessible display settings, to give them back on your next visit. They never leave your device; to erase them, clear this site’s data in your browser."
+  }
+}

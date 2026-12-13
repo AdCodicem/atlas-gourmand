@@ -477,6 +477,21 @@
   font: 13.5px var(--font-body);
   opacity: 0.5;
 }
+/* The legal notice, on the right before the copyright: small print, underlined like a link. */
+.footerLegal {
+  margin-left: auto;
+  font: 13.5px var(--font-body);
+  color: var(--text-on-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.footerLegal + .footerCopy {
+  margin-left: 0;
+}
+.footerLegal:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
 /* « Contraste renforcé »: the footer's small print reads at full ink. */
 @media (prefers-contrast: more) {
   .footerLine,

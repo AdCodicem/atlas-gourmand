@@ -22,7 +22,8 @@ export const DEFAULT_LANG: Lang = "fr";
 
 /**
  * A page of the site, as the router knows it. « shopping » has no menu entry: the shopping page is
- * reached from the basket's drawer; « cook », the cooking mode, from the recipe's « Je cuisine ».
+ * reached from the basket's drawer; « cook », the cooking mode, from the recipe's « Je cuisine »;
+ * « legal », the legal notice, from the footer.
  */
 export type ScreenId =
   | "home"
@@ -42,7 +43,8 @@ export type ScreenId =
   | "forgot"
   | "reset"
   | "signup"
-  | "shopping";
+  | "shopping"
+  | "legal";
 
 /** The encyclopedia's three catalogs. */
 export type EncyclopediaTab = "ingredients" | "utensils" | "gestures";
@@ -114,6 +116,7 @@ export const PATHS: Readonly<Record<Lang, PathWords>> = {
       reset: "connexion/nouveau-mot-de-passe",
       signup: "inscription",
       shopping: "courses",
+      legal: "mentions-legales",
     },
     label: "etiquettes",
     recipes: "recettes",
@@ -138,6 +141,7 @@ export const PATHS: Readonly<Record<Lang, PathWords>> = {
       reset: "sign-in/new-password",
       signup: "sign-up",
       shopping: "shopping",
+      legal: "legal-notice",
     },
     label: "labels",
     recipes: "recipes",

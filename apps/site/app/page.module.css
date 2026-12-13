@@ -31,3 +31,18 @@
 .other {
   margin-top: 40px;
 }
+/* The legal notice's sections: a heading, then running text. */
+.section {
+  max-width: 60ch;
+  margin-top: 32px;
+}
+.heading {
+  margin: 0;
+  font: 600 var(--text-h3) var(--font-display);
+}
+.text,
+.address {
+  margin: 8px 0 0;
+  font: 16px/1.6 var(--font-body);
+  font-style: normal;
+}

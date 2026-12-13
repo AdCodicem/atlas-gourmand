@@ -1,0 +1,28 @@
+import { describe, expect, it } from "vitest";
+import { head, SITE_URL } from "./head";
+
+describe("head", () => {
+  it("writes the title, the canonical link, the alternates and the robots directive", () => {
+    expect(head({ route: { screen: "map" }, lang: "en", title: "Map · Atlas Gourmand" })).toEqual([
+      { title: "Map · Atlas Gourmand" },
+      { tagName: "link", rel: "canonical", href: `${SITE_URL}/en/map` },
+      { tagName: "link", rel: "alternate", hrefLang: "fr", href: `${SITE_URL}/fr/carte` },
+      { tagName: "link", rel: "alternate", hrefLang: "en", href: `${SITE_URL}/en/map` },
+      { tagName: "link", rel: "alternate", hrefLang: "x-default", href: `${SITE_URL}/fr/carte` },
+      { name: "robots", content: "noindex" },
+    ]);
+  });
+
+  it("defaults to the www origin, and never ends it with a slash", () => {
+    expect(SITE_URL).toBe("https://www.atlas-gourmand.fr");
+  });
+
+  it("adds the structured data when the page has some", () => {
+    const jsonLd = { "@type": "WebSite", name: "Atlas Gourmand" };
+    const meta = head({ route: { screen: "home" }, lang: "fr", title: "Atlas Gourmand", jsonLd });
+    expect(meta.at(-1)).toEqual({ "script:ld+json": jsonLd });
+    expect(head({ route: { screen: "home" }, lang: "fr", title: "Atlas Gourmand" })).toHaveLength(
+      6,
+    );
+  });
+});

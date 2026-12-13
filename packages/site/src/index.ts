@@ -18,7 +18,7 @@ export {
   type HeaderSearchSlot,
   type HeaderToolSlot,
 } from "./frame/Header";
-export { Footer } from "./frame/Footer";
+export { Footer, type FooterProps } from "./frame/Footer";
 export { focusHeading, SkipLink } from "./frame/SkipLink";
 export { Icon, type IconComponent, type IconProps } from "./icons";
 

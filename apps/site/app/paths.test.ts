@@ -14,6 +14,8 @@ describe("paths", () => {
       "/en/encyclopedia",
       "/fr/conversions",
       "/en/conversions",
+      "/fr/mentions-legales",
+      "/en/legal-notice",
       "/404",
     ]);
   });

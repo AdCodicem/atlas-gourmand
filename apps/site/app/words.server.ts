@@ -2,6 +2,8 @@ import { siteCatalogs } from "@atlas-gourmand/site/catalogs";
 import { LANGS, type Lang } from "@atlas-gourmand/site/paths";
 import { uiResources } from "@atlas-gourmand/ui/catalogs";
 import type { Words } from "./i18n";
+import enLegal from "./locales/en/legal.json";
+import frLegal from "./locales/fr/legal.json";
 
 /*
  * The words a page is delivered with, read from the catalogs at build time. A `.server` module:
@@ -21,3 +23,6 @@ export function notFoundWords() {
     (typeof siteCatalogs)[Lang]["notFound"]
   >;
 }
+
+/** The legal notice's own words (the `legal` namespace), which only its page carries. */
+export const legalCatalogs: Readonly<Record<Lang, typeof frLegal>> = { fr: frLegal, en: enLegal };

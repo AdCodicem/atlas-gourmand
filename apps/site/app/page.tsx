@@ -7,6 +7,7 @@ import {
   type Route,
   type SiteCatalog,
 } from "@atlas-gourmand/site";
+import { head } from "./head";
 import s from "./page.module.css";
 
 /** What a route module says of its page (`export const handle`). */
@@ -45,13 +46,18 @@ export function rootData(matches: ReadonlyArray<{ id: string; loaderData?: unkno
   return matches.find((m) => m?.id === "root")?.loaderData as RootData;
 }
 
-/** A waiting page's `<head>`: its title, and no indexing whatever the site says. */
+/** A waiting page's `<head>`: its title, its links, and no indexing whatever the site says. */
 export function waitingMeta(
   screen: WaitingScreen,
   matches: Parameters<typeof rootData>[0],
 ): MetaDescriptor[] {
-  const { words } = rootData(matches);
-  return [{ title: titled(words.site.menu[screen]) }, { name: "robots", content: "noindex" }];
+  const { lang, words } = rootData(matches);
+  return head({
+    route: { screen } as Route,
+    lang,
+    title: titled(words.site.menu[screen]),
+    indexable: false,
+  });
 }
 
 /**
