@@ -79,11 +79,15 @@ jobs:
           PREVIEW: pr${{ github.event.pull_request.number }}
         # Azure names the environment without the hyphen: deploy and close both
         # use `prN`. Listing fails loudly; only a preview that was never deployed
-        # (a bot's pull request) is skipped.
+        # (a bot's pull request) is skipped. The deletion is sent without waiting:
+        # `az staticwebapp environment delete` polls an operation status at the
+        # subscription's scope, which the plan identity can't read.
         run: |
           names=$(az staticwebapp environment list --name "$STATIC_WEB_APP" --resource-group "$RESOURCE_GROUP" --query "[].[name, buildId]" --output tsv)
           if tr '\t' '\n' <<< "$names" | grep -qx "$PREVIEW"; then
-            az staticwebapp environment delete --name "$STATIC_WEB_APP" --resource-group "$RESOURCE_GROUP" --environment-name "$PREVIEW" --yes
+            site=$(az staticwebapp show --name "$STATIC_WEB_APP" --resource-group "$RESOURCE_GROUP" --query id --output tsv)
+            az rest --method delete --url "$site/builds/$PREVIEW?api-version=2024-04-01"
+            echo "Preview $PREVIEW deletion requested."
           else
             echo "No preview $PREVIEW to close."
           fi
