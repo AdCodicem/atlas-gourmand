@@ -25,11 +25,12 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Format, lint, type check, test and build: one install of the workspace.
+  # Format, lint, type check, test and build: one install of the workspace, on
+  # one vCPU (`ubuntu-slim`, a third of the price per minute of ubuntu-latest).
   node:
     name: node
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    runs-on: ubuntu-slim
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -57,16 +58,6 @@ jobs:
             node_modules/.cache/tsc
           key: node-checks-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.run_id }}
           restore-keys: node-checks-${{ hashFiles('pnpm-lock.yaml') }}-
-      # The tests run beside format, lint and type check, which use one CPU of
-      # the runner's two; the Test step waits for them and prints their output.
-      - name: Start the tests
-        if: ${{ steps.install.outcome == 'success' }}
-        run: |
-          {
-            status=0
-            pnpm run test > "$RUNNER_TEMP/test.log" 2>&1 || status=$?
-            echo "$status" > "$RUNNER_TEMP/test.exit"
-          } > /dev/null 2>&1 &
       - name: Format
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm run format:check
@@ -79,10 +70,7 @@ jobs:
       # packages/ui, the content tests of apps/storybook, apps/site.
       - name: Test
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: |
-          while [ ! -f "$RUNNER_TEMP/test.exit" ]; do sleep 1; done
-          cat "$RUNNER_TEMP/test.log"
-          exit "$(cat "$RUNNER_TEMP/test.exit")"
+        run: pnpm run test
       # The same prerendered build a deployment will run; it will build again from
       # the released commit, so nothing built for a pull request is ever deployed.
       - name: Build
