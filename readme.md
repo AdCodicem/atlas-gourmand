@@ -4,7 +4,7 @@ A world-cuisine recipe site, designed as an **explorer's travel journal**: cream
 
 **Sources**: none — created from scratch (conversational brief, no mockup provided).
 
-**Logo**: a compass rose whose four points are a spoon (north, in vermilion — the red north of a compass), a fork, a knife and chopsticks, in ink (`--ink-900`) and vermilion (`--visa-red`), sketched with Gemini and then vectorized. It stands before the name "Atlas Gourmand", set in Lora 600. Two drawings of it: the full logo with its graduated dial (`apps/site/brand/logo.svg`, read from 96 px up: the touch icon, the manifest) and the reduced mark (`BrandMark`, from 16 to 64 px: the header, the favicon), which leaves the dial out and fills the star's points. Never redraw, recolor or tilt it, and never set it on a stamp.
+**Logo**: a compass rose whose four points are a spoon (north, in vermilion — the red north of a compass), a fork, a knife and chopsticks, in ink (`--ink-900`) and vermilion (`--visa-red`), sketched with Gemini and then vectorized. It stands before the name "Atlas Gourmand", set in Lora 600. Two drawings of it: the full logo with its graduated dial (`apps/site/brand/logo.svg`, read from 96 px up: the touch icon, the manifest) and the reduced mark (`BrandMark`, from 16 to 64 px: the header, the favicon), which keeps only the dial's outer circle, drawn heavier, and fills the star's points. Never redraw, recolor or tilt it, and never set it on a stamp.
 
 ## Develop
 

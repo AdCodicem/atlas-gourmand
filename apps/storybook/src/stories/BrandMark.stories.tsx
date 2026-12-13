@@ -12,7 +12,8 @@ const meta: Meta<typeof BrandMark> = {
           "The journal's mark: a compass rose whose four points are a spoon (north, in vermilion — " +
           "the red north of a compass), a fork, a knife and chopsticks. It stands before the name, " +
           "set in Lora 600: the name carries the words, the mark is decorative (`aria-hidden`).\n\n" +
-          "This is the **reduced** drawing, made to read from 16 to 64 px — the header, the favicon. " +
+          "This is the **reduced** drawing, made to read from 16 to 64 px — the header, the favicon: " +
+          "of the dial only the outer circle is left, drawn heavier, and the star's points are filled. " +
           "The full logo, with its graduated dial, is `apps/site/brand/logo.svg`, read from 96 px up " +
           "(the touch icon, the manifest's icons). Both were vectorized from the same sketch.\n\n" +
           "`size` is a number of px or a CSS length, `1em` by default (the size of the text beside " +
