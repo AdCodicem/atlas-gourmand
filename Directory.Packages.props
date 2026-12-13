@@ -54,6 +54,6 @@
   </ItemGroup>
   <ItemGroup Label="Advisories">
     <!-- Transitive, pinned past GHSA-jhxf-6qff-p2jg (high), which fails restore on NU1903. -->
-    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
   </ItemGroup>
 </Project>
