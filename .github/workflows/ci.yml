@@ -89,8 +89,15 @@ jobs:
       # The same prerendered build a deployment will run; it will build again from
       # the released commit, so nothing built for a pull request is ever deployed.
       - name: Build
+        id: build
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm run build
+      # The built HTML as a crawler and the host read it: language, title,
+      # canonical, alternates, robots, JSON-LD, links, staticwebapp.config.json,
+      # no catalog in the bundle.
+      - name: Built pages
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: pnpm run test:build
 
   # Integration tests start PostgreSQL with Testcontainers: Docker, so
   # ubuntu-latest.

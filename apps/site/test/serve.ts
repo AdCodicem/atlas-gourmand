@@ -1,0 +1,73 @@
+import { readFile, stat } from "node:fs/promises";
+import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import { extname, join } from "node:path";
+
+/*
+ * The built site served as Azure Static Web Apps serves it, from its own
+ * `staticwebapp.config.json`: the redirect routes, `trailingSlash: "never"` (an address with a
+ * trailing slash, or a folder's `index.html`, answers a 301 to the one without), a folder's
+ * `index.html`, the 404 page, the MIME types. Only what the site's config uses — the SWA CLI's
+ * emulator doesn't apply `trailingSlash`.
+ */
+
+interface SwaConfig {
+  trailingSlash?: "never";
+  routes?: { route: string; redirect?: string; statusCode?: number }[];
+  responseOverrides?: Record<string, { rewrite?: string }>;
+  mimeTypes?: Record<string, string>;
+}
+
+const TYPES: Record<string, string> = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript",
+  ".css": "text/css",
+  ".json": "application/json",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".ico": "image/x-icon",
+  ".webmanifest": "application/manifest+json",
+  ".woff2": "font/woff2",
+  ".woff": "font/woff",
+};
+
+async function fileAt(path: string): Promise<string | undefined> {
+  const found = await stat(path).catch(() => undefined);
+  if (found?.isFile()) return path;
+  if (found?.isDirectory()) return fileAt(join(path, "index.html"));
+  return undefined;
+}
+
+/** Serves `root` on a free local port; resolves with its origin and the server to close. */
+export async function serveBuild(root: string): Promise<{ origin: string; server: Server }> {
+  const config = JSON.parse(
+    await readFile(join(root, "staticwebapp.config.json"), "utf8"),
+  ) as SwaConfig;
+  const types = { ...TYPES, ...config.mimeTypes };
+  const server = createServer((req, res) => {
+    void (async () => {
+      const path = decodeURIComponent(new URL(req.url ?? "/", "http://localhost").pathname);
+      const route = config.routes?.find((r) => r.route === path && r.redirect);
+      if (route?.redirect) {
+        res.writeHead(route.statusCode ?? 302, { location: route.redirect }).end();
+        return;
+      }
+      if (config.trailingSlash === "never" && path !== "/" && /\/(index\.html)?$/.test(path)) {
+        res.writeHead(301, { location: path.replace(/\/(index\.html)?$/, "") }).end();
+        return;
+      }
+      const file = await fileAt(join(root, path));
+      if (file) {
+        res.writeHead(200, { "content-type": types[extname(file)] ?? "application/octet-stream" });
+        res.end(await readFile(file));
+        return;
+      }
+      const notFound = config.responseOverrides?.["404"]?.rewrite;
+      res.writeHead(404, { "content-type": TYPES[".html"] });
+      res.end(notFound ? await readFile(join(root, notFound)) : "");
+    })();
+  });
+  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+  const { port } = server.address() as AddressInfo;
+  return { origin: `http://127.0.0.1:${port}`, server };
+}

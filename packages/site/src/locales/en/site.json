@@ -28,7 +28,8 @@
   },
   "skipLink": "Skip to content",
   "footer": {
-    "line": "Every recipe is a visa to somewhere else."
+    "line": "Every recipe is a visa to somewhere else.",
+    "legal": "Legal notice"
   },
   "titles": {
     "home": "A journal of world recipes",

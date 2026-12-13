@@ -1,0 +1,19 @@
+{
+  "title": "Mentions légales",
+  "lede": "Qui publie ce carnet, qui l'héberge, et ce qu'il garde de toi.",
+  "publisher": {
+    "title": "Éditeur",
+    "text": "Atlas Gourmand est un carnet personnel, publié par un particulier à titre non professionnel. Comme la loi pour la confiance dans l'économie numérique le permet dans ce cas, son éditeur garde l'anonymat : l'hébergeur ci-dessous détient ses coordonnées."
+  },
+  "host": {
+    "title": "Hébergeur",
+    "text": "Le site est servi par Azure Static Web Apps, un service de :",
+    "country": "Irlande",
+    "phone": "Téléphone : {{phone}}"
+  },
+  "device": {
+    "title": "Ce que le site garde",
+    "text": "Le site ne te demande rien, ne mesure pas son audience, ne dépose aucun cookie et n'appelle aucun service tiers : même ses polices de caractères sont servies avec lui.",
+    "display": "Il garde une seule chose, sur ton appareil (dans le stockage local de ton navigateur) : tes réglages d'affichage accessible, pour te les rendre à ta prochaine visite. Ils ne quittent jamais ton appareil ; pour les effacer, efface les données de ce site dans ton navigateur."
+  }
+}

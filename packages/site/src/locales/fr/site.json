@@ -28,7 +28,8 @@
   },
   "skipLink": "Aller au contenu",
   "footer": {
-    "line": "Chaque recette est un visa pour ailleurs."
+    "line": "Chaque recette est un visa pour ailleurs.",
+    "legal": "Mentions légales"
   },
   "titles": {
     "home": "Carnet de recettes du monde",

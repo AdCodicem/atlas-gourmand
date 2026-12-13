@@ -20,6 +20,8 @@ export const PAGES = [
   { route: { screen: "explore" }, file: "routes/explore.tsx" },
   { route: { screen: "encyclopedia" }, file: "routes/encyclopedia.tsx" },
   { route: { screen: "convert" }, file: "routes/conversions.tsx" },
+  // Linked from the footer.
+  { route: { screen: "legal" }, file: "routes/legal.tsx" },
 ] as const satisfies readonly Page[];
 
 /**

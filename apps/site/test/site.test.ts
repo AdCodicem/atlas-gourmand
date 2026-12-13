@@ -1,0 +1,303 @@
+import type { Server } from "node:http";
+import { join } from "node:path";
+import axe from "axe-core";
+import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { hrefOf, LANGS } from "@atlas-gourmand/site/paths";
+import { DISPLAY_KEY } from "../app/display";
+import { NOT_FOUND_PATH, PAGES } from "../app/paths";
+import { serveBuild } from "./serve";
+
+/*
+ * `pnpm test:site` — the built site in Chromium, served as the host serves it (`serve.ts`), before
+ * pushing a change to the frame: every page hydrates without an error or a React warning, axe
+ * passes in both displays, the keyboard routes hold (skip link, burger menu, language menu, display
+ * switch), a client navigation moves the focus and the title, the display is on <html> before
+ * the next page paints, and no request leaves the site — Google Fonts least of all.
+ *
+ * Playwright's Chromium (`pnpm --filter atlas-gourmand-site exec playwright install chromium`), or
+ * another one named by CHROMIUM_PATH.
+ */
+
+const BUILD = join(import.meta.dirname, "../build/client");
+const WIDE = { width: 1280, height: 800 };
+const PHONE = { width: 375, height: 800 };
+const ACCESSIBLE = JSON.stringify({
+  highContrast: true,
+  plainPaper: true,
+  reducedMotion: true,
+  readableHand: true,
+});
+const DISPLAY_ATTRS = ["data-contrast", "data-textures", "data-motion", "data-hand"];
+
+const PATHS = PAGES.flatMap(({ route }) => LANGS.map((lang) => hrefOf(route, lang)));
+
+let origin: string;
+let server: Server;
+let browser: Browser;
+/** Every request that left the site, whatever the test. */
+const away: string[] = [];
+
+beforeAll(async () => {
+  ({ origin, server } = await serveBuild(BUILD));
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+});
+
+afterAll(async () => {
+  await browser?.close();
+  server?.close();
+});
+
+interface Opened {
+  page: Page;
+  /** Console errors and warnings, page errors */
+  problems: string[];
+  status: number | undefined;
+}
+
+/**
+ * Opens a page in a fresh context — the accessible display already kept on the device when
+ * asked — and waits for it to hydrate.
+ */
+async function open(
+  path: string,
+  {
+    viewport = WIDE,
+    accessible = false,
+  }: { viewport?: BrowserContextOptions["viewport"]; accessible?: boolean } = {},
+): Promise<Opened> {
+  const context = await browser.newContext({ viewport, reducedMotion: "reduce" });
+  await context.addInitScript(
+    ([key, value, attrs]) => {
+      if (value && !sessionStorage.getItem("seeded")) {
+        localStorage.setItem(key, value);
+        sessionStorage.setItem("seeded", "1");
+      }
+      // What <html> wears when <body> arrives: nothing is painted before it.
+      new MutationObserver((_, observer) => {
+        if (!document.body) return;
+        (window as unknown as { atBody: (string | null)[] }).atBody = attrs.map((a) =>
+          document.documentElement.getAttribute(a),
+        );
+        observer.disconnect();
+      }).observe(document, { childList: true, subtree: true });
+    },
+    [DISPLAY_KEY, accessible ? ACCESSIBLE : "", DISPLAY_ATTRS] as const,
+  );
+  const page = await context.newPage();
+  const problems: string[] = [];
+  page.on("console", (m) => {
+    if (m.type() === "error" || m.type() === "warning") problems.push(m.text());
+  });
+  page.on("pageerror", (e) => problems.push(e.message));
+  page.on("request", (r) => {
+    if (!r.url().startsWith(origin) && !r.url().startsWith("data:")) away.push(r.url());
+  });
+  const response = await page.goto(origin + path, { waitUntil: "networkidle" });
+  await settled(page);
+  return { page, problems, status: response?.status() };
+}
+
+/** Two frames later: hydration and its effects are done. */
+const settled = (page: Page) =>
+  page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  );
+
+/** The element that has the focus, by its tag and its text. */
+const focused = (page: Page) =>
+  page.evaluate(() => {
+    const el = document.activeElement;
+    return `${el?.tagName.toLowerCase()}:${el?.textContent?.trim() ?? ""}`;
+  });
+
+const displayAttrs = (page: Page) =>
+  page.evaluate(
+    (attrs) => attrs.map((a) => document.documentElement.getAttribute(a)),
+    DISPLAY_ATTRS,
+  );
+
+/** axe's violations on the page, the stories' rules: contrast fails only in the accessible display. */
+async function violations(page: Page, accessible: boolean) {
+  await page.addScriptTag({ content: axe.source });
+  return page.evaluate(async (accessible) => {
+    const { violations } = await window.axe.run(document, {
+      rules: accessible
+        ? { "color-contrast-enhanced": { enabled: true } }
+        : { "color-contrast": { enabled: false } },
+    });
+    return violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+  }, accessible);
+}
+
+declare global {
+  interface Window {
+    axe: typeof axe;
+  }
+}
+
+describe.each(PATHS)("%s", (path) => {
+  it("hydrates without an error or a React warning", async () => {
+    const { page, problems, status } = await open(path);
+    expect(status).toBe(200);
+    expect(problems).toEqual([]);
+    await page.context().close();
+  });
+
+  it.each([false, true])("passes axe, accessible display %s", async (accessible) => {
+    const { page } = await open(path, { accessible });
+    expect(await violations(page, accessible)).toEqual([]);
+    await page.context().close();
+  });
+});
+
+describe("the 404 page", () => {
+  it("answers an unknown address, runs no bundle and passes axe in both displays", async () => {
+    for (const accessible of [false, true]) {
+      const { page, problems, status } = await open("/nulle-part", { accessible });
+      expect(status).toBe(404);
+      // The only message: the browser's own, for the page's 404 status.
+      expect(problems.filter((p) => !p.includes("404"))).toEqual([]);
+      expect(await page.locator("script[src]").count()).toBe(0);
+      expect(await displayAttrs(page)).toEqual(
+        accessible ? ["more", "off", "reduce", "off"] : [null, null, null, null],
+      );
+      expect(await violations(page, accessible)).toEqual([]);
+      await page.context().close();
+    }
+  });
+
+  it("is also what the host serves at its own address", async () => {
+    const { page, status } = await open(NOT_FOUND_PATH);
+    expect(status).toBe(200);
+    await page.context().close();
+  });
+});
+
+describe("the keyboard", () => {
+  it("skips to the page's heading first", async () => {
+    const { page } = await open("/fr/carte");
+    await page.keyboard.press("Tab");
+    expect(await focused(page)).toBe("a:Aller au contenu");
+    await page.keyboard.press("Enter");
+    expect(await focused(page)).toBe("h1:Carte");
+    await page.context().close();
+  });
+
+  it("opens the burger menu, folds it with Escape, and follows its languages", async () => {
+    const { page } = await open("/fr/explorer", { viewport: PHONE });
+    const burger = page.getByRole("button", { name: "Ouvrir le menu" });
+    await burger.focus();
+    await page.keyboard.press("Enter");
+    await expect.poll(() => page.locator("#ag-nav-drawer").isVisible()).toBe(true);
+    await page.keyboard.press("Escape");
+    expect(await page.locator("#ag-nav-drawer").count()).toBe(0);
+    await page.keyboard.press("Enter");
+    await page
+      .locator("#ag-nav-drawer")
+      .getByRole("button", { name: /^Langue/ })
+      .focus();
+    await page.keyboard.press("Enter");
+    await page.locator("#ag-nav-drawer").getByRole("link", { name: "English" }).focus();
+    await page.keyboard.press("Enter");
+    await page.waitForURL(`${origin}/en/explore`);
+    await expect.poll(() => focused(page)).toBe("h1:Explore");
+    expect(await page.title()).toBe("Explore · Atlas Gourmand");
+    expect(await page.locator("#ag-nav-drawer").count()).toBe(0);
+    await page.context().close();
+  });
+
+  it("opens the language menu, folds it with Escape back on its button, and follows it", async () => {
+    const { page } = await open("/fr/carte");
+    const toggle = page.getByRole("button", { name: /^FR, langue/ });
+    await toggle.focus();
+    await page.keyboard.press("Enter");
+    const english = page.getByRole("link", { name: "English" });
+    await expect.poll(() => english.isVisible()).toBe(true);
+    await page.keyboard.press("Escape");
+    expect(await english.isVisible()).toBe(false);
+    expect(await focused(page)).toBe("button:FR");
+    await page.keyboard.press("Enter");
+    await english.focus();
+    await page.keyboard.press("Enter");
+    await page.waitForURL(`${origin}/en/map`);
+    await expect.poll(() => focused(page)).toBe("h1:Map");
+    expect(await page.evaluate(() => document.documentElement.lang)).toBe("en");
+    expect(await page.title()).toBe("Map · Atlas Gourmand");
+    await page.context().close();
+  });
+
+  it("turns the accessible display on and off, and the device keeps it", async () => {
+    const { page } = await open("/fr");
+    const toggle = page.locator("header button[aria-pressed]");
+    await toggle.focus();
+    await page.keyboard.press("Enter");
+    expect(await toggle.getAttribute("aria-pressed")).toBe("true");
+    expect(await displayAttrs(page)).toEqual(["more", "off", "reduce", "off"]);
+    expect(
+      JSON.parse((await page.evaluate((k) => localStorage.getItem(k), DISPLAY_KEY)) ?? ""),
+    ).toEqual(JSON.parse(ACCESSIBLE));
+    await page.keyboard.press("Space");
+    expect(await toggle.getAttribute("aria-pressed")).toBe("false");
+    expect(await displayAttrs(page)).toEqual([null, null, null, null]);
+    await page.context().close();
+  });
+});
+
+describe("a client navigation", () => {
+  it("moves the focus to the new page's heading and says its title", async () => {
+    const { page, problems } = await open("/fr");
+    await page
+      .getByRole("navigation", { name: "Menu principal" })
+      .getByRole("link", { name: "Carte" })
+      .click();
+    await page.waitForURL(`${origin}/fr/carte`);
+    await expect.poll(() => focused(page)).toBe("h1:Carte");
+    expect(await page.title()).toBe("Carte · Atlas Gourmand");
+    await page.getByRole("link", { name: "Mentions légales" }).click();
+    await page.waitForURL(`${origin}/fr/mentions-legales`);
+    await expect.poll(() => focused(page)).toBe("h1:Mentions légales");
+    expect(await page.title()).toBe("Mentions légales · Atlas Gourmand");
+    expect(problems).toEqual([]);
+    await page.context().close();
+  });
+
+  it("shows an address the site doesn't serve inside the frame, in the page's language", async () => {
+    const { page } = await open("/en/map");
+    await page.evaluate(() =>
+      (
+        window as unknown as { __reactRouterDataRouter: { navigate: (to: string) => void } }
+      ).__reactRouterDataRouter.navigate("/en/nowhere"),
+    );
+    await expect.poll(() => focused(page)).toBe("h1:Page not found");
+    expect(await page.title()).toBe("Page not found · Atlas Gourmand");
+    expect(await page.locator("header nav").count()).toBe(1);
+    await page.context().close();
+  });
+});
+
+describe("the accessible display", () => {
+  it("is on <html> before the next page paints, and survives the navigations", async () => {
+    const { page } = await open("/fr", { accessible: true });
+    const atBody = () => page.evaluate(() => (window as unknown as { atBody: unknown }).atBody);
+    expect(await atBody()).toEqual(["more", "off", "reduce", "off"]);
+    expect(await page.locator("header button[aria-pressed]").getAttribute("aria-pressed")).toBe(
+      "true",
+    );
+    await page.goto(`${origin}/en/explore`, { waitUntil: "networkidle" });
+    expect(await atBody()).toEqual(["more", "off", "reduce", "off"]);
+    await page
+      .getByRole("navigation", { name: "Main menu" })
+      .getByRole("link", { name: "Map" })
+      .click();
+    await page.waitForURL(`${origin}/en/map`);
+    expect(await displayAttrs(page)).toEqual(["more", "off", "reduce", "off"]);
+    await page.context().close();
+  });
+});
+
+describe("the requests", () => {
+  it("never leave the site: no Google Fonts, nothing else", () => {
+    expect(away).toEqual([]);
+  });
+});
