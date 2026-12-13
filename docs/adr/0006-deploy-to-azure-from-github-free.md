@@ -4,7 +4,8 @@ Date: 2026-12-11
 
 ## Status
 
-Accepted. Supersedes [ADR 0004](0004-azure-hosting-deferred-on-the-free-plan.md).
+Accepted. Supersedes [ADR 0004](0004-azure-hosting-deferred-on-the-free-plan.md). Amended by
+[ADR 0009](0009-keep-the-build-out-of-the-jobs-that-can-deploy.md).
 
 ## Context
 

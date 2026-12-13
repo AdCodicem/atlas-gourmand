@@ -1,0 +1,114 @@
+# Builds the site, then deploys it to one environment of the static web app: a
+# pull request's preview (preview.yml) or production (deploy.yml). Two jobs, so
+# that the code the build runs never shares a job with an Azure identity
+# (ADR 0009): `build` installs the workspace and builds it with no OIDC token to
+# mint, `deploy` holds `id-token: write` and runs nothing of the repository's or
+# of its dependencies, only the built files, pinned actions and a deploy client
+# pinned by its checksum.
+name: site
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: The static web app's environment, `production` or a preview's name (`prN`)
+        type: string
+        required: true
+      client-id:
+        description: The identity that reads the deployment token (deploy for production, plan for a preview, ADR 0006)
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  # Installing and building the site on ubuntu-slim's one vCPU made the preview
+  # the longest check of a pull request: it runs on ubuntu-latest.
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      # No cache: a poisoned cache must never reach a deployment.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Build
+        env:
+          VITE_SITE_URL: ${{ vars.SITE_URL }}
+        run: pnpm run build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: apps/site/build/client
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    name: deploy
+    needs: build
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+    env:
+      # StaticSitesClient, the static web app's own deploy client: what the Static
+      # Web Apps CLI downloads and runs, here pinned by build and checksum instead
+      # of fetched at run time. To update it, take the `stable` entry's linux-x64
+      # URL and sha of https://aka.ms/swalocaldeploy.
+      CLIENT_URL: https://swalocaldeployv2-bndtgugjgqc3dhdx.b01.azurefd.net/downloads/a58ffd5ddfced557500b295844f2490acc313951/linux/StaticSitesClient
+      CLIENT_SHA256: 0a3c8166b05fa427ed57386d9ba3d82d4f3f3e4f66fabc26c1f934fa705458fa
+    # Nothing is fetched once the job is logged into Azure: the client and the
+    # built files first, then the login, then the deployment.
+    steps:
+      - name: Download the deploy client
+        run: |
+          curl --fail --silent --show-error --location --proto '=https' --output "$RUNNER_TEMP/StaticSitesClient" "$CLIENT_URL"
+          echo "$CLIENT_SHA256  $RUNNER_TEMP/StaticSitesClient" | sha256sum --check --strict
+          chmod +x "$RUNNER_TEMP/StaticSitesClient"
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: site
+
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ inputs.client-id }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # The deployment token is read at run time, masked, and never leaves this
+      # step: nothing is stored in GitHub, no other step sees it. The client takes
+      # the variables the Static Web Apps CLI 2.1.0 gave it; production is the
+      # environment it deploys to when none is named.
+      - name: Deploy
+        env:
+          RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          STATIC_WEB_APP: ${{ vars.AZURE_STATIC_WEB_APP }}
+          TARGET: ${{ inputs.environment }}
+        run: |
+          token=$(az staticwebapp secrets list --name "$STATIC_WEB_APP" --resource-group "$RESOURCE_GROUP" --query properties.apiKey --output tsv)
+          echo "::add-mask::$token"
+          if [ "$TARGET" != production ]; then
+            export DEPLOYMENT_ENVIRONMENT="$TARGET"
+          fi
+          DEPLOYMENT_TOKEN="$token" \
+            DEPLOYMENT_ACTION=upload \
+            DEPLOYMENT_PROVIDER=SwaCli \
+            SWA_CLI_VERSION=2.1.0 \
+            REPOSITORY_BASE="$GITHUB_WORKSPACE" \
+            APP_LOCATION="$GITHUB_WORKSPACE/site" \
+            CONFIG_FILE_LOCATION="$GITHUB_WORKSPACE/site" \
+            SKIP_APP_BUILD=true \
+            SKIP_API_BUILD=true \
+            VERBOSE=false \
+            "$RUNNER_TEMP/StaticSitesClient"
