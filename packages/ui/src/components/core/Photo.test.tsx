@@ -203,8 +203,9 @@ describe("Photo", () => {
       expect(edgePoints(clip, "left").length).toBeGreaterThan(40);
       // Clean sides only set their end corner.
       expect(edgePoints(clip, "top")).toEqual([[100, 0]]);
-      expect(clip).toContain("calc(100% - 0px) 100%");
-      expect(clip).toContain("0% calc(100% - 0px)");
+      // jsdom 31 serializes `calc(100% - 0px)` as `calc(100% + 0px)`: both are the corner.
+      expect(clip).toMatch(/calc\(100% [-+] 0px\) 100%/);
+      expect(clip).toMatch(/0% calc\(100% [-+] 0px\)/);
     });
 
     it("leaves the fringe between the two tears: the ink comes away further in than the paper", () => {
