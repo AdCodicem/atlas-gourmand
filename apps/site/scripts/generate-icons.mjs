@@ -1,6 +1,6 @@
-// Generates the site's icons into public/ from two drawings of the journal's mark:
-// - the favicon's (brand/favicon-mark.svg: the reduced drawing at its own weight, not thickened
-//   like BrandMark's): favicon.svg and favicon.ico (16, 32, 48), on a rounded tile of page paper;
+// Generates the site's icons into public/ from the journal's two drawings of its mark:
+// - the reduced mark (packages/ui, core/brandMark.json — BrandMark's own data), read from 16 to
+//   64 px: favicon.svg and favicon.ico (16, 32, 48), on a rounded tile of page paper;
 // - the full logo (brand/logo.svg), read from 96 px up: apple-touch-icon.png (180, a full square:
 //   iOS rounds its own corners), icon-192.png and icon-512.png (the manifest's `any`, a rounded
 //   tile), icon-maskable-512.png (a full square, the drawing inside the 80 % safe circle).
@@ -15,8 +15,15 @@ import { chromium } from "playwright";
 const here = dirname(fileURLToPath(import.meta.url));
 const out = join(here, "../public");
 const PAPER = "#f5eedd"; // --paper-1, the page
+const INK = "#2b2620"; // --ink-900
+const ACCENT = "#a64734"; // --visa-red
 
-const mark = readFileSync(join(here, "../brand/favicon-mark.svg"), "utf8");
+const mark = JSON.parse(
+  readFileSync(
+    new URL("./components/core/brandMark.json", import.meta.resolve("@atlas-gourmand/ui")),
+    "utf8",
+  ),
+);
 const logo = readFileSync(join(here, "../brand/logo.svg"), "utf8");
 
 /** A drawing's viewBox and inner markup, to nest it in a tile. */
@@ -26,12 +33,16 @@ function parts(svg) {
     .replace(/^[\s\S]*?<svg[^>]*>/, "")
     .replace(/<\/svg>\s*$/, "")
     .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/>\s+</g, "><")
     .trim();
   return { viewBox, body };
 }
 
-const reduced = parts(mark);
+const reduced = {
+  viewBox: mark.viewBox,
+  body:
+    `<path fill="${INK}" fill-rule="evenodd" d="${mark.ink}"/>` +
+    `<path fill="${ACCENT}" d="${mark.accent}"/>`,
+};
 const full = parts(logo);
 
 /** The drawing on a 64 grid: `inset` units of paper around it, the tile rounded by `radius`. */
