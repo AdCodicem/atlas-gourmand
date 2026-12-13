@@ -48,6 +48,9 @@ export async function saveLabelImage(
   const muted = token("--ink-700", "#4c4335");
   const accent = token("--visa-red-text", "#a8432f");
   const labelInk = token(INK_TOKEN[label.ink] ?? "--visa-red", "#b0472f");
+  // The journal's faces, as the tokens name them (with every script behind them)
+  const display = token("--font-display", "Georgia, serif");
+  const hand = token("--font-hand", "cursive");
   // The ruled page
   ctx.fillStyle = paper;
   ctx.fillRect(0, 0, SIZE, SIZE);
@@ -61,7 +64,7 @@ export async function saveLabelImage(
   }
   ctx.textAlign = "center";
   ctx.fillStyle = muted;
-  ctx.font = `54px "Patrick Hand", cursive`;
+  ctx.font = `54px ${hand}`;
   ctx.fillText(words.line, SIZE / 2, 140);
   // The label, tilted like it was pasted
   const w = label.shape === "tall" ? 380 : label.shape === "round" ? 470 : 560;
@@ -108,12 +111,12 @@ export async function saveLabelImage(
   ctx.restore();
   // Its name, and the journal's
   ctx.fillStyle = ink;
-  ctx.font = `600 84px Lora, Georgia, serif`;
+  ctx.font = `600 84px ${display}`;
   ctx.fillText(words.title, SIZE / 2, Math.min(SIZE - 210, cy + h / 2 + 130));
-  ctx.font = `600 40px Lora, Georgia, serif`;
+  ctx.font = `600 40px ${display}`;
   ctx.fillText("Atlas Gourmand", SIZE / 2, SIZE - 96);
   ctx.fillStyle = accent;
-  ctx.font = `34px "Patrick Hand", cursive`;
+  ctx.font = `34px ${hand}`;
   ctx.fillText(words.tagline, SIZE / 2, SIZE - 46);
   const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/png"));
   if (!blob) return;

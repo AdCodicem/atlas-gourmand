@@ -1,6 +1,29 @@
-/* Google Fonts — the journal's three faces all cover the Vietnamese subset (diacritics ậ ế ữ ơ đ…) */
-@import url("https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Patrick+Hand&display=swap");
+/* The journal's faces, self-hosted from Fontsource (SIL Open Font License 1.1): neither the site
+   nor Storybook asks anything of Google. Each package splits its face by unicode-range as Google
+   did — a page only downloads the subsets it shows — and the app's bundler copies the files.
+   Lora and the Noto are variable fonts, as Google served them: one file per style and subset
+   carries every weight, and their families are named « … Variable » (typography.css). */
+
+/* The journal's three faces all cover the Vietnamese subset (diacritics ậ ế ữ ơ đ…) */
+@import "@fontsource-variable/lora/wght.css"; /* 400 to 700 */
+@import "@fontsource-variable/lora/wght-italic.css";
+@import "@fontsource/be-vietnam-pro/400.css";
+@import "@fontsource/be-vietnam-pro/500.css";
+@import "@fontsource/be-vietnam-pro/600.css";
+@import "@fontsource/be-vietnam-pro/700.css";
+@import "@fontsource/be-vietnam-pro/400-italic.css";
+@import "@fontsource/patrick-hand/400.css";
+
 /* The scripts of the places the journal goes to — a dish's own name, a stamp struck there: Greek,
-   Korean, Japanese, Chinese, Thai, Lao, Arabic, Ethiopic, Devanagari, Georgian. Google serves them sliced by
-   unicode-range: a page only downloads the glyphs it shows. */
-@import url("https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+KR:wght@400;600;700&family=Noto+Sans+JP:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&family=Noto+Sans+Thai:wght@400;600;700&family=Noto+Sans+Lao:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Ethiopic:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Georgian:wght@400;600;700&display=swap");
+   Korean, Japanese, Chinese, Thai, Lao, Arabic, Ethiopic, Devanagari, Georgian. Korean, Japanese
+   and Chinese come in about a hundred slices each. */
+@import "@fontsource-variable/noto-sans/wght.css";
+@import "@fontsource-variable/noto-sans-kr/wght.css";
+@import "@fontsource-variable/noto-sans-jp/wght.css";
+@import "@fontsource-variable/noto-sans-sc/wght.css";
+@import "@fontsource-variable/noto-sans-thai/wght.css";
+@import "@fontsource-variable/noto-sans-lao/wght.css";
+@import "@fontsource-variable/noto-sans-arabic/wght.css";
+@import "@fontsource-variable/noto-sans-ethiopic/wght.css";
+@import "@fontsource-variable/noto-sans-devanagari/wght.css";
+@import "@fontsource-variable/noto-sans-georgian/wght.css";
