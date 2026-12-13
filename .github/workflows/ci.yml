@@ -109,16 +109,6 @@ jobs:
         with:
           global-json-file: global.json
 
-      # NuGet's packages, kept between runs, so that restoring downloads only
-      # what changed. The key follows every file that decides what is restored;
-      # a new key starts from the last set rather than from nothing.
-      - name: Restore the NuGet cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.nuget/packages
-          key: nuget-${{ hashFiles('global.json', 'nuget.config', 'Directory.Packages.props', '.config/dotnet-tools.json', '**/*.csproj') }}
-          restore-keys: nuget-
-
       # Whitespace only, in folder mode: no restore, no build. The style and
       # naming rules of .editorconfig are enforced by the build itself
       # (EnforceCodeStyleInBuild with TreatWarningsAsErrors).
