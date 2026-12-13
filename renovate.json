@@ -35,6 +35,12 @@
       "groupName": "TypeScript"
     },
     {
+      "description": "react-i18next follows i18next's majors (18 needs 27): they move together.",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["i18next", "react-i18next"],
+      "groupName": "i18next"
+    },
+    {
       "description": "NuGet packages, the .NET SDK in global.json and the local tools: build(deps). The backend is an application, so no NuGet package ships as another package's dependency.",
       "matchManagers": ["nuget"],
       "semanticCommitType": "build"
