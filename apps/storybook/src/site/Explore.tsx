@@ -6,7 +6,7 @@ import { Icon } from "../icons";
 import { useContent } from "./content";
 import { countryZone } from "./data";
 import { tagSign } from "./facetIcons";
-import type { ScreenId } from "./Header";
+import type { ScreenId } from "./routes";
 import s from "./site.module.css";
 
 export function Explore({ go }: { go: (s: ScreenId) => void }) {

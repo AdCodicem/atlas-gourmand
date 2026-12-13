@@ -279,6 +279,9 @@ importers:
 
   apps/storybook:
     dependencies:
+      '@atlas-gourmand/site':
+        specifier: workspace:*
+        version: link:../../packages/site
       '@atlas-gourmand/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens
@@ -351,6 +354,46 @@ importers:
         version: 8.4.2(@types/node@26.6.11)(esbuild@0.28.1)
       vitest:
         specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.1))
+
+  packages/site:
+    dependencies:
+      '@atlas-gourmand/ui':
+        specifier: workspace:*
+        version: link:../ui
+      '@tabler/icons-react':
+        specifier: ^3.31.0
+        version: 3.56.0(react@19.3.1)
+      lucide-react:
+        specifier: ^1.66.0
+        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: ^19.3.3
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: ^19.3.0
+        version: 19.3.0(@types/react@19.3.3)
+      i18next:
+        specifier: ^27.0.0
+        version: 27.2.12(typescript@6.0.3)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+      react-i18next:
+        specifier: ^18.0.0
+        version: 18.0.3(@types/react@19.3.3)(i18next@27.2.12(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
+      vite:
+        specifier: ^8.3.5
+        version: 8.4.2(@types/node@26.6.11)(esbuild@0.28.1)
+      vitest:
+        specifier: ^5.0.5
         version: 5.1.2(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.1))
 
   packages/tokens:

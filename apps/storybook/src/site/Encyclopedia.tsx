@@ -50,26 +50,22 @@ import {
   type UtensilSheet,
 } from "./encyclopediaData";
 import { useAllergyWarning, usePeeks } from "./peeks";
-import { absolute, buyAnchor, SiteLink, useHref } from "./routes";
+import {
+  absolute,
+  buyAnchor,
+  SiteLink,
+  useHref,
+  type EncyclopediaTab,
+  type EncyclopediaView,
+} from "./routes";
 import { StructuredData, trailStructuredData } from "./seo";
 import { useMedia } from "./useMedia";
 import { SHEET_NAMES } from "./origins";
 import { useDishSketch } from "./dishSketches";
 import s from "./site.module.css";
 
-export type EncyclopediaTab = "ingredients" | "utensils" | "gestures";
-
 /** The tabs, in their order — their labels are the catalog's (`tabs.<id>`). */
 const TABS: readonly EncyclopediaTab[] = ["ingredients", "utensils", "gestures"];
-
-/** Where the reader is in the encyclopedia: a tab, and possibly one sheet (and a section of it). */
-export interface EncyclopediaView {
-  tab: EncyclopediaTab;
-  /** Pantry ref, utensil id or gesture id */
-  item?: string;
-  /** Opens the sheet on its addresses — what the shopping list asks for */
-  section?: "buy";
-}
 
 /** Mentions on a sheet: three at most, from indispensable to garnish. */
 const MENTIONS_SHOWN = 3;

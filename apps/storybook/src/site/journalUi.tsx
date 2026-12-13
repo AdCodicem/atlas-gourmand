@@ -8,7 +8,7 @@ import { useContent } from "./content";
 import { formatStampDate } from "./data";
 import { labelOf, labelPicture, type LabelState, type LabelVia } from "./labels";
 import { SiteLink, useHref } from "./routes";
-import type { ScreenId } from "./Header";
+import type { ScreenId } from "./routes";
 import s from "./site.module.css";
 
 /*

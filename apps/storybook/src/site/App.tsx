@@ -10,6 +10,7 @@ import {
   relabelBasket,
   type DisplayPrefs,
   type FacetSelection,
+  BasketButton,
   BasketDrawer,
   LinkProvider,
   removeFromBasket,
@@ -20,8 +21,10 @@ import {
   type Locale,
   type StoreLayout,
 } from "@atlas-gourmand/ui";
+import { ShoppingBasket } from "lucide-react";
 import { createSiteI18n } from "../i18n";
-import { BASKET_DRAWER_ID, Footer, Header, type ScreenId } from "./Header";
+import { Icon } from "../icons";
+import { Footer, Header, SkipLink, SlugsProvider, focusHeading } from "@atlas-gourmand/site";
 import { Home } from "./Home";
 import { EXAMPLE_RECIPE, Recipe } from "./Recipe";
 import { MapScreen } from "./MapScreen";
@@ -37,13 +40,20 @@ import { Labels, LabelPage } from "./LabelsPage";
 import { AccountBanners, LabelToast, type Notice } from "./AccountBanners";
 import { JournalMenu } from "./JournalMenu";
 import { Conversions } from "./Conversions";
-import { Encyclopedia, type EncyclopediaView } from "./Encyclopedia";
+import { Encyclopedia } from "./Encyclopedia";
 import { Shopping } from "./Shopping";
 import { CookingMode } from "./CookingMode";
 import { contentOf, useContent, type SiteContent } from "./content";
 import { isoDate, recipeStructures } from "./data";
 import { usePeeks } from "./peeks";
-import { NavigateContext, SiteLink, type Route } from "./routes";
+import {
+  NavigateContext,
+  SiteLink,
+  SLUGS,
+  type EncyclopediaView,
+  type Route,
+  type ScreenId,
+} from "./routes";
 import { hasPage, type AdaptedRecipe } from "./recipePages";
 import {
   ALLERGENS,
@@ -166,13 +176,8 @@ const isTitled = (id: ScreenId): id is (typeof TITLED)[number] =>
 /** The pages of the journal: the header's icon stands filled on them. */
 const JOURNAL_SCREENS: ScreenId[] = ["profile", "preferences", "account", "labels"];
 
-/** The screen's heading takes the focus, so a keyboard or a screen reader starts from it. */
-function focusHeading(root: HTMLElement | null) {
-  const h1 = root?.querySelector<HTMLElement>("h1");
-  if (!h1) return;
-  if (!h1.hasAttribute("tabindex")) h1.tabIndex = -1;
-  h1.focus({ preventScroll: true });
-}
+/** The id of the basket's drawer, which the basket button controls. */
+const BASKET_DRAWER_ID = "ag-basket-drawer";
 
 /**
  * A journal whose display keeps what the page already shows (the Storybook toolbar, a setting the
@@ -665,221 +670,226 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
   return (
     <NavigateContext.Provider value={navigate}>
       <LinkProvider component={SiteLink}>
-        <JournalContext.Provider value={journalValue}>
-          <div ref={root} className={s.site} lang={i18n.language}>
-            {/* The keyboard's first stop: straight to the screen's heading, past the menu. */}
-            <a
-              className={s.skipLink}
-              href="#contenu"
-              onClick={(e) => {
-                e.preventDefault();
-                focusHeading(root.current?.querySelector("main") ?? null);
-              }}
-            >
-              {i18n.t("skipLink")}
-            </a>
-            <Header
-              active={screen === "recipe" ? "search" : screen}
-              route={currentRoute}
-              basketCount={basket.length}
-              basketOpen={basketOpen}
-              onBasket={() => setBasketOpen((o) => !o)}
-              display={display}
-              onDisplay={setDisplay}
-              journal={({ onOpen }) => (
-                <JournalMenu
-                  account={account}
-                  unseen={unseen}
-                  current={JOURNAL_SCREENS.includes(screen)}
-                  onOpen={() => {
-                    setBasketOpen(false);
-                    onOpen();
-                  }}
-                  onSignOut={signOut}
-                />
-              )}
-              search={({ onDone, onClose, autoFocus }) => (
-                <HeaderSearch
-                  sel={searchSel}
-                  isCooked={isCooked}
-                  onClose={onClose}
-                  // eslint-disable-next-line jsx-a11y/no-autofocus -- the field opens from a click on the magnifier: the focus goes where the reader asked
-                  autoFocus={autoFocus}
-                  onPick={(change) => {
-                    onDone();
-                    setSearchSel(change);
-                    setQuery("");
-                    go("search");
-                  }}
-                  onSubmit={(text) => {
-                    onDone();
-                    openSearch(text);
-                  }}
-                  onFilters={() => {
-                    onDone();
-                    go("search");
-                  }}
-                  openRecipe={(id) => {
-                    onDone();
-                    openRecipe(id);
-                  }}
-                />
-              )}
-            />
-            <AccountBanners
-              account={account}
-              notice={notice}
-              onDismiss={() => setNotice(undefined)}
-              onVerify={() => {
-                if (!account) return;
-                auth.verify(account.id);
-                setAccount({ ...account, verified: true, journal });
-              }}
-            />
-            {screen === "home" && <Home go={go} isCooked={isCooked} />}
-            {screen === "recipe" && (
-              <Recipe
-                key={recipeId}
-                recipeId={recipeId}
-                stamped={cooked.find((c) => c.id === recipeId)}
-                onStamp={() => stamp(recipeId)}
-                onAddToBasket={(items, servings, base) => fill(items, servings, base, recipeId)}
-                onCook={openCook}
-                diets={recipeDiets}
-                allergies={prefs.allergies}
-                servings={prefs.servings}
-                storedChoice={choices[recipeId]}
-                onChoice={(c) => setChoice(recipeId, c)}
-              />
-            )}
-            {screen === "map" && (
-              <MapScreen
-                openRecipe={openRecipe}
-                onRegion={() => record((h) => (h.mapRegion ? h : { ...h, mapRegion: isoDate() }))}
-              />
-            )}
-            {screen === "explore" && <Explore go={go} />}
-            {screen === "encyclopedia" && (
-              <Encyclopedia view={encyclopedia} openSearch={openSearch} onAddToBasket={fill} />
-            )}
-            {screen === "search" && (
-              <Search
-                query={query}
-                onQuery={setQuery}
-                sel={searchSel}
-                setSel={setSearchSel}
-                openRecipe={openRecipe}
-                isCooked={isCooked}
-                grouped={groupVariants}
-                onGrouped={setGroupVariants}
-              />
-            )}
-            {screen === "convert" && (
-              <Conversions
-                fan={prefs.oven === "fan"}
-                measures={prefs.measures}
-                onConvert={(from, to) => {
-                  const systems = [measureGroupOf(from), measureGroupOf(to)].filter(
-                    (g): g is "us" | "uk" | "au" => g === "us" || g === "uk" || g === "au",
-                  );
-                  if (systems.length === 0) return;
-                  record((h) => {
-                    const conversions = { ...h.conversions };
-                    let changed = false;
-                    for (const sys of systems)
-                      if (!conversions[sys]) {
-                        conversions[sys] = isoDate();
-                        changed = true;
-                      }
-                    return changed ? { ...h, conversions } : h;
-                  });
-                }}
-              />
-            )}
-            {screen === "profile" && (
-              <Profile
-                account={account}
-                journal={journal}
-                states={states}
-                storeName={(id) => layouts[id]?.name ?? id}
-              />
-            )}
-            {screen === "labels" && (
-              <Labels states={states} storeName={(id) => layouts[id]?.name ?? id} />
-            )}
-            {screen === "label" && <LabelPage id={labelId} signedIn={!!account} />}
-            {screen === "preferences" && (
-              <Preferences
-                signedIn={!!account}
-                prefs={prefs}
-                onPrefs={setPrefs}
+        <SlugsProvider slugs={SLUGS}>
+          <JournalContext.Provider value={journalValue}>
+            <div ref={root} lang={i18n.language}>
+              {/* The keyboard's first stop: straight to the screen's heading, past the menu. */}
+              <SkipLink main={() => root.current?.querySelector("main")} />
+              <Header
+                active={screen === "recipe" ? "search" : screen}
+                route={currentRoute}
+                basket={({ onOpen }) => (
+                  <BasketButton
+                    count={basket.length}
+                    icon={<Icon icon={ShoppingBasket} size={20} />}
+                    aria-haspopup="dialog"
+                    aria-expanded={basketOpen}
+                    aria-controls={BASKET_DRAWER_ID}
+                    onClick={() => {
+                      onOpen();
+                      setBasketOpen((o) => !o);
+                    }}
+                  />
+                )}
                 display={display}
                 onDisplay={setDisplay}
+                journal={({ onOpen }) => (
+                  <JournalMenu
+                    account={account}
+                    unseen={unseen}
+                    current={JOURNAL_SCREENS.includes(screen)}
+                    onOpen={() => {
+                      setBasketOpen(false);
+                      onOpen();
+                    }}
+                    onSignOut={signOut}
+                  />
+                )}
+                search={({ onDone, onClose, autoFocus }) => (
+                  <HeaderSearch
+                    sel={searchSel}
+                    isCooked={isCooked}
+                    onClose={onClose}
+                    // eslint-disable-next-line jsx-a11y/no-autofocus -- the field opens from a click on the magnifier: the focus goes where the reader asked
+                    autoFocus={autoFocus}
+                    onPick={(change) => {
+                      onDone();
+                      setSearchSel(change);
+                      setQuery("");
+                      go("search");
+                    }}
+                    onSubmit={(text) => {
+                      onDone();
+                      openSearch(text);
+                    }}
+                    onFilters={() => {
+                      onDone();
+                      go("search");
+                    }}
+                    openRecipe={(id) => {
+                      onDone();
+                      openRecipe(id);
+                    }}
+                  />
+                )}
               />
-            )}
-            {screen === "account" && (
-              <AccountPage
+              <AccountBanners
                 account={account}
-                journal={journal}
-                earned={earned.length}
-                auth={auth}
-                onChange={changeAccount}
-                onDeleted={(keepCopy) => {
+                notice={notice}
+                onDismiss={() => setNotice(undefined)}
+                onVerify={() => {
                   if (!account) return;
-                  auth.remove(account.id);
-                  setAccount(undefined);
-                  const next = keepCopy ? journal : { ...blank(), display: DEFAULT_DISPLAY };
-                  known.current = new Set(
-                    earnedLabels(labelStates(next, storeKinds)).map((l) => l.id),
-                  );
-                  setJournal(next);
-                  nav("home");
-                  setNotice({ kind: "deleted" });
+                  auth.verify(account.id);
+                  setAccount({ ...account, verified: true, journal });
                 }}
               />
-            )}
-            {(screen === "signin" || screen === "forgot" || screen === "reset") && (
-              <SignIn view={screen} expired={expired} actions={actions} onView={(v) => go(v)} />
-            )}
-            {screen === "signup" && <SignUp actions={actions} />}
-            {screen === "shopping" && (
-              <Shopping
-                items={basket}
-                checked={checked}
-                onChecked={setChecked}
-                layouts={layouts}
-                onLayout={(l) =>
-                  update((j) => ({
-                    ...j,
-                    layouts: { ...j.layouts, [l.id]: l },
-                    history: j.history.arranged ? j.history : { ...j.history, arranged: isoDate() },
-                  }))
-                }
-                storeId={storeId}
-                onStore={(id) => setPrefs({ ...prefs, store: id })}
-                peek={list.peek}
+              {screen === "home" && <Home go={go} isCooked={isCooked} />}
+              {screen === "recipe" && (
+                <Recipe
+                  key={recipeId}
+                  recipeId={recipeId}
+                  stamped={cooked.find((c) => c.id === recipeId)}
+                  onStamp={() => stamp(recipeId)}
+                  onAddToBasket={(items, servings, base) => fill(items, servings, base, recipeId)}
+                  onCook={openCook}
+                  diets={recipeDiets}
+                  allergies={prefs.allergies}
+                  servings={prefs.servings}
+                  storedChoice={choices[recipeId]}
+                  onChoice={(c) => setChoice(recipeId, c)}
+                />
+              )}
+              {screen === "map" && (
+                <MapScreen
+                  openRecipe={openRecipe}
+                  onRegion={() => record((h) => (h.mapRegion ? h : { ...h, mapRegion: isoDate() }))}
+                />
+              )}
+              {screen === "explore" && <Explore go={go} />}
+              {screen === "encyclopedia" && (
+                <Encyclopedia view={encyclopedia} openSearch={openSearch} onAddToBasket={fill} />
+              )}
+              {screen === "search" && (
+                <Search
+                  query={query}
+                  onQuery={setQuery}
+                  sel={searchSel}
+                  setSel={setSearchSel}
+                  openRecipe={openRecipe}
+                  isCooked={isCooked}
+                  grouped={groupVariants}
+                  onGrouped={setGroupVariants}
+                />
+              )}
+              {screen === "convert" && (
+                <Conversions
+                  fan={prefs.oven === "fan"}
+                  measures={prefs.measures}
+                  onConvert={(from, to) => {
+                    const systems = [measureGroupOf(from), measureGroupOf(to)].filter(
+                      (g): g is "us" | "uk" | "au" => g === "us" || g === "uk" || g === "au",
+                    );
+                    if (systems.length === 0) return;
+                    record((h) => {
+                      const conversions = { ...h.conversions };
+                      let changed = false;
+                      for (const sys of systems)
+                        if (!conversions[sys]) {
+                          conversions[sys] = isoDate();
+                          changed = true;
+                        }
+                      return changed ? { ...h, conversions } : h;
+                    });
+                  }}
+                />
+              )}
+              {screen === "profile" && (
+                <Profile
+                  account={account}
+                  journal={journal}
+                  states={states}
+                  storeName={(id) => layouts[id]?.name ?? id}
+                />
+              )}
+              {screen === "labels" && (
+                <Labels states={states} storeName={(id) => layouts[id]?.name ?? id} />
+              )}
+              {screen === "label" && <LabelPage id={labelId} signedIn={!!account} />}
+              {screen === "preferences" && (
+                <Preferences
+                  signedIn={!!account}
+                  prefs={prefs}
+                  onPrefs={setPrefs}
+                  display={display}
+                  onDisplay={setDisplay}
+                />
+              )}
+              {screen === "account" && (
+                <AccountPage
+                  account={account}
+                  journal={journal}
+                  earned={earned.length}
+                  auth={auth}
+                  onChange={changeAccount}
+                  onDeleted={(keepCopy) => {
+                    if (!account) return;
+                    auth.remove(account.id);
+                    setAccount(undefined);
+                    const next = keepCopy ? journal : { ...blank(), display: DEFAULT_DISPLAY };
+                    known.current = new Set(
+                      earnedLabels(labelStates(next, storeKinds)).map((l) => l.id),
+                    );
+                    setJournal(next);
+                    nav("home");
+                    setNotice({ kind: "deleted" });
+                  }}
+                />
+              )}
+              {(screen === "signin" || screen === "forgot" || screen === "reset") && (
+                <SignIn view={screen} expired={expired} actions={actions} onView={(v) => go(v)} />
+              )}
+              {screen === "signup" && <SignUp actions={actions} />}
+              {screen === "shopping" && (
+                <Shopping
+                  items={basket}
+                  checked={checked}
+                  onChecked={setChecked}
+                  layouts={layouts}
+                  onLayout={(l) =>
+                    update((j) => ({
+                      ...j,
+                      layouts: { ...j.layouts, [l.id]: l },
+                      history: j.history.arranged
+                        ? j.history
+                        : { ...j.history, arranged: isoDate() },
+                    }))
+                  }
+                  storeId={storeId}
+                  onStore={(id) => setPrefs({ ...prefs, store: id })}
+                  peek={list.peek}
+                />
+              )}
+              <Footer />
+              <BasketDrawer
+                id={BASKET_DRAWER_ID}
+                open={basketOpen}
+                onClose={() => setBasketOpen(false)}
+                onShop={() => go("shopping")}
+                {...list}
               />
-            )}
-            <Footer />
-            <BasketDrawer
-              id={BASKET_DRAWER_ID}
-              open={basketOpen}
-              onClose={() => setBasketOpen(false)}
-              onShop={() => go("shopping")}
-              {...list}
-            />
-            {toast && (
-              <LabelToast
-                id={toast}
-                onSee={() => {
-                  setToast(undefined);
-                  goTo({ screen: "labels" });
-                }}
-                onClose={() => setToast(undefined)}
-              />
-            )}
-          </div>
-        </JournalContext.Provider>
+              {toast && (
+                <LabelToast
+                  id={toast}
+                  onSee={() => {
+                    setToast(undefined);
+                    goTo({ screen: "labels" });
+                  }}
+                  onClose={() => setToast(undefined)}
+                />
+              )}
+            </div>
+          </JournalContext.Provider>
+        </SlugsProvider>
       </LinkProvider>
     </NavigateContext.Provider>
   );

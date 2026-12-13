@@ -44,7 +44,11 @@ export function LinkProvider({ component, children }: LinkProviderProps) {
   return <LinkContext.Provider value={component}>{children}</LinkContext.Provider>;
 }
 
-/** An anchor drawn by the app's router link (internal — components use it for their `href`). */
+/**
+ * An anchor drawn by the app's router link: what every component uses for its `href`, and what an
+ * app's shared components (`@atlas-gourmand/site`'s frame) draw their links with — never a router's
+ * own, so the same component serves the site and the mockup.
+ */
 export const Link: LinkComponent = forwardRef<HTMLAnchorElement, LinkProps>(
   function Link(props, ref) {
     const Component = useContext(LinkContext);

@@ -1,5 +1,13 @@
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { useTranslation } from "react-i18next";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   IconAccessible,
   IconAdjustmentsHorizontal,
@@ -10,42 +18,25 @@ import {
   IconSearch,
   IconX,
 } from "@tabler/icons-react";
-import { ShoppingBasket } from "lucide-react";
 import {
-  BasketButton,
   BrandMark,
   DEFAULT_DISPLAY,
   isFullyAccessible,
-  LANGS,
+  Link,
   type DisplayPrefs,
-  type Lang,
 } from "@atlas-gourmand/ui";
-import { LANGUAGE_NAMES, useLang } from "../i18n";
+import { LANGUAGE_NAMES, useSiteTranslation } from "../i18n";
 import { Icon } from "../icons";
-import { hrefOf, SiteLink, useHref, type Route } from "./routes";
-import s from "./site.module.css";
-
-// « shopping » has no menu entry: the shopping page is reached from the basket's drawer;
-// « cook », the cooking mode, from the recipe's « Je cuisine » — it replaces the whole page.
-export type ScreenId =
-  | "home"
-  | "recipe"
-  | "cook"
-  | "map"
-  | "explore"
-  | "encyclopedia"
-  | "search"
-  | "convert"
-  | "profile"
-  | "preferences"
-  | "account"
-  | "labels"
-  | "label"
-  | "signin"
-  | "forgot"
-  | "reset"
-  | "signup"
-  | "shopping";
+import {
+  hrefOf,
+  LANGS,
+  NO_SLUGS,
+  type Lang,
+  type Route,
+  type ScreenId,
+  type SlugTable,
+} from "../paths";
+import s from "./frame.module.css";
 
 /** A screen the menu leads to — a recipe, the cooking mode and a label are reached from their pages. */
 type MenuScreen = Exclude<ScreenId, "recipe" | "cook" | "label">;
@@ -63,9 +54,6 @@ const ITEMS = [
 /** The magnifier that unfolds the header's search field. */
 const SEARCH_TOGGLE_ID = "ag-search-toggle";
 
-/** The id of the basket's drawer, which the basket button controls. */
-export const BASKET_DRAWER_ID = "ag-basket-drawer";
-
 /** How the header asks for its search field: where it goes, and what to do once it has served. */
 export interface HeaderSearchSlot {
   /** The field has served — a pick, Enter: put it away */
@@ -75,38 +63,67 @@ export interface HeaderSearchSlot {
   autoFocus?: boolean;
 }
 
-export function Header({
-  active,
-  route,
-  basketCount,
-  basketOpen,
-  onBasket,
-  search,
-  journal,
-  display,
-  onDisplay,
-}: {
+/** What a tool beside the menu is told: it opened, the menu and the search field fold away. */
+export interface HeaderToolSlot {
+  onOpen: () => void;
+}
+
+const SlugsContext = createContext<SlugTable>(NO_SLUGS);
+
+/**
+ * Hands the content's slugs to the frame: the language switcher links to the same page in the
+ * other language, and a recipe's or a sheet's address is written with its slug. Without it, the
+ * frame's own pages only — none of them has a slug.
+ */
+export function SlugsProvider({ slugs, children }: { slugs: SlugTable; children?: ReactNode }) {
+  return <SlugsContext.Provider value={slugs}>{children}</SlugsContext.Provider>;
+}
+
+/** A page's address in a language, with the slugs the app handed down. */
+export function useHrefOf(): (route: Route, lang: Lang) => string {
+  const slugs = useContext(SlugsContext);
+  return (route, lang) => hrefOf(route, lang, slugs);
+}
+
+export interface HeaderProps {
+  /** The menu entry that stands for the page shown, if any */
   active: ScreenId;
   /** The page shown — the language switcher leads to the same page in the other language */
   route: Route;
-  /** Lines in the shopping list — the basket's dot */
-  basketCount: number;
-  basketOpen: boolean;
-  /** The basket was pressed: the list's drawer opens over whatever page is shown */
-  onBasket: () => void;
-  /** The search field, laid over the links from the magnifier, and at the head of the burger menu */
-  search: (slot: HeaderSearchSlot) => ReactNode;
+  /** The accessible display's four settings — the switch turns them all on, or all off */
+  display: DisplayPrefs;
+  onDisplay: (prefs: DisplayPrefs) => void;
+  /**
+   * The search field, laid over the links from the magnifier, and at the head of the burger menu
+   * with a « Recherche avancée » line. Without it, no magnifier and no search in the menu.
+   */
+  search?: (slot: HeaderSearchSlot) => ReactNode;
+  /** The basket, after the magnifier. `onOpen`: its drawer opens, the burger's menu folds away. */
+  basket?: (slot: HeaderToolSlot) => ReactNode;
   /**
    * The journal's icon and its menu, beside the basket — at every width, never in the burger.
    * `onOpen`: its menu opens, the burger's and the search field fold away.
    */
-  journal: (slot: { onOpen: () => void }) => ReactNode;
-  /** The accessible display's four settings — the switch turns them all on, or all off */
-  display: DisplayPrefs;
-  onDisplay: (prefs: DisplayPrefs) => void;
-}) {
-  const { t } = useTranslation();
-  const href = useHref();
+  journal?: (slot: HeaderToolSlot) => ReactNode;
+}
+
+/**
+ * The header every page shares: the brand, the menu (links from 1024, a burger below), the
+ * language switcher, the accessible display's switch — and, where the app has them, the search,
+ * the basket and the journal, which it hands in as slots. Its links are drawn by the app's router
+ * link (`LinkProvider`), never a router's own.
+ */
+export function Header({
+  active,
+  route,
+  display,
+  onDisplay,
+  search,
+  basket,
+  journal,
+}: HeaderProps) {
+  const { t, lang } = useSiteTranslation();
+  const hrefIn = useHrefOf();
   // All four on: pressed; some of them (set in the profile): half-pressed. A press turns them all
   // on, or all off once they all are.
   const allOn = isFullyAccessible(display);
@@ -122,7 +139,7 @@ export function Header({
   // Wide screens: the magnifier unfolds the field over the links, the header keeps its width.
   // « returning »: the field was closed from itself, so the magnifier takes the focus back.
   const [searchMode, setSearchMode] = useState<"closed" | "open" | "returning">("closed");
-  const searching = searchMode === "open";
+  const searching = search !== undefined && searchMode === "open";
   // Back where the reader was, once the field has gone: the magnifier focuses itself in the
   // commit that mounts it, never from a timer — a deferred frame (throttled in a background tab)
   // could land after a navigation and steal the new heading's focus. Stable, so it runs once.
@@ -141,25 +158,22 @@ export function Header({
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  /** The journal's menu opens: the burger's and the search field fold away. */
-  const foldForJournal = () => {
+  /** A tool beside the menu opened: the burger's menu and the search field fold away. */
+  const foldForTool = () => {
     setOpen(false);
     setSearchMode("closed");
   };
   /** A menu link was followed: the menu and the field fold away, the link navigates. */
-  const leave = () => {
-    setOpen(false);
-    setSearchMode("closed");
-  };
+  const leave = foldForTool;
   /** The menu's address for a screen — the encyclopedia's lands on the tab last read. */
   const hrefFor = (id: MenuScreen) =>
-    href(id === "encyclopedia" ? { screen: "encyclopedia" } : { screen: id });
+    hrefIn(id === "encyclopedia" ? { screen: "encyclopedia" } : { screen: id }, lang);
 
   return (
     <header className={s.header}>
       <div className={`${s.container} ${s.headerBar}`}>
-        {/* Real addresses, followed in memory; the active screen said by aria-current. */}
-        <SiteLink
+        {/* Real addresses; the active screen said by aria-current. */}
+        <Link
           className={s.brand}
           aria-current={active === "home" ? "page" : undefined}
           href={hrefFor("home")}
@@ -168,7 +182,7 @@ export function Header({
           <BrandMark className={s.brandMark} />
           <span className={s.brandName}>Atlas Gourmand</span>
           <span className={s.brandTag}>{t("brand.tagline")}</span>
-        </SiteLink>
+        </Link>
         {searching ? (
           <div className={s.headerSearch} role="search">
             {search({
@@ -180,7 +194,7 @@ export function Header({
         ) : (
           <nav className={s.nav} aria-label={t("menu.label")}>
             {ITEMS.map((id) => (
-              <SiteLink
+              <Link
                 key={id}
                 className={`${s.navLink}${active === id ? ` ${s.navLinkOn}` : ""}`}
                 aria-current={active === id ? "page" : undefined}
@@ -188,7 +202,7 @@ export function Header({
                 onClick={leave}
               >
                 {t(`menu.${id}`)}
-              </SiteLink>
+              </Link>
             ))}
           </nav>
         )}
@@ -203,7 +217,7 @@ export function Header({
         >
           <Icon icon={IconAccessible} size={22} />
         </button>
-        {!searching && (
+        {search && !searching && (
           <button
             id={SEARCH_TOGGLE_ID}
             ref={searchMode === "returning" ? focusOnMount : undefined}
@@ -218,20 +232,9 @@ export function Header({
             <Icon icon={IconSearch} size={22} />
           </button>
         )}
-        <BasketButton
-          className={s.basket}
-          count={basketCount}
-          icon={<Icon icon={ShoppingBasket} size={20} />}
-          aria-haspopup="dialog"
-          aria-expanded={basketOpen}
-          aria-controls={BASKET_DRAWER_ID}
-          // One panel at a time: the list comes in, the menu folds away.
-          onClick={() => {
-            setOpen(false);
-            onBasket();
-          }}
-        />
-        {journal({ onOpen: foldForJournal })}
+        {/* One panel at a time: the list or the journal's menu comes in, the burger's folds away. */}
+        {basket?.({ onOpen: () => setOpen(false) })}
+        {journal?.({ onOpen: foldForTool })}
         <button
           type="button"
           className={s.burger}
@@ -245,21 +248,23 @@ export function Header({
       </div>
       {open && (
         <div id="ag-nav-drawer" className={s.drawer}>
-          <div className={`${s.container} ${s.drawerSearch}`} role="search">
-            {search({ onDone: () => setOpen(false) })}
-            <SiteLink
-              className={`${s.drawerLink} ${s.drawerFilters}${active === "search" ? ` ${s.drawerLinkOn}` : ""}`}
-              aria-current={active === "search" ? "page" : undefined}
-              href={hrefFor("search")}
-              onClick={leave}
-            >
-              <Icon icon={IconAdjustmentsHorizontal} size={20} />
-              {t("menu.advancedSearch")}
-            </SiteLink>
-          </div>
+          {search && (
+            <div className={`${s.container} ${s.drawerSearch}`} role="search">
+              {search({ onDone: () => setOpen(false) })}
+              <Link
+                className={`${s.drawerLink} ${s.drawerFilters}${active === "search" ? ` ${s.drawerLinkOn}` : ""}`}
+                aria-current={active === "search" ? "page" : undefined}
+                href={hrefFor("search")}
+                onClick={leave}
+              >
+                <Icon icon={IconAdjustmentsHorizontal} size={20} />
+                {t("menu.advancedSearch")}
+              </Link>
+            </div>
+          )}
           <nav className={s.container} aria-label={t("menu.label")}>
             {ITEMS.map((id) => (
-              <SiteLink
+              <Link
                 key={id}
                 className={`${s.drawerLink}${active === id ? ` ${s.drawerLinkOn}` : ""}`}
                 aria-current={active === id ? "page" : undefined}
@@ -267,7 +272,7 @@ export function Header({
                 onClick={leave}
               >
                 {t(`menu.${id}`)}
-              </SiteLink>
+              </Link>
             ))}
           </nav>
           <div className={`${s.container} ${s.drawerDisplay}`}>
@@ -298,8 +303,7 @@ export function Header({
  * outside folds it, Escape putting the focus back on its button.
  */
 function LanguageMenu({ route, onPick }: { route: Route; onPick: () => void }) {
-  const { t } = useTranslation();
-  const lang = useLang();
+  const { t, lang } = useSiteTranslation();
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const wrap = useRef<HTMLDivElement>(null);
@@ -368,8 +372,7 @@ function LanguageMenu({ route, onPick }: { route: Route; onPick: () => void }) {
 
 /** Below 1024, in the burger menu under « Affichage accessible »: a line that folds the languages out. */
 function DrawerLanguages({ route, onPick }: { route: Route; onPick: () => void }) {
-  const { t } = useTranslation();
-  const lang = useLang();
+  const { t, lang } = useSiteTranslation();
   const [open, setOpen] = useState(false);
   const listId = useId();
   return (
@@ -423,10 +426,11 @@ function LanguageLink({
   onClick: () => void;
   children?: ReactNode;
 }) {
+  const hrefIn = useHrefOf();
   return (
-    <SiteLink
+    <Link
       className={className}
-      href={hrefOf(route, lang)}
+      href={hrefIn(route, lang)}
       hrefLang={lang}
       lang={lang}
       aria-current={current ? "true" : undefined}
@@ -437,22 +441,6 @@ function LanguageLink({
       </span>
       {LANGUAGE_NAMES[lang]}
       {children}
-    </SiteLink>
-  );
-}
-
-/** The footer's copyright — a sign and a year, the same in every language. */
-const COPYRIGHT = "© 2026";
-
-export function Footer() {
-  const { t } = useTranslation();
-  return (
-    <footer className={s.footer}>
-      <div className={`${s.container} ${s.footerBar}`}>
-        <span className={s.footerName}>Atlas Gourmand</span>
-        <span className={s.footerLine}>{t("footer.line")}</span>
-        <span className={s.footerCopy}>{COPYRIGHT}</span>
-      </div>
-    </footer>
+    </Link>
   );
 }

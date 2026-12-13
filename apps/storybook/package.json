@@ -9,6 +9,7 @@
     "test": "vitest run --project content"
   },
   "dependencies": {
+    "@atlas-gourmand/site": "workspace:*",
     "@atlas-gourmand/tokens": "workspace:*",
     "@atlas-gourmand/ui": "workspace:*",
     "@tabler/icons-react": "^3.31.0",
