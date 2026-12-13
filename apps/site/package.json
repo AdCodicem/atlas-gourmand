@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "react-router dev",
     "build": "react-router build",
-    "typecheck": "react-router typegen && tsc",
+    "typecheck": "react-router typegen && tsc --incremental --tsBuildInfoFile ../../node_modules/.cache/tsc/site.tsbuildinfo",
     "test": "vitest run"
   },
   "dependencies": {

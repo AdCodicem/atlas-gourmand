@@ -29,12 +29,13 @@ pnpm workspaces (Node from `.nvmrc`, `packageManager: pnpm`):
 - `pnpm test:stories` — every story rendered in headless Chromium (Vitest browser mode + `@storybook/addon-vitest`), play functions included, and checked by axe — **twice**: project `storybook` (the journal as drawn) and `storybook-accessible` (under « Affichage accessible »); see "Accessibility" — plus `static`, which renders every story to HTML in Node and hydrates it in jsdom (`src/static.test.tsx`; see "SEO"), once per locale: `static` (French), `static-en` (English) and `static-pseudo` (the pseudo-locale, where a site story fails on any word left out of the catalogs and the content — see "Internationalization"). Needs Playwright's browser once per Playwright version: `pnpm --filter atlas-gourmand-storybook exec playwright install chromium`
 - `pnpm typecheck` — strict TS check of `packages/ui`, `apps/storybook` and `apps/site` (each reads `@atlas-gourmand/ui` from its sources, like everything else)
 - `pnpm lint` / `pnpm format` (`format:check` in CI) — ESLint flat config, no warning allowed / Prettier
+- `pnpm lint`, `pnpm format:check` and `pnpm typecheck` keep what they checked in `node_modules/.cache` (`eslint`, `prettier`, `tsc`) and recheck only what changed; CI restores that cache per pull request, keyed on `pnpm-lock.yaml`. No lint rule may read another file (no `eslint-plugin-import`): the ESLint cache would keep a stale result
 - `pnpm storybook` — Storybook dev server on :6006 (hot reload on the packages' sources — nothing to build)
 - `pnpm build-storybook` — static Storybook to `apps/storybook/storybook-static`
 
 The infrastructure (`infra/`, Bicep; Azure CLI with Bicep):
 
-- `az bicep lint --file infra/main.bicep` / `az bicep build-params --file infra/main.bicepparam --stdout` — what CI's `bicep-lint` runs, with `az bicep format --pattern './infra/**/*.bicep'`
+- `az bicep lint --file infra/main.bicep` / `az bicep build-params --file infra/main.bicepparam --stdout` — what CI's `bicep` job runs, with `az bicep format --pattern './infra/**/*.bicep'`
 - Deploy: the **deploy** workflow, dispatched from `main` (never a merge); pull requests get a preview from `preview.yml`
 
 The backend (.NET SDK from `global.json`; Docker for the integration tests and Aspire):
@@ -57,8 +58,9 @@ Each works on its own branch (`feat/recipe-<id>`, `feat/sheet-<id>`, `feat/label
 
 ## Repository
 
-- Work goes through a branch and a pull request, squash-merged: the title is the commit on `main`, a Conventional Commit (`feat(site): …`, `fix(api): …`; scopes `site`, `ui`, `tokens`, `storybook`, `content`, `api`), checked by `lint.yml`'s `pr-title`. On GitHub Free nothing enforces it (no rulesets, ADR 0006): merge only once `gate`, `pr-title`, `workflows` and `pre-commit` are green.
+- Work goes through a branch and a pull request, squash-merged: the title is the commit on `main`, a Conventional Commit (`feat(site): …`, `fix(api): …`; scopes `site`, `ui`, `tokens`, `storybook`, `content`, `api`), checked by `lint.yml`'s `pr-title`. On GitHub Free nothing enforces it (no rulesets, ADR 0006): merge only once `gate`, `pr-title` and `lint` are green.
 - `ci.yml` runs every job on every pull request, and `gate` requires them all: a new job goes into `gate.needs`, never a `paths` filter.
+- `ci.yml` and `lint.yml` run on pull requests only (never on a push to `main`; `deploy.yml` runs `ci.yml` first — except `lint.yml` on a push that changes `.pre-commit-config.yaml` or `lint.yml`, which saves the built hooks in `main`'s cache: a pull request's own cache serves only that pull request), in few jobs: Actions minutes are counted on this private repository and each job is billed by the started minute (ADR 0003 of `AdCodicem/infra`). A check joins the job of its toolchain (each step `if: ${{ !cancelled() }}`), and a job runs on `ubuntu-slim` unless it needs Docker, more than one CPU or more than 15 minutes (`node` and `dotnet` stay on `ubuntu-latest`).
 - `pnpm test:stories` is not in CI (the Actions budget): run it before pushing a change to a component or a screen.
 - Workflows pin every action by full SHA with its version in a comment, and are locked in `.github/workflows/actions.lock`: after changing a `uses:`, run `gh actions-lock --no-narrow` (without the flag it rewrites the pins into tags, which Semgrep refuses).
 - Semgrep (`p/default`, ERROR and WARNING) runs inside `gate` in place of CodeQL: a finding that is not one is dismissed on its line with `nosemgrep: <rule id> -- <why>`, never by narrowing the rules.

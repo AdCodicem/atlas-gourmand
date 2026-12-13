@@ -29,6 +29,11 @@
   ],
   "packageRules": [
     {
+      "description": "Actions minutes are counted on this private repository and every update runs the whole CI: updates come once a week, in one batch per group. Security fixes ignore the schedule.",
+      "matchPackageNames": ["*"],
+      "schedule": ["before 6am on monday"]
+    },
+    {
       "description": "The TypeScript compilers move together (a plain typescript today; the 6.0 API and the 7 native compiler once the workspace adopts them).",
       "matchManagers": ["npm"],
       "matchPackageNames": ["typescript", "@typescript/native", "@typescript/typescript6"],

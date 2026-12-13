@@ -1,15 +1,19 @@
 name: ci
 
-# Every job runs on every pull request and every push to main. `gate` fails
-# unless every other job succeeded: `gate` is the one check a merge needs (plus
-# the jobs of lint.yml), so adding a job never means editing a ruleset.
+# Every job runs on every pull request, and again when deploy.yml calls this
+# workflow before deploying anything. Not on a push to main: a merge is the
+# squash of a pull request that ran them. `gate` fails unless every other job
+# succeeded: it is the one check of this workflow a merge needs (plus the jobs
+# of lint.yml), so adding a job never means changing what a merge waits for.
 #
-# The Storybook browser suite (`pnpm test:stories`) is not here: on this private
-# repository's Actions budget it runs locally before a component or screen change.
+# Actions minutes are counted on this private repository, and every job is
+# billed by the started minute (ADR 0003 of AdCodicem/infra): checks that share
+# a toolchain share a job, each step running even when the one before it
+# failed, and the light jobs run on `ubuntu-slim` (one vCPU, a third of the
+# price, 15 minutes at most). The Storybook browser suite (`pnpm test:stories`)
+# is not here either: it runs locally before a component or screen change.
 on:
   pull_request:
-    branches: [main]
-  push:
     branches: [main]
   workflow_dispatch:
   workflow_call:
@@ -21,10 +25,11 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  node-lint:
-    name: node lint
+  # Format, lint, type check, test and build: one install of the workspace.
+  node:
+    name: node
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
@@ -37,75 +42,59 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - name: Install
+        id: install
         run: pnpm install --frozen-lockfile
+      # Prettier, ESLint and TypeScript keep what they checked under
+      # node_modules/.cache: the next run of the pull request, or its first run
+      # from the last deployment's cache, checks only what changed. A new lock
+      # file starts afresh, so a new plugin or compiler sees every file.
+      - name: Restore the checks' caches
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            node_modules/.cache/prettier
+            node_modules/.cache/eslint
+            node_modules/.cache/tsc
+          key: node-checks-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.run_id }}
+          restore-keys: node-checks-${{ hashFiles('pnpm-lock.yaml') }}-
+      # The tests run beside format, lint and type check, which use one CPU of
+      # the runner's two; the Test step waits for them and prints their output.
+      - name: Start the tests
+        if: ${{ steps.install.outcome == 'success' }}
+        run: |
+          {
+            status=0
+            pnpm run test > "$RUNNER_TEMP/test.log" 2>&1 || status=$?
+            echo "$status" > "$RUNNER_TEMP/test.exit"
+          } > /dev/null 2>&1 &
       - name: Format
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm run format:check
       - name: Lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm run lint
-  node-typecheck:
-    name: node typecheck
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - name: Install
-        run: pnpm install --frozen-lockfile
       - name: Type check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm run typecheck
-  node-test:
-    name: node test
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - name: Install
-        run: pnpm install --frozen-lockfile
       # packages/ui, the content tests of apps/storybook, apps/site.
       - name: Test
-        run: pnpm run test
-  site-build:
-    name: site build
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - name: Install
-        run: pnpm install --frozen-lockfile
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          while [ ! -f "$RUNNER_TEMP/test.exit" ]; do sleep 1; done
+          cat "$RUNNER_TEMP/test.log"
+          exit "$(cat "$RUNNER_TEMP/test.exit")"
       # The same prerendered build a deployment will run; it will build again from
       # the released commit, so nothing built for a pull request is ever deployed.
       - name: Build
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm run build
-  dotnet-format:
-    name: dotnet format
+
+  # Integration tests start PostgreSQL with Testcontainers: Docker, so
+  # ubuntu-latest.
+  dotnet:
+    name: dotnet
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -123,37 +112,27 @@ jobs:
       - name: Check formatting
         run: dotnet format whitespace --folder --verify-no-changes
 
-  dotnet-build:
-    name: dotnet build and test
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          global-json-file: global.json
-
       - name: Restore
+        id: restore
+        if: ${{ !cancelled() }}
         run: dotnet restore
 
       - name: Build
+        id: build
+        if: ${{ !cancelled() && steps.restore.outcome == 'success' }}
         run: dotnet build --configuration Release --no-restore
 
       # Fails when the model changed and no migration records it.
       - name: Check for pending EF Core model changes
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           dotnet tool restore
           dotnet ef migrations has-pending-model-changes --no-build --configuration Release \
             --project src/AtlasGourmand.Infrastructure --startup-project src/AtlasGourmand.Infrastructure
 
-      # Microsoft.Testing.Platform mode (global.json `test.runner`). The integration
-      # tests start PostgreSQL with Testcontainers: ubuntu-latest runners have Docker.
+      # Microsoft.Testing.Platform mode (global.json `test.runner`).
       - name: Test
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: >-
           dotnet test --configuration Release --no-build
           --results-directory TestResults
@@ -163,7 +142,7 @@ jobs:
   # instead of CodeQL, whose license forbids running it on this code.
   semgrep:
     name: semgrep
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 15
     permissions:
       contents: read
@@ -190,15 +169,21 @@ jobs:
           fi
           pipx run --spec "semgrep==${SEMGREP_VERSION}" semgrep scan "${args[@]}"
 
-  bicep-lint:
-    name: bicep lint
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+  # Lint, build and format, then what-if. Only a pull request from a branch of
+  # this repository gets an OIDC token (the plan identity trusts `pull_request`
+  # only, ADR 0006): elsewhere the what-if steps are skipped.
+  bicep:
+    name: bicep
+    runs-on: ubuntu-slim
+    timeout-minutes: 15
     permissions:
       contents: read
+      id-token: write
     defaults:
       run:
         working-directory: infra
+    env:
+      SAME_REPO_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && vars.AZURE_PLAN_CLIENT_ID != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -224,32 +209,10 @@ jobs:
           done
           git diff --exit-code -- .
 
-  # Runs on every event so that `gate` sees a success, but only a pull request
-  # from a branch of this repository gets an OIDC token (the plan identity trusts
-  # `pull_request` only, ADR 0006): elsewhere the steps below are skipped.
-  bicep-what-if:
-    name: bicep what-if
-    needs: bicep-lint
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      id-token: write
-    defaults:
-      run:
-        working-directory: infra
-    env:
-      SAME_REPO_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && vars.AZURE_PLAN_CLIENT_ID != '' }}
-    steps:
-      - name: Say why nothing runs
+      - name: Say why what-if is skipped
         if: env.SAME_REPO_PR != 'true'
         working-directory: .
         run: echo "what-if runs only on pull requests from branches of this repository, once AZURE_PLAN_CLIENT_ID is set."
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: env.SAME_REPO_PR == 'true'
-        with:
-          persist-credentials: false
 
       - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
         if: env.SAME_REPO_PR == 'true'
@@ -280,19 +243,8 @@ jobs:
   gate:
     name: gate
     if: always()
-    needs:
-      [
-        node-lint,
-        node-typecheck,
-        node-test,
-        site-build,
-        dotnet-format,
-        dotnet-build,
-        semgrep,
-        bicep-lint,
-        bicep-what-if,
-      ]
-    runs-on: ubuntu-latest
+    needs: [node, dotnet, semgrep, bicep]
+    runs-on: ubuntu-slim
     timeout-minutes: 5
     permissions: {}
     steps:
