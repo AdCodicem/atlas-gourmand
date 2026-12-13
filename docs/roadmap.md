@@ -20,7 +20,7 @@ program of work to split into smaller milestones.
 
 | # | Milestone | Size | Depends on | State |
 | --- | --- | --- | --- | --- |
-| M00 | Repository foundations | S | — | in progress |
+| M00 | Repository foundations | S | — | done |
 | M01 | Site skeleton | M | M00 | to do |
 | M02 | Hosting and releases | M | M01 | to do |
 | M03 | Recipes | L | M01 | to do |
