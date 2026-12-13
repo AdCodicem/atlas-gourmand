@@ -15,7 +15,7 @@ trustPolicyExclude:
 # The preset loads the plugin only for reactDocgen "react-docgen-typescript", which
 # main.ts never sets. Remove with Storybook 11, whose preset no longer depends on it.
 overrides:
-  "@joshwooding/vite-plugin-react-docgen-typescript>glob": ^14.0.9
+  "@joshwooding/vite-plugin-react-docgen-typescript>glob": ^15.0.0
 
 # Install scripts allowed to run, reviewed one by one (pnpm approve-builds).
 allowBuilds:
