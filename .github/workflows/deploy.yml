@@ -4,7 +4,9 @@
 #
 # Called by release.yml with the tag it has just cut (ADR 0011), or dispatched by
 # hand from `main` with a release's tag — the latest by default: deploying an
-# older one brings that version back, and a rollback is nothing else.
+# older one brings that version back, and a rollback is nothing else. It runs no
+# CI: the tag passed it when it was released, and main's would check code this
+# run doesn't deploy, and could hold a rollback back (ADR 0012).
 #
 # The repository is private on GitHub Free: no `production` environment and no
 # approval. The deploy identity trusts the `main` branch only
@@ -35,8 +37,8 @@ on:
         description: Update the infrastructure (main's) before the site
         type: boolean
         default: true
-      checked:
-        description: Skip CI, which release.yml has just run on this commit
+      release:
+        description: Called by release.yml, which holds the deploy-production group
         type: boolean
         default: false
 
@@ -47,17 +49,10 @@ permissions: {}
 # called workflow in its caller's group would wait for itself, and GitHub
 # cancels it as a deadlock.
 concurrency:
-  group: ${{ inputs.checked && 'deploy-production-release' || 'deploy-production' }}
+  group: ${{ inputs.release && 'deploy-production-release' || 'deploy-production' }}
   cancel-in-progress: false
 
 jobs:
-  ci:
-    if: github.ref == 'refs/heads/main' && !inputs.checked
-    uses: ./.github/workflows/ci.yml
-    permissions:
-      contents: read
-      id-token: write
-
   # The tag to deploy: the one given, or the latest release. Refused unless it is
   # a release's: on the commit semantic-release made for it, in main's history.
   # So v0.0.0 (where releases start, no release) and a tag pushed by hand on
@@ -101,11 +96,8 @@ jobs:
           echo "### Deploying $TAG" >> "$GITHUB_STEP_SUMMARY"
 
   infrastructure:
-    needs: [ci, version]
-    if: >-
-      !cancelled() && github.ref == 'refs/heads/main' && inputs.infrastructure
-      && needs.version.result == 'success'
-      && (needs.ci.result == 'success' || (needs.ci.result == 'skipped' && inputs.checked))
+    needs: version
+    if: github.ref == 'refs/heads/main' && inputs.infrastructure
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -166,11 +158,10 @@ jobs:
   # against production by a third with none (site.yml, ADR 0009).
   site:
     name: site
-    needs: [ci, version, infrastructure]
+    needs: [version, infrastructure]
     if: >-
       !cancelled() && github.ref == 'refs/heads/main'
       && needs.version.result == 'success'
-      && (needs.ci.result == 'success' || (needs.ci.result == 'skipped' && inputs.checked))
       && (needs.infrastructure.result == 'success' || needs.infrastructure.result == 'skipped')
     uses: ./.github/workflows/site.yml
     with:

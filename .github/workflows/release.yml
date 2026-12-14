@@ -111,14 +111,14 @@ jobs:
             echo "### Nothing to release since $last: nothing is deployed" >> "$GITHUB_STEP_SUMMARY"
           fi
 
-  # CI ran on this commit already: deploy.yml goes straight to the deployment.
+  # The new tag, which CI has just checked, deployed (deploy.yml runs no CI).
   deploy:
     needs: release
     if: needs.release.outputs.tag != ''
     uses: ./.github/workflows/deploy.yml
     with:
       tag: ${{ needs.release.outputs.tag }}
-      checked: true
+      release: true
     permissions:
       contents: read
       id-token: write
