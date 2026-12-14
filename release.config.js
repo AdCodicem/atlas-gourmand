@@ -45,7 +45,7 @@ export default {
       { changelogFile: "CHANGELOG.md", changelogTitle: "# Changelog" },
     ],
     // Pushed to `main` with the workflow's token, then tagged: the tag holds its own notes. If
-    // `main` moved while the release ran, the push fails before any tag: dispatch it again.
+    // `main` moved since the dispatch, nothing is released and release.yml fails: dispatch it again.
     [
       "@semantic-release/git",
       { assets: ["CHANGELOG.md"], message: "chore(release): ${nextRelease.gitTag} [skip ci]" },

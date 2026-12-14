@@ -22,7 +22,7 @@ program of work to split into smaller milestones.
 | --- | --- | --- | --- | --- |
 | M00 | Repository foundations | S | — | done |
 | M01 | Site skeleton | M | M00 | done |
-| M02 | Hosting and releases | M | M01 | in progress |
+| M02 | Hosting and releases | M | M01 | done |
 | M03 | Recipes | L | M01 | to do |
 | M04 | Encyclopedia | M | M01 | to do |
 | M05 | Map, explore and search | L | M03 | to do |

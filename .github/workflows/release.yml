@@ -31,8 +31,8 @@ jobs:
   # The only job that pushes to main: the release commit (CHANGELOG.md) and its
   # tag, with the workflow's own token — GitHub Free has no ruleset to bypass.
   # It never holds `id-token`, and its checkout keeps no credential:
-  # semantic-release pushes with the token it is given. If main moved while it
-  # ran, the push fails before any tag: dispatch the release again.
+  # semantic-release pushes with the token it is given. If main moved since the
+  # dispatch, nothing is released and the job fails: dispatch the release again.
   release:
     name: release
     needs: ci
@@ -76,6 +76,10 @@ jobs:
 
       # The new tag is the `v*` tag there after the run and not before: HEAD may
       # already carry the last release's tag, which must not be deployed again.
+      # When main has moved since the dispatch, semantic-release releases nothing
+      # and still succeeds (its trial push is refused, it says HEAD is "behind
+      # the remote"): no tag then fails the job, rather than saying there was
+      # nothing to release.
       - name: Release
         id: release
         env:
@@ -97,6 +101,12 @@ jobs:
           if [ -n "$tag" ]; then
             echo "### Released $tag, deployed next" >> "$GITHUB_STEP_SUMMARY"
           else
+            main=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+            if [ "$main" != "$(git rev-parse HEAD)" ]; then
+              echo "::error::main moved since the dispatch (now $main): nothing was released. Dispatch the release again."
+              echo "### main moved since the dispatch: nothing is released nor deployed, dispatch the release again" >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
             last=$(git describe --tags --abbrev=0 --match 'v*' 2> /dev/null || echo "the first commit")
             echo "### Nothing to release since $last: nothing is deployed" >> "$GITHUB_STEP_SUMMARY"
           fi

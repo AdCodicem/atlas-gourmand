@@ -13,8 +13,9 @@ export const originOf = (value: string | undefined) =>
 export const SITE_URL = originOf(import.meta.env?.VITE_SITE_URL);
 
 /**
- * Whether the site asks to be indexed: not until M03 publishes its recipes, which sets
- * `VITE_INDEXABLE=true` in `deploy.yml` — a preview never does. Off, every page says `noindex`,
+ * Whether the site asks to be indexed: not until M03 publishes its recipes, whose release `v1.0.0`
+ * sets `VITE_INDEXABLE=true` in the code its tag carries, never in a workflow, which builds every
+ * tag a deployment rebuilds (#75) — a preview never does. Off, every page says `noindex`,
  * and nothing hides it from a crawler (no sitemap, no `Disallow`): it must read the `noindex`.
  */
 export const INDEXABLE = import.meta.env?.VITE_INDEXABLE === "true";

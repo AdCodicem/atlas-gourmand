@@ -105,10 +105,10 @@ describe(`the host at ${ORIGIN}`, () => {
     },
   );
 
-  it("lets the bundles be cached for good, never the pages nor their data", async () => {
+  it("lets the bundles be cached for good, never the pages, their data nor the icons", async () => {
     expect(IMMUTABLE).toBe("public, max-age=31536000, immutable");
     expect((await get(bundle)).headers.get("cache-control")).toBe(IMMUTABLE);
-    for (const path of ["/fr", "/fr.data", "/site.webmanifest"])
+    for (const path of ["/fr", "/fr.data", "/favicon.svg", "/site.webmanifest"])
       expect((await get(path)).headers.get("cache-control") ?? "", path).not.toMatch(/immutable/);
   });
 });
