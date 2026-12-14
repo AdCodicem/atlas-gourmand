@@ -23,7 +23,7 @@ program of work to split into smaller milestones.
 | M00 | Repository foundations | S | — | done |
 | M01 | Site skeleton | M | M00 | done |
 | M02 | Hosting and releases | M | M01 | done |
-| M03 | Recipes | L | M01 | to do |
+| M03 | Recipes | L | M01 | in progress |
 | M04 | Encyclopedia | M | M01 | to do |
 | M05 | Map, explore and search | L | M03 | to do |
 | M06 | Accounts and journal sync | L | M01, M02 | to do |
@@ -60,10 +60,12 @@ federated credentials on GitHub Free (ADR 0006).
 
 ## M03 — Recipes
 
-**Goal**: the home and every journal recipe as static pages in both languages — story, postcard,
-waypoint, portions, choices and diets, declinations and their family, gestures and utensils,
-the stamp earned — and the cooking mode, with each recipe's JSON-LD; the site then opens to
-search engines (`VITE_INDEXABLE`, the sitemap), as release `1.0.0`.
+**Goal**: the home and every recipe the maintainer publishes as static pages in both languages —
+story, postcard, waypoint, portions, choices, declinations and their family, gestures and
+utensils, the stamp earned — and their cooking mode, each recipe with its JSON-LD, its content
+delivered with its page; the site then opens to search engines (`VITE_INDEXABLE` carried by the
+release, the sitemap), as release `1.0.0`.
+**Specification**: [M03](milestones/M03.md).
 
 ## M04 — Encyclopedia
 
@@ -97,4 +99,4 @@ Neither planned nor excluded; real use is what moves one into a milestone.
 | --- | --- |
 | « App first »: Expo and React Native for Web, `packages/ui` rewritten | A native app becomes a goal, or the web site's gestures need it (ADR 0002) |
 | The content (recipes, sheets) served by the backend instead of text modules | Someone other than the maintainer writes content, or it changes without a deploy |
-| Watching the site's availability, with an alert | The site opens to search engines: M03 decides |
+| Watching the site's availability, with an alert | A first incident, or real traffic: M03, which opens the site, deferred it |
