@@ -59,6 +59,21 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile --filter atlas-gourmand
 
+      # The first release only: semantic-release counts from a `v0.0.0` tag on
+      # the commit production served before any release (d744312, M02's
+      # specification), so that release is v0.1.0 and not v1.0.0 (ADR 0011).
+      # Once a `v*` tag exists, this step does nothing.
+      - name: Mark where releases start
+        env:
+          GH_TOKEN: ${{ github.token }}
+          START: d744312eeef6f3b0d67191d356a05bba69c98b41
+        run: |
+          if [ -z "$(git tag --list 'v*')" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/tags/v0.0.0 -f sha="$START" --silent
+            git tag v0.0.0 "$START"
+            echo "Tagged $START v0.0.0"
+          fi
+
       # The new tag is the `v*` tag there after the run and not before: HEAD may
       # already carry the last release's tag, which must not be deployed again.
       - name: Release
