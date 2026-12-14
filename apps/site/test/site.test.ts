@@ -9,11 +9,14 @@ import { NOT_FOUND_PATH, PAGES } from "../app/paths";
 import { serveBuild } from "./serve";
 
 /*
- * `pnpm test:site` — the built site in Chromium, served as the host serves it (`serve.ts`), before
- * pushing a change to the frame: every page hydrates without an error or a React warning, axe
- * passes in both displays, the keyboard routes hold (skip link, burger menu, language menu, display
- * switch), a client navigation moves the focus and the title, the display is on <html> before
- * the next page paints, and no request leaves the site — Google Fonts least of all.
+ * `pnpm test:site` — the built site in Chromium, served as the host serves it (`serve.ts`, its
+ * headers included), before pushing a change to the frame or the headers: every page hydrates
+ * without an error or a React warning, its content security policy is broken nowhere (in both
+ * displays, after client navigations, the 404 page included) and refuses a script the build didn't
+ * hash, axe passes in both displays, the keyboard routes hold (skip link, burger menu, language
+ * menu, display switch), a client navigation moves the focus and the title, the display is on
+ * <html> before the next page paints, a page opened before a release reloads when the module it
+ * asks for is gone, and no request leaves the site — Google Fonts least of all.
  *
  * Playwright's Chromium (`pnpm --filter atlas-gourmand-site exec playwright install chromium`), or
  * another one named by CHROMIUM_PATH.
@@ -52,8 +55,13 @@ interface Opened {
   page: Page;
   /** Console errors and warnings, page errors */
   problems: string[];
+  /** What the page's content security policy refused, from the first byte on */
+  violations: string[];
   status: number | undefined;
 }
+
+/** How a refusal of the policy reaches the console: `securitypolicyviolation`, said by the page. */
+const VIOLATION = "CSP violation:";
 
 /**
  * Opens a page in a fresh context — the accessible display already kept on the device when
@@ -68,7 +76,7 @@ async function open(
 ): Promise<Opened> {
   const context = await browser.newContext({ viewport, reducedMotion: "reduce" });
   await context.addInitScript(
-    ([key, value, attrs]) => {
+    ([key, value, attrs, violation]) => {
       if (value && !sessionStorage.getItem("seeded")) {
         localStorage.setItem(key, value);
         sessionStorage.setItem("seeded", "1");
@@ -81,13 +89,19 @@ async function open(
         );
         observer.disconnect();
       }).observe(document, { childList: true, subtree: true });
+      // Anything the page's policy refuses, from its first script on.
+      document.addEventListener("securitypolicyviolation", (e) =>
+        console.error(`${violation} ${e.effectiveDirective} ${e.blockedURI} ${e.sample}`),
+      );
     },
-    [DISPLAY_KEY, accessible ? ACCESSIBLE : "", DISPLAY_ATTRS] as const,
+    [DISPLAY_KEY, accessible ? ACCESSIBLE : "", DISPLAY_ATTRS, VIOLATION] as const,
   );
   const page = await context.newPage();
   const problems: string[] = [];
+  const violations: string[] = [];
   page.on("console", (m) => {
     if (m.type() === "error" || m.type() === "warning") problems.push(m.text());
+    if (m.text().startsWith(VIOLATION)) violations.push(m.text());
   });
   page.on("pageerror", (e) => problems.push(e.message));
   page.on("request", (r) => {
@@ -95,7 +109,7 @@ async function open(
   });
   const response = await page.goto(origin + path, { waitUntil: "networkidle" });
   await settled(page);
-  return { page, problems, status: response?.status() };
+  return { page, problems, violations, status: response?.status() };
 }
 
 /** Two frames later: hydration and its effects are done. */
@@ -118,8 +132,9 @@ const displayAttrs = (page: Page) =>
   );
 
 /** axe's violations on the page, the stories' rules: contrast fails only in the accessible display. */
-async function violations(page: Page, accessible: boolean) {
-  await page.addScriptTag({ content: axe.source });
+async function axeViolations(page: Page, accessible: boolean) {
+  // Evaluated, not added as a <script>: the page's policy refuses an inline script it didn't hash.
+  await page.evaluate(axe.source);
   return page.evaluate(async (accessible) => {
     const { violations } = await window.axe.run(document, {
       rules: accessible
@@ -144,25 +159,30 @@ describe.each(PATHS)("%s", (path) => {
     await page.context().close();
   });
 
-  it.each([false, true])("passes axe, accessible display %s", async (accessible) => {
-    const { page } = await open(path, { accessible });
-    expect(await violations(page, accessible)).toEqual([]);
-    await page.context().close();
-  });
+  it.each([false, true])(
+    "keeps its policy and passes axe, accessible display %s",
+    async (accessible) => {
+      const { page, violations } = await open(path, { accessible });
+      expect(await axeViolations(page, accessible)).toEqual([]);
+      expect(violations).toEqual([]);
+      await page.context().close();
+    },
+  );
 });
 
 describe("the 404 page", () => {
   it("answers an unknown address, runs no bundle and passes axe in both displays", async () => {
     for (const accessible of [false, true]) {
-      const { page, problems, status } = await open("/nulle-part", { accessible });
+      const { page, problems, violations, status } = await open("/nulle-part", { accessible });
       expect(status).toBe(404);
       // The only message: the browser's own, for the page's 404 status.
       expect(problems.filter((p) => !p.includes("404"))).toEqual([]);
+      expect(violations).toEqual([]);
       expect(await page.locator("script[src]").count()).toBe(0);
       expect(await displayAttrs(page)).toEqual(
         accessible ? ["more", "off", "reduce", "off"] : [null, null, null, null],
       );
-      expect(await violations(page, accessible)).toEqual([]);
+      expect(await axeViolations(page, accessible)).toEqual([]);
       await page.context().close();
     }
   });
@@ -339,6 +359,52 @@ describe("the accessible display", () => {
       .click();
     await page.waitForURL(`${origin}/en/map`);
     expect(await displayAttrs(page)).toEqual(["more", "off", "reduce", "off"]);
+    await page.context().close();
+  });
+});
+
+describe("the content security policy", () => {
+  it("refuses a script the build didn't hash, and says so", async () => {
+    const { page, violations } = await open("/fr");
+    const ran = await page.evaluate(() => {
+      const script = document.createElement("script");
+      script.textContent = "window.injected = true";
+      document.head.append(script);
+      return (window as unknown as { injected?: boolean }).injected ?? false;
+    });
+    expect(ran).toBe(false);
+    await expect.poll(() => violations).toEqual([expect.stringMatching(/script-src-elem/)]);
+    await page.context().close();
+  });
+});
+
+describe("a page opened before a release", () => {
+  it("reloads when the module a client navigation asks for is gone", async () => {
+    const { page } = await open("/fr");
+    // What the host answers once a release has removed the map's route module: its 404 page.
+    await page.route(
+      /\/assets\/map-[^/]+\.js$/,
+      (route) => route.fulfill({ status: 404, contentType: "text/html", body: "" }),
+      { times: 1 },
+    );
+    await page.evaluate(() => ((window as unknown as { before: boolean }).before = true));
+    const reloaded = page.waitForEvent("load");
+    await page
+      .getByRole("navigation", { name: "Menu principal" })
+      .getByRole("link", { name: "Carte" })
+      .click();
+    await reloaded;
+    // React Router reloads the page it was on, which now asks for the release's modules: the
+    // next click goes through.
+    expect(await page.evaluate(() => "before" in window)).toBe(false);
+    expect(page.url()).toBe(`${origin}/fr`);
+    await settled(page);
+    await page
+      .getByRole("navigation", { name: "Menu principal" })
+      .getByRole("link", { name: "Carte" })
+      .click();
+    await page.waitForURL(`${origin}/fr/carte`);
+    await expect.poll(() => focused(page)).toBe("h1:Carte");
     await page.context().close();
   });
 });

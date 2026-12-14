@@ -8,7 +8,8 @@
     "typecheck": "react-router typegen && tsc --incremental --tsBuildInfoFile ../../node_modules/.cache/tsc/site.tsbuildinfo",
     "test": "vitest run",
     "test:build": "vitest run --config vitest.build.config.ts",
-    "test:site": "react-router build && vitest run --config vitest.site.config.ts"
+    "test:site": "react-router build && vitest run --config vitest.site.config.ts",
+    "test:host": "vitest run --config vitest.host.config.ts"
   },
   "dependencies": {
     "@atlas-gourmand/site": "workspace:*",

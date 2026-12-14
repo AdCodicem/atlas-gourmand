@@ -1,19 +1,23 @@
 // @vitest-environment jsdom
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { siteCatalogs } from "@atlas-gourmand/site/catalogs";
 import { DEFAULT_LANG, hrefOf, LANGS, type Lang } from "@atlas-gourmand/site/paths";
 import { uiResources } from "@atlas-gourmand/ui/catalogs";
+import { DIRECTIVES } from "../app/csp.server";
 import { INDEXABLE, SITE_URL } from "../app/head";
 import { NOT_FOUND_PATH, PAGES } from "../app/paths";
 import { legalCatalogs } from "../app/words.server";
 
 /*
- * The built site, as a crawler and the host read it: `pnpm build` first (CI runs this after its
- * Build step). Every prerendered page has its language, its title, its canonical link, its
- * alternates, its robots directive and, where expected, its JSON-LD; no internal link ends with a
- * slash; the host's rules are the site's; no catalog reached the browser's bundle.
+ * The built site, as a crawler, a browser and the host read it: `pnpm build` first (CI runs this
+ * after its Build step). Every prerendered page has its language, its title, its canonical link,
+ * its alternates, its robots directive and, where expected, its JSON-LD, and a content security
+ * policy that lists exactly its inline scripts; no internal link ends with a slash; the host's
+ * rules are the site's, its security headers and the bundles' caching included; no catalog
+ * reached the browser's bundle.
  */
 
 // A path, not a URL: jsdom brings its own URL class, which Node's fs doesn't take for one.
@@ -26,6 +30,44 @@ const htmlAt = (path: string) => parse(read(`${path.replace(/^\//, "")}/index.ht
 const WAITING = new Set(["map", "explore", "encyclopedia", "convert"]);
 
 if (!existsSync(BUILD)) throw new Error("No build: run `pnpm build` before this test.");
+
+/** The scripts a page runs from its own text — no `src`, a type that runs —, by their SHA-256. */
+const inlineScriptHashes = (doc: Document) =>
+  [...doc.querySelectorAll("script:not([src])")]
+    .filter((s) => /^(|module|(text|application)\/javascript)$/.test(s.getAttribute("type") ?? ""))
+    .map(
+      (s) =>
+        `'sha256-${createHash("sha256")
+          .update(s.textContent ?? "")
+          .digest("base64")}'`,
+    );
+
+/**
+ * One policy in a `<meta>` of the head, before the page's first script; its directives are the
+ * site's, and its `script-src` lists the page's inline scripts, each once, and nothing else.
+ */
+function expectPolicy(doc: Document) {
+  const metas = [...doc.querySelectorAll('meta[http-equiv="Content-Security-Policy"]')];
+  expect(metas).toHaveLength(1);
+  const [meta] = metas;
+  expect(meta.parentElement).toBe(doc.head);
+  const first = doc.querySelector("script");
+  if (first) expect(meta.compareDocumentPosition(first)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  const { "script-src": scriptSrc, ...others } = Object.fromEntries(
+    (meta.getAttribute("content") ?? "").split(";").map((d) => {
+      const [name, ...sources] = d.trim().split(/\s+/);
+      return [name, sources];
+    }),
+  );
+  expect(others).toEqual(
+    Object.fromEntries(
+      DIRECTIVES.filter(([name]) => name !== "script-src").map(([n, v]) => [n, v.split(" ")]),
+    ),
+  );
+  const hashes = inlineScriptHashes(doc);
+  expect(scriptSrc).toEqual(["'self'", ...new Set(hashes)]);
+  return hashes;
+}
 
 describe.each(PAGES.flatMap(({ route }) => LANGS.map((lang) => ({ route, lang }))))(
   "$route.screen in $lang",
@@ -100,6 +142,11 @@ describe.each(PAGES.flatMap(({ route }) => LANGS.map((lang) => ({ route, lang })
         expect(data).not.toContain(JSON.stringify(siteCatalogs[other].menu.open));
     });
 
+    it("carries a content security policy that lists exactly its inline scripts", () => {
+      // The display's, React Router's context, data stream and module bootstrap, at least.
+      expect(expectPolicy(doc).length).toBeGreaterThanOrEqual(4);
+    });
+
     it("links the legal notice from its footer", () => {
       expect(
         doc.querySelector(`footer a[href="${hrefOf({ screen: "legal" }, lang)}"]`),
@@ -130,13 +177,29 @@ describe("the 404 page", () => {
       doc.querySelectorAll("script[src], script[type='module'], link[rel='modulepreload']"),
     ).toHaveLength(0);
   });
+
+  it("carries its policy, which lets the display's script alone run", () => {
+    expect(expectPolicy(doc)).toHaveLength(1);
+  });
+});
+
+describe("React Router's fallback page", () => {
+  it("carries its policy like the others, though the host never serves it", () => {
+    expectPolicy(parse(read("index.html")));
+  });
 });
 
 describe("the host's rules", () => {
   const config = JSON.parse(read("staticwebapp.config.json")) as {
     trailingSlash: string;
-    routes: { route: string; redirect: string; statusCode: number }[];
+    routes: {
+      route: string;
+      redirect?: string;
+      statusCode?: number;
+      headers?: Record<string, string>;
+    }[];
     responseOverrides: Record<string, { rewrite: string }>;
+    globalHeaders: Record<string, string>;
     mimeTypes: Record<string, string>;
   };
 
@@ -154,6 +217,44 @@ describe("the host's rules", () => {
     expect(config.responseOverrides["404"].rewrite).toBe(`${NOT_FOUND_PATH}/index.html`);
     expect(existsSync(join(BUILD, NOT_FOUND_PATH, "index.html"))).toBe(true);
     expect(config.mimeTypes[".data"]).toBe("text/x-script");
+  });
+
+  it("sends the security headers on every answer", () => {
+    expect(config.globalHeaders).toEqual({
+      // What a <meta> can't say, and nothing else: both policies apply, so a script-src here
+      // would refuse the inline scripts each page lists.
+      "Content-Security-Policy": "frame-ancestors 'none'",
+      "X-Frame-Options": "DENY",
+      "Permissions-Policy": expect.any(String),
+      "Cross-Origin-Opener-Policy": "same-origin",
+      "Referrer-Policy": "same-origin",
+    });
+    const features = Object.fromEntries(
+      config.globalHeaders["Permissions-Policy"].split(/,\s*/).map((f) => f.split("=")),
+    );
+    // The cooking mode keeps the screen awake (M03); the journal uses none of the others.
+    expect(features).toMatchObject({
+      camera: "()",
+      microphone: "()",
+      geolocation: "()",
+      payment: "()",
+      usb: "()",
+      "screen-wake-lock": "(self)",
+    });
+    expect(Object.entries(features).filter(([, allow]) => allow !== "()")).toEqual([
+      ["screen-wake-lock", "(self)"],
+    ]);
+  });
+
+  it("lets the bundles be cached for good, and nothing else", () => {
+    expect(config.routes.filter((r) => r.headers)).toEqual([
+      { route: "/assets/*", headers: { "Cache-Control": "public, max-age=31536000, immutable" } },
+    ]);
+    // Immutable holds only for a file named by its content.
+    const unhashed = readdirSync(join(BUILD, "assets")).filter(
+      (f) => !/-[\w-]{8}\.[a-z0-9]+$/.test(f),
+    );
+    expect(unhashed).toEqual([]);
   });
 });
 

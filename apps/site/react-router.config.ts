@@ -1,4 +1,6 @@
+import { join } from "node:path";
 import type { Config } from "@react-router/dev/config";
+import { writePolicies } from "./app/csp.server";
 import { prerenderPaths } from "./app/paths";
 
 /**
@@ -8,4 +10,10 @@ import { prerenderPaths } from "./app/paths";
 export default {
   ssr: false,
   prerender: prerenderPaths,
+  // Once every page is rendered: each one's content security policy, listing its own inline
+  // scripts (ADR 0010).
+  async buildEnd({ reactRouterConfig }) {
+    const pages = await writePolicies(join(reactRouterConfig.buildDirectory, "client"));
+    console.info(`Content security policy written into ${pages} pages.`);
+  },
 } satisfies Config;

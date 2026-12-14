@@ -24,8 +24,8 @@ export const DISPLAY_KEY = "atlas-gourmand:display";
 /**
  * Run in `<head>` before anything is painted: writes the kept settings on `<html>`, so a static
  * page never flashes the journal as drawn before its reader's display. Built from
- * `DISPLAY_ATTRIBUTES`, so it can't drift from what the tokens read. Its text never changes: its
- * hash goes into the content security policy once M02 sets one.
+ * `DISPLAY_ATTRIBUTES`, so it can't drift from what the tokens read. Its text never changes: every
+ * page's content security policy lists its hash (`csp.server.ts`).
  */
 export const DISPLAY_SCRIPT = `try{var p=JSON.parse(localStorage.getItem(${JSON.stringify(DISPLAY_KEY)}))||{},a=${JSON.stringify(DISPLAY_ATTRIBUTES)},k;for(k in a)if(p[k]===true)document.documentElement.setAttribute(a[k][0],a[k][1])}catch(e){}`;
 
