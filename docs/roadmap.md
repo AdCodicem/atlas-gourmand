@@ -22,7 +22,7 @@ program of work to split into smaller milestones.
 | --- | --- | --- | --- | --- |
 | M00 | Repository foundations | S | — | done |
 | M01 | Site skeleton | M | M00 | done |
-| M02 | Hosting and releases | M | M01 | to do |
+| M02 | Hosting and releases | M | M01 | in progress |
 | M03 | Recipes | L | M01 | to do |
 | M04 | Encyclopedia | M | M01 | to do |
 | M05 | Map, explore and search | L | M03 | to do |
@@ -50,16 +50,20 @@ page's alternates, canonical link and structured data in `<head>`.
 
 ## M02 — Hosting and releases
 
-**Goal**: a deliberate release deploys the site (and the backend once it serves readers) to
-production on Azure, and every pull request gets a preview: Azure Static Web Apps and its DNS
-zone in Bicep under `infra/`, the identities and budget from the platform repository, OIDC
-federated credentials on GitHub Free, semantic-release (ADR 0006).
+**Goal**: a release cut by hand from `main` numbers the site from its commits (semantic-release)
+and deploys that version to production on Azure, an earlier version can be deployed back, every
+page carries the security headers and a content security policy that lists its own inline
+scripts, and every pull request opened by a person gets a preview: Azure Static Web Apps and its
+DNS zone in Bicep under `infra/`, the identities and budget from the platform repository, OIDC
+federated credentials on GitHub Free (ADR 0006).
+**Specification**: [M02](milestones/M02.md).
 
 ## M03 — Recipes
 
 **Goal**: the home and every journal recipe as static pages in both languages — story, postcard,
 waypoint, portions, choices and diets, declinations and their family, gestures and utensils,
-the stamp earned — and the cooking mode, with each recipe's JSON-LD.
+the stamp earned — and the cooking mode, with each recipe's JSON-LD; the site then opens to
+search engines (`VITE_INDEXABLE`, the sitemap), as release `1.0.0`.
 
 ## M04 — Encyclopedia
 
@@ -74,10 +78,11 @@ search with its suggestions, reachable from the header's field on every page.
 
 ## M06 — Accounts and journal sync
 
-**Goal**: a reader signs in through the BFF from the site, and their journal — stamps,
-favorites, history, preferences, display, choices, basket, store layouts — lives in the backend,
-merged with the device's on sign-in; « Ton carnet », the preferences and the luggage labels read
-it from there.
+**Goal**: the backend moves to ASP.NET Core Identity and Azure SQL (ADRs 0005 and 0007) and goes
+online on `api.atlas-gourmand.fr`, released with the site; a reader signs in on the site's own
+pages, and their journal — stamps, favorites, history, preferences, display, choices, basket,
+store layouts — lives in the backend, merged with the device's on sign-in; « Ton carnet », the
+preferences and the luggage labels read it from there.
 
 ## M07 — Shopping and conversions
 
@@ -92,3 +97,4 @@ Neither planned nor excluded; real use is what moves one into a milestone.
 | --- | --- |
 | « App first »: Expo and React Native for Web, `packages/ui` rewritten | A native app becomes a goal, or the web site's gestures need it (ADR 0002) |
 | The content (recipes, sheets) served by the backend instead of text modules | Someone other than the maintainer writes content, or it changes without a deploy |
+| Watching the site's availability, with an alert | The site opens to search engines: M03 decides |
