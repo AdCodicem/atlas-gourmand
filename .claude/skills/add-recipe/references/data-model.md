@@ -7,6 +7,14 @@ structure (language-neutral, English keys), **T** = text (one module per languag
 `recipePages.ts` + `<lang>/recipePages.ts`) is the only family with pages today: read `phoBo` and `phoGa` whole before writing — they are the templates. Every other
 card (`mrouzia-tagine`, `bun-cha`, `dam-toi`…) has no page and opens the phở bò's as an example.
 
+## 0. The research record — `docs/recipes/<id>.md`
+
+Not content: a doc in English, versioned with the recipe and never read by the site or the mockup
+(no test reads it). One per id, declinations and preparations included, from record.md — the
+sources, the comparison matrix, the decisions, the alternatives and declinations they gave, the
+palate adaptations, the user's recipe's gaps. Written first, from the validated draft; updated when
+a decision changes.
+
 ## 1. The card — `data.ts` › `recipeStructures` (S) + `<lang>/recipes.ts` › `recipes` (T)
 
 - S: `id` (canonical English, the dish's English name, kebab-case), `slugs: { fr, en }` (lowercase

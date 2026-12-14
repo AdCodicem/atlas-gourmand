@@ -14,6 +14,10 @@ same keys). Before anything, read CLAUDE.md (« Ingredient model », « Choices 
 - [references/data-model.md](references/data-model.md) — every file and field a recipe touches, the
   invariants, the tests, the traps;
 - [references/voice.md](references/voice.md) — the journal's voice in both languages;
+- [references/research.md](references/research.md) — how a dish's traditional version is
+  researched, from local sources first, and what the sources' disagreements become;
+- [references/record.md](references/record.md) — the research record's template
+  (`docs/recipes/<id>.md`);
 - [references/draft.md](references/draft.md) — the draft's template;
 - the templates in code: `phoBo` and `phoGa` in `packages/site/src/content/recipePages.ts`, their
   words in `fr/recipePages.ts` and `en/recipePages.ts` beside it, the `pho-bo` card in `data.ts`
@@ -29,10 +33,11 @@ Ask with `AskUserQuestion` whatever the request doesn't say:
   **a page for an existing card** (`mrouzia-tagine`, `bun-cha`, `mole-poblano`… have a card and no
   page: same work, the card already written — re-check its facets).
 - **The way in**:
-  - _a dish name_ → research it (below), propose the version;
-  - _the user's raw recipe_ (pasted, a photo of a notebook page, a link) → structure it without
-    inventing anything; list what's missing (servings, a quantity, a time) and ask; don't "improve"
-    it — flag what looks wrong instead;
+  - _a dish name_ → research its traditional version (below), propose it;
+  - _the user's raw recipe_ (pasted, a photo of a notebook page, a link) → it stays the base:
+    structure it without inventing anything, list what's missing (servings, a quantity, a time) and
+    ask; then research the traditional version and **compare** — the gaps go to the draft for the
+    user to decide (an alternative, a correction, or nothing). Don't "improve" it silently;
   - _a guided brief_ → ask, a round of up to four questions at a time: the place (country, city,
     the street or market if they have one), the version (a family's, a street stall's, a region's),
     servings, the lines they insist on, the alternatives and diets to plan for, the season;
@@ -44,23 +49,45 @@ Ask with `AskUserQuestion` whatever the request doesn't say:
 - The story is **invented but plausible** (see voice.md): the user decided so, don't ask for
   memories unless they offer them.
 
-## 2. Research (dish name, or to check a raw recipe)
+## 2. Research — the traditional version
 
-Web-search several serious sources (cookbooks' authors, regional food writers, culinary
-encyclopedias, the cuisine's own sites — not a content farm), at least three that agree on the
-core. Settle on one coherent version — the traditional one of a named place unless the user wants
-another — and note where sources disagree (an ingredient, a step, a time) for the draft. Quantities
-must be cookable: cross-check ratios (liquid to rice, salt to water, flour to fat), times and
-temperatures; a recipe that can't work is a correctness bug. Real places, real coordinates (the
-story's street or market, 4 decimals), the dish's own name and script with its scholarly
-romanization.
+Every recipe is researched, whatever the way in: a dish name sets its version from it, a raw
+recipe or a brief is compared to it, a declination researches what it changes. Follow
+[references/research.md](references/research.md):
+
+- **Traditional = the local consensus**: the version most commonly cooked today where the dish
+  comes from, as the country's sources agree on it. History explains, it doesn't decide. That
+  version is the page's default.
+- **Local sources first**, in the dish's language and script: at least three serious ones, plus one
+  or two recognized French or English references to cross-check. Fewer than three local ones →
+  go on, complete with serious foreign sources, and say so (« 2 sources locales seulement »).
+  WebSearch `standard` first, `extended` only for a local-language or niche search that comes back
+  thin.
+- **A matrix**: the sources × the core of the dish (ingredients and their ratios, key steps, times
+  and temperatures, the serving); then check the consensus is cookable.
+- **Disagreements, in the current model only**: the local majority is the line; a serious minority
+  an alternative (`choice` « Ou », or `fallback` « À défaut » for what France can't find); a version
+  that changes the dish's name a proposed declination; a tie or a doubt goes to the user. No new concept,
+  no code change.
+- **The user settles what is uncertain or ambiguous** — a tie between sources, a lone source on a
+  point, a source at odds with itself, the region when sources come from several, a quantity
+  converted from a vague measure: ask with `AskUserQuestion` before writing the draft, up to four
+  points a round, each option a reading the sources support (named in its description, L1, F2…),
+  your pick first with « (Recommandé) ». Never settle one silently. What they decide goes into the
+  draft as decided, and into the record with the reason.
+- **A French palate keeps an option**: a `taste` alternative (« Plus doux »…) on the lines where the
+  traditional version has heat, fermented pungency, offal, bitterness or an unusual texture —
+  proposed, never the default.
+- The same sources give the place (real streets and markets, coordinates to 4 decimals) and the
+  dish's own name and script with its scholarly romanization.
 
 ## 3. The draft — validated before any code
 
 Write it from [references/draft.md](references/draft.md) into `.image-work/drafts/<id>.md` (a
 working file, git-ignored; the user can open it in the file pane) and show it in full in the
 conversation. It holds the
-version and its sources, the card (facets included), the lines as the page will show them (with
+version and its sources (the research's summary: how many local and foreign sources, the matrix in
+short, where each alternative comes from), the card (facets included), the lines as the page will show them (with
 their `prep`, `note`, alternatives and optionals), the steps with their marks, the timers, the
 utensils and gestures, the story, the lead, the tip, the stamp (shape, ink), the new pantry
 foodstuffs (aisle, zone, diets broken), and two lists the user ticks:
@@ -73,26 +100,33 @@ foodstuffs (aisle, zone, diets broken), and two lists the user ticks:
 - if one fits, **a label** it opens or brings closer (handed to /add-label).
 
 Ask for the go-ahead with `AskUserQuestion` (« Valider », « Corriger » through Other). Iterate on the
-draft until it is validated; nothing is written in the repo before that.
+draft until it is validated; nothing is written in the repo before that. Keep the research's notes
+(sources, matrix, decisions) in `.image-work/drafts/<id>.research.md` meanwhile: the record is
+written from them.
 
 ## 4. Write it
 
 1. **Branch**: `feat/recipe-<id>` from `main` (ask if the working tree is dirty with unrelated work).
    Nothing is committed — the user reviews the diff.
-2. In the order of data-model.md: pantry (+ `BREAKERS`) → origins and the map → the card → the page
+2. **The research record** `docs/recipes/<id>.md`, from [references/record.md](references/record.md):
+   the sources, the matrix, what was decided and why — with the user's decisions on the draft —, the
+   alternatives and declinations it gave, the palate adaptations, the user's recipe's gaps. In
+   English, quotes in their language with a translation. Never shown on the site.
+3. In the order of data-model.md: pantry (+ `BREAKERS`) → origins and the map → the card → the page
    → the preparation → the encyclopedia mentions. French first, then the English (a translation in
    the journal's voice, not a calque — voice.md), each file formatted like its neighbors.
-3. Alternatives and optionals (CLAUDE.md « Choices and diets »): each alternative says why
+4. Alternatives and optionals (CLAUDE.md « Choices and diets »): each alternative says why
    (`sense`, its `label` for a diet or a taste, its `comment`), its `rewrites` turn the step's marks
    into its own words in each language; an optional's clause is a « {{ref|…}} »; the steps that
-   can't go without a line list it in `needs`. Plan the diets the user cares about: a `diet`
+   can't go without a line list it in `needs`. The research's alternatives come as the validated
+   draft says (`choice`, `fallback`, the palate's `taste`), the default the local consensus. Plan the diets the user cares about: a `diet`
    alternative for each line that breaks a common profile when a faithful substitute exists.
-4. A declination is written as what it changes (`ListPatch`), its words cover only what it brings,
+5. A declination is written as what it changes (`ListPatch`), its words cover only what it brings,
    `changes` lists by hand what changes; the mother's family line and vignettes follow by themselves.
-5. The cooking data is structured (`cook`: timer, uses, cuts) — never read out of the text. The
+6. The cooking data is structured (`cook`: timer, uses, cuts) — never read out of the text. The
    cuts the recipe asks for are `cuts` + `prepCuts` when a technique sheet defines them.
-6. Fix the « first page outside the phở family » traps (data-model.md § 9) the first time they apply.
-7. If the user said it's published: its id at the head of `PUBLISHED` (`apps/site/app/published.ts`,
+7. Fix the « first page outside the phở family » traps (data-model.md § 9) the first time they apply.
+8. If the user said it's published: its id at the head of `PUBLISHED` (`apps/site/app/published.ts`,
    newest first — data-model.md § 7). Its pictures follow by themselves.
 
 ## 5. Verify
@@ -113,7 +147,8 @@ draft until it is validated; nothing is written in the repo before that.
 
 ## 6. Hand over
 
-Report what was written (files, the new foodstuffs and places) and what wasn't verified. Then
+Report what was written (files, the research record, the new foodstuffs and places) and what
+wasn't verified — the record's sources count first when fewer than three were local. Then
 offer, with `AskUserQuestion` (multi-select), the follow-ups the draft ticked: the sheets
 (/add-sheet, one by one), the images (/generate-images: the dish's sketch, the postcard, the plates
 and sketches of the new sheets), the declinations, the label (/add-label).
