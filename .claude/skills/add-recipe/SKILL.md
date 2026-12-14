@@ -57,7 +57,7 @@ recipe or a brief is compared to it, a declination researches what it changes. F
 
 - **Traditional = the local consensus**: the version most commonly cooked today where the dish
   comes from, as the country's sources agree on it. History explains, it doesn't decide. That
-  version is the page's default.
+  version is the reference, kept whole in the record.
 - **Local sources first**, in the dish's language and script: at least three serious ones, plus one
   or two recognized French or English references to cross-check. Fewer than three local ones →
   go on, complete with serious foreign sources, and say so (« 2 sources locales seulement »).
@@ -75,9 +75,12 @@ recipe or a brief is compared to it, a declination researches what it changes. F
   points a round, each option a reading the sources support (named in its description, L1, F2…),
   your pick first with « (Recommandé) ». Never settle one silently. What they decide goes into the
   draft as decided, and into the record with the reason.
-- **A French palate keeps an option**: a `taste` alternative (« Plus doux »…) on the lines where the
-  traditional version has heat, fermented pungency, offal, bitterness or an unusual texture —
-  proposed, never the default.
+- **The page's default is that version adapted to a French palate, without straying from it**: the
+  fewest adaptations needed (tripe left out, a heat brought down), never what makes the dish. Each
+  stays one click away — an ingredient left out as an optional line that starts removed, a heat
+  brought down with the original as a `taste` alternative (« Plus relevé », « Comme à <lieu> »).
+  The user validates them one by one; in doubt, ask rather than adapt. The structured data follow
+  the page's default, so they describe the adapted version: expected.
 - The same sources give the place (real streets and markets, coordinates to 4 decimals) and the
   dish's own name and script with its scholarly romanization.
 
@@ -87,7 +90,7 @@ Write it from [references/draft.md](references/draft.md) into `.image-work/draft
 working file, git-ignored; the user can open it in the file pane) and show it in full in the
 conversation. It holds the
 version and its sources (the research's summary: how many local and foreign sources, the matrix in
-short, where each alternative comes from), the card (facets included), the lines as the page will show them (with
+short, where each alternative comes from), the palate adaptations with what the original does, the card (facets included), the lines as the page will show them (with
 their `prep`, `note`, alternatives and optionals), the steps with their marks, the timers, the
 utensils and gestures, the story, the lead, the tip, the stamp (shape, ink), the new pantry
 foodstuffs (aisle, zone, diets broken), and two lists the user ticks:
@@ -99,7 +102,9 @@ foodstuffs (aisle, zone, diets broken), and two lists the user ticks:
   to if the dish already declines one in the journal;
 - if one fits, **a label** it opens or brings closer (handed to /add-label).
 
-Ask for the go-ahead with `AskUserQuestion` (« Valider », « Corriger » through Other). Iterate on the
+Before the go-ahead, the user validates the palate adaptations one by one (`AskUserQuestion`,
+research.md « The French palate »): one they refuse leaves the original as the default. Then ask
+for the go-ahead with `AskUserQuestion` (« Valider », « Corriger » through Other). Iterate on the
 draft until it is validated; nothing is written in the repo before that. Keep the research's notes
 (sources, matrix, decisions) in `.image-work/drafts/<id>.research.md` meanwhile: the record is
 written from them.
@@ -109,9 +114,10 @@ written from them.
 1. **Branch**: `feat/recipe-<id>` from `main` (ask if the working tree is dirty with unrelated work).
    Nothing is committed — the user reviews the diff.
 2. **The research record** `docs/recipes/<id>.md`, from [references/record.md](references/record.md):
-   the sources, the matrix, what was decided and why — with the user's decisions on the draft —, the
-   alternatives and declinations it gave, the palate adaptations, the user's recipe's gaps. In
-   English, quotes in their language with a translation. Never shown on the site.
+   the reference version, the sources, the matrix, what was decided and why — with the user's
+   decisions on the draft —, the alternatives and declinations it gave, the palate adaptations, the
+   user's recipe's gaps. **In French** (CLAUDE.md « Language » makes the exception), quotes in their
+   language with a translation. Never shown on the site.
 3. In the order of data-model.md: pantry (+ `BREAKERS`) → origins and the map → the card → the page
    → the preparation → the encyclopedia mentions. French first, then the English (a translation in
    the journal's voice, not a calque — voice.md), each file formatted like its neighbors.
@@ -119,7 +125,9 @@ written from them.
    (`sense`, its `label` for a diet or a taste, its `comment`), its `rewrites` turn the step's marks
    into its own words in each language; an optional's clause is a « {{ref|…}} »; the steps that
    can't go without a line list it in `needs`. The research's alternatives come as the validated
-   draft says (`choice`, `fallback`, the palate's `taste`), the default the local consensus. Plan the diets the user cares about: a `diet`
+   draft says (`choice`, `fallback`), the default the local consensus with the validated adaptations
+   (an ingredient left out: `optional` + `defaultIncluded: false`; a heat brought down: the original
+   as a `taste` alternative). Plan the diets the user cares about: a `diet`
    alternative for each line that breaks a common profile when a faithful substitute exists.
 5. A declination is written as what it changes (`ListPatch`), its words cover only what it brings,
    `changes` lists by hand what changes; the mother's family line and vignettes follow by themselves.

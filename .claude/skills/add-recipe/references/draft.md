@@ -4,10 +4,11 @@ Written in French, readable by a cook, before any code. Fill every section; writ
 section doesn't apply, never leave one out. The ids in `code` are what the code will use.
 
 « Version et sources » summarizes the research (research.md) for the user; the research record
-(`docs/recipes/<id>.md`, record.md) holds all of it. Every alternative says where it comes from —
-the local majority's minority, what France can't find, a diet, or the palate: a « Plus doux » (or
-any `taste`) offered for a French palate is marked « palais », so the user sees it is an adaptation,
-not the tradition.
+(`docs/recipes/<id>.md`, record.md, in French) holds all of it. Every alternative says where it
+comes from — the local majority's minority, what France can't find, a diet, or the original kept
+behind a palate adaptation (« original »). « Adaptations au palais français » lists what the page's
+default changes from the local consensus, each with what the original does; the user validates
+them one by one before the draft is.
 
 ```text
 # <Titre> — brouillon
@@ -35,8 +36,15 @@ est.
   - <point> — introuvable en France → « À défaut » <…>
   - <point> — change le nom du plat → déclinaison proposée (« À cocher »)
   - <point> — égalité ou doute → tranché par toi : <ta réponse>
-- Pour un palais français : <ligne> → « Plus doux » <…> (ce que ça adoucit : piment, fermenté,
-  abats, amertume, texture) — ou « — »
+
+## Adaptations au palais français
+
+Ce que la page montre par défaut à la place du consensus local — le moins possible, jamais ce qui
+fait le plat. Chacune reste à un clic. « — » quand il n'y en a pas.
+
+- <ligne> — l'original : <ce qu'il fait> (<sources>) → par défaut : <l'adaptation> ; l'original
+  reste <ligne facultative retirée par défaut, « comme à <lieu> » | alternative « Plus relevé » /
+  « Comme à <lieu> »> — <validée | refusée par toi>
 
 ## Écarts avec ta recette
 
@@ -59,8 +67,8 @@ ou rien. Rien n'est changé sans ta décision. Sinon « — ».
 ### <Titre du groupe> (`<group-id>`)
 
 - <quantité> <nom> – <critère d'achat> – <geste> (`<ref>`) [facultatif]
-  - Ou / À défaut / Sans … / Plus doux : <quantité> <nom> – <ce que ça change> (`<ref>`) ·
-    <d'où : minorité L3 | introuvable en France | palais | régime>
+  - Ou / À défaut / Sans … / Plus relevé : <quantité> <nom> – <ce que ça change> (`<ref>`) ·
+    <d'où : minorité L3 | introuvable en France | original | régime>
 …
 
 ## Les étapes

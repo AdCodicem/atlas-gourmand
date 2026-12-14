@@ -9,10 +9,11 @@ card (`mrouzia-tagine`, `bun-cha`, `dam-toi`…) has no page and opens the phở
 
 ## 0. The research record — `docs/recipes/<id>.md`
 
-Not content: a doc in English, versioned with the recipe and never read by the site or the mockup
-(no test reads it). One per id, declinations and preparations included, from record.md — the
-sources, the comparison matrix, the decisions, the alternatives and declinations they gave, the
-palate adaptations, the user's recipe's gaps. Written first, from the validated draft; updated when
+Not content: a doc in French (CLAUDE.md « Language »'s exception), versioned with the recipe and
+never read by the site or the mockup (no test reads it). One per id, declinations and preparations
+included, from record.md — the reference version, the sources, the comparison matrix, the
+decisions, the alternatives and declinations they gave, the palate adaptations, the user's recipe's
+gaps. Written first, from the validated draft; updated when
 a decision changes.
 
 ## 1. The card — `data.ts` › `recipeStructures` (S) + `<lang>/recipes.ts` › `recipes` (T)

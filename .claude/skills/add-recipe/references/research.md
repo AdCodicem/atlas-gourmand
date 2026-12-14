@@ -1,17 +1,19 @@
 # Researching a dish
 
 How /add-recipe finds a dish's traditional version, what it does with the sources' disagreements,
-and what it keeps for a French palate. The result is two things: the draft's « Version et sources »
-(draft.md), and the research record `docs/recipes/<id>.md` (record.md), written with the recipe's
-code.
+and how it adapts that version for a French palate. The result is two things: the draft's
+« Version et sources » and « Adaptations au palais français » (draft.md), and the research record
+`docs/recipes/<id>.md` (record.md, written in French), written with the recipe's code.
 
 ## What "traditional" means here
 
 **The local consensus**: the version most commonly cooked today where the dish comes from — what
 the country's own sources agree on. History explains a step or an ingredient; it doesn't decide.
-That version is what the page shows by default: its lines, its quantities, its steps. Everything
-else the research finds becomes an alternative, a proposed declination or a question for the
-user — never a silent change of the default.
+That version is the **reference**: the record keeps it whole. The page's default is that version
+**adapted to a French palate without straying from it** — the fewest adaptations needed (see « The
+French palate »), each one validated by the user and kept one click away. Everything else the
+research finds becomes an alternative, a proposed declination or a question for the user — never a
+silent change.
 
 The place is named: a dish cooked differently in two regions of its country takes the version of
 the region the card names (`regionId`), and the other region's becomes an alternative or a
@@ -70,7 +72,7 @@ with the day it was read.
 plus **1 or 2 French or English references**. When fewer than three serious local ones exist (a
 cuisine little documented online), go on with what was found, complete with serious foreign
 sources, and say so at the head of the draft's « Version et sources » and of the record: « 2
-sources locales seulement » / “2 local sources only”. Never fill the count with an excluded source.
+sources locales seulement ». Never fill the count with an excluded source.
 
 A source that gives the dish's composition but no quantities (a heritage file, a press article, a
 definition) counts for the composition, not for the ratios: say how many local sources give a
@@ -116,7 +118,7 @@ several, a quantity converted from a vague measure (a bowl, a handful), an ingre
 is unsure. Up to four points a round, as many rounds as needed; each option a reading the sources
 support, its description naming them (« L1, F1 ») and what it changes to the dish, your pick first
 with « (Recommandé) ». Never settle one silently, and never leave one for the user to spot in the
-draft. Their answers go into the draft as decided, and into the record's « Decisions » with the
+draft. Their answers go into the draft as decided, and into the record's « Décisions » with the
 reason; what the user leaves open (« je ne sais pas ») stays in « Ce qui reste incertain ».
 
 The ratio is the majority's too: take the median of the local sources' ratios, scaled to
@@ -125,25 +127,45 @@ its own; it can tip a tie, and the draft says so.
 
 ## The French palate
 
-The default is the local version. Next to it, the draft proposes a **`taste` alternative** where
-the traditional version has something a French palate may find hard:
+The page shows the local consensus with **the fewest adaptations a French palate needs** — and
+nothing more. Look for:
 
-- **the heat** — a fresh chile, a chile paste, a dried chile: fewer, or a milder variety (« Plus
-  doux »);
-- **the fermented pungency** — fish sauce, shrimp paste, fermented beans, aged cheese: less of it,
-  or a softer one;
-- **offal** — tripe, tendon, blood, liver: a cut of meat the recipe already uses, when the dish
-  survives it (otherwise it's a declination);
-- **bitterness** — a bitter herb or melon, a burnt note: a gentler one;
-- **an unusual texture** — gelatinous, slimy, very chewy: what gives the same role with another.
+- **the heat** — fresh chiles, a chile paste, a dried chile: fewer, seeded, or a milder one;
+- **an off-putting ingredient** — tripe, blood, a strong offal, an insect: left out, when the dish
+  stands without it;
+- **the fermented pungency** — fish sauce, shrimp paste, fermented fish, aged cheese: less of it,
+  only when it overwhelms;
+- **bitterness, an unusual texture** — a bitter herb, a gelatinous or very chewy cut: rarely, and
+  only when the dish stands without it.
 
-Each is an alternative on the line concerned: `sense: "taste"`, its `label` saying which way
-(« Plus doux », « Moins fermenté », « Plus tendre »), its `comment` what it changes to the dish.
-They **never replace the default**, never mix with a diet alternative (a « Sans poisson » is a
-diet, not a taste), and are offered only where the hard thing is there — a dish without one gets
-none. One line, one reason for each alternative: when a minority's `choice` already softens the hard
-thing (fish sauce for padaek), it serves the palate too — say so, and add no `taste` beside it. The
-draft marks each one as a palate adaptation; the record lists them.
+**Never adapt what makes the dish what it is**: the padaek of a laab, the nuoc-mâm of a phở, the
+heat of a dish whose point is its heat stays, toned down at most. When in doubt, ask the user
+(`AskUserQuestion`) instead of adapting.
+
+Every adaptation stays **one click away**, in the current model:
+
+- **An ingredient left out** stays as an optional line that starts removed (`optional: true`,
+  `defaultIncluded: false` — `defaultChoice` in `packages/ui/src/components/recipe/scaling.ts`
+  honors it; the same for a whole group). Its words say it is how it's done there — in its `prep`,
+  shown after the name on the page and never in the basket (« comme à Vientiane »): a line's
+  `comment` only shows under an alternative.
+- **A heat or a quantity brought down** keeps the original as a `taste` alternative of the line (the
+  same `ref` with the original quantity, or the original ingredient), its `label` saying which way
+  — « Plus relevé », or « Comme à <lieu> » — and its `comment` what it brings.
+
+The original is the alternative, **never the other way round**: no « Plus doux » under a default
+that is the original. An adaptation never mixes with a diet alternative (a « Sans poisson » is a
+diet, not a taste), and one line has one reason: when a minority's `choice` already gives the softer
+option (fish sauce for padaek), it isn't an adaptation — say so and keep the local majority as the
+default.
+
+The draft lists the adaptations in their own section (« Adaptations au palais français »), each with
+what the original does; the user validates them **one by one** (`AskUserQuestion`, one question per
+adaptation or a multi-select of those to keep), before the draft is validated. The record says what
+was adapted, how, and why, beside the reference version it keeps whole.
+
+The page's structured data follow its default — the recipe as written, its default choice (CLAUDE.md
+« SEO ») — so they describe the adapted version. That is expected: no adaptation is undone for them.
 
 ## Facts beyond the recipe
 
