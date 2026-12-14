@@ -1,44 +1,108 @@
-# Deploys Atlas Gourmand to production: the infrastructure (a deployment stack in
-# rg-atlas-gourmand), then the prerendered site to the static web app (site.yml).
+# Deploys a release of Atlas Gourmand to production: the infrastructure (a
+# deployment stack in rg-atlas-gourmand, from main), then the prerendered site
+# built from the release's tag (site.yml), then `pnpm test:host` against it.
+#
+# Called by release.yml with the tag it has just cut (ADR 0011), or dispatched by
+# hand from `main` with any tag — the latest release by default: deploying an
+# older tag brings that version back, and a rollback is nothing else.
 #
 # The repository is private on GitHub Free: no `production` environment and no
 # approval. The deploy identity trusts the `main` branch only
-# (repo:AdCodicem/atlas-gourmand:ref:refs/heads/main), and a deployment runs only
-# on a deliberate dispatch from `main`, after CI: a merge deploys nothing, so an
-# unattended Renovate merge never reaches production (ADR 0006).
+# (repo:AdCodicem/atlas-gourmand:ref:refs/heads/main): the workflow always runs
+# from main, and only the build job checks the tag out, so the OIDC subject never
+# changes. A merge deploys nothing, so an unattended Renovate merge never
+# reaches production (ADR 0006).
 name: deploy
 
 on:
   workflow_dispatch:
     inputs:
+      tag:
+        description: The release to deploy (vX.Y.Z), the latest when empty; an older one brings it back
+        type: string
+        default: ""
       infrastructure:
-        description: Update the infrastructure before the site
+        description: Update the infrastructure (main's) before the site
         type: boolean
         default: true
+  workflow_call:
+    inputs:
+      tag:
+        description: The release to deploy (vX.Y.Z)
+        type: string
+        required: true
+      infrastructure:
+        description: Update the infrastructure (main's) before the site
+        type: boolean
+        default: true
+      checked:
+        description: Skip CI, which release.yml has just run on this commit
+        type: boolean
+        default: false
 
 permissions: {}
 
+# Shared with release.yml: two deployments never overlap. Called by
+# release.yml, which already holds the group, this workflow takes another: a
+# called workflow in its caller's group would wait for itself, and GitHub
+# cancels it as a deadlock.
 concurrency:
-  group: deploy-production
+  group: ${{ inputs.checked && 'deploy-production-release' || 'deploy-production' }}
   cancel-in-progress: false
 
 jobs:
   ci:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && !inputs.checked
     uses: ./.github/workflows/ci.yml
     permissions:
       contents: read
       id-token: write
 
+  # The tag to deploy: the one given, or the latest release. Refused unless it is
+  # a release's tag that exists. Holds no identity.
+  version:
+    name: version
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - name: Find the tag
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          if [ -z "$TAG" ]; then
+            TAG=$(gh api "repos/$REPO/releases/latest" --jq .tag_name)
+          fi
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Not a release's tag: $TAG"
+            exit 1
+          fi
+          gh api "repos/$REPO/git/ref/tags/$TAG" --silent
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "### Deploying $TAG" >> "$GITHUB_STEP_SUMMARY"
+
   infrastructure:
-    needs: ci
-    if: github.ref == 'refs/heads/main' && inputs.infrastructure
+    needs: [ci, version]
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' && inputs.infrastructure
+      && needs.version.result == 'success'
+      && (needs.ci.result == 'success' || (needs.ci.result == 'skipped' && inputs.checked))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       contents: read
       id-token: write
     steps:
+      # The infrastructure follows main, not the tag: a change to infra/ goes out
+      # with the next deployment, whatever its type. A rollback that must keep
+      # today's infrastructure unticks it.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -80,15 +144,21 @@ jobs:
           action-on-unmanage-resources: detach
           deny-settings-mode: none
 
-  # Built in a job with no identity, deployed from another (site.yml, ADR 0009).
+  # The tag built in a job with no identity, deployed from another, then tested
+  # against production by a third with none (site.yml, ADR 0009).
   site:
     name: site
-    needs: [ci, infrastructure]
-    if: always() && github.ref == 'refs/heads/main' && needs.ci.result == 'success' && (needs.infrastructure.result == 'success' || needs.infrastructure.result == 'skipped')
+    needs: [ci, version, infrastructure]
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main'
+      && needs.version.result == 'success'
+      && (needs.ci.result == 'success' || (needs.ci.result == 'skipped' && inputs.checked))
+      && (needs.infrastructure.result == 'success' || needs.infrastructure.result == 'skipped')
     uses: ./.github/workflows/site.yml
     with:
       environment: production
       client-id: ${{ vars.AZURE_CLIENT_ID }}
+      ref: ${{ needs.version.outputs.tag }}
     permissions:
       contents: read
       id-token: write

@@ -1,0 +1,99 @@
+# Cuts a release of Atlas Gourmand and deploys it (ADR 0011): CI, then
+# semantic-release, which reads the squash commits since the last `v*` tag and,
+# when one of them releases something, commits its notes to CHANGELOG.md, tags
+# `vX.Y.Z` and writes the GitHub Release; then deploy.yml deploys that tag.
+# When nothing is releasable, the run says so in its summary and deploys
+# nothing.
+#
+# Dispatched by hand from `main`, never on a merge: an unattended Renovate merge
+# never reaches production (ADR 0006). What releases what is in
+# release.config.js and CONTRIBUTING.md.
+name: release
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+# Shared with deploy.yml: a release and a deployment never overlap.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+      id-token: write
+
+  # The only job that pushes to main: the release commit (CHANGELOG.md) and its
+  # tag, with the workflow's own token — GitHub Free has no ruleset to bypass.
+  # It never holds `id-token`, and its checkout keeps no credential:
+  # semantic-release pushes with the token it is given. If main moved while it
+  # ran, the push fails before any tag: dispatch the release again.
+  release:
+    name: release
+    needs: ci
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # every commit and tag since the last release
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      # No cache: a poisoned cache must never reach a job that pushes to main.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      # semantic-release and its plugins are the root's devDependencies, from
+      # the lockfile (ADR 0009: never `pnpm dlx`); the workspace's packages are
+      # neither installed nor run.
+      - name: Install
+        run: pnpm install --frozen-lockfile --filter atlas-gourmand
+
+      # The new tag is the `v*` tag there after the run and not before: HEAD may
+      # already carry the last release's tag, which must not be deployed again.
+      - name: Release
+        id: release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          git tag --list 'v*' | sort > "$RUNNER_TEMP/tags-before"
+          pnpm exec semantic-release
+          git tag --list 'v*' | sort > "$RUNNER_TEMP/tags-after"
+          tag=$(comm -13 "$RUNNER_TEMP/tags-before" "$RUNNER_TEMP/tags-after")
+          if [ "$(printf '%s' "$tag" | grep -c .)" -gt 1 ]; then
+            echo "::error::More than one new tag: $tag"
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if [ -n "$tag" ]; then
+            echo "### Released $tag, deployed next" >> "$GITHUB_STEP_SUMMARY"
+          else
+            last=$(git describe --tags --abbrev=0 --match 'v*' 2> /dev/null || echo "the first commit")
+            echo "### Nothing to release since $last: nothing is deployed" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  # CI ran on this commit already: deploy.yml goes straight to the deployment.
+  deploy:
+    needs: release
+    if: needs.release.outputs.tag != ''
+    uses: ./.github/workflows/deploy.yml
+    with:
+      tag: ${{ needs.release.outputs.tag }}
+      checked: true
+    permissions:
+      contents: read
+      id-token: write
