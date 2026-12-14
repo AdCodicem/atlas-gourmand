@@ -38,25 +38,45 @@ flowchart LR
 flowchart TB
   subgraph pr["Pull request (same repository)"]
     ci["ci.yml<br/>lint, tests, build, Semgrep,<br/>bicep lint, what-if → gate"]
-    preview["preview.yml → site.yml<br/>preview environment<br/>(closed with the PR)"]
+    preview["preview.yml → site.yml<br/>preview environment, test:host<br/>(closed with the PR)"]
   end
   merge["Squash-merge into main<br/>deploys nothing"]
-  subgraph dispatch["deploy.yml, dispatched from main"]
-    infra["infrastructure (optional)<br/>deployment stack atlas-gourmand"]
-    site["site → site.yml<br/>production"]
+  subgraph release["release.yml, dispatched from main (ADR 0011)"]
+    rci["ci.yml"]
+    sr["semantic-release<br/>CHANGELOG.md commit, tag vX.Y.Z,<br/>GitHub Release"]
+  end
+  subgraph dispatch["deploy.yml: a tag, from release.yml or dispatched from main"]
+    infra["infrastructure (optional)<br/>deployment stack atlas-gourmand, from main"]
+    site["site → site.yml<br/>the tag, to production, test:host"]
   end
 
-  pr --> merge --> dispatch
+  pr --> merge --> release
+  rci --> sr
+  sr -- "new tag (nothing releasable: stops)" --> dispatch
+  merge -. "rollback: an older tag" .-> dispatch
   infra --> site
   ci -. "plan identity<br/>OIDC subject pull_request" .-> azplan(["Azure: read, what-if, previews"])
   preview -.-> azplan
   dispatch -. "deploy identity<br/>OIDC subject main" .-> azdeploy(["Azure: Contributor on rg-atlas-gourmand"])
 ```
 
-`site.yml` builds and deploys in two jobs (ADR 0009): `build` installs and builds the site with
-no Azure identity and passes the built files on as an artifact; `deploy`, which holds the
-identity, runs nothing of the repository's — it reads the deployment token and hands the files
-to the static web app's deploy client, pinned by its checksum.
+A release is cut by hand: `release.yml` runs CI, then semantic-release, which reads the squash
+commits since the last `v*` tag. When one of them releases something (`feat`, `fix`, `perf`, a
+breaking change; never the `storybook` or `api` scopes), it commits the notes to `CHANGELOG.md`
+on `main`, tags that commit and writes the GitHub Release — the only job that pushes to `main`,
+with `contents: write` and no identity — then deploys the tag through `deploy.yml`. With nothing
+to release, it stops there. `deploy.yml` deploys a given tag, the latest release when dispatched
+without one: a rollback is a dispatch with an older tag. It always runs from `main` and only its
+build job checks the tag out, so the deploy identity's OIDC subject stays `main`; the
+infrastructure follows `main`.
+
+`site.yml` builds, deploys and tests in three jobs (ADR 0009): `build` installs and builds the
+site — the pull request's commit, or a release's tag — with no Azure identity and passes the
+built files on as an artifact; `deploy`, which holds the identity, runs nothing of the
+repository's — it reads the deployment token and hands the files to the static web app's deploy
+client, pinned by its checksum; `test`, with no identity again, waits until the host serves the
+built files, then runs `pnpm test:host` against what it answers (redirects, the 404 page, the
+security headers, the bundles' caching). A failure fails the run; nothing rolls back by itself.
 
 ```mermaid
 flowchart LR
@@ -64,8 +84,11 @@ flowchart LR
   artifact[("artifact<br/>apps/site/build/client")]
   deploy["deploy<br/>id-token: write<br/>az login, deployment token,<br/>StaticSitesClient (SHA-256)"]
   swa(["Static web app<br/>preview prN or production"])
+  test["test<br/>contents: read<br/>pnpm test:host"]
 
   build --> artifact --> deploy --> swa
+  deploy --> test -. "HTTP" .-> swa
+  artifact --> test
 ```
 
 The resource group, both identities, the budget (15 €/month) and Log Analytics come from the

@@ -1,9 +1,10 @@
 # A preview of the site for every pull request from a person, on the static web
 # app's preview environments (three on the Free plan), closed with the pull
 # request. The plan identity trusts `pull_request` and may read the deployment
-# token (ADR 0006); site.yml builds the branch in a job without it and deploys
-# from another (ADR 0009). Bot pull requests (Renovate) get no preview: they
-# would take the Free plan's three, for updates nobody looks at.
+# token (ADR 0006); site.yml builds the branch in a job without it, deploys
+# from another (ADR 0009), and tests the preview with `pnpm test:host` from a
+# third without it, like production. Bot pull requests (Renovate) get no
+# preview: they would take the Free plan's three, for updates nobody looks at.
 name: preview
 
 on:

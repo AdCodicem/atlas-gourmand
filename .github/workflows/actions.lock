@@ -21,6 +21,10 @@ workflows:
         - 'amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5'
     '.github/workflows/preview.yml':
         - 'azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906'
+    '.github/workflows/release.yml':
+        - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
+        - 'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'
+        - 'pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115'
     '.github/workflows/site.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333'

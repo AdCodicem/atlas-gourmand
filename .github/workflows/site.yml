@@ -1,10 +1,11 @@
-# Builds the site, then deploys it to one environment of the static web app: a
-# pull request's preview (preview.yml) or production (deploy.yml). Two jobs, so
-# that the code the build runs never shares a job with an Azure identity
-# (ADR 0009): `build` installs the workspace and builds it with no OIDC token to
-# mint, `deploy` holds `id-token: write` and runs nothing of the repository's or
-# of its dependencies, only the built files, pinned actions and a deploy client
-# pinned by its checksum.
+# Builds the site, deploys it to one environment of the static web app — a
+# pull request's preview (preview.yml) or production (deploy.yml, a release's
+# tag) — then tests what the host answers there. The code the build and the
+# test run never shares a job with an Azure identity (ADR 0009): `build`
+# installs the workspace and builds it with no OIDC token to mint, `deploy`
+# holds `id-token: write` and runs nothing of the repository's or of its
+# dependencies, only the built files, pinned actions and a deploy client pinned
+# by its checksum, and `test` runs `pnpm test:host` with no identity either.
 name: site
 
 on:
@@ -18,6 +19,10 @@ on:
         description: The identity that reads the deployment token (deploy for production, plan for a preview, ADR 0006)
         type: string
         required: true
+      ref:
+        description: What to build and test, a release's tag for production; empty for the event's commit (a preview)
+        type: string
+        default: ""
 
 permissions: {}
 
@@ -33,6 +38,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.ref }}
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       # No cache: a poisoned cache must never reach a deployment.
@@ -59,6 +65,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       id-token: write
+    outputs:
+      url: ${{ steps.address.outputs.url }}
     env:
       # StaticSitesClient, the static web app's own deploy client: what the Static
       # Web Apps CLI downloads and runs, here pinned by build and checksum instead
@@ -112,3 +120,63 @@ jobs:
             SKIP_API_BUILD=true \
             VERBOSE=false \
             "$RUNNER_TEMP/StaticSitesClient"
+
+      # Where the test job finds the preview: its environment's own address.
+      # Production's is the site's own (`test:host`'s default), with its apex.
+      - name: Find the address
+        id: address
+        env:
+          RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          STATIC_WEB_APP: ${{ vars.AZURE_STATIC_WEB_APP }}
+          TARGET: ${{ inputs.environment }}
+        run: |
+          if [ "$TARGET" = production ]; then
+            echo "url=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          host=$(az staticwebapp environment list --name "$STATIC_WEB_APP" --resource-group "$RESOURCE_GROUP" \
+            --query "[?name=='$TARGET' || buildId=='$TARGET'].hostname | [0]" --output tsv)
+          if [ -z "$host" ]; then
+            echo "::error::No environment $TARGET on $STATIC_WEB_APP"
+            exit 1
+          fi
+          echo "url=https://$host" >> "$GITHUB_OUTPUT"
+          echo "Preview: https://$host" >> "$GITHUB_STEP_SUMMARY"
+
+  # What the host answers once deployed: redirects, the 404 page, the security
+  # headers, the bundles' caching (`pnpm test:host`, plain HTTP). From the same
+  # commit as the build, with no identity. A failure fails the run; nothing
+  # rolls back by itself: the maintainer dispatches deploy.yml with the
+  # previous tag.
+  test:
+    name: test
+    needs: deploy
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      # The site's test and the workspace packages it reads, nothing else.
+      - name: Install
+        run: pnpm install --frozen-lockfile --filter "atlas-gourmand-site..."
+      # The files just deployed: the test waits until the host serves them.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: ${{ runner.temp }}/site
+      - name: Test the host
+        env:
+          # Empty for production: the test then reads the site's own origin,
+          # the one the build wrote.
+          HOST_ORIGIN: ${{ needs.deploy.outputs.url }}
+          HOST_BUILD: ${{ runner.temp }}/site
+          VITE_SITE_URL: ${{ vars.SITE_URL }}
+        run: pnpm run test:host

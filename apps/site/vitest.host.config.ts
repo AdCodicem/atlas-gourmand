@@ -6,6 +6,7 @@ export default defineConfig({
     include: ["test/host.test.ts"],
     environment: "node",
     testTimeout: 30_000,
-    hookTimeout: 30_000,
+    // The wait for a deployment to be served (`HOST_BUILD`), three minutes at most.
+    hookTimeout: 200_000,
   },
 });

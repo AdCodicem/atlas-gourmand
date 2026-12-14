@@ -8,7 +8,9 @@ import { SITE_URL } from "../app/head";
 /*
  * `pnpm test:host` — the deployed site as the host answers it, in plain HTTP: the origin named by
  * `HOST_ORIGIN` (a preview's address), production's (`SITE_URL`) when none is. `site.yml` runs it
- * after each deployment, a preview's or production's; by hand, it checks production. The host's
+ * after each deployment, a preview's or production's, with `HOST_BUILD` naming the files it
+ * deployed: the test first waits until the host serves them, past the edge's short cache. By
+ * hand, it checks production as it stands. The host's
  * rules (`staticwebapp.config.json`, as this commit writes them) answer: `/` leads to the French
  * home, an address with a trailing slash to the one without, an unknown address gets the 404
  * page; in production, the apex leads to `www`. Every answer carries the security headers, the
@@ -36,7 +38,18 @@ const target = (response: Response) =>
 /** One of the page's bundles, read from its HTML. */
 let bundle: string;
 
+/** Until the host serves the French home as `HOST_BUILD` holds it: three minutes at most. */
+async function deployed(build: string) {
+  const expected = readFileSync(join(build, DEFAULT_LANG, "index.html"), "utf8");
+  for (let tries = 0; tries < 36; tries++) {
+    if ((await (await get(`/${DEFAULT_LANG}`)).text()) === expected) return;
+    await new Promise((done) => setTimeout(done, 5_000));
+  }
+  throw new Error(`${ORIGIN}/${DEFAULT_LANG} still isn't the page ${build} holds.`);
+}
+
 beforeAll(async () => {
+  if (process.env.HOST_BUILD) await deployed(process.env.HOST_BUILD);
   const html = await (await get(`/${DEFAULT_LANG}`)).text();
   bundle = /\/assets\/[\w.-]+\.js/.exec(html)?.[0] ?? "";
   if (!bundle) throw new Error(`No bundle in ${ORIGIN}/${DEFAULT_LANG}: is it the site?`);
