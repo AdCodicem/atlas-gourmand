@@ -3,10 +3,9 @@ import {
   mergeBaskets,
   type BasketLine,
   type DisplayPrefs,
-  type IngredientChoice,
   type StoreLayout,
 } from "@atlas-gourmand/ui";
-import type { CookedStamp } from "@atlas-gourmand/site/content";
+import type { RecipeJournal } from "@atlas-gourmand/site";
 
 /*
  * The visitor's journal: everything the site keeps from one visit to the next. Without an account it
@@ -162,18 +161,17 @@ export const EMPTY_HISTORY: History = { sheets: [], conversions: {}, filled: [],
 
 /* ===== The journal ========================================================== */
 
-export interface JournalData {
-  /** The stamped recipes, most recent first; a recipe cooked again counts again in `cookedTimes` */
-  cooked: CookedStamp[];
-  /** How many times each recipe was stamped — « cuisinée 3 fois » */
-  cookedTimes: Record<string, number>;
+/**
+ * The stamps, how many times, and the choices (`cooked`, `cookedTimes`, `choices`) are the shape
+ * `@atlas-gourmand/site` declares (`RecipeJournal`): the real site keeps those on the device, in
+ * that shape, until the account reads them.
+ */
+export interface JournalData extends RecipeJournal {
   /** Recipe ids, most recently kept first */
   favorites: string[];
   history: History;
   prefs: Prefs;
   display: DisplayPrefs;
-  /** The reader's choice on each recipe */
-  choices: Record<string, IngredientChoice>;
   basket: BasketLine[];
   /** The basket's checked lines */
   checked: string[];

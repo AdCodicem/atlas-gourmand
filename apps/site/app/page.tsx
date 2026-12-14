@@ -6,14 +6,19 @@ import {
   type Lang,
   type Route,
   type SiteCatalog,
+  type SlugTable,
 } from "@atlas-gourmand/site";
 import { head } from "./head";
 import s from "./page.module.css";
 
 /** What a route module says of its page (`export const handle`). */
-export interface PageHandle {
-  /** The page it renders — the header marks its entry, the language menus link it in the other language */
-  route?: Route;
+export interface PageHandle<Data = unknown> {
+  /**
+   * The page it renders — the header marks its entry, the language menus link it in the other
+   * language. A route module that serves many pages (a recipe's) names it from its loader's data:
+   * none when the data didn't come (an address the site doesn't serve).
+   */
+  route?: Route | ((data: Data | undefined) => Route | undefined);
   /**
    * `false`: the page ships no script, it needs none (the 404 page) — the frame then keeps only
    * what works without one: the brand, the skip link, the footer
@@ -21,9 +26,18 @@ export interface PageHandle {
   scripts?: false;
 }
 
-/** What the routes on the page say of it, the deepest one last. */
-export function usePageHandle(): PageHandle {
-  return Object.assign({}, ...useMatches().map((m) => m.handle as PageHandle | undefined));
+/** What the routes on the page say of it, the deepest one last, its page named. */
+export function usePageHandle(): { route?: Route; scripts?: false } {
+  return Object.assign(
+    {},
+    ...useMatches().map((m) => {
+      const handle = m.handle as PageHandle | undefined;
+      if (!handle) return undefined;
+      const { route, ...rest } = handle;
+      const page = typeof route === "function" ? route(m.loaderData) : route;
+      return page ? { ...rest, route: page } : rest;
+    }),
+  );
 }
 
 /** The menu's entries that wait for their milestone: a heading and a line, nothing else yet. */
@@ -39,9 +53,11 @@ export const titled = (own: string) => `${own} · ${SITE_NAME}`;
 interface RootData {
   lang: Lang;
   words: { site: SiteCatalog };
+  /** The published recipes' slugs: what a recipe's address is written with */
+  slugs: SlugTable;
 }
 
-/** The page's language and the site's words, for a route's `meta`. */
+/** The page's language, the site's words and the published slugs, for a route's `meta`. */
 export function rootData(matches: ReadonlyArray<{ id: string; loaderData?: unknown } | undefined>) {
   return matches.find((m) => m?.id === "root")?.loaderData as RootData;
 }

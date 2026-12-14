@@ -37,4 +37,56 @@ describe("head", () => {
       6,
     );
   });
+
+  it("writes each of several structured data in a block of its own", () => {
+    const jsonLd = [{ "@type": "Recipe" }, { "@type": "BreadcrumbList" }];
+    const meta = head({ route: { screen: "home" }, lang: "fr", title: "Atlas Gourmand", jsonLd });
+    expect(meta.slice(-2)).toEqual(jsonLd.map((block) => ({ "script:ld+json": block })));
+  });
+
+  it("describes the page after its title, when it says what it is about", () => {
+    const meta = head({
+      route: { screen: "legal" },
+      lang: "fr",
+      title: "Mentions légales · Atlas Gourmand",
+      description: "Qui publie ce carnet.",
+    });
+    expect(meta.slice(0, 2)).toEqual([
+      { title: "Mentions légales · Atlas Gourmand" },
+      { name: "description", content: "Qui publie ce carnet." },
+    ]);
+  });
+
+  it("writes a recipe's addresses at its slug in each language", () => {
+    const slugs = {
+      recipe: [{ id: "mrouzia-tagine", slugs: { fr: "tajine-mrouzia", en: "mrouzia-tagine" } }],
+    };
+    const meta = head({
+      route: { screen: "recipe", id: "mrouzia-tagine" },
+      lang: "fr",
+      slugs,
+      title: "Tajine mrouzia · Atlas Gourmand",
+    });
+    expect(meta.filter((m) => "tagName" in m)).toEqual([
+      { tagName: "link", rel: "canonical", href: `${SITE_URL}/fr/recettes/tajine-mrouzia` },
+      {
+        tagName: "link",
+        rel: "alternate",
+        hrefLang: "fr",
+        href: `${SITE_URL}/fr/recettes/tajine-mrouzia`,
+      },
+      {
+        tagName: "link",
+        rel: "alternate",
+        hrefLang: "en",
+        href: `${SITE_URL}/en/recipes/mrouzia-tagine`,
+      },
+      {
+        tagName: "link",
+        rel: "alternate",
+        hrefLang: "x-default",
+        href: `${SITE_URL}/fr/recettes/tajine-mrouzia`,
+      },
+    ]);
+  });
 });

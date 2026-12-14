@@ -171,22 +171,9 @@ export interface RecipeFacets {
   ahead: Ahead[];
 }
 
-/** A recipe stamped in the journal: the recipe, and the day it was made. */
-export interface CookedStamp {
-  id: string;
-  /**
-   * The day it was made, as an ISO date (« 2026-09-04 », `isoDate()`): the journal writes it in
-   * the reader's language only when it shows it (`formatStampDate`). A stamp from an earlier visit
-   * may still hold the date as French wrote it (« 4 septembre 2026 »), and is shown as it is.
-   */
-  date: string;
-}
-
-/** A day as an ISO date, `YYYY-MM-DD` — in the cook's own time zone: the day they cooked. */
-export function isoDate(d = new Date()): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
+// The journal's stamps live with its shape (`../journal.ts`), which the site's client bundle reads
+// without the content: here for whoever reads them with the content.
+export { isoDate, type CookedStamp } from "../journal";
 
 /** One date format per `Intl` locale, made the first time it is asked for. */
 const STAMP_DATES = new Map<string, Intl.DateTimeFormat>();

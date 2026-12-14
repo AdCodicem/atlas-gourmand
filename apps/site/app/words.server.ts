@@ -1,4 +1,4 @@
-import { siteCatalogs } from "@atlas-gourmand/site/catalogs";
+import { recipeCatalogs, siteCatalogs } from "@atlas-gourmand/site/catalogs";
 import { LANGS, langOfPath, type Lang } from "@atlas-gourmand/site/paths";
 import { uiResources } from "@atlas-gourmand/ui/catalogs";
 import type { Words } from "./i18n";
@@ -36,3 +36,6 @@ export function notFoundWords() {
 
 /** The legal notice's own words (the `legal` namespace), which only its page carries. */
 export const legalCatalogs: Readonly<Record<Lang, typeof frLegal>> = { fr: frLegal, en: enLegal };
+
+/** A recipe page's own words (the `recipe` namespace), which only the recipes' pages carry. */
+export const recipeWords = (lang: Lang) => ({ recipe: recipeCatalogs[lang] });

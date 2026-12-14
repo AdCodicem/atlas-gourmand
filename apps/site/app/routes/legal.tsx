@@ -24,7 +24,8 @@ export function loader({ request }: Route.LoaderArgs) {
 
 export const meta: Route.MetaFunction = ({ matches, loaderData }) => {
   const { lang } = rootData(matches);
-  return head({ route, lang, title: titled(loaderData.words.legal.title) });
+  const { title, lede } = loaderData.words.legal;
+  return head({ route, lang, title: titled(title), description: lede });
 };
 
 /** The host, as its contract names it: a name and an address are written the same in every language. */
@@ -68,7 +69,7 @@ export default function Legal() {
       <section className={s.section}>
         <h2 className={s.heading}>{t("device.title")}</h2>
         <p className={s.text}>{t("device.text")}</p>
-        <p className={s.text}>{t("device.display")}</p>
+        <p className={s.text}>{t("device.kept")}</p>
       </section>
     </main>
   );

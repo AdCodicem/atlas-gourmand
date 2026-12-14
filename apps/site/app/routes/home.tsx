@@ -10,14 +10,18 @@ export const handle: PageHandle = { route };
 
 export const meta: Route.MetaFunction = ({ matches }) => {
   const { lang, words } = rootData(matches);
+  // What the site is, in the page's language — `homeData`'s description.
+  const description = words.site.titles.home;
   return head({
     route,
     lang,
     title: titled(words.site.titles.home),
+    description,
     jsonLd: websiteJsonLd({
       name: "Atlas Gourmand",
       url: absoluteHref(route, lang),
       inLanguage: lang,
+      description,
     }),
   });
 };

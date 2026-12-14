@@ -1,0 +1,64 @@
+// The waypoint's vignette is a map: the countries' outlines weigh on the recipes' pages alone.
+import "@atlas-gourmand/ui/world-map";
+import { data } from "react-router";
+import { stampJournal } from "@atlas-gourmand/site";
+import { Recipe } from "@atlas-gourmand/site/recipe";
+import type { Route } from "./+types/recipe";
+import { recipePage } from "../content.server";
+import { head } from "../head";
+import { useDeviceJournal } from "../journal";
+import { rootData, titled, type PageHandle } from "../page";
+import { langOfRequest, recipeWords } from "../words.server";
+
+/*
+ * A published recipe's page, at its slug in each language (`/fr/recettes/pho-bo`,
+ * `/en/recipes/pho-bo`): `@atlas-gourmand/site`'s recipe screen, drawn from its slice, which the
+ * loader builds at build time and the page carries (ADR 0013). Only what the site has: no
+ * previews (M04 — the marks read as their plain words), no map behind the waypoint and no country
+ * in the trail (M05), no favorite (M06), no basket and no converter (M07), a conventional oven —
+ * so no vermilion button. The reader's choice and their stamp are kept on the device
+ * (`journal.ts`); the servings, by the page.
+ */
+
+/** The page is the recipe the loader found: the language menus lead to it in the other language. */
+export const handle: PageHandle<Route.ComponentProps["loaderData"]> = {
+  route: (page) => page && { screen: "recipe", id: page.id },
+};
+
+/** The recipe at this slug, in the page's language, with its own words. */
+export function loader({ request, params }: Route.LoaderArgs) {
+  const lang = langOfRequest(request);
+  const page = recipePage(lang, params.slug);
+  if (!page) throw data(null, { status: 404 });
+  return { ...page, words: recipeWords(lang) };
+}
+
+export const meta: Route.MetaFunction = ({ matches, loaderData }) => {
+  if (!loaderData) return [];
+  const { lang, slugs } = rootData(matches);
+  const { id, data: recipe, jsonLd } = loaderData;
+  return head({
+    route: { screen: "recipe", id },
+    lang,
+    slugs,
+    title: titled(recipe.card.title),
+    description: recipe.page.lead,
+    jsonLd,
+  });
+};
+
+export default function RecipeRoute({ loaderData }: Route.ComponentProps) {
+  const { id, data: recipe } = loaderData;
+  const [journal, update] = useDeviceJournal();
+  return (
+    <Recipe
+      // A sister's page is another recipe: its choice and its servings start afresh.
+      key={id}
+      data={recipe}
+      stamped={journal.cooked.find((c) => c.id === id)}
+      onStamp={() => update((j) => stampJournal(j, id))}
+      choice={journal.choices[id]}
+      onChoice={(choice) => update((j) => ({ ...j, choices: { ...j.choices, [id]: choice } }))}
+    />
+  );
+}

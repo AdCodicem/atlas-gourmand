@@ -4,8 +4,10 @@ import axe from "axe-core";
 import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { hrefOf, LANGS } from "@atlas-gourmand/site/paths";
+import { publishedSlugs } from "../app/content.server";
 import { DISPLAY_KEY } from "../app/display";
-import { NOT_FOUND_PATH, PAGES } from "../app/paths";
+import { JOURNAL_KEY } from "../app/journal";
+import { NOT_FOUND_PATH, PAGES, recipeHrefs } from "../app/paths";
 import { serveBuild } from "./serve";
 
 /*
@@ -15,8 +17,9 @@ import { serveBuild } from "./serve";
  * displays, after client navigations, the 404 page included) and refuses a script the build didn't
  * hash, axe passes in both displays, the keyboard routes hold (skip link, burger menu, language
  * menu, display switch), a client navigation moves the focus and the title, the display is on
- * <html> before the next page paints, a page opened before a release reloads when the module it
- * asks for is gone, and no request leaves the site — Google Fonts least of all.
+ * <html> before the next page paints, a recipe keeps the alternative picked and the stamp struck
+ * on the device and follows them into its other language, a page opened before a release reloads
+ * when the module it asks for is gone, and no request leaves the site — Google Fonts least of all.
  *
  * Playwright's Chromium (`pnpm --filter atlas-gourmand-site exec playwright install chromium`), or
  * another one named by CHROMIUM_PATH.
@@ -33,7 +36,11 @@ const ACCESSIBLE = JSON.stringify({
 });
 const DISPLAY_ATTRS = ["data-contrast", "data-textures", "data-motion", "data-hand"];
 
-const PATHS = PAGES.flatMap(({ route }) => LANGS.map((lang) => hrefOf(route, lang)));
+/** Every page the site serves: the frame's, then the published recipes', in every language. */
+const PATHS = [
+  ...PAGES.flatMap(({ route }) => LANGS.map((lang) => hrefOf(route, lang))),
+  ...recipeHrefs(publishedSlugs()),
+];
 
 let origin: string;
 let server: Server;
@@ -72,9 +79,16 @@ async function open(
   {
     viewport = WIDE,
     accessible = false,
-  }: { viewport?: BrowserContextOptions["viewport"]; accessible?: boolean } = {},
+    now,
+  }: {
+    viewport?: BrowserContextOptions["viewport"];
+    accessible?: boolean;
+    /** The day the page believes it is, when a test reads a date */
+    now?: string;
+  } = {},
 ): Promise<Opened> {
   const context = await browser.newContext({ viewport, reducedMotion: "reduce" });
+  if (now) await context.clock.setFixedTime(now);
   await context.addInitScript(
     ([key, value, attrs, violation]) => {
       if (value && !sessionStorage.getItem("seeded")) {
@@ -359,6 +373,78 @@ describe("the accessible display", () => {
       .click();
     await page.waitForURL(`${origin}/en/map`);
     expect(await displayAttrs(page)).toEqual(["more", "off", "reduce", "off"]);
+    await page.context().close();
+  });
+});
+
+describe("a recipe", () => {
+  /** The journal the device keeps, as the page wrote it. */
+  const journal = (page: Page) =>
+    page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "null"), JOURNAL_KEY);
+  const main = (page: Page) => page.locator("main").innerText();
+
+  it("follows the alternative picked into its steps, and the device keeps it", async () => {
+    const { page, problems } = await open("/fr/recettes/pho-bo");
+    expect(await main(page)).toContain("Sale au nuoc-mâm en fin de cuisson seulement.");
+    await page
+      .getByRole("button", { name: /^Sans poisson :/ })
+      .first()
+      .click();
+    await expect.poll(() => main(page)).toContain("Sale à la sauce soja claire en fin de cuisson");
+    expect(await main(page)).not.toContain("au nuoc-mâm");
+    expect((await journal(page)).choices["pho-bo"]).toBeDefined();
+    await page.reload({ waitUntil: "networkidle" });
+    await settled(page);
+    await expect.poll(() => main(page)).toContain("Sale à la sauce soja claire en fin de cuisson");
+    expect(problems).toEqual([]);
+    await page.context().close();
+  });
+
+  it("strikes the stamp once, and the device keeps it with its date", async () => {
+    const { page, problems } = await open("/fr/recettes/pho-bo", { now: "2026-03-08T12:00:00" });
+    await page.getByRole("button", { name: "Tamponner mon carnet" }).click();
+    await expect.poll(() => main(page)).toContain("goûtée le 8 mars 2026");
+    expect(await page.getByRole("button", { name: "Tamponner mon carnet" }).count()).toBe(0);
+    const kept = await journal(page);
+    expect(kept.cooked).toEqual([{ id: "pho-bo", date: "2026-03-08" }]);
+    expect(kept.cookedTimes).toEqual({ "pho-bo": 1 });
+    await page.reload({ waitUntil: "networkidle" });
+    await settled(page);
+    await expect.poll(() => main(page)).toContain("goûtée le 8 mars 2026");
+    expect(await page.getByRole("button", { name: "Tamponner mon carnet" }).count()).toBe(0);
+    // Its sister has her own stamp to earn.
+    await page.goto(`${origin}/fr/recettes/pho-ga`, { waitUntil: "networkidle" });
+    await settled(page);
+    expect(await page.getByRole("button", { name: "Tamponner mon carnet" }).count()).toBe(1);
+    expect(problems).toEqual([]);
+    await page.context().close();
+  });
+
+  it("leads to the same recipe in the other language, the choice and the stamp following", async () => {
+    const { page, problems } = await open("/fr/recettes/pho-bo", { now: "2026-03-08T12:00:00" });
+    await page
+      .getByRole("button", { name: /^Sans poisson :/ })
+      .first()
+      .click();
+    await page.getByRole("button", { name: "Tamponner mon carnet" }).click();
+    await page.getByRole("button", { name: /^FR, langue/ }).click();
+    await page.getByRole("link", { name: "English" }).click();
+    await page.waitForURL(`${origin}/en/recipes/pho-bo`);
+    // The dish's name is the same in both languages: the page's language says it has changed.
+    await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe("en");
+    expect(await page.title()).toBe("Phở bò · Atlas Gourmand");
+    await expect
+      .poll(() => main(page))
+      .toContain("Season with the light soy sauce only at the end of cooking.");
+    // Once the prompt has left (a fifth of a second), in the page's language.
+    await expect.poll(() => main(page)).toContain("tasted on March 8, 2026");
+    expect(problems).toEqual([]);
+    await page.context().close();
+  });
+
+  it("has no address while it isn't published", async () => {
+    const { page, status } = await open("/fr/recettes/tajine-mrouzia");
+    expect(status).toBe(404);
     await page.context().close();
   });
 });

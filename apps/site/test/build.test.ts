@@ -1,24 +1,31 @@
 // @vitest-environment jsdom
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, sep } from "node:path";
+import { UNSAFE_decodeViaTurboStream as decodeTurboStream } from "react-router";
 import { describe, expect, it } from "vitest";
-import { siteCatalogs } from "@atlas-gourmand/site/catalogs";
-import { DEFAULT_LANG, hrefOf, LANGS, type Lang } from "@atlas-gourmand/site/paths";
+import { recipeCatalogs, siteCatalogs } from "@atlas-gourmand/site/catalogs";
+import { recipeData } from "@atlas-gourmand/site/content";
+import { DEFAULT_LANG, hrefOf, LANGS, type Lang, type Route } from "@atlas-gourmand/site/paths";
 import { uiResources } from "@atlas-gourmand/ui/catalogs";
+import { publishedSlugs } from "../app/content.server";
 import { DIRECTIVES } from "../app/csp.server";
 import { INDEXABLE, SITE_URL } from "../app/head";
 import { NOT_FOUND_PATH, PAGES } from "../app/paths";
+import { PICTURE } from "../app/pictures.server";
+import { isPublished, PUBLISHED } from "../app/published";
 import { legalCatalogs } from "../app/words.server";
 
 /*
  * The built site, as a crawler, a browser and the host read it: `pnpm build` first (CI runs this
- * after its Build step). Every prerendered page has its language, its title, its canonical link,
- * its alternates, its robots directive and, where expected, its JSON-LD, and a content security
- * policy that lists exactly its inline scripts; no internal link ends with a slash; the sitemap
- * and `robots.txt` exist exactly when the build is indexable, the sitemap listing the pages that
- * say so; the host's rules are the site's, its security headers and the bundles' caching
- * included; no catalog reached the browser's bundle. `INDEXABLE` and `SITE_URL` are what the
+ * after its Build step). Every prerendered page — the frame's and every published recipe's — has
+ * its language, its title, its description where it has one, its canonical link, its alternates,
+ * its robots directive and, where expected, its JSON-LD, and a content security policy that lists
+ * exactly its inline scripts; no internal link ends with a slash; the site holds those pages and
+ * nothing else of the content, the pictures its pages show and no other; the sitemap and
+ * `robots.txt` exist exactly when the build is indexable, the sitemap listing the pages that say
+ * so; the host's rules are the site's, its security headers and the bundles' caching included; no
+ * catalog and no content reached the browser's bundle. `INDEXABLE` and `SITE_URL` are what the
  * build read (`vitest.build.config.ts`): `.env.production`, under the environment's own.
  */
 
@@ -30,6 +37,38 @@ const htmlAt = (path: string) => parse(read(`${path.replace(/^\//, "")}/index.ht
 
 /** The pages a milestone hasn't brought yet: never indexed. */
 const WAITING = new Set(["map", "explore", "encyclopedia", "convert"]);
+
+/** The published recipes' slugs, as the build read them. */
+const SLUGS = publishedSlugs();
+
+/** Every page the site serves — the frame's, then the published recipes' —, in every language. */
+const SERVED = [
+  ...PAGES.map(({ route }): Route => route),
+  ...PUBLISHED.map((id): Route => ({ screen: "recipe", id })),
+].flatMap((route) => LANGS.map((lang) => ({ route, lang, path: hrefOf(route, lang, SLUGS) })));
+
+/** A text as a page's `.data` writes it: in a JSON string. */
+const inData = (text: string) => JSON.stringify(text).slice(1, -1);
+
+/**
+ * A page's `.data` as a client navigation reads it, decoded: its loaders' data by route id. The
+ * stream writes a string once and points to it thereafter, so its bytes alone don't tell which
+ * value a key holds.
+ */
+const dataAt = async (path: string) => {
+  const body = new Response(read(`${path.replace(/^\//, "")}.data`)).body;
+  if (!body) throw new Error(`No data for ${path}.`);
+  const { value, done } = await decodeTurboStream(body, globalThis);
+  await done;
+  return value as Record<string, { data?: Record<string, unknown> } | undefined>;
+};
+
+/** The JavaScript the browser downloads, whole. */
+const bundle = () =>
+  readdirSync(join(BUILD, "assets"))
+    .filter((f) => f.endsWith(".js"))
+    .map((f) => read(`assets/${f}`))
+    .join("\n");
 
 if (!existsSync(BUILD)) throw new Error("No build: run `pnpm build` before this test.");
 
@@ -71,91 +110,224 @@ function expectPolicy(doc: Document) {
   return hashes;
 }
 
-describe.each(PAGES.flatMap(({ route }) => LANGS.map((lang) => ({ route, lang }))))(
-  "$route.screen in $lang",
-  ({ route, lang }) => {
-    const path = hrefOf(route, lang);
+describe.each(SERVED)("$path", ({ route, lang, path }) => {
+  const doc = htmlAt(path);
+  const links = (rel: string) => [...doc.querySelectorAll<HTMLLinkElement>(`link[rel="${rel}"]`)];
+
+  it("says its language and its title", () => {
+    expect(doc.documentElement.lang).toBe(lang);
+    expect(doc.title).toMatch(/^.+ · Atlas Gourmand$/);
+  });
+
+  it("says what it is about, where it has a lead", () => {
+    const descriptions = [...doc.querySelectorAll('meta[name="description"]')].map((m) =>
+      m.getAttribute("content"),
+    );
+    const lead =
+      route.screen === "home"
+        ? siteCatalogs[lang].titles.home
+        : route.screen === "legal"
+          ? legalCatalogs[lang].lede
+          : route.screen === "recipe"
+            ? recipeData(route.id, lang).page.lead
+            : undefined;
+    expect(descriptions).toEqual(lead ? [lead] : []);
+  });
+
+  it("has exactly one canonical link, its own absolute address", () => {
+    expect(links("canonical").map((l) => l.getAttribute("href"))).toEqual([`${SITE_URL}${path}`]);
+  });
+
+  it("lists its alternates: each language, and French as the x-default", () => {
+    const alternates = links("alternate").map((l) => [
+      l.getAttribute("hreflang"),
+      l.getAttribute("href"),
+    ]);
+    expect(alternates).toEqual([
+      ...LANGS.map((l) => [l, `${SITE_URL}${hrefOf(route, l, SLUGS)}`]),
+      ["x-default", `${SITE_URL}${hrefOf(route, DEFAULT_LANG, SLUGS)}`],
+    ]);
+  });
+
+  it("asks not to be indexed until the site is, and a waiting page never", () => {
+    const robots = [...doc.querySelectorAll('meta[name="robots"]')].map((m) =>
+      m.getAttribute("content"),
+    );
+    expect(robots).toEqual([INDEXABLE && !WAITING.has(route.screen) ? "index, follow" : "noindex"]);
+  });
+
+  it("carries its structured data where it has some", () => {
+    const data = [...doc.querySelectorAll('script[type="application/ld+json"]')].map(
+      (s) => JSON.parse(s.textContent ?? "") as Record<string, unknown>,
+    );
+    if (route.screen === "home")
+      expect(data).toEqual([
+        expect.objectContaining({
+          "@type": "WebSite",
+          url: `${SITE_URL}${path}`,
+          inLanguage: lang,
+        }),
+      ]);
+    else if (route.screen === "recipe")
+      expect(data.map((d) => d["@type"])).toEqual(["Recipe", "BreadcrumbList"]);
+    else expect(data).toEqual([]);
+  });
+
+  it("writes its display before anything is painted", () => {
+    const first = doc.head.querySelector("script:not([src]):not([type])");
+    expect(first?.textContent).toContain("atlas-gourmand:display");
+    expect(first?.compareDocumentPosition(doc.querySelector('link[rel="stylesheet"]')!)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  it("links nowhere with a trailing slash but the root", () => {
+    const hrefs = [...doc.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")!);
+    expect(hrefs.filter((h) => h.startsWith("/") && h !== "/" && h.endsWith("/"))).toEqual([]);
+  });
+
+  it("carries its own language's words in its data, for a client navigation into it", async () => {
+    // The data a client navigation reads, next to the page: `/en.data` for the English home.
+    expect((await dataAt(path)).root?.data?.lang).toBe(lang);
+    const data = read(`${path.replace(/^\//, "")}.data`);
+    expect(data).toContain(JSON.stringify(siteCatalogs[lang].menu.open));
+    for (const other of LANGS.filter((l) => l !== lang))
+      expect(data).not.toContain(JSON.stringify(siteCatalogs[other].menu.open));
+  });
+
+  it("carries a content security policy that lists exactly its inline scripts", () => {
+    // The display's, React Router's context, data stream and module bootstrap, at least.
+    expect(expectPolicy(doc).length).toBeGreaterThanOrEqual(4);
+  });
+
+  it("links the legal notice from its footer", () => {
+    expect(
+      doc.querySelector(`footer a[href="${hrefOf({ screen: "legal" }, lang)}"]`),
+    ).not.toBeNull();
+  });
+});
+
+describe.each(PUBLISHED.flatMap((id) => LANGS.map((lang) => ({ id, lang }))))(
+  "the recipe $id in $lang",
+  ({ id, lang }) => {
+    const path = hrefOf({ screen: "recipe", id }, lang, SLUGS);
     const doc = htmlAt(path);
-    const links = (rel: string) => [...doc.querySelectorAll<HTMLLinkElement>(`link[rel="${rel}"]`)];
+    const recipe = recipeData(id, lang, { published: isPublished });
+    const url = `${SITE_URL}${path}`;
+    const structured = [...doc.querySelectorAll('script[type="application/ld+json"]')].map(
+      (s) => JSON.parse(s.textContent ?? "") as Record<string, unknown>,
+    );
 
-    it("says its language and its title", () => {
-      expect(doc.documentElement.lang).toBe(lang);
-      expect(doc.title).toMatch(/^.+ · Atlas Gourmand$/);
+    it("is titled with the dish's name, in the page's language", () => {
+      expect(doc.title).toBe(`${recipe.card.title} · Atlas Gourmand`);
+      expect(doc.querySelector("main h1")?.textContent).toBe(recipe.card.title);
     });
 
-    it("has exactly one canonical link, its own absolute address", () => {
-      expect(links("canonical").map((l) => l.getAttribute("href"))).toEqual([`${SITE_URL}${path}`]);
+    it("tells a crawler the journal's recipe, at its own address and in its language", () => {
+      expect(structured[0]).toMatchObject({
+        "@type": "Recipe",
+        url,
+        name: recipe.card.title,
+        inLanguage: lang,
+        recipeYield: String(recipe.page.baseServings),
+      });
+      expect((structured[0].recipeInstructions as unknown[]).length).toBeGreaterThan(0);
     });
 
-    it("lists its alternates: each language, and French as the x-default", () => {
-      const alternates = links("alternate").map((l) => [
-        l.getAttribute("hreflang"),
-        l.getAttribute("href"),
+    it("tells it the trail shown: home, then the dish", () => {
+      expect(structured[1]).toMatchObject({
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { position: 1, name: recipeCatalogs[lang].trail.home, item: `${SITE_URL}/${lang}` },
+          { position: 2, name: recipe.card.title, item: url },
+        ],
+      });
+      // The breadcrumb, the page's first navigation.
+      const crumbs = [...(doc.querySelector("main nav ol")?.children ?? [])];
+      expect(crumbs.map((c) => c.textContent)).toEqual([
+        recipeCatalogs[lang].trail.home,
+        recipe.card.title,
       ]);
-      expect(alternates).toEqual([
-        ...LANGS.map((l) => [l, `${SITE_URL}${hrefOf(route, l)}`]),
-        ["x-default", `${SITE_URL}${hrefOf(route, DEFAULT_LANG)}`],
+      expect(crumbs[0].querySelector("a")?.getAttribute("href")).toBe(`/${lang}`);
+    });
+
+    it("shows its pictures from /assets/, the dish's sketch first of all", () => {
+      const sources = [...doc.querySelectorAll("img")].flatMap((img) => [
+        img.getAttribute("src") ?? "",
+        ...(img.getAttribute("srcset") ?? "")
+          .split(",")
+          .map((c) => c.trim().split(/\s+/)[0])
+          .filter(Boolean),
       ]);
-    });
-
-    it("asks not to be indexed until the site is, and a waiting page never", () => {
-      const robots = [...doc.querySelectorAll('meta[name="robots"]')].map((m) =>
-        m.getAttribute("content"),
+      for (const src of sources) {
+        expect(src).toMatch(/^\/assets\/[^/]+$/);
+        expect(existsSync(join(BUILD, src)), src).toBe(true);
+      }
+      // The sketch is the page's one priority picture — none while the dish isn't drawn — and
+      // its structured data's image.
+      const priority = [...doc.querySelectorAll('img[fetchpriority="high"]')];
+      expect(priority.map((img) => img.getAttribute("alt"))).toEqual(
+        recipe.sketch ? [recipe.sketch.alt] : [],
       );
-      expect(robots).toEqual([
-        INDEXABLE && !WAITING.has(route.screen) ? "index, follow" : "noindex",
-      ]);
-    });
-
-    it("carries its structured data where it has some", () => {
-      const data = [...doc.querySelectorAll('script[type="application/ld+json"]')].map(
-        (s) => JSON.parse(s.textContent ?? "") as Record<string, unknown>,
+      expect(structured[0].image).toEqual(
+        recipe.sketch ? [`${SITE_URL}${priority[0].getAttribute("src")}`] : undefined,
       );
-      if (route.screen === "home")
-        expect(data).toEqual([
-          expect.objectContaining({
-            "@type": "WebSite",
-            url: `${SITE_URL}${path}`,
-            inLanguage: lang,
-          }),
-        ]);
-      else expect(data).toEqual([]);
+      if (recipe.page.postcard)
+        expect(
+          doc.querySelector(`img[alt="${CSS.escape(recipe.page.postcard.alt)}"]`),
+        ).not.toBeNull();
     });
 
-    it("writes its display before anything is painted", () => {
-      const first = doc.head.querySelector("script:not([src]):not([type])");
-      expect(first?.textContent).toContain("atlas-gourmand:display");
-      expect(first?.compareDocumentPosition(doc.querySelector('link[rel="stylesheet"]')!)).toBe(
-        Node.DOCUMENT_POSITION_FOLLOWING,
-      );
+    it("carries its content in its HTML and its data, in its language only", () => {
+      const story = recipe.page.story.text;
+      expect(doc.querySelector("main")?.textContent).toContain(story);
+      const data = read(`${path.slice(1)}.data`);
+      expect(data).toContain(inData(story));
+      expect(data).toContain(inData(recipeCatalogs[lang].cook));
+      for (const other of LANGS.filter((l) => l !== lang)) {
+        expect(data).not.toContain(inData(recipeData(id, other).page.story.text));
+        expect(data).not.toContain(inData(recipeCatalogs[other].cook));
+      }
+      // Nothing of it reaches the browser's bundle: the page brought it.
+      expect(bundle()).not.toContain(inData(story));
     });
 
-    it("links nowhere with a trailing slash but the root", () => {
-      const hrefs = [...doc.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")!);
-      expect(hrefs.filter((h) => h.startsWith("/") && h !== "/" && h.endsWith("/"))).toEqual([]);
-    });
-
-    it("carries its own language's words in its data, for a client navigation into it", () => {
-      // The data a client navigation reads, next to the page: `/en.data` for the English home.
-      const data = read(`${path.replace(/^\//, "")}.data`);
-      expect(data).toContain(`"lang","${lang}"`);
-      expect(data).toContain(JSON.stringify(siteCatalogs[lang].menu.open));
-      for (const other of LANGS.filter((l) => l !== lang))
-        expect(data).not.toContain(JSON.stringify(siteCatalogs[other].menu.open));
-    });
-
-    it("carries a content security policy that lists exactly its inline scripts", () => {
-      // The display's, React Router's context, data stream and module bootstrap, at least.
-      expect(expectPolicy(doc).length).toBeGreaterThanOrEqual(4);
-    });
-
-    it("links the legal notice from its footer", () => {
-      expect(
-        doc.querySelector(`footer a[href="${hrefOf({ screen: "legal" }, lang)}"]`),
-      ).not.toBeNull();
+    it("leads to its published sisters alone", () => {
+      const family = recipe.family.map((r) => r.id);
+      for (const other of PUBLISHED.filter((o) => o !== id)) {
+        const href = hrefOf({ screen: "recipe", id: other }, lang, SLUGS);
+        expect(doc.querySelectorAll(`main a[href="${href}"]`).length > 0, other).toBe(
+          family.includes(other),
+        );
+      }
     });
   },
 );
+
+describe("the content", () => {
+  it("has a page for each published recipe in each language, and for nothing else", () => {
+    const pages = readdirSync(BUILD, { recursive: true, encoding: "utf8" })
+      .filter((f) => f.endsWith("index.html"))
+      .map(
+        (f) =>
+          `/${f
+            .split(sep)
+            .join("/")
+            .replace(/\/?index\.html$/, "")}`,
+      )
+      .sort();
+    expect(pages).toEqual(["/", ...SERVED.map((p) => p.path), NOT_FOUND_PATH].sort());
+  });
+
+  it("brings the pictures its pages show, and no other", () => {
+    const named = readdirSync(BUILD, { recursive: true, encoding: "utf8" })
+      .filter((f) => /\.(html|data)$/.test(f))
+      .map(read)
+      .join("\n");
+    const pictures = readdirSync(join(BUILD, "assets")).filter((f) => PICTURE.test(f));
+    expect(pictures.filter((f) => !named.includes(`/assets/${f}`))).toEqual([]);
+  });
+});
 
 describe("the 404 page", () => {
   const doc = htmlAt(NOT_FOUND_PATH);
@@ -240,11 +412,11 @@ describe("the sitemap and robots.txt", () => {
         }),
       }));
       expect(urls).toEqual(indexed());
-      // Every page but the waiting ones, in each language, each listing every language and
-      // French as the x-default.
-      const open = PAGES.filter(({ route }) => !WAITING.has(route.screen));
+      // Every page but the waiting ones — the published recipes included —, in each language,
+      // each listing every language and French as the x-default.
+      const open = SERVED.filter(({ route }) => !WAITING.has(route.screen));
       expect(urls.map((u) => u.loc).sort()).toEqual(
-        open.flatMap(({ route }) => LANGS.map((l) => `${SITE_URL}${hrefOf(route, l)}`)).sort(),
+        open.map(({ path }) => `${SITE_URL}${path}`).sort(),
       );
       for (const { alternates } of urls)
         expect(alternates.map(([hreflang]) => hreflang)).toEqual([...LANGS, "x-default"]);
@@ -362,19 +534,28 @@ describe("the browser's bundle", () => {
     );
 
   it("carries no catalog: a page brings its words in its HTML", () => {
-    const scripts = readdirSync(join(BUILD, "assets"))
-      .filter((f) => f.endsWith(".js"))
-      .map((f) => read(`assets/${f}`))
-      .join("\n");
+    const scripts = bundle();
     const all = LANGS.flatMap((l) => [
       ...sentences(siteCatalogs[l]),
       ...sentences(uiResources[l]),
       ...sentences(legalCatalogs[l]),
+      ...sentences(recipeCatalogs[l]),
     ]);
     expect(all.length).toBeGreaterThan(100);
-    const leaked = all.filter(
-      (s) => scripts.includes(s) || scripts.includes(JSON.stringify(s).slice(1, -1)),
-    );
+    const leaked = all.filter((s) => scripts.includes(s) || scripts.includes(inData(s)));
+    expect(leaked).toEqual([]);
+  });
+
+  it("carries no content: a page brings its slice in its HTML", () => {
+    const scripts = bundle();
+    const all = PUBLISHED.flatMap((id) =>
+      LANGS.flatMap((l) => {
+        const { card, page } = recipeData(id, l);
+        return [card.subtitle, page.lead, page.story.text, page.tip, ...(page.changes ?? [])];
+      }),
+    ).filter((text) => text.length >= 24);
+    expect(all.length).toBeGreaterThan(PUBLISHED.length * LANGS.length * 3);
+    const leaked = all.filter((s) => scripts.includes(s) || scripts.includes(inData(s)));
     expect(leaked).toEqual([]);
   });
 });

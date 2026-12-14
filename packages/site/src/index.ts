@@ -1,8 +1,8 @@
 /*
  * @atlas-gourmand/site — the site's code that the real site (`apps/site`) and the Storybook
  * mockup (`apps/storybook`) share: the frame every page sits in, the addresses, the site's words,
- * the signs its tags carry. Shipped as sources, like @atlas-gourmand/ui:
- * the app's bundler compiles them.
+ * the signs its tags carry, the shape of what the journal keeps of the recipes. Shipped as
+ * sources, like @atlas-gourmand/ui: the app's bundler compiles them.
  *
  * More entries:
  * - `@atlas-gourmand/site/paths` — the address table, read in Node by the router's configuration;
@@ -35,6 +35,9 @@ export { DRAWN_SIGNS, type DrawnSignName } from "./signs/facetSigns";
 
 // ---- What the screens share --------------------------------------------------------------------
 export { useMedia } from "./screens/useMedia";
+
+// ---- The journal: what the reader keeps of the recipes -----------------------------------------
+export { isoDate, stampJournal, type CookedStamp, type RecipeJournal } from "./journal";
 
 // ---- Words -------------------------------------------------------------------------------------
 export {
