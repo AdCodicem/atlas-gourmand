@@ -1,4 +1,9 @@
-import { homeCatalogs, recipeCatalogs, siteCatalogs } from "@atlas-gourmand/site/catalogs";
+import {
+  cookCatalogs,
+  homeCatalogs,
+  recipeCatalogs,
+  siteCatalogs,
+} from "@atlas-gourmand/site/catalogs";
 import { LANGS, langOfPath, type Lang } from "@atlas-gourmand/site/paths";
 import { uiResources } from "@atlas-gourmand/ui/catalogs";
 import type { Words } from "./i18n";
@@ -42,3 +47,6 @@ export const recipeWords = (lang: Lang) => ({ recipe: recipeCatalogs[lang] });
 
 /** The home's own words (the `home` namespace), which only the home carries. */
 export const homeWords = (lang: Lang) => ({ home: homeCatalogs[lang] });
+
+/** The cooking mode's own words (the `cook` namespace), which only the cooking modes carry. */
+export const cookWords = (lang: Lang) => ({ cook: cookCatalogs[lang] });

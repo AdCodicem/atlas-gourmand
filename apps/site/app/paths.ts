@@ -41,6 +41,12 @@ export const RECIPE_FILE = "routes/recipe.tsx";
 /** A recipe page's route in a language, its slug a parameter: `fr/recettes/:slug`. */
 export const recipePath = (lang: Lang) => `${lang}/${PATHS[lang].recipes}/:slug`;
 
+/** The route module of every published recipe's cooking mode, in every language. */
+export const COOK_FILE = "routes/cook.tsx";
+
+/** A recipe's cooking mode's route in a language, under its page: `fr/recettes/:slug/en-cuisine`. */
+export const cookPath = (lang: Lang) => `${recipePath(lang)}/${PATHS[lang].cook}`;
+
 /**
  * The page a static host answers an unknown address with: one page in both languages, since the
  * host serves a single one.
@@ -51,24 +57,29 @@ export const NOT_FOUND_PATH = "/404";
 export const routeId = (screen: ScreenId, lang: Lang) => `${screen}-${lang}`;
 
 /**
- * Every published recipe's address in every language, written with its slugs (`slugs`, the
- * content's): a recipe without its slug in a language fails the build rather than take its id.
+ * Every published recipe's address in every language — its page's, or its cooking mode's —,
+ * written with its slugs (`slugs`, the content's): a recipe without its slug in a language fails
+ * the build rather than take its id.
  */
-export function recipeHrefs(slugs: SlugTable): string[] {
+export function recipeHrefs(slugs: SlugTable, screen: "recipe" | "cook" = "recipe"): string[] {
   return PUBLISHED.flatMap((id) =>
     LANGS.map((lang) => {
       if (!slugs.recipe?.find((r) => r.id === id)?.slugs[lang])
         throw new Error(`The published recipe « ${id} » has no slug in ${lang}.`);
-      return hrefOf({ screen: "recipe", id }, lang, slugs);
+      return hrefOf({ screen, id }, lang, slugs);
     }),
   );
 }
 
-/** Every address rendered at build time: the pages, the published recipes, the 404 page. */
+/**
+ * Every address rendered at build time: the pages, the published recipes, their cooking modes, the
+ * 404 page.
+ */
 export function prerenderPaths(slugs: SlugTable): string[] {
   return [
     ...PAGES.flatMap(({ route }) => LANGS.map((lang) => hrefOf(route, lang))),
     ...recipeHrefs(slugs),
+    ...recipeHrefs(slugs, "cook"),
     NOT_FOUND_PATH,
   ];
 }

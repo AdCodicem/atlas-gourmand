@@ -143,7 +143,8 @@ A page for it is optional (`dam-toi` has none). A recipe then cites it as a line
 ## 7. The site — `apps/site/app/published.ts`
 
 `PUBLISHED`, newest first, lists the ids the real site prerenders: their pages at
-`/fr/recettes/<slug>` and `/en/recipes/<slug>`, their slugs in every page's table, their links
+`/fr/recettes/<slug>` and `/en/recipes/<slug>` and their cooking modes under them (`…/en-cuisine`,
+`…/cook`, nothing to add for them), their slugs in every page's table, their links
 from a sister's page; any other recipe has no address there, and a link to it isn't drawn. Add the
 id at the head when the user says the recipe is published — only a recipe with a page in every
 language, a declination only once its mother is listed; `published.test.ts` (`apps/site/app/`)
@@ -164,7 +165,8 @@ refuses anything else. The file imports nothing: the router's configuration read
 - `pnpm test:stories` (`static-pseudo`): a word shown that isn't in the content or the catalogs fails.
 - Published: `published.test.ts` (`pnpm --filter atlas-gourmand-site test`), then `pnpm build` and
   `pnpm test:build` — the page in both languages, its title, description, alternates and JSON-LD,
-  its pictures under `/assets/`, its words in its HTML and `.data` and never in the bundle.
+  its pictures under `/assets/`, its words in its HTML and `.data` and never in the bundle; its
+  cooking mode in both languages, `noindex`, without the frame.
 
 ## 9. Known traps of the first page outside the phở family
 

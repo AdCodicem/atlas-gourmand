@@ -1,11 +1,13 @@
 import type { JsonLd } from "@atlas-gourmand/ui";
 import {
   CONTENT_SLUGS,
+  cookData,
   homeData,
   homeStructuredData,
   recipeData,
   recipeStructuredData,
   scriptsOf,
+  type CookData,
   type HomeData,
   type Script,
   type RecipeData,
@@ -16,9 +18,10 @@ import { isPublished, PUBLISHED } from "./published";
 
 /*
  * The content, as the site's loaders read it at build time (ADR 0013): the published recipes'
- * slugs, and a recipe's page in one language. A `.server` module: React Router refuses to let it
- * reach the browser's bundle, so the content never does — a page carries its slice in its HTML
- * and in its `.data`. The prerender reads its slugs too, through Vite (`prerender.server.ts`).
+ * slugs, the home, a recipe's page and its cooking mode in one language. A `.server` module: React Router
+ * refuses to let it reach the browser's bundle, so the content never does — a page carries its
+ * slice in its HTML and in its `.data`. The prerender reads its slugs too, through Vite
+ * (`prerender.server.ts`).
  */
 
 let published: SlugTable | undefined;
@@ -78,13 +81,17 @@ export interface RecipePageData {
   scripts: Script[];
 }
 
+/** The published recipe at a slug in a language — none for a slug the site doesn't serve. */
+const publishedAt = (lang: Lang, slug: string | undefined) =>
+  publishedSlugs().recipe?.find((r) => r.slugs[lang] === slug)?.id;
+
 /**
  * The published recipe at this slug, read in a language — `undefined` for a slug the site doesn't
  * serve. Its trail is home, then the dish: the country comes with its page (M05).
  */
 export function recipePage(lang: Lang, slug: string | undefined): RecipePageData | undefined {
   const slugs = publishedSlugs();
-  const id = slugs.recipe?.find((r) => r.slugs[lang] === slug)?.id;
+  const id = publishedAt(lang, slug);
   if (!id) return undefined;
   const data = recipeData(id, lang, { published: isPublished });
   const jsonLd = recipeStructuredData(data, {
@@ -92,4 +99,24 @@ export function recipePage(lang: Lang, slug: string | undefined): RecipePageData
     hrefOf: (route, l) => hrefOf(route, l, slugs),
   });
   return { id, data, jsonLd, scripts: scriptsOf(data) };
+}
+
+/** A recipe's cooking mode, as its loader hands it: the recipe, and what the mode reads of it. */
+export interface CookPageData {
+  id: string;
+  /** The recipe's card and page, in the page's language */
+  data: CookData;
+  /** The other scripts it writes — a native name, a stamp —, whose faces it links (#62) */
+  scripts: Script[];
+}
+
+/**
+ * The cooking mode of the published recipe at this slug, read in a language — `undefined` for a
+ * slug the site doesn't serve. No structured data: a crawler isn't asked to read it.
+ */
+export function cookPage(lang: Lang, slug: string | undefined): CookPageData | undefined {
+  const id = publishedAt(lang, slug);
+  if (!id) return undefined;
+  const data = cookData(id, lang);
+  return { id, data, scripts: scriptsOf(data) };
 }

@@ -9,6 +9,7 @@ import { head } from "../head";
 import { scriptLinks } from "../scripts";
 import { useDeviceJournal } from "../journal";
 import { rootData, titled, type PageHandle } from "../page";
+import { useServings } from "../servings";
 import { langOfRequest, recipeWords } from "../words.server";
 
 /*
@@ -18,7 +19,8 @@ import { langOfRequest, recipeWords } from "../words.server";
  * previews (M04 — the marks read as their plain words), no map behind the waypoint and no country
  * in the trail (M05), no favorite (M06), no basket and no converter (M07), a conventional oven —
  * so no vermilion button. The reader's choice and their stamp are kept on the device
- * (`journal.ts`); the servings, by the page.
+ * (`journal.ts`), and so are the servings, in the recipe's cooking session (`servings.ts`): « Je
+ * cuisine » leads to the cooking mode, which cooks both.
  */
 
 /** The page is the recipe the loader found: the language menus lead to it in the other language. */
@@ -55,15 +57,18 @@ export const meta: Route.MetaFunction = ({ matches, loaderData }) => {
 export default function RecipeRoute({ loaderData }: Route.ComponentProps) {
   const { id, data: recipe } = loaderData;
   const [journal, update] = useDeviceJournal();
+  const [servings, setServings] = useServings(id, recipe.page.baseServings);
   return (
     <Recipe
-      // A sister's page is another recipe: its choice and its servings start afresh.
+      // A sister's page is another recipe: its choice and its servings are its own.
       key={id}
       data={recipe}
       stamped={journal.cooked.find((c) => c.id === id)}
       onStamp={() => update((j) => stampJournal(j, id))}
       choice={journal.choices[id]}
       onChoice={(choice) => update((j) => ({ ...j, choices: { ...j.choices, [id]: choice } }))}
+      servings={servings}
+      onServings={setServings}
     />
   );
 }

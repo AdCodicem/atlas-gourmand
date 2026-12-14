@@ -4,8 +4,14 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, sep } from "node:path";
 import { UNSAFE_decodeViaTurboStream as decodeTurboStream } from "react-router";
 import { describe, expect, it } from "vitest";
-import { homeCatalogs, recipeCatalogs, siteCatalogs } from "@atlas-gourmand/site/catalogs";
 import {
+  cookCatalogs,
+  homeCatalogs,
+  recipeCatalogs,
+  siteCatalogs,
+} from "@atlas-gourmand/site/catalogs";
+import {
+  cookData,
   homeData,
   recipeData,
   SCRIPTS,
@@ -24,11 +30,12 @@ import { legalCatalogs } from "../app/words.server";
 
 /*
  * The built site, as a crawler, a browser and the host read it: `pnpm build` first (CI runs this
- * after its Build step). Every prerendered page — the frame's and every published recipe's — has
- * its language, its title, its description where it has one, its canonical link, its alternates,
- * its robots directive and, where expected, its JSON-LD, and a content security policy that lists
- * exactly its inline scripts; no internal link ends with a slash; the site holds those pages and
- * nothing else of the content, the pictures its pages show and no other; the sitemap and
+ * after its Build step). Every prerendered page — the frame's, every published recipe's and its
+ * cooking mode's — has its language, its title, its description where it has one, its canonical
+ * link, its alternates, its robots directive and, where expected, its JSON-LD, and a content
+ * security policy that lists exactly its inline scripts; no internal link ends with a slash; a
+ * cooking mode replaces the frame and is never indexed; the site holds those pages and nothing
+ * else of the content, the pictures its pages show and no other; the sitemap and
  * `robots.txt` exist exactly when the build is indexable, the sitemap listing the pages that say
  * so; the host's rules are the site's, its security headers and the bundles' caching included; no
  * catalog and no content reached the browser's bundle. `INDEXABLE` and `SITE_URL` are what the
@@ -41,8 +48,11 @@ const read = (path: string) => readFileSync(join(BUILD, path), "utf8");
 const parse = (html: string) => new DOMParser().parseFromString(html, "text/html");
 const htmlAt = (path: string) => parse(read(`${path.replace(/^\//, "")}/index.html`));
 
-/** The pages a milestone hasn't brought yet: never indexed. */
+/** The pages a milestone hasn't brought yet. */
 const WAITING = new Set(["map", "explore", "encyclopedia", "convert"]);
+
+/** What never asks to be indexed: the waiting pages, and the cooking modes. */
+const NEVER_INDEXED = new Set([...WAITING, "cook"]);
 
 /** The published recipes' slugs, as the build read them. */
 const SLUGS = publishedSlugs();
@@ -50,10 +60,14 @@ const SLUGS = publishedSlugs();
 /** What the home lists: the published recipes that aren't declinations, newest first. */
 const LATEST = PUBLISHED.filter((id) => !recipeData(id, DEFAULT_LANG).mother).slice(0, 6);
 
-/** Every page the site serves — the frame's, then the published recipes' —, in every language. */
+/**
+ * Every page the site serves — the frame's, then the published recipes' and their cooking
+ * modes' —, in every language.
+ */
 const SERVED = [
   ...PAGES.map(({ route }): Route => route),
   ...PUBLISHED.map((id): Route => ({ screen: "recipe", id })),
+  ...PUBLISHED.map((id): Route => ({ screen: "cook", id })),
 ].flatMap((route) => LANGS.map((lang) => ({ route, lang, path: hrefOf(route, lang, SLUGS) })));
 
 /** A text as a page's `.data` writes it: in a JSON string. */
@@ -158,11 +172,13 @@ describe.each(SERVED)("$path", ({ route, lang, path }) => {
     ]);
   });
 
-  it("asks not to be indexed until the site is, and a waiting page never", () => {
+  it("asks not to be indexed until the site is, and a waiting page or a cooking mode never", () => {
     const robots = [...doc.querySelectorAll('meta[name="robots"]')].map((m) =>
       m.getAttribute("content"),
     );
-    expect(robots).toEqual([INDEXABLE && !WAITING.has(route.screen) ? "index, follow" : "noindex"]);
+    expect(robots).toEqual([
+      INDEXABLE && !NEVER_INDEXED.has(route.screen) ? "index, follow" : "noindex",
+    ]);
   });
 
   it("carries its structured data where it has some", () => {
@@ -219,10 +235,10 @@ describe.each(SERVED)("$path", ({ route, lang, path }) => {
     expect(expectPolicy(doc).length).toBeGreaterThanOrEqual(4);
   });
 
-  it("links the legal notice from its footer", () => {
+  it("links the legal notice from its footer, but in the cooking mode, which has none", () => {
     expect(
-      doc.querySelector(`footer a[href="${hrefOf({ screen: "legal" }, lang)}"]`),
-    ).not.toBeNull();
+      doc.querySelector(`footer a[href="${hrefOf({ screen: "legal" }, lang)}"]`) !== null,
+    ).toBe(route.screen !== "cook");
   });
 });
 
@@ -350,6 +366,61 @@ describe.each(PUBLISHED.flatMap((id) => LANGS.map((lang) => ({ id, lang }))))(
   },
 );
 
+describe.each(PUBLISHED.flatMap((id) => LANGS.map((lang) => ({ id, lang }))))(
+  "the cooking mode of $id in $lang",
+  ({ id, lang }) => {
+    const path = hrefOf({ screen: "cook", id }, lang, SLUGS);
+    const doc = htmlAt(path);
+    const { card, page } = cookData(id, lang);
+    const words = cookCatalogs[lang];
+
+    it("is titled with the dish's name and the mode, in the page's language", () => {
+      expect(doc.title).toBe(`${card.title} · ${words.band.mode} · Atlas Gourmand`);
+      expect(doc.querySelector("main h1")?.textContent).toContain(card.title);
+    });
+
+    it("replaces the frame: the page is its main, without header, menu, footer or skip link", () => {
+      expect(doc.body.firstElementChild?.tagName).toBe("MAIN");
+      expect(doc.querySelectorAll("main")).toHaveLength(1);
+      expect(doc.querySelectorAll("header, nav, footer")).toHaveLength(0);
+      expect(doc.querySelector('a[href="#contenu"]')).toBeNull();
+      // The band comes first: the dish's name is the page's first heading.
+      expect(doc.querySelector("h1, h2, h3")?.tagName).toBe("H1");
+    });
+
+    it("never asks to be indexed, whatever the site says, and tells a crawler nothing", () => {
+      expect(
+        [...doc.querySelectorAll('meta[name="robots"]')].map((m) => m.getAttribute("content")),
+      ).toEqual(["noindex"]);
+      expect(doc.querySelectorAll('script[type="application/ld+json"]')).toHaveLength(0);
+      expect(doc.querySelector('meta[name="description"]')).toBeNull();
+    });
+
+    it("leads back to the recipe's page, at its slug", () => {
+      const recipe = hrefOf({ screen: "recipe", id }, lang, SLUGS);
+      expect(recipe).not.toBe(`/${lang}/${id}`);
+      expect(doc.querySelector(`main a[href="${recipe}"]`)).not.toBeNull();
+    });
+
+    it("carries its content and its words in its HTML and its data, in its language only", () => {
+      // Drawn before the cook starts: the ingredients to get ready; the steps wait in its data.
+      const [first] = page.steps;
+      const shown = doc.querySelector("main")?.textContent;
+      expect(shown).toContain(words.ingredients.intro);
+      expect(shown).toContain(page.ingredients[0].title);
+      const data = read(`${path.slice(1)}.data`);
+      expect(data).toContain(inData(first.body));
+      expect(data).toContain(inData(words.ingredients.intro));
+      for (const other of LANGS.filter((l) => l !== lang)) {
+        expect(data).not.toContain(inData(cookData(id, other).page.steps[0].body));
+        expect(data).not.toContain(inData(cookCatalogs[other].ingredients.intro));
+      }
+      // Nothing of it reaches the browser's bundle: the page brought it.
+      expect(bundle()).not.toContain(inData(first.body));
+    });
+  },
+);
+
 describe("the other scripts' faces (#62)", () => {
   /** The faces a script's stylesheet declares — the Noto of the script. */
   const FACE: Record<Script, string> = {
@@ -391,9 +462,11 @@ describe("the other scripts' faces (#62)", () => {
       const written =
         route.screen === "recipe"
           ? scriptsOf(recipeData(route.id, lang, { published: isPublished }))
-          : route.screen === "home"
-            ? scriptsOf(homeData(lang, { published: isPublished, newest: PUBLISHED, latest: 6 }))
-            : [];
+          : route.screen === "cook"
+            ? scriptsOf(cookData(route.id, lang))
+            : route.screen === "home"
+              ? scriptsOf(homeData(lang, { published: isPublished, newest: PUBLISHED, latest: 6 }))
+              : [];
       const linked = stylesheets(htmlAt(path))
         .map((href) => SCRIPTS.find((script) => facesOf(href).has(FACE[script])))
         .filter(Boolean);
@@ -401,8 +474,9 @@ describe("the other scripts' faces (#62)", () => {
     },
   );
 
-  it("are written by the som tam, in Thai", () => {
+  it("are written by the som tam, in Thai, on its page and in its cooking mode", () => {
     expect(scriptsOf(recipeData("som-tam", "fr"))).toEqual(["thai"]);
+    expect(scriptsOf(cookData("som-tam", "fr"))).toEqual(["thai"]);
   });
 });
 
@@ -514,9 +588,9 @@ describe("the sitemap and robots.txt", () => {
         }),
       }));
       expect(urls).toEqual(indexed());
-      // Every page but the waiting ones — the published recipes included —, in each language,
-      // each listing every language and French as the x-default.
-      const open = SERVED.filter(({ route }) => !WAITING.has(route.screen));
+      // Every page but the waiting ones and the cooking modes — the published recipes
+      // included —, in each language, each listing every language and French as the x-default.
+      const open = SERVED.filter(({ route }) => !NEVER_INDEXED.has(route.screen));
       expect(urls.map((u) => u.loc).sort()).toEqual(
         open.map(({ path }) => `${SITE_URL}${path}`).sort(),
       );
@@ -642,6 +716,7 @@ describe("the browser's bundle", () => {
       ...sentences(uiResources[l]),
       ...sentences(legalCatalogs[l]),
       ...sentences(recipeCatalogs[l]),
+      ...sentences(cookCatalogs[l]),
     ]);
     expect(all.length).toBeGreaterThan(100);
     const leaked = all.filter((s) => scripts.includes(s) || scripts.includes(inData(s)));
@@ -653,7 +728,14 @@ describe("the browser's bundle", () => {
     const all = PUBLISHED.flatMap((id) =>
       LANGS.flatMap((l) => {
         const { card, page } = recipeData(id, l);
-        return [card.subtitle, page.lead, page.story.text, page.tip, ...(page.changes ?? [])];
+        return [
+          card.subtitle,
+          page.lead,
+          page.story.text,
+          page.tip,
+          ...(page.changes ?? []),
+          ...page.steps.map((step) => step.body),
+        ];
       }),
     ).filter((text) => text.length >= 24);
     expect(all.length).toBeGreaterThan(PUBLISHED.length * LANGS.length * 3);

@@ -60,6 +60,18 @@ export function BareFrame({ children }: { children: ReactNode }) {
 }
 
 /**
+ * A page that replaces the frame — the cooking mode, the whole window: no skip link (nothing
+ * comes before the page, which is one landmark, its band and its heading first), no header, no
+ * footer; leaving it is the page's own link. What the frame does beyond drawing still holds: the
+ * reader's display on `<html>`, the focus on the heading after a client navigation.
+ */
+export function Frameless({ children }: { children: ReactNode }) {
+  useDisplay();
+  useFocusOnNavigation();
+  return children;
+}
+
+/**
  * The address the frame last showed — outside React, so that a frame drawn anew (a page that
  * couldn't load, and back) still knows the reader came by navigation.
  */
