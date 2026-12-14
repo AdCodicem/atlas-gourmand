@@ -86,6 +86,32 @@ describe("the home page's", () => {
     expect(en).toMatchObject({ inLanguage: "en", url: `${ORIGIN}/en` });
     expect(en.description).not.toBe(fr.description);
   });
+
+  it("lists the recipes it shows, each at its page, in its order", () => {
+    const newest = ["som-tam", "pho-bo"];
+    const data = homeData("en", { published: (id) => newest.includes(id), newest });
+    const [, list] = homeStructuredData(data, at);
+    expect(list).toMatchObject({
+      "@type": "ItemList",
+      numberOfItems: 2,
+      itemListElement: [
+        {
+          position: 1,
+          name: "Som tam",
+          url: `${ORIGIN}${at.hrefOf({ screen: "recipe", id: "som-tam" }, "en")}`,
+        },
+        {
+          position: 2,
+          name: "Phở bò",
+          url: `${ORIGIN}${at.hrefOf({ screen: "recipe", id: "pho-bo" }, "en")}`,
+        },
+      ],
+    });
+  });
+
+  it("lists nothing when nothing is published", () => {
+    expect(homeStructuredData(homeData("fr", { published: () => false }), at)).toHaveLength(1);
+  });
 });
 
 describe("dish sketches", () => {

@@ -1,0 +1,13 @@
+/* Every script the journal writes beyond its own faces' — a dish's own name, a stamp struck
+   there: each in a stylesheet of its own (scripts/<script>.css), so a page links only the ones it
+   writes. Storybook takes them all; the site, page by page. */
+@import "./scripts/greek.css";
+@import "./scripts/korean.css";
+@import "./scripts/japanese.css";
+@import "./scripts/chinese.css";
+@import "./scripts/thai.css";
+@import "./scripts/lao.css";
+@import "./scripts/arabic.css";
+@import "./scripts/ethiopic.css";
+@import "./scripts/devanagari.css";
+@import "./scripts/georgian.css";

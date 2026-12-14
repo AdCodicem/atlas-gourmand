@@ -2002,6 +2002,29 @@ export const countryZone: Record<string, WorldZone> = {
   TO: "oceania",
 };
 
+/** The five inhabited continents, as the journal counts them: the Americas are one. */
+export type InhabitedContinent = "africa" | "americas" | "asia" | "europe" | "oceania";
+
+/**
+ * Each culinary zone's continent — what the home's figures and « Le grand tour » count: the
+ * Maghreb is Africa, the Middle East and Central Asia are Asia.
+ */
+export const ZONE_CONTINENT: Record<WorldZone, InhabitedContinent> = {
+  "southeast-asia": "asia",
+  "east-asia": "asia",
+  "south-asia": "asia",
+  "central-asia": "asia",
+  "middle-east": "asia",
+  maghreb: "africa",
+  africa: "africa",
+  "north-america": "americas",
+  "central-america": "americas",
+  caribbean: "americas",
+  "south-america": "americas",
+  europe: "europe",
+  oceania: "oceania",
+};
+
 /** Where the regions the recipes name lie, by `countryCode|regionId` — the pins of the search's map. */
 export const regionCoords: Record<string, { lat: number; lon: number }> = {
   "VN|hanoi": { lat: 21.03, lon: 105.85 },

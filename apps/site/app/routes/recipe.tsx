@@ -6,6 +6,7 @@ import { Recipe } from "@atlas-gourmand/site/recipe";
 import type { Route } from "./+types/recipe";
 import { recipePage } from "../content.server";
 import { head } from "../head";
+import { scriptLinks } from "../scripts";
 import { useDeviceJournal } from "../journal";
 import { rootData, titled, type PageHandle } from "../page";
 import { langOfRequest, recipeWords } from "../words.server";
@@ -37,14 +38,18 @@ export const meta: Route.MetaFunction = ({ matches, loaderData }) => {
   if (!loaderData) return [];
   const { lang, slugs } = rootData(matches);
   const { id, data: recipe, jsonLd } = loaderData;
-  return head({
-    route: { screen: "recipe", id },
-    lang,
-    slugs,
-    title: titled(recipe.card.title),
-    description: recipe.page.lead,
-    jsonLd,
-  });
+  return [
+    // The faces of the other scripts the page writes, before anything else of its head (#62).
+    ...scriptLinks(loaderData.scripts),
+    ...head({
+      route: { screen: "recipe", id },
+      lang,
+      slugs,
+      title: titled(recipe.card.title),
+      description: recipe.page.lead,
+      jsonLd,
+    }),
+  ];
 };
 
 export default function RecipeRoute({ loaderData }: Route.ComponentProps) {

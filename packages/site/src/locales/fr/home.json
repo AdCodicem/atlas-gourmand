@@ -6,7 +6,13 @@
     "searchLabel": "Rechercher une recette",
     "searchPlaceholder": "Un plat, un pays, une envie…",
     "explore": "Explorer",
-    "stats": "132 recettes · 24 pays · 6 continents",
+    "stats": "{{recipes}} · {{countries}} · {{continents}}",
+    "recipes_one": "{{count}} recette",
+    "recipes_other": "{{count}} recettes",
+    "countries_one": "{{count}} pays",
+    "countries_other": "{{count}} pays",
+    "continents_one": "{{count}} continent",
+    "continents_other": "{{count}} continents",
     "sketch": "[croquis : street food, marché de Hàng Bè]"
   },
   "latest": {

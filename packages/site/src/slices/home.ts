@@ -2,6 +2,7 @@ import { countryLabel, type Lang, type Locale, type StampPrint } from "@atlas-go
 import { siteCatalogs } from "../catalogs";
 import { contentOf } from "../content/contentOf";
 import { sketchProps, type DishSketch } from "../content/dishSketches";
+import { countryZone, ZONE_CONTINENT } from "../content/data";
 import { stampPrint } from "../content/origins";
 import { sliceCard, type SliceCard, type SliceOptions } from "./recipe";
 import { catalogIn } from "./words";
@@ -24,12 +25,22 @@ export interface HomeCard extends SliceCard {
   imageAlt?: string;
 }
 
+/** The hero's figures: what the journal holds, counted from the recipes it shows. */
+export interface HomeFigures {
+  recipes: number;
+  countries: number;
+  /** The inhabited continents its countries stand on — the Americas count as one */
+  continents: number;
+}
+
 /** What the home page reads. */
 export interface HomeData {
   locale: Locale;
   lang: Lang;
   /** The two places stamped across the hero's sketch: Hanoi, then Mérida */
   stamps: [HomeStamp, HomeStamp];
+  /** Under the hero's lead: the recipes, their countries and their continents */
+  figures: HomeFigures;
   /** « Dernières escales »: the latest recipes, never a declination — its mother stands for it */
   latest: HomeCard[];
   /** What the site is, in the page's language — its structured data's description */
@@ -42,9 +53,14 @@ const HERO_STAMPS = ["VN", "MX"] as const;
 export interface HomeOptions extends SliceOptions {
   /** How many recipes « Dernières escales » shows — three by default */
   latest?: number;
+  /** The recipes, newest first (the site's published list): « Dernières escales » follows it, the content's own order otherwise */
+  newest?: readonly string[];
 }
 
-/** What the home page reads, in a locale. `published` keeps its list to the recipes that have a page. */
+/**
+ * What the home page reads, in a locale. `published` keeps its figures and its list to the recipes
+ * the site serves, and `newest` orders the list.
+ */
 export function homeData(locale: Locale, options: HomeOptions = {}): HomeData {
   const content = contentOf(locale);
   const published = options.published ?? (() => true);
@@ -60,12 +76,25 @@ export function homeData(locale: Locale, options: HomeOptions = {}): HomeData {
       print: stampPrint(cc, c?.regionId),
     };
   };
+  const shown = content.recipes.filter((r) => published(r.id));
+  const countries = new Set(shown.map((r) => r.countryCode.toUpperCase()));
+  const continents = new Set(
+    [...countries].flatMap((cc) => (countryZone[cc] ? [ZONE_CONTINENT[countryZone[cc]]] : [])),
+  );
+  const rank = (id: string) => {
+    const i = options.newest?.indexOf(id) ?? -1;
+    return i < 0 ? Infinity : i;
+  };
   return {
     locale: content.locale,
     lang: content.lang,
     stamps: [passport(HERO_STAMPS[0]), passport(HERO_STAMPS[1])],
-    latest: content.recipes
-      .filter((r) => !r.mother && published(r.id))
+    figures: { recipes: shown.length, countries: countries.size, continents: continents.size },
+    latest: shown
+      .filter((r) => !r.mother)
+      .map((r, i) => ({ r, i }))
+      .sort((a, b) => rank(a.r.id) - rank(b.r.id) || a.i - b.i)
+      .map(({ r }) => r)
       .slice(0, options.latest ?? 3)
       .map((r) => ({ ...sliceCard(r), ...sketchProps(r.id, content.locale) })),
     description: catalogIn(siteCatalogs, content.locale).titles.home,

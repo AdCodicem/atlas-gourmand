@@ -46,7 +46,7 @@ export function Home({
   const hrefOf = useHrefOf();
   const [vn, mx] = data.stamps;
   return (
-    <main className={shared.container}>
+    <main id="contenu" className={shared.container}>
       {structuredData}
       <section className={s.hero}>
         <div>
@@ -54,7 +54,13 @@ export function Home({
           <h1 className={s.heroTitle}>{t("hero.title")}</h1>
           <p className={s.heroLead}>{t("hero.lead")}</p>
           {search && <div className={s.heroSearch}>{search}</div>}
-          <div className={s.heroStats}>{t("hero.stats")}</div>
+          <div className={s.heroStats}>
+            {t("hero.stats", {
+              recipes: t("hero.recipes", { count: data.figures.recipes }),
+              countries: t("hero.countries", { count: data.figures.countries }),
+              continents: t("hero.continents", { count: data.figures.continents }),
+            })}
+          </div>
         </div>
         <div className={s.heroArt}>
           <div className={s.sketch}>

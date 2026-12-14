@@ -4,8 +4,14 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, sep } from "node:path";
 import { UNSAFE_decodeViaTurboStream as decodeTurboStream } from "react-router";
 import { describe, expect, it } from "vitest";
-import { recipeCatalogs, siteCatalogs } from "@atlas-gourmand/site/catalogs";
-import { recipeData } from "@atlas-gourmand/site/content";
+import { homeCatalogs, recipeCatalogs, siteCatalogs } from "@atlas-gourmand/site/catalogs";
+import {
+  homeData,
+  recipeData,
+  SCRIPTS,
+  scriptsOf,
+  type Script,
+} from "@atlas-gourmand/site/content";
 import { DEFAULT_LANG, hrefOf, LANGS, type Lang, type Route } from "@atlas-gourmand/site/paths";
 import { uiResources } from "@atlas-gourmand/ui/catalogs";
 import { publishedSlugs } from "../app/content.server";
@@ -40,6 +46,9 @@ const WAITING = new Set(["map", "explore", "encyclopedia", "convert"]);
 
 /** The published recipes' slugs, as the build read them. */
 const SLUGS = publishedSlugs();
+
+/** What the home lists: the published recipes that aren't declinations, newest first. */
+const LATEST = PUBLISHED.filter((id) => !recipeData(id, DEFAULT_LANG).mother).slice(0, 6);
 
 /** Every page the site serves — the frame's, then the published recipes' —, in every language. */
 const SERVED = [
@@ -167,6 +176,16 @@ describe.each(SERVED)("$path", ({ route, lang, path }) => {
           url: `${SITE_URL}${path}`,
           inLanguage: lang,
         }),
+        // « Dernières escales »: the published recipes but the declinations, newest first.
+        expect.objectContaining({
+          "@type": "ItemList",
+          itemListElement: LATEST.map((id, i) =>
+            expect.objectContaining({
+              position: i + 1,
+              url: `${SITE_URL}${hrefOf({ screen: "recipe", id }, lang, SLUGS)}`,
+            }),
+          ),
+        }),
       ]);
     else if (route.screen === "recipe")
       expect(data.map((d) => d["@type"])).toEqual(["Recipe", "BreadcrumbList"]);
@@ -204,6 +223,33 @@ describe.each(SERVED)("$path", ({ route, lang, path }) => {
     expect(
       doc.querySelector(`footer a[href="${hrefOf({ screen: "legal" }, lang)}"]`),
     ).not.toBeNull();
+  });
+});
+
+describe.each(LANGS)("the home in %s", (lang) => {
+  const doc = htmlAt(hrefOf({ screen: "home" }, lang));
+  const words = homeCatalogs[lang].hero;
+
+  it("counts its figures from the published recipes", () => {
+    const shown = PUBLISHED.map((id) => recipeData(id, lang));
+    const countries = new Set(shown.map((r) => r.card.countryCode.toUpperCase()));
+    const figure = (key: "recipes" | "countries", count: number) =>
+      (count === 1 ? words[`${key}_one`] : words[`${key}_other`]).replace(
+        "{{count}}",
+        String(count),
+      );
+    const text = doc.querySelector("main")?.textContent ?? "";
+    expect(text).toContain(figure("recipes", PUBLISHED.length));
+    expect(text).toContain(figure("countries", countries.size));
+  });
+
+  it("lists the latest published recipes, each a link to its page, newest first", () => {
+    const recipe = (id: string) => hrefOf({ screen: "recipe", id }, lang, SLUGS);
+    const recipes = new Set(PUBLISHED.map(recipe));
+    const linked = [...doc.querySelectorAll("main a[href]")]
+      .map((a) => a.getAttribute("href")!)
+      .filter((href) => recipes.has(href));
+    expect([...new Set(linked)]).toEqual(LATEST.map(recipe));
   });
 });
 
@@ -303,6 +349,62 @@ describe.each(PUBLISHED.flatMap((id) => LANGS.map((lang) => ({ id, lang }))))(
     });
   },
 );
+
+describe("the other scripts' faces (#62)", () => {
+  /** The faces a script's stylesheet declares — the Noto of the script. */
+  const FACE: Record<Script, string> = {
+    greek: "Noto Sans Variable",
+    korean: "Noto Sans KR Variable",
+    japanese: "Noto Sans JP Variable",
+    chinese: "Noto Sans SC Variable",
+    thai: "Noto Sans Thai Variable",
+    lao: "Noto Sans Lao Variable",
+    arabic: "Noto Sans Arabic Variable",
+    ethiopic: "Noto Sans Ethiopic Variable",
+    devanagari: "Noto Sans Devanagari Variable",
+    georgian: "Noto Sans Georgian Variable",
+  };
+  const stylesheets = (doc: Document) =>
+    [...doc.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.getAttribute("href")!);
+  /** The faces a built stylesheet declares. */
+  const facesOf = (href: string) =>
+    new Set(
+      [...read(href.replace(/^\//, "")).matchAll(/font-family:\s*"?([^;"}]+)"?/g)].map((m) =>
+        m[1]!.trim(),
+      ),
+    );
+
+  it("leave the stylesheet every page waits for to the journal's own faces", () => {
+    for (const { path } of SERVED) {
+      const shared = stylesheets(htmlAt(path)).filter(
+        (href) => !Object.values(FACE).some((f) => facesOf(href).has(f)),
+      );
+      expect(shared.length, path).toBeGreaterThan(0);
+      for (const href of shared)
+        for (const face of facesOf(href)) expect(face, `${path}: ${href}`).not.toMatch(/^Noto/);
+    }
+  });
+
+  it.each(SERVED)(
+    "are linked by $path exactly for the scripts it writes",
+    ({ route, lang, path }) => {
+      const written =
+        route.screen === "recipe"
+          ? scriptsOf(recipeData(route.id, lang, { published: isPublished }))
+          : route.screen === "home"
+            ? scriptsOf(homeData(lang, { published: isPublished, newest: PUBLISHED, latest: 6 }))
+            : [];
+      const linked = stylesheets(htmlAt(path))
+        .map((href) => SCRIPTS.find((script) => facesOf(href).has(FACE[script])))
+        .filter(Boolean);
+      expect(linked).toEqual(written);
+    },
+  );
+
+  it("are written by the som tam, in Thai", () => {
+    expect(scriptsOf(recipeData("som-tam", "fr"))).toEqual(["thai"]);
+  });
+});
 
 describe("the content", () => {
   it("has a page for each published recipe in each language, and for nothing else", () => {

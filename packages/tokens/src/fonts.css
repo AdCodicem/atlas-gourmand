@@ -14,16 +14,5 @@
 @import "@fontsource/be-vietnam-pro/400-italic.css";
 @import "@fontsource/patrick-hand/400.css";
 
-/* The scripts of the places the journal goes to — a dish's own name, a stamp struck there: Greek,
-   Korean, Japanese, Chinese, Thai, Lao, Arabic, Ethiopic, Devanagari, Georgian. Korean, Japanese
-   and Chinese come in about a hundred slices each. */
-@import "@fontsource-variable/noto-sans/wght.css";
-@import "@fontsource-variable/noto-sans-kr/wght.css";
-@import "@fontsource-variable/noto-sans-jp/wght.css";
-@import "@fontsource-variable/noto-sans-sc/wght.css";
-@import "@fontsource-variable/noto-sans-thai/wght.css";
-@import "@fontsource-variable/noto-sans-lao/wght.css";
-@import "@fontsource-variable/noto-sans-arabic/wght.css";
-@import "@fontsource-variable/noto-sans-ethiopic/wght.css";
-@import "@fontsource-variable/noto-sans-devanagari/wght.css";
-@import "@fontsource-variable/noto-sans-georgian/wght.css";
+/* The other scripts' faces are apart, in scripts/ (scripts.css takes them all): a page links only
+   those it writes, so the stylesheet every page waits for holds the journal's three faces alone. */

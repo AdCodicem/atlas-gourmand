@@ -6,6 +6,8 @@
     ".": "./src/index.css",
     "./index.css": "./src/index.css",
     "./fonts.css": "./src/fonts.css",
+    "./scripts.css": "./src/scripts.css",
+    "./scripts/*": "./src/scripts/*",
     "./colors.css": "./src/colors.css",
     "./typography.css": "./src/typography.css",
     "./spacing.css": "./src/spacing.css",
