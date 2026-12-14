@@ -1,5 +1,12 @@
 import type { MetaDescriptor } from "react-router";
-import { DEFAULT_LANG, hrefOf, LANGS, type Lang, type Route } from "@atlas-gourmand/site/paths";
+import {
+  DEFAULT_LANG,
+  hrefOf,
+  LANGS,
+  type Lang,
+  type Route,
+  type SlugTable,
+} from "@atlas-gourmand/site/paths";
 
 /**
  * The origin a build writes, from `VITE_SITE_URL`: `www`, which the apex redirects to (`infra/`),
@@ -26,8 +33,9 @@ export const indexableOf = (value: string | undefined) => value === "true";
  */
 export const INDEXABLE = indexableOf(import.meta.env?.VITE_INDEXABLE);
 
-/** A page's absolute address in a language. */
-export const absoluteHref = (route: Route, lang: Lang) => `${SITE_URL}${hrefOf(route, lang)}`;
+/** A page's absolute address in a language — a recipe's at its slug in that language. */
+export const absoluteHref = (route: Route, lang: Lang, slugs?: SlugTable) =>
+  `${SITE_URL}${hrefOf(route, lang, slugs)}`;
 
 /** What a page says of itself in its `<head>`. */
 export interface PageHead {
@@ -37,36 +45,53 @@ export interface PageHead {
   lang: Lang;
   /** Its `<title>`, the site's name included (`titled`) */
   title: string;
+  /** What it is about, in a sentence or two — its lead: what a search engine may show under it */
+  description?: string;
+  /** The published content's slugs (the root's): a page whose address has one is written with it */
+  slugs?: SlugTable;
   /** `false`: never indexed, whatever the site says — a page waiting for its milestone */
   indexable?: boolean;
-  /** Its structured data, a schema.org object (`websiteJsonLd`, `recipeJsonLd`…) */
-  jsonLd?: object;
+  /**
+   * Its structured data: a schema.org object (`websiteJsonLd`), or several — a recipe and its
+   * trail —, each in a block of its own
+   */
+  jsonLd?: object | readonly object[];
 }
 
 /**
- * A page's `<head>`, written by its route's `meta`: the title, the canonical link (its own
- * absolute address — `meta`, not `links`, since a route module serves both languages and only
- * `meta` knows which), the alternates (each language, and French as the x-default), the robots
- * directive and the JSON-LD.
+ * A page's `<head>`, written by its route's `meta`: the title, the description, the canonical
+ * link (its own absolute address — `meta`, not `links`, since a route module serves both languages
+ * and only `meta` knows which), the alternates (each language, and French as the x-default), the
+ * robots directive and the JSON-LD.
  */
-export function head({ route, lang, title, indexable = true, jsonLd }: PageHead): MetaDescriptor[] {
+export function head({
+  route,
+  lang,
+  title,
+  description,
+  slugs,
+  indexable = true,
+  jsonLd,
+}: PageHead): MetaDescriptor[] {
+  const blocks = jsonLd === undefined ? [] : Array.isArray(jsonLd) ? jsonLd : [jsonLd];
   return [
     { title },
-    { tagName: "link", rel: "canonical", href: absoluteHref(route, lang) },
+    ...(description ? [{ name: "description", content: description }] : []),
+    { tagName: "link", rel: "canonical", href: absoluteHref(route, lang, slugs) },
     ...LANGS.map((l) => ({
       tagName: "link",
       rel: "alternate",
       hrefLang: l,
-      href: absoluteHref(route, l),
+      href: absoluteHref(route, l, slugs),
     })),
     {
       tagName: "link",
       rel: "alternate",
       hrefLang: "x-default",
-      href: absoluteHref(route, DEFAULT_LANG),
+      href: absoluteHref(route, DEFAULT_LANG, slugs),
     },
     { name: "robots", content: INDEXABLE && indexable ? "index, follow" : "noindex" },
-    // React Router writes it escaped as `serializeJsonLd` would (`<`, `>`, `&`, line separators).
-    ...(jsonLd ? [{ "script:ld+json": jsonLd }] : []),
+    // React Router writes each escaped as `serializeJsonLd` would (`<`, `>`, `&`, line separators).
+    ...blocks.map((block) => ({ "script:ld+json": block })),
   ];
 }

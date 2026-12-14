@@ -53,6 +53,16 @@ describe("StampAction", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
+  it("shows in place a stamp the parent learns of once mounted, without the strike", () => {
+    // A page drawn before its journal is read — the site's, read from the device once hydrated.
+    const { rerender } = render(<StampAction {...PLACE} stamped={false} />);
+    expect(screen.getByRole("button", { name: /Tamponner mon carnet/ })).toBeInTheDocument();
+    rerender(<StampAction {...PLACE} stamped note="2026-09-04" />);
+    // No prompt withdrawing: the annotation is there at once, as on a page reopened.
+    expect(screen.getByText("goûtée le 4 septembre 2026")).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
   it("writes a day given as a date, or as an ISO day, in French", () => {
     const { unmount } = render(<StampAction {...PLACE} stamped note="2026-09-04" />);
     expect(screen.getByText("goûtée le 4 septembre 2026")).toBeInTheDocument();

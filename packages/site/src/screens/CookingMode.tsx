@@ -57,7 +57,7 @@ import { Icon } from "../icons";
 import { useHrefOf } from "../frame/Header";
 import { adaptRecipe } from "../content/adapt";
 import { plain, type OvenWords } from "../content/marks";
-import type { CookedStamp } from "../content/data";
+import type { CookedStamp } from "../journal";
 import type { CookCut, RecipePage } from "../content/recipePages";
 import type { CookData } from "../slices/recipe";
 import { useMedia } from "./useMedia";

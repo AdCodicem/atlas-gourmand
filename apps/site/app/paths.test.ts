@@ -1,9 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { prerenderPaths } from "./paths";
+import type { SlugTable } from "@atlas-gourmand/site/paths";
+import { prerenderPaths, recipeHrefs, recipePath } from "./paths";
+import { PUBLISHED } from "./published";
+
+/** Every published recipe at a slug of its own in each language, unlike its id. */
+const SLUGS: SlugTable = {
+  recipe: PUBLISHED.map((id) => ({ id, slugs: { fr: `${id}-fr`, en: `${id}-en` } })),
+};
 
 describe("paths", () => {
-  it("prerenders every page in both languages, and the 404 page", async () => {
-    expect(await prerenderPaths()).toEqual([
+  it("prerenders every page in both languages, the published recipes, and the 404 page", () => {
+    expect(prerenderPaths(SLUGS)).toEqual([
       "/fr",
       "/en",
       "/fr/carte",
@@ -16,7 +23,21 @@ describe("paths", () => {
       "/en/conversions",
       "/fr/mentions-legales",
       "/en/legal-notice",
+      ...PUBLISHED.flatMap((id) => [`/fr/recettes/${id}-fr`, `/en/recipes/${id}-en`]),
       "/404",
     ]);
+  });
+
+  it("writes a recipe's route with its slug a parameter, in each language's words", () => {
+    expect(recipePath("fr")).toBe("fr/recettes/:slug");
+    expect(recipePath("en")).toBe("en/recipes/:slug");
+  });
+
+  it("refuses a published recipe without its slug in a language, rather than take its id", () => {
+    const [first, ...rest] = SLUGS.recipe ?? [];
+    expect(() =>
+      recipeHrefs({ recipe: [{ id: first.id, slugs: { fr: "som-tam", en: "" } }, ...rest] }),
+    ).toThrow(/no slug in en/);
+    expect(() => recipeHrefs({ recipe: rest })).toThrow(new RegExp(first.id));
   });
 });

@@ -19,7 +19,9 @@ const meta: Meta<typeof StampAction> = {
           "header, nor anywhere else. A stamp already sitting at the top of the page would empty the gesture of its meaning; the " +
           "country stamp stays on the listing cards, where it situates the recipe instead of validating it.\n\n" +
           "**The gesture can't be undone**: a journal doesn't get un-stamped. The button never comes back, and " +
-          "reopening an already-stamped recipe shows the stamp in place without replaying the strike.\n\n" +
+          "reopening an already-stamped recipe shows the stamp in place without replaying the strike. The strike " +
+          "plays only after a click on the block: a stamp the screen learns of once the block is drawn (a journal " +
+          "read from the device after the page hydrated) shows in place too.\n\n" +
           "**Secondary button, always.** The recipe page keeps its only primary for the shopping " +
           "list; the empty slot is enough to carry the invitation.\n\n" +
           "**Nothing frames it.** The block sits directly on the page — a frame would make it one more card, " +

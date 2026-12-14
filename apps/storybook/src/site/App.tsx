@@ -24,7 +24,14 @@ import {
 import { ShoppingBasket } from "lucide-react";
 import { createSiteI18n } from "../i18n";
 import { Icon } from "../icons";
-import { Footer, Header, SkipLink, SlugsProvider, focusHeading } from "@atlas-gourmand/site";
+import {
+  Footer,
+  Header,
+  SkipLink,
+  SlugsProvider,
+  focusHeading,
+  stampJournal,
+} from "@atlas-gourmand/site";
 import { CookScreen, EXAMPLE_RECIPE, HomeScreen, RecipeScreen } from "./screens";
 import { MapScreen } from "./MapScreen";
 import { Explore } from "./Explore";
@@ -491,16 +498,7 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
     });
   // A journal can't be un-stamped: the second click changes nothing. The day is kept as an ISO
   // date, written in the reader's language only where it shows.
-  const stamp = (id: string) =>
-    update((j) =>
-      j.cooked.some((e) => e.id === id)
-        ? j
-        : {
-            ...j,
-            cooked: [{ id, date: isoDate() }, ...j.cooked],
-            cookedTimes: { ...j.cookedTimes, [id]: (j.cookedTimes[id] ?? 0) + 1 },
-          },
-    );
+  const stamp = (id: string) => update((j) => stampJournal(j, id));
   const isCooked = (id: string) => cooked.some((e) => e.id === id);
   const setChecked = (next: string[]) =>
     update((j) => {

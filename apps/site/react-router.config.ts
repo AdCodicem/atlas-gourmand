@@ -1,23 +1,37 @@
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { Config } from "@react-router/dev/config";
+import type { SlugTable } from "@atlas-gourmand/site/paths";
 import { writePolicies } from "./app/csp.server";
 import { indexableOf, originOf } from "./app/head";
 import { prerenderPaths } from "./app/paths";
+import { prunePictures } from "./app/pictures.server";
+import { readPublishedSlugs } from "./app/prerender.server";
 import { writeSitemap } from "./app/sitemap.server";
+
+/** The published recipes' slugs, read from the content once per build (`prerender.server.ts`). */
+let slugs: Promise<SlugTable> | undefined;
 
 /**
  * Static HTML, one page per address (SSG): no server at run time. Each path below is rendered at
- * build time into `build/client/<path>/index.html`, then hydrated in the browser.
+ * build time into `build/client/<path>/index.html`, then hydrated in the browser — a published
+ * recipe's at its slug in each language.
  */
 export default {
   ssr: false,
-  prerender: prerenderPaths,
+  async prerender() {
+    slugs ??= readPublishedSlugs(fileURLToPath(new URL("app", import.meta.url)));
+    return prerenderPaths(await slugs);
+  },
   async buildEnd({ reactRouterConfig, viteConfig }) {
     const client = join(reactRouterConfig.buildDirectory, "client");
     // Once every page is rendered: each one's content security policy, listing its own inline
     // scripts (ADR 0010).
     const pages = await writePolicies(client);
     console.info(`Content security policy written into ${pages} pages.`);
+    // The content's pictures no page shows: the content finds them all, the site serves its own.
+    const unshown = await prunePictures(client);
+    console.info(`${unshown.length} pictures no page shows taken out of the build.`);
     // Then, once the site asks to be indexed, its sitemap and robots.txt (#75). The switch and
     // the origin as the build read them (`.env.production` under the environment's own), the
     // very values the pages were rendered with.

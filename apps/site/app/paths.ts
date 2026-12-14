@@ -1,9 +1,20 @@
-import { hrefOf, LANGS, type Lang, type Route, type ScreenId } from "@atlas-gourmand/site/paths";
+import {
+  hrefOf,
+  LANGS,
+  PATHS,
+  type Lang,
+  type Route,
+  type ScreenId,
+  type SlugTable,
+} from "@atlas-gourmand/site/paths";
+import { PUBLISHED } from "./published";
 
 /*
  * The pages the site serves, and what is rendered at build time. Kept free of any import of
- * `@atlas-gourmand/ui` and of CSS: `react-router.config.ts` and `routes.ts` read it in Node. The
- * addresses themselves come from the site's address table (`@atlas-gourmand/site/paths`).
+ * `@atlas-gourmand/ui`, of CSS and of the content: `react-router.config.ts` and `routes.ts` read
+ * it in Node. The addresses themselves come from the site's address table
+ * (`@atlas-gourmand/site/paths`); a recipe's slugs, from the content, read by the prerender
+ * (`prerender.server.ts`).
  */
 
 /** A page the site serves in every language, and the route module that renders it. */
@@ -24,19 +35,40 @@ export const PAGES = [
   { route: { screen: "legal" }, file: "routes/legal.tsx" },
 ] as const satisfies readonly Page[];
 
+/** The route module of every published recipe's page, in every language. */
+export const RECIPE_FILE = "routes/recipe.tsx";
+
+/** A recipe page's route in a language, its slug a parameter: `fr/recettes/:slug`. */
+export const recipePath = (lang: Lang) => `${lang}/${PATHS[lang].recipes}/:slug`;
+
 /**
  * The page a static host answers an unknown address with: one page in both languages, since the
  * host serves a single one.
  */
 export const NOT_FOUND_PATH = "/404";
 
-/** A route's id: the page and its language (`map-fr`), the 404 page's alone. */
+/** A route's id: the page and its language (`map-fr`, `recipe-en`), the 404 page's alone. */
 export const routeId = (screen: ScreenId, lang: Lang) => `${screen}-${lang}`;
 
-/** Every address rendered at build time. */
-export async function prerenderPaths(): Promise<string[]> {
+/**
+ * Every published recipe's address in every language, written with its slugs (`slugs`, the
+ * content's): a recipe without its slug in a language fails the build rather than take its id.
+ */
+export function recipeHrefs(slugs: SlugTable): string[] {
+  return PUBLISHED.flatMap((id) =>
+    LANGS.map((lang) => {
+      if (!slugs.recipe?.find((r) => r.id === id)?.slugs[lang])
+        throw new Error(`The published recipe « ${id} » has no slug in ${lang}.`);
+      return hrefOf({ screen: "recipe", id }, lang, slugs);
+    }),
+  );
+}
+
+/** Every address rendered at build time: the pages, the published recipes, the 404 page. */
+export function prerenderPaths(slugs: SlugTable): string[] {
   return [
     ...PAGES.flatMap(({ route }) => LANGS.map((lang) => hrefOf(route, lang))),
+    ...recipeHrefs(slugs),
     NOT_FOUND_PATH,
   ];
 }

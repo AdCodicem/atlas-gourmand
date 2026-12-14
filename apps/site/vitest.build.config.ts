@@ -9,5 +9,8 @@ export default defineConfig({
     // where Vitest's `test` mode would skip the file: `INDEXABLE` and `SITE_URL` then say what
     // the build was asked for.
     env: loadEnv("production", import.meta.dirname, "VITE_"),
+    // The content, read to know what the pages should say, finds its pictures with an
+    // import.meta.glob resolved when the file is transformed: never from a cached transform.
+    fsModuleCache: false,
   },
 });

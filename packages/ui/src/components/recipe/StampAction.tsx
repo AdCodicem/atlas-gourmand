@@ -49,7 +49,10 @@ export interface StampActionProps {
    * sentence with the day the block was first shown.
    */
   note?: string | Date;
-  /** Already stamped — driven by the parent; when omitted, the component keeps its own state */
+  /**
+   * Already stamped — driven by the parent; when omitted, the component keeps its own state. The
+   * strike plays only after a click on the block: turned on otherwise, the stamp shows in place
+   */
   stamped?: boolean;
   /** Called on click, only once: the button doesn't come back */
   onStamp?: () => void;
@@ -102,16 +105,18 @@ export function StampAction({
   const [own, setOwn] = useState(false);
   const done = stamped ?? own;
 
-  // The strike only plays on the transition: reopening an already stamped recipe shows
-  // the stamp in place, without replaying the gesture. The transition is caught during
-  // render, against the last `done` seen, so the stamp and the leaving prompt come in
-  // the same frame.
+  // The strike only plays when the reader strikes, here: reopening an already stamped recipe
+  // shows the stamp in place, without replaying the gesture — and so does a stamp the parent
+  // learns of only once mounted (a journal read from the device after the page hydrated). The
+  // transition is caught during render, against the last `done` seen, so the stamp and the
+  // leaving prompt come in the same frame.
+  const [asked, setAsked] = useState(false);
   const [seen, setSeen] = useState(done);
   const [struck, setStruck] = useState(false);
   const [leaving, setLeaving] = useState(false);
   if (done !== seen) {
     setSeen(done);
-    if (done) {
+    if (done && asked) {
       setStruck(true);
       setLeaving(true);
     }
@@ -132,6 +137,7 @@ export function StampAction({
 
   const strike = () => {
     if (done) return;
+    setAsked(true);
     if (stamped === undefined) setOwn(true);
     onStamp?.();
   };

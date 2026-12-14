@@ -37,6 +37,10 @@ Ask with `AskUserQuestion` whatever the request doesn't say:
     the street or market if they have one), the version (a family's, a street stall's, a region's),
     servings, the lines they insist on, the alternatives and diets to plan for, the season;
   - _a declination_ → which mother, what changes (the protein, the broth, the form), how far.
+- **Published on the site?** A recipe with a page joins the real site (`apps/site`) only when
+  `apps/site/app/published.ts` lists its id: ask whether it does now, or stays in the mockup until
+  later. A declination is published only with its mother (a mother already published, or both
+  together); a preparation, a card without a page, never.
 - The story is **invented but plausible** (see voice.md): the user decided so, don't ask for
   memories unless they offer them.
 
@@ -87,7 +91,9 @@ draft until it is validated; nothing is written in the repo before that.
    `changes` lists by hand what changes; the mother's family line and vignettes follow by themselves.
 5. The cooking data is structured (`cook`: timer, uses, cuts) — never read out of the text. The
    cuts the recipe asks for are `cuts` + `prepCuts` when a technique sheet defines them.
-6. Fix the « first page outside the phở family » traps (data-model.md § 8) the first time they apply.
+6. Fix the « first page outside the phở family » traps (data-model.md § 9) the first time they apply.
+7. If the user said it's published: its id at the head of `PUBLISHED` (`apps/site/app/published.ts`,
+   newest first — data-model.md § 7). Its pictures follow by themselves.
 
 ## 5. Verify
 
@@ -95,6 +101,8 @@ draft until it is validated; nothing is written in the repo before that.
   (only the new entries), then update it
   (`pnpm --filter @atlas-gourmand/site exec vitest run -u`).
 - `pnpm test:stories` (headless; the pseudo-locale catches a word left out of the content).
+- Published: `pnpm build` then `pnpm test:build` (its page in both languages, its head, its
+  pictures, nothing of it in the bundle); `pnpm test:site` drives it in Chromium.
 - In Storybook (`preview_start` with `storybook`), « Site/Mockup »: the card in the search (its
   facets, its count), the page in French and in English (the toolbar's Locale), the portions at 2
   and 8 (rounding reads well: « 1 gros œuf », no « 0,33 botte »), each alternative taken (the steps

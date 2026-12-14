@@ -140,7 +140,16 @@ items: [{ ref, qty, unit? }], yield?: { qty, unit } } }` (every item a pantry re
 A page for it is optional (`dam-toi` has none). A recipe then cites it as a line
 (`{ ref, qty, unit, optional? }`), a « [[ref|…]] » mark in a step and the ref in `cook.uses`.
 
-## 7. Tests to expect
+## 7. The site — `apps/site/app/published.ts`
+
+`PUBLISHED`, newest first, lists the ids the real site prerenders: their pages at
+`/fr/recettes/<slug>` and `/en/recipes/<slug>`, their slugs in every page's table, their links
+from a sister's page; any other recipe has no address there, and a link to it isn't drawn. Add the
+id at the head when the user says the recipe is published — only a recipe with a page in every
+language, a declination only once its mother is listed; `published.test.ts` (`apps/site/app/`)
+refuses anything else. The file imports nothing: the router's configuration reads it in Node.
+
+## 8. Tests to expect
 
 - `content.test.ts`: every English path exists; `snapshot.test.ts`: update on purpose —
   `pnpm --filter @atlas-gourmand/site exec vitest run -u` — after reading the diff (only the new
@@ -153,8 +162,11 @@ A page for it is optional (`dam-toi` has none). A recipe then cites it as a line
 - `journal.test.ts` (`apps/storybook/src/site/`): the demo journal's « whole-family » progress (`{ n: 3, of: 4 }`) changes with a
   new phở declination or a better-stamped family.
 - `pnpm test:stories` (`static-pseudo`): a word shown that isn't in the content or the catalogs fails.
+- Published: `published.test.ts` (`pnpm --filter atlas-gourmand-site test`), then `pnpm build` and
+  `pnpm test:build` — the page in both languages, its title, description, alternates and JSON-LD,
+  its pictures under `/assets/`, its words in its HTML and `.data` and never in the bundle.
 
-## 8. Known traps of the first page outside the phở family
+## 9. Known traps of the first page outside the phở family
 
 - The cooking mode's end note is phở's (`packages/site/src/locales/<lang>/cook.json` › `end.note`: « Le phở est
   servi… »): make it the dish's (interpolate the page's title, both languages) the first time.

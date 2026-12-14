@@ -37,7 +37,7 @@ import { useHrefOf } from "../frame/Header";
 import { optionSign, tagSign } from "../signs/facetIcons";
 import { adaptRecipe } from "../content/adapt";
 import { plain, type OvenWords } from "../content/marks";
-import type { CookedStamp } from "../content/data";
+import type { CookedStamp } from "../journal";
 import type { RecipeData } from "../slices/recipe";
 import { recipeTrail, type TrailStep } from "../slices/trail";
 import shared from "./page.module.css";
@@ -175,7 +175,8 @@ export function Recipe({
   const sisters = family.filter((r) => r.id !== card.id && r.id !== mother?.id);
 
   return (
-    <main className={shared.container}>
+    // `contenu`: where the skip link leads, should the page run no script.
+    <main id="contenu" className={shared.container}>
       {structuredData}
       <Breadcrumb
         className={shared.crumbs}
