@@ -354,6 +354,16 @@ describe.each(PUBLISHED.flatMap((id) => LANGS.map((lang) => ({ id, lang }))))(
       expect(bundle()).not.toContain(inData(story));
     });
 
+    it("draws the countries its waypoint frames, never the world's", () => {
+      // The world's 229 outlines once weighed 160 KB of every recipe page: the vignette draws
+      // those across its frame (`MapCanvas`'s `still`), its own country among them. Counted, not
+      // weighed: the count follows the geography, the bytes the content too.
+      const map = doc.querySelector("main path[data-focus]")?.closest("svg");
+      const outlines = map?.querySelectorAll(":scope > g > path[transform]") ?? [];
+      expect(outlines.length).toBeGreaterThan(1);
+      expect(outlines.length).toBeLessThan(40);
+    });
+
     it("leads to its published sisters alone", () => {
       const family = recipe.family.map((r) => r.id);
       for (const other of PUBLISHED.filter((o) => o !== id)) {

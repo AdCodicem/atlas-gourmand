@@ -145,11 +145,13 @@ export function Waypoint({
           className={`${sheetStyles.sheet} ${styles.sheet}`}
           style={{ aspectRatio: String(ratio) }}
         >
+          {/* Still: the page carries the few countries the vignette shows, not the world's. */}
           <MapCanvas
             camera={camera}
             visited={geo ? new Set([cc]) : undefined}
             focus={geo ? cc : undefined}
             tint={ink ?? "red"}
+            still
           />
           {/* The paper first — the pin is planted on top of it, not under it. */}
           <Wear level={wear} seed={paper} />

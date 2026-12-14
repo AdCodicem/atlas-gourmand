@@ -6,7 +6,7 @@ import { I18nextProvider } from "react-i18next";
 import { createUiI18n } from "../../i18n/i18n";
 import { Waypoint } from "./Waypoint";
 import { pinAngle } from "../map/sheet";
-import { registerWorldMap } from "../map/geo";
+import { outlineSpans, registerWorldMap } from "../map/geo";
 import { WORLD_COUNTRIES } from "../../world-map";
 
 registerWorldMap(WORLD_COUNTRIES);
@@ -106,6 +106,75 @@ const randomness = (c: HTMLElement) => ({
   ),
   crumple: [...c.querySelectorAll("feTurbulence")].map((f) => f.getAttribute("seed")),
   pin: c.querySelector("g[transform^='rotate(']")?.getAttribute("transform"),
+});
+
+/** The countries a vignette draws, known by their outlines — whole, or not known at all. */
+const byOutline = new Map(Object.entries(WORLD_COUNTRIES).map(([cc, c]) => [c.d, cc]));
+const drawn = (c: HTMLElement) =>
+  [...c.querySelectorAll("svg > g > path[transform]")].map((p) =>
+    byOutline.get(p.getAttribute("d")!),
+  );
+
+/** The world's x the vignette shows across, read back from its `viewBox` and its camera. */
+function across(c: HTMLElement): [number, number] {
+  const svg = c.querySelector("svg")!;
+  const [vx, , vw] = svg.getAttribute("viewBox")!.split(" ").map(Number);
+  const cam = (svg.querySelector("svg > g") as SVGGElement).style.transform;
+  const [, tx, scale] = /translate\(([-\d.]+)px, [-\d.]+px\) scale\(([\d.]+)\)/
+    .exec(cam)!
+    .map(Number);
+  return [(vx - tx) / scale, (vx + vw - tx) / scale];
+}
+
+describe("Waypoint's geography", () => {
+  it("draws only the countries around the place, not the world's", () => {
+    const countries = drawn(render(<Waypoint {...hanoi} />).container);
+    expect(countries).toEqual(expect.arrayContaining(["vn", "la", "cn", "th", "kh"]));
+    for (const far of ["fr", "br", "us", "ma", "jp"]) expect(countries).not.toContain(far);
+    expect(countries.length).toBeLessThan(Object.keys(WORLD_COUNTRIES).length / 10);
+  });
+
+  it("keeps exactly the countries one of whose rings reaches across the frame", () => {
+    for (const place of [hanoi, puebla]) {
+      const { container } = render(<Waypoint {...place} />);
+      const [x0, x1] = across(container);
+      const reaches = (cc: string, margin: number) => {
+        const s = outlineSpans(WORLD_COUNTRIES[cc]);
+        const [l, r] = [x0 - (x1 - x0) * margin, x1 + (x1 - x0) * margin];
+        for (let i = 0; i < s.length; i += 2) if (s[i] <= r && s[i + 1] >= l) return true;
+        return false;
+      };
+      const countries = drawn(container);
+      for (const cc of Object.keys(WORLD_COUNTRIES)) {
+        // Whatever reaches into the frame is drawn; nothing is drawn beyond a tenth of it.
+        if (reaches(cc, 0)) expect(countries, cc).toContain(cc);
+        if (!reaches(cc, 0.1)) expect(countries, cc).not.toContain(cc);
+      }
+    }
+  });
+
+  it("keeps what lies above and below: its reading can stretch the vignette taller", () => {
+    // Australia and Russia, far from Hanoi but in its longitudes, would show on a vignette its
+    // reading stretched tall enough; Fiji, whose rings sit at both edges of the map, never would.
+    const countries = drawn(render(<Waypoint {...hanoi} />).container);
+    expect(countries).toEqual(expect.arrayContaining(["au", "ru", "id"]));
+    expect(countries).not.toContain("fj");
+  });
+
+  it("draws a country whole, from the one of its territories the frame reaches", () => {
+    const { container } = render(
+      <Waypoint place="Cayenne" countryCode="FR" country="France" lat={4.93} lon={-52.33} />,
+    );
+    // French Guiana is France's: the whole of France is drawn, mainland included.
+    expect(drawn(container)).toContain("fr");
+    expect(drawn(container)).not.toContain("de");
+  });
+
+  it("draws the same countries in every language", () => {
+    const fr = drawn(render(<Waypoint {...puebla} country="Mexique" />).container);
+    const en = drawn(render(inEnglish(<Waypoint {...puebla} country="Mexico" />)).container);
+    expect(en).toEqual(fr);
+  });
 });
 
 describe("Waypoint in English", () => {

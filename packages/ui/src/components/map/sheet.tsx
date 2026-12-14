@@ -1,6 +1,6 @@
 import { useId, useMemo, type CSSProperties, type ReactNode } from "react";
 import styles from "./sheet.module.css";
-import { hasWorldMap, worldMap } from "./geo";
+import { outlineSpans, worldMap, type WorldCountry } from "./geo";
 import { cardinals, latAtY, lonAtX, project, type Box } from "./projection";
 import { CrumpleFilter, type CrumpleSettings } from "../core/crumple";
 import { hashStr, jitter, seededRandom } from "../../seed";
@@ -200,6 +200,35 @@ export function areaPath(points: MapArea["points"]): string {
 }
 
 /**
+ * What a still frame may show beyond its width, as a share of it, on either side: the strokes
+ * (1.4 px at most, laid on the outline's edge) and the sliver a sheet's border leaves when the
+ * `viewBox` is fitted by its height (`ratio` − 1 px) — a few pixels, which a tenth of the frame
+ * still covers on a sheet 30 px wide.
+ */
+const STILL_MARGIN = 0.1;
+
+/**
+ * The countries a still frame can show, each one whole. A sheet always shows its frame's width
+ * — never more, but for the margin above —, while its height is the host's: a `Waypoint` in a row
+ * stretches as tall as its reading (half as tall again on the recipe pages), and the map then
+ * shows more above and below. So the countries are culled across, never up and down: a country
+ * is drawn as soon as one of its rings reaches the frame's width — Australia under Hanoi's
+ * vignette, France for a far-flung territory —, and dropping the others changes no pixel.
+ */
+export function countriesInView(camera: Camera): Array<[string, WorldCountry]> {
+  const { viewBox, scale, tx } = camera;
+  const x0 = (viewBox[0] - tx) / scale;
+  const x1 = (viewBox[0] + viewBox[2] - tx) / scale;
+  const left = x0 - (x1 - x0) * STILL_MARGIN;
+  const right = x1 + (x1 - x0) * STILL_MARGIN;
+  return Object.entries(worldMap()).filter(([, c]) => {
+    const s = outlineSpans(c);
+    for (let i = 0; i < s.length; i += 2) if (s[i] <= right && s[i + 1] >= left) return true;
+    return false;
+  });
+}
+
+/**
  * The geography itself: the countries, then the graticule on top — under the
  * landmasses it would only show on the sea, and the map would lose its
  * bearings as soon as you enter a continent. Areas, when there are any, are
@@ -214,6 +243,7 @@ export function MapCanvas({
   tint,
   degrees,
   areas,
+  still,
   onCountry,
 }: {
   camera: Camera;
@@ -229,12 +259,19 @@ export function MapCanvas({
   degrees?: number;
   /** Without it, countries don't react to clicks */
   onCountry?: (code: string) => void;
+  /**
+   * A frame that never moves — a vignette, a range: only the countries it can show are drawn
+   * (`countriesInView`), a page carrying a handful of outlines rather than the world's, and a
+   * new frame is cut to rather than slid to, which would bring countries it doesn't draw across
+   * the sheet. Never on a map whose camera travels.
+   */
+  still?: boolean;
 }) {
   const { viewBox, scale, tx, ty } = camera;
   // The graduations write the reading language's letters: 30°O in French, 30°W in English.
   const { locale } = useUiTranslation();
   const card = useMemo(() => cardinals(locale), [locale]);
-  const countries = hasWorldMap() ? Object.entries(worldMap()) : [];
+  const countries = still ? countriesInView(camera) : Object.entries(worldMap());
   const grid = useMemo(() => graticule(camera), [camera]);
   const toVB = (pt: readonly [number, number]) => [pt[0] * scale + tx, pt[1] * scale + ty];
   const blurId = `ar${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
@@ -249,7 +286,7 @@ export function MapCanvas({
   return (
     <svg className={styles.map} viewBox={viewBox.join(" ")} aria-hidden="true">
       <g
-        className={styles.cam}
+        className={still ? `${styles.cam} ${styles.still}` : styles.cam}
         style={{
           transform: `translate(${tx.toFixed(3)}px, ${ty.toFixed(3)}px) scale(${scale.toFixed(4)})`,
         }}
