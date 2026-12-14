@@ -20,6 +20,9 @@
     "Referrer-Policy": "same-origin"
   },
   "mimeTypes": {
-    ".data": "text/x-script"
+    ".data": "text/x-script",
+    ".xml": "application/xml",
+    ".txt": "text/plain; charset=utf-8",
+    ".webmanifest": "application/manifest+json"
   }
 }

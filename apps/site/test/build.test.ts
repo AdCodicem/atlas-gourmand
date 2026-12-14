@@ -15,9 +15,11 @@ import { legalCatalogs } from "../app/words.server";
  * The built site, as a crawler, a browser and the host read it: `pnpm build` first (CI runs this
  * after its Build step). Every prerendered page has its language, its title, its canonical link,
  * its alternates, its robots directive and, where expected, its JSON-LD, and a content security
- * policy that lists exactly its inline scripts; no internal link ends with a slash; the host's
- * rules are the site's, its security headers and the bundles' caching included; no catalog
- * reached the browser's bundle.
+ * policy that lists exactly its inline scripts; no internal link ends with a slash; the sitemap
+ * and `robots.txt` exist exactly when the build is indexable, the sitemap listing the pages that
+ * say so; the host's rules are the site's, its security headers and the bundles' caching
+ * included; no catalog reached the browser's bundle. `INDEXABLE` and `SITE_URL` are what the
+ * build read (`vitest.build.config.ts`): `.env.production`, under the environment's own.
  */
 
 // A path, not a URL: jsdom brings its own URL class, which Node's fs doesn't take for one.
@@ -189,9 +191,80 @@ describe("React Router's fallback page", () => {
   });
 });
 
+describe("the sitemap and robots.txt", () => {
+  const SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9";
+  const XHTML_NS = "http://www.w3.org/1999/xhtml";
+
+  /**
+   * Every built page that says `index, follow`, as its own head says it — the 404 page and
+   * React Router's fallback included in the search —, in the sitemap's order.
+   */
+  const indexed = () =>
+    readdirSync(BUILD, { recursive: true, encoding: "utf8" })
+      .filter((f) => f.endsWith(".html"))
+      .map((f) => parse(read(f)))
+      .filter(
+        (doc) =>
+          doc.querySelector('meta[name="robots"]')?.getAttribute("content") === "index, follow",
+      )
+      .map((doc) => ({
+        loc: doc.querySelector('link[rel="canonical"]')?.getAttribute("href"),
+        alternates: [...doc.querySelectorAll('link[rel="alternate"][hreflang]')].map((l) => [
+          l.getAttribute("hreflang"),
+          l.getAttribute("href"),
+        ]),
+      }))
+      .sort((a, b) => ((a.loc ?? "") < (b.loc ?? "") ? -1 : 1));
+
+  it(`exist exactly when the build is indexable, which it ${INDEXABLE ? "is" : "isn't"}`, () => {
+    for (const file of ["sitemap.xml", "robots.txt"])
+      expect(existsSync(join(BUILD, file)), file).toBe(INDEXABLE);
+    // Off, no page says index: a crawler reads each page's noindex, and nothing hides one.
+    if (!INDEXABLE) expect(indexed()).toEqual([]);
+  });
+
+  it.runIf(INDEXABLE)(
+    "list exactly the pages that say index, follow, each with its alternates",
+    () => {
+      const xml = new DOMParser().parseFromString(read("sitemap.xml"), "application/xml");
+      expect(xml.getElementsByTagName("parsererror")).toHaveLength(0);
+      expect([xml.documentElement.namespaceURI, xml.documentElement.localName]).toEqual([
+        SITEMAP_NS,
+        "urlset",
+      ]);
+      const urls = [...xml.getElementsByTagNameNS(SITEMAP_NS, "url")].map((url) => ({
+        loc: url.getElementsByTagNameNS(SITEMAP_NS, "loc")[0]?.textContent,
+        alternates: [...url.getElementsByTagNameNS(XHTML_NS, "link")].map((link) => {
+          expect(link.getAttribute("rel")).toBe("alternate");
+          return [link.getAttribute("hreflang"), link.getAttribute("href")];
+        }),
+      }));
+      expect(urls).toEqual(indexed());
+      // Every page but the waiting ones, in each language, each listing every language and
+      // French as the x-default.
+      const open = PAGES.filter(({ route }) => !WAITING.has(route.screen));
+      expect(urls.map((u) => u.loc).sort()).toEqual(
+        open.flatMap(({ route }) => LANGS.map((l) => `${SITE_URL}${hrefOf(route, l)}`)).sort(),
+      );
+      for (const { alternates } of urls)
+        expect(alternates.map(([hreflang]) => hreflang)).toEqual([...LANGS, "x-default"]);
+    },
+  );
+
+  it.runIf(INDEXABLE)("robots.txt disallows nothing and names the sitemap at the origin", () => {
+    const robots = read("robots.txt");
+    expect(robots).toMatch(/^User-agent: \*$/m);
+    expect(robots).not.toMatch(/^Disallow:[ \t]*\S/im);
+    expect([...robots.matchAll(/^Sitemap: (.*)$/gm)].map(([, url]) => url)).toEqual([
+      `${SITE_URL}/sitemap.xml`,
+    ]);
+  });
+});
+
 describe("the host's rules", () => {
   const config = JSON.parse(read("staticwebapp.config.json")) as {
     trailingSlash: string;
+    navigationFallback?: unknown;
     routes: {
       route: string;
       redirect?: string;
@@ -217,6 +290,23 @@ describe("the host's rules", () => {
     expect(config.responseOverrides["404"].rewrite).toBe(`${NOT_FOUND_PATH}/index.html`);
     expect(existsSync(join(BUILD, NOT_FOUND_PATH, "index.html"))).toBe(true);
     expect(config.mimeTypes[".data"]).toBe("text/x-script");
+  });
+
+  it("serves the sitemap and robots.txt as they are, as XML and as text", () => {
+    // No route nor fallback rewrites them, and their types are written down rather than left to
+    // the host, which serves an extension it doesn't know as `application/octet-stream`.
+    expect(config.navigationFallback).toBeUndefined();
+    const matches = (route: string, path: string) =>
+      route.endsWith("*") ? path.startsWith(route.slice(0, -1)) : route === path;
+    for (const path of ["/sitemap.xml", "/robots.txt"])
+      expect(config.routes.filter((r) => matches(r.route, path))).toEqual([]);
+    expect(config.mimeTypes[".xml"]).toMatch(/^(application|text)\/xml\b/);
+    expect(config.mimeTypes[".txt"]).toMatch(/^text\/plain\b/);
+  });
+
+  it("serves the web app manifest as one", () => {
+    // The host's default for `.webmanifest` is `application/octet-stream`.
+    expect(config.mimeTypes[".webmanifest"]).toBe("application/manifest+json");
   });
 
   it("sends the security headers on every answer", () => {

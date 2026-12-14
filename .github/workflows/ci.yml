@@ -94,7 +94,8 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm run build
       # The built HTML as a crawler and the host read it: language, title,
-      # canonical, alternates, robots, JSON-LD, links, staticwebapp.config.json,
+      # canonical, alternates, robots, JSON-LD, links, the sitemap and robots.txt
+      # exactly when the tag's switch opens the site, staticwebapp.config.json,
       # no catalog in the bundle.
       - name: Built pages
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}

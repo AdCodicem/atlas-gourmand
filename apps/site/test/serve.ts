@@ -38,6 +38,8 @@ const TYPES: Record<string, string> = {
   ".png": "image/png",
   ".ico": "image/x-icon",
   ".webmanifest": "application/manifest+json",
+  ".xml": "text/xml",
+  ".txt": "text/plain",
   ".woff2": "font/woff2",
   ".woff": "font/woff",
 };

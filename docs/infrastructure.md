@@ -32,6 +32,26 @@ flowchart LR
   app needs no linked backend. Dashed parts are not deployed yet.
 - Mail stays at OVH: its MX and SPF records are copied into the Azure zone.
 
+### Watching availability
+
+Production is watched from outside, on UptimeRobot's free plan (M03): a check every five minutes,
+an e-mail to the maintainer when a monitor goes down and when it comes back. Nothing of it lives in
+this repository, and it costs nothing: Azure's standard availability test was priced at 0.0005 USD
+an execution (about 1.50 to 4.40 USD a month every fifteen minutes from one to three regions, out
+of a 15 €/month budget), its free URL ping test retires on 2028-09-30, and a scheduled workflow
+would spend the Actions minutes CI lives on. The maintainer keeps the account, and sets it up
+before the release that opens the site to search engines (`v1.0.0`):
+
+1. An HTTP(S) monitor on `https://www.atlas-gourmand.fr/fr`, one on `/en`, and one on a published
+   recipe's page: each expects a 200, redirects not followed — the apex and `/` answer 301 on
+   purpose, `pnpm test:host` checks them after every deployment.
+2. A keyword monitor on `/fr` that expects the site's name in the page, so an empty or wrong page
+   answered with 200 still alerts.
+3. The maintainer's e-mail as the alert contact, on every monitor.
+
+A monitor that alerts is read against the last deployment's `site / test` run: a release that broke
+the site is brought back by dispatching `deploy` with the previous tag.
+
 ## From a pull request to production
 
 ```mermaid
@@ -76,11 +96,24 @@ built files on as an artifact; `deploy`, which holds the identity, runs nothing 
 repository's — it reads the deployment token and hands the files to the static web app's deploy
 client, pinned by its checksum; `test`, with no identity again, waits until the host serves the
 built files, then runs `pnpm test:host` against what it answers (redirects, the 404 page, the
-security headers, the bundles' caching). A failure fails the run; nothing rolls back by itself.
+security headers, the bundles' caching, the indexing). A failure fails the run; nothing rolls back
+by itself.
+
+Whether search engines may index the site is the code's call, never a workflow's (#75): the switch,
+`VITE_INDEXABLE`, lives in `apps/site/.env.production`, committed, and travels with the tag. A
+workflow rebuilds whatever tag it deploys, so a switch set there would open any `0.x` tag deployed
+or brought back after the opening; carried by the tag, the release that sets it to `true`
+(`v1.0.0`, M03) opens the site, and a rollback to an earlier tag hides it again. Production's
+build sets nothing over the file; a preview's build forces `VITE_INDEXABLE=false`, since an
+environment variable outranks a `.env` file in Vite: a preview always says `noindex`. Once
+indexable, the build writes `sitemap.xml` and `robots.txt` beside the pages (`buildEnd`); while it
+isn't, neither exists. `pnpm test:host` checks both sides after each deployment: a preview says
+`noindex` and answers `/sitemap.xml` with the 404 page, production serves its sitemap exactly
+when its pages say `index`.
 
 ```mermaid
 flowchart LR
-  build["build<br/>contents: read<br/>pnpm install, pnpm build"]
+  build["build<br/>contents: read<br/>pnpm install, pnpm build<br/>(a preview: VITE_INDEXABLE=false)"]
   artifact[("artifact<br/>apps/site/build/client")]
   deploy["deploy<br/>id-token: write<br/>az login, deployment token,<br/>StaticSitesClient (SHA-256)"]
   swa(["Static web app<br/>preview prN or production"])

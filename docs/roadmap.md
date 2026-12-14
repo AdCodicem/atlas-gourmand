@@ -99,4 +99,3 @@ Neither planned nor excluded; real use is what moves one into a milestone.
 | --- | --- |
 | « App first »: Expo and React Native for Web, `packages/ui` rewritten | A native app becomes a goal, or the web site's gestures need it (ADR 0002) |
 | The content (recipes, sheets) served by the backend instead of text modules | Someone other than the maintainer writes content, or it changes without a deploy |
-| Watching the site's availability, with an alert | A first incident, or real traffic: M03, which opens the site, deferred it |

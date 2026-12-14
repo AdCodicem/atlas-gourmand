@@ -12,13 +12,19 @@ export const originOf = (value: string | undefined) =>
 /** The site's absolute origin, for the canonical and alternate links and the structured data. */
 export const SITE_URL = originOf(import.meta.env?.VITE_SITE_URL);
 
+/** Whether a value of `VITE_INDEXABLE` opens the site: `true`, and nothing else. */
+export const indexableOf = (value: string | undefined) => value === "true";
+
 /**
- * Whether the site asks to be indexed: not until M03 publishes its recipes, whose release `v1.0.0`
- * sets `VITE_INDEXABLE=true` in the code its tag carries, never in a workflow, which builds every
- * tag a deployment rebuilds (#75) — a preview never does. Off, every page says `noindex`,
- * and nothing hides it from a crawler (no sitemap, no `Disallow`): it must read the `noindex`.
+ * Whether the site asks to be indexed: `VITE_INDEXABLE` in `apps/site/.env.production`, the code a
+ * release's tag carries — never a workflow's, which rebuilds whatever tag it deploys (#75). It says
+ * `false` until M03's opening, released as `v1.0.0`, so a rollback to a `0.x` tag hides the site
+ * again; a preview's build forces it off (`site.yml`: an environment variable outranks the file).
+ * Off, every page says `noindex` and the build writes no sitemap and no `robots.txt`: nothing
+ * hides a page from a crawler, which must read the `noindex`. On, the pages say `index, follow`
+ * but a waiting one, and `buildEnd` lists them in the sitemap (`sitemap.server.ts`).
  */
-export const INDEXABLE = import.meta.env?.VITE_INDEXABLE === "true";
+export const INDEXABLE = indexableOf(import.meta.env?.VITE_INDEXABLE);
 
 /** A page's absolute address in a language. */
 export const absoluteHref = (route: Route, lang: Lang) => `${SITE_URL}${hrefOf(route, lang)}`;

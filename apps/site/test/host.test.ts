@@ -14,7 +14,10 @@ import { SITE_URL } from "../app/head";
  * rules (`staticwebapp.config.json`, as this commit writes them) answer: `/` leads to the French
  * home, an address with a trailing slash to the one without, an unknown address gets the 404
  * page; in production, the apex leads to `www`. Every answer carries the security headers, the
- * host's own (HSTS, `nosniff`) included; the bundles are cached for good, the pages are not.
+ * host's own (HSTS, `nosniff`) included; the bundles are cached for good, the pages are not. A
+ * preview is never indexed, whatever its commit's switch says (`site.yml`): its pages say
+ * `noindex` and it has no sitemap; production serves its sitemap and `robots.txt` exactly when
+ * its pages ask to be indexed (#75).
  */
 
 const ORIGIN = (process.env.HOST_ORIGIN || SITE_URL).replace(/\/$/, "");
@@ -104,6 +107,37 @@ describe(`the host at ${ORIGIN}`, () => {
       expect(headers.get("x-content-type-options")).toBe("nosniff");
     },
   );
+
+  it("serves a sitemap and robots.txt exactly when its pages ask to be indexed, never a preview's", async () => {
+    const home = await (await get(`/${DEFAULT_LANG}`)).text();
+    const robots = /<meta name="robots" content="([^"]*)"\/>/.exec(home)?.[1];
+    expect(robots).toMatch(/^(noindex|index, follow)$/);
+    const indexed = robots === "index, follow";
+    if (!PRODUCTION) expect(indexed, "a preview's robots directive").toBe(false);
+    const sitemap = await get("/sitemap.xml");
+    const txt = await get("/robots.txt");
+    if (indexed) {
+      expect(sitemap.status).toBe(200);
+      expect(sitemap.headers.get("content-type")).toMatch(/^(application|text)\/xml\b/);
+      expect(await sitemap.text()).toContain(`<loc>${ORIGIN}/${DEFAULT_LANG}</loc>`);
+      expect(txt.status).toBe(200);
+      expect(txt.headers.get("content-type")).toMatch(/^text\/plain\b/);
+      const lines = (await txt.text()).split(/\r?\n/);
+      expect(lines).toContain(`Sitemap: ${ORIGIN}/sitemap.xml`);
+      expect(lines.filter((line) => /^Disallow:\s*\S/i.test(line))).toEqual([]);
+    } else
+      for (const response of [sitemap, txt]) {
+        expect(response.status, response.url).toBe(404);
+        expect(await response.text()).toContain(siteCatalogs[DEFAULT_LANG].notFound.title);
+      }
+  });
+
+  it("serves the web app manifest as one", async () => {
+    // Left to the host, `.webmanifest` was `application/octet-stream`.
+    expect((await get("/site.webmanifest")).headers.get("content-type")).toMatch(
+      /^application\/manifest\+json\b/,
+    );
+  });
 
   it("lets the bundles be cached for good, never the pages, their data nor the icons", async () => {
     expect(IMMUTABLE).toBe("public, max-age=31536000, immutable");
