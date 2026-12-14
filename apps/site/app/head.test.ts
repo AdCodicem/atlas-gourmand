@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { head, originOf, SITE_URL } from "./head";
+import { head, indexableOf, originOf, SITE_URL } from "./head";
 
 describe("head", () => {
   it("writes the title, the canonical link, the alternates and the robots directive", () => {
@@ -21,6 +21,12 @@ describe("head", () => {
   it("keeps the default when the variable is empty, as a missing workflow variable leaves it", () => {
     expect(originOf("")).toBe("https://www.atlas-gourmand.fr");
     expect(originOf(undefined)).toBe("https://www.atlas-gourmand.fr");
+  });
+
+  it("opens the site on `true` alone", () => {
+    expect(indexableOf("true")).toBe(true);
+    for (const value of ["false", "", "TRUE", "1", undefined])
+      expect(indexableOf(value)).toBe(false);
   });
 
   it("adds the structured data when the page has some", () => {

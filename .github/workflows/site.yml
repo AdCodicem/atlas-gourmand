@@ -47,10 +47,19 @@ jobs:
           node-version-file: .nvmrc
       - name: Install
         run: pnpm install --frozen-lockfile
+      # Whether the site asks to be indexed is the code's call, carried by the tag
+      # (apps/site/.env.production, #75): production's build leaves it alone, so
+      # a rollback to a 0.x tag hides the site again. A preview is never indexed,
+      # whatever its commit says: an environment variable outranks the file.
       - name: Build
         env:
           VITE_SITE_URL: ${{ vars.SITE_URL }}
-        run: pnpm run build
+          TARGET: ${{ inputs.environment }}
+        run: |
+          if [ "$TARGET" != production ]; then
+            export VITE_INDEXABLE=false
+          fi
+          pnpm run build
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site
@@ -144,7 +153,8 @@ jobs:
           echo "Preview: https://$host" >> "$GITHUB_STEP_SUMMARY"
 
   # What the host answers once deployed: redirects, the 404 page, the security
-  # headers, the bundles' caching (`pnpm test:host`, plain HTTP). From the same
+  # headers, the bundles' caching, a sitemap exactly when the pages ask to be
+  # indexed — never on a preview (`pnpm test:host`, plain HTTP). From the same
   # commit as the build, with no identity. A failure fails the run; nothing
   # rolls back by itself: the maintainer dispatches deploy.yml with the
   # previous tag.

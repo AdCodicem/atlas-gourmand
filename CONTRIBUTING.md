@@ -77,8 +77,9 @@ request title.
 
 **No breaking change before M03.** The site stays in `0.x` until it opens to
 search engines: no commit carries `!` or a `BREAKING CHANGE:` footer until
-M03's pull request that sets `VITE_INDEXABLE`, whose footer says the site opens
-to search engines — that release is `v1.0.0`.
+M03's pull request that sets `VITE_INDEXABLE=true` in `apps/site/.env.production`
+(the switch travels with the tag, #75), whose footer says the site opens to
+search engines — that release is `v1.0.0`.
 
 ## Pull requests
 
