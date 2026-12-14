@@ -49,6 +49,16 @@ platform's outputs: `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_CLIENT_ID
 4. Set `bindCustomDomain = true` in `infra/main.bicepparam` and deploy: both bindings
    are then part of the stack, `www.atlas-gourmand.fr` becomes the default domain, to
    which the apex redirects, and the validation token, no longer needed, goes away.
+5. DNSSEC: the deployment signs the zone. Read its DS record and enter it at OVH
+   (domain › DS records; OVH's own DNSSEC stays off, its servers no longer answer):
+
+   ```bash
+   az network dns zone show -g rg-atlas-gourmand -n atlas-gourmand.fr \
+     --query "signingKeys[?delegationSignerInfo].delegationSignerInfo" -o json
+   ```
+
+   Key tag, algorithm 13, digest type 2 and its digest. Before ever leaving Azure
+   DNS, remove the DS at OVH and wait for it to expire, as the move here did.
 
 The apex can't be a CNAME, which is why it never worked at OVH: Azure DNS
 answers it with an alias record pointing at the static web app.

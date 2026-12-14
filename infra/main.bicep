@@ -78,6 +78,18 @@ module zone 'br/public:avm/res/network/dns-zone:0.6.2' = {
   }
 }
 
+// The zone is signed with DNSSEC; Azure rolls its signing keys. The chain of trust
+// needs the zone's DS record at the registrar (OVH), entered by hand once: see
+// infra/README.md.
+module dnssec 'br/public:avm/res/network/dns-zone/dnssec-config:0.1.0' = {
+  params: {
+    dnsZoneName: domain
+  }
+  dependsOn: [
+    zone
+  ]
+}
+
 resource staticSite 'Microsoft.Web/staticSites@2025-03-01' existing = {
   name: 'stapp-atlas-gourmand'
 }
