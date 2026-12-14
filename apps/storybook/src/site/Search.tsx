@@ -41,30 +41,30 @@ import {
 import { IconChevronDown, IconClock, IconSearch, IconVersions, IconX } from "@tabler/icons-react";
 import { Trans, useTranslation } from "react-i18next";
 import { Icon, type IconComponent } from "../icons";
-import { regionCoords, type DemoRecipe } from "./data";
-import { useContent } from "./content";
-import { interpolate } from "./content/searchTexts";
-import { EncyclopediaEntry } from "./Encyclopedia";
-import { FACET_ICONS, PlaceOutline, repeat, SIGNS } from "./facetIcons";
-import { SiteLink, useHref } from "./routes";
+import { FACET_ICONS, PlaceOutline, repeat, SIGNS, useMedia } from "@atlas-gourmand/site";
+import shared from "@atlas-gourmand/site/page.module.css";
 import {
   AND_PANELS,
   EMPTY,
   formatMinutes,
+  interpolate,
   PANEL_FACETS,
   panelTitle,
   placeLabel,
   placeTag,
   queryHit,
+  regionCoords,
   sortRecipes,
   tagLabel,
+  type DemoRecipe,
   type PanelId,
   type SortId,
-} from "./searchModel";
+} from "@atlas-gourmand/site/content";
+import { useContent, useDishSketch } from "./content";
+import { EncyclopediaEntry } from "./Encyclopedia";
+import { SiteLink, useHref } from "./routes";
 import { searchLists, suggestionGroups, useSearchFacets } from "./searchSuggest";
-import { useMedia } from "./useMedia";
 import { useFavoriteProps } from "./journalContext";
-import { useDishSketch } from "./dishSketches";
 import s from "./site.module.css";
 
 /** The sign of what each sort orders by. */
@@ -522,7 +522,7 @@ export function Search({
   );
 
   return (
-    <main className={s.container}>
+    <main className={shared.container}>
       <header className={s.searchHead}>
         <h1 className={s.h1Search}>{t("title")}</h1>
         <div className={s.searchField}>
@@ -560,7 +560,7 @@ export function Search({
               onFree={() => setSuggesting(false)}
             />
           )}
-          <span className={s.srOnly} aria-live="polite">
+          <span className={shared.srOnly} aria-live="polite">
             {suggestions.some((g) => g.items.length)
               ? summarizeSuggestions(suggestions, content.locale)
               : ""}
@@ -624,7 +624,7 @@ export function Search({
 
           {sheets > 0 && (
             <section className={s.searchEncyclopedia} aria-labelledby="search-encyclopedia">
-              <h2 className={s.blockTitle} id="search-encyclopedia">
+              <h2 className={shared.blockTitle} id="search-encyclopedia">
                 {t("encyclopedia.title")}
               </h2>
               <div className={s.encyclopediaGrid}>
@@ -691,7 +691,7 @@ export function Search({
             </div>
           )}
 
-          <div className={s.cardGrid}>
+          <div className={shared.cardGrid}>
             {families.map(({ head: r, kids }) => {
               const mother = r.mother ? recipes.find((m) => m.id === r.mother) : undefined;
               const open = unfolded.includes(r.id);
@@ -754,13 +754,17 @@ export function Search({
                                 href={href({ screen: "recipe", id: k.id })}
                               >
                                 <span className={s.familyFoldThumb} aria-hidden="true" />
-                                <span className={s.familyText}>
+                                <span className={shared.familyText}>
                                   <span className={s.familyFoldName} lang={k.lang}>
                                     {k.title}
                                   </span>
-                                  <span className={s.familyMeta}>
+                                  <span className={shared.familyMeta}>
                                     <span>{content.recipePages[k.id]?.short ?? ""} ·</span>
-                                    <Icon icon={IconClock} size={14} className={s.familyClock} />
+                                    <Icon
+                                      icon={IconClock}
+                                      size={14}
+                                      className={shared.familyClock}
+                                    />
                                     <span>{formatMinutes(k.facets.minutes.total, content)}</span>
                                   </span>
                                 </span>

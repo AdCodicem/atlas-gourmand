@@ -1,0 +1,105 @@
+/* The home page: the hero — the pitch, the sketch and its two stamps —, then the
+   latest recipes. The page's other blocks are the app's (see `Home`'s slots). */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 32px;
+  padding-block: 32px 28px;
+}
+@media (min-width: 768px) {
+  .hero {
+    padding-block: 44px 36px;
+  }
+}
+@media (min-width: 1024px) {
+  .hero {
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 48px;
+    padding-block: 56px 40px;
+  }
+}
+.heroKicker {
+  display: inline-block;
+  font: 20px var(--font-hand);
+  color: var(--visa-blue-text);
+  transform: rotate(calc(-1.5deg * var(--tilt-scale, 1)));
+}
+.heroTitle {
+  font: 600 var(--text-hero) / 1.12 var(--font-display);
+  margin: 10px 0 16px;
+  text-wrap: balance;
+}
+.heroLead {
+  font: 17px/1.6 var(--font-body);
+  color: var(--text-secondary);
+  margin: 0 0 24px;
+  max-width: 48ch;
+}
+/* The field and the button stack rather than squeeze (the field's flex basis
+   is set inline, `Input` only accepts a `style`). */
+.heroSearch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-width: 480px;
+}
+.heroStats {
+  margin-top: 14px;
+  font: 13.5px var(--font-body);
+  color: var(--text-muted);
+}
+
+.heroArt {
+  position: relative;
+  padding: 12px 0;
+}
+/* "Pasted" sketch: fluid height, never taller than half a screen. */
+.sketch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: clamp(200px, 46vw, 320px);
+  border: 1.5px dashed var(--ink-300);
+  border-radius: var(--radius-md);
+  background:
+    repeating-linear-gradient(-45deg, rgba(43, 38, 32, 0.05) 0 6px, transparent 6px 14px),
+    var(--paper-0);
+  transform: rotate(calc(1.2deg * var(--tilt-scale, 1)));
+}
+.sketchNote {
+  margin: 0 12px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font:
+    12px ui-monospace,
+    monospace;
+  color: var(--text-muted);
+  background: var(--paper-0);
+  text-align: center;
+}
+/* The hero's stamps stay laid across the sketch, at a fluid size. On a phone
+   the negative overhangs go away: nothing sticks out of the page. */
+.heroStampA,
+.heroStampB {
+  position: absolute;
+  display: block;
+}
+.heroStampA {
+  top: -14px;
+  right: 0;
+  width: clamp(84px, 13vw, 136px);
+}
+.heroStampB {
+  bottom: -10px;
+  left: 0;
+  width: clamp(92px, 14vw, 150px);
+}
+@media (min-width: 1024px) {
+  .heroStampA {
+    right: 8px;
+  }
+  .heroStampB {
+    left: -18px;
+  }
+}

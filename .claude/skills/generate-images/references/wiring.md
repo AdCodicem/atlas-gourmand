@@ -1,20 +1,21 @@
 # Wiring an image
 
 `finalize` writes the file at the kind's path; then the image is imported where its structure lives
-(Vite import, Storybook only — `packages/ui` ships no image) and its words go into **both**
-`content/fr` and `content/en` (the pseudo-locale mirrors the French by itself). Paths below are
-under `apps/storybook/src/`.
+(Vite import — `packages/ui` ships no image) and its words go into **both** `content/fr` and
+`content/en` (the pseudo-locale mirrors the French by itself). Paths below are under
+`packages/site/src/` — the content's, which both the site and the mockup draw — except a luggage
+label's, under `apps/storybook/src/` (the labels stay the mockup's).
 
-| Kind       | File                                          | Structure (import + field)                                                                          | Words (fr + en)                                                                |
-| ---------- | --------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `dish`     | `assets/sketches/dishes/<recipe-id>.jpg`      | `site/dishSketches.ts` — `SKETCH_FILES["<id>"] = responsiveImage("sketches/dishes/<id>.jpg", w, h)` | `site/content/<lang>/recipes.ts` — `dishSketches["<id>"].alt`                  |
-| `postcard` | `assets/photos/places/<recipe-id>.jpg`        | `site/recipePages.ts` — the page's `postcard: { image }`                                            | `site/content/<lang>/recipePages.ts` — `postcard: { alt, caption, printed }`   |
-| `plate`    | `assets/drawings/<ref>.jpg`                   | `site/encyclopedia/ingredients.ts` — `drawing: { src }`                                             | `site/content/<lang>/ingredientSheets.ts` — `drawing: { alt }` (no `credit`)   |
-| `utensil`  | `assets/sketches/<utensil-id>.jpg`            | `site/encyclopedia/utensils.ts` — `sketch: { src }`                                                 | `site/content/<lang>/utensilSheets.ts` — `sketch: { alt }`                     |
-| `gesture`  | `assets/sketches/gestures/<technique-id>.jpg` | `site/encyclopedia/techniques.ts` — `sketch: { src }`                                               | `site/content/<lang>/techniqueSheets.ts` — `sketch: { alt }`                   |
-| `label`    | `assets/labels/<label-id>.png`                | `site/labels.ts` — the label's `picture`                                                            | none: `labelPicture()` gives it `alt=""`, its name is always written beside it |
+| Kind       | File                                          | Structure (import + field)                                                                             | Words (fr + en)                                                                |
+| ---------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| `dish`     | `assets/sketches/dishes/<recipe-id>.jpg`      | `content/dishSketches.ts` — `SKETCH_FILES["<id>"] = responsiveImage("sketches/dishes/<id>.jpg", w, h)` | `content/<lang>/recipes.ts` — `dishSketches["<id>"].alt`                       |
+| `postcard` | `assets/photos/places/<recipe-id>.jpg`        | `content/recipePages.ts` — the page's `postcard: { image }`                                            | `content/<lang>/recipePages.ts` — `postcard: { alt, caption, printed }`        |
+| `plate`    | `assets/drawings/<ref>.jpg`                   | `content/encyclopedia/ingredients.ts` — `drawing: { src }`                                             | `content/<lang>/ingredientSheets.ts` — `drawing: { alt }` (no `credit`)        |
+| `utensil`  | `assets/sketches/<utensil-id>.jpg`            | `content/encyclopedia/utensils.ts` — `sketch: { src }`                                                 | `content/<lang>/utensilSheets.ts` — `sketch: { alt }`                          |
+| `gesture`  | `assets/sketches/gestures/<technique-id>.jpg` | `content/encyclopedia/techniques.ts` — `sketch: { src }`                                               | `content/<lang>/techniqueSheets.ts` — `sketch: { alt }`                        |
+| `label`    | `assets/labels/<label-id>.png` (mockup)       | `site/labels.ts` (mockup) — the label's `picture`                                                      | none: `labelPicture()` gives it `alt=""`, its name is always written beside it |
 
-`width` and `height` come from `finalize`'s output, which also writes the smaller widths (`<name>-480|800|1200.<ext>`) beside the file — never delete them: a thumbnail drawn from the full file breaks its thin lines into dashes. Wire a picture through `responsiveImage(path, width, height)` (`site/responsiveImage.ts`), which finds those widths and builds the `srcSet`, rather than a bare import — the dish row does. Import names are camelCase of the id plus the
+`width` and `height` come from `finalize`'s output, which also writes the smaller widths (`<name>-480|800|1200.<ext>`) beside the file — never delete them: a thumbnail drawn from the full file breaks its thin lines into dashes. Wire a picture through `responsiveImage(path, width, height)` (`content/responsiveImage.ts`; the mockup's `site/responsiveImage.ts` for a label), which finds those widths and builds the `srcSet`, rather than a bare import — the dish row does. Import names are camelCase of the id plus the
 kind (`phoBoSketch`, `starAnisePlate`, `krokSketch`, `firstDeparturePicture`), with the other
 imports at the top of the file, in the order of the entries.
 
@@ -34,7 +35,7 @@ imports at the top of the file, in the order of the entries.
 
 ## Where each one shows
 
-- `dish` — the recipe page, drawn on the page itself (`.recipeSketch`, its paper already the page's color, its caption from the page's `sketch.caption`); flat on its cards (`RecipeCard`: home, search, journal), its mentions (`RecipeMention`: encyclopedia, diet suggestions, a label's public page) and a preparation's `Peek`; the structured data's `image` — all through `dishSketches.ts` (`useDishSketch()`, `sketchProps()`, `dishSketch()`).
+- `dish` — the recipe page, drawn on the page itself (`.recipeSketch`, its paper already the page's color, its caption from the page's `sketch.caption`); flat on its cards (`RecipeCard`: home, search, journal), its mentions (`RecipeMention`: encyclopedia, diet suggestions, a label's public page) and a preparation's `Peek`; the structured data's `image` — all through `content/dishSketches.ts` (`sketchProps()`, `dishSketch()`; the mockup's `useDishSketch()`), the recipe page and the home through their slice.
 - `postcard` — the recipe page, beside the story (`Photo postcard`).
 - `plate`, `utensil`, `gesture` — the sheet's head, the encyclopedia index's tiles, the search's
   sheet results and the `Peek` card.

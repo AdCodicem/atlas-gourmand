@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { SortMenu } from "@atlas-gourmand/ui";
 import { Icon } from "../icons";
-import { SIGNS } from "../site/facetIcons";
+import { SIGNS } from "@atlas-gourmand/site";
 
 const meta: Meta<typeof SortMenu> = {
   title: "Explore/SortMenu",

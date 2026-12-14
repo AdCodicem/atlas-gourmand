@@ -80,18 +80,18 @@ import {
   zoneLabel,
 } from "@atlas-gourmand/ui";
 import { AISLE_ICONS, Icon, type IconComponent } from "../icons";
-import { contentOf } from "../site/content";
 import {
+  DRAWN_SIGNS,
   DrawnSign,
   FACET_SIGNS,
   PlaceOutline,
   renderSign,
   SENSE_SIGNS,
   SIGNS,
+  type DrawnSignName,
   type FacetSign,
-} from "../site/facetIcons";
-import { DRAWN_SIGNS, type DrawnSignName } from "../site/facetSigns";
-import { placeLabel } from "../site/searchModel";
+} from "@atlas-gourmand/site";
+import { contentOf, placeLabel } from "@atlas-gourmand/site/content";
 
 /** One icon of the inventory. */
 export interface IconEntry {

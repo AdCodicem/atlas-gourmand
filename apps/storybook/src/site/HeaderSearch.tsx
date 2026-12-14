@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import { Icon } from "../icons";
 import { useContent } from "./content";
 import { suggestionGroups, useSearchFacets } from "./searchSuggest";
+import shared from "@atlas-gourmand/site/page.module.css";
 import s from "./site.module.css";
 
 /**
@@ -144,7 +145,7 @@ export function HeaderSearch({
         />
       )}
       {/* The list is seen as it changes; a screen reader hears how many filters it offers. */}
-      <span className={s.srOnly} aria-live="polite">
+      <span className={shared.srOnly} aria-live="polite">
         {showList && text.trim() ? summarizeSuggestions(groups, content.locale) : ""}
       </span>
     </div>

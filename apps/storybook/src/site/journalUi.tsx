@@ -4,8 +4,8 @@ import { IconId, IconNotebook, IconAdjustmentsHorizontal } from "@tabler/icons-r
 import { LuggageLabel, type LuggageLabelProps } from "@atlas-gourmand/ui";
 import { Icon } from "../icons";
 import { useGrammar } from "../i18n";
+import { formatStampDate } from "@atlas-gourmand/site/content";
 import { useContent } from "./content";
-import { formatStampDate } from "./data";
 import { labelOf, labelPicture, type LabelState, type LabelVia } from "./labels";
 import { SiteLink, useHref } from "./routes";
 import type { ScreenId } from "./routes";

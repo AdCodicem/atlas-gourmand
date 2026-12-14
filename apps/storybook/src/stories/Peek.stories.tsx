@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { CutGauge, Peek, PeekCard, type PeekSheet } from "@atlas-gourmand/ui";
-import culantroPlate from "../assets/drawings/culantro.jpg";
-import cilantroPlate from "../assets/drawings/cilantro.jpg";
-import starAnisePlate from "../assets/drawings/star-anise.jpg";
-import noodleBasketSketch from "../assets/sketches/noodle-basket.jpg";
+import culantroPlate from "@atlas-gourmand/site/assets/drawings/culantro.jpg";
+import cilantroPlate from "@atlas-gourmand/site/assets/drawings/cilantro.jpg";
+import starAnisePlate from "@atlas-gourmand/site/assets/drawings/star-anise.jpg";
+import noodleBasketSketch from "@atlas-gourmand/site/assets/sketches/noodle-basket.jpg";
 
 const NGO_GAI: PeekSheet = {
   heading: "Encyclopédie · herbe",

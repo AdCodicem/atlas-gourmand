@@ -1,0 +1,533 @@
+import { useState, type ReactNode } from "react";
+import { Trans, useTranslation } from "react-i18next";
+import {
+  BookmarkButton,
+  Breadcrumb,
+  Button,
+  ButtonLink,
+  Card,
+  defaultChoice,
+  IngredientList,
+  Link,
+  NativeNameText,
+  Peek,
+  Photo,
+  PortionCalculator,
+  RecipeSteps,
+  Section,
+  shownNativeName,
+  StampAction,
+  StoryCard,
+  Tag,
+  Waypoint,
+  type Ingredient,
+  type IngredientChoice,
+  type PeekSheet,
+} from "@atlas-gourmand/ui";
+import {
+  IconChefHat,
+  IconClock,
+  IconPencil,
+  IconRubberStamp,
+  IconVersions,
+} from "@tabler/icons-react";
+import { ShoppingBasket } from "lucide-react";
+import { Icon } from "../icons";
+import { useHrefOf } from "../frame/Header";
+import { optionSign, tagSign } from "../signs/facetIcons";
+import { adaptRecipe } from "../content/adapt";
+import { plain, type OvenWords } from "../content/marks";
+import type { CookedStamp } from "../content/data";
+import type { RecipeData } from "../slices/recipe";
+import { recipeTrail, type TrailStep } from "../slices/trail";
+import shared from "./page.module.css";
+import s from "./recipe.module.css";
+
+/** The page's main picture loads first. */
+const PRIORITY = { fetchPriority: "high" } as const;
+
+/** How wide the dish's sketch is drawn (`.recipeSketch`: the column, at most 560 px). */
+const SKETCH_SIZES = "(max-width: 600px) 100vw, 560px";
+
+/**
+ * « Une déclinaison de l'… » rather than « du … »: French elides the article before a vowel or a
+ * mute h. The catalog says which sentence each language writes (English writes the same one).
+ */
+const elides = (title: string) => /^[aeiouyhéèêâîôûœ]/i.test(title);
+
+/** A choice and the servings, as one key: the same lines kept and swapped, the same count. */
+function keyOf(c: IngredientChoice, servings: number) {
+  const on = (o: Record<string, unknown>) =>
+    Object.entries(o)
+      .filter(([, v]) => v)
+      .sort();
+  return JSON.stringify([on(c.picks), on(c.off), on(c.groupsOff), servings]);
+}
+
+/** The previews a page's words open — the mockup's; the site has none yet. */
+export interface RecipePeeks {
+  /** The preview of whatever has a page under this key (a foodstuff, a utensil, a gesture) */
+  peekOf: (ref: string) => PeekSheet | undefined;
+  /** A text of the content with its marks turned into previews, its oven written for the reader */
+  linked: (text: string) => ReactNode;
+}
+
+/**
+ * A recipe's page: its tags, its title, its family, the dish's sketch, the travel journal (the
+ * story, the postcard, the waypoint), the backpack (servings, ingredients, utensils), the steps,
+ * and the stamp the cook earns at the foot. It reads its slice (`recipeData`) and nothing else of
+ * the content.
+ *
+ * What the site doesn't have yet comes from the app, through props and slots — the previews, the
+ * map, the converter, the favorites, the basket, the notes the reader's profile writes: absent,
+ * nothing is drawn and no room is kept. The reader's choice and the servings are the app's to keep
+ * when it hands them with their callback; otherwise the page keeps its own, opening on the recipe
+ * as the journal writes it.
+ */
+export interface RecipeProps {
+  data: RecipeData;
+  /** The recipe's stamp, once earned */
+  stamped?: CookedStamp;
+  onStamp: () => void;
+  /** The reader's choice — kept by the app when given with `onChoice` */
+  choice?: IngredientChoice;
+  onChoice?: (choice: IngredientChoice) => void;
+  /** The servings — kept by the app when given with `onServings`, the page's first count otherwise */
+  servings?: number;
+  onServings?: (servings: number) => void;
+  /** The previews: without them, the marks read as their plain words */
+  peeks?: RecipePeeks;
+  /** How the oven temperatures read where nothing previews — the journal's own when absent */
+  ovenWords?: OvenWords;
+  /** The map's page: the waypoint leads there */
+  mapHref?: string;
+  /** The converter's page: an aside under the backpack leads there */
+  converterHref?: string;
+  /** The ribbon that keeps the recipe among the favorites */
+  favorite?: { pressed: boolean; onToggle: () => void };
+  /** The basket: the backpack's button pours the lines kept into it */
+  onAddToBasket?: (items: Ingredient[], servings: number, baseServings: number) => void;
+  /** What the reader's profile says of the recipe, at the head of the ingredients */
+  dietNotes?: ReactNode;
+  /** The trail's steps between home and the dish */
+  trail?: readonly TrailStep[];
+  /** What the app writes into the page for a crawler, first in its `main` */
+  structuredData?: ReactNode;
+}
+
+export function Recipe({
+  data,
+  stamped,
+  onStamp,
+  choice: givenChoice,
+  onChoice,
+  servings: givenServings,
+  onServings,
+  peeks,
+  ovenWords,
+  mapHref,
+  converterHref,
+  favorite,
+  onAddToBasket,
+  dietNotes,
+  trail,
+  structuredData,
+}: RecipeProps) {
+  const { t } = useTranslation("recipe");
+  const hrefOf = useHrefOf();
+  const { card, page, pantry, lang, family, familyName, sketch } = data;
+  const href = (route: Parameters<typeof hrefOf>[0]) => hrefOf(route, lang);
+  const lower = (text: string) => text.toLocaleLowerCase(lang);
+  const capitalized = (text: string) => text.charAt(0).toLocaleUpperCase(lang) + text.slice(1);
+
+  // The choice and the servings: the app's when it keeps them, the page's own otherwise.
+  const [ownChoice, setOwnChoice] = useState(() => givenChoice ?? defaultChoice(page.ingredients));
+  const [ownServings, setOwnServings] = useState(() => givenServings ?? page.baseServings);
+  const choice = onChoice && givenChoice ? givenChoice : ownChoice;
+  const n = onServings && givenServings !== undefined ? givenServings : ownServings;
+  const setChoice = (c: IngredientChoice) => {
+    setOwnChoice(c);
+    onChoice?.(c);
+  };
+  const setN = (v: number) => {
+    setOwnServings(v);
+    onServings?.(v);
+  };
+  // What was poured into the basket, as long as nothing changed since.
+  const [added, setAdded] = useState<string>();
+  const isAdded = added === keyOf(choice, n);
+
+  const adapted = adaptRecipe(page, choice, pantry);
+  const { picked } = adapted;
+  /** A text with its marks read: previews where there are some, plain words otherwise. */
+  const linked = (text: string): ReactNode => (peeks ? peeks.linked(text) : plain(text, ovenWords));
+
+  // The preparations still in the selection: made at home, poured as a batch by the basket.
+  const made = data.preparations.filter((pr) => picked.some((i) => i.ref === pr.ref));
+
+  const mother = family[0];
+  const isDaughter = !!mother && mother.id !== card.id;
+  const sisterLink = (id: string, title: string) => (
+    <Link className={s.familyLink} lang={card.lang} href={href({ screen: "recipe", id })}>
+      {title}
+    </Link>
+  );
+  const sisters = family.filter((r) => r.id !== card.id && r.id !== mother?.id);
+
+  return (
+    <main className={shared.container}>
+      {structuredData}
+      <Breadcrumb
+        className={shared.crumbs}
+        items={recipeTrail(data, trail).map((step) => ({
+          label: step.label,
+          lang: step.lang,
+          href: step.route && href(step.route),
+        }))}
+      />
+
+      <header className={s.recipeHead}>
+        <div className={s.recipeTags}>
+          <Tag ink="blue" icon={tagSign(`k:${card.countryCode}`)}>
+            {card.country}
+            {card.region ? ` · ${card.region}` : ""}
+          </Tag>
+          {card.tags.map((tag, i) => (
+            <Tag key={i} ink={tag.ink} icon={tagSign(tag.sign)}>
+              {tag.label}
+            </Tag>
+          ))}
+          <Tag icon={tagSign("total")}>{card.time}</Tag>
+          {/* What the reader's choice now meets, and the recipe as written doesn't. */}
+          {adapted.newlyMet.map((d) => (
+            <Tag key={d} ink="green" icon={tagSign(`diet:${d}`)}>
+              {data.diets[d]}
+            </Tag>
+          ))}
+        </div>
+        <div className={s.recipeTitleBlock}>
+          <h1 className={s.h1Recipe} lang={card.lang}>
+            {card.title}
+          </h1>
+          {/* The dish's name in its own language, when the page gives it another: « 비빔밥 · bibimbap ». */}
+          {shownNativeName(card.title, card.native) && (
+            <p className={s.recipeNative}>
+              <NativeNameText native={card.native!} />
+            </p>
+          )}
+          <p className={s.recipeLead}>{page.lead}</p>
+          <div className={s.recipeNote}>{page.difficulty}</div>
+          {/* The family, in one line: the sisters a click away, the mother named on a daughter. */}
+          {family.length > 1 && familyName && (
+            <nav
+              className={s.recipeFamily}
+              aria-label={t("family.label", { name: familyName.name })}
+            >
+              <Icon icon={IconVersions} size={16} className={s.recipeFamilySign} />
+              <span>
+                {isDaughter ? (
+                  <>
+                    <Trans
+                      t={t}
+                      i18nKey={elides(mother.title) ? "family.daughterElided" : "family.daughter"}
+                      values={{ mother: mother.title, short: page.short }}
+                      components={{ mother: sisterLink(mother.id, mother.title) }}
+                    />
+                    {sisters.length > 0 && <> {t("family.sisters")} </>}
+                  </>
+                ) : (
+                  <>{t("family.alsoAs")} </>
+                )}
+                {sisters.map((r, i) => (
+                  <span key={r.id}>
+                    {sisterLink(r.id, r.title)}, {r.short}
+                    {i < sisters.length - 1 ? " · " : "."}
+                  </span>
+                ))}
+              </span>
+            </nav>
+          )}
+          {page.changes && data.mother && (
+            <div className={s.recipeChanges}>
+              <p className={s.recipeChangesTitle}>
+                <Trans
+                  t={t}
+                  i18nKey="family.changes"
+                  values={{ dish: lower(data.mother.title) }}
+                  components={{ dish: <span lang={data.mother.lang} /> }}
+                />
+              </p>
+              <ul>
+                {page.changes.map((c, i) => (
+                  <li key={i}>{c}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {/* The way into the cooking mode, its own page: secondary — the page's vermilion button
+              fills the basket. Beside it, the ribbon that keeps the recipe among the favorites. */}
+          <div className={s.recipeCook}>
+            {favorite && (
+              <BookmarkButton
+                variant="page"
+                pressed={favorite.pressed}
+                onToggle={favorite.onToggle}
+              />
+            )}
+            <ButtonLink
+              variant="secondary"
+              icon={<Icon icon={IconChefHat} />}
+              href={href({ screen: "cook", id: card.id })}
+            >
+              {t("cook")}
+            </ButtonLink>
+          </div>
+        </div>
+      </header>
+
+      {/* A single grid for the four blocks: it is what slips the backpack (the
+          ingredients card) in between the travel journal and the steps on
+          mobile, and puts it back into a sticky column on the right from 1024 up. */}
+      <div className={s.recipeLayout}>
+        {/* The dish, drawn in the journal at the table where it was served: ink and a
+            watercolor wash on the page itself — no frame, no fastener, no tilt. Its caption
+            is written under it by the same hand. Until the sketch exists, the striped
+            placeholder says what it will show. */}
+        <figure className={s.recipeSketch}>
+          {sketch ? (
+            <img
+              className={s.recipeSketchImage}
+              src={sketch.src}
+              width={sketch.width}
+              height={sketch.height}
+              srcSet={sketch.srcSet}
+              sizes={SKETCH_SIZES}
+              alt={sketch.alt}
+              decoding="async"
+              {...PRIORITY}
+            />
+          ) : (
+            <span className={s.recipeSketchPlaceholder}>
+              {t("sketchPlaceholder", { note: page.sketch.imageNote })}
+            </span>
+          )}
+          <figcaption className={s.recipeSketchCaption}>{page.sketch.caption}</figcaption>
+        </figure>
+
+        <div className={s.recipeStory}>
+          <StoryCard
+            icon={<Icon icon={IconPencil} size={22} />}
+            place={page.story.place}
+            seed={card.id}
+          >
+            {page.story.text}
+          </StoryCard>
+          {/* The postcard of the place, brought back from the trip and slipped
+              beside the story: the mist it tells of, in print. The paperclip pinches
+              the outer corner, away from the dish's sketch above. */}
+          {page.postcard && (
+            <div className={s.recipePostcard}>
+              <Photo
+                image={page.postcard.image}
+                alt={page.postcard.alt}
+                postcard
+                postcardCaption={page.postcard.printed}
+                attach="paperclip"
+                attachAt="top-right"
+                tilt={2}
+                width={300}
+                caption={page.postcard.caption}
+                seed={card.id}
+              />
+            </div>
+          )}
+          {/* The waypoint extends the story: you've just read where, the map
+              shows it — and, where there is one, opens it full size. */}
+          <Waypoint
+            className={s.recipeWaypoint}
+            place={page.place.label}
+            countryCode={card.countryCode}
+            country={card.country}
+            lat={page.place.lat}
+            lon={page.place.lon}
+            ink={card.ink}
+            note={page.place.note}
+            href={mapHref}
+            seed={card.id}
+          />
+        </div>
+
+        <div className={s.recipeAside}>
+          <Card className={s.recipeKit}>
+            <PortionCalculator value={n} onChange={setN} />
+            <div className={s.asideLabel}>{t("kit.title")}</div>
+            {dietNotes}
+            <IngredientList
+              ingredients={page.ingredients}
+              pantry={pantry}
+              baseServings={page.baseServings}
+              servings={n}
+              collapsible
+              choice={choice}
+              onChoiceChange={setChoice}
+              optionIcon={optionSign}
+              foodstuffLink={
+                peeks &&
+                ((ref) => {
+                  const peek = peeks.peekOf(ref);
+                  return peek && { peek };
+                })
+              }
+            />
+            {onAddToBasket && (
+              <div className={s.asideCta}>
+                <Button
+                  full
+                  icon={<Icon icon={ShoppingBasket} />}
+                  variant={isAdded ? "secondary" : "primary"}
+                  onClick={() => {
+                    onAddToBasket(picked, n, page.baseServings);
+                    setAdded(keyOf(choice, n));
+                  }}
+                >
+                  {isAdded ? t("basket.added") : t("basket.add", { count: picked.length })}
+                </Button>
+                {/* A preparation in the selection isn't bought: the reader is told what
+                    the button will put in the list in its place. */}
+                {made.map((pr) => (
+                  <p key={pr.ref} className={s.asideHint}>
+                    {t("basket.homemade", { preparation: capitalized(pr.the), vessel: pr.vessel })}
+                  </p>
+                ))}
+              </div>
+            )}
+            {adapted.equipment.length > 0 && (
+              <>
+                <div className={s.asideLabel}>{t("kit.equipment")}</div>
+                <ul className={shared.equipment}>
+                  {adapted.equipment.map((e, i) => {
+                    const peek = e.ref ? peeks?.peekOf(e.ref) : undefined;
+                    return (
+                      <li key={e.ref ?? i}>
+                        {peek ? <Peek {...peek}>{e.name}</Peek> : e.name}
+                        {e.fallback && <span className={s.equipmentFallback}>{e.fallback}</span>}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
+            )}
+            {converterHref && (
+              <Link className={s.asideLink} href={converterHref}>
+                {t("kit.converter")}
+              </Link>
+            )}
+          </Card>
+          <Card dashed tilt={-1} className={s.recipeTip}>
+            <span className={shared.tip}>
+              {t("kit.tip", {
+                tip: page.tip.charAt(0).toLocaleLowerCase(lang) + page.tip.slice(1),
+              })}
+            </span>
+          </Card>
+        </div>
+
+        <section className={s.recipeSteps}>
+          <h2 className={shared.blockTitle}>{t("steps.title")}</h2>
+          {/* What the recipe will ask you to do, in the order it asks — before you start. */}
+          {adapted.techniques.length > 0 && (
+            <div className={s.recipeGestures}>
+              <p className={s.asideLabel}>{t("steps.techniques")}</p>
+              <ul className={s.recipeGestureList}>
+                {adapted.techniques.map(({ id }) => {
+                  const peek = peeks?.peekOf(id);
+                  const name = peek?.name ?? data.techniques[id];
+                  return (
+                    name && <li key={id}>{peek ? <Peek {...peek}>{peek.name}</Peek> : name}</li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+          {/* The steps follow the choice: a removed optional takes its words and its step with it,
+              an alternative is cited in its own words — and nothing marks the change. */}
+          {/* The steps' titles sit under « La route à suivre »: one level deeper. */}
+          <Section>
+            <RecipeSteps
+              steps={adapted.steps.map((step) => ({
+                title: step.title,
+                body: linked(step.body),
+              }))}
+            />
+          </Section>
+        </section>
+
+        {/* The page's only stamp, and it has to be earned: nothing shows it
+            before the recipe has been made. Each declination earns its own, in its own ink. */}
+        <section className={s.recipeStampAction}>
+          <StampAction
+            countryCode={card.countryCode}
+            country={card.country}
+            region={card.region}
+            stamp={card.stamp}
+            ink={card.ink}
+            shape={card.stampShape}
+            icon={<Icon icon={IconRubberStamp} />}
+            stamped={!!stamped}
+            note={stamped?.date}
+            onStamp={onStamp}
+            seed={card.id}
+          />
+        </section>
+      </div>
+
+      {/* The family again, at the foot of the recipe: a vignette per sister. */}
+      {family.length > 1 && familyName && (
+        <nav
+          className={s.familyStrip}
+          aria-label={t("family.stripLabel", { name: familyName.name })}
+        >
+          <h2 className={s.familyTitle}>
+            <Trans
+              t={t}
+              i18nKey="family.title"
+              values={{ name: familyName.name }}
+              components={{ dish: <span lang={familyName.lang} /> }}
+            />
+          </h2>
+          <ul className={s.familyCards}>
+            {family.map((r) => (
+              <li key={r.id}>
+                <Link
+                  className={s.familyCard}
+                  aria-current={r.id === card.id ? "page" : undefined}
+                  href={href({ screen: "recipe", id: r.id })}
+                >
+                  <span className={s.familyThumb} aria-hidden="true" />
+                  <span className={shared.familyText}>
+                    <span className={s.familyName} lang={r.lang}>
+                      {r.title}
+                    </span>
+                    {shownNativeName(r.title, r.native) && (
+                      <span className={s.familyNative}>
+                        <NativeNameText native={r.native!} />
+                      </span>
+                    )}
+                    <span className={shared.familyMeta}>
+                      <span>{r.short} ·</span>
+                      <Icon icon={IconClock} size={14} className={shared.familyClock} />
+                      <span>{r.time}</span>
+                    </span>
+                    {r.id === mother.id && (
+                      <span className={s.familyOrigin}>{t("family.original")}</span>
+                    )}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+    </main>
+  );
+}

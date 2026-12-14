@@ -14,12 +14,14 @@ import {
 } from "@atlas-gourmand/ui";
 import { createInstance, type i18n as I18n } from "i18next";
 import { useTranslation } from "react-i18next";
-import { siteCatalogs } from "@atlas-gourmand/site/catalogs";
+import {
+  cookCatalogs,
+  homeCatalogs,
+  recipeCatalogs,
+  siteCatalogs,
+} from "@atlas-gourmand/site/catalogs";
 // The design system's words in every locale: the mockup bundles them all.
 import "@atlas-gourmand/ui/catalogs";
-import frHome from "./locales/fr/home.json";
-import frRecipe from "./locales/fr/recipe.json";
-import frCook from "./locales/fr/cook.json";
 import frMap from "./locales/fr/map.json";
 import frExplore from "./locales/fr/explore.json";
 import frEncyclopedia from "./locales/fr/encyclopedia.json";
@@ -29,9 +31,6 @@ import frProfile from "./locales/fr/profile.json";
 import frShopping from "./locales/fr/shopping.json";
 import frAccount from "./locales/fr/account.json";
 import frLabels from "./locales/fr/labels.json";
-import enHome from "./locales/en/home.json";
-import enRecipe from "./locales/en/recipe.json";
-import enCook from "./locales/en/cook.json";
 import enMap from "./locales/en/map.json";
 import enExplore from "./locales/en/explore.json";
 import enEncyclopedia from "./locales/en/encyclopedia.json";
@@ -44,16 +43,18 @@ import enLabels from "./locales/en/labels.json";
 
 /*
  * The site's words: one namespace per screen (`recipe`, `search`…) and `site` for what every page
- * shares (the header, the footer, the titles — `@atlas-gourmand/site`'s catalogs). French is the reference — its files type every key —
- * and `en` must say all of it (`catalogs.test.ts`); the pseudo-locale is French, mirrored.
+ * shares (the header, the footer, the titles). `site` and the namespaces of the screens
+ * `@atlas-gourmand/site` draws (`home`, `recipe`, `cook`) are its catalogs; the others are the
+ * mockup's own. French is the reference — its files type every key — and `en` must say all of it
+ * (`catalogs.test.ts`); the pseudo-locale is French, mirrored.
  * The design system's own words come in as the `ui` namespace.
  */
 
 const fr = {
   site: siteCatalogs.fr,
-  home: frHome,
-  recipe: frRecipe,
-  cook: frCook,
+  home: homeCatalogs.fr,
+  recipe: recipeCatalogs.fr,
+  cook: cookCatalogs.fr,
   map: frMap,
   explore: frExplore,
   encyclopedia: frEncyclopedia,
@@ -69,9 +70,9 @@ export type SiteNamespace = keyof SiteCatalogs;
 
 const en: SiteCatalogs = {
   site: siteCatalogs.en,
-  home: enHome,
-  recipe: enRecipe,
-  cook: enCook,
+  home: homeCatalogs.en,
+  recipe: recipeCatalogs.en,
+  cook: cookCatalogs.en,
   map: enMap,
   explore: enExplore,
   encyclopedia: enEncyclopedia,

@@ -6,7 +6,7 @@ import {
   type IngredientChoice,
   type StoreLayout,
 } from "@atlas-gourmand/ui";
-import type { CookedStamp } from "./data";
+import type { CookedStamp } from "@atlas-gourmand/site/content";
 
 /*
  * The visitor's journal: everything the site keeps from one visit to the next. Without an account it

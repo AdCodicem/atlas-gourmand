@@ -12,18 +12,18 @@ import {
   type TreeNode,
   shownNativeName,
 } from "@atlas-gourmand/ui";
-import type { DemoRecipe } from "./data";
-import { useJournal } from "./journalContext";
-import { useContent } from "./content";
-import type { SearchContent } from "./content/searchTexts";
 import {
   currentSeason,
   panelTitle,
   placeLabel,
   placeTree,
   searchFacets,
+  type DemoRecipe,
+  type SearchContent,
   type SearchContext,
-} from "./searchModel";
+} from "@atlas-gourmand/site/content";
+import { useContent } from "./content";
+import { useJournal } from "./journalContext";
 
 /** What the search lists in one language — the same keys in every language, in its own order. */
 export interface SearchLists {

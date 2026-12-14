@@ -10,8 +10,9 @@ import {
 } from "@atlas-gourmand/ui";
 import { IconWorld } from "@tabler/icons-react";
 import { Icon } from "../icons";
+import type { DemoPlace } from "@atlas-gourmand/site/content";
 import { useContent } from "./content";
-import type { DemoPlace } from "./data";
+import shared from "@atlas-gourmand/site/page.module.css";
 import s from "./site.module.css";
 
 /**
@@ -44,7 +45,7 @@ export function MapScreen({
   const list = atLevel(view, places);
 
   return (
-    <main className={s.container}>
+    <main className={shared.container}>
       <header className={s.pageHead}>
         <h1 className={s.h1Page}>{t("head.title")}</h1>
         <p className={s.lead}>{t("head.lead")}</p>
@@ -65,13 +66,13 @@ export function MapScreen({
       />
 
       <section className={s.mapCatch}>
-        <div className={s.sectionHead}>
-          <h2 className={s.h2}>
+        <div className={shared.sectionHead}>
+          <h2 className={shared.h2}>
             {view.level === "world"
               ? t("list.world", { count: list.length })
               : t("list.here", { count: list.length })}
           </h2>
-          <span className={s.hand}>
+          <span className={shared.hand}>
             {view.level === "world"
               ? t("list.hintWorld")
               : view.level === "region"

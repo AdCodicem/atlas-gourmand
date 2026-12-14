@@ -3,8 +3,9 @@ import { useTranslation } from "react-i18next";
 import { IconCheck, IconRestore } from "@tabler/icons-react";
 import { Checkbox, DEFAULT_DISPLAY, type DisplayPrefs } from "@atlas-gourmand/ui";
 import { Icon } from "../icons";
+import { avoidSign, tagSign, useMedia } from "@atlas-gourmand/site";
+import shared from "@atlas-gourmand/site/page.module.css";
 import { useContent } from "./content";
-import { avoidSign, tagSign } from "./facetIcons";
 import {
   ALLERGENS,
   AVOIDS,
@@ -18,7 +19,6 @@ import {
   type Prefs,
 } from "./journal";
 import { ChoiceCard, JournalTabs, useNorList } from "./journalUi";
-import { useMedia } from "./useMedia";
 import s from "./site.module.css";
 
 /** The accessible display's four settings, in the profile's order — their words are the catalog's. */
@@ -108,7 +108,7 @@ export function Preferences({
   );
 
   return (
-    <main className={s.container}>
+    <main className={shared.container}>
       <header className={s.prefsHead}>
         <div>
           <h1 className={s.h1Page}>{t("prefs.title")}</h1>

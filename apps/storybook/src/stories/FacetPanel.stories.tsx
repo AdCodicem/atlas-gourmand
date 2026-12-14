@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { FacetOptions, FacetPanel } from "@atlas-gourmand/ui";
-import { SIGNS, repeat } from "../site/facetIcons";
+import { repeat, SIGNS } from "@atlas-gourmand/site";
 
 const meta: Meta<typeof FacetPanel> = {
   title: "Explore/FacetPanel",

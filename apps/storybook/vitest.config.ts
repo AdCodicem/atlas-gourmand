@@ -53,8 +53,9 @@ const staticRender = (name: string, locale: "fr" | "en" | "fr-XA") => ({
 });
 
 /**
- * The site's content and catalogs in Node: the French unchanged by the split into structure and
- * text, every language complete — see src/site/content/.
+ * The mockup's words, journal and addresses in Node: every catalog complete in every language, the
+ * journal's rules and labels, the addresses read back. The content's own tests are
+ * `@atlas-gourmand/site`'s (packages/site/src/content/).
  */
 const content = {
   extends: true as const,
@@ -62,8 +63,8 @@ const content = {
     name: "content",
     environment: "node",
     include: ["src/**/*.test.ts"],
-    // `responsiveImage` finds the pictures with an import.meta.glob, resolved when the file is
-    // transformed: a cached transform would never see a picture added since.
+    // `responsiveImage` finds the labels' pictures with an import.meta.glob, resolved when the file
+    // is transformed: a cached transform would never see a picture added since.
     fsModuleCache: false,
   },
 };

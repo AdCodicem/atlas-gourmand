@@ -25,13 +25,21 @@ import { ShoppingBasket } from "lucide-react";
 import { createSiteI18n } from "../i18n";
 import { Icon } from "../icons";
 import { Footer, Header, SkipLink, SlugsProvider, focusHeading } from "@atlas-gourmand/site";
-import { Home } from "./Home";
-import { EXAMPLE_RECIPE, Recipe } from "./Recipe";
+import { CookScreen, EXAMPLE_RECIPE, HomeScreen, RecipeScreen } from "./screens";
 import { MapScreen } from "./MapScreen";
 import { Explore } from "./Explore";
 import { Search } from "./Search";
 import { HeaderSearch } from "./HeaderSearch";
-import { EMPTY, searchStructures } from "./searchModel";
+import {
+  contentOf,
+  EMPTY,
+  hasPage,
+  isoDate,
+  recipeStructures,
+  searchStructures,
+  type SiteContent,
+} from "@atlas-gourmand/site/content";
+import { useContent } from "./content";
 import { Profile } from "./Profile";
 import { Preferences } from "./Preferences";
 import { AccountPage } from "./AccountPage";
@@ -42,9 +50,6 @@ import { JournalMenu } from "./JournalMenu";
 import { Conversions } from "./Conversions";
 import { Encyclopedia } from "./Encyclopedia";
 import { Shopping } from "./Shopping";
-import { CookingMode } from "./CookingMode";
-import { contentOf, useContent, type SiteContent } from "./content";
-import { isoDate, recipeStructures } from "./data";
 import { usePeeks } from "./peeks";
 import {
   NavigateContext,
@@ -54,11 +59,9 @@ import {
   type Route,
   type ScreenId,
 } from "./routes";
-import { hasPage, type AdaptedRecipe } from "./recipePages";
 import {
   ALLERGENS,
   AVOIDS,
-  dietsOf,
   emptyJournal,
   hasContent,
   mergeJournals,
@@ -380,9 +383,9 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
       ? start.id
       : EXAMPLE_RECIPE,
   );
-  const openRecipe = (id: string = EXAMPLE_RECIPE) => {
+  const openRecipe = (id: string = EXAMPLE_RECIPE, screen: "recipe" | "cook" = "recipe") => {
     setRecipeId(hasPage(id) ? id : EXAMPLE_RECIPE);
-    go("recipe");
+    go(screen);
   };
   const [labelId, setLabelId] = useState(start?.screen === "label" ? start.id : "first-departure");
   const openLabel = (id: string) => {
@@ -405,13 +408,10 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
           : { ...h, sheets: [...h.sheets, { tab, id: item, date: isoDate() }] },
       );
   };
-  // What the cooking mode cooks: the reader's choice on the recipe, and the servings — no word,
-  // so the cooking mode follows it into the page of whatever language is read.
-  const [cook, setCook] = useState<{ choice: IngredientChoice; servings: number }>();
-  const openCook = (adapted: AdaptedRecipe, servings: number) => {
-    setCook({ choice: adapted.choice, servings });
-    go("cook");
-  };
+  // The servings the reader set on each recipe's page, for the visit: the cooking mode opens
+  // with them, as it opens with the choice the journal keeps — no word in either, so they follow
+  // the reader into the page of whatever language is read.
+  const [servingsBy, setServingsBy] = useState<Record<string, number>>({});
   const [query, setQuery] = useState("");
   // What the search keeps ticked: held here so the header's field can tick a filter and open
   // the Search screen on it, and so the filters survive a visit to a recipe. The allergies the
@@ -443,7 +443,7 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
   // One in the other language (the switcher's) changes the language, then goes to the page.
   const navigate = (route: Route, lang?: Lang) => {
     if (lang && langOf(i18n.language) !== lang) i18n.changeLanguage(lang);
-    if (route.screen === "recipe" || route.screen === "cook") openRecipe(route.id);
+    if (route.screen === "recipe" || route.screen === "cook") openRecipe(route.id, route.screen);
     else if (route.screen === "encyclopedia" && route.view) openEncyclopedia(route.view);
     else if (route.screen === "label") openLabel(route.id);
     else {
@@ -644,25 +644,25 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
     if (visits > 0) focusHeading(root.current);
   }, [screen, visits, recipeId, encyclopedia, labelId, i18n, i18n.language]);
 
-  const recipeDiets = dietsOf(prefs);
-
   // The cooking mode takes the whole window: no header, no footer, nothing but the recipe.
-  if (screen === "cook" && cook) {
+  if (screen === "cook") {
     return (
       <NavigateContext.Provider value={navigate}>
         <LinkProvider component={SiteLink}>
-          <JournalContext.Provider value={journalValue}>
-            <div ref={root} className={s.appRoot} lang={i18n.language}>
-              <CookingMode
-                recipeId={recipeId}
-                choice={cook.choice}
-                servings={cook.servings}
-                stamped={cooked.find((c) => c.id === recipeId)}
-                onStamp={() => stamp(recipeId)}
-                onExit={() => go("recipe")}
-              />
-            </div>
-          </JournalContext.Provider>
+          <SlugsProvider slugs={SLUGS}>
+            <JournalContext.Provider value={journalValue}>
+              <div ref={root} className={s.appRoot} lang={i18n.language}>
+                <CookScreen
+                  key={recipeId}
+                  id={recipeId}
+                  choice={choices[recipeId]}
+                  servings={servingsBy[recipeId]}
+                  stamped={cooked.find((c) => c.id === recipeId)}
+                  onStamp={() => stamp(recipeId)}
+                />
+              </div>
+            </JournalContext.Provider>
+          </SlugsProvider>
         </LinkProvider>
       </NavigateContext.Provider>
     );
@@ -743,20 +743,18 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
                   setAccount({ ...account, verified: true, journal });
                 }}
               />
-              {screen === "home" && <Home go={go} isCooked={isCooked} />}
+              {screen === "home" && <HomeScreen go={go} isCooked={isCooked} />}
               {screen === "recipe" && (
-                <Recipe
+                <RecipeScreen
                   key={recipeId}
-                  recipeId={recipeId}
+                  id={recipeId}
                   stamped={cooked.find((c) => c.id === recipeId)}
                   onStamp={() => stamp(recipeId)}
                   onAddToBasket={(items, servings, base) => fill(items, servings, base, recipeId)}
-                  onCook={openCook}
-                  diets={recipeDiets}
-                  allergies={prefs.allergies}
-                  servings={prefs.servings}
-                  storedChoice={choices[recipeId]}
+                  choice={choices[recipeId]}
                   onChoice={(c) => setChoice(recipeId, c)}
+                  servings={servingsBy[recipeId]}
+                  onServings={(n) => setServingsBy((by) => ({ ...by, [recipeId]: n }))}
                 />
               )}
               {screen === "map" && (

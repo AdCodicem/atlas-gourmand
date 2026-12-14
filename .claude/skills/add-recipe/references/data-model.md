@@ -1,21 +1,22 @@
 # What a recipe touches
 
-Every file and field, in the order to write them. Paths under `apps/storybook/src/site/` unless
-noted. **S** = structure (language-neutral, English keys), **T** = text (one module per language,
-`content/fr/…` then `content/en/…`, same keys, same array lengths). The phở family (`pho-bo` and its
-three declinations, `recipePages.ts` + `content/<lang>/recipePages.ts`) is the only family with
-pages today: read `phoBo` and `phoGa` whole before writing — they are the templates. Every other
+Every file and field, in the order to write them. Paths under `packages/site/src/content/` unless
+noted — the content is `@atlas-gourmand/site`'s, which the site and the mockup both draw. **S** =
+structure (language-neutral, English keys), **T** = text (one module per language, `fr/…` then
+`en/…`, same keys, same array lengths). The phở family (`pho-bo` and its three declinations,
+`recipePages.ts` + `<lang>/recipePages.ts`) is the only family with pages today: read `phoBo` and `phoGa` whole before writing — they are the templates. Every other
 card (`mrouzia-tagine`, `bun-cha`, `dam-toi`…) has no page and opens the phở bò's as an example.
 
-## 1. The card — `data.ts` › `recipeStructures` (S) + `content/<lang>/recipes.ts` › `recipes` (T)
+## 1. The card — `data.ts` › `recipeStructures` (S) + `<lang>/recipes.ts` › `recipes` (T)
 
 - S: `id` (canonical English, the dish's English name, kebab-case), `slugs: { fr, en }` (lowercase
   ASCII, **unique per language** — nothing checks it, `routeOf` takes the first), `lang?` (BCP 47
   of the title when it isn't French: `vi`, `es`, `ko-Latn`), `countryCode`, `regionId?` (exactly
   when the text has `region`), `ink` (visa ink), `stampShape` (`round rect oval hex triangle diamond
 octagon trapezoid postage banner` — a declination keeps the family's shape, takes its own ink),
-  `mother?` (declinations only, one level), `tags: [{ ink?, icon: tagSign(key) }]` (keys from
-  `FACET_SIGNS`, `z:<zone>`, `k:<CC>` or `SIGNS` — an unknown key throws at import), `facets`.
+  `mother?` (declinations only, one level), `tags: [{ ink?, sign: key }]` (plain data: the key of
+  its sign, from `FACET_SIGNS`, `z:<zone>`, `k:<CC>` or `SIGNS`, drawn by the screen with
+  `tagSign(key)` — an unknown key throws when the card is drawn), `facets`.
 - `facets` (entered by hand, never computed): `courses` (`starter main side soup salad dessert snack
 breakfast drink preparation` — `courses[0]` is the SEO category), `spirit` (`traditional revisited
 fusion family local express chef street festive`), `minutes: { total, active }`, `ease` 1–4,
@@ -25,7 +26,7 @@ fusion family local express chef street festive`), `minutes: { total, active }`,
   with the lines by hand), `spice` 0–3, `cooking` (`raw simmered baked grilled sauteed fried steamed
 boiled`), `seasons` (empty = all year), `occasions` (`weeknight comfort aperitif sharing picnic`),
   `ahead` (`better-next-day keeps freezes batch`). A value outside these lists is a new facet value:
-  union in `data.ts`, `searchStructures.values` (`searchModel.ts`), words in `content/<lang>/search.ts`,
+  union in `data.ts`, `searchStructures.values` (`searchModel.ts`), words in `<lang>/search.ts`,
   a sign in `FACET_SIGNS` — ask the user first (a new icon needs their pick).
 - Placement: the journal's recipes come before « Fictional recipes for the search »; **a mother
   before her declinations** (`familyOf` keeps the order); Home shows the first three non-declination
@@ -47,16 +48,16 @@ boiled`), `seasons` (empty = all year), `occasions` (`weeknight comfort aperitif
   continents, Explore), `regionCoords["CC|regionId"] = { lat, lon }` (the search map's pin),
   `placeStructures` (the map pin: `{ id, lat, lon, countryCode, regionId, ink?, photo? }`, real
   coordinates of the story's place, 4 decimals).
-- T `content/<lang>/places.ts`: `countries[CC]`, `regions["CC|regionId"]` (the reader's spelling:
+- T `<lang>/places.ts`: `countries[CC]`, `regions["CC|regionId"]` (the reader's spelling:
   « Viêt Nam », “Vietnam”, « Fès », “Fez”), `labels[placeId]` (the pin's label: the dish's title).
   Missing names throw.
 - A new country without an outline in `COUNTRY_OUTLINES` (`packages/ui/src/components/explore/outlines.ts`)
   gets no sign on its `k:CC` tag: offer to trace it (`packages/ui/scripts/trace-outline.mjs`, see
   CLAUDE.md « Icons ») — only with the user's yes.
-- Home's « 132 recettes · 24 pays » (`i18n/locales/<lang>/home.json`, `hero.stats`) is static text:
+- Home's « 132 recettes · 24 pays » (`packages/site/src/locales/<lang>/home.json`, `hero.stats`) is static text:
   leave it unless the user says otherwise.
 
-## 3. The page — `recipePages.ts` › `recipePageStructures` (S) + `content/<lang>/recipePages.ts` (T)
+## 3. The page — `recipePages.ts` › `recipePageStructures` (S) + `<lang>/recipePages.ts` (T)
 
 A mother (`RecipePageStructure`, written as a named constant then filed under its id — the key must
 equal `id`):
@@ -123,7 +124,7 @@ canned world sauces oils spices baking breakfast drinks wine frozen` — `world`
   `no-soy`, `no-sesame`, `no-nuts`, `no-peanut`, `no-celery`, `no-mustard`, `no-sulphites`,
   `no-alcohol`, `no-mushroom`, `no-coriander`, `no-offal`…). Forgetting it makes a diet profile
   accept the recipe.
-- T `content/<lang>/pantry.ts`: `{ name, plural?, densityNote?, measures?: { [id]: { label: [one,
+- T `<lang>/pantry.ts`: `{ name, plural?, densityNote?, measures?: { [id]: { label: [one,
 other], name?, note? } } }` — the catalog's name, singular, lowercase; `plural` only where the
   grammar's rule over-agrees (« piments oiseau »). English has `plural`/`densityNote` exactly where
   French has them.
@@ -133,28 +134,31 @@ other], name?, note? } } }` — the catalog's name, singular, lowercase; `plural
 A pantry entry for its ref (aisle where the finished thing would be shelved) and its words; its ref
 in `BREAKERS` for whatever its batch breaks; `preparationStructures` (S): `{ ref, recipe, batch: {
 items: [{ ref, qty, unit? }], yield?: { qty, unit } } }` (every item a pantry ref); its words in
-`content/<lang>/preparations.ts`: `{ the, vessel, rest?, keeps }` (« le dấm tỏi », « un bocal »,
+`<lang>/preparations.ts`: `{ the, vessel, rest?, keeps }` (« le dấm tỏi », « un bocal »,
 « trois jours de repos », « un mois au frais, bocal fermé »); and **its recipe card**
-(`id` = `recipe`, `courses: ["preparation"]`, `tags: [{ icon: tagSign("course:preparation") }]`).
+(`id` = `recipe`, `courses: ["preparation"]`, `tags: [{ sign: "course:preparation" }]`).
 A page for it is optional (`dam-toi` has none). A recipe then cites it as a line
 (`{ ref, qty, unit, optional? }`), a « [[ref|…]] » mark in a step and the ref in `cook.uses`.
 
 ## 7. Tests to expect
 
 - `content.test.ts`: every English path exists; `snapshot.test.ts`: update on purpose —
-  `pnpm --filter atlas-gourmand-storybook exec vitest run --project content -u` — after reading the
-  diff (only the new recipe's entries should appear).
+  `pnpm --filter @atlas-gourmand/site exec vitest run -u` — after reading the diff (only the new
+  recipe's entries should appear).
+- `slices.test.ts` (`packages/site/src/slices/`): every recipe with a page builds a slice that
+  survives a JSON round trip — no function, no React node in the content; it asserts the phở
+  family's order exactly — a new phở declination updates that test.
 - `recipePages.test.ts`: fr/en/pseudo structures alike, rewrites keyed by marks; `familyOf("pho-cuon")`
   is asserted exactly — a new phở declination updates that test.
-- `journal.test.ts`: the demo journal's « whole-family » progress (`{ n: 3, of: 4 }`) changes with a
+- `journal.test.ts` (`apps/storybook/src/site/`): the demo journal's « whole-family » progress (`{ n: 3, of: 4 }`) changes with a
   new phở declination or a better-stamped family.
 - `pnpm test:stories` (`static-pseudo`): a word shown that isn't in the content or the catalogs fails.
 
 ## 8. Known traps of the first page outside the phở family
 
-- The cooking mode's end note is phở's (`i18n/locales/<lang>/cook.json` › `end.note`: « Le phở est
+- The cooking mode's end note is phở's (`packages/site/src/locales/<lang>/cook.json` › `end.note`: « Le phở est
   servi… »): make it the dish's (interpolate the page's title, both languages) the first time.
-- The whole-family label's brief and `leadsTo` hard-code the phở (`labels.ts`, `LabelsPage.tsx`):
+- The whole-family label's brief and `leadsTo` hard-code the phở (the mockup's `apps/storybook/src/site/labels.ts`, `LabelsPage.tsx`):
   a new family of declinations should be considered there.
-- `searchSuggest.ts` hard-codes `lang: "vi"` for `k:VN` only: a place suggestion in another script
+- The mockup's `searchSuggest.ts` hard-codes `lang: "vi"` for `k:VN` only: a place suggestion in another script
   needs its language.

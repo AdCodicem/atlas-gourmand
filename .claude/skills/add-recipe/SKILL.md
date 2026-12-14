@@ -15,9 +15,9 @@ same keys). Before anything, read CLAUDE.md (« Ingredient model », « Choices 
   invariants, the tests, the traps;
 - [references/voice.md](references/voice.md) — the journal's voice in both languages;
 - [references/draft.md](references/draft.md) — the draft's template;
-- the templates in code: `phoBo` and `phoGa` in `apps/storybook/src/site/recipePages.ts`, their
-  words in `content/fr/recipePages.ts` and `content/en/recipePages.ts`, the `pho-bo` card in
-  `data.ts` and `content/<lang>/recipes.ts`.
+- the templates in code: `phoBo` and `phoGa` in `packages/site/src/content/recipePages.ts`, their
+  words in `fr/recipePages.ts` and `en/recipePages.ts` beside it, the `pho-bo` card in `data.ts`
+  and `<lang>/recipes.ts`.
 
 ## 1. What are we making?
 
@@ -93,7 +93,7 @@ draft until it is validated; nothing is written in the repo before that.
 
 - `pnpm typecheck`, `pnpm lint`, `pnpm test` — the content snapshot fails by design: read its diff
   (only the new entries), then update it
-  (`pnpm --filter atlas-gourmand-storybook exec vitest run --project content -u`).
+  (`pnpm --filter @atlas-gourmand/site exec vitest run -u`).
 - `pnpm test:stories` (headless; the pseudo-locale catches a word left out of the content).
 - In Storybook (`preview_start` with `storybook`), « Site/Mockup »: the card in the search (its
   facets, its count), the page in French and in English (the toolbar's Locale), the portions at 2

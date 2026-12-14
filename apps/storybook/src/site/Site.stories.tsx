@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { App } from "./App";
 import type { AuthState } from "./auth";
-import { contentOf } from "./content";
+import { contentOf } from "@atlas-gourmand/site/content";
 import { demoAuthState } from "./demoAccount";
 
 /**

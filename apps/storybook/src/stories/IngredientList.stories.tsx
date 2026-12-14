@@ -5,7 +5,7 @@ import {
   DEMO_INGREDIENT_GROUPS,
   DEMO_PANTRY,
 } from "@atlas-gourmand/ui";
-import { optionSign } from "../site/facetIcons";
+import { optionSign } from "@atlas-gourmand/site";
 
 const meta: Meta<typeof IngredientList> = {
   title: "Recipe/IngredientList",
