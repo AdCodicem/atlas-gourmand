@@ -3,6 +3,7 @@ import {
   defaultChoice,
   grammarOf,
   ingredientLines,
+  itemListJsonLd,
   recipeJsonLd,
   shownNativeName,
   websiteJsonLd,
@@ -94,14 +95,25 @@ export function recipeStructuredData(
   ];
 }
 
-/** The home page's: the site itself, described in the page's language. */
+/**
+ * The home page's: the site itself, described in the page's language, and the recipes it lists
+ * (« Dernières escales »), each at its own page.
+ */
 export function homeStructuredData(data: HomeData, at: SiteAddresses): JsonLd[] {
+  const site = websiteJsonLd({
+    name: "Atlas Gourmand",
+    url: at.absolute(at.hrefOf({ screen: "home" }, data.lang)),
+    inLanguage: data.lang,
+    description: data.description,
+  });
+  if (data.latest.length === 0) return [site];
   return [
-    websiteJsonLd({
-      name: "Atlas Gourmand",
-      url: at.absolute(at.hrefOf({ screen: "home" }, data.lang)),
-      inLanguage: data.lang,
-      description: data.description,
-    }),
+    site,
+    itemListJsonLd(
+      data.latest.map((r) => ({
+        url: at.absolute(at.hrefOf({ screen: "recipe", id: r.id }, data.lang)),
+        name: r.title,
+      })),
+    ),
   ];
 }

@@ -93,6 +93,26 @@ describe("the home page's slice", () => {
     expect(latest.map((r) => r.id)).toEqual(all.filter(published).slice(0, 3));
   });
 
+  it("orders its list newest first, as the published list says", () => {
+    const newest = ["som-tam", "pho-cuon", "pho-chay", "pho-ga", "pho-bo"];
+    const published = (id: string) => newest.includes(id);
+    const { latest } = homeData("fr", { published, newest, latest: 6 });
+    // The phở's declinations stand behind their mother.
+    expect(latest.map((r) => r.id)).toEqual(["som-tam", "pho-bo"]);
+  });
+
+  it("counts its figures from the recipes it shows, declinations included", () => {
+    const published = (id: string) => ["som-tam", "pho-bo", "pho-ga"].includes(id);
+    expect(homeData("fr", { published }).figures).toEqual({
+      recipes: 3,
+      countries: 2,
+      continents: 1,
+    });
+    const all = homeData("en").figures;
+    expect(all.continents).toBe(5);
+    expect(all.countries).toBeGreaterThan(10);
+  });
+
   it("stamps two places in the reader's words, printed in their own", () => {
     const [vn, mx] = homeData("en").stamps;
     expect(vn).toMatchObject({ countryCode: "VN", country: "Vietnam" });

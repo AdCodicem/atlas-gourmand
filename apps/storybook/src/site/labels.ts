@@ -1,6 +1,7 @@
 import { type ImageSource, type Lang, type StampInk, type WorldZone } from "@atlas-gourmand/ui";
 import {
   countryZone,
+  ZONE_CONTINENT,
   ingredientSheetStructures,
   recipePageStructures,
   recipeStructures,
@@ -243,22 +244,6 @@ export const labelOf = (id: string) => labelStructures.find((l) => l.id === id);
 
 /* ===== What the rules read ================================================== */
 
-/** The five inhabited continents, read from the culinary zones (`WORLD_ZONES`). */
-const ZONE_CONTINENT: Record<WorldZone, string> = {
-  "southeast-asia": "asia",
-  "east-asia": "asia",
-  "south-asia": "asia",
-  "central-asia": "asia",
-  "middle-east": "asia",
-  maghreb: "africa",
-  africa: "africa",
-  "north-america": "americas",
-  "central-america": "americas",
-  caribbean: "americas",
-  "south-america": "americas",
-  europe: "europe",
-  oceania: "oceania",
-};
 const CONTINENTS = 5;
 
 /**

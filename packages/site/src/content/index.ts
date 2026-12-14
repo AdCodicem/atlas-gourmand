@@ -30,3 +30,4 @@ export * from "../slices/recipe";
 export * from "../slices/home";
 export * from "../slices/trail";
 export * from "../slices/structuredData";
+export * from "../slices/scripts";

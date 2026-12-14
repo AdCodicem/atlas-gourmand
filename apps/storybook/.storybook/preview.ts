@@ -11,6 +11,8 @@ import {
 } from "@atlas-gourmand/ui";
 import { createSiteI18n } from "../src/i18n";
 import "@atlas-gourmand/tokens/index.css";
+// Every other script's face: a story may write any of them (the site links them page by page).
+import "@atlas-gourmand/tokens/scripts.css";
 // World country silhouettes: any country without a drawn motif gets its map.
 import "@atlas-gourmand/ui/country-maps";
 // World map borders: without them, AtlasMap and Waypoint only have the grid.

@@ -1,0 +1,3 @@
+/* Arabic — a joined script, never letter-spaced: the Noto of the script, self-hosted from Fontsource (SIL OFL 1.1). Its own stylesheet,
+   linked only by a page that writes the script — never part of the one every page waits for. */
+@import "@fontsource-variable/noto-sans-arabic/wght.css";

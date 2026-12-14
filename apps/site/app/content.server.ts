@@ -1,8 +1,13 @@
 import type { JsonLd } from "@atlas-gourmand/ui";
 import {
   CONTENT_SLUGS,
+  homeData,
+  homeStructuredData,
   recipeData,
   recipeStructuredData,
+  scriptsOf,
+  type HomeData,
+  type Script,
   type RecipeData,
 } from "@atlas-gourmand/site/content";
 import { hrefOf, type Lang, type Slugged, type SlugTable } from "@atlas-gourmand/site/paths";
@@ -35,6 +40,33 @@ export function publishedSlugs(): SlugTable {
   return (published = { recipe });
 }
 
+/** How many recipes the home's « Dernières escales » shows at most. */
+const LATEST = 6;
+
+/** The home page, as its loader hands it: its slice and its structured data. */
+export interface HomePageData {
+  /** What the page shows, in its language — its figures and its list the published recipes */
+  data: HomeData;
+  /** The `WebSite`, and the `ItemList` of the recipes it lists */
+  jsonLd: JsonLd[];
+  /** The other scripts it writes, whose faces it links (#62) */
+  scripts: Script[];
+}
+
+/**
+ * The home page in a language: its figures counted from the published recipes, « Dernières
+ * escales » the published ones that aren't declinations, newest first (`published.ts`'s order).
+ */
+export function homePage(lang: Lang): HomePageData {
+  const slugs = publishedSlugs();
+  const data = homeData(lang, { published: isPublished, newest: PUBLISHED, latest: LATEST });
+  const jsonLd = homeStructuredData(data, {
+    absolute: (path) => `${SITE_URL}${path}`,
+    hrefOf: (route, l) => hrefOf(route, l, slugs),
+  });
+  return { data, jsonLd, scripts: scriptsOf(data) };
+}
+
 /** A recipe's page, as its loader hands it: the recipe, its slice, its structured data. */
 export interface RecipePageData {
   id: string;
@@ -42,6 +74,8 @@ export interface RecipePageData {
   data: RecipeData;
   /** Its `Recipe` — the journal's recipe as written — and its trail's `BreadcrumbList` */
   jsonLd: JsonLd[];
+  /** The other scripts it writes — a native name, a stamp —, whose faces it links (#62) */
+  scripts: Script[];
 }
 
 /**
@@ -57,5 +91,5 @@ export function recipePage(lang: Lang, slug: string | undefined): RecipePageData
     absolute: (path) => `${SITE_URL}${path}`,
     hrefOf: (route, l) => hrefOf(route, l, slugs),
   });
-  return { id, data, jsonLd };
+  return { id, data, jsonLd, scripts: scriptsOf(data) };
 }

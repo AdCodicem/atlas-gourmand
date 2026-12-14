@@ -442,6 +442,46 @@ describe("a recipe", () => {
     await page.context().close();
   });
 
+  it("is marked cooked on the home once its stamp is struck", async () => {
+    const { page, problems } = await open("/fr");
+    const card = page.locator('main a[href="/fr/recettes/pho-bo"]');
+    expect(await card.innerText()).not.toContain("fait !");
+    await card.click();
+    await page.waitForURL(`${origin}/fr/recettes/pho-bo`);
+    await page.getByRole("button", { name: "Tamponner mon carnet" }).click();
+    await page.getByRole("link", { name: "Atlas Gourmand" }).first().click();
+    await page.waitForURL(`${origin}/fr`);
+    await expect.poll(() => card.innerText()).toContain("fait !");
+    await page.reload({ waitUntil: "networkidle" });
+    await settled(page);
+    await expect.poll(() => card.innerText()).toContain("fait !");
+    expect(problems).toEqual([]);
+    await page.context().close();
+  });
+
+  it("draws its own script with that script's face, opened or reached (#62)", async () => {
+    /** Whether a face of this family has been loaded for the page's text. */
+    const loaded = (page: Page, family: string) =>
+      page.evaluate(
+        (f) =>
+          [...document.fonts].some((face) => face.family.includes(f) && face.status === "loaded"),
+        family,
+      );
+    const opened = await open("/fr/recettes/som-tam");
+    await expect.poll(() => loaded(opened.page, "Noto Sans Thai")).toBe(true);
+    expect(opened.problems).toEqual([]);
+    await opened.page.context().close();
+    // Reached by a client navigation from a page that writes no Thai: the home, which names the
+    // som tam in its own script under its card, brings its stylesheet along.
+    const { page, problems } = await open("/fr/mentions-legales");
+    expect(await loaded(page, "Noto Sans Thai")).toBe(false);
+    await page.getByRole("link", { name: "Atlas Gourmand" }).first().click();
+    await page.waitForURL(`${origin}/fr`);
+    await expect.poll(() => loaded(page, "Noto Sans Thai")).toBe(true);
+    expect(problems).toEqual([]);
+    await page.context().close();
+  });
+
   it("has no address while it isn't published", async () => {
     const { page, status } = await open("/fr/recettes/tajine-mrouzia");
     expect(status).toBe(404);

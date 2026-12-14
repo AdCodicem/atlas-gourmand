@@ -1,4 +1,4 @@
-import { recipeCatalogs, siteCatalogs } from "@atlas-gourmand/site/catalogs";
+import { homeCatalogs, recipeCatalogs, siteCatalogs } from "@atlas-gourmand/site/catalogs";
 import { LANGS, langOfPath, type Lang } from "@atlas-gourmand/site/paths";
 import { uiResources } from "@atlas-gourmand/ui/catalogs";
 import type { Words } from "./i18n";
@@ -39,3 +39,6 @@ export const legalCatalogs: Readonly<Record<Lang, typeof frLegal>> = { fr: frLeg
 
 /** A recipe page's own words (the `recipe` namespace), which only the recipes' pages carry. */
 export const recipeWords = (lang: Lang) => ({ recipe: recipeCatalogs[lang] });
+
+/** The home's own words (the `home` namespace), which only the home carries. */
+export const homeWords = (lang: Lang) => ({ home: homeCatalogs[lang] });
