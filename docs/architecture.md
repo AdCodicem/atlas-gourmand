@@ -6,7 +6,7 @@ later the content. The site (`apps/site`) is static HTML; it calls the backend t
 > **In transition.** This page describes the code as it is, which still follows ADR 0003: an
 > external OIDC provider (Keycloak in development), a BFF that keeps the tokens, PostgreSQL.
 > ADR 0005 (ASP.NET Core Identity, the API on `api.atlas-gourmand.fr`) and ADR 0007 (Azure SQL)
-> replace them; the milestone that moves the code is still to be named (#14).
+> replace them; M06 moves the code and brings the backend online (`docs/roadmap.md`).
 
 ```mermaid
 flowchart LR

@@ -11,8 +11,8 @@ flowchart LR
   subgraph rg["rg-atlas-gourmand (Azure)"]
     zone["Azure DNS zone<br/>atlas-gourmand.fr"]
     swa["Static web app<br/>stapp-atlas-gourmand · Free plan<br/>prerendered site, one page per address"]
-    api["API and BFF<br/>(planned, M02)"]
-    sql[("Azure SQL<br/>(planned, ADR 0007)")]
+    api["API<br/>(planned, M06)"]
+    sql[("Azure SQL<br/>(planned, M06, ADR 0007)")]
   end
   ovh["OVH MX Plan<br/>mail"]
   google["Google, Apple<br/>external sign-in"]

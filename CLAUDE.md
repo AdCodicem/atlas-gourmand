@@ -9,7 +9,7 @@ The monorepo of "Atlas Gourmand," a fictional world-cuisine recipe site (content
 1. **As internal workspace packages** — `@atlas-gourmand/tokens` (CSS custom properties) and `@atlas-gourmand/ui` (React components), both `private`, unversioned and unbuilt: the site that uses them lives in this monorepo (`apps/site`) and depends on them as `workspace:*`, its own bundler compiling their sources. No npm, no registry, no changesets.
 2. **As a Claude Code skill** (see `SKILL.md`) — invoked to generate on-brand HTML mocks or production React code for Atlas Gourmand.
 
-The site (`apps/site`) is React Router 8, every address prerendered to static HTML (ADR 0002), drawing its frame, its addresses and its shared words from `@atlas-gourmand/site` (`packages/site`), which the Storybook mockup draws from too (ADR 0008); the backend (`AtlasGourmand.slnx`, `src/`, `tests/`) is .NET 11 behind a BFF (ADR 0003, `docs/architecture.md`) — moving to ASP.NET Core Identity and Azure SQL (ADRs 0005 and 0007, #14). The work is planned in `docs/roadmap.md`.
+The site (`apps/site`) is React Router 8, every address prerendered to static HTML (ADR 0002), drawing its frame, its addresses and its shared words from `@atlas-gourmand/site` (`packages/site`), which the Storybook mockup draws from too (ADR 0008); the backend (`AtlasGourmand.slnx`, `src/`, `tests/`) is .NET 11 behind a BFF (ADR 0003, `docs/architecture.md`) — moving to ASP.NET Core Identity and Azure SQL in M06 (ADRs 0005 and 0007). The work is planned in `docs/roadmap.md`.
 
 Read `readme.md` first — it's the authoritative brand/design spec (colors, type, motion, content voice).
 
