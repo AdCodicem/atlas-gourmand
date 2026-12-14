@@ -37,6 +37,7 @@ describe("the content security policy of a page", () => {
     const page = withPolicy(PAGE);
     const meta = page.indexOf('<meta http-equiv="Content-Security-Policy"');
     expect(meta).toBe(page.indexOf("/>") + 2);
+    // nosemgrep: javascript.lang.security.audit.unknown-value-with-script-tag.unknown-value-with-script-tag -- a test reading its own fixture, nothing rendered.
     expect(meta).toBeLessThan(page.indexOf("<script"));
     expect(page.replace(/<meta http-equiv="Content-Security-Policy" content="[^"]*"\/>/, "")).toBe(
       PAGE,
