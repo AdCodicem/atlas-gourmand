@@ -2,8 +2,6 @@ import type { CSSProperties, ElementType } from "react";
 import { Link } from "../core/link";
 import styles from "./Waypoint.module.css";
 import {
-  cameraOf,
-  fitBox,
   foldVars,
   INK_CLASS,
   MapCanvas,
@@ -14,8 +12,9 @@ import {
   type MapInk,
   type MapWear,
 } from "../map/sheet";
-import { countryLabel, worldMap } from "../map/geo";
-import { boxOfPoints, formatCoords, padBox, project, WORLD_VIEW } from "../map/projection";
+import { countryLabel, worldMap, type WorldCountry } from "../map/geo";
+import { formatCoords } from "../map/projection";
+import { WAYPOINT_RATIO, waypointCamera } from "./waypointFrame";
 import { useUiTranslation } from "../../i18n/i18n";
 
 /** Framing of the vignette. */
@@ -31,7 +30,9 @@ export type WaypointFrame = "region" | "country";
  * recipe page.
  *
  * It shares its sheet, its fold and its pin with `AtlasMap`: it's the same
- * paper, seen up close.
+ * paper, seen up close. It draws the countries its frame shows, each one whole
+ * — those `@atlas-gourmand/ui/world-map` registers, or the few a page carries
+ * (`outlines`, from that entry's `waypointOutlines`).
  * @startingPoint section="Recipe" subtitle="A recipe's place: map vignette, pin and coordinates" viewport="420x420"
  */
 export interface WaypointProps {
@@ -69,6 +70,16 @@ export interface WaypointProps {
   /** Vignette aspect, width / height — default 1.6 */
   ratio?: number;
   /**
+   * The countries' outlines it draws, by ISO2 code — what `waypointOutlines` (from
+   * `@atlas-gourmand/ui/world-map`) returns for the same `countryCode`, `lat`, `lon`, `frame` and
+   * `ratio`: plain data, which a page's loader computes and carries, so its script imports no
+   * map. Given, the waypoint reads nothing of the registry for its geography and draws as it would
+   * from the whole world's; absent, it draws the outlines the `world-map` entry registers, and
+   * only the atlas grid without them. Pass `country` with it: the dataset's French names come
+   * with the registry.
+   */
+  outlines?: Readonly<Record<string, WorldCountry>>;
+  /**
    * A stable id the waypoint's randomness grows from — the recipe's id. Given, it is the only input
    * of the folds, the crumple and the pin's lean, so the vignette is the same in every language
    * (and the pin leans as the recipe's own does on `AtlasMap`); without it they derive from the
@@ -97,32 +108,24 @@ export function Waypoint({
   onClick,
   href,
   wear = true,
-  ratio = 1.6,
+  ratio = WAYPOINT_RATIO,
+  outlines,
   seed,
   className,
   style,
 }: WaypointProps) {
   const { t, locale } = useUiTranslation();
   const eyebrow = eyebrowProp ?? t("waypoint.eyebrow");
-  const at = project(lon, lat);
-  const cc = countryCode.toLowerCase();
-  const geo = worldMap()[cc];
+  // The country frames the place: from the outlines the page carries, or the registry's.
+  const { cc, geo, at, camera } = waypointCamera(
+    { countryCode, lat, lon, frame, ratio },
+    outlines ?? worldMap(),
+  );
   // The journal's spelling wins over the dataset's.
   const country = countryProp ?? countryLabel(countryCode, locale);
   // Without a seed, the place and the country as written seed the paper and the pin.
   const paper = seed ?? `${place} ${country}`;
   const lean = angle ?? pinAngle(seed ?? `${place}${country}`);
-
-  /* Framing: the whole country, or a window around the place wide enough for
-     the coastline to keep the detail that was kept of it. */
-  const span = Math.max(6, (geo?.b[2] ?? 20) * 0.45);
-  const camera = cameraOf(
-    fitBox(WORLD_VIEW, ratio),
-    fitBox(
-      frame === "country" && geo ? padBox(geo.b, 0.16) : padBox(boxOfPoints([at], span), 0.3),
-      ratio,
-    ),
-  );
   const [x, y] = camera.toSheet(at);
 
   const Root: ElementType = href ? Link : onClick ? "button" : "div";
@@ -145,11 +148,14 @@ export function Waypoint({
           className={`${sheetStyles.sheet} ${styles.sheet}`}
           style={{ aspectRatio: String(ratio) }}
         >
+          {/* Still: the page carries the few countries the vignette shows, not the world's. */}
           <MapCanvas
             camera={camera}
+            outlines={outlines}
             visited={geo ? new Set([cc]) : undefined}
             focus={geo ? cc : undefined}
             tint={ink ?? "red"}
+            still
           />
           {/* The paper first — the pin is planted on top of it, not under it. */}
           <Wear level={wear} seed={paper} />

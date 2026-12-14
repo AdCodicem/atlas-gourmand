@@ -23,6 +23,7 @@ import {
   type Ingredient,
   type IngredientChoice,
   type PeekSheet,
+  type WorldCountry,
 } from "@atlas-gourmand/ui";
 import {
   IconChefHat,
@@ -101,6 +102,12 @@ export interface RecipeProps {
   ovenWords?: OvenWords;
   /** The map's page: the waypoint leads there */
   mapHref?: string;
+  /**
+   * The outlines the waypoint draws (`waypointOutlines` for the card's country and the page's
+   * place, from `@atlas-gourmand/ui/world-map`), carried by the page — absent, the registry's,
+   * which that entry fills on import
+   */
+  outlines?: Readonly<Record<string, WorldCountry>>;
   /** The converter's page: an aside under the backpack leads there */
   converterHref?: string;
   /** The ribbon that keeps the recipe among the favorites */
@@ -126,6 +133,7 @@ export function Recipe({
   peeks,
   ovenWords,
   mapHref,
+  outlines,
   converterHref,
   favorite,
   onAddToBasket,
@@ -343,7 +351,10 @@ export function Recipe({
             </div>
           )}
           {/* The waypoint extends the story: you've just read where, the map
-              shows it — and, where there is one, opens it full size. */}
+              shows it — and, where there is one, opens it full size. Its
+              framing is the default one, which the site's loader picks the
+              outlines for (`waypointOutlines`): a `frame` or a `ratio` given
+              here goes there too, or a country goes missing. */}
           <Waypoint
             className={s.recipeWaypoint}
             place={page.place.label}
@@ -354,6 +365,7 @@ export function Recipe({
             ink={card.ink}
             note={page.place.note}
             href={mapHref}
+            outlines={outlines}
             seed={card.id}
           />
         </div>

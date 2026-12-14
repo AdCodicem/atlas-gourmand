@@ -75,7 +75,7 @@ export function RangeMap({
         className={`${sheetStyles.sheet} ${styles.sheet}`}
         style={{ aspectRatio: String(ratio), ...foldVars(paper) }}
       >
-        <MapCanvas camera={camera} areas={areas} />
+        <MapCanvas camera={camera} areas={areas} still />
         <Wear level={wear} seed={paper} />
       </div>
       {legend && areas.length > 0 && (

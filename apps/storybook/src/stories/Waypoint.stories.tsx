@@ -15,7 +15,12 @@ const meta: Meta<typeof Waypoint> = {
           '"where does this come from". Clickable (`onClick` or `href`), it opens `AtlasMap` at the same spot — that\'s its normal use.\n\n' +
           "**The same map as the world map**: sheet, eight-panel fold, light crumple and pushpin are shared with `AtlasMap` " +
           "(`map/sheet.module.css`), the way Input and Select share `field.module.css`. The geography therefore also comes from " +
-          "`@atlas-gourmand/ui/world-map`; without that import, the vignette shows the grid and the pin stays accurate. The country takes the pin's ink (`ink`) there, not its own: the vignette shows only one place, it doesn't need to situate it in a colored atlas. " +
+          "`@atlas-gourmand/ui/world-map`; without that import, the vignette shows the grid and the pin stays accurate. " +
+          "It draws only the countries across its frame's width, each one whole and from top to bottom — its reading can stretch it taller —: " +
+          "a recipe page carries a dozen outlines, not the world's 229. A page can carry those alone and import no map: " +
+          "`waypointOutlines` (from `@atlas-gourmand/ui/world-map`, where the page is built) picks the ones a waypoint with the same " +
+          "`countryCode`, `lat`, `lon`, `frame` and `ratio` draws — plain data — and `outlines` hands them over; the vignette then draws " +
+          "exactly what it draws from the registry (the site's recipe pages; these stories read the registry). The country takes the pin's ink (`ink`) there, not its own: the vignette shows only one place, it doesn't need to situate it in a colored atlas. " +
           "Paper and pushpin fall under the same rule as on the world map — the photoreal material of an object pasted into the journal, never a UI surface — " +
           "and the paper's wear likewise fades out under `prefers-contrast: more`.\n\n" +
           '**Framing**: `frame="region"` (default) opens a window around the place, wide enough for the coastline ' +

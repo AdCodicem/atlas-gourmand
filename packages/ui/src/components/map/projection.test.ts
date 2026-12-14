@@ -11,7 +11,7 @@ import {
   WORLD_VIEW,
   WORLD_W,
 } from "./projection";
-import { lookupCountry, registerWorldMap } from "./geo";
+import { lookupCountry, outlineSpans, registerWorldMap } from "./geo";
 import { WORLD_COUNTRIES } from "../../world-map";
 
 registerWorldMap(WORLD_COUNTRIES);
@@ -173,6 +173,32 @@ describe("countries straddling the antimeridian", () => {
       .map((p) => fj!.x + p[0] * fj!.k);
     expect(Math.min(...xs)).toBeLessThan(30);
     expect(Math.max(...xs)).toBeGreaterThan(WORLD_W - 30);
+  });
+});
+
+/*
+ * A still frame culls the countries by how far their rings reach across (`outlineSpans`, read
+ * from the path with a scanner of its own): checked here against the rings as this file decodes
+ * them, for every country of the dataset.
+ */
+describe("outlineSpans", () => {
+  it("reads how far each ring reaches across, as its path draws it", () => {
+    for (const [cc, c] of Object.entries(WORLD_COUNTRIES)) {
+      const expected = ringsOf(c.d).flatMap((r) => {
+        const xs = r.map((p) => c.x + p[0] * c.k);
+        return [Math.min(...xs), Math.max(...xs)];
+      });
+      const spans = outlineSpans(c);
+      expect(spans, cc).toHaveLength(expected.length);
+      spans.forEach((x, i) => expect(x, cc).toBeCloseTo(expected[i], 9));
+    }
+  });
+
+  it("gives Fiji the two edges of the map, never the width between them", () => {
+    const spans = outlineSpans(lookupCountry("Fidji")!);
+    for (let i = 0; i < spans.length; i += 2) {
+      expect(spans[i + 1] < 30 || spans[i] > WORLD_W - 30).toBe(true);
+    }
   });
 });
 

@@ -55,6 +55,15 @@ describe("RangeMap", () => {
     expect(container.querySelector("feGaussianBlur")).not.toBeNull();
   });
 
+  it("draws the countries across its frame, all of them on the world's", () => {
+    const countries = (c: HTMLElement) => c.querySelectorAll("svg > g > path[transform]").length;
+    const total = Object.keys(WORLD_COUNTRIES).length;
+    const grown = render(<RangeMap areas={CULANTRO.slice(1)} />).container;
+    expect(countries(grown)).toBeGreaterThan(0);
+    expect(countries(grown)).toBeLessThan(total / 3);
+    expect(countries(render(<RangeMap areas={CULANTRO} frame="world" />).container)).toBe(total);
+  });
+
   it("can leave the legend out", () => {
     render(<RangeMap areas={CULANTRO} legend={false} />);
     expect(screen.queryByText("Cultivée : Asie du Sud-Est")).not.toBeInTheDocument();

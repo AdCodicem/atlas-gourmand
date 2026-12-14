@@ -37,6 +37,12 @@
   transition: transform var(--duration-base) var(--ease-out);
 }
 
+/* A still frame draws only the countries it shows (`MapCanvas`'s `still`): sliding to a new one
+   would carry blank sea where the old frame's countries were. It cuts. */
+.cam.still {
+  transition: none;
+}
+
 /* Meridians and parallels — the atlas grid, over the landmasses: under them
    it would stop at every coastline. Thin dashed line, pale enough for the
    borders to read through it. */

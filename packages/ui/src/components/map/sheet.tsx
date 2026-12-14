@@ -1,7 +1,8 @@
 import { useId, useMemo, type CSSProperties, type ReactNode } from "react";
 import styles from "./sheet.module.css";
-import { hasWorldMap, worldMap } from "./geo";
-import { cardinals, latAtY, lonAtX, project, type Box } from "./projection";
+import { worldMap, type WorldCountry } from "./geo";
+import { countriesInView, type Camera } from "./camera";
+import { cardinals, latAtY, lonAtX, project } from "./projection";
 import { CrumpleFilter, type CrumpleSettings } from "../core/crumple";
 import { hashStr, jitter, seededRandom } from "../../seed";
 import { useUiTranslation } from "../../i18n/i18n";
@@ -35,6 +36,9 @@ export const INK_CLASS: Record<MapInk, string> = {
 };
 
 export const sheetStyles = styles;
+
+// The camera is pure (`camera.ts`): what a vignette frames is worked out where nothing is drawn.
+export { cameraOf, countriesInView, fitBox, type Camera } from "./camera";
 
 /**
  * Inks fit to tint a country: all nine, minus charcoal. It is the only one
@@ -121,44 +125,6 @@ function graticule(camera: Camera) {
   return { meridians, parallels, north };
 }
 
-/** Widens a frame to the display aspect ratio, never cropping it. */
-export function fitBox(b: Box, ratio: number): Box {
-  const [x, y, w, h] = b;
-  if (w / h > ratio) {
-    const nh = w / ratio;
-    return [x, y - (nh - h) / 2, w, nh];
-  }
-  const nw = h * ratio;
-  return [x - (nw - w) / 2, y, nw, h];
-}
-
-export interface Camera {
-  /** Fixed frame of the `viewBox` — the whole world, at the sheet's aspect ratio */
-  viewBox: Box;
-  scale: number;
-  tx: number;
-  ty: number;
-  /** World space → percentages of the sheet */
-  toSheet(pt: readonly [number, number]): [number, number];
-}
-
-/** The translation that brings `frame` to the center of `viewBox`. */
-export function cameraOf(viewBox: Box, frame: Box): Camera {
-  const scale = viewBox[2] / frame[2];
-  const tx = viewBox[0] + viewBox[2] / 2 - scale * (frame[0] + frame[2] / 2);
-  const ty = viewBox[1] + viewBox[3] / 2 - scale * (frame[1] + frame[3] / 2);
-  return {
-    viewBox,
-    scale,
-    tx,
-    ty,
-    toSheet: ([x, y]) => [
-      ((x * scale + tx - viewBox[0]) / viewBox[2]) * 100,
-      ((y * scale + ty - viewBox[1]) / viewBox[3]) * 100,
-    ],
-  };
-}
-
 /* ===== Areas ============================================================== */
 
 /**
@@ -214,6 +180,8 @@ export function MapCanvas({
   tint,
   degrees,
   areas,
+  still,
+  outlines,
   onCountry,
 }: {
   camera: Camera;
@@ -229,12 +197,22 @@ export function MapCanvas({
   degrees?: number;
   /** Without it, countries don't react to clicks */
   onCountry?: (code: string) => void;
+  /**
+   * A frame that never moves — a vignette, a range: only the countries it can show are drawn
+   * (`countriesInView`), a page carrying a handful of outlines rather than the world's, and a
+   * new frame is cut to rather than slid to, which would bring countries it doesn't draw across
+   * the sheet. Never on a map whose camera travels.
+   */
+  still?: boolean;
+  /** The countries to draw, by ISO2 code — the registry's (`@atlas-gourmand/ui/world-map`) when absent */
+  outlines?: Readonly<Record<string, WorldCountry>>;
 }) {
   const { viewBox, scale, tx, ty } = camera;
   // The graduations write the reading language's letters: 30°O in French, 30°W in English.
   const { locale } = useUiTranslation();
   const card = useMemo(() => cardinals(locale), [locale]);
-  const countries = hasWorldMap() ? Object.entries(worldMap()) : [];
+  const world = outlines ?? worldMap();
+  const countries = still ? countriesInView(camera, world) : Object.entries(world);
   const grid = useMemo(() => graticule(camera), [camera]);
   const toVB = (pt: readonly [number, number]) => [pt[0] * scale + tx, pt[1] * scale + ty];
   const blurId = `ar${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
@@ -249,7 +227,7 @@ export function MapCanvas({
   return (
     <svg className={styles.map} viewBox={viewBox.join(" ")} aria-hidden="true">
       <g
-        className={styles.cam}
+        className={still ? `${styles.cam} ${styles.still}` : styles.cam}
         style={{
           transform: `translate(${tx.toFixed(3)}px, ${ty.toFixed(3)}px) scale(${scale.toFixed(4)})`,
         }}

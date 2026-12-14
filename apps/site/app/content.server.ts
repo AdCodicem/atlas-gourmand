@@ -1,4 +1,5 @@
-import type { JsonLd } from "@atlas-gourmand/ui";
+import type { JsonLd, WorldCountry } from "@atlas-gourmand/ui";
+import { waypointOutlines } from "@atlas-gourmand/ui/world-map";
 import {
   CONTENT_SLUGS,
   cookData,
@@ -20,7 +21,8 @@ import { isPublished, PUBLISHED } from "./published";
  * The content, as the site's loaders read it at build time (ADR 0013): the published recipes'
  * slugs, the home, a recipe's page and its cooking mode in one language. A `.server` module: React Router
  * refuses to let it reach the browser's bundle, so the content never does — a page carries its
- * slice in its HTML and in its `.data`. The prerender reads its slugs too, through Vite
+ * slice in its HTML and in its `.data`; nor does the world map, whose outlines a recipe's
+ * waypoint draws a dozen of. The prerender reads its slugs too, through Vite
  * (`prerender.server.ts`).
  */
 
@@ -79,6 +81,8 @@ export interface RecipePageData {
   jsonLd: JsonLd[];
   /** The other scripts it writes — a native name, a stamp —, whose faces it links (#62) */
   scripts: Script[];
+  /** The outlines its waypoint draws: the countries its vignette frames, not the world's */
+  outlines: Record<string, WorldCountry>;
 }
 
 /** The published recipe at a slug in a language — none for a slug the site doesn't serve. */
@@ -98,7 +102,13 @@ export function recipePage(lang: Lang, slug: string | undefined): RecipePageData
     absolute: (path) => `${SITE_URL}${path}`,
     hrefOf: (route, l) => hrefOf(route, l, slugs),
   });
-  return { id, data, jsonLd, scripts: scriptsOf(data) };
+  // As the recipe screen frames its waypoint: the region around the place, at its usual aspect.
+  const outlines = waypointOutlines({
+    countryCode: data.card.countryCode,
+    lat: data.page.place.lat,
+    lon: data.page.place.lon,
+  });
+  return { id, data, jsonLd, scripts: scriptsOf(data), outlines };
 }
 
 /** A recipe's cooking mode, as its loader hands it: the recipe, and what the mode reads of it. */

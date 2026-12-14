@@ -86,6 +86,67 @@ export function hasWorldMap(): boolean {
   return Object.keys(registry).length > 0;
 }
 
+const spans = new WeakMap<WorldCountry, readonly number[]>();
+
+/**
+ * How far each ring of an outline reaches across world space, `[x0, x1, x0, x1, …]` — read from
+ * its path the first time it is asked for, then kept. Each ring counts on its own: a far-flung
+ * territory or a ring cut at the antimeridian (Fiji, Chukotka) reaches its own longitudes, not
+ * the gap between them, which `b` leaves out and a single extent would span.
+ *
+ * The path is relative pairs in the country's grid: `m` opens a ring (its first pair moves the
+ * pen, the next ones draw), `z` closes it and brings the pen back to its start, which the next
+ * `m` counts from. Only the x of each pair is read.
+ */
+export function outlineSpans(c: WorldCountry): readonly number[] {
+  const known = spans.get(c);
+  if (known) return known;
+  const out: number[] = [];
+  const d = c.d;
+  let pen = 0;
+  let start = 0;
+  let lo = Infinity;
+  let hi = -Infinity;
+  let num = 0;
+  let neg = false;
+  let digits = false;
+  let isY = false;
+  let opening = false;
+  for (let i = 0; i <= d.length; i++) {
+    const ch = i < d.length ? d.charCodeAt(i) : 0;
+    if (ch >= 48 && ch <= 57) {
+      num = num * 10 + ch - 48;
+      digits = true;
+      continue;
+    }
+    if (digits) {
+      if (!isY) {
+        pen += neg ? -num : num;
+        if (opening) start = pen;
+        opening = false;
+        if (pen < lo) lo = pen;
+        if (pen > hi) hi = pen;
+      }
+      isY = !isY;
+      num = 0;
+      neg = false;
+      digits = false;
+    }
+    if (ch === 45 /* - */) neg = true;
+    else if (ch === 109 /* m */) {
+      opening = true;
+      isY = false;
+      lo = Infinity;
+      hi = -Infinity;
+    } else if (ch === 122 /* z */) {
+      out.push(c.x + lo * c.k, c.x + hi * c.k);
+      pen = start;
+    }
+  }
+  spans.set(c, out);
+  return out;
+}
+
 /** ISO2 code of a country named in French, in English, or already given as a code. */
 export function lookupCountryCode(country: string): string | undefined {
   const codes = Object.keys(registry);
