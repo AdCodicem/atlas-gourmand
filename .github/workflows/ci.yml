@@ -1,8 +1,9 @@
 name: ci
 
-# Every job runs on every pull request, and again when deploy.yml calls this
-# workflow before deploying anything. Not on a push to main: a merge is the
-# squash of a pull request that ran them. `gate` fails unless every other job
+# Every job runs on every pull request, and again when release.yml calls this
+# workflow before a release. Not on a push to main: a merge is the squash of a
+# pull request that ran them; nor before a deployment, which deploys a release
+# that ran them (ADR 0012). `gate` fails unless every other job
 # succeeded: it is the one check of this workflow a merge needs (plus `lint`
 # and `pr-title`), so adding a job never means changing what a merge waits for.
 #
@@ -194,15 +195,19 @@ jobs:
         working-directory: infra
     env:
       SAME_REPO_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && vars.AZURE_PLAN_CLIENT_ID != '' }}
+      # The job holds `id-token`: the Bicep CLI it runs is this version, never the
+      # latest of the day (the same as deploy.yml's).
+      # renovate: datasource=github-releases depName=Azure/bicep extractVersion=^v(?<version>.+)$
+      BICEP_VERSION: 0.49.2
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       # The Azure CLI is preinstalled on GitHub-hosted Ubuntu runners; this installs
-      # the Bicep CLI it drives, at its latest release.
+      # the Bicep CLI it drives, at BICEP_VERSION.
       - name: Install Bicep
-        run: az bicep install
+        run: az bicep install --version "v$BICEP_VERSION"
 
       # Rules set to `error` in bicepconfig.json fail these commands.
       - name: Lint and build

@@ -66,7 +66,7 @@ breaking change; never the `storybook` or `api` scopes), it commits the notes to
 on `main`, tags that commit and writes the GitHub Release — the only job that pushes to `main`,
 with `contents: write` and no identity — then deploys the tag through `deploy.yml`. With nothing
 to release, it stops there. `deploy.yml` deploys a given tag, the latest release when dispatched
-without one: a rollback is a dispatch with an older tag. It always runs from `main` and only its
+without one, and runs no CI (ADR 0012): a rollback is a dispatch with an older tag. It always runs from `main` and only its
 build job checks the tag out, so the deploy identity's OIDC subject stays `main`; the
 infrastructure follows `main`.
 

@@ -3,8 +3,10 @@
 # built from the release's tag (site.yml), then `pnpm test:host` against it.
 #
 # Called by release.yml with the tag it has just cut (ADR 0011), or dispatched by
-# hand from `main` with any tag — the latest release by default: deploying an
-# older tag brings that version back, and a rollback is nothing else.
+# hand from `main` with a release's tag — the latest by default: deploying an
+# older one brings that version back, and a rollback is nothing else. It runs no
+# CI: the tag passed it when it was released, and main's would check code this
+# run doesn't deploy, and could hold a rollback back (ADR 0012).
 #
 # The repository is private on GitHub Free: no `production` environment and no
 # approval. The deploy identity trusts the `main` branch only
@@ -35,8 +37,8 @@ on:
         description: Update the infrastructure (main's) before the site
         type: boolean
         default: true
-      checked:
-        description: Skip CI, which release.yml has just run on this commit
+      release:
+        description: Called by release.yml, which holds the deploy-production group
         type: boolean
         default: false
 
@@ -47,19 +49,15 @@ permissions: {}
 # called workflow in its caller's group would wait for itself, and GitHub
 # cancels it as a deadlock.
 concurrency:
-  group: ${{ inputs.checked && 'deploy-production-release' || 'deploy-production' }}
+  group: ${{ inputs.release && 'deploy-production-release' || 'deploy-production' }}
   cancel-in-progress: false
 
 jobs:
-  ci:
-    if: github.ref == 'refs/heads/main' && !inputs.checked
-    uses: ./.github/workflows/ci.yml
-    permissions:
-      contents: read
-      id-token: write
-
   # The tag to deploy: the one given, or the latest release. Refused unless it is
-  # a release's tag that exists. Holds no identity.
+  # a release's: on the commit semantic-release made for it, in main's history.
+  # So v0.0.0 (where releases start, no release) and a tag pushed by hand on
+  # another commit are refused, while a release whose GitHub Release failed
+  # after its tag can still be deployed by name. Holds no identity.
   version:
     name: version
     if: github.ref == 'refs/heads/main'
@@ -84,21 +82,32 @@ jobs:
             echo "::error::Not a release's tag: $TAG"
             exit 1
           fi
-          gh api "repos/$REPO/git/ref/tags/$TAG" --silent
+          subject=$(gh api "repos/$REPO/commits/$TAG" --jq '.commit.message | split("\n")[0]')
+          if [ "$subject" != "chore(release): $TAG [skip ci]" ]; then
+            echo "::error::$TAG is no release: its commit isn't the one semantic-release made for it"
+            exit 1
+          fi
+          status=$(gh api "repos/$REPO/compare/$TAG...main" --jq .status)
+          if [ "$status" != ahead ] && [ "$status" != identical ]; then
+            echo "::error::$TAG isn't in main's history"
+            exit 1
+          fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "### Deploying $TAG" >> "$GITHUB_STEP_SUMMARY"
 
   infrastructure:
-    needs: [ci, version]
-    if: >-
-      !cancelled() && github.ref == 'refs/heads/main' && inputs.infrastructure
-      && needs.version.result == 'success'
-      && (needs.ci.result == 'success' || (needs.ci.result == 'skipped' && inputs.checked))
+    needs: version
+    if: github.ref == 'refs/heads/main' && inputs.infrastructure
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       contents: read
       id-token: write
+    env:
+      # The Bicep CLI bicep-deploy downloads once the job is logged in: this
+      # version, never the latest of the day (the same as ci.yml's).
+      # renovate: datasource=github-releases depName=Azure/bicep extractVersion=^v(?<version>.+)$
+      BICEP_VERSION: 0.49.2
     steps:
       # The infrastructure follows main, not the tag: a change to infra/ goes out
       # with the next deployment, whatever its type. A rollback that must keep
@@ -143,16 +152,16 @@ jobs:
           parameters-file: infra/main.bicepparam
           action-on-unmanage-resources: detach
           deny-settings-mode: none
+          bicep-version: ${{ env.BICEP_VERSION }}
 
   # The tag built in a job with no identity, deployed from another, then tested
   # against production by a third with none (site.yml, ADR 0009).
   site:
     name: site
-    needs: [ci, version, infrastructure]
+    needs: [version, infrastructure]
     if: >-
       !cancelled() && github.ref == 'refs/heads/main'
       && needs.version.result == 'success'
-      && (needs.ci.result == 'success' || (needs.ci.result == 'skipped' && inputs.checked))
       && (needs.infrastructure.result == 'success' || needs.infrastructure.result == 'skipped')
     uses: ./.github/workflows/site.yml
     with:
