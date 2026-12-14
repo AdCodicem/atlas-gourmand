@@ -1,7 +1,8 @@
 import { useId, useMemo, type CSSProperties, type ReactNode } from "react";
 import styles from "./sheet.module.css";
-import { outlineSpans, worldMap, type WorldCountry } from "./geo";
-import { cardinals, latAtY, lonAtX, project, type Box } from "./projection";
+import { worldMap, type WorldCountry } from "./geo";
+import { countriesInView, type Camera } from "./camera";
+import { cardinals, latAtY, lonAtX, project } from "./projection";
 import { CrumpleFilter, type CrumpleSettings } from "../core/crumple";
 import { hashStr, jitter, seededRandom } from "../../seed";
 import { useUiTranslation } from "../../i18n/i18n";
@@ -35,6 +36,9 @@ export const INK_CLASS: Record<MapInk, string> = {
 };
 
 export const sheetStyles = styles;
+
+// The camera is pure (`camera.ts`): what a vignette frames is worked out where nothing is drawn.
+export { cameraOf, countriesInView, fitBox, type Camera } from "./camera";
 
 /**
  * Inks fit to tint a country: all nine, minus charcoal. It is the only one
@@ -121,44 +125,6 @@ function graticule(camera: Camera) {
   return { meridians, parallels, north };
 }
 
-/** Widens a frame to the display aspect ratio, never cropping it. */
-export function fitBox(b: Box, ratio: number): Box {
-  const [x, y, w, h] = b;
-  if (w / h > ratio) {
-    const nh = w / ratio;
-    return [x, y - (nh - h) / 2, w, nh];
-  }
-  const nw = h * ratio;
-  return [x - (nw - w) / 2, y, nw, h];
-}
-
-export interface Camera {
-  /** Fixed frame of the `viewBox` — the whole world, at the sheet's aspect ratio */
-  viewBox: Box;
-  scale: number;
-  tx: number;
-  ty: number;
-  /** World space → percentages of the sheet */
-  toSheet(pt: readonly [number, number]): [number, number];
-}
-
-/** The translation that brings `frame` to the center of `viewBox`. */
-export function cameraOf(viewBox: Box, frame: Box): Camera {
-  const scale = viewBox[2] / frame[2];
-  const tx = viewBox[0] + viewBox[2] / 2 - scale * (frame[0] + frame[2] / 2);
-  const ty = viewBox[1] + viewBox[3] / 2 - scale * (frame[1] + frame[3] / 2);
-  return {
-    viewBox,
-    scale,
-    tx,
-    ty,
-    toSheet: ([x, y]) => [
-      ((x * scale + tx - viewBox[0]) / viewBox[2]) * 100,
-      ((y * scale + ty - viewBox[1]) / viewBox[3]) * 100,
-    ],
-  };
-}
-
 /* ===== Areas ============================================================== */
 
 /**
@@ -200,35 +166,6 @@ export function areaPath(points: MapArea["points"]): string {
 }
 
 /**
- * What a still frame may show beyond its width, as a share of it, on either side: the strokes
- * (1.4 px at most, laid on the outline's edge) and the sliver a sheet's border leaves when the
- * `viewBox` is fitted by its height (`ratio` − 1 px) — a few pixels, which a tenth of the frame
- * still covers on a sheet 30 px wide.
- */
-const STILL_MARGIN = 0.1;
-
-/**
- * The countries a still frame can show, each one whole. A sheet always shows its frame's width
- * — never more, but for the margin above —, while its height is the host's: a `Waypoint` in a row
- * stretches as tall as its reading (half as tall again on the recipe pages), and the map then
- * shows more above and below. So the countries are culled across, never up and down: a country
- * is drawn as soon as one of its rings reaches the frame's width — Australia under Hanoi's
- * vignette, France for a far-flung territory —, and dropping the others changes no pixel.
- */
-export function countriesInView(camera: Camera): Array<[string, WorldCountry]> {
-  const { viewBox, scale, tx } = camera;
-  const x0 = (viewBox[0] - tx) / scale;
-  const x1 = (viewBox[0] + viewBox[2] - tx) / scale;
-  const left = x0 - (x1 - x0) * STILL_MARGIN;
-  const right = x1 + (x1 - x0) * STILL_MARGIN;
-  return Object.entries(worldMap()).filter(([, c]) => {
-    const s = outlineSpans(c);
-    for (let i = 0; i < s.length; i += 2) if (s[i] <= right && s[i + 1] >= left) return true;
-    return false;
-  });
-}
-
-/**
  * The geography itself: the countries, then the graticule on top — under the
  * landmasses it would only show on the sea, and the map would lose its
  * bearings as soon as you enter a continent. Areas, when there are any, are
@@ -244,6 +181,7 @@ export function MapCanvas({
   degrees,
   areas,
   still,
+  outlines,
   onCountry,
 }: {
   camera: Camera;
@@ -266,12 +204,15 @@ export function MapCanvas({
    * the sheet. Never on a map whose camera travels.
    */
   still?: boolean;
+  /** The countries to draw, by ISO2 code — the registry's (`@atlas-gourmand/ui/world-map`) when absent */
+  outlines?: Readonly<Record<string, WorldCountry>>;
 }) {
   const { viewBox, scale, tx, ty } = camera;
   // The graduations write the reading language's letters: 30°O in French, 30°W in English.
   const { locale } = useUiTranslation();
   const card = useMemo(() => cardinals(locale), [locale]);
-  const countries = still ? countriesInView(camera) : Object.entries(worldMap());
+  const world = outlines ?? worldMap();
+  const countries = still ? countriesInView(camera, world) : Object.entries(world);
   const grid = useMemo(() => graticule(camera), [camera]);
   const toVB = (pt: readonly [number, number]) => [pt[0] * scale + tx, pt[1] * scale + ty];
   const blurId = `ar${useId().replace(/[^a-zA-Z0-9]/g, "")}`;

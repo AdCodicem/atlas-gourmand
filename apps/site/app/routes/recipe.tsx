@@ -1,5 +1,3 @@
-// The waypoint's vignette is a map: the countries' outlines weigh on the recipes' pages alone.
-import "@atlas-gourmand/ui/world-map";
 import { data } from "react-router";
 import { stampJournal } from "@atlas-gourmand/site";
 import { Recipe } from "@atlas-gourmand/site/recipe";
@@ -20,7 +18,8 @@ import { langOfRequest, recipeWords } from "../words.server";
  * in the trail (M05), no favorite (M06), no basket and no converter (M07), a conventional oven —
  * so no vermilion button. The reader's choice and their stamp are kept on the device
  * (`journal.ts`), and so are the servings, in the recipe's cooking session (`servings.ts`): « Je
- * cuisine » leads to the cooking mode, which cooks both.
+ * cuisine » leads to the cooking mode, which cooks both. The waypoint draws the outlines the page
+ * carries — the dozen countries its vignette frames —: the page's script imports no map.
  */
 
 /** The page is the recipe the loader found: the language menus lead to it in the other language. */
@@ -55,7 +54,7 @@ export const meta: Route.MetaFunction = ({ matches, loaderData }) => {
 };
 
 export default function RecipeRoute({ loaderData }: Route.ComponentProps) {
-  const { id, data: recipe } = loaderData;
+  const { id, data: recipe, outlines } = loaderData;
   const [journal, update] = useDeviceJournal();
   const [servings, setServings] = useServings(id, recipe.page.baseServings);
   return (
@@ -63,6 +62,7 @@ export default function RecipeRoute({ loaderData }: Route.ComponentProps) {
       // A sister's page is another recipe: its choice and its servings are its own.
       key={id}
       data={recipe}
+      outlines={outlines}
       stamped={journal.cooked.find((c) => c.id === id)}
       onStamp={() => update((j) => stampJournal(j, id))}
       choice={journal.choices[id]}

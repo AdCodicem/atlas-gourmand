@@ -7,7 +7,7 @@ import { createUiI18n } from "../../i18n/i18n";
 import { Waypoint } from "./Waypoint";
 import { pinAngle } from "../map/sheet";
 import { outlineSpans, registerWorldMap } from "../map/geo";
-import { WORLD_COUNTRIES } from "../../world-map";
+import { waypointOutlines, WORLD_COUNTRIES } from "../../world-map";
 
 registerWorldMap(WORLD_COUNTRIES);
 
@@ -168,6 +168,20 @@ describe("Waypoint's geography", () => {
     // French Guiana is France's: the whole of France is drawn, mainland included.
     expect(drawn(container)).toContain("fr");
     expect(drawn(container)).not.toContain("de");
+  });
+
+  it("hands a page the outlines it draws, from which it draws the same (`waypointOutlines`)", () => {
+    for (const place of [hanoi, puebla]) {
+      const outlines = waypointOutlines(place);
+      const { container } = render(<Waypoint {...place} />);
+      expect(Object.keys(outlines)).toEqual(drawn(container));
+      // As a page carries them: through its data.
+      const given = JSON.parse(JSON.stringify(outlines)) as typeof outlines;
+      const again = render(<Waypoint {...place} outlines={given} />).container;
+      // The map itself — its frame, its countries, its graticule; the ids `useId` counts aside.
+      const map = (c: HTMLElement) => c.querySelector("svg")!.outerHTML.replace(/<defs>.*/s, "");
+      expect(map(again)).toBe(map(container));
+    }
   });
 
   it("draws the same countries in every language", () => {

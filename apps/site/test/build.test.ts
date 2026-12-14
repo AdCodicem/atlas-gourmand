@@ -20,10 +20,11 @@ import {
 } from "@atlas-gourmand/site/content";
 import { DEFAULT_LANG, hrefOf, LANGS, type Lang, type Route } from "@atlas-gourmand/site/paths";
 import { uiResources } from "@atlas-gourmand/ui/catalogs";
+import { WORLD_COUNTRIES } from "@atlas-gourmand/ui/world-map";
 import { publishedSlugs } from "../app/content.server";
 import { DIRECTIVES } from "../app/csp.server";
 import { INDEXABLE, SITE_URL } from "../app/head";
-import { NOT_FOUND_PATH, PAGES } from "../app/paths";
+import { NOT_FOUND_PATH, PAGES, routeId } from "../app/paths";
 import { PICTURE } from "../app/pictures.server";
 import { isPublished, PUBLISHED } from "../app/published";
 import { legalCatalogs } from "../app/words.server";
@@ -38,8 +39,9 @@ import { legalCatalogs } from "../app/words.server";
  * else of the content, the pictures its pages show and no other; the sitemap and
  * `robots.txt` exist exactly when the build is indexable, the sitemap listing the pages that say
  * so; the host's rules are the site's, its security headers and the bundles' caching included; no
- * catalog and no content reached the browser's bundle. `INDEXABLE` and `SITE_URL` are what the
- * build read (`vitest.build.config.ts`): `.env.production`, under the environment's own.
+ * catalog, no content and no map reached the browser's bundle — a recipe page carries the
+ * outlines its waypoint draws, and no other. `INDEXABLE` and `SITE_URL` are what the build read
+ * (`vitest.build.config.ts`): `.env.production`, under the environment's own.
  */
 
 // A path, not a URL: jsdom brings its own URL class, which Node's fs doesn't take for one.
@@ -85,6 +87,9 @@ const dataAt = async (path: string) => {
   await done;
   return value as Record<string, { data?: Record<string, unknown> } | undefined>;
 };
+
+/** A country of the world map, known by its outline. */
+const BY_OUTLINE = new Map(Object.entries(WORLD_COUNTRIES).map(([cc, c]) => [c.d, cc]));
 
 /** The JavaScript the browser downloads, whole. */
 const bundle = () =>
@@ -354,14 +359,24 @@ describe.each(PUBLISHED.flatMap((id) => LANGS.map((lang) => ({ id, lang }))))(
       expect(bundle()).not.toContain(inData(story));
     });
 
-    it("draws the countries its waypoint frames, never the world's", () => {
-      // The world's 229 outlines once weighed 160 KB of every recipe page: the vignette draws
-      // those across its frame (`MapCanvas`'s `still`), its own country among them. Counted, not
-      // weighed: the count follows the geography, the bytes the content too.
+    it("draws the countries its waypoint frames, from their outlines it carries alone", async () => {
+      // The world's 229 outlines once weighed 160 KB of every recipe page, and 75 KB gzipped of
+      // its script: the vignette draws those across its frame (`MapCanvas`'s `still`), its own
+      // country among them, from the outlines its loader picked (`waypointOutlines`). Counted,
+      // not weighed: the count follows the geography, the bytes the content too.
       const map = doc.querySelector("main path[data-focus]")?.closest("svg");
-      const outlines = map?.querySelectorAll(":scope > g > path[transform]") ?? [];
-      expect(outlines.length).toBeGreaterThan(1);
-      expect(outlines.length).toBeLessThan(40);
+      const shown = [...(map?.querySelectorAll(":scope > g > path[transform]") ?? [])].map((p) =>
+        BY_OUTLINE.get(p.getAttribute("d") ?? ""),
+      );
+      expect(shown.length).toBeGreaterThan(1);
+      expect(shown.length).toBeLessThan(40);
+      // What a client navigation reads: those outlines, in the world's order, and no other.
+      const outlines = (await dataAt(path))[routeId("recipe", lang)]?.data?.outlines as object;
+      expect(Object.keys(outlines)).toEqual(shown);
+      expect(outlines).toEqual(Object.fromEntries(shown.map((cc) => [cc, WORLD_COUNTRIES[cc!]])));
+      const [html, data] = [read(`${path.slice(1)}/index.html`), read(`${path.slice(1)}.data`)];
+      const others = Object.entries(WORLD_COUNTRIES).filter(([cc]) => !shown.includes(cc));
+      expect(others.filter(([, c]) => html.includes(c.d) || data.includes(c.d))).toEqual([]);
     });
 
     it("leads to its published sisters alone", () => {
@@ -731,6 +746,13 @@ describe("the browser's bundle", () => {
     expect(all.length).toBeGreaterThan(100);
     const leaked = all.filter((s) => scripts.includes(s) || scripts.includes(inData(s)));
     expect(leaked).toEqual([]);
+  });
+
+  it("carries no map: a recipe page brings the outlines its waypoint draws", () => {
+    const scripts = bundle();
+    // No outline is a part of another, and the shortest is 45 characters: none is there by chance.
+    const leaked = Object.entries(WORLD_COUNTRIES).filter(([, c]) => scripts.includes(c.d));
+    expect(leaked.map(([cc]) => cc)).toEqual([]);
   });
 
   it("carries no content: a page brings its slice in its HTML", () => {
