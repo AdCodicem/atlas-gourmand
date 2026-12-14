@@ -10,7 +10,7 @@ import {
   type JournalData,
 } from "./journal";
 import { earnedLabels, labelStates, labelStructures, recipeGestures } from "./labels";
-import { ovenWords, plain } from "./peeks";
+import { ovenWords, plain } from "@atlas-gourmand/site/content";
 import { pseudoLocalize } from "@atlas-gourmand/ui";
 
 describe("preferences", () => {

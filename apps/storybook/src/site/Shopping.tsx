@@ -11,6 +11,7 @@ import {
 } from "@atlas-gourmand/ui";
 import { Icon, shelfIcon } from "../icons";
 import { useContent } from "./content";
+import shared from "@atlas-gourmand/site/page.module.css";
 import s from "./site.module.css";
 
 /**
@@ -50,7 +51,7 @@ export function Shopping({
   const layout = useMemo(() => (kept.name === name ? kept : { ...kept, name }), [kept, name]);
   const left = items.filter((l) => !checked.includes(l.ref)).length;
   return (
-    <main className={s.container}>
+    <main className={shared.container}>
       <div className={s.shopLayout}>
         <aside className={s.shopAside}>
           <header>
@@ -66,7 +67,7 @@ export function Shopping({
             />
           </p>
           <fieldset className={s.storePick}>
-            <legend className={s.srOnly}>{t("store.legend")}</legend>
+            <legend className={shared.srOnly}>{t("store.legend")}</legend>
             {stores.map(({ layout: l }) => (
               <label key={l.id} className={s.storeChip}>
                 <input

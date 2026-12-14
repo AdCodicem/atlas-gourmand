@@ -7,6 +7,7 @@ import type { Account } from "./auth";
 import { labelOf, labelPicture } from "./labels";
 import { useLabelWords, useListFormat } from "./journalUi";
 import { SiteLink, useHref } from "./routes";
+import shared from "@atlas-gourmand/site/page.module.css";
 import s from "./site.module.css";
 
 /** What a banner under the header says, once, on the page it came with. */
@@ -56,7 +57,7 @@ export function AccountBanners({
             : undefined;
   if (!said && !(account && !account.verified)) return null;
   return (
-    <div className={`${s.container} ${s.accountBanners}`}>
+    <div className={`${shared.container} ${s.accountBanners}`}>
       {account && !account.verified && (
         <div className={s.accountBanner} data-kind="info" role="status">
           <Icon icon={IconMailForward} size={20} />

@@ -38,9 +38,11 @@ import {
 } from "@tabler/icons-react";
 import { Icon } from "../icons";
 import { useGrammar, useLang } from "../i18n";
-import { useContent } from "./content";
+import { useMedia } from "@atlas-gourmand/site";
+import shared from "@atlas-gourmand/site/page.module.css";
 import {
   offersOf,
+  SHEET_NAMES,
   techniqueFamilyStructures,
   type EncyclopediaMention,
   type EncyclopediaName,
@@ -48,7 +50,8 @@ import {
   type TechniqueFamily,
   type TechniqueSheet,
   type UtensilSheet,
-} from "./encyclopediaData";
+} from "@atlas-gourmand/site/content";
+import { useContent, useDishSketch } from "./content";
 import { useAllergyWarning, usePeeks } from "./peeks";
 import {
   absolute,
@@ -59,9 +62,6 @@ import {
   type EncyclopediaView,
 } from "./routes";
 import { StructuredData, trailStructuredData } from "./seo";
-import { useMedia } from "./useMedia";
-import { SHEET_NAMES } from "./origins";
-import { useDishSketch } from "./dishSketches";
 import s from "./site.module.css";
 
 /** The tabs, in their order — their labels are the catalog's (`tabs.<id>`). */
@@ -96,7 +96,7 @@ export function Encyclopedia({
   }, [view, lang]);
 
   return (
-    <main className={s.container}>
+    <main className={shared.container}>
       {ingredient ? (
         <IngredientPage sheet={ingredient} openSearch={openSearch} onAddToBasket={onAddToBasket} />
       ) : utensil ? (
@@ -161,7 +161,7 @@ function Crumbs({
       <StructuredData
         data={trailStructuredData(trail, href({ screen: "encyclopedia", view: { tab, item } }))}
       />
-      <Breadcrumb className={s.crumbs} items={trail} />
+      <Breadcrumb className={shared.crumbs} items={trail} />
     </>
   );
 }
@@ -212,7 +212,7 @@ function EncyclopediaIndex({ tab }: { tab: Exclude<EncyclopediaTab, "gestures"> 
         style={{ marginBottom: 24 }}
       />
       {/* The tab names the grid for whoever reads by headings; the eye sees it in the tabs. */}
-      <h2 className={s.srOnly}>{t(`tabs.${tab}`)}</h2>
+      <h2 className={shared.srOnly}>{t(`tabs.${tab}`)}</h2>
       <div className={s.encyclopediaGrid}>
         {tab === "ingredients"
           ? content.ingredientSheets
@@ -490,7 +490,7 @@ function Buy({
   const lang = useLang();
   return (
     <section className={s.buy} id={buyAnchor(lang)} aria-labelledby="buy-title">
-      <h2 className={s.blockTitle} id="buy-title">
+      <h2 className={shared.blockTitle} id="buy-title">
         {t("buy.title")}
       </h2>
       <div className={s.buyGrid}>
@@ -1132,7 +1132,7 @@ function TechniquePage({
           </section>
           <section className={s.facts}>
             <h2 className={s.factsTitle}>{t("technique.tools")}</h2>
-            <ul className={s.equipment}>
+            <ul className={shared.equipment}>
               {sheet.tools.map((tool) => {
                 const peek = tool.ref ? peekOf(tool.ref) : undefined;
                 return (

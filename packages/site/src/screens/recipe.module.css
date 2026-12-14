@@ -1,0 +1,376 @@
+/* A recipe's page: its head (the tags, the title, the family line, the way into the
+   cooking mode), the grid of its four blocks, the steps, the stamp earned at the
+   foot, and the family's vignettes. */
+/* No stamp at the top of a recipe: it is earned at the bottom of the page
+   (StampAction), and a stamp already sitting here would empty the gesture of
+   its meaning. */
+.recipeHead {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-block: 8px 24px;
+}
+@media (min-width: 768px) {
+  .recipeHead {
+    padding-block: 8px 28px;
+  }
+}
+.recipeTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.recipeTitleBlock {
+  min-width: 0;
+}
+.h1Recipe {
+  font: 600 clamp(30px, 4.6vw, 42px) / 1.1 var(--font-display);
+}
+/* The dish's own name under the title: its script upright, the romanization in italics. */
+.recipeNative {
+  margin: 6px 0 0;
+  font: 400 19px/1.35 var(--font-display);
+  color: var(--text-secondary);
+}
+.recipeLead {
+  font: italic 500 19px/1.5 var(--font-display);
+  color: var(--text-secondary);
+  margin: 10px 0 0;
+  max-width: 52ch;
+}
+.recipeNote {
+  display: inline-block;
+  margin-top: 10px;
+  font: 18px var(--font-hand);
+  color: var(--visa-red-text);
+  transform: rotate(calc(-1deg * var(--tilt-scale, 1)));
+}
+.recipeCook {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ===== The family: a line under the lead, vignettes at the foot ===== */
+/* The family line: the sisters a click away, the mother named on a daughter. */
+.recipeFamily {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 14px;
+  padding-block: 10px;
+  border-block: 1px solid var(--line-soft);
+  max-width: 64ch;
+  font: var(--text-body-md) / 1.6 var(--font-body);
+  color: var(--text-secondary);
+}
+.recipeFamilySign {
+  flex: none;
+  align-self: center;
+  color: var(--text-muted);
+}
+.familyLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 15px var(--font-display);
+  color: var(--text-body);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--ink-300);
+  text-underline-offset: 4px;
+}
+.familyLink:hover {
+  text-decoration-color: var(--text-body);
+}
+.familyLink:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+/* What a declination changes from its mother: written by hand, in the inset paper. */
+.recipeChanges {
+  margin-top: 14px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background: var(--surface-inset);
+  max-width: 64ch;
+}
+.recipeChangesTitle {
+  margin: 0;
+  font: 600 var(--text-caption) var(--font-body);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.recipeChanges ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font: var(--text-body-md) / 1.55 var(--font-body);
+}
+.familyStrip {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line-soft);
+}
+.familyTitle {
+  margin: 0 0 12px;
+  font: 21px var(--font-hand);
+  color: var(--text-secondary);
+}
+.familyCards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+@media (min-width: 480px) {
+  .familyCards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .familyCards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+/* Contents set at the top: the four titles fall on one line whatever each card adds below. */
+.familyCard {
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 10px;
+  border: 1.5px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
+  color: var(--text-body);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.familyCard[aria-current="page"] {
+  border-color: var(--border-ink);
+  box-shadow: none;
+  cursor: default;
+}
+.familyCard:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.familyThumb {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-sm);
+  background: repeating-linear-gradient(45deg, var(--paper-2) 0 6px, var(--paper-1) 6px 12px);
+}
+.familyName {
+  font: 600 17px/1.3 var(--font-display);
+}
+.familyNative {
+  font: 400 14px/1.3 var(--font-display);
+  color: var(--text-secondary);
+}
+.familyOrigin {
+  margin-top: 4px;
+  font: 600 11px/14px var(--font-body);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Mobile order: photo → travel journal → servings/ingredients → steps → tip →
+   stamp. You read the story, check the backpack (the ingredients card), cook,
+   and stamp.
+   `display: contents` dissolves the side column so that its two cards become
+   grid cells and are placed separately; on desktop it becomes a real sticky
+   column again and groups them. */
+.recipeLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "photo"
+    "story"
+    "aside"
+    "steps"
+    "tip"
+    "stamp";
+  gap: 28px;
+}
+/* The dish's sketch, drawn on the page itself: no frame, no fastener, no tilt.
+   Its paper was brought to the page's color when the file was made
+   (/generate-images), so it melts into the journal — only the ink and the wash
+   show, as if drawn there. */
+.recipeSketch {
+  grid-area: photo;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.recipeSketchImage {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.recipeSketchPlaceholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 3 / 2;
+  padding: 12px;
+  border: 1.5px dashed var(--ink-300);
+  border-radius: var(--radius-md);
+  background:
+    repeating-linear-gradient(-45deg, rgba(43, 38, 32, 0.05) 0 6px, transparent 6px 14px),
+    var(--paper-0);
+  font:
+    12px ui-monospace,
+    monospace;
+  color: var(--text-muted);
+  text-align: center;
+}
+.recipeSketchCaption {
+  margin-top: 8px;
+  font: var(--text-hand-md) / 1.2 var(--font-hand);
+  color: var(--text-muted);
+  text-align: center;
+}
+/* The travel journal: the story, the postcard of the place, then the waypoint,
+   in DOM order at every size. Mobile: the three stacked, the postcard at the
+   size of a keepsake slipped into the journal — not of a full-width
+   illustration, the dish's sketch keeps that rank. From 768 it sits beside the
+   story, whose mist it shows, and the waypoint moves below it across the full
+   width. */
+.recipeStory {
+  grid-area: story;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+/* The paperclip sticks out a third of its length past the top edge, a little
+   more on the side the tilt lifts: the cell keeps room for it, so that it bites
+   into neither the note nor the sketch above. */
+.recipePostcard {
+  display: flex;
+  justify-content: center;
+  padding-top: 20px;
+}
+@media (min-width: 768px) {
+  .recipeStory {
+    grid-template-columns: minmax(0, 1fr) clamp(220px, 38%, 290px);
+    align-items: start;
+    gap: 28px;
+  }
+  .recipeWaypoint {
+    grid-column: 1 / -1;
+  }
+}
+.recipeSteps {
+  grid-area: steps;
+}
+.recipeAside {
+  display: contents;
+}
+.recipeKit {
+  grid-area: aside;
+}
+.recipeTip {
+  grid-area: tip;
+}
+/* The last word of the reading column, under the steps — never full width:
+   the side column is the taller of the two, and a block placed under it would
+   pass behind the backpack before reaching it. */
+.recipeStampAction {
+  grid-area: stamp;
+}
+@media (min-width: 1024px) {
+  .recipeLayout {
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 32%, 380px);
+    /* The side column is taller than the four blocks on the left: the last
+       row's `1fr` takes in all the surplus at once, instead of spreading it
+       out and hollowing a gap under the travel journal. */
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas:
+      "photo aside"
+      "story aside"
+      "steps aside"
+      "stamp aside";
+    align-items: start;
+    gap: 32px;
+  }
+  .recipeAside {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    grid-area: aside;
+    position: sticky;
+    top: calc(var(--ag-header-h) + 20px);
+  }
+}
+.asideLabel {
+  margin: 14px 2px 6px;
+  font: 600 13px var(--font-body);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.asideCta {
+  margin-top: 16px;
+}
+/* What the button does that its label can't say: an aside in the journal's italics. */
+.asideHint {
+  margin: 10px 2px 0;
+  font: italic 14px/1.45 var(--font-display);
+  color: var(--text-muted);
+}
+/* The way to the converter: an aside under the backpack, never a second button. */
+.asideLink {
+  display: block;
+  width: 100%;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: var(--text-body-sm) / 1.4 var(--font-body);
+  color: var(--text-muted);
+  text-align: center;
+  text-decoration: underline;
+  text-decoration-color: var(--line-soft);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.asideLink:hover {
+  color: var(--text-body);
+  text-decoration-color: currentColor;
+}
+.equipmentFallback {
+  font: var(--text-hand-md) var(--font-hand);
+  color: var(--text-muted);
+}
+
+/* « Les gestes » opens the recipe's steps: what it will ask you to do, before you start. */
+.recipeGestures {
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: var(--border-dashed);
+}
+.recipeGestures .asideLabel {
+  margin-top: 0;
+}
+.recipeGestureList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 15px/1.6 var(--font-body);
+}

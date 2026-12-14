@@ -13,6 +13,7 @@ import {
 import type { MeasureSystem } from "./journal";
 import { useGrammar } from "../i18n";
 import { useContent } from "./content";
+import shared from "@atlas-gourmand/site/page.module.css";
 import s from "./site.module.css";
 
 type ConvertOptions = Parameters<typeof convert>[3];
@@ -155,7 +156,7 @@ export function Conversions({
   const byCountry = [t("memo.measure"), t("memo.equivalent")];
 
   return (
-    <main className={s.container}>
+    <main className={shared.container}>
       <header className={s.pageHead}>
         <h1 className={s.h1Page}>{t("head.title")}</h1>
         <p className={s.lead}>{t("head.lead")}</p>
@@ -172,12 +173,12 @@ export function Conversions({
           onConvert={onConvert}
         />
         <Card dashed tilt={-1} className={s.convertTip}>
-          <span className={s.tip}>{t("tip")}</span>
+          <span className={shared.tip}>{t("tip")}</span>
         </Card>
       </div>
 
-      <section className={s.section}>
-        <h2 className={s.blockTitle}>{t("memo.title")}</h2>
+      <section className={shared.section}>
+        <h2 className={shared.blockTitle}>{t("memo.title")}</h2>
         <div className={s.memoGrid}>
           <Memo
             title={t("memo.french.title")}

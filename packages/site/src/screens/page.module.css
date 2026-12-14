@@ -1,0 +1,109 @@
+/* ===========================================================================
+   Atlas Gourmand — what the screens share: the container, the headings, the
+   card grid, the trail, a family's vignette, the hand-written tip. Imported by
+   this package's screens and by the mockup's (`pageStyles`).
+
+   Mobile-first. The breakpoints follow --bp-xs/sm/md/lg (480 / 768 / 1024 /
+   1280): the values are hardcoded here because a media query cannot read a
+   custom property — packages/tokens/src/spacing.css remains the reference.
+   Components, for their part, react to their container (container queries in
+   packages/ui): these stylesheets only lay out the columns.
+   =========================================================================== */
+
+/* Horizontal padding only: the blocks add their padding-block to it without
+   clashing with the `padding` shorthand. */
+.container {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding-inline: var(--container-pad);
+  box-sizing: border-box;
+}
+.h2 {
+  font: 600 var(--text-h2) var(--font-display);
+}
+.hand {
+  font: 18px var(--font-hand);
+  color: var(--text-muted);
+}
+.section {
+  padding-block: 32px;
+}
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin-bottom: 18px;
+}
+
+/* Recipe card grid: 1 → 2 → 3 columns. Below 2 comfortable columns, it is
+   RecipeCard's container queries that compact the card itself. */
+.cardGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+@media (min-width: 480px) {
+  .cardGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .cardGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* The trail (`Breadcrumb`) above a recipe or a sheet: the component draws it, the page spaces it. */
+.crumbs {
+  padding-block: 16px 8px;
+}
+/* A recipe of a family, as its vignette names it: the recipe's foot, the search's folded sisters. */
+.familyText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.familyMeta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  font: 13px/16px var(--font-body);
+  color: var(--text-secondary);
+}
+.familyClock {
+  display: block;
+  flex: none;
+}
+.tip {
+  font: 19px var(--font-hand);
+  color: var(--text-secondary);
+}
+.blockTitle {
+  margin-bottom: 16px;
+  font: 600 var(--text-h2) var(--font-display);
+}
+
+/* The utensils a recipe calls for — on its page, and on an encyclopedia sheet. */
+.equipment {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font: 15px/1.45 var(--font-body);
+}
+.equipment li {
+  display: flex;
+  flex-direction: column;
+}
+/* Said to a screen reader, never shown. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

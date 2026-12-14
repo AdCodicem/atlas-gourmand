@@ -1,54 +1,41 @@
 import {
   breadcrumbJsonLd,
-  defaultChoice,
-  grammarOf,
-  ingredientLines,
   itemListJsonLd,
   LANGS,
-  recipeJsonLd,
   serializeJsonLd,
-  websiteJsonLd,
   type Crumb,
   type JsonLd,
   type Locale,
-  type SchemaDiet,
-  shownNativeName,
 } from "@atlas-gourmand/ui";
-import type { TFunction } from "i18next";
-import { createSiteI18n } from "../i18n";
-import { contentOf } from "./content";
-import { plain } from "./peeks";
-import { dishSketch } from "./dishSketches";
-import { adaptRecipe, recipePage } from "./recipePages";
+import {
+  contentOf,
+  type RecipeData,
+  type SiteAddresses,
+  type TrailStep,
+} from "@atlas-gourmand/site/content";
 import { absolute, hrefOf, type Route } from "./routes";
-import { valueLabel } from "./searchModel";
 
 /*
- * What the mockup's pages tell a search engine — the app will write the same into each page it
- * builds. The data is the site's; the shapes are `@atlas-gourmand/ui`'s (`recipeJsonLd`…).
+ * What the mockup's pages tell a search engine. A recipe's and the home page's structured data are
+ * `@atlas-gourmand/site`'s (`recipeStructuredData`, `homeStructuredData`, written from the page's
+ * slice), which the site writes into each page's head; the mockup writes them, and the other pages',
+ * into its body. The shapes are `@atlas-gourmand/ui`'s (`recipeJsonLd`…).
  *
- * Everything is written in the page's language — its locale, as its address says: the names and
- * the steps from the content, the quantities by that language's grammar, the URLs in that
- * language. Each page also names its versions in the other languages (`alternates`).
+ * Everything is written in the page's language — its locale, as its address says: the names from
+ * the content, the URLs in that language. Each page also names its versions in the other languages
+ * (`alternates`).
  */
 
-/** The site's words in a locale, for what is written outside a React tree — one instance per locale. */
-const words = new Map<Locale, { recipe: TFunction<"recipe">; site: TFunction<"site"> }>();
-function wordsOf(locale: Locale) {
-  let w = words.get(locale);
-  if (!w) {
-    const i18n = createSiteI18n(locale);
-    w = { recipe: i18n.getFixedT(locale, "recipe"), site: i18n.getFixedT(locale, "site") };
-    words.set(locale, w);
-  }
-  return w;
-}
+/** Where the mockup's pages are: what the site's structured data build their URLs from. */
+export const ADDRESSES: SiteAddresses = { absolute, hrefOf };
 
-/** The site's own diets that schema.org names — the others it has no word for. */
-const SCHEMA_DIETS: Partial<Record<string, SchemaDiet>> = {
-  vegetarian: "VegetarianDiet",
-  vegan: "VeganDiet",
-};
+/**
+ * What the mockup's recipe trail puts between home and the dish: its country, which leads to the
+ * explorer until a country has its page.
+ */
+export function recipeBetween(data: RecipeData): TrailStep[] {
+  return [{ label: data.card.country, route: { screen: "explore" } }];
+}
 
 /**
  * The page in each language the site speaks, for `<link rel="alternate" hreflang>`: every
@@ -62,20 +49,6 @@ export function alternates(route: Route): Array<{ hreflang: string; href: string
   ];
 }
 
-/**
- * A recipe page's trail, in the page's language: home, the country (the explorer, until a
- * country has its page), the dish.
- */
-export function recipeTrail(id: string, locale: Locale): Crumb[] {
-  const { lang, recipes } = contentOf(locale);
-  const card = recipes.find((r) => r.id === id)!;
-  return [
-    { label: wordsOf(locale).recipe("trail.home"), href: hrefOf({ screen: "home" }, lang) },
-    { label: card.country, href: hrefOf({ screen: "explore" }, lang) },
-    { label: card.title, lang: card.lang },
-  ];
-}
-
 /** The trail as structured data: the same steps, the last one at the page's own URL. */
 function trailJsonLd(trail: Crumb[], url: string): JsonLd {
   return breadcrumbJsonLd(
@@ -84,51 +57,6 @@ function trailJsonLd(trail: Crumb[], url: string): JsonLd {
       url: step.href ? absolute(step.href) : url,
     })),
   );
-}
-
-/**
- * A recipe page's structured data, in the page's language: its `Recipe` — the journal's recipe as
- * written, never the reader's adaptation (a crawler has no profile) — and its trail.
- */
-export function recipeStructuredData(id: string, locale: Locale): JsonLd[] {
-  const content = contentOf(locale);
-  const { lang, pantry } = content;
-  const grammar = grammarOf(locale);
-  const card = content.recipes.find((r) => r.id === id)!;
-  const page = recipePage(id, locale);
-  const url = absolute(hrefOf({ screen: "recipe", id }, lang));
-  const written = adaptRecipe(page, defaultChoice(page.ingredients), pantry);
-  const { minutes, courses, diet } = card.facets;
-  const sketch = dishSketch(id, locale);
-  return [
-    recipeJsonLd(
-      {
-        url,
-        name: card.title,
-        alternateNames: shownNativeName(card.title, card.native)
-          ? [card.native!.name, card.native!.romanized].filter((n): n is string => !!n)
-          : undefined,
-        inLanguage: lang,
-        description: card.subtitle,
-        images: sketch ? [absolute(sketch.src)] : undefined,
-        prepMinutes: minutes.active,
-        totalMinutes: minutes.total,
-        servings: page.baseServings,
-        ingredients: ingredientLines(
-          page.ingredients,
-          { pantry, servings: page.baseServings },
-          grammar,
-        ),
-        steps: written.steps.map((step) => ({ name: step.title, text: plain(step.body) })),
-        cuisine: card.country,
-        category: courses.length > 0 ? valueLabel("course", courses[0], content) : undefined,
-        keywords: card.tags.map((t) => t.label),
-        diets: diet && SCHEMA_DIETS[diet] ? [SCHEMA_DIETS[diet]!] : undefined,
-      },
-      grammar,
-    ),
-    trailJsonLd(recipeTrail(id, locale), url),
-  ];
 }
 
 /**
@@ -165,18 +93,5 @@ export function recipeListStructuredData(ids: string[], name: string, locale: Lo
       ids.map((id) => ({ url: absolute(hrefOf({ screen: "recipe", id }, lang)) })),
       name,
     ),
-  ];
-}
-
-/** The home page's: the site itself, described in the page's language. */
-export function homeStructuredData(locale: Locale): JsonLd[] {
-  const { lang } = contentOf(locale);
-  return [
-    websiteJsonLd({
-      name: "Atlas Gourmand",
-      url: absolute(hrefOf({ screen: "home" }, lang)),
-      inLanguage: lang,
-      description: wordsOf(locale).site("titles.home"),
-    }),
   ];
 }

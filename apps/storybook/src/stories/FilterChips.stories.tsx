@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { FilterChips } from "@atlas-gourmand/ui";
-import { tagSign } from "../site/facetIcons";
+import { tagSign } from "@atlas-gourmand/site";
 
 const OPTIONS = [
   { id: "under-30-min", label: "Moins de 30 min", icon: tagSign("total") },

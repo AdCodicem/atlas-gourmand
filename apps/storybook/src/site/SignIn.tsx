@@ -16,6 +16,7 @@ import { Icon } from "../icons";
 import { PASSWORD_MIN, type AuthError, type Provider } from "./auth";
 import { DEMO_EMAIL, DEMO_PASSWORD } from "./demoAccount";
 import { SiteLink, useHref } from "./routes";
+import shared from "@atlas-gourmand/site/page.module.css";
 import s from "./site.module.css";
 
 /** What the sign-in pages ask of the app — each answers with an error, or nothing once it worked. */
@@ -203,7 +204,7 @@ export function SignIn({
   onView: (view: "signin" | "forgot" | "reset") => void;
 }) {
   return (
-    <main className={`${s.container} ${s.authPage}`}>
+    <main className={`${shared.container} ${s.authPage}`}>
       {view === "signin" && <SignInForm expired={expired} actions={actions} />}
       {view === "forgot" && <Forgot actions={actions} onView={onView} />}
       {view === "reset" && <Reset actions={actions} />}
@@ -448,7 +449,7 @@ export function SignUp({ actions }: { actions: AuthActions }) {
       )
     ) : undefined;
   return (
-    <main className={`${s.container} ${s.authPage}`}>
+    <main className={`${shared.container} ${s.authPage}`}>
       <Card className={s.authCard}>
         <div>
           <h1 className={s.h1Page}>{t("signUp.title")}</h1>

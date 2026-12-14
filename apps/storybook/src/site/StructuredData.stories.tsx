@@ -1,6 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import {
+  homeData,
+  homeStructuredData,
+  recipeData,
+  recipeStructuredData,
+} from "@atlas-gourmand/site/content";
 import { useLocale } from "../i18n";
-import { alternates, homeStructuredData, recipeStructuredData } from "./seo";
+import { ADDRESSES, alternates, recipeBetween } from "./seo";
 
 /** A page the story writes the head data of. */
 type Page = { screen: "recipe"; id: string } | { screen: "home" };
@@ -11,12 +17,14 @@ type Page = { screen: "recipe"; id: string } | { screen: "home" };
  */
 function Show({ page }: { page: Page }) {
   const locale = useLocale();
-  const data =
-    page.screen === "recipe" ? recipeStructuredData(page.id, locale) : homeStructuredData(locale);
+  const recipe = page.screen === "recipe" ? recipeData(page.id, locale) : undefined;
+  const jsonLd = recipe
+    ? recipeStructuredData(recipe, ADDRESSES, recipeBetween(recipe))
+    : homeStructuredData(homeData(locale), ADDRESSES);
   const links = alternates(page).map(
     ({ hreflang, href }) => `<link rel="alternate" hreflang="${hreflang}" href="${href}">`,
   );
-  const script = `<script type="application/ld+json">\n${JSON.stringify(data, null, 2)}\n</script>`;
+  const script = `<script type="application/ld+json">\n${JSON.stringify(jsonLd, null, 2)}\n</script>`;
   return (
     <pre
       lang="en"
@@ -48,8 +56,10 @@ const meta: Meta<typeof Show> = {
           "What the mockup's pages tell a search engine, as the page writes it into its head: its versions " +
           'in the other languages (`<link rel="alternate" hreflang>`), then schema.org JSON-LD in a ' +
           '`<script type="application/ld+json">` — both written by `StructuredData` (`site/seo.tsx`). ' +
-          "The JSON-LD's shapes come from `@atlas-gourmand/ui` (`recipeJsonLd`, `breadcrumbJsonLd`, " +
-          "`itemListJsonLd`, `websiteJsonLd`), the data from the site.\n\n" +
+          "A recipe's and the home page's JSON-LD are written from the page's slice by " +
+          "`@atlas-gourmand/site` (`recipeStructuredData`, `homeStructuredData`), which the site writes " +
+          "into each page's head too; their shapes come from `@atlas-gourmand/ui` (`recipeJsonLd`, " +
+          "`breadcrumbJsonLd`, `itemListJsonLd`, `websiteJsonLd`).\n\n" +
           "**In the page's language** — the toolbar's « Locale » here, the address on the site: names, " +
           "description and steps from the content, ingredient lines by that language's grammar " +
           "(« 1,5 kg os à moelle », “1.5 kg marrow bones”), cuisine, category and keywords from its " +

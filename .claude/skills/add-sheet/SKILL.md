@@ -12,11 +12,11 @@ CLAUDE.md's « Encyclopedia » first, then [../add-recipe/references/voice.md](.
 (the journal's voice in both languages) and the closest existing sheet of the same kind, whole —
 structure and both text modules — before writing a line: it is the template.
 
-| Kind       | Structure (paths under `apps/storybook/src/site/`)         | Words                                | Keyed by                              |
-| ---------- | ---------------------------------------------------------- | ------------------------------------ | ------------------------------------- |
-| Ingredient | `encyclopedia/ingredients.ts` (`IngredientSheetStructure`) | `content/<lang>/ingredientSheets.ts` | the pantry `ref`                      |
-| Utensil    | `encyclopedia/utensils.ts` (`UtensilSheetStructure`)       | `content/<lang>/utensilSheets.ts`    | an English id (`sticky-rice-steamer`) |
-| Gesture    | `encyclopedia/techniques.ts` (`TechniqueSheetStructure`)   | `content/<lang>/techniqueSheets.ts`  | an English id (`julienne`, `skim`)    |
+| Kind       | Structure (paths under `packages/site/src/content/`)       | Words                        | Keyed by                              |
+| ---------- | ---------------------------------------------------------- | ---------------------------- | ------------------------------------- |
+| Ingredient | `encyclopedia/ingredients.ts` (`IngredientSheetStructure`) | `<lang>/ingredientSheets.ts` | the pantry `ref`                      |
+| Utensil    | `encyclopedia/utensils.ts` (`UtensilSheetStructure`)       | `<lang>/utensilSheets.ts`    | an English id (`sticky-rice-steamer`) |
+| Gesture    | `encyclopedia/techniques.ts` (`TechniqueSheetStructure`)   | `<lang>/techniqueSheets.ts`  | an English id (`julienne`, `skim`)    |
 
 Types: `encyclopediaData.ts` (`IngredientSheet`, `EncyclopediaName`, `EncyclopediaMention`,
 `EncyclopediaOffer`, `EncyclopediaDrawing`), `encyclopedia/utensils.ts`, `encyclopedia/techniques.ts`.
@@ -27,7 +27,7 @@ Types: `encyclopediaData.ts` (`IngredientSheet`, `EncyclopediaName`, `Encycloped
   add the foodstuff there first if it doesn't (see /add-recipe's pantry rules). A combined entry
   can't have a sheet: split it. `category` is `herb`, `spice` or `condiment`; anything else (a
   vegetable, a cheese) needs a new `IngredientCategory` with its label in both
-  `content/<lang>/encyclopedia.ts` — ask the user first.
+  `<lang>/encyclopedia.ts` — ask the user first.
 - **The first section follows the nature**: `plant` → `botany` (species, authority, Latin family
   as structure; `habit`, `part` as words, `familyLabel` as eyebrow); `fermented`/`animal` → `making`.
 - **Facts are checked, the journal is fiction.** Botany, history, geography, names, uses: from
@@ -79,7 +79,7 @@ Types: `encyclopediaData.ts` (`IngredientSheet`, `EncyclopediaName`, `Encycloped
    name the ref; a gesture or a utensil is added to the recipes' `techniques` / equipment (`ref`)
    in `recipePages.ts`; texts that should cite it get their « [[ref|…]] ».
 5. **Verify**: `pnpm typecheck`, `pnpm test` (content completeness, the French snapshot —
-   `pnpm --filter atlas-gourmand-storybook exec vitest run --project content -u` after reading the
+   `pnpm --filter @atlas-gourmand/site exec vitest run -u` after reading the
    diff, only the new sheet should appear), `pnpm lint`; then `pnpm test:stories` (the
    pseudo-locale fails on any word left untranslated). In Storybook, the sheet's page, its tile in
    the index, its `Peek` from a recipe line.

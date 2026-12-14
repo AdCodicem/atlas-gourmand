@@ -3,8 +3,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { AtlasMap, Tag, type AtlasView } from "@atlas-gourmand/ui";
 import { IconWorld } from "@tabler/icons-react";
 import { Icon } from "../icons";
-import { contentOf } from "../site/content";
-import { tagSign } from "../site/facetIcons";
+import { tagSign } from "@atlas-gourmand/site";
+import { contentOf } from "@atlas-gourmand/site/content";
 
 /** The journal's places, as the French content writes them — a story's args stay French. */
 const { places } = contentOf("fr");

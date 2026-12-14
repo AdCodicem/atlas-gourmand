@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Tag } from "@atlas-gourmand/ui";
-import { tagSign } from "../site/facetIcons";
+import { tagSign } from "@atlas-gourmand/site";
 
 const meta: Meta<typeof Tag> = {
   title: "Core/Tag",

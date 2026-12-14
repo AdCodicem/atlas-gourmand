@@ -12,8 +12,8 @@ import {
 } from "@atlas-gourmand/ui";
 import { Icon } from "../icons";
 import { useLang } from "../i18n";
-import { useContent } from "./content";
-import { countryZone, formatStampDate, recipeStructures } from "./data";
+import { countryZone, formatStampDate, recipeStructures } from "@atlas-gourmand/site/content";
+import { useContent, useDishSketch } from "./content";
 import {
   LABEL_FAMILIES,
   labelOf,
@@ -26,7 +26,7 @@ import {
 import { luggageProps, useLabelWords, useVia } from "./journalUi";
 import { absolute, hrefOf, SiteLink, useHref } from "./routes";
 import { saveLabelImage } from "./shareImage";
-import { useDishSketch } from "./dishSketches";
+import shared from "@atlas-gourmand/site/page.module.css";
 import s from "./site.module.css";
 
 /** The width a label takes on the trunk, by its cut. */
@@ -64,9 +64,9 @@ export function Labels({
   const secretHidden = selLabel.secret && !sel.earned;
 
   return (
-    <main className={s.container}>
+    <main className={shared.container}>
       <Breadcrumb
-        className={s.crumbs}
+        className={shared.crumbs}
         items={[
           { label: tp("menu.journal"), href: href({ screen: "profile" }) },
           { label: t("page.title") },
@@ -281,7 +281,7 @@ export function LabelPage({ id, signedIn }: { id: string; signedIn: boolean }) {
   const label = labelOf(id)!;
   const recipes = leadsTo(id).flatMap((rid) => content.recipes.find((r) => r.id === rid) ?? []);
   return (
-    <main className={`${s.container} ${s.labelPublic}`}>
+    <main className={`${shared.container} ${s.labelPublic}`}>
       <span className={s.eyebrow}>
         {t("public.eyebrow", { family: t(`families.${label.family}`) })}
       </span>
@@ -298,7 +298,7 @@ export function LabelPage({ id, signedIn }: { id: string; signedIn: boolean }) {
       <p className={s.lead}>{words.lede(id)}</p>
       {recipes.length > 0 && (
         <section className={s.labelPublicRecipes}>
-          <h2 className={s.blockTitle}>{t("leadsTo")}</h2>
+          <h2 className={shared.blockTitle}>{t("leadsTo")}</h2>
           <Section>
             {recipes.map((r) => (
               <RecipeMention

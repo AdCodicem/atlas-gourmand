@@ -1,11 +1,18 @@
 /*
  * @atlas-gourmand/site — the site's code that the real site (`apps/site`) and the Storybook
- * mockup (`apps/storybook`) share: the frame every page sits in, the addresses, the site's words.
- * Shipped as sources, like @atlas-gourmand/ui: the app's bundler compiles them.
+ * mockup (`apps/storybook`) share: the frame every page sits in, the addresses, the site's words,
+ * the signs its tags carry. Shipped as sources, like @atlas-gourmand/ui:
+ * the app's bundler compiles them.
  *
- * Two more entries, which import no CSS: `@atlas-gourmand/site/paths` (the address table, read in
- * Node by the router's configuration) and `@atlas-gourmand/site/catalogs` (the `site` namespace's
- * catalogs, which the components never import).
+ * More entries:
+ * - `@atlas-gourmand/site/paths` — the address table, read in Node by the router's configuration;
+ * - `@atlas-gourmand/site/catalogs` — the site's words (`site`, `home`, `recipe`, `cook`), which the
+ *   components never import;
+ * - `@atlas-gourmand/site/content` — the content and a page's slice, without a component (ADR 0013);
+ * - one per screen, its stylesheet with it: `@atlas-gourmand/site/home`, `…/recipe`, `…/cook`;
+ * - `@atlas-gourmand/site/page.module.css` — the layout every screen shares (the container, a
+ *   section's head, the card grid…), which the mockup's own screens draw with too;
+ * - `@atlas-gourmand/site/assets/*` — the content's pictures.
  */
 
 // ---- The frame ---------------------------------------------------------------------------------
@@ -21,6 +28,13 @@ export {
 export { Footer, type FooterProps } from "./frame/Footer";
 export { focusHeading, SkipLink } from "./frame/SkipLink";
 export { Icon, type IconComponent, type IconProps } from "./icons";
+
+// ---- Signs: what a tag, a facet, an alternative carries -----------------------------------------
+export * from "./signs/facetIcons";
+export { DRAWN_SIGNS, type DrawnSignName } from "./signs/facetSigns";
+
+// ---- What the screens share --------------------------------------------------------------------
+export { useMedia } from "./screens/useMedia";
 
 // ---- Words -------------------------------------------------------------------------------------
 export {

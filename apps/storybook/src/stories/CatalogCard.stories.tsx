@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CatalogCard, Photo } from "@atlas-gourmand/ui";
-import plate from "../assets/drawings/culantro.jpg";
-import sketch from "../assets/sketches/sticky-rice-steamer.jpg";
+import plate from "@atlas-gourmand/site/assets/drawings/culantro.jpg";
+import sketch from "@atlas-gourmand/site/assets/sketches/sticky-rice-steamer.jpg";
 
 const meta: Meta<typeof CatalogCard> = {
   title: "Core/CatalogCard",

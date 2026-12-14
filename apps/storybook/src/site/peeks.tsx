@@ -10,9 +10,16 @@ import {
   type PeekSheet,
 } from "@atlas-gourmand/ui";
 import { useJournal } from "./journalContext";
-import { SHEET_NAMES } from "./origins";
-import { sketchProps } from "./dishSketches";
-import { useContent, type SiteContent } from "./content";
+import {
+  asWritten,
+  MARK,
+  ovenWords,
+  SHEET_NAMES,
+  sketchProps,
+  type OvenWords,
+  type SiteContent,
+} from "@atlas-gourmand/site/content";
+import { useContent } from "./content";
 import { hrefOf } from "./routes";
 
 /*
@@ -167,24 +174,6 @@ export function peekOf(
   return undefined;
 }
 
-/** « [[ref|texte]] » — how a text of the data cites something that has a page. */
-const MARK = /\[\[([a-z0-9-]+)\|([^\]]+)\]\]/g;
-
-/**
- * « [[oven:180]] » — an oven temperature in a step, in °C as the journal writes it (a conventional
- * oven): the page writes it for the reader's oven, 20 °C lower for a fan oven (`FAN_OFFSET_C`).
- */
-const OVEN = /\[\[oven:(\d+)\]\]/g;
-
-/** How a temperature reads — the journal's own by default, « 180 °C ». */
-export type OvenWords = (celsius: number) => string;
-const asWritten: OvenWords = (celsius) => `${celsius} °C`;
-
-/** The text with its oven temperatures written for the reader's oven. */
-export function ovenWords(text: string, say: OvenWords = asWritten): string {
-  return text.replace(OVEN, (_whole, c: string) => say(Number(c)));
-}
-
 /**
  * The reader's oven, in words: a fan oven reads every temperature 20 °C lower, and says so
  * (« 160 °C, chaleur tournante »); a conventional one reads the journal's.
@@ -224,15 +213,6 @@ export function useAllergyWarning(): (ref: string) => string | undefined {
       return t("peek.allergy", { count: found.length, allergens: names.join(", ") });
     };
   }, [key, content, t, tp]);
-}
-
-/**
- * The text with its marks read as their plain words — where nothing opens a preview (the cooking
- * mode, the structured data) — and its oven temperatures written by `say` (the journal's own when
- * absent: the recipe as written).
- */
-export function plain(text: string, say?: OvenWords): string {
-  return ovenWords(text, say).replace(MARK, (_whole, _ref, words: string) => words);
 }
 
 /**

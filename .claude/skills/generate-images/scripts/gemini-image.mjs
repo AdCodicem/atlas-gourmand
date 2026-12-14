@@ -28,7 +28,9 @@ import { fileURLToPath } from "node:url";
 
 const SKILL = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = resolve(SKILL, "../../..");
-const ASSETS = "apps/storybook/src/assets";
+/** The content's pictures are @atlas-gourmand/site's; the luggage labels stay the mockup's. */
+const ASSETS = "packages/site/src/assets";
+const MOCKUP_ASSETS = "apps/storybook/src/assets";
 const WORK = join(ROOT, ".image-work");
 /** A path from the repo's root, with forward slashes whatever the system. */
 const rel = (f) => relative(ROOT, f).split(sep).join("/");
@@ -53,7 +55,7 @@ const KINDS = {
   plate: { aspect: "2:3", format: "jpeg", long: 1600, dir: `${ASSETS}/drawings` },
   utensil: { aspect: "1:1", format: "jpeg", long: 1600, dir: `${ASSETS}/sketches` },
   gesture: { aspect: "1:1", format: "jpeg", long: 1600, dir: `${ASSETS}/sketches/gestures` },
-  label: { aspect: "1:1", format: "png", long: 1200, dir: `${ASSETS}/labels`, keyed: true },
+  label: { aspect: "1:1", format: "png", long: 1200, dir: `${MOCKUP_ASSETS}/labels`, keyed: true },
 };
 
 /** A luggage label's cut (`LuggageLabel.module.css`): the ratio asked of Gemini, the one delivered. */

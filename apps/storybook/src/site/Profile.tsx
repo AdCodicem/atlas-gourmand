@@ -10,15 +10,21 @@ import {
   Stamp,
 } from "@atlas-gourmand/ui";
 import { Icon } from "../icons";
-import { useContent } from "./content";
-import { formatStampDate, recipeStructures, type CookedStamp, type DemoRecipe } from "./data";
+import {
+  formatStampDate,
+  recipeStructures,
+  type CookedStamp,
+  type DemoRecipe,
+} from "@atlas-gourmand/site/content";
+import { useContent, useDishSketch } from "./content";
 import type { Account } from "./auth";
 import type { JournalData } from "./journal";
 import { earnedLabels, labelStructures, type LabelState } from "./labels";
 import { useFavoriteProps } from "./journalContext";
 import { JournalTabs, LabelFigure } from "./journalUi";
 import { SiteLink, useHref } from "./routes";
-import { useDishSketch } from "./dishSketches";
+import { signedTags } from "@atlas-gourmand/site";
+import shared from "@atlas-gourmand/site/page.module.css";
 import s from "./site.module.css";
 
 /** How many favorites and labels the page shows before « Les N favoris ». */
@@ -93,7 +99,7 @@ export function Profile({
   const name = account?.name;
 
   return (
-    <main className={s.container}>
+    <main className={shared.container}>
       {!account && (
         <div className={s.accountBanner} data-kind="info" role="note">
           <Icon icon={IconCloud} size={20} />
@@ -152,7 +158,7 @@ export function Profile({
 
       <section className={s.journalSection}>
         <div className={s.journalSectionHead}>
-          <h2 className={s.blockTitle}>{t("labels.latest")}</h2>
+          <h2 className={shared.blockTitle}>{t("labels.latest")}</h2>
           <SiteLink className={s.moreLink} href={href({ screen: "labels" })}>
             {t("labels.all", { n: earned.length, of: labelStructures.length })}
           </SiteLink>
@@ -169,7 +175,7 @@ export function Profile({
       </section>
 
       <section className={s.journalSection}>
-        <h2 className={s.blockTitle}>{t("passport.title")}</h2>
+        <h2 className={shared.blockTitle}>{t("passport.title")}</h2>
         {journalStamps.length > 0 ? (
           <Card style={{ backgroundImage: "var(--texture-paper)" }}>
             <ul className={s.stampLog}>
@@ -211,7 +217,7 @@ export function Profile({
 
       <section className={s.journalSection}>
         <div className={s.journalSectionHead}>
-          <h2 className={s.blockTitle}>{t("favorites.title")}</h2>
+          <h2 className={shared.blockTitle}>{t("favorites.title")}</h2>
           {favorites.length > SHOWN && (
             <button
               type="button"
@@ -232,6 +238,7 @@ export function Profile({
                 <RecipeCard
                   key={r.id}
                   {...r}
+                  tags={signedTags(r.tags)}
                   seed={r.id}
                   {...sketchOf(r.id)}
                   imageNote={r.sketch}
@@ -249,13 +256,14 @@ export function Profile({
 
       {again.length > 0 && (
         <section className={s.journalSection}>
-          <h2 className={s.blockTitle}>{t("again.title")}</h2>
+          <h2 className={shared.blockTitle}>{t("again.title")}</h2>
           <Section>
             <div className={s.trioGrid}>
               {again.map(({ recipe: r }) => (
                 <RecipeCard
                   key={r.id}
                   {...r}
+                  tags={signedTags(r.tags)}
                   seed={r.id}
                   {...sketchOf(r.id)}
                   imageNote={r.sketch}

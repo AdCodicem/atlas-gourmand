@@ -1,4 +1,5 @@
 export { Button, type ButtonProps } from "./components/core/Button";
+export { ButtonLink, type ButtonLinkProps } from "./components/core/ButtonLink";
 export { IconButton, type IconButtonProps } from "./components/core/IconButton";
 export { Input, type InputProps } from "./components/core/Input";
 export { Select, type SelectProps } from "./components/core/Select";

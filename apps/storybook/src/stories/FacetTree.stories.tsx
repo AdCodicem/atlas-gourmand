@@ -2,10 +2,8 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { FacetMap, FacetTree, treeState, indexTree, type FacetTreeItem } from "@atlas-gourmand/ui";
-import { PlaceOutline } from "../site/facetIcons";
-import { contentOf } from "../site/content";
-import { regionCoords } from "../site/data";
-import { placeTag } from "../site/searchModel";
+import { PlaceOutline } from "@atlas-gourmand/site";
+import { contentOf, placeTag, regionCoords } from "@atlas-gourmand/site/content";
 
 const meta: Meta<typeof FacetTree> = {
   title: "Explore/FacetTree",

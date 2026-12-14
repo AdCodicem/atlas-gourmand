@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { RecipeCard } from "@atlas-gourmand/ui";
 import { IconClock } from "@tabler/icons-react";
 import { Icon } from "../icons";
-import { tagSign } from "../site/facetIcons";
+import { tagSign } from "@atlas-gourmand/site";
 import phoBo from "../assets/photos/dishes/pho-bo.jpg";
 
 const meta: Meta<typeof RecipeCard> = {

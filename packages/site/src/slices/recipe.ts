@@ -1,0 +1,234 @@
+import type { Lang, Locale, NativeName, Pantry } from "@atlas-gourmand/ui";
+import { recipeCatalogs } from "../catalogs";
+import { SHOWN_DIETS } from "../content/adapt";
+import { contentOf } from "../content/contentOf";
+import type { DemoRecipe, Preparation, RecipeFacets } from "../content/data";
+import { dishSketch, type DishSketch } from "../content/dishSketches";
+import type { RecipePage } from "../content/recipePages";
+import { dietLabel, valueLabel } from "../content/searchModel";
+import { catalogIn } from "./words";
+
+/*
+ * A page's slice: what one page shows, in one language, as plain data — what JSON says and reads
+ * back unchanged. A screen reads its slice and nothing else of the content: the real site builds
+ * it at build time and carries it in the page (ADR 0013), the mockup builds it from the content it
+ * bundles.
+ */
+
+/** What decides which recipes have a page — the site's call; every recipe has one when absent. */
+export interface SliceOptions {
+  /** Whether a recipe is published: a family, a list, a link only names the published ones */
+  published?: (id: string) => boolean;
+}
+
+/** What a page shows of a recipe's card — its words in the page's language. */
+export type SliceCard = Pick<
+  DemoRecipe,
+  | "id"
+  | "title"
+  | "lang"
+  | "native"
+  | "stamp"
+  | "subtitle"
+  | "countryCode"
+  | "country"
+  | "region"
+  | "regionId"
+  | "ink"
+  | "stampShape"
+  | "time"
+  | "tags"
+  | "sketch"
+>;
+
+/** A card, as a slice holds it: only what a page shows of it. */
+export function sliceCard(r: DemoRecipe): SliceCard {
+  const {
+    id,
+    title,
+    lang,
+    native,
+    stamp,
+    subtitle,
+    countryCode,
+    country,
+    region,
+    regionId,
+    ink,
+    stampShape,
+    time,
+    tags,
+    sketch,
+  } = r;
+  return {
+    id,
+    title,
+    lang,
+    native,
+    stamp,
+    subtitle,
+    countryCode,
+    country,
+    region,
+    regionId,
+    ink,
+    stampShape,
+    time,
+    tags,
+    sketch,
+  };
+}
+
+/** A recipe of the family, as its line and its vignettes name it. */
+export interface FamilyMember {
+  id: string;
+  title: string;
+  lang?: string;
+  native?: NativeName;
+  time: string;
+  /** What sets it apart in its family, a few words — « au bœuf », « en rouleaux » */
+  short: string;
+}
+
+/** What the cooking mode reads: the recipe's card and page, named in one language. */
+export interface CookData {
+  locale: Locale;
+  lang: Lang;
+  card: SliceCard;
+  /** The recipe's page, whole — a declination read over its mother */
+  page: RecipePage;
+  /** The foodstuffs its lines and their alternatives name, in the page's language */
+  pantry: Pantry;
+  /** The gestures it asks for and its cuts are made with, named — by gesture id */
+  techniques: Record<string, string>;
+}
+
+/** What a recipe's page reads. */
+export interface RecipeData extends CookData {
+  /**
+   * Its family, the mother first, then her declinations in the cards' order — only the published
+   * ones, and none at all when the mother isn't: a family is read from its mother
+   */
+  family: FamilyMember[];
+  /** How the family is named on its line and its vignettes: « phở », in its own language */
+  familyName?: { name: string; lang?: string };
+  /** The recipe a declination declines — named in « Ce qui change », published or not */
+  mother?: { id: string; title: string; lang?: string };
+  /** The preparations its lines name: made at home, a batch poured into the basket in their place */
+  preparations: Array<Pick<Preparation, "ref" | "the" | "vessel">>;
+  /** The diets the page may say the reader's choice now meets, named */
+  diets: Record<string, string>;
+  /** The dish's sketch — none until it exists, and the page keeps the striped placeholder */
+  sketch?: DishSketch;
+  /** The minutes from the first gesture to the table, and at the stove */
+  minutes: RecipeFacets["minutes"];
+  /** The diet schema.org may name (`VegetarianDiet`, `VeganDiet`) */
+  diet?: RecipeFacets["diet"];
+  /** The course it is first served as, in words — the structured data's category */
+  category?: string;
+  /** The trail's first step, « Accueil » */
+  home: string;
+}
+
+/** Every ref a page's ingredient lines and their alternatives cite. */
+function refsOf(page: RecipePage): Set<string> {
+  return new Set(
+    page.ingredients.flatMap((g) =>
+      g.items.flatMap((it) => [it.ref, ...(it.alternatives ?? []).map((a) => a.ref)]),
+    ),
+  );
+}
+
+/** The gestures a page asks for and those its cuts are made with. */
+function gesturesOf(page: RecipePage): Set<string> {
+  return new Set([
+    ...page.techniques.map((t) => t.id),
+    ...page.steps.flatMap((st) => (st.cook.cuts ?? []).map((c) => c.technique)),
+    ...Object.values(page.prepCuts).map((c) => c.technique),
+  ]);
+}
+
+/**
+ * What the cooking mode reads of a recipe, in a locale — the recipe must have a page.
+ */
+export function cookData(id: string, locale: Locale): CookData {
+  const { locale: at, lang, card, page, pantry, techniques } = recipeData(id, locale);
+  return { locale: at, lang, card, page, pantry, techniques };
+}
+
+/**
+ * What a recipe's page reads, in a locale — the recipe must have a page. `published` keeps its
+ * family to the recipes that have a page on the site.
+ */
+export function recipeData(id: string, locale: Locale, options: SliceOptions = {}): RecipeData {
+  const content = contentOf(locale);
+  const { lang } = content;
+  const published = options.published ?? (() => true);
+  const card = content.recipes.find((r) => r.id === id);
+  const page = content.recipePages[id];
+  if (!card || !page) throw new Error(`recipeData: no page for « ${id} »`);
+  const lower = (text: string) => text.toLocaleLowerCase(lang);
+
+  // The family, read from its mother: a sister without a page, or unpublished, isn't named.
+  const motherId = card.mother ?? id;
+  const motherCard = content.recipes.find((r) => r.id === motherId);
+  const motherPage = content.recipePages[motherId];
+  const members = content.recipes.filter(
+    (r) =>
+      (r.id === motherId || r.mother === motherId) &&
+      r.id in content.recipePages &&
+      published(r.id),
+  );
+  const family: FamilyMember[] =
+    motherCard && motherPage && members.some((r) => r.id === motherId)
+      ? [motherCard, ...members.filter((r) => r.id !== motherId)].map((r) => ({
+          id: r.id,
+          title: r.title,
+          lang: r.lang,
+          native: r.native,
+          time: r.time,
+          short: content.recipePages[r.id].short,
+        }))
+      : [];
+
+  const refs = refsOf(page);
+  const pantry: Pantry = Object.fromEntries(
+    [...refs].flatMap((ref) => (content.pantry[ref] ? [[ref, content.pantry[ref]]] : [])),
+  );
+  const techniques = Object.fromEntries(
+    [...gesturesOf(page)].flatMap((g) => {
+      const sheet = content.techniqueSheets.find((t) => t.id === g);
+      return sheet ? [[g, sheet.name]] : [];
+    }),
+  );
+  const { minutes, courses, diet } = card.facets;
+  return {
+    locale: content.locale,
+    lang,
+    card: sliceCard(card),
+    page,
+    pantry,
+    techniques,
+    family: family.length > 1 ? family : [],
+    familyName:
+      family.length > 1 && motherCard
+        ? {
+            name: motherPage.family?.name ?? lower(motherCard.title),
+            lang: motherPage.family?.lang,
+          }
+        : undefined,
+    mother:
+      card.mother && motherCard
+        ? { id: motherCard.id, title: motherCard.title, lang: motherCard.lang }
+        : undefined,
+    preparations: content.preparations
+      .filter((p) => refs.has(p.ref))
+      .map(({ ref, the, vessel }) => ({ ref, the, vessel })),
+    diets: Object.fromEntries(SHOWN_DIETS.map((d) => [d, dietLabel(d, content)])),
+    sketch: dishSketch(id, content.locale),
+    minutes,
+    diet,
+    category: courses.length > 0 ? valueLabel("course", courses[0], content) : undefined,
+    home: catalogIn(recipeCatalogs, content.locale).trail.home,
+  };
+}

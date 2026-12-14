@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { FacetOptions } from "@atlas-gourmand/ui";
-import { FACET_ICONS, SIGNS, repeat } from "../site/facetIcons";
+import { FACET_ICONS, repeat, SIGNS } from "@atlas-gourmand/site";
 import { Icon } from "../icons";
 
 const meta: Meta<typeof FacetOptions> = {

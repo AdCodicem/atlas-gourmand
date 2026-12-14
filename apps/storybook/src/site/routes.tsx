@@ -7,13 +7,8 @@ import {
   type SlugTable,
 } from "@atlas-gourmand/site/paths";
 import { useLang } from "../i18n";
-import { recipeStructures } from "./data";
+import { CONTENT_SLUGS } from "@atlas-gourmand/site/content";
 import { labelStructures } from "./labels";
-import {
-  ingredientSheetStructures,
-  techniqueSheetStructures,
-  utensilSheetStructures,
-} from "./encyclopediaData";
 
 /*
  * The mockup's addresses — the site's address table (`@atlas-gourmand/site/paths`) bound to the
@@ -33,14 +28,11 @@ export {
 /** The demo's origin: structured data takes absolute URLs. No real domain yet. */
 export const ORIGIN = "https://atlas-gourmand.example";
 
-/** The slugs of the mockup's content, by kind — what the frame's `SlugsProvider` is handed. */
-export const SLUGS: SlugTable = {
-  recipe: recipeStructures,
-  label: labelStructures,
-  ingredients: ingredientSheetStructures.map((i) => ({ id: i.ref, slugs: i.slugs })),
-  utensils: utensilSheetStructures,
-  gestures: techniqueSheetStructures,
-};
+/**
+ * The mockup's slugs, by kind — the content's, and the labels' it adds: what the frame's
+ * `SlugsProvider` is handed.
+ */
+export const SLUGS: SlugTable = { ...CONTENT_SLUGS, label: labelStructures };
 
 /** The page's path in a language, the language first. */
 export const hrefOf = (route: Route, lang: Lang): string => hrefIn(route, lang, SLUGS);

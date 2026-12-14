@@ -1,8 +1,13 @@
 import { type ImageSource, type Lang, type StampInk, type WorldZone } from "@atlas-gourmand/ui";
-import { countryZone, recipeStructures, type StoreStructure } from "./data";
-import { ingredientSheetStructures } from "./encyclopediaData";
-import { techniqueSheetStructures, type TechniqueFamily } from "./encyclopedia/techniques";
-import { recipePageStructures } from "./recipePages";
+import {
+  countryZone,
+  ingredientSheetStructures,
+  recipePageStructures,
+  recipeStructures,
+  techniqueSheetStructures,
+  type StoreStructure,
+  type TechniqueFamily,
+} from "@atlas-gourmand/site/content";
 import type { JournalData } from "./journal";
 import { responsiveImage } from "./responsiveImage";
 

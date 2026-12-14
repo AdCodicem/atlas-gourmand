@@ -12,12 +12,13 @@ import {
 } from "@tabler/icons-react";
 import { Button, Card } from "@atlas-gourmand/ui";
 import { Icon } from "../icons";
+import { formatStampDate } from "@atlas-gourmand/site/content";
 import { useContent } from "./content";
-import { formatStampDate } from "./data";
 import { PASSWORD_MIN, type Account, type AuthError, type FakeAuth, type Provider } from "./auth";
 import type { JournalData } from "./journal";
 import { ChoiceCard, JournalTabs, useListFormat } from "./journalUi";
 import { SiteLink, useHref } from "./routes";
+import shared from "@atlas-gourmand/site/page.module.css";
 import s from "./site.module.css";
 
 const EMAIL = "email";
@@ -80,7 +81,7 @@ export function AccountPage({
   const href = useHref();
   if (!account)
     return (
-      <main className={s.container}>
+      <main className={shared.container}>
         <header className={s.prefsHead}>
           <h1 className={s.h1Page}>{t("page.title")}</h1>
         </header>
@@ -99,7 +100,7 @@ export function AccountPage({
       </main>
     );
   return (
-    <main className={s.container}>
+    <main className={shared.container}>
       <header className={s.prefsHead}>
         <h1 className={s.h1Page}>{t("page.title")}</h1>
       </header>
