@@ -23,7 +23,7 @@ import type { Route } from "./+types/root";
 import { i18nOf, type Words } from "./i18n";
 import { RouterLink } from "./link";
 import { DISPLAY_SCRIPT } from "./display";
-import { BareFrame, Frame } from "./frame";
+import { BareFrame, Frame, Frameless } from "./frame";
 import { ErrorPage, titled, usePageHandle } from "./page";
 import { publishedSlugs } from "./content.server";
 import { langOfRequest, wordsOf } from "./words.server";
@@ -116,7 +116,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
 export default function App({ loaderData }: Route.ComponentProps) {
   const words = useWords();
-  const { route, scripts } = usePageHandle();
+  const { route, scripts, frame } = usePageHandle();
   return (
     <I18nextProvider i18n={i18nOf(loaderData.lang, words)}>
       <LinkProvider component={RouterLink}>
@@ -125,6 +125,10 @@ export default function App({ loaderData }: Route.ComponentProps) {
             <BareFrame>
               <Outlet />
             </BareFrame>
+          ) : frame === false ? (
+            <Frameless>
+              <Outlet />
+            </Frameless>
           ) : (
             <Frame route={route ?? HOME} active={route?.screen}>
               <Outlet />

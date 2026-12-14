@@ -58,6 +58,7 @@ import { useHrefOf } from "../frame/Header";
 import { adaptRecipe } from "../content/adapt";
 import { plain, type OvenWords } from "../content/marks";
 import type { CookedStamp } from "../journal";
+import { readCookSession, writeCookSession, type CookSession } from "../cookSession";
 import type { CookCut, RecipePage } from "../content/recipePages";
 import type { CookData } from "../slices/recipe";
 import { useMedia } from "./useMedia";
@@ -72,8 +73,8 @@ import s from "./cook.module.css";
  * On a phone or a tablet held upright the steps fill the screen and the ingredients wait in a
  * sheet at the bottom; held sideways (from 768 px), they sit in a column on the left that folds
  * into a strip. The session — servings, what is ready, the steps done, the timers — is kept per
- * recipe in the browser: a reload or a phone gone to sleep finds it as it was, and a timer that
- * ran out meanwhile rings.
+ * recipe in the browser (`cookSession.ts`): a reload or a phone gone to sleep finds it as it was,
+ * and a timer that ran out meanwhile rings.
  *
  * Everything is read in the reader's language: the recipe's card and page from its slice
  * (`cookData`), the mode's own words from the `cook` catalog. The session holds no word — refs,
@@ -91,6 +92,11 @@ export interface CookingModeProps {
    * it is followed into the page of whatever language is being read.
    */
   choice: IngredientChoice;
+  /**
+   * The servings it opens on when the device keeps none for the recipe: a session kept
+   * (`atlas-gourmand:cook:<id>`) holds the count set last — here, or on the recipe's page when the
+   * app keeps it there (`keepCookServings`) — and wins over this one.
+   */
   servings: number;
   stamped?: CookedStamp;
   onStamp: () => void;
@@ -98,32 +104,7 @@ export interface CookingModeProps {
   ovenWords?: OvenWords;
 }
 
-/** What survives a reload, per recipe — no word: it reads the same in every language. */
-interface Session {
-  servings: number;
-  /** Refs ticked « prêt » */
-  ready: string[];
-  /** Indexes of the steps done — of the steps as the cook's choice keeps them */
-  done: number[];
-  /** By step index */
-  timers: Record<string, KitchenTimer>;
-  started: boolean;
-  scale: number;
-  wake: boolean;
-}
-
 const SCALES = [1, 1.15, 1.3];
-
-const storageKey = (id: string) => `atlas-gourmand:cook:${id}`;
-
-function readSession(id: string): Partial<Session> | undefined {
-  try {
-    const raw = localStorage.getItem(storageKey(id));
-    return raw ? (JSON.parse(raw) as Partial<Session>) : undefined;
-  } catch {
-    return undefined;
-  }
-}
 
 /**
  * The groups of the page, each line as the cook chose it, named from `pantry` (the catalog in the
@@ -219,7 +200,7 @@ export function CookingMode({
   // ---- the session, kept per recipe --------------------------------------------------------
   // The clock the timers are read against — read in the browser only, ticking while one runs.
   const [now, setNow] = useState(0);
-  const [session, setSession] = useState<Session>(() => ({
+  const [session, setSession] = useState<CookSession>(() => ({
     servings: initialServings,
     ready: [],
     done: [],
@@ -228,25 +209,24 @@ export function CookingMode({
     scale: 0,
     wake: true,
   }));
-  const patch = useCallback((p: Partial<Session> | ((cur: Session) => Partial<Session>)) => {
-    setSession((cur) => ({ ...cur, ...(typeof p === "function" ? p(cur) : p) }));
-  }, []);
+  const patch = useCallback(
+    (p: Partial<CookSession> | ((cur: CookSession) => Partial<CookSession>)) => {
+      setSession((cur) => ({ ...cur, ...(typeof p === "function" ? p(cur) : p) }));
+    },
+    [],
+  );
   // The session the browser kept arrives before the first paint, and nothing is written back
   // until it has — nor is the clock read before: a page built ahead of time has neither.
   const [loaded, setLoaded] = useState(false);
   useBrowserLayoutEffect(() => {
-    const kept = readSession(recipeId);
+    const kept = readCookSession(recipeId);
     if (kept) setSession((cur) => ({ ...cur, ...kept }));
     setNow(Date.now());
     setLoaded(true);
   }, [recipeId]);
   useEffect(() => {
-    if (!loaded) return;
-    try {
-      localStorage.setItem(storageKey(recipeId), JSON.stringify(session));
-    } catch {
-      // Private browsing, storage full: the session lives as long as the page.
-    }
+    // Private browsing, storage full: the session lives as long as the page.
+    if (loaded) writeCookSession(recipeId, session);
   }, [recipeId, session, loaded]);
 
   // ---- what is only on screen ----------------------------------------------------------------
@@ -338,23 +318,31 @@ export function CookingMode({
   };
 
   // ---- the screen stays awake while the cook asks it to ---------------------------------------
+  // Once the session is read: a session kept with « veille auto » never takes the lock at all.
   useEffect(() => {
-    if (!session.wake || typeof navigator === "undefined" || !("wakeLock" in navigator)) return;
+    if (!loaded || !session.wake || typeof navigator === "undefined" || !("wakeLock" in navigator))
+      return;
     let lock: WakeLockSentinel | null = null;
+    let released = false;
     const take = () => {
       if (document.visibilityState === "visible")
         navigator.wakeLock
           .request("screen")
-          .then((l) => (lock = l))
+          .then((l) => {
+            // Asked for « veille auto », or left, before the lock came: it goes back at once.
+            if (released) l.release().catch(() => {});
+            else lock = l;
+          })
           .catch(() => {});
     };
     take();
     document.addEventListener("visibilitychange", take);
     return () => {
+      released = true;
       document.removeEventListener("visibilitychange", take);
       lock?.release().catch(() => {});
     };
-  }, [session.wake]);
+  }, [loaded, session.wake]);
 
   // ---- steps --------------------------------------------------------------------------------
   const { servings, ready, done, started } = session;
@@ -395,12 +383,14 @@ export function CookingMode({
     }, 900);
   };
   useEffect(() => () => clearTimeout(foldTimer.current), []);
-  // Coming back to a session under way: the current step is in view, once the session is read.
+  // Coming back to a session under way: the current step is in view, once the session is read —
+  // and again should the steps it counts change: an app that reads the cook's choice once
+  // hydrated (the site's) hands it a render after the session.
   useBrowserLayoutEffect(() => {
     if (loaded && started)
       scrollTo(current === -1 ? endRef.current : stepRefs.current[current], false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the kept session arrives
-  }, [loaded]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the session read, the steps counted
+  }, [loaded, steps.length]);
 
   const go = () => {
     patch({ started: true });

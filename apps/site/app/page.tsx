@@ -24,10 +24,15 @@ export interface PageHandle<Data = unknown> {
    * what works without one: the brand, the skip link, the footer
    */
   scripts?: false;
+  /**
+   * `false`: the page replaces the frame — no skip link, no header, no footer (the cooking mode,
+   * which is the whole window)
+   */
+  frame?: false;
 }
 
 /** What the routes on the page say of it, the deepest one last, its page named. */
-export function usePageHandle(): { route?: Route; scripts?: false } {
+export function usePageHandle(): { route?: Route; scripts?: false; frame?: false } {
   return Object.assign(
     {},
     ...useMatches().map((m) => {

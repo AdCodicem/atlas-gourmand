@@ -1,8 +1,9 @@
 /*
  * @atlas-gourmand/site — the site's code that the real site (`apps/site`) and the Storybook
  * mockup (`apps/storybook`) share: the frame every page sits in, the addresses, the site's words,
- * the signs its tags carry, the shape of what the journal keeps of the recipes. Shipped as
- * sources, like @atlas-gourmand/ui: the app's bundler compiles them.
+ * the signs its tags carry, the shape of what the journal keeps of the recipes and of the cooking
+ * session the device keeps of each. Shipped as sources, like @atlas-gourmand/ui: the app's bundler
+ * compiles them.
  *
  * More entries:
  * - `@atlas-gourmand/site/paths` — the address table, read in Node by the router's configuration;
@@ -38,6 +39,16 @@ export { useMedia } from "./screens/useMedia";
 
 // ---- The journal: what the reader keeps of the recipes -----------------------------------------
 export { isoDate, stampJournal, type CookedStamp, type RecipeJournal } from "./journal";
+
+// ---- The cooking session: where the cook stands in a recipe, kept per recipe on the device -----
+export {
+  cookSessionKey,
+  keepCookServings,
+  readCookSession,
+  sessionServings,
+  writeCookSession,
+  type CookSession,
+} from "./cookSession";
 
 // ---- Words -------------------------------------------------------------------------------------
 export {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SlugTable } from "@atlas-gourmand/site/paths";
-import { prerenderPaths, recipeHrefs, recipePath } from "./paths";
+import { cookPath, prerenderPaths, recipeHrefs, recipePath } from "./paths";
 import { PUBLISHED } from "./published";
 
 /** Every published recipe at a slug of its own in each language, unlike its id. */
@@ -9,7 +9,7 @@ const SLUGS: SlugTable = {
 };
 
 describe("paths", () => {
-  it("prerenders every page in both languages, the published recipes, and the 404 page", () => {
+  it("prerenders every page in both languages, the published recipes, their cooking modes, and the 404 page", () => {
     expect(prerenderPaths(SLUGS)).toEqual([
       "/fr",
       "/en",
@@ -24,6 +24,10 @@ describe("paths", () => {
       "/fr/mentions-legales",
       "/en/legal-notice",
       ...PUBLISHED.flatMap((id) => [`/fr/recettes/${id}-fr`, `/en/recipes/${id}-en`]),
+      ...PUBLISHED.flatMap((id) => [
+        `/fr/recettes/${id}-fr/en-cuisine`,
+        `/en/recipes/${id}-en/cook`,
+      ]),
       "/404",
     ]);
   });
@@ -31,6 +35,11 @@ describe("paths", () => {
   it("writes a recipe's route with its slug a parameter, in each language's words", () => {
     expect(recipePath("fr")).toBe("fr/recettes/:slug");
     expect(recipePath("en")).toBe("en/recipes/:slug");
+  });
+
+  it("writes a recipe's cooking mode's route under its page's, in each language's words", () => {
+    expect(cookPath("fr")).toBe("fr/recettes/:slug/en-cuisine");
+    expect(cookPath("en")).toBe("en/recipes/:slug/cook");
   });
 
   it("refuses a published recipe without its slug in a language, rather than take its id", () => {

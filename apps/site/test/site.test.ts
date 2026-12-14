@@ -3,6 +3,7 @@ import { join } from "node:path";
 import axe from "axe-core";
 import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { cookSessionKey } from "@atlas-gourmand/site";
 import { hrefOf, LANGS } from "@atlas-gourmand/site/paths";
 import { publishedSlugs } from "../app/content.server";
 import { DISPLAY_KEY } from "../app/display";
@@ -18,8 +19,10 @@ import { serveBuild } from "./serve";
  * hash, axe passes in both displays, the keyboard routes hold (skip link, burger menu, language
  * menu, display switch), a client navigation moves the focus and the title, the display is on
  * <html> before the next page paints, a recipe keeps the alternative picked and the stamp struck
- * on the device and follows them into its other language, a page opened before a release reloads
- * when the module it asks for is gone, and no request leaves the site — Google Fonts least of all.
+ * on the device and follows them into its other language, its cooking mode cooks the choice and
+ * the servings set on its page — from a bookmark too —, keeps its timers across a reload and
+ * stamps the journal the recipe's page reads, a page opened before a release reloads when the
+ * module it asks for is gone, and no request leaves the site — Google Fonts least of all.
  *
  * Playwright's Chromium (`pnpm --filter atlas-gourmand-site exec playwright install chromium`), or
  * another one named by CHROMIUM_PATH.
@@ -36,10 +39,14 @@ const ACCESSIBLE = JSON.stringify({
 });
 const DISPLAY_ATTRS = ["data-contrast", "data-textures", "data-motion", "data-hand"];
 
-/** Every page the site serves: the frame's, then the published recipes', in every language. */
+/**
+ * Every page the site serves: the frame's, then the published recipes' and their cooking modes',
+ * in every language.
+ */
 const PATHS = [
   ...PAGES.flatMap(({ route }) => LANGS.map((lang) => hrefOf(route, lang))),
   ...recipeHrefs(publishedSlugs()),
+  ...recipeHrefs(publishedSlugs(), "cook"),
 ];
 
 let origin: string;
@@ -138,6 +145,13 @@ const focused = (page: Page) =>
     const el = document.activeElement;
     return `${el?.tagName.toLowerCase()}:${el?.textContent?.trim() ?? ""}`;
   });
+
+/** The journal the device keeps, as the page wrote it. */
+const journal = (page: Page) =>
+  page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "null"), JOURNAL_KEY);
+
+/** What the page's `main` says. */
+const main = (page: Page) => page.locator("main").innerText();
 
 const displayAttrs = (page: Page) =>
   page.evaluate(
@@ -378,11 +392,6 @@ describe("the accessible display", () => {
 });
 
 describe("a recipe", () => {
-  /** The journal the device keeps, as the page wrote it. */
-  const journal = (page: Page) =>
-    page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "null"), JOURNAL_KEY);
-  const main = (page: Page) => page.locator("main").innerText();
-
   it("follows the alternative picked into its steps, and the device keeps it", async () => {
     const { page, problems } = await open("/fr/recettes/pho-bo");
     expect(await main(page)).toContain("Sale au nuoc-mâm en fin de cuisson seulement.");
@@ -482,9 +491,157 @@ describe("a recipe", () => {
     await page.context().close();
   });
 
-  it("has no address while it isn't published", async () => {
-    const { page, status } = await open("/fr/recettes/tajine-mrouzia");
-    expect(status).toBe(404);
+  it("has no address while it isn't published, nor has its cooking mode", async () => {
+    for (const path of ["/fr/recettes/tajine-mrouzia", "/fr/recettes/tajine-mrouzia/en-cuisine"]) {
+      const { page, status } = await open(path);
+      expect(status, path).toBe(404);
+      await page.context().close();
+    }
+  });
+});
+
+describe("the cooking mode", () => {
+  const RECIPE = "/fr/recettes/pho-bo";
+  const COOK = "/fr/recettes/pho-bo/en-cuisine";
+  /** The servings a portion stepper shows — the recipe page's or the cooking mode's. */
+  const servings = (page: Page) =>
+    page
+      .getByRole("button", { name: "Moins", exact: true })
+      .locator("xpath=following-sibling::span[1]")
+      .innerText();
+  /** The cooking session the device keeps for the phở bò. */
+  const session = (page: Page) =>
+    page.evaluate(
+      (key) => JSON.parse(localStorage.getItem(key) ?? "null"),
+      cookSessionKey("pho-bo"),
+    );
+  /** The cooking mode cooks the phở bò for six, its nuoc-mâm swapped for light soy sauce. */
+  const cooksTheChoice = async (page: Page) => {
+    await expect.poll(() => servings(page)).toBe("6");
+    await expect.poll(() => main(page)).toContain("sauce soja claire");
+    expect(await main(page)).not.toContain("nuoc-mâm");
+  };
+
+  it("cooks the alternative and the servings set on the recipe's page, from a bookmark too", async () => {
+    const { page, problems, violations } = await open(RECIPE);
+    await page
+      .getByRole("button", { name: /^Sans poisson :/ })
+      .first()
+      .click();
+    const more = page.getByRole("button", { name: "Plus", exact: true });
+    await more.click();
+    await more.click();
+    expect(await servings(page)).toBe("6");
+    expect((await session(page)).servings).toBe(6);
+    // « Je cuisine »: the frame gives way to the cooking mode, its heading the dish.
+    await page.getByRole("link", { name: "Je cuisine" }).click();
+    await page.waitForURL(origin + COOK);
+    await expect.poll(() => focused(page)).toBe("h1:Phở bò");
+    expect(await page.title()).toBe("Phở bò · Mode cuisine · Atlas Gourmand");
+    expect(await page.locator("header, nav, footer").count()).toBe(0);
+    await cooksTheChoice(page);
+    // Reloaded, then opened from a bookmark: the device still has both.
+    await page.reload({ waitUntil: "networkidle" });
+    await settled(page);
+    await cooksTheChoice(page);
+    await page.goto(`${origin}/fr`, { waitUntil: "networkidle" });
+    await page.goto(origin + COOK, { waitUntil: "networkidle" });
+    await settled(page);
+    await cooksTheChoice(page);
+    // The servings changed here are the recipe page's too: the latest set wins.
+    await page.getByRole("button", { name: "Moins", exact: true }).click();
+    expect(await servings(page)).toBe("5");
+    // Left from its tools bar, back to the recipe's page.
+    await page.getByRole("button", { name: "Afficher les réglages" }).click();
+    await page.getByRole("link", { name: "Quitter le mode cuisine" }).click();
+    await page.waitForURL(origin + RECIPE);
+    await expect.poll(() => focused(page)).toBe("h1:Phở bò");
+    expect(await page.title()).toBe("Phở bò · Atlas Gourmand");
+    expect(await page.getByRole("navigation", { name: "Menu principal" }).count()).toBe(1);
+    await expect.poll(() => servings(page)).toBe("5");
+    expect(await main(page)).toContain("Sale à la sauce soja claire en fin de cuisson");
+    expect(problems).toEqual([]);
+    expect(violations).toEqual([]);
+    await page.context().close();
+  });
+
+  it("keeps a timer running across a reload, asks to notify, and adjusts it in a dialog", async () => {
+    const { page, problems, violations } = await open(COOK);
+    // Headless Chromium says notifications are denied before anything is asked: the page is told
+    // it may ask, as a browser's would, and what it asks is recorded.
+    await page.addInitScript(() => {
+      const asked = window as unknown as { notifyAsked?: boolean };
+      Object.defineProperty(Notification, "permission", {
+        configurable: true,
+        get: () => (asked.notifyAsked ? "granted" : "default"),
+      });
+      Notification.requestPermission = () => {
+        asked.notifyAsked = true;
+        return Promise.resolve("granted");
+      };
+    });
+    await page.reload({ waitUntil: "networkidle" });
+    await settled(page);
+    await page.getByRole("button", { name: "C'est parti" }).click();
+    await page
+      .getByRole("button", { name: /^Lancer le minuteur/ })
+      .first()
+      .click();
+    // The first timer started, the banner asks whether a ringing one may notify.
+    const ask = page
+      .getByRole("status")
+      .filter({ hasText: "Je te préviens quand un minuteur sonne" });
+    await expect.poll(() => ask.isVisible()).toBe(true);
+    await ask.getByRole("button", { name: "Oui, préviens-moi" }).click();
+    await expect.poll(() => ask.count()).toBe(0);
+    expect(await page.evaluate(() => Notification.permission)).toBe("granted");
+    expect(Object.keys((await session(page)).timers)).toEqual(["0"]);
+    const countdown = page.getByRole("button", { name: /^Ajuster le minuteur, / }).first();
+    await page.reload({ waitUntil: "networkidle" });
+    await settled(page);
+    // Still running after the reload, a little less of it left.
+    expect(await page.getByRole("button", { name: "Mettre en pause" }).count()).toBeGreaterThan(0);
+    await expect.poll(() => countdown.getAttribute("aria-label")).not.toMatch(/3:00:00$/);
+    // A tap on the countdown opens the dial in a dialog; « Annuler » puts it away.
+    await countdown.click();
+    const dialog = page.getByRole("dialog", { name: "Ajuster le minuteur" });
+    await expect.poll(() => dialog.isVisible()).toBe(true);
+    await dialog.getByRole("button", { name: "Annuler" }).click();
+    expect(await dialog.count()).toBe(0);
+    // The host lets the page keep the screen awake: headless Chromium refuses the lock itself,
+    // but no permissions policy stands in the way — a policy that did would refuse it first.
+    expect(
+      await page.evaluate(() =>
+        navigator.wakeLock.request("screen").then(
+          (lock) => lock.release().then(() => "held"),
+          (e: Error) => e.message,
+        ),
+      ),
+    ).not.toMatch(/permissions policy/i);
+    expect(problems).toEqual([]);
+    expect(violations).toEqual([]);
+    await page.context().close();
+  });
+
+  it("stamps the journal once every step is done, and the recipe's page shows it", async () => {
+    const { page, problems, violations } = await open(COOK, { now: "2026-03-08T12:00:00" });
+    await page.getByRole("button", { name: "C'est parti" }).click();
+    const finish = page.getByRole("button", { name: "C'est fait" });
+    while ((await finish.count()) > 0) await finish.click();
+    await page.getByRole("button", { name: "Tamponner mon carnet" }).click();
+    await expect.poll(() => main(page)).toContain("goûtée le 8 mars 2026");
+    expect((await journal(page)).cooked).toEqual([{ id: "pho-bo", date: "2026-03-08" }]);
+    // The way out once stamped, back to the recipe's page, which shows the stamp.
+    await page
+      .locator("main section")
+      .getByRole("link", { name: "Quitter le mode cuisine" })
+      .click();
+    await page.waitForURL(origin + RECIPE);
+    await expect.poll(() => focused(page)).toBe("h1:Phở bò");
+    await expect.poll(() => main(page)).toContain("goûtée le 8 mars 2026");
+    expect(await page.getByRole("button", { name: "Tamponner mon carnet" }).count()).toBe(0);
+    expect(problems).toEqual([]);
+    expect(violations).toEqual([]);
     await page.context().close();
   });
 });

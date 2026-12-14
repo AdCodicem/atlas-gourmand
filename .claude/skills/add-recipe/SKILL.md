@@ -101,8 +101,9 @@ draft until it is validated; nothing is written in the repo before that.
   (only the new entries), then update it
   (`pnpm --filter @atlas-gourmand/site exec vitest run -u`).
 - `pnpm test:stories` (headless; the pseudo-locale catches a word left out of the content).
-- Published: `pnpm build` then `pnpm test:build` (its page in both languages, its head, its
-  pictures, nothing of it in the bundle); `pnpm test:site` drives it in Chromium.
+- Published: `pnpm build` then `pnpm test:build` (its page and its cooking mode in both
+  languages, their heads, its pictures, nothing of it in the bundle); `pnpm test:site` drives
+  them in Chromium.
 - In Storybook (`preview_start` with `storybook`), « Site/Mockup »: the card in the search (its
   facets, its count), the page in French and in English (the toolbar's Locale), the portions at 2
   and 8 (rounding reads well: « 1 gros œuf », no « 0,33 botte »), each alternative taken (the steps

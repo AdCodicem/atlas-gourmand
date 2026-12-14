@@ -13,7 +13,7 @@
   },
   "device": {
     "title": "Ce que le site garde",
-    "text": "Le site ne te demande rien, ne mesure pas son audience, ne dépose aucun cookie et n'appelle aucun service tiers : même ses polices de caractères sont servies avec lui.",
-    "kept": "Il garde deux choses, sur ton appareil seulement (dans le stockage local de ton navigateur) : tes réglages d'affichage accessible, et ton carnet de recettes — les plats que tu as tamponnés, avec leur date, et les choix que tu as faits parmi leurs ingrédients —, pour te les rendre à ta prochaine visite. Ils ne quittent jamais ton appareil ; pour les effacer, efface les données de ce site dans ton navigateur."
+    "text": "Le site ne te demande aucune donnée personnelle, ne mesure pas son audience, ne dépose aucun cookie et n'appelle aucun service tiers : même ses polices de caractères sont servies avec lui.",
+    "kept": "Il garde trois choses, sur ton appareil seulement (dans le stockage local de ton navigateur) : tes réglages d'affichage accessible ; ton carnet de recettes — les plats que tu as tamponnés, avec leur date, et les choix que tu as faits parmi leurs ingrédients ; et, pour chaque recette que tu cuisines, où tu en es — les portions, ce qui est prêt, les étapes faites, les minuteurs, la taille du texte. Il te les rend à ta prochaine visite. Ils ne quittent jamais ton appareil ; pour les effacer, efface les données de ce site dans ton navigateur."
   }
 }
