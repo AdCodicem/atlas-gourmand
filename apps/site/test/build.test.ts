@@ -293,15 +293,20 @@ describe("the host's rules", () => {
   });
 
   it("serves the sitemap and robots.txt as they are, as XML and as text", () => {
-    // No route nor fallback rewrites them, and their types are the host's own (`text/xml`,
-    // `text/plain`) unless set here to another of the kind.
+    // No route nor fallback rewrites them, and their types are written down rather than left to
+    // the host, which serves an extension it doesn't know as `application/octet-stream`.
     expect(config.navigationFallback).toBeUndefined();
     const matches = (route: string, path: string) =>
       route.endsWith("*") ? path.startsWith(route.slice(0, -1)) : route === path;
     for (const path of ["/sitemap.xml", "/robots.txt"])
       expect(config.routes.filter((r) => matches(r.route, path))).toEqual([]);
-    expect(config.mimeTypes[".xml"] ?? "text/xml").toMatch(/^(application|text)\/xml\b/);
-    expect(config.mimeTypes[".txt"] ?? "text/plain").toMatch(/^text\/plain\b/);
+    expect(config.mimeTypes[".xml"]).toMatch(/^(application|text)\/xml\b/);
+    expect(config.mimeTypes[".txt"]).toMatch(/^text\/plain\b/);
+  });
+
+  it("serves the web app manifest as one", () => {
+    // The host's default for `.webmanifest` is `application/octet-stream`.
+    expect(config.mimeTypes[".webmanifest"]).toBe("application/manifest+json");
   });
 
   it("sends the security headers on every answer", () => {

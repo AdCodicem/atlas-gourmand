@@ -132,6 +132,13 @@ describe(`the host at ${ORIGIN}`, () => {
       }
   });
 
+  it("serves the web app manifest as one", async () => {
+    // Left to the host, `.webmanifest` was `application/octet-stream`.
+    expect((await get("/site.webmanifest")).headers.get("content-type")).toMatch(
+      /^application\/manifest\+json\b/,
+    );
+  });
+
   it("lets the bundles be cached for good, never the pages, their data nor the icons", async () => {
     expect(IMMUTABLE).toBe("public, max-age=31536000, immutable");
     expect((await get(bundle)).headers.get("cache-control")).toBe(IMMUTABLE);
