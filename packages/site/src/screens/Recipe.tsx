@@ -351,7 +351,10 @@ export function Recipe({
             </div>
           )}
           {/* The waypoint extends the story: you've just read where, the map
-              shows it — and, where there is one, opens it full size. */}
+              shows it — and, where there is one, opens it full size. Its
+              framing is the default one, which the site's loader picks the
+              outlines for (`waypointOutlines`): a `frame` or a `ratio` given
+              here goes there too, or a country goes missing. */}
           <Waypoint
             className={s.recipeWaypoint}
             place={page.place.label}
