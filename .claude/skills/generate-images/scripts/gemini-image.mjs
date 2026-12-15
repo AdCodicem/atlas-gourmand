@@ -620,11 +620,30 @@ async function finalize(opts) {
           const lctx = light.getContext("2d", { willReadFrequently: true });
           lctx.imageSmoothingEnabled = true;
           lctx.imageSmoothingQuality = "high";
-          lctx.drawImage(small, -B / 2, -B / 2, gw * B, gh * B);
+          // Each grid pixel over its own block, so its center lands on the block's: the grid
+          // covers the whole sheet (offset by half a block, it left a band uncovered — L = 0, the
+          // paper scaled to pure white — whenever a side was a multiple of B).
+          lctx.drawImage(small, 0, 0, gw * B, gh * B);
           const L = lctx.getImageData(0, 0, w, h).data;
           for (let i = 0; i < d.length; i += 4)
             for (let k = 0; k < 3; k++)
               d[i + k] = Math.min(255, (d[i + k] * kind.paper[k]) / Math.max(1, L[i + k]));
+          // The light was read from each block's brightest fifth, so the paper's grain lands a
+          // little under the page: its median is brought onto the page's color, every pixel by
+          // the same factor (the drawing keeps its weight).
+          const paperLumTarget = gl(kind.paper);
+          const paperSamples = [[], [], []];
+          for (let i = 0; i < d.length; i += 4 * 7)
+            if (lum(i) >= paperLumTarget * 0.95)
+              for (let k = 0; k < 3; k++) paperSamples[k].push(d[i + k]);
+          if (paperSamples[0].length) {
+            const gain = [0, 1, 2].map((k) => {
+              const s = paperSamples[k].sort((a, b) => a - b);
+              return kind.paper[k] / Math.max(1, s[s.length >> 1]);
+            });
+            for (let i = 0; i < d.length; i += 4)
+              for (let k = 0; k < 3; k++) d[i + k] = Math.min(255, d[i + k] * gain[k]);
+          }
           ctx.putImageData(px, 0, 0);
         }
 

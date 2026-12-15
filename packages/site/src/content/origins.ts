@@ -186,6 +186,7 @@ export const SHEET_NAMES: Record<string, NativeName> = {
   "cinnamon-stick": { name: "quế", lang: "vi" },
   "black-cardamom": { name: "thảo quả", lang: "vi" },
   "fish-sauce": { name: "nước mắm", lang: "vi" },
+  "sour-cassava-starch": { name: "polvilho azedo", lang: "pt-BR" },
   "sticky-rice-steamer": { name: "ຫວດ ແລະ ໝໍ້ນຶ້ງ", lang: "lo", romanized: "hūat læ mǭ nǖng" },
   molcajete: { name: "molcajete", lang: "es" },
   tagine: { name: "طاجين", lang: "ar", romanized: "ṭājīn" },

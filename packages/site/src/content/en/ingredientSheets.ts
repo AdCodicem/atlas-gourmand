@@ -510,4 +510,65 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       "pho-bo": "The broth’s final seasoning.",
     },
   },
+  "sour-cassava-starch": {
+    name: "Polvilho azedo",
+    of: "polvilho azedo",
+    lede: "Cassava starch left to sour, then dried in the sun. It’s what makes pão de queijo puff up and its crust crackle.",
+    peek: {
+      substitute: "plain tapioca starch, with less puff",
+      where: "Brazilian grocery stores, the flour aisle",
+    },
+    making:
+      "The cassava is grated and washed in plenty of water: the starch settles to the bottom of the tanks. Left under a film of water, it ferments on its own for several weeks and turns sour. It is then crumbled onto racks in the sun, the jiraus. The sun, more than the acidity, is what lets it rise in the oven with no gluten and no yeast. Most of it is made in the south of Minas Gerais and in Santa Catarina.",
+    names: [
+      { where: "Brazil", gloss: "“sour powder”" },
+      { where: "Colombia", gloss: "“sour starch”" },
+      { where: "English-speaking countries" },
+    ],
+    areas: {
+      origin: "Where cassava comes from: the southwestern Amazon",
+      made: "Polvilho azedo: the south of Minas Gerais",
+      cauca: "Almidón agrio: Cauca, Colombia",
+    },
+    taste:
+      "A tangy smell, almost like sourdough, that fades in the oven. What’s left is a crust that crackles and a crumb that stretches.",
+    uses: "Pão de queijo from Minas, biscoitos de polvilho (puffed, hollow rings sold by the bag on the beaches of Rio) and, in Colombia, pandebono and pandeyuca.",
+    substitute:
+      "Plain cassava starch: polvilho doce, or the tapioca starch of Asian grocery stores. The dough rises less and the crust is thinner, but the pão de queijo is still good. Some cooks mix the two, half and half.",
+    season: "All year round: it’s a dry product.",
+    choose:
+      "Look for the word azedo on the bag: doce is the unfermented starch. It’s white, a fine powder that squeaks between your fingers, with a faintly sour smell.",
+    keep: "In a closed jar, somewhere dry: for months. If it smells musty or forms damp lumps, throw it out.",
+    note: {
+      title: "At the polvilharia",
+      text: "Near Conceição dos Ouros, the racks covered a whole field, loaded with blocks of starch crumbled out in the sun. The owner’s son was turning them with a rake. “No sun, no pão de queijo that puffs up,” he told me.",
+      signature: "Conceição dos Ouros, July 2025",
+    },
+    record: {
+      place: "polvilharia in Conceição dos Ouros, Minas Gerais",
+      date: "July 22, 2025",
+    },
+    drawing: {
+      alt: "Hand-colored engraving of cassava: a shrub with deeply lobed palmate leaves on red stalks, sprays of small pale-green flowers, a knotty stem and brown tuberous roots, one cut open on its white flesh; details numbered 1 to 5 (two flowers, the fruit, the seed, a slice of root), captioned “Manihot esculenta Crantz – Manioc,” pl. 35.",
+    },
+    buy: {
+      where:
+        "Brazilian and Latin American grocery stores, in the flour aisle: 500 g or 1 kg bags marked “polvilho azedo.” Don’t mix it up with polvilho doce, the unfermented starch.",
+      offers: [
+        {
+          product: "Polvilho azedo from Minas, 1 kg",
+          details: "Delivered in the Paris region within 24 hours",
+        },
+        { product: "Polvilho azedo, 500 g bag", details: "Ships within 48 hours" },
+        {
+          product: "Polvilho doce, 1 kg",
+          details: "Delivered in the Paris region within 24 hours",
+          note: "unfermented: for cutting half and half",
+        },
+      ],
+    },
+    recipes: {
+      "pao-de-queijo": "The ideal in place of plain starch: more crust, a crumb that stretches.",
+    },
+  },
 };

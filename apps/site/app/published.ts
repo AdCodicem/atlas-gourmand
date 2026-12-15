@@ -7,7 +7,15 @@
  * mother: `published.test.ts` refuses the list otherwise. Kept free of any import, the content's
  * least of all: `routes.ts` and `react-router.config.ts` read it in Node.
  */
-export const PUBLISHED: readonly string[] = ["som-tam", "pho-cuon", "pho-chay", "pho-ga", "pho-bo"];
+export const PUBLISHED: readonly string[] = [
+  "pao-de-queijo-recheado",
+  "pao-de-queijo",
+  "som-tam",
+  "pho-cuon",
+  "pho-chay",
+  "pho-ga",
+  "pho-bo",
+];
 
 /** Whether the site serves a recipe. */
 export const isPublished = (id: string) => PUBLISHED.includes(id);

@@ -523,6 +523,51 @@ export const techniqueSheets = {
       },
       which: "montées en émulsion",
     },
+    "scald-starch": {
+      name: "Échauder une fécule",
+      sub: "une fécule, au liquide bouillant",
+      lede: "Verser un liquide bouillant sur une fécule pour la cuire à moitié. Ses grains gonflent et collent : ils tiennent une pâte qui n'a pas de gluten.",
+      peek: {
+        tool: "une casserole et une cuillère en bois",
+        measure: "le liquide à gros bouillons, versé d'un coup",
+      },
+      sketch: {
+        alt: "Croquis rapide à la plume rehaussé de lavis, en deux temps : 1, une main verse d'une petite casserole le lait fumant sur la fécule, dans un saladier ; 2, une cuillère en bois tourne la pâte grumeleuse. Note manuscrite : d'un coup, jamais en filet. Belo Horizonte.",
+      },
+      names: [
+        { where: "Brésil", gloss: "échauder le polvilho" },
+        { where: "Japon", gloss: "la farine ébouillantée du pain de mie" },
+        { where: "Chine", gloss: "la pâte à l'eau bouillante des raviolis" },
+      ],
+      steps: [
+        "Mets la fécule et le sel dans une grande terrine : il faut de la place pour mélanger vite.",
+        "Porte le liquide et le gras à gros bouillons, pas seulement à frémissement : c'est la chaleur qui fait gonfler les grains.",
+        "Verse-le d'un coup sur la fécule, jamais en filet.",
+        "Mélange aussitôt, vigoureusement, à la cuillère en bois, jusqu'à ce qu'il ne reste plus de poudre sèche. La pâte est grumeleuse, collante, translucide par endroits.",
+        "Laisse tiédir avant d'ajouter les œufs : chaude, elle les cuirait.",
+      ],
+      trap: "Rattraper une pâte trop molle avec de la fécule crue. Elle n'est pas échaudée, elle boit mal et dessèche tout. Laisse plutôt la pâte refroidir : elle raffermit en tiédissant.",
+      tools: [
+        { name: "Une casserole", note: "pour porter le liquide à gros bouillons" },
+        { name: "Une cuillère en bois", note: "ou un batteur, crochets, à vitesse lente" },
+      ],
+      record: {
+        measure: "le liquide à gros bouillons",
+        tool: "casserole, cuillère en bois",
+        learned: "Belo Horizonte, Mercado Central, 2025",
+      },
+      note: {
+        title: "Au comptoir",
+        text: "La cuisinière versait le lait sans attendre que la mousse retombe. « Fervendo ! », criait-elle à son aide : bouillant, pas chaud.",
+        signature: "Belo Horizonte, 2025",
+      },
+      which: "où l'on échaude la fécule",
+      recipes: {
+        "pao-de-queijo": {
+          role: "Toute la pâte en dépend : la fécule échaudée tient le fromage et les œufs.",
+        },
+      },
+    },
     /* ----- pound ----- */
     pound: {
       name: "Piler au mortier",

@@ -91,7 +91,8 @@ export type OfferKind =
   | "single"
   | "serving"
   | "stone"
-  | "clay";
+  | "clay"
+  | "bag";
 
 /** An offer's kind as the address book labels it: a small capital word and its ink. */
 export interface OfferKindLabel {
@@ -118,7 +119,7 @@ export type EncyclopediaDrawingStructure = Omit<EncyclopediaDrawing, "alt" | "cr
 /** A drawing's words in one language: its alt text and its credit line. */
 export type EncyclopediaDrawingText = Pick<EncyclopediaDrawing, "alt" | "credit">;
 
-export type IngredientCategory = "herb" | "spice" | "condiment";
+export type IngredientCategory = "herb" | "spice" | "condiment" | "starch";
 
 /** The encyclopedia's shared tables without their words: the offer kinds' inks, the families' order. */
 export interface EncyclopediaStructures {
@@ -143,8 +144,9 @@ export const encyclopediaStructures: EncyclopediaStructures = {
     serving: { ink: "teal" },
     stone: { ink: "black" },
     clay: { ink: "rust" },
+    bag: { ink: "sepia" },
   },
-  ingredientCategories: ["herb", "spice", "condiment"],
+  ingredientCategories: ["herb", "spice", "condiment", "starch"],
 };
 
 /** One sheet of the encyclopedia's ingredient side. */

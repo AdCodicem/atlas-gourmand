@@ -283,6 +283,20 @@ export const techniqueSheetStructures: TechniqueSheetStructure[] = [
     record: { number: "G-15" },
     recipes: [],
   },
+  {
+    id: "scald-starch",
+    slugs: { fr: "echauder-une-fecule", en: "scald-starch" },
+    family: "bind",
+    sketch: { src: responsiveImage("sketches/gestures/scald-starch.jpg", 1600, 1600) },
+    names: [
+      { name: "escaldar", lang: "pt-BR" },
+      { name: "yudane", lang: "ja" },
+      { name: "tàngmiàn", lang: "zh" },
+    ],
+    tools: [{}, {}],
+    record: { number: "G-18" },
+    recipes: [{ id: "pao-de-queijo" }],
+  },
   /* ----- pound ----- */
   {
     id: "pound",

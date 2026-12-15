@@ -464,4 +464,65 @@ export const ingredientSheets = {
       "pho-bo": "Le dernier assaisonnement du bouillon.",
     },
   },
+  "sour-cassava-starch": {
+    name: "Polvilho azedo",
+    of: "du polvilho azedo",
+    lede: "La fécule de manioc qu'on laisse aigrir, puis sécher au soleil. C'est elle qui fait gonfler le pão de queijo et craquer sa croûte.",
+    peek: {
+      substitute: "la fécule de manioc simple, en gonflant moins",
+      where: "épiceries brésiliennes, rayon des farines",
+    },
+    making:
+      "On râpe le manioc et on le lave à grande eau : la fécule se dépose au fond des bacs. Laissée sous une lame d'eau, elle fermente seule pendant plusieurs semaines et s'aigrit. On l'émiette ensuite sur des claies au soleil, les jiraus. C'est le soleil, plus que l'acidité, qui lui donne de gonfler au four sans gluten ni levure. On en fait surtout dans le sud du Minas Gerais et en Santa Catarina.",
+    names: [
+      { where: "Brésil", gloss: "« poudre aigre »" },
+      { where: "Colombie", gloss: "« amidon aigre »" },
+      { where: "Pays anglophones" },
+    ],
+    areas: {
+      origin: "Origine du manioc : sud-ouest de l'Amazonie",
+      made: "Polvilho azedo : sud du Minas Gerais",
+      cauca: "Almidón agrio : Cauca, Colombie",
+    },
+    taste:
+      "Une odeur aigrelette, presque de levain, qui s'efface à la cuisson. Il reste une croûte qui craque et une mie qui file.",
+    uses: "Le pão de queijo du Minas, les biscoitos de polvilho (des couronnes soufflées et creuses, vendues en sachets sur les plages de Rio) et, en Colombie, le pandebono et le pandeyuca.",
+    substitute:
+      "La fécule de manioc ordinaire : le polvilho doce, ou la farine de tapioca des épiceries asiatiques. La pâte gonfle moins et la croûte est plus fine, mais le pão de queijo reste bon. Certains mêlent les deux, moitié-moitié.",
+    season: "Toute l'année : c'est un produit sec.",
+    choose:
+      "Cherche le mot azedo sur le paquet : doce, c'est la fécule non fermentée. Il est blanc, en poudre fine qui crisse sous les doigts, avec une légère odeur aigre.",
+    keep: "Dans un bocal fermé, au sec : des mois. S'il sent le moisi ou fait des grumeaux humides, jette-le.",
+    note: {
+      title: "À la polvilharia",
+      text: "Près de Conceição dos Ouros, les claies couvraient tout un pré, chargées de blocs de fécule émiettés au soleil. Le fils du patron les retournait au râteau. « Sans soleil, pas de pão de queijo qui gonfle », m'a-t-il dit.",
+      signature: "Conceição dos Ouros, juillet 2025",
+    },
+    record: {
+      place: "polvilharia de Conceição dos Ouros, Minas Gerais",
+      date: "22 juillet 2025",
+    },
+    drawing: {
+      alt: "Gravure coloriée du manioc : arbrisseau aux feuilles palmées profondément découpées sur des pétioles rouges, grappes de petites fleurs vert pâle, tige noueuse et racines tubéreuses brunes, l'une coupée sur sa chair blanche ; détails numérotés de 1 à 5 (deux fleurs, le fruit, la graine, un tronçon de racine), légende « Manihot esculenta Crantz – Manioc », pl. 35.",
+    },
+    buy: {
+      where:
+        "Épiceries brésiliennes et latino-américaines, au rayon des farines : des sachets de 500 g ou 1 kg marqués « polvilho azedo ». Ne le confonds pas avec le polvilho doce, la fécule non fermentée.",
+      offers: [
+        {
+          product: "Polvilho azedo du Minas, 1 kg",
+          details: "Livraison en Île-de-France sous 24 h",
+        },
+        { product: "Polvilho azedo, sachet de 500 g", details: "Expédition sous 48 h" },
+        {
+          product: "Polvilho doce, 1 kg",
+          details: "Livraison en Île-de-France sous 24 h",
+          note: "pas fermenté : pour couper moitié-moitié",
+        },
+      ],
+    },
+    recipes: {
+      "pao-de-queijo": "L'idéal à la place de la fécule simple : plus de croûte, une mie qui file.",
+    },
+  },
 } satisfies IngredientSheetTexts;
