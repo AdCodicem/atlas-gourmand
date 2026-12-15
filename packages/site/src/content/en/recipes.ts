@@ -103,14 +103,23 @@ export const recipes: Record<keyof typeof fr, RecipeCardText> = {
     sketch: "doubles under green sauce",
     tags: ["Raw", "Spicy"],
   },
-  "larb-kai": {
-    title: "Larb kai",
-    subtitle: "Minced chicken with toasted rice, mint and lime, served with sticky rice",
+  "laab-moo": {
+    title: "Laab moo",
+    subtitle: "Minced pork with toasted sticky rice, padaek and herbs, served with sticky rice",
     country: "Laos",
     region: "Luang Prabang",
-    time: "40 min",
-    sketch: "larb and a basket of sticky rice",
+    time: "1 hr",
+    sketch: "laab and a basket of sticky rice",
     tags: ["Easy"],
+  },
+  "laab-kai": {
+    title: "Laab kai",
+    subtitle: "Hand-chopped chicken, bound with a grilled paste and toasted sticky rice",
+    country: "Laos",
+    region: "Luang Prabang",
+    time: "1 hr 15 min",
+    sketch: "chicken laab and a basket of sticky rice",
+    tags: ["Simmered"],
   },
   "som-tam": {
     title: "Som tam",

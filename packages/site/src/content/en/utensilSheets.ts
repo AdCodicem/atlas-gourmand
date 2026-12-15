@@ -58,7 +58,7 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
         { product: "Tip khao, lidded serving basket", details: "Ships within 48 hours" },
       ],
     },
-    recipes: { "larb-kai": { role: "The sticky rice served with it, eaten by hand." } },
+    recipes: { "laab-moo": { role: "The sticky rice served with it, eaten by hand." } },
   },
   molcajete: {
     name: "Molcajete",

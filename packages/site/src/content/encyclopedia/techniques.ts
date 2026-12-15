@@ -179,7 +179,7 @@ export const techniqueSheetStructures: TechniqueSheetStructure[] = [
     ],
     tools: [{}],
     record: { number: "G-07" },
-    recipes: [{ id: "larb-kai" }, { id: "moussaka" }],
+    recipes: [{ id: "laab-moo" }, { id: "moussaka" }],
   },
   {
     id: "slice-thin",
@@ -193,7 +193,7 @@ export const techniqueSheetStructures: TechniqueSheetStructure[] = [
     ],
     tools: [{}, {}],
     record: { number: "G-08" },
-    recipes: [{ id: "pho-bo" }, { id: "ceviche" }, { id: "larb-kai" }],
+    recipes: [{ id: "pho-bo" }, { id: "ceviche" }, { id: "laab-moo" }],
   },
   {
     id: "slice-against-grain",
@@ -219,7 +219,7 @@ export const techniqueSheetStructures: TechniqueSheetStructure[] = [
     ],
     tools: [{}],
     record: { number: "G-10" },
-    recipes: [{ id: "pho-bo" }, { id: "larb-kai" }, { id: "mole-poblano" }],
+    recipes: [{ id: "pho-bo" }, { id: "laab-moo" }, { id: "laab-kai" }, { id: "mole-poblano" }],
   },
   {
     id: "simmer",
@@ -309,7 +309,7 @@ export const techniqueSheetStructures: TechniqueSheetStructure[] = [
     ],
     tools: [{ ref: "krok" }, { ref: "molcajete" }, {}],
     record: { number: "G-16" },
-    recipes: [{ id: "som-tam" }, { id: "larb-kai" }, { id: "mole-poblano" }],
+    recipes: [{ id: "som-tam" }, { id: "laab-moo" }, { id: "laab-kai" }, { id: "mole-poblano" }],
   },
   /* ----- keep ----- */
   {

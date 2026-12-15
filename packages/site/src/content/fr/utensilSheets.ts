@@ -57,7 +57,7 @@ export const utensilSheets = {
         { product: "Tip khao, panier de service à couvercle", details: "Expédié sous 48 h" },
       ],
     },
-    recipes: { "larb-kai": { role: "Le riz gluant qui l'accompagne, pris à la main." } },
+    recipes: { "laab-moo": { role: "Le riz gluant qui l'accompagne, pris à la main." } },
   },
   molcajete: {
     name: "Molcajete",

@@ -120,7 +120,7 @@ export const utensilSheetStructures: UtensilSheetStructure[] = [
         { partner: "ustensiles", kind: "serving", price: 12 },
       ],
     },
-    recipes: [{ id: "larb-kai" }],
+    recipes: [{ id: "laab-moo" }],
   },
   {
     id: "molcajete",

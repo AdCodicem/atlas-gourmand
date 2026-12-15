@@ -102,14 +102,23 @@ export const recipes = {
     sketch: "doubles nappés de sauce verte",
     tags: ["Cru", "Épicé"],
   },
-  "larb-kai": {
-    title: "Larb kai",
-    subtitle: "Poulet haché au riz grillé, à la menthe et au citron vert, servi avec le riz gluant",
+  "laab-moo": {
+    title: "Laab moo",
+    subtitle: "Porc haché au riz gluant grillé, au padaek et aux herbes, servi avec le riz gluant",
     country: "Laos",
     region: "Luang Prabang",
-    time: "40 min",
-    sketch: "larb et panier de riz gluant",
+    time: "1 h",
+    sketch: "laab et panier de riz gluant",
     tags: ["Facile"],
+  },
+  "laab-kai": {
+    title: "Laab kai",
+    subtitle: "Poulet haché au couteau, lié d'une pâte grillée et de riz gluant grillé",
+    country: "Laos",
+    region: "Luang Prabang",
+    time: "1 h 15",
+    sketch: "laab de poulet et panier de riz gluant",
+    tags: ["Mijoté"],
   },
   "som-tam": {
     title: "Som tam",

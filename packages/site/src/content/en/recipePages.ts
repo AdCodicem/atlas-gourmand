@@ -641,4 +641,298 @@ export const recipePages: typeof fr = {
       "25 minutes in the oven instead of 15 to 20",
     ],
   },
+  /* ===== Laab moo — the mother ============================================== */
+  "laab-moo": {
+    short: "with pork",
+    family: { name: "laab" },
+    lead: "The Lao party dish: hand-chopped pork seasoned with padaek and toasted sticky rice, buried in fresh herbs, and pinched up with a ball of sticky rice.",
+    difficulty: "difficulty: easy, once the rice is toasted and pounded",
+    place: {
+      label: "Luang Prabang",
+      note: "the town of the former royal palace, whose cook, Phia Sing, left recipes published in 1981 that include three laabs: fish, wild chicken and water buffalo",
+    },
+    story: {
+      text: "Laab is the dish of the Lao people, in Laos and in Isan, Thailand’s northeast, where most people are ethnic Lao. Its origins are undated: in his Voyage dans le Laos, published in 1895, the French explorer Étienne Aymonier already called it their favorite dish, fresh fish chopped with lemongrass leaves, fermented fish and chile. In Lao, laab also means luck, so it turns up at every celebration: Pi Mai, the Lao New Year, the baci, weddings, housewarmings. It is eaten just warm, with a plate of raw vegetables and herbs and sticky rice rolled into a ball in the palm of the hand to pinch it up. Considered the national dish of Laos, it has been on UNESCO’s Representative List of the Intangible Cultural Heritage of Humanity since December 1, 2026, as “a culinary symbol of Lao cultural identity.” The Lao diaspora has carried it as far as the United States, where it is often spelled larb.",
+      place: "Luang Prabang",
+    },
+    sketch: {
+      caption: "laab moo and its basket of sticky rice",
+      imageNote:
+        "a plate of laab bristling with herbs, a basket of sticky rice, cabbage and yardlong beans",
+    },
+    ingredients: {
+      rice: {
+        title: "The sticky rice",
+        items: { "sticky-rice": { prep: "soaked the night before" } },
+      },
+      "khao-khua": {
+        title: "The khao khua",
+        note: "Raw sticky rice, dry-toasted then pounded: the scent of the laab.",
+        items: { "sticky-rice": { prep: "raw, to toast and pound" } },
+      },
+      meat: {
+        title: "The pork",
+        items: {
+          pork: { note: "shoulder", prep: "chopped by hand" },
+          "pork-skin": { prep: "boiled, in strips, as in Laos" },
+          "pork-liver": { prep: "thinly sliced, blanched" },
+        },
+      },
+      seasoning: {
+        title: "The seasoning",
+        items: {
+          padaek: {
+            note: "cooked, from a jar",
+            comment: "the laab’s salt and depth",
+            alternatives: {
+              "fish-sauce": {
+                comment: "cleaner, less deep",
+                rewrites: [
+                  { from: "the padaek", to: "the fish sauce" },
+                  { from: "of padaek", to: "of fish sauce" },
+                ],
+              },
+              "soy-sauce": {
+                label: "No fish",
+                comment: "sweeter, salt a little more",
+                rewrites: [
+                  { from: "the padaek", to: "the light soy sauce" },
+                  { from: "of padaek", to: "of soy sauce" },
+                ],
+              },
+            },
+          },
+          lime: { prep: "juiced" },
+          "chili-flakes": {
+            comment: "the gentler dose",
+            alternatives: { "chili-flakes": { label: "Hotter", comment: "the Lao dose" } },
+          },
+          "birds-eye-chili": {
+            prep: "whole, on the side",
+            comment: "everyone adds heat to taste",
+            alternatives: {
+              "birds-eye-chili": {
+                label: "Hotter",
+                prep: "sliced into the laab",
+                comment: "as in Laos",
+                rewrites: [
+                  {
+                    from: "Keep the fresh chiles whole: everyone can bite into them on the side.",
+                    to: "Slice the fresh chiles and mix them into the laab.",
+                  },
+                ],
+              },
+            },
+          },
+        },
+      },
+      garlic: {
+        title: "The fried garlic",
+        note: "As in northern Laos: a golden crunch over the herbs.",
+        items: { garlic: { prep: "sliced" } },
+      },
+      herbs: {
+        title: "The herbs",
+        note: "At the last moment, over the cooled meat: they mustn’t wilt.",
+        items: {
+          shallot: { prep: "thinly sliced" },
+          scallion: { prep: "in rounds" },
+          cilantro: { prep: "chopped" },
+          mint: { prep: "picked" },
+          "banana-flower": {
+            note: "fresh, or in brine",
+            prep: "thinly sliced, in lemon water",
+          },
+        },
+      },
+      side: {
+        title: "The plate on the side",
+        note: "Raw vegetables and herbs, to crunch between bites.",
+        items: {
+          cabbage: { prep: "in wedges" },
+          cucumber: { prep: "in sticks" },
+          "yardlong-bean": {
+            prep: "in lengths",
+            alternatives: {
+              "green-bean": {
+                comment: "more tender",
+                rewrites: [{ from: "the yardlong beans", to: "the green beans" }],
+              },
+            },
+          },
+          culantro: { name: "culantro" },
+        },
+      },
+    },
+    steps: {
+      rice: {
+        title: "The sticky rice",
+        body: "The night before, cover the [[rice:sticky-rice|sticky rice]] with cold water and let it soak overnight, at least 4 hr. Drain it, spread it in the [[sticky-rice-steamer|sticky rice basket]] set over its pot of boiling water, cover and steam for 25 min, flipping the rice over in one block halfway through. Keep it in its basket, under a cloth.",
+        cook: { timer: { label: "25 min" } },
+      },
+      "khao-khua": {
+        title: "The khao khua",
+        body: "[[dry-toast|Dry-toast]] the [[khao-khua:sticky-rice|raw sticky rice]] in the wok over medium heat, stirring constantly, 8 to 10 min: it should turn a hazelnut brown and smell like popcorn. Let it cool, then [[pound|pound it]] in the mortar to a coarse powder, like sand.",
+        cook: { timer: { label: "10 min" } },
+      },
+      skin: {
+        title: "The pork skin",
+        body: "Boil the [[pork-skin|pork skin]] in a pot of salted water for 30 min, until a knife goes through it without resistance. Drain it, let it cool, then cut it into thin strips.",
+        cook: { timer: { label: "30 min" } },
+      },
+      liver: {
+        title: "The liver",
+        body: "Drop the [[pork-liver|liver]] into boiling water for 1 min, just long enough to firm up, then drain it.",
+        cook: { timer: { label: "1 min" } },
+      },
+      garlic: {
+        title: "The fried garlic",
+        body: "Fry the [[garlic:garlic|garlic]] in the [[neutral-oil|oil]] over low heat for 3 min, until pale gold and crisp. Drain it on paper towels.",
+        cook: { timer: { label: "3 min" } },
+      },
+      chop: {
+        title: "The chop",
+        body: "Cut the [[pork|pork]] into strips, then chop it with the cleaver, every which way, into a coarse, airy mince — or ask your butcher to grind it coarse.",
+      },
+      cook: {
+        title: "The cooking",
+        body: "Put the mince in the dry wok with the [[meat:water|water]] over medium heat. Stir, breaking up the lumps with the spatula, 4 to 5 min, until the meat has lost its pink — no longer: it should stay tender. Off the heat, let it cool for 5 min.",
+        cook: { timer: { label: "5 min" } },
+      },
+      season: {
+        title: "The seasoning",
+        body: "Add [[padaek|the padaek]]{{lime|, the lime juice}}, the [[chili-flakes|chile flakes]]{{msg|, the MSG}}{{pork-skin|, the strips of pork skin}}{{pork-liver|, the liver}}, and mix. Add the khao khua: it soaks up the juices. Taste — the laab should be salty, tart and smoky — and adjust with a splash [[padaek|of padaek]]. [[birds-eye-chili|Keep the fresh chiles whole: everyone can bite into them on the side.]]",
+      },
+      herbs: {
+        title: "The herbs",
+        body: "At the last moment, add the [[herbs:shallot|shallot]], the [[scallion|scallions]], the [[cilantro|cilantro]] and the mint{{banana-flower|, then the drained banana blossom}}{{garlic|, and scatter over the fried garlic}}. Toss without crushing.",
+      },
+      serve: {
+        title: "Serving",
+        body: "Serve the laab warm or at room temperature, with the sticky rice in its basket, the cabbage, the cucumber and [[yardlong-bean|the yardlong beans]]{{culantro|, and the [[culantro|culantro]] leaves}}. Take a pinch of rice, roll it into a ball in your palm and pinch up the laab with it; a cabbage leaf makes a spoon.",
+      },
+    },
+    tip: "Toast the rice to a hazelnut brown, never paler: that’s what gives the laab its popcorn scent. Pounded coarse, it crunches between the teeth; make a jar ahead, it keeps for weeks somewhere dry.",
+    equipment: {
+      steamer: {
+        name: "Sticky rice basket and its pot",
+        fallback: "If you don’t have one, a steamer lined with a damp cloth.",
+      },
+      krok: {
+        name: "Mortar and pestle",
+        fallback: "If you don’t have one, a coffee grinder, in short pulses.",
+      },
+      wok: { name: "Wok", fallback: "If you don’t have one, a large skillet." },
+      cleaver: {
+        name: "Cleaver or large knife",
+        fallback: "If you don’t have one, ask your butcher to grind the pork coarse.",
+      },
+      saucepan: { name: "Saucepan" },
+    },
+  },
+  /* ===== Laab kai — chicken, Luang Prabang's grilled paste ===================== */
+  "laab-kai": {
+    short: "with chicken and a grilled paste",
+    lead: "The laab of Luang Prabang: hand-chopped chicken, bound with a paste of grilled eggplant, shallot and chile, and a ladle of broth.",
+    difficulty: "difficulty: medium, for the grilled paste and the broth",
+    place: {
+      label: "Royal Palace, Luang Prabang",
+      note: "the former royal palace, Haw Kham, built from 1904 and now Luang Prabang’s National Museum: Phia Sing ran its kitchens and the court’s ceremonies",
+    },
+    story: {
+      text: "Laab is also made with chicken, as it is with duck, fish or mushrooms. Phia Sing, head of the kitchens at the royal palace in Luang Prabang and its master of ceremonies, left a recipe made with wild chicken, lap kai pa. He bound it with a kheuang lap, “the ingredients for the lap”: dried chiles grilled until brittle, shallots, garlic and small round eggplants seared over embers, pounded with galangal; he loosened it with a broth made without fish sauce. He wrote his recipes down at the end of his life, in 1967; the British diplomat Alan Davidson published them in 1981 as Traditional Recipes of Laos.",
+      place: "Haw Kham, Luang Prabang",
+    },
+    sketch: {
+      caption: "laab kai and its kheuang lap",
+      imageNote: "chicken laab, a mortar and grilled eggplants",
+    },
+    ingredients: {
+      broth: {
+        title: "The broth",
+        items: { "chicken-giblets": { note: "liver and gizzard", prep: "as in Luang Prabang" } },
+      },
+      paste: {
+        title: "The kheuang lap",
+        note: "Dry-grilled, then pounded: Luang Prabang’s paste.",
+        items: {
+          "dried-red-chili": {
+            comment: "the gentler dose",
+            alternatives: {
+              "dried-red-chili": {
+                label: "Hotter",
+                comment: "Phia Sing’s dose",
+                rewrites: [
+                  {
+                    from: "add the dried chile for the last 2 minutes",
+                    to: "add the dried chiles for the last 2 minutes",
+                  },
+                ],
+              },
+              "espelette-pepper": {
+                label: "Milder",
+                comment: "pounded without grilling",
+                rewrites: [
+                  {
+                    from: "add the dried chile for the last 2 minutes",
+                    to: "the Espelette pepper goes straight into the mortar",
+                  },
+                ],
+              },
+            },
+          },
+          shallot: { prep: "unpeeled" },
+          garlic: { prep: "unpeeled" },
+          "thai-eggplant": {
+            note: "small and round",
+            comment: "a bitterness that stands up to the chile",
+            alternatives: {
+              eggplant: {
+                prep: "in thick slices",
+                comment: "milder, less bitter",
+                rewrites: [{ from: "the eggplants", to: "the eggplant slices" }],
+              },
+            },
+          },
+        },
+      },
+      meat: {
+        title: "The chicken",
+        items: { chicken: { note: "boneless thighs", prep: "chopped by hand" } },
+      },
+      herbs: { items: { "makrut-lime-leaf": { prep: "in fine strips" } } },
+    },
+    steps: {
+      broth: {
+        title: "The broth",
+        body: "Put the [[chicken-carcass|carcass]]{{chicken-giblets| and the giblets}} in a saucepan with the [[broth:water|water]], bring to a bare simmer and let it [[simmer|simmer]] for 20 min, [[skim|skimming]]. Keep the broth{{chicken-giblets|, and thinly slice the liver and gizzard}}.",
+        cook: { timer: { label: "20 min" } },
+      },
+      paste: {
+        title: "The kheuang lap",
+        body: "In the very hot wok, without fat, [[dry-toast|dry-grill]] the [[galangal|galangal]], the [[paste:shallot|shallots]] and the [[paste:garlic|garlic]] in their skins and [[thai-eggplant|the eggplants]] for 10 min, turning them, until charred in spots and fragrant; [[dried-red-chili|add the dried chile for the last 2 minutes]]. Peel the shallot and garlic, then [[pound|pound]] everything in the mortar to a coarse paste.",
+        cook: { timer: { label: "10 min" } },
+      },
+      chop: {
+        body: "Cut the [[chicken|chicken]] into strips, then chop it with the cleaver, every which way, into a coarse, airy mince.",
+      },
+      cook: {
+        body: "Put the mince in the wok with 100 ml of broth over medium heat. Stir, breaking up the lumps, 4 to 5 min, until it turns white. Off the heat, let it cool for 5 min.",
+        cook: { timer: { label: "5 min" } },
+      },
+      season: {
+        body: "Add the kheuang lap, [[padaek|the padaek]]{{lime|, the lime juice}}{{msg|, the MSG}}{{chicken-giblets|, the sliced giblets}} and 4 tbsp of broth, and mix. Add the khao khua: it soaks up the juices. Taste and adjust with a splash [[padaek|of padaek]]. [[birds-eye-chili|Keep the fresh chiles whole: everyone can bite into them on the side.]]",
+      },
+      herbs: {
+        body: "At the last moment, add the [[herbs:shallot|shallot]], the [[scallion|scallions]], the [[cilantro|cilantro]], the mint and the [[makrut-lime-leaf|makrut lime]]{{banana-flower|, then the drained banana blossom}}{{garlic|, and scatter over the fried garlic}}. Toss without crushing.",
+      },
+    },
+    changes: [
+      "Chicken thighs chopped by hand, in place of the pork",
+      "A quick carcass broth, a ladle of which keeps the laab moist",
+      "The kheuang lap: galangal, dried chile, shallot, garlic and eggplants dry-grilled, then pounded",
+      "The fried garlic in from the start, and makrut lime leaves",
+      "The liver and gizzard one click away, left out at first",
+    ],
+  },
 };
