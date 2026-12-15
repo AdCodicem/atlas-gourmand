@@ -41,13 +41,10 @@ export interface UtensilSheet {
   /** « Si tu n'en as pas » */
   fallback: string;
   note?: EncyclopediaNote;
-  /** The bristol inventory card: the journal's record of the object */
+  /** The bristol inventory card: the object's number and what it is made of */
   record: {
     number: string;
-    provenance: string;
     materials: string;
-    acquired: string;
-    state: string;
   };
   /** A semi-technical sketch whose handwritten notes are part of the drawing */
   sketch: EncyclopediaDrawing;

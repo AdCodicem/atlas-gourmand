@@ -29,7 +29,7 @@ const meta: Meta<typeof StampAction> = {
           "column page, it closes the reading column: laid full width below a taller side " +
           "column, it would slip behind it.\n\n" +
           "**Voice**: *tutoiement* (informal *tu*) and a short question (« Tu l'as faite ? »), never an order or a promise of " +
-          "reward. The annotation is handwritten, in the past tense and an implicit first person: " +
+          "reward. The annotation is handwritten, in the past tense, the reader's own date: " +
           "« goûtée le 4 septembre 2026 ». It lives beside the stamp, never on it — a stamp carries neither a " +
           "date nor a mention, only the country's motif.\n\n" +
           "**Controlled or not**: without `stamped`, the component keeps its own state — handy for an " +

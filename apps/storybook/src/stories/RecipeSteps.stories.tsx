@@ -129,15 +129,15 @@ export const PastedObjects: Story = {
         note: undefined,
         aside: (
           <StoryCard
-            title="Ce qu'on m'a montré"
+            title="Un bouillon clair"
             icon={<Icon icon={IconNotebook} size={22} />}
-            place="Hà Nội, mars 2026"
+            place="Hà Nội"
             attach="pin"
             style={{ maxWidth: 440 }}
           >
-            La patronne de la rue Bát Đàn écumait toutes les vingt minutes, sans jamais s'asseoir.
-            Un bouillon trouble, m'a-t-elle dit, c'est un bouillon qu'on a laissé bouillir — le
-            reste n'est qu'une affaire de patience.
+            Un phở de Hanoï se juge d'abord à son bouillon, qui doit rester clair : l'écume s'ôte
+            dès les premiers bouillons, puis le bouillon frémit sans jamais bouillir, ce qui
+            remettrait le gras en suspension.
           </StoryCard>
         ),
       },

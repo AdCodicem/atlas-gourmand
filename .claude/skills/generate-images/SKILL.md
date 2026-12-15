@@ -40,6 +40,35 @@ in the repo. Without it, `generate` writes `.image-work/<kind>/<id>/manual.md` �
 references to attach, the ratio — and exits with code 3: hand that file to the user (they generate
 in the Gemini app, save `A.png`, `B.png`… in that folder), then run `sheet` and carry on.
 
+## Postcards: a historical image first
+
+A recipe's postcard is a real historical image whenever one exists (ADR 0014); generating one is
+the fallback. Before writing a prompt for `postcard`:
+
+1. **Search** a real historical postcard of the place tied to the dish (`page.place`, the
+   record's « Faits du récit »), otherwise a historical photograph of it — the place itself first,
+   then a place the dish is tied to (its town, its market, its region). Where to look: Wikimedia
+   Commons (its API: `action=query&list=search&srnamespace=6`, then `prop=imageinfo&iiprop=url|size|extmetadata`
+   for each file; its categories « Old postcards of <place> », « <place> in the 1930s »), the
+   Library of Congress, Europeana.
+2. **License: public domain or CC0 only**, read on the file's own page — the template and its
+   reasoning (author dead for 70 years or more, an anonymous work published 70 years ago or more
+   under the country's law, a US work whose copyright expired…). **Excluded**: Gallica (its
+   commercial reuse is paid), ANOM, any CC BY or CC BY-SA file, anything whose status is unclear.
+3. **Show the candidates** to the user (`SendUserFile`, a contact sheet made with `sheet` once the
+   files sit in `.image-work/postcard/<id>/` as `A.jpg`, `B.jpg`…), each with its author, date,
+   source and license; ask which one (`AskUserQuestion`; « Générer à la place » through Other).
+4. **Finalize** the pick as any other (`finalize --kind postcard --id <id> --pick A`): it keeps the
+   picture's own ratio, resizes it to 1600 px on its long side and writes the smaller widths. Wire
+   it (references/wiring.md) with `kind: "card"` for a printed postcard — shown as it is, its own
+   paper and legend, no aging added — or `kind: "photo"` for a photograph, which the site ages into
+   a postcard; `responsiveImage(path, width, height)` with the size `finalize` printed.
+5. **Credit it** in both languages (`postcard.credit`: « Auteur inconnu, vers 1930 · Wikimedia
+   Commons · domaine public » / “Unknown author, c. 1930 · Wikimedia Commons · public domain”), and
+   add its line to the readme's « Credits » (file, title, author, date, link, license).
+6. Nothing fits → say so, record what was searched (the research record), and generate the
+   postcard as below (`kind: "photo"`, no credit).
+
 ## The anchors come first
 
 A series is held together by its anchor: one validated image per kind, kept in
@@ -91,8 +120,9 @@ Changing an anchor changes the series: say so, and offer to regenerate what was 
    read them. Write the alt after looking at the final image, never before.
 8. **Replacing** an image: same path when the convention allows, else move it and update the import;
    delete the old file; remove its credit from the readme (« Credits ») and its `credit` from the
-   content (`EncyclopediaDrawing.credit`), since the new picture has no author to credit. Generated
-   images carry no mention, on the site or in the readme.
+   content (`EncyclopediaDrawing.credit`, `postcard.credit`), since the new picture has no author to
+   credit. Generated images carry no mention, on the site or in the readme; a historical image
+   always does, both.
 9. **Verify**: `pnpm typecheck`, `pnpm test`, and a look at the page in Storybook (`preview_start`
    with `storybook`) — the image in place, at its ratio, nothing stretched.
 

@@ -40,12 +40,10 @@ export const techniqueSheets = {
       record: {
         measure: "1 à 2 mm × 4 à 5 cm",
         tool: "couteau d'office, mandoline",
-        learned: "Hội An, chez Bà Lan, 2024",
       },
       note: {
         title: "Sans planche",
-        text: "À Hội An, Bà Lan taillait la papaye dans sa main : elle entaillait la chair de petits coups serrés, puis la rabotait. Je n'ai jamais osé l'imiter.",
-        signature: "Hội An, 2024",
+        text: "Au Viêt Nam comme en Thaïlande, la papaye verte se taille souvent dans la main : la chair est entaillée de petits coups serrés, puis rabotée au couteau. Une râpe à julienne fait le même travail, sans risque pour les doigts.",
       },
       which: "avec une julienne",
       recipes: {
@@ -72,7 +70,6 @@ export const techniqueSheets = {
       record: {
         measure: "dés de 1 à 2 mm",
         tool: "couteau d'office",
-        learned: "Lyon, un cours du soir, 2019",
       },
       which: "avec une brunoise",
     },
@@ -95,7 +92,6 @@ export const techniqueSheets = {
       record: {
         measure: "dés de 4 à 5 mm",
         tool: "couteau de chef",
-        learned: "Lyon, un cours du soir, 2019",
       },
       which: "avec une macédoine",
     },
@@ -126,7 +122,6 @@ export const techniqueSheets = {
       record: {
         measure: "dés de 1 à 1,5 cm",
         tool: "couteau de chef",
-        learned: "Lyon, un cours du soir, 2019",
       },
       which: "avec une mirepoix",
     },
@@ -149,7 +144,6 @@ export const techniqueSheets = {
       record: {
         measure: "1 cm × 1 à 2 mm",
         tool: "couteau d'office",
-        learned: "Lyon, un cours du soir, 2019",
       },
       which: "avec une paysanne",
     },
@@ -181,12 +175,10 @@ export const techniqueSheets = {
       record: {
         measure: "2 à 3 cm, biseau à 45°",
         tool: "couperet chinois",
-        learned: "Chengdu, un marché de nuit, 2023",
       },
       note: {
         title: "Le couperet",
-        text: "À Chengdu, le cuisinier coupait les carottes sans regarder, en roulant le légume de la paume. Le couperet faisait tout : couper, écraser l'ail, ramasser.",
-        signature: "Chengdu, 2023",
+        text: "En cuisine chinoise, le couperet, càidāo, sert à tout : couper, écraser l'ail du plat de la lame, ramasser sur la planche. La coupe roulée s'y fait en tournant le légume de la paume entre deux coups.",
       },
       which: "avec une coupe roulée",
     },
@@ -214,7 +206,6 @@ export const techniqueSheets = {
       record: {
         measure: "dés de 2 à 3 mm",
         tool: "couteau d'office",
-        learned: "Lyon, un cours du soir, 2019",
       },
       which: "où l'on cisèle",
       recipes: {
@@ -248,7 +239,6 @@ export const techniqueSheets = {
       record: {
         measure: "2 à 3 mm",
         tool: "couteau d'office",
-        learned: "Hà Nội, rue Bát Đàn, 2026",
       },
       which: "où l'on émince",
       recipes: {
@@ -287,7 +277,6 @@ export const techniqueSheets = {
       record: {
         measure: "1 à 2 mm",
         tool: "couteau à trancher",
-        learned: "Hà Nội, rue Bát Đàn, 2026",
       },
       which: "où l'on tranche contre le fil",
       recipes: {
@@ -327,12 +316,10 @@ export const techniqueSheets = {
       record: {
         measure: "1 à 2 min pour une épice",
         tool: "poêle en fonte",
-        learned: "Puebla, un comal du marché, 2025",
       },
       note: {
         title: "Le comal",
-        text: "À Puebla, les piments séchés passent sur le comal le temps de cloquer, retournés du bout des doigts. Une seconde de trop et toute la casserole est amère, m'a-t-on dit en riant.",
-        signature: "Puebla, 2025",
+        text: "Au Mexique, les piments séchés passent sur le comal, la plaque de cuisson, le temps de cloquer, retournés du bout des doigts. Quelques secondes de trop et ils brûlent : toute la sauce devient amère.",
       },
       which: "où l'on grille à sec",
       recipes: {
@@ -363,7 +350,6 @@ export const techniqueSheets = {
       record: {
         measure: "85 à 95 °C",
         tool: "marmite à fond épais",
-        learned: "Hà Nội, rue Bát Đàn, 2026",
       },
       which: "qui frémissent",
       recipes: {
@@ -401,12 +387,10 @@ export const techniqueSheets = {
       record: {
         measure: "les 20 premières minutes",
         tool: "écumoire, bol d'eau froide",
-        learned: "Hà Nội, rue Bát Đàn, 2026",
       },
       note: {
-        title: "Rue Bát Đàn",
-        text: "Le cuisinier écumait sans regarder, en parlant au client. Le bouillon était clair comme un thé.",
-        signature: "Hà Nội, 2026",
+        title: "Clair comme un thé",
+        text: "Un phở de Hanoï se juge d'abord à son bouillon, qui doit rester clair. D'où l'écume ôtée dès les premiers bouillons, puis un frémissement, jamais une ébullition, qui remettrait le gras en suspension.",
       },
       which: "où l'on écume",
       recipes: { "pho-bo": { role: "Un bouillon de phở se juge à sa clarté." } },
@@ -438,7 +422,7 @@ export const techniqueSheets = {
         },
         { name: "Grande casserole" },
       ],
-      record: { measure: "10 à 30 s", tool: "vợt trụng", learned: "Hà Nội, rue Bát Đàn, 2026" },
+      record: { measure: "10 à 30 s", tool: "vợt trụng" },
       which: "où l'on blanchit",
       recipes: { "pho-bo": { role: "Les bánh phở, trente secondes, une portion à la fois." } },
     },
@@ -471,12 +455,10 @@ export const techniqueSheets = {
       record: {
         measure: "2 à 5 min",
         tool: "bol en verre",
-        learned: "Lima, le marché de Surquillo, 2025",
       },
       note: {
         title: "À la minute",
-        text: "À Surquillo, la cevichera pressait ses citrons devant moi, quatre coups de poignet par moitié, pas un de plus. Le poisson n'a pas attendu deux minutes dans le jus.",
-        signature: "Lima, 2025",
+        text: "Au Pérou, le citron du ceviche se presse à la minute et sans insister : trop pressée, l'écorce rend son amertume au jus. Le poisson n'y reste que quelques minutes, et le ceviche se sert aussitôt.",
       },
       which: "« cuites » au citron",
       recipes: {
@@ -514,12 +496,10 @@ export const techniqueSheets = {
       record: {
         measure: "goutte à goutte, puis en filet",
         tool: "fouet",
-        learned: "Beyrouth, un snack de Hamra, 2024",
       },
       note: {
         title: "Sans œuf",
-        text: "À Hamra, le toum se montait au mixeur, l'ail seul, l'huile en filet et un trait de citron de temps en temps. Blanc et ferme comme une crème fouettée.",
-        signature: "Beyrouth, 2024",
+        text: "Le toum libanais monte sans œuf : l'ail seul, pilé ou mixé, émulsionne l'huile versée en filet, avec un trait de citron de temps en temps. Il en sort blanc et ferme comme une crème fouettée.",
       },
       which: "montées en émulsion",
     },
@@ -554,12 +534,10 @@ export const techniqueSheets = {
       record: {
         measure: "le liquide à gros bouillons",
         tool: "casserole, cuillère en bois",
-        learned: "Belo Horizonte, Mercado Central, 2025",
       },
       note: {
-        title: "Au comptoir",
-        text: "La cuisinière versait le lait sans attendre que la mousse retombe. « Fervendo ! », criait-elle à son aide : bouillant, pas chaud.",
-        signature: "Belo Horizonte, 2025",
+        title: "Fervendo",
+        text: "Au Brésil, la recette du pão de queijo dit « fervendo » : le lait et l'huile se versent bouillants sur le polvilho, sans attendre que la mousse retombe. Une partie de la fécule gélifie, et c'est elle qui donne au cœur son élastique.",
       },
       which: "où l'on échaude la fécule",
       recipes: {
@@ -600,12 +578,10 @@ export const techniqueSheets = {
       record: {
         measure: "peu à la fois, le dur d'abord",
         tool: "krok, molcajete",
-        learned: "Vientiane, marché Khua Din, 2024",
       },
       note: {
         title: "Le bruit du marché",
-        text: "À Khua Din, on reconnaît l'allée du som tam au bruit : un toc-toc de bois sur la terre cuite, de partout à la fois.",
-        signature: "Vientiane, 2024",
+        text: "Le surnom thaï du som tam, « pok pok », imite le bruit du pilon de bois sur le mortier de terre cuite. Dans un marché, l'allée des salades pilées se reconnaît à ce toc-toc, de partout à la fois.",
       },
       which: "pilées au mortier",
       recipes: {
@@ -643,7 +619,6 @@ export const techniqueSheets = {
       record: {
         measure: "trois jours au moins",
         tool: "bocal en verre",
-        learned: "Hà Nội, rue Bát Đàn, 2026",
       },
       which: "où l'on fait macérer",
       recipes: { "dam-toi": { role: "L'ail et le piment, trois jours dans le vinaigre de riz." } },

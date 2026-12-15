@@ -590,7 +590,7 @@ describe("the cooking mode", () => {
     // The first timer started, the banner asks whether a ringing one may notify.
     const ask = page
       .getByRole("status")
-      .filter({ hasText: "Je te préviens quand un minuteur sonne" });
+      .filter({ hasText: "Être prévenu quand un minuteur sonne" });
     await expect.poll(() => ask.isVisible()).toBe(true);
     await ask.getByRole("button", { name: "Oui, préviens-moi" }).click();
     await expect.poll(() => ask.count()).toBe(0);

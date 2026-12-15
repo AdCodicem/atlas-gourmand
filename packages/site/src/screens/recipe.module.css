@@ -115,9 +115,19 @@
    for them, so they bite into neither the stamp above nor the page's edge. */
 .recipePostcard {
   display: flex;
-  justify-content: center;
-  margin-top: 40px;
+  flex-direction: column;
+  align-items: center;
+  margin: 40px 0 0;
   padding-top: 16px;
+}
+/* A historical picture's credit: a small printed line under it — never in the
+   faded ink, which is for rules, never for words. */
+.postcardCredit {
+  max-width: 880px;
+  margin-top: 6px;
+  font: var(--text-body-sm) / 1.4 var(--font-body);
+  color: var(--text-muted);
+  text-align: center;
 }
 .familyStrip {
   margin-top: 40px;

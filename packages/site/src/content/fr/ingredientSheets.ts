@@ -2,8 +2,8 @@ import type { IngredientSheetTexts } from "../ingredientSheetTexts";
 
 /*
  * The encyclopedia's ingredient sheets in French — the journal's own words, by pantry ref.
- * Facts checked against sources (botanical references, encyclopedias, the trade's own sites); the
- * journal's records — markets, dates, prices paid, anecdotes — are the explorer's, and fictional.
+ * Facts checked against sources (botanical references, encyclopedias, the trade's own sites), the
+ * notes included: the journal reports, it never speaks as « je » (ADR 0014).
  */
 export const ingredientSheets = {
   culantro: {
@@ -41,11 +41,9 @@ export const ingredientSheets = {
     choose: "Des feuilles d'un vert franc, fermes, sans tige florale au centre de la rosette.",
     keep: "Roulée dans un papier humide, une semaine au réfrigérateur. Elle se congèle et se sèche bien.",
     note: {
-      title: "Au marché",
-      text: "Au marché Bến Thành, la marchande m'a tendu une feuille à froisser avant de me laisser payer. L'odeur est restée sur mes doigts jusqu'au soir. Si tu en trouves, froisse-la aussi : c'est la coriandre, en plus fort.",
-      signature: "Hồ Chí Minh-Ville, mars 2025",
+      title: "Son nom",
+      text: "Au Viêt Nam, on l'appelle ngò gai, « la coriandre épineuse », pour les dents de ses feuilles ; à Porto Rico, recao. Froisse une feuille avant de l'acheter : l'odeur dit sa fraîcheur, et c'est la coriandre, en plus fort.",
     },
-    record: { place: "marché Bến Thành, Hồ Chí Minh-Ville", date: "14 mars 2025" },
     drawing: {
       alt: "Gravure coloriée du panicaut fétide : rosette de larges feuilles dentées, tige ramifiée portant des capitules rosés entourés de bractées épineuses, racine pivotante ; détails du fruit numérotés 1 et 2, légende « Panicaut fétide », pl. 585.",
       credit:
@@ -104,10 +102,8 @@ export const ingredientSheets = {
     keep: "Jamais au froid : il noircit sous 10 °C. Tiges dans un verre d'eau, à température ambiante, deux ou trois jours.",
     note: {
       title: "À table",
-      text: "Dans une échoppe de Hồ Chí Minh-Ville, mon voisin a effeuillé tout le bouquet dans son bol. Je l'ai imité, et le bouillon a pris un goût d'anis. Effeuille-le au-dessus du bol, pas avant : froissé, il noircit vite.",
-      signature: "Hồ Chí Minh-Ville, mars 2025",
+      text: "Dans le Sud du Viêt Nam, le húng quế arrive en bouquet entier sur l'assiette d'herbes du phở, et chacun l'effeuille dans son bol. Son goût anisé tient surtout à l'estragole, la molécule de l'estragon. Effeuille-le au-dessus du bol, pas avant : froissé, il noircit vite.",
     },
-    record: { place: "échoppe de phở, quận 3, Hồ Chí Minh-Ville", date: "15 mars 2025" },
     drawing: {
       alt: "Lithographie coloriée d'un basilic à épis pourpres : tige feuillue et trois grappes de fleurs rose violacé, croquis de fleurs au crayon à côté ; légende « Ocimum americanum – Ocimum basilicum var. purpurascens », planche 407.",
       credit: "Francisco Manuel Blanco, Flora de Filipinas, pl. 407 (domaine public)",
@@ -156,10 +152,8 @@ export const ingredientSheets = {
     keep: "Tiges dans un verre d'eau, sous un sac, au réfrigérateur : deux à trois semaines. Séchée ou congelée, elle perd son parfum.",
     note: {
       title: "Au comptoir",
-      text: "À Hanoï, la marchande de phở m'a demandé « rau mùi ? » avant même que je m'asseye. Ici, la coriandre ne se discute pas, elle se dose. Si tu n'en veux pas, dis-le à la commande : « không rau mùi ».",
-      signature: "Hanoï, février 2025",
+      text: "À Hanoï, la coriandre, rau mùi, garnit le phở d'office. Si tu n'en veux pas, dis-le à la commande : « không rau mùi ». Certains lui trouvent un goût de savon : une étude de 2012 en relie une part à une variante génétique d'un récepteur olfactif, OR6A2.",
     },
-    record: { place: "chợ Hàng Da, Hanoï", date: "21 février 2025" },
     drawing: {
       alt: "Chromolithographie de la coriandre : tiges aux feuilles finement découpées, ombelles de fleurs roses et de fruits mûrs, plantule aux feuilles larges ; détails numérotés de 1 à 14 (fleurs, pétales, étamines, fruits coupés), légende « Coriandrum sativum L. ».",
       credit: "Köhler's Medizinal-Pflanzen, pl. 145 (domaine public)",
@@ -219,10 +213,8 @@ export const ingredientSheets = {
     keep: "Une semaine au réfrigérateur, dans un sac. Racines dans un verre d'eau, elle repousse.",
     note: {
       title: "Au comptoir",
-      text: "À Hanoï, on a posé à côté de mon bol une soucoupe de blancs de ciboule à peine ébouillantés. Je les ai croqués entre deux gorgées de bouillon. Essaie : c'est doux, presque sucré.",
-      signature: "Hanoï, février 2025",
+      text: "Dans les échoppes de phở de Hanoï, une soucoupe de blancs de ciboule à peine ébouillantés accompagne souvent le bol, à croquer entre deux gorgées de bouillon. Essaie : c'est doux, presque sucré.",
     },
-    record: { place: "phố Bát Đàn, Hanoï", date: "22 février 2025" },
     drawing: {
       alt: "Gravure coloriée de la ciboule : grosse ombelle sphérique de fleurs crème au sommet d'une hampe creuse, base renflée avec racines ; fleurs isolées notées a et b, légende manuscrite « Allium fistulosum L. », Tab. XXVI.",
       credit:
@@ -273,11 +265,9 @@ export const ingredientSheets = {
       "Des étoiles entières, brun-rouge, à huit branches régulières. Achète-la au rayon alimentaire : sa cousine japonaise, Illicium anisatum, est toxique et ne se distingue pas à l'œil une fois sèche.",
     keep: "Un an dans un bocal fermé, à l'abri de la lumière. Moulue, elle s'évente en quelques mois.",
     note: {
-      title: "Au marché",
-      text: "Au marché de Kỳ Lừa, les sacs de badiane embaumaient toute l'allée. La marchande triait les étoiles au nombre de branches : huit bien égales, c'est le premier choix. Compte-les aussi, ça ne prend qu'un instant.",
-      signature: "Lạng Sơn, avril 2025",
+      title: "Huit branches",
+      text: "Lạng Sơn, à la frontière chinoise, est la grande province de la badiane du Viêt Nam. Une étoile compte d'ordinaire huit branches, et les plus régulières sont les plus recherchées. Compte-les : ça ne prend qu'un instant.",
     },
-    record: { place: "chợ Kỳ Lừa, Lạng Sơn", date: "8 avril 2025" },
     drawing: {
       alt: "Gravure coloriée de l'anis étoilé : rameau aux feuilles lancéolées vert sombre et deux fleurs roses à cramoisies, grande étoile brun-rouge à huit branches en bas, deux d'entre elles ouvertes sur leur graine ; détails numérotés de 1 à 6 (fleur vue de dessus, étamine, anneau des carpelles, follicule, graine, graine en coupe), légende « Illicium verum Hook. f. — Badianier de Chine — anis étoilé », planche 31.",
     },
@@ -328,11 +318,9 @@ export const ingredientSheets = {
       "Un bâton épais, d'une seule couche, dur et très odorant. La cannelle de Ceylan, elle, s'enroule en fines couches friables.",
     keep: "Un an ou deux en bâtons, dans un bocal fermé. Riche en coumarine, elle se dose : pas de grosses quantités tous les jours.",
     note: {
-      title: "Au marché",
-      text: "À Văn Yên, les fagots d'écorce sèchent au bord des routes. On m'a fait mâcher un éclat : sucré d'abord, puis ça brûle. Un seul bâton suffit pour ta marmite, crois-moi.",
-      signature: "Yên Bái, novembre 2024",
+      title: "Văn Yên",
+      text: "Le district de Văn Yên, dans la province de Yên Bái, est l'un des grands bassins de la cannelle du Viêt Nam : les fagots d'écorce y sèchent au bord des routes. Sucrée d'abord, elle brûle ensuite : un seul bâton suffit pour ta marmite.",
     },
-    record: { place: "marché de Mậu A, Văn Yên", date: "18 novembre 2024" },
     drawing: {
       alt: "Chromolithographie de la casse de Chine : rameau aux longues feuilles luisantes à trois nervures, panicule de petites fleurs jaune-vert ; détails numérotés de 1 à 7 (fleur, coupe, étamines, pistil, fruit), légende « Cinnamomum Cassia Blume ».",
       credit: "Köhler's Medizinal-Pflanzen, pl. 77 (domaine public)",
@@ -386,11 +374,9 @@ export const ingredientSheets = {
       "Des fruits entiers, durs, brun foncé, avec une nette odeur de fumée. La cardamome noire indienne a des gousses plus petites.",
     keep: "Un an entière, en bocal fermé. Ouvre-la au dernier moment.",
     note: {
-      title: "Au marché",
-      text: "Au marché de Sa Pa, une femme hmong m'a mis un fruit dans la main et m'a dit de le sentir. Ça sentait le feu de camp. Fais-le griller une minute avant de le casser, l'odeur double.",
-      signature: "Sa Pa, octobre 2024",
+      title: "L'odeur du feu",
+      text: "Dans les montagnes de Lào Cai, autour de Sa Pa, le thảo quả pousse sous la forêt et sèche au-dessus d'un feu de bois : de là vient son odeur de fumée. Fais-le griller une minute avant de le casser, l'odeur double.",
     },
-    record: { place: "marché de Sa Pa, Lào Cai", date: "26 octobre 2024" },
     drawing: { alt: "" },
     buy: {
       where:
@@ -432,11 +418,9 @@ export const ingredientSheets = {
       "Regarde le degré d'azote sur l'étiquette : à partir de 30 °N, c'est la qualité supérieure. Le nước mắm nhĩ, le premier jus, est le plus fin.",
     keep: "Bouchon bien fermé, à l'abri de la lumière et de la chaleur. Il fonce en vieillissant.",
     note: {
-      title: "À la fabrique",
-      text: "Dans une nhà thùng de Dương Đông, le patron a ouvert le robinet d'une cuve pour me faire goûter le premier jus. Une goutte sur le dos de la main a suffi. Fais pareil en boutique si on te laisse : un bon nước mắm finit rond, pas âpre.",
-      signature: "Phú Quốc, janvier 2025",
+      title: "Phú Quốc",
+      text: "Sur l'île de Phú Quốc, le nước mắm fermente dans de grandes cuves de bois, abritées dans les nhà thùng ; depuis 2012, son nom est une appellation d'origine protégée dans l'Union européenne. Si on te laisse goûter en boutique, une goutte sur le dos de la main suffit : un bon nước mắm finit rond, pas âpre.",
     },
-    record: { place: "nhà thùng de Dương Đông, Phú Quốc", date: "12 janvier 2025" },
     drawing: {
       alt: "Planche de naturaliste montrant deux anchois découpés et collés sur papier ancien : en haut une gravure coloriée avec sa notice imprimée « L'anchois ordinaire… De la Méditerranée », en bas un second anchois annoté à la plume ; en pied, la mention manuscrite « Engraulis encrasicholus L. (Europa in littoribus) ».",
       credit:
@@ -494,13 +478,8 @@ export const ingredientSheets = {
       "Cherche le mot azedo sur le paquet : doce, c'est la fécule non fermentée. Il est blanc, en poudre fine qui crisse sous les doigts, avec une légère odeur aigre.",
     keep: "Dans un bocal fermé, au sec : des mois. S'il sent le moisi ou fait des grumeaux humides, jette-le.",
     note: {
-      title: "À la polvilharia",
-      text: "Près de Conceição dos Ouros, les claies couvraient tout un pré, chargées de blocs de fécule émiettés au soleil. Le fils du patron les retournait au râteau. « Sans soleil, pas de pão de queijo qui gonfle », m'a-t-il dit.",
-      signature: "Conceição dos Ouros, juillet 2025",
-    },
-    record: {
-      place: "polvilharia de Conceição dos Ouros, Minas Gerais",
-      date: "22 juillet 2025",
+      title: "Le soleil",
+      text: "Dans les polvilharias du Sud du Minas, la fécule fermente des semaines en bacs, puis sèche au soleil sur des claies : c'est ce séchage qui lui donne le pouvoir de gonfler au four. À Conceição dos Ouros, une loi du Minas Gerais a reconnu en 2025 l'intérêt économique et social de cette façon artisanale de faire le polvilho.",
     },
     drawing: {
       alt: "Gravure coloriée du manioc : arbrisseau aux feuilles palmées profondément découpées sur des pétioles rouges, grappes de petites fleurs vert pâle, tige noueuse et racines tubéreuses brunes, l'une coupée sur sa chair blanche ; détails numérotés de 1 à 5 (deux fleurs, le fruit, la graine, un tronçon de racine), légende « Manihot esculenta Crantz – Manioc », pl. 35.",

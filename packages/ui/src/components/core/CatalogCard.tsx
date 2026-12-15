@@ -20,7 +20,7 @@ export interface CatalogRow {
 }
 
 /**
- * The explorer's record of something collected — a foodstuff or an object.
+ * The record of something catalogued — a foodstuff, an object or a gesture: facts, never an invented provenance.
  *
  * `label` is the technical sheet set under a botanical drawing: a double ink
  * rule, printed field names, the values written by hand. `bristol` is the

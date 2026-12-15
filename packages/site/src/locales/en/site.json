@@ -68,14 +68,14 @@
     "allergy_other": "Contains {{count}} of your allergens: {{allergens}}."
   },
   "waiting": {
-    "map": "The map is still unfolded on my table: soon, every recipe will have its pin on it.",
-    "explore": "I’m still sorting my notebooks by country and season: soon, you’ll be able to wander through them.",
-    "encyclopedia": "I’m still copying my entries out neatly: the ingredients, the utensils and the techniques are coming soon.",
-    "convert": "My conversion tables are still drying: soon, you’ll go from cups to grams without counting."
+    "map": "The map is still being drawn: soon, every recipe will have its pin on it.",
+    "explore": "The notebooks are still being sorted by country and season: soon, you’ll be able to wander through them.",
+    "encyclopedia": "The entries are still being copied out neatly: the ingredients, the utensils and the techniques are coming soon.",
+    "convert": "The conversion tables are still drying: soon, you’ll go from cups to grams without counting."
   },
   "notFound": {
     "title": "Page not found",
-    "text": "This page isn’t in my journal: its address may have changed.",
+    "text": "This page isn’t in the journal: its address may have changed.",
     "home": "Back to the home page"
   },
   "error": {

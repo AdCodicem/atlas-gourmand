@@ -42,11 +42,13 @@ export type EncyclopediaNameStructure = Omit<EncyclopediaName, "where" | "gloss"
 /** A name's words in one language: where it is said, what it means. */
 export type EncyclopediaNameText = Pick<EncyclopediaName, "where" | "gloss">;
 
-/** The explorer's handwritten aside — first person, the only place it speaks as « je ». */
+/**
+ * The handwritten aside under a sheet — a remark of fact, impersonal, checked like the rest:
+ * the journal never speaks as « je » (ADR 0014).
+ */
 export interface EncyclopediaNote {
   title: string;
   text: string;
-  signature?: string;
 }
 
 /** A recipe of the journal that calls for the thing, and the role it plays there. */
@@ -189,9 +191,10 @@ export interface IngredientSheet {
   season: string;
   choose: string;
   keep: string;
-  note: EncyclopediaNote;
-  /** The technical sheet under the drawing: the journal's record of where it was bought */
-  record: { number: string; place: string; date: string };
+  /** A remark worth a note — left out when there is nothing notable to say */
+  note?: EncyclopediaNote;
+  /** The technical sheet under the drawing: its catalog number */
+  record: { number: string };
   drawing: EncyclopediaDrawing;
   buy: {
     where: string;
@@ -261,8 +264,7 @@ export function offersOf(
 
 /* ===== The encyclopedia's content =============================================
    Facts checked against sources (botanical references, encyclopedias, the
-   trade's own sites); the journal's records — markets, dates, prices paid,
-   anecdotes — are the explorer's, and fictional. */
+   trade's own sites), notes included. The partners alone are fictional. */
 
 /** The partner shops — fictional, linked to example.com. Proper names: the same in every language. */
 export const partners: Record<string, string> = {

@@ -4,8 +4,8 @@ import { IconNotebook } from "@tabler/icons-react";
 import { Icon } from "../icons";
 
 const STORY =
-  "J'ai goûté ce phở un matin de brume, rue Bát Đàn. La patronne servait depuis 4 h du matin, " +
-  "le bouillon fumait plus que le trottoir — et personne ne parlait : on écoutait la soupe.";
+  "Le phở est né dans le nord du Viêt Nam au début du XXe siècle, entre Nam Định et Hanoï. " +
+  "À Hanoï, il se mange surtout le matin, dans la rue, un bouillon clair relevé à table.";
 
 const meta: Meta<typeof StoryCard> = {
   title: "Recipe/StoryCard",
@@ -16,9 +16,10 @@ const meta: Meta<typeof StoryCard> = {
       description: {
         component:
           "A sheet torn from the journal, laid beside the recipe: torn edges, lightly " +
-          "crumpled paper, ruled lines under a handwritten story. A first-person story, " +
-          "*tutoiement* (informal *tu*), sensory anecdotes — what you jot down on the spot, not a product sheet. " +
-          "Two to four sentences: beyond that, pass `hand={false}` to switch back to Lora italic, " +
+          "crumpled paper, ruled lines under a handwritten story. The story reports the dish's facts — " +
+          "history, recognition, how it is eaten, what it is today —, impersonal, never in the first person " +
+          "(ADR 0014), each fact checked in the recipe's research record. Its `place` signs it: the place " +
+          "alone, in its local spelling, no date. Four to six sentences: beyond that, pass `hand={false}` to switch back to Lora italic, " +
           "more comfortable over length.\n\n" +
           'An object "pasted into the journal" just like the Polaroid: it tilts (`tilt`, ' +
           "deterministic by default) and accepts a fastener (`attach`) — tape, staple, pushpin, " +
@@ -46,7 +47,7 @@ const meta: Meta<typeof StoryCard> = {
   ],
   args: {
     icon: <Icon icon={IconNotebook} size={22} />,
-    place: "Hà Nội, mars 2026",
+    place: "Hà Nội",
     children: STORY,
   },
 };
@@ -74,14 +75,13 @@ export const LongStory: Story = {
   name: "Long story (Lora italic)",
   args: {
     hand: false,
-    title: "Ce que j'ai appris là-bas",
-    place: "Fès, novembre 2025",
+    title: "Le tajine",
+    place: "Fès",
     children:
-      "Le premier tajine que j'ai vu cuire ne mijotait pas sur un feu, mais sous un tas de braises " +
-      "qu'un gamin remuait toutes les dix minutes avec une tige de fer. On m'a expliqué que la " +
-      "chaleur devait venir du dessus autant que du dessous, sinon la viande sèche avant que les " +
-      "coings ne fondent. J'ai noté la proportion d'eau — presque rien, deux verres — et surtout " +
-      "cette manière de ne jamais soulever le couvercle avant la fin.",
+      "Le tajine nomme à la fois le plat et la terrine de terre cuite à couvercle conique où il " +
+      "mijote. Le couvercle renvoie la vapeur vers la viande, si bien qu'il faut très peu d'eau. " +
+      "Au Maroc, il cuit traditionnellement à feu doux, sur un brasero de charbon de bois. Il se " +
+      "pose au milieu de la table et se mange à la main, avec du pain qui sert de cuillère.",
   },
 };
 

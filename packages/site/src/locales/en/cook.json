@@ -32,7 +32,7 @@
     "close": "Close the ingredients"
   },
   "notice": {
-    "ask": "Shall I let you know when a timer goes off, even with the screen off?",
+    "ask": "Get a notice when a timer goes off, even with the screen off?",
     "yes": "Yes, let me know",
     "no": "No thanks"
   },

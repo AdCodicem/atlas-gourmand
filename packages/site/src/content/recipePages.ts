@@ -92,12 +92,13 @@ export interface RecipePage extends Declinable {
   lead: string;
   /** Handwritten under the lead: how hard it is, said as the journal says it */
   difficulty: string;
-  /** Where it was eaten: the waypoint's pin and its note */
+  /** A real place tied to the dish (a market, a street, a town), or its region: the waypoint's pin and its note */
   place: { label: string; lat: number; lon: number; note: string };
+  /** The dish's facts, reported — `place` signs it, the place alone, in its local spelling, no date */
   story: { text: string; place: string };
   sketch: { caption: string; imageNote: string };
-  /** The old postcard of the place — none where the journal brought none back */
-  postcard: { image: ImageSource; alt: string; caption: string; printed: string } | null;
+  /** The old postcard of the place — none until one is found or made */
+  postcard: RecipePostcard | null;
   baseServings: number;
   ingredients: IngredientGroup[];
   steps: PageStep[];
@@ -163,13 +164,36 @@ export interface EquipmentStructure {
   needs?: string[];
 }
 
+/**
+ * The old postcard at the foot of a recipe. A real historical card (`kind: "card"`) is shown as it
+ * is — its own ratio, its own paper, its printed legend in the picture; a photograph (`"photo"`, a
+ * historical one or a generated one) is aged into a postcard by `Photo`, with its `printed` line.
+ */
+export interface RecipePostcard {
+  image: ImageSource;
+  kind: PostcardKind;
+  alt: string;
+  /** Handwritten under it: the place and the date of the picture */
+  caption: string;
+  /** A photograph's printed line, in the margin the site draws — never on a real card */
+  printed?: string;
+  /**
+   * The small printed line under it: author (or « auteur inconnu »), date, source, « domaine
+   * public » — for a historical image; a generated picture carries none
+   */
+  credit?: string;
+}
+
+/** A real printed postcard, shown as it is — or a photograph the site ages into one. */
+export type PostcardKind = "card" | "photo";
+
 /** A mother's page without its words. */
 export interface RecipePageStructure {
   id: string;
   family?: { lang?: string };
   place: { lat: number; lon: number };
   /** `assets/photos/places/<recipe-id>.jpg` and its smaller widths, through `responsiveImage` */
-  postcard: { image: ImageSource } | null;
+  postcard: Pick<RecipePostcard, "image" | "kind"> | null;
   baseServings: number;
   /** The cuts its steps and its lines ask for, by key — a step's `cook.cuts` and `prepCuts` cite them */
   cuts?: Record<string, CookCutStructure>;
@@ -208,7 +232,7 @@ const phoBo: RecipePageStructure = {
   id: "pho-bo",
   family: { lang: "vi" },
   place: { lat: 21.03, lon: 105.85 },
-  postcard: { image: responsiveImage("photos/places/pho-bo.jpg", 1600, 900) },
+  postcard: { image: responsiveImage("photos/places/pho-bo.jpg", 1600, 900), kind: "photo" },
   baseServings: 4,
   /** The two slices of the phở, as a gauge draws them: a plate of the slice's face and thickness. */
   cuts: {
@@ -651,8 +675,8 @@ const somTam: RecipePageStructure = {
 const paoDeQueijo: RecipePageStructure = {
   id: "pao-de-queijo",
   family: { lang: "pt" },
-  place: { lat: -19.9229, lon: -43.9431 },
-  postcard: { image: responsiveImage("photos/places/pao-de-queijo.jpg", 1600, 900) },
+  place: { lat: -19.9226, lon: -43.943 },
+  postcard: { image: responsiveImage("photos/places/pao-de-queijo.jpg", 1600, 1001), kind: "card" },
   baseServings: 15,
   ingredients: [
     {
@@ -710,7 +734,7 @@ const paoDeQueijo: RecipePageStructure = {
 const paoDeQueijoRecheado: DeclinationStructure = {
   id: "pao-de-queijo-recheado",
   mother: "pao-de-queijo",
-  place: { lat: -19.9389, lon: -43.9339 },
+  place: { lat: -19.9192, lon: -43.9386 },
   ingredients: [
     {
       add: {

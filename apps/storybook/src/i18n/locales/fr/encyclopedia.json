@@ -39,9 +39,7 @@
     "record": {
       "family": "Famille",
       "determined": "Det.",
-      "localName": "Nom local",
-      "place": "Lieu",
-      "date": "Date"
+      "localName": "Nom local"
     },
     "botany": {
       "title": "Botanique",
@@ -79,10 +77,7 @@
     "reference": "Objet n° {{number}}",
     "record": {
       "object": "Objet",
-      "provenance": "Provenance",
-      "materials": "Matériaux",
-      "acquired": "Acquis le",
-      "state": "État"
+      "materials": "Matériaux"
     },
     "history": {
       "title": "Histoire",
@@ -113,8 +108,7 @@
     "lifeSize": "grandeur nature · un carreau, 5 mm",
     "record": {
       "measure": "Mesure",
-      "tool": "Outil",
-      "learned": "Appris à"
+      "tool": "Outil"
     },
     "gesture": "Le geste",
     "trap": "Le piège",

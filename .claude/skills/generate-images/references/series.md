@@ -31,13 +31,15 @@ alternatives or declinations, the journal's own version.
 
 ## `postcard` — the place, for an old postcard (16:9, JPEG 1600)
 
-Feeds `page.postcard`: `Photo` turns it into an old postcard. Deliver the bare photograph.
+**The fallback**: a real historical postcard or photograph comes first (SKILL.md « Postcards: a
+historical image first »); generate only when none fits. Feeds `page.postcard` with `kind:
+"photo"`: `Photo` turns it into an old postcard. Deliver the bare photograph.
 
 > A classic picture-postcard view photographed on film: a wide, well-composed, slightly elevated panorama of a landmark or street scene, natural daylight, true and gentle colors, good tonal range (the site tones it sepia and fades it — deliver it untoned), clean horizon, depth from foreground to background. Timeless: nothing that dates it after the 1970s in focus.
 
-Subject paragraph: the place the story names (`page.story.place`, `page.place`) and the moment it
-tells (« la brume de mon premier matin » → early morning mist over the lake), a recognizable view of
-it as a postcard would print it.
+Subject paragraph: the place tied to the dish (`page.place`, `page.story.place`) and the moment the
+caption gives (« le lac Hoàn Kiếm, au petit matin » → early morning mist over the lake), a
+recognizable view of it as a postcard would print it.
 
 > Never: a postcard's border, margin, stamp or printed caption (the site adds them), any legible modern sign or brand, cars and people in close-up, sepia or vintage filters, tilt, text.
 
@@ -61,13 +63,13 @@ them otherwise), nor a final period. Check every numeral appears once.
 Feeds a utensil sheet's `sketch`: the encyclopedia tapes it with kraft at its corners and overlaps
 the bristol card at its foot.
 
-> A quick field sketch an explorer dashed off on the spot in two minutes, watching the object: a few nervous, confident strokes of a dark-brown fine pen, contours left open, lines that overshoot and are not corrected, a little scribbled hatching only where the shadow is darkest; then a watercolor wash thrown on in one or two loose patches in the object's own colors, spilling past the lines and leaving most of the drawing bare. Plain warm cream sketchbook paper, no grid, no rule. Two or three short notes in French scribbled beside the object in a quick rounded hand, each with a fast hand-drawn arrow (not a ruled leader line); a rough dimension stroke with its measure; the place, small, in a corner. Lots of empty paper. The sheet seen flat, cropped exactly to the paper: nothing beyond it — no notebook, no spine, no tape, no table, no shadow.
+> A quick field sketch an explorer dashed off on the spot in two minutes, watching the object: a few nervous, confident strokes of a dark-brown fine pen, contours left open, lines that overshoot and are not corrected, a little scribbled hatching only where the shadow is darkest; then a watercolor wash thrown on in one or two loose patches in the object's own colors, spilling past the lines and leaving most of the drawing bare. Plain warm cream sketchbook paper, no grid, no rule. Two or three short notes in French scribbled beside the object in a quick rounded hand, each with a fast hand-drawn arrow (not a ruled leader line); a rough dimension stroke with its measure. Lots of empty paper. The sheet seen flat, cropped exactly to the paper: nothing beyond it — no notebook, no spine, no tape, no table, no shadow.
 
 Subject paragraph: the utensil (`UtensilSheet`: its parts, material, the local names), the two or
 three notes to write — copy them in French exactly, saying the quotation marks are not written —,
 the measure, and the place.
 
-> Never: a finished or technical drawing, graph paper or a grid, ruled leader lines, dense hatching everywhere, a photo, a 3D render, digital gradients, tape or a table around the sheet, notes in another language than French (a local name is fine), misspelled notes, more than three notes, quotation marks around the notes.
+> Never: a finished or technical drawing, graph paper or a grid, ruled leader lines, dense hatching everywhere, a photo, a 3D render, digital gradients, tape or a table around the sheet, notes in another language than French (a local name is fine), misspelled notes, more than three notes, quotation marks around the notes, a place, a date or a signature in the notes.
 
 ## `gesture` — a gesture's sketch (1:1, JPEG 1600)
 
@@ -75,7 +77,7 @@ Feeds a technique sheet's `sketch` — only a gesture a measure doesn't define (
 `CutGauge` keeps its gauge). The sheet tapes it with kraft at its corners, like a utensil's.
 Pass the utensil anchor as `--ref`: the same hand.
 
-> A quick field sketch an explorer dashed off on the spot, watching a cook's hands, the same hand as the utensil sketches: a few nervous, confident strokes of a dark-brown fine pen, contours left open, lines that overshoot and are not corrected, a little scribbled hatching only where the shadow is darkest; a watercolor wash thrown on in a few loose patches — the food's own colors, a pale skin tone on the hand — spilling past the lines and leaving most of the drawing bare. The hand cropped at the wrist, the tool and the food caught at the gesture's decisive moment, one or two quick arrows for the movement. One or two short notes in French scribbled beside it with a fast hand-drawn arrow; the place, small, in a corner. Plain warm cream sketchbook paper, no grid, no rule, lots of empty paper. The sheet seen flat, cropped exactly to the paper: nothing beyond it — no notebook, no spine, no tape, no table, no shadow.
+> A quick field sketch an explorer dashed off on the spot, watching a cook's hands, the same hand as the utensil sketches: a few nervous, confident strokes of a dark-brown fine pen, contours left open, lines that overshoot and are not corrected, a little scribbled hatching only where the shadow is darkest; a watercolor wash thrown on in a few loose patches — the food's own colors, a pale skin tone on the hand — spilling past the lines and leaving most of the drawing bare. The hand cropped at the wrist, the tool and the food caught at the gesture's decisive moment, one or two quick arrows for the movement. One or two short notes in French scribbled beside it with a fast hand-drawn arrow. Plain warm cream sketchbook paper, no grid, no rule, lots of empty paper. The sheet seen flat, cropped exactly to the paper: nothing beyond it — no notebook, no spine, no tape, no table, no shadow.
 
 Subject paragraph: what the gesture is (« Le geste », `steps`), and how many views it needs — **a
 simple gesture is one view**, the hand at its decisive moment (the claw guiding the blade, the
@@ -84,4 +86,4 @@ vignettes side by side**, numbered 1, 2, 3, read left to right (« mettre au sec
 fume »). Then the one or two notes to write — the cue that matters, from `steps` or `trap`, copied
 exactly, saying the quotation marks are not written — and the place (`record.learned`).
 
-> Never: a face or a whole person, a finished or technical drawing, graph paper, ruled leader lines, a photo, digital gradients, tape or a table around the sheet, more than two notes, misspelled notes, quotation marks around the notes.
+> Never: a face or a whole person, a finished or technical drawing, graph paper, ruled leader lines, a photo, digital gradients, tape or a table around the sheet, more than two notes, misspelled notes, quotation marks around the notes, a place, a date or a signature in the notes.

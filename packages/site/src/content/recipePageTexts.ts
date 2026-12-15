@@ -26,6 +26,7 @@ import type {
   RecipePage,
   RecipePageStructure,
   RecipePageStructures,
+  RecipePostcard,
 } from "./recipePages";
 import { withTexts } from "./texts";
 
@@ -102,7 +103,7 @@ export interface RecipePageText {
   place?: { label: string; note: string };
   story?: { text: string; place: string };
   sketch?: { caption: string; imageNote: string };
-  postcard?: { alt: string; caption: string; printed: string };
+  postcard?: Pick<RecipePostcard, "alt" | "caption" | "printed" | "credit">;
   /** What each cut of the page's `cuts` is done to, by the cut's key */
   cuts?: Record<string, { what: string }>;
   /** By group id */

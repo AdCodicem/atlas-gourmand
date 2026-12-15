@@ -21,6 +21,7 @@ import {
   Tag,
   Waypoint,
   type Ingredient,
+  type ImageSource,
   type IngredientChoice,
   type PeekSheet,
   type WorldCountry,
@@ -51,6 +52,12 @@ const PRIORITY = { fetchPriority: "high" } as const;
 const SKETCH_SIZES = "(max-width: 600px) 100vw, 560px";
 /** The postcard's width at most: below it, the page container's whole width. */
 const POSTCARD_WIDTH = 880;
+/** An upright card's width at most: narrower, so it never towers over the page. */
+const UPRIGHT_POSTCARD_WIDTH = 480;
+
+/** Whether a picture stands upright — known from its size, a bare URL counting as lying down. */
+const upright = (image: ImageSource) =>
+  typeof image !== "string" && !!image.width && !!image.height && image.height > image.width;
 
 /**
  * « Une déclinaison de l'… » rather than « du … »: French elides the article before a vowel or a
@@ -476,27 +483,33 @@ export function Recipe({
         </section>
       </div>
 
-      {/* The postcard of the place, brought back from the trip and taped across the foot of the
-          recipe, after the stamp: the place the story tells of, in print, wide. Outside the
-          grid — the side column is the taller of the two, and a block in its last row would pass
-          behind the backpack. Nearly straight, held by two kraft tapes on its top corners, as a
-          large print is; lazy, the dish's sketch staying the page's one priority picture. */}
+      {/* The old postcard of the place, taped across the foot of the recipe, after the stamp.
+          Outside the grid — the side column is the taller of the two, and a block in its last row
+          would pass behind the backpack. Nearly straight, held by two kraft tapes on its top
+          corners, as a large print is; lazy, the dish's sketch staying the page's one priority
+          picture. A real card is shown as it is — its ratio, its paper, its printed legend, no
+          aging added —, upright ones narrower; a photograph is aged into a postcard. A
+          historical picture's credit is printed under it. */}
       {page.postcard && (
-        <div className={s.recipePostcard}>
+        <figure className={s.recipePostcard}>
           <Photo
             image={page.postcard.image}
             alt={page.postcard.alt}
-            postcard
-            postcardCaption={page.postcard.printed}
+            {...(page.postcard.kind === "photo"
+              ? { postcard: true, postcardCaption: page.postcard.printed }
+              : {})}
             attach="tape"
             attachAt="corners"
             attachFinish="kraft"
             tilt={0.5}
-            width={POSTCARD_WIDTH}
+            width={upright(page.postcard.image) ? UPRIGHT_POSTCARD_WIDTH : POSTCARD_WIDTH}
             caption={page.postcard.caption}
             seed={card.id}
           />
-        </div>
+          {page.postcard.credit && (
+            <figcaption className={s.postcardCredit}>{page.postcard.credit}</figcaption>
+          )}
+        </figure>
       )}
 
       {/* The family again, at the foot of the recipe: a vignette per sister. */}

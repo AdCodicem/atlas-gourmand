@@ -21,7 +21,7 @@ export type StoryCardInk = AttachInk;
 export type StoryCardCrumple = boolean | "light" | "heavy";
 
 /**
- * « Carnet de route » handwritten note — the story of the dish, in the explorer's voice.
+ * « Carnet de route » handwritten note — the story of the dish: its facts, reported, impersonal.
  * A sheet torn out of a journal, laid on the page: torn edges, lightly crumpled
  * paper, horizontal ruling under the handwritten story. A "pasted" object like
  * the Polaroid: it tilts and accepts a fastener (tape, staple, pushpin,
@@ -36,9 +36,9 @@ export interface StoryCardProps {
   title?: string;
   /** Icon (e.g. notebook, compass) */
   icon?: ReactNode;
-  /** Place/date signature, rendered « — … » in handwriting on the last line */
+  /** Signature, rendered « — … » in handwriting on the last line: a story's place, in its local spelling */
   place?: string;
-  /** The story (first person, sensory anecdotes) */
+  /** The story — on a recipe, its facts, impersonal (history, recognition, how it is eaten, today) */
   children: ReactNode;
   /**
    * The story's lettering: handwritten (Patrick Hand, default) or Lora italic.

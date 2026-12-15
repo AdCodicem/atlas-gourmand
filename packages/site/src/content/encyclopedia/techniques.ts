@@ -57,8 +57,8 @@ export interface TechniqueSheet {
   /** « Le piège » — the common mistake and how to avoid it */
   trap: string;
   tools: TechniqueTool[];
-  /** The bristol card: the journal's record of where the explorer learned it */
-  record: { number: string; measure: string; tool: string; learned: string };
+  /** The bristol card: the gesture's number, its measure and its tool */
+  record: { number: string; measure: string; tool: string };
   note?: EncyclopediaNote;
   /** What the see-all link says after « Voir les N recettes » (« avec une julienne ») */
   which: string;

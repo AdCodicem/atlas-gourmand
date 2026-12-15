@@ -68,14 +68,14 @@
     "allergy_other": "Contient {{count}} de tes allergènes : {{allergens}}."
   },
   "waiting": {
-    "map": "La carte est encore dépliée sur ma table : bientôt, chaque recette y aura son épingle.",
-    "explore": "Je range encore mes carnets par pays et par saison : bientôt, tu pourras y flâner.",
-    "encyclopedia": "Je recopie encore mes fiches au propre : les ingrédients, les ustensiles et les gestes arrivent bientôt.",
-    "convert": "Mes tables de conversion sèchent encore : bientôt, tu passeras des cups aux grammes sans compter."
+    "map": "La carte est encore en chantier : bientôt, chaque recette y aura son épingle.",
+    "explore": "Les carnets se rangent encore par pays et par saison : bientôt, tu pourras y flâner.",
+    "encyclopedia": "Les fiches se recopient encore au propre : les ingrédients, les ustensiles et les gestes arrivent bientôt.",
+    "convert": "Les tables de conversion sèchent encore : bientôt, tu passeras des cups aux grammes sans compter."
   },
   "notFound": {
     "title": "Page introuvable",
-    "text": "Cette page n'est pas dans mon carnet : son adresse a peut-être changé.",
+    "text": "Cette page n'est pas dans le carnet : son adresse a peut-être changé.",
     "home": "Revenir à l'accueil"
   },
   "error": {
