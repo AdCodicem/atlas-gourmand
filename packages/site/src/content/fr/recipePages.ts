@@ -471,4 +471,159 @@ export const recipePages = {
       },
     },
   },
+  /* ===== Pão de queijo ====================================================== */
+  "pao-de-queijo": {
+    short: "petits pains au fromage",
+    family: { name: "pão de queijo" },
+    lead: "Des petits pains au fromage, croustillants dehors et élastiques dedans : de la fécule de manioc échaudée au lait bouillant, sans un gramme de farine de blé.",
+    difficulty: "difficulté : facile, si tu acceptes d'avoir les mains qui collent",
+    place: {
+      label: "Mercado Central, Belo Horizonte",
+      note: "le marché couvert du centre : des allées de fromages de Minas, de cachaças et de doce de leite, et des comptoirs où l'on prend son café debout",
+    },
+    story: {
+      text: "Au Mercado Central de Belo Horizonte, les étals de fromages ouvrent avant les autres. À sept heures, une vendeuse m'a coupé un coin de meia-cura de la Serra da Canastra, puis m'a montré du menton le comptoir d'en face, où les pães de queijo sortent du four avec un cafezinho. La croûte craque, le cœur file : c'est le polvilho azedo, m'a-t-elle dit, la fécule qu'on laisse aigrir puis sécher au soleil. Sur la recette de sa mère, elle n'a rien voulu ajouter.",
+      place: "Belo Horizonte, juillet 2025",
+    },
+    sketch: {
+      caption: "pães de queijo, au Mercado Central",
+      imageNote: "panier de petits pains dorés, cafezinho",
+    },
+    postcard: {
+      alt: "L'allée d'un marché couvert en béton sous un long toit métallique en arc, éclairé par de hautes fenêtres : de part et d'autre, des boutiques aux rideaux de fer à demi levés, des fromages ronds empilés sur les comptoirs et les étagères, des saucissons pendus, des bouteilles et des bocaux ; plus loin, des marchands balaient et dressent leurs étals sur le carrelage de tomettes hexagonales",
+      caption: "les fromageries ouvrent avant les autres",
+      printed: "BELO HORIZONTE — Le Mercado Central",
+    },
+    ingredients: {
+      scald: {
+        title: "L'échaudage",
+        items: {
+          "tapioca-starch": {
+            note: "la farine de tapioca des épiceries asiatiques",
+            comment: "une mie moelleuse, et facile à trouver",
+            alternatives: {
+              "sour-cassava-starch": {
+                note: "en épicerie brésilienne",
+                comment:
+                  "l'idéal, celle de Minas : fermentée, elle donne plus de croûte, une mie qui file et une pointe d'acidité",
+                rewrites: [{ from: "la fécule de manioc", to: "le polvilho azedo" }],
+              },
+            },
+          },
+        },
+      },
+      dough: {
+        title: "La pâte",
+        items: {
+          comte: {
+            prep: "râpé",
+            comment: "il fond sans graisser",
+            alternatives: {
+              "minas-cheese": {
+                prep: "râpé gros",
+                note: "en épicerie brésilienne",
+                comment: "le fromage mi-affiné de Minas",
+                rewrites: [{ from: "le comté", to: "le queijo meia-cura" }],
+              },
+            },
+          },
+          parmesan: { prep: "fraîchement râpé" },
+        },
+      },
+    },
+    steps: {
+      scald: {
+        title: "Échauder la fécule",
+        body: "Mélange [[tapioca-starch|la fécule de manioc]] et le sel dans une grande terrine. Porte à ébullition le lait, l'eau et l'huile, puis [[scald-starch|verse-les d'un coup sur la fécule]]. Mélange vigoureusement à la cuillère en bois, jusqu'à ce que toute la fécule soit mouillée : la pâte est grumeleuse, translucide par endroits.",
+      },
+      cheese: {
+        title: "Le fromage",
+        body: "Laisse tiédir la pâte une dizaine de minutes : chaude, elle cuirait les œufs et ferait fondre le fromage. Ajoute [[comte|le comté]] et le parmesan râpés, et mélange bien.",
+        cook: { timer: { label: "10 min" } },
+      },
+      eggs: {
+        title: "Les œufs, un à un",
+        body: "Ajoute les œufs un à un, en pétrissant à la main entre chaque : c'est plus facile qu'à la cuillère, et plus facile encore au robot, feuille à vitesse lente. La pâte est collante, c'est normal. Si elle casse au lieu de coller, ajoute un œuf de plus.",
+      },
+      shape: {
+        title: "Les boulettes",
+        body: "Préchauffe le four à [[oven:180]]. Si la pâte colle trop pour être roulée, mets-la une demi-heure au frais. Les mains huilées, roule des boulettes grosses comme une noix et pose-les sur une plaque couverte de papier cuisson, à 2 cm l'une de l'autre : elles gonflent.",
+      },
+      bake: {
+        title: "Au four",
+        body: "Enfourne 15 à 20 min : les pães de queijo doivent être bien ronds et à peine dorés. Mange-les dans les 5 minutes, sans te brûler.",
+        cook: { timer: { label: "18 min" } },
+      },
+    },
+    tip: "Avant d'enfourner, laisse les boulettes sécher un peu à l'air — ou une nuit au frais, la plaque couverte d'un torchon : leur surface croûte, et une croûte plus épaisse se forme à la cuisson.",
+    equipment: {
+      saucepan: { name: "Une casserole" },
+      "mixing-bowl": { name: "Une grande terrine" },
+      "wooden-spoon": { name: "Une cuillère en bois" },
+      grater: {
+        name: "Une râpe",
+        fallback: "Si tu n'en as pas, du fromage déjà râpé, le plus sec possible.",
+      },
+      "baking-sheet": {
+        name: "Une plaque de four",
+        fallback: "Si tu n'en as pas, la lèchefrite, couverte de papier cuisson.",
+      },
+    },
+  },
+  /* ===== Pão de queijo recheado ============================================= */
+  "pao-de-queijo-recheado": {
+    short: "fourré",
+    lead: "Le pão de queijo des padarias, gros comme une balle de golf, avec un cœur de fromage frais qui coule à la première bouchée.",
+    difficulty: "difficulté : un peu de patience pour bien refermer chaque boule",
+    place: {
+      label: "Savassi, Belo Horizonte",
+      note: "le quartier des padarias, à une demi-heure à pied du Mercado Central",
+    },
+    story: {
+      text: "À la Savassi, la padaria du coin sort ses pães de queijo recheados à dix heures, pour la pause des bureaux. Le boulanger glisse le requeijão à la poche, d'un geste qui ne rate jamais, puis referme la pâte entre deux doigts. À Paris, sans requeijão, j'ai pris un cream cheese à la ciboulette : ce n'est pas la même chose, mais le cœur coule pareil.",
+      place: "Belo Horizonte, juillet 2025",
+    },
+    sketch: {
+      caption: "le cœur qui coule, à la Savassi",
+      imageNote: "pão de queijo ouvert, cœur fondant",
+    },
+    ingredients: {
+      filling: {
+        title: "La garniture",
+        note: "Bien froide, elle se glisse dans la pâte sans s'étaler.",
+        items: {
+          "cream-cheese": {
+            note: "nature, bien ferme",
+            alternatives: {
+              requeijao: {
+                comment: "l'idéal : celui des padarias, plus doux et plus fondant",
+                rewrites: [{ from: "le cream cheese", to: "le requeijão" }],
+              },
+            },
+          },
+          chives: { prep: "ciselée" },
+        },
+      },
+    },
+    steps: {
+      filling: {
+        title: "La garniture",
+        body: "Mélange [[cream-cheese|le cream cheese]] {{chives|avec la ciboulette ciselée}}, puis mets-le 30 minutes au congélateur : froid et ferme, il se glisse dans la pâte sans s'étaler et ne fuit pas au four.",
+        cook: { timer: { label: "30 min" } },
+      },
+      shape: {
+        title: "Les boules fourrées",
+        body: "Préchauffe le four à [[oven:180]]. Si la pâte colle trop, mets-la une demi-heure au frais. Les mains huilées, prends un morceau de pâte gros comme une balle de golf et aplatis-le dans ta paume en coupelle. Pose au centre une cuillerée à café de garniture bien froide, referme en pinçant la pâte tout autour, sans laisser de trou, puis roule la boule pour la lisser. Pose-les sur une plaque couverte de papier cuisson, à 3 cm l'une de l'autre.",
+      },
+      bake: {
+        body: "Enfourne 25 min environ, jusqu'à ce qu'ils soient bien dorés. Laisse-les reposer 5 minutes avant de mordre dedans : la garniture est brûlante.",
+        cook: { timer: { label: "25 min" } },
+      },
+    },
+    changes: [
+      "Un cœur de cream cheese à la ciboulette, glissé dans chaque boule",
+      "Des boules grosses comme une balle de golf, au lieu d'une noix",
+      "25 minutes de four au lieu de 15 à 20",
+    ],
+  },
 } satisfies RecipePageTexts;

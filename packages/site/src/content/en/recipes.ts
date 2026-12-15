@@ -243,7 +243,16 @@ export const recipes: Record<keyof typeof fr, RecipeCardText> = {
     region: "Minas Gerais",
     time: "40 min",
     sketch: "basket of cheese breads",
-    tags: [],
+    tags: ["Vegetarian", "Aperitif"],
+  },
+  "pao-de-queijo-recheado": {
+    title: "Pão de queijo recheado",
+    subtitle: "Pão de queijo filled with chive cream cheese",
+    country: "Brazil",
+    region: "Minas Gerais",
+    time: "1 hr",
+    sketch: "pão de queijo split open, melting center",
+    tags: ["Vegetarian", "Aperitif"],
   },
   "tacos-al-pastor": {
     title: "Tacos al pastor",
@@ -349,5 +358,11 @@ export const recipes: Record<keyof typeof fr, RecipeCardText> = {
 export const dishSketches: Record<keyof typeof frSketches, DishSketchText> = {
   "pho-bo": {
     alt: "Ink sketch with a watercolor wash: a steaming blue-rimmed bowl of noodles, thin slices of pink beef, scallions, and cilantro on the corner of a street-stall table, a stool beneath it; beside it, a saucer of lime and chile, a little dish of hoisin sauce, a spoon, and chopsticks.",
+  },
+  "pao-de-queijo": {
+    alt: "Ink sketch with a watercolor wash: a paper-lined wicker basket heaped with golden, crackled cheese rolls; in front, one roll torn in two, its white crumb full of holes; beside it, a cup of black coffee on its saucer and a teaspoon, on a wooden counter.",
+  },
+  "pao-de-queijo-recheado": {
+    alt: "Ink sketch with a watercolor wash: a plate of four golden pães de queijo on a folded napkin, the front one split open on a runny heart of cream cheese flecked with chives; behind, the curved glass case of a bakery counter.",
   },
 };

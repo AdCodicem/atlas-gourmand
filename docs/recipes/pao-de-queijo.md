@@ -1,0 +1,193 @@
+# Pão de queijo — dossier de recherche
+
+- **Recette** : `pao-de-queijo` · page d'une carte existante
+- **Nom d'origine** : Pão de queijo (`pt`)
+- **Lieu** : Brésil (`BR`), Minas Gerais (`minas-gerais`)
+- **Recherche** : 2026-12-15 · **Base** : ta recette (lien : La cuisine de Bernard, lue depuis le
+  PDF que tu as fourni)
+- **Sources** : 4 locales, 1 étrangère
+
+La base est la recette de Bernard Laurance, avec du comté à la place du gruyère. Elle est comparée
+ici à la version traditionnelle de Minas Gerais. La page garde la méthode et les portions de
+Bernard, la fécule de manioc ordinaire par défaut (le polvilho azedo en alternative), et la pâte de
+Minas.
+
+## La version de référence
+
+Le pão de queijo de Minas Gerais, tel qu'on le fait aujourd'hui dans les cuisines mineiras et chez
+les marchands de quitandas. C'est une pâte de polvilho azedo — de la fécule de manioc qu'on laisse
+fermenter puis sécher au soleil, « o ingrediente-chave » (L2) — échaudée par un liquide bouillant
+(lait, eau, huile). On la laisse tiédir, puis on y pétrit des œufs et un fromage affiné et dur, le
+queijo minas meia-cura ou le Canastra. On roule des boules aux mains huilées et on les cuit au four
+chaud. Les quatre sources locales s'accordent sur ce schéma. Elles divergent sur la part de polvilho
+doce, sur le fromage exact et sur la température du four.
+
+Pour 500 g de polvilho (environ 20 boules de la taille d'une balle de golf), la médiane des sources
+locales donne :
+
+- 500 g de polvilho azedo ;
+- environ 11 g de sel (2 c. à c.) ;
+- 180 ml de lait et 180 ml d'eau ;
+- 100 ml d'huile ;
+- 3 œufs ;
+- environ 235 g de queijo meia-cura râpé.
+
+Les étapes :
+
+1. Mélanger le polvilho et le sel.
+2. Porter le lait, l'eau et l'huile à ébullition, puis les verser sur la fécule en mélangeant
+   jusqu'à absorption.
+3. Laisser tiédir.
+4. Ajouter le fromage, puis les œufs un à un, en pétrissant : la pâte est collante et rustique.
+5. Rouler des boules aux mains huilées et les espacer, car elles gonflent.
+6. Cuire environ 30 min à 180 °C, jusqu'à ce qu'elles soient gonflées et dorées.
+
+Les boules crues se congèlent et passent au four sans décongeler.
+
+## Sources
+
+| #   | Titre                                                     | Auteur                                    | Pays   | Langue | Type              | Lien                                                                                                                       | Consultée le |
+| --- | --------------------------------------------------------- | ----------------------------------------- | ------ | ------ | ----------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| L1  | Pão de queijo                                             | Panelinha (Rita Lobo)                     | Brésil | pt     | site de référence | https://panelinha.com.br/receita/pao-de-queijo                                                                             | 2026-12-15   |
+| L2  | O pão de queijo de Minas mais fácil de fazer              | André Rangel, Estado de Minas, 2026-01-08 | Brésil | pt     | presse            | https://www.em.com.br/emfoco/2026/01/08/o-pao-de-queijo-de-minas-mais-facil-de-fazer-crocante-por-fora-e-macio-por-dentro/ | 2026-12-15   |
+| L3  | Receita tradicional de pão de queijo com queijo meia cura | Iris Aguiar, Estado de Minas, 2025-02-24  | Brésil | pt     | presse            | https://em.com.br/degusta/2025/02/7068973-10-receitas-de-pao-de-queijo-para-surpreender.html                               | 2026-12-15   |
+| L4  | Receita do tradicional pão de queijo da Canastra          | Silvia Melo, Catraca Livre, 2026-06-18    | Brésil | pt     | presse            | https://catracalivre.com.br/gastronomia/receita-do-tradicional-pao-de-queijo-da-canastra/                                  | 2026-12-15   |
+| F1  | Brazilian Cheese Bread (Pão de Queijo)                    | America's Test Kitchen (Sasha Marx), 2022 | É.-U.  | en     | site de référence | https://www.americastestkitchen.com/recipes/9321-brazilian-cheese-bread-pao-de-queijo                                      | 2026-12-15   |
+| —   | Pão de queijo (ta recette)                                | Bernard Laurance, La cuisine de Bernard   | France | fr     | site de référence | https://lacuisinedebernard.com/le-pao-de-queijo-photos-venir/                                                              | 2026-12-15   |
+
+Précisions sur certaines sources :
+
+- L2 et L3 viennent du même journal de Belo Horizonte. Ce sont deux auteurs et deux recettes aux
+  proportions différentes : elles comptent pour deux sources.
+- L4 publie la recette de Formaggio Mineiro, une maison mineira de pão de queijo.
+- L3 liste de l'eau et du sel qu'aucune de ses étapes n'emploie. Pour ses ratios, l'eau est
+  comptée telle que listée.
+
+Lues mais écartées :
+
+- La cuisine de Bernard en ligne : illisible (403) ; lue depuis ton PDF.
+- Band Receitas : illisible (403).
+- Saveur : illisible (403).
+- Milk Street, « Brazil's pão de queijo » : article sans recette, sur une pâte au mixeur cuite en
+  moules.
+- TudoGostoso et Receiteria : agrégateurs.
+
+## Comparaison
+
+Ratios pour 500 g de fécule. Conversions : 1 xícara (chá) = 240 ml ; polvilho ≈ 150 g la xícara
+(à la cuillère, arasée) ; fromage râpé gros ≈ 100 g la xícara.
+
+| Le cœur du plat               | L1                             | L2                                    | L3                       | L4                      | F1                         | Bernard                     | Retenu                                         |
+| ----------------------------- | ------------------------------ | ------------------------------------- | ------------------------ | ----------------------- | -------------------------- | --------------------------- | ---------------------------------------------- |
+| Fécule                        | ⅔ azedo + ⅓ doce               | azedo                                 | azedo                    | azedo + doce            | « tapioca starch »         | farine de tapioca (doce)    | fécule de manioc ; polvilho azedo en « Ou »    |
+| Eau                           | 400 ml                         | 150 ml                                | 200 ml                   | 100 ml                  | —                          | —                           | 180 ml                                         |
+| Lait                          | —                              | 150 ml                                | 200 ml                   | 200 ml                  | 276 ml                     | 200 ml                      | 180 ml                                         |
+| Matière grasse                | huile 67 ml                    | huile 150 ml                          | huile 100 ml             | beurre 100 g            | huile 176 ml + beurre 31 g | huile 75 ml                 | huile 100 ml                                   |
+| Sel                           | ≈ 7 g                          | ≈ 12 g                                | ≈ 12,5 g                 | 10 g                    | ≈ 9 g                      | 2 c. à c. (≈ 12 g)          | 2 c. à c.                                      |
+| Œufs                          | 3,3                            | 2 à 3                                 | 4,2                      | 3                       | 2,9 (+ dorure)             | 220 g (≈ 4)                 | 3, un 4e si la pâte casse                      |
+| Fromage                       | meia-cura ≈ 165 g              | 300 g (muçarela, meia-cura, Canastra) | meia-cura ≈ 167 g        | Canastra 300 g          | parmesan + pecorino 291 g  | parmesan + gruyère 400 g    | comté + parmesan 400 g ; meia-cura en « Ou »   |
+| Échauder au liquide bouillant | oui (eau, huile)               | oui (eau, lait, huile)                | oui (lait, huile)        | oui (lait, eau, beurre) | oui (lait, huile, beurre)  | oui (lait, huile)           | oui                                            |
+| Tiédir avant les œufs         | oui                            | oui                                   | oui                      | oui, + 15 min de repos  | — (au batteur)             | non                         | oui, une dizaine de minutes                    |
+| Ordre                         | fromage, puis œufs un à un     | œufs un à un, puis fromage            | œufs et fromage ensemble | fromage et œufs         | œufs, puis fromage         | fromage, puis œufs          | fromage, puis œufs un à un                     |
+| Taille                        | balle de golf (≈ 3 c. à s.)    | —                                     | —                        | au choix                | 99 g                       | noix                        | noix                                           |
+| Four                          | 200 °C, ≈ 40 min               | 160–170 °C, jusqu'à dorer             | 180 °C, 25 min           | 180 °C, 25–35 min       | 230 → 190 °C, ≈ 40 min     | 180 °C, 15–20 min           | 180 °C, 15 à 20 min                            |
+| D'avance                      | boules crues congelées, 3 mois | boules crues congelées                | —                        | —                       | réchauffage                | une nuit au frais (croûte)  | sécher à l'air ou une nuit au frais (l'astuce) |
+| Service                       | aussitôt                       | —                                     | —                        | —                       | avec le café du matin      | dans les 5 min, beurre salé | dans les 5 min                                 |
+
+Les citations sur lesquelles une décision repose :
+
+> « o polvilho azedo é o ingrediente-chave » — L2
+> « le polvilho azedo est l'ingrédient clé »
+
+> « Queijos curados e duros funcionam melhor na receita » — L3
+> « Les fromages affinés et durs conviennent mieux à la recette »
+
+L1, en substance (la page n'a pas été recopiée mot pour mot) : laisse tiédir, car si la pâte est
+chaude, les œufs cuisent et le fromage fond.
+
+> « 2 a 3 ovos, ajustados conforme o ponto da massa » — L2
+> « 2 à 3 œufs, selon la consistance de la pâte »
+
+## Décisions
+
+- **Fécule** : les sources sont à égalité (azedo seul pour L2 et L3, mélange pour L1 et L4). Tu as
+  tranché : la fécule de manioc ordinaire par défaut, celle de ta recette, qu'on trouve partout en
+  France ; le polvilho azedo en « Ou », présenté comme l'idéal.
+- **Fromage** : tu as gardé le mélange de Bernard, en remplaçant le gruyère par du comté : 200 g de
+  comté et 200 g de parmesan. Le queijo minas meia-cura (L1, L3, et Bernard lui-même) est en « Ou »
+  sur le comté. La quantité de Bernard (400 g, contre environ 235 g à Minas) est gardée : c'est le
+  goût de ta recette.
+- **Pâte** : la pâte de Bernard est plus sèche (200 ml de lait, 75 ml d'huile et 4 œufs pour 500 g),
+  et Bernard note qu'elle « gonfle assez peu ». Tu as tranché : la pâte de Minas, à la médiane
+  locale (180 ml de lait, 180 ml d'eau, 100 ml d'huile, 3 œufs, un 4e si elle casse).
+- **Tiédir** : la majorité locale (L1 à L4) le fait, Bernard non. Tu as tranché : on laisse tiédir
+  une dizaine de minutes.
+- **Matière grasse** : de l'huile, comme la majorité (L1, L2, L3) et Bernard ; le beurre de L4 n'est
+  pas retenu.
+- **Portions et taille** : tu as gardé celles de Bernard, 15 personnes et des boulettes grosses
+  comme une noix (une cinquantaine), donc 15 à 20 min à 180 °C. Les balles de golf de Minas
+  demandent 25 à 40 min.
+- **Le beurre salé au cœur**, que Bernard conseille au service : retiré par toi.
+- **L'astuce** : laisser sécher les boulettes pour qu'une croûte se forme, l'astuce de Bernard,
+  demandée par toi.
+
+## Alternatives et déclinaisons
+
+- **Alternatives** :
+  - `tapioca-starch` → `sour-cassava-starch` — `choice` — d'où : la majorité locale (L2, L3), placée
+    en alternative par ta décision ;
+  - `comte` → `minas-cheese` — `choice` — d'où : L1, L3, et la recette de Bernard.
+- **Lignes facultatives** : —
+- **Déclinaisons proposées** :
+  - pão de queijo recheado, fourré à la goiabada ou au requeijão (Panelinha en a une) ;
+  - pão de queijo de liquidificador, une pâte liquide au mixeur cuite en moules (Panelinha, Milk
+    Street).
+- **Tranché par toi** :
+  - la fécule : à égalité entre azedo seul et mélange → la fécule ordinaire par défaut, l'azedo en
+    « Ou » ;
+  - le fromage : comté + parmesan, le meia-cura en « Ou » ;
+  - la pâte : celle de Minas, pas celle de Bernard ;
+  - tiédir : oui ;
+  - les portions : 15 personnes, taille noix ;
+  - le beurre salé : d'abord en ligne facultative, puis retiré ;
+  - la publication sur le site : oui.
+- **Encore ouvert** :
+  - Les sources qui mouillent autant la pâte prennent au moins ⅔ d'azedo (L1). Avec la fécule
+    ordinaire seule, la pâte peut coller davantage ; la demi-heure au frais de Bernard y répond.
+    C'est à vérifier en cuisine.
+  - Le 4e œuf n'a pas de ligne d'ingrédient : la liste de courses compte 3 œufs.
+  - Les coordonnées du Mercado Central (−19,9229, −43,9431) ne viennent que d'un annuaire.
+
+## Adaptations au palais français
+
+—
+
+Le plat n'en demande aucune : pas de piment, pas d'abats. L'acidité du polvilho azedo fait le plat.
+La fécule ordinaire par défaut n'est pas une adaptation de goût mais un choix de disponibilité, le
+tien.
+
+## Ta recette
+
+La recette de Bernard Laurance, avec du comté à la place du gruyère, pour 15 personnes :
+
+- 500 g de farine de tapioca ;
+- 200 g de parmesan ;
+- 200 g de gruyère ;
+- 2 c. à c. de sel ;
+- 200 ml de lait ;
+- 75 ml d'huile ;
+- 220 g d'œufs.
+
+Ses écarts avec la version de Minas, et ce que tu as décidé :
+
+| Écart                                     | Bernard                                 | Minas                                                | Décision                                      |
+| ----------------------------------------- | --------------------------------------- | ---------------------------------------------------- | --------------------------------------------- |
+| Fécule                                    | farine de tapioca (polvilho doce)       | polvilho azedo                                       | gardée par défaut ; l'azedo en « Ou »         |
+| Fromage                                   | parmesan + gruyère, 400 g               | meia-cura, ≈ 235 g                                   | comté + parmesan, 400 g ; meia-cura en « Ou » |
+| Liquides et œufs                          | 200 ml de lait, 75 ml d'huile, ≈ 4 œufs | 180 ml de lait, 180 ml d'eau, 100 ml d'huile, 3 œufs | corrigés, à la médiane de Minas               |
+| Tiédir avant le fromage et les œufs       | absent                                  | présent                                              | ajouté                                        |
+| Taille et cuisson                         | noix, 15 à 20 min                       | balle de golf, 25 à 40 min                           | gardées                                       |
+| Sel, demi-heure au frais si la pâte colle | 2 c. à c. ; oui                         | —                                                    | gardés                                        |
+| Nuit au frais pour la croûte              | oui                                     | —                                                    | devenue l'astuce du carnet                    |
+| Beurre salé au cœur                       | oui                                     | —                                                    | retiré                                        |
+| Caïpirinha aux maracujas                  | oui                                     | —                                                    | laissée de côté (une boisson)                 |

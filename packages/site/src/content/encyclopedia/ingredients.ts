@@ -466,4 +466,78 @@ export const ingredientSheetStructures: IngredientSheetStructure[] = [
     },
     recipes: [{ id: "bun-cha" }, { id: "som-tam" }, { id: "pho-bo" }],
   },
+  {
+    ref: "sour-cassava-starch",
+    slugs: { fr: "polvilho-azedo", en: "polvilho-azedo" },
+    lang: "pt-BR",
+    category: "starch",
+    nature: "fermented",
+    names: [
+      { name: "polvilho azedo", lang: "pt-BR" },
+      { name: "almidón agrio", lang: "es" },
+      { name: "sour cassava starch", lang: "en" },
+    ],
+    areas: [
+      // Cassava's wild ancestor: the southern rim of the Amazon basin (Olsen & Schaal, 1999).
+      {
+        id: "origin",
+        ink: "green",
+        points: [
+          [-66, -9.5],
+          [-63.5, -8],
+          [-60.5, -8.2],
+          [-57.5, -9.5],
+          [-56, -12],
+          [-57.5, -14.8],
+          [-60.5, -15.5],
+          [-63.5, -14.2],
+          [-65.8, -12],
+        ],
+      },
+      // The polvilharias of the south of Minas Gerais (Formiga, Conceição dos Ouros).
+      {
+        id: "made",
+        ink: "teal",
+        points: [
+          [-47, -20],
+          [-46.4, -19.6],
+          [-45.5, -19.5],
+          [-44, -20.3],
+          [-44.2, -21.8],
+          [-45.2, -22.8],
+          [-46.6, -22.6],
+          [-47.3, -21.3],
+        ],
+      },
+      // Colombia's almidón agrio: the rallanderías of the Cauca, around Santander de Quilichao.
+      {
+        id: "cauca",
+        ink: "rust",
+        points: [
+          [-76.9, 2.4],
+          [-76.4, 2.2],
+          [-75.9, 2.5],
+          [-75.8, 3],
+          [-76.1, 3.4],
+          [-76.6, 3.5],
+          [-77, 3.2],
+          [-77.1, 2.8],
+        ],
+      },
+    ],
+    frame: "fit",
+    record: { number: "035" },
+    drawing: { src: responsiveImage("drawings/sour-cassava-starch.jpg", 1200, 1600) },
+    buy: {
+      units: ["g", "kg"],
+      defaultQty: 500,
+      defaultUnit: "g",
+      offers: [
+        { partner: "tropiques", kind: "bag", price: 5.9 },
+        { partner: "ferrand", kind: "bag", price: 4.5 },
+        { partner: "tropiques", kind: "bag", price: 4.2 },
+      ],
+    },
+    recipes: [{ id: "pao-de-queijo" }],
+  },
 ];

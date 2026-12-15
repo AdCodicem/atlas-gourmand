@@ -30,6 +30,12 @@ export interface DishSketch {
  */
 const SKETCH_FILES: Record<string, Omit<DishSketch, "alt">> = {
   "pho-bo": responsiveImage("sketches/dishes/pho-bo.jpg", 1600, 1073),
+  "pao-de-queijo": responsiveImage("sketches/dishes/pao-de-queijo.jpg", 1600, 1067),
+  "pao-de-queijo-recheado": responsiveImage(
+    "sketches/dishes/pao-de-queijo-recheado.jpg",
+    1600,
+    1067,
+  ),
 };
 
 const SKETCH_TEXTS: Record<Locale, DishSketchTexts> = {

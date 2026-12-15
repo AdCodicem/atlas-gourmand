@@ -473,4 +473,159 @@ export const recipePages: typeof fr = {
       },
     },
   },
+  /* ===== Pão de queijo ====================================================== */
+  "pao-de-queijo": {
+    short: "little cheese breads",
+    family: { name: "pão de queijo" },
+    lead: "Little cheese breads, crisp outside and chewy within: cassava starch scalded with boiling milk, without a gram of wheat flour.",
+    difficulty: "difficulty: easy, if you don’t mind sticky hands",
+    place: {
+      label: "Mercado Central, Belo Horizonte",
+      note: "the covered market downtown: aisles of Minas cheeses, cachaças, and doce de leite, and counters where you drink your coffee standing up",
+    },
+    story: {
+      text: "At Belo Horizonte’s Mercado Central, the cheese stalls open before the others. At seven, a vendor cut me a wedge of meia-cura from the Serra da Canastra, then nodded at the counter across the aisle, where pães de queijo come out of the oven with a cafezinho. The crust cracks, the middle stretches: it’s the polvilho azedo, she told me, the starch they leave to sour, then dry in the sun. About her mother’s recipe, she wouldn’t say another word.",
+      place: "Belo Horizonte, July 2025",
+    },
+    sketch: {
+      caption: "pães de queijo, at the Mercado Central",
+      imageNote: "basket of golden cheese breads, cafezinho",
+    },
+    postcard: {
+      alt: "An aisle of a concrete covered market under a long arched metal roof, lit by high windows: on either side, shops with their roll-up shutters half raised, round cheeses stacked on the counters and shelves, hanging sausages, bottles and jars; farther on, vendors sweep and set out their stalls on the hexagonal tile floor",
+      caption: "the cheese shops open first",
+      printed: "BELO HORIZONTE — The Mercado Central",
+    },
+    ingredients: {
+      scald: {
+        title: "The scald",
+        items: {
+          "tapioca-starch": {
+            note: "sold as tapioca flour in Asian groceries",
+            comment: "a softer crumb, and easy to find",
+            alternatives: {
+              "sour-cassava-starch": {
+                note: "from a Brazilian grocery",
+                comment:
+                  "the ideal, Minas’s own: fermented, it gives more crust, a stretchier crumb, and a hint of tang",
+                rewrites: [{ from: "the tapioca starch", to: "the polvilho azedo" }],
+              },
+            },
+          },
+        },
+      },
+      dough: {
+        title: "The dough",
+        items: {
+          comte: {
+            prep: "grated",
+            comment: "it melts without turning greasy",
+            alternatives: {
+              "minas-cheese": {
+                prep: "coarsely grated",
+                note: "from a Brazilian grocery",
+                comment: "the half-cured cheese of Minas",
+                rewrites: [{ from: "the Comté", to: "the queijo meia-cura" }],
+              },
+            },
+          },
+          parmesan: { prep: "freshly grated" },
+        },
+      },
+    },
+    steps: {
+      scald: {
+        title: "Scald the starch",
+        body: "Mix [[tapioca-starch|the tapioca starch]] and the salt in a large bowl. Bring the milk, water, and oil to a boil, then [[scald-starch|pour them over the starch all at once]]. Stir hard with a wooden spoon until all the starch is wet: the dough is lumpy, translucent in places.",
+      },
+      cheese: {
+        title: "The cheese",
+        body: "Let the dough cool for about 10 minutes: hot, it would cook the eggs and melt the cheese. Add [[comte|the Comté]] and the grated Parmesan, and mix well.",
+        cook: { timer: { label: "10 min" } },
+      },
+      eggs: {
+        title: "The eggs, one at a time",
+        body: "Add the eggs one at a time, kneading by hand after each: it’s easier than with a spoon, and easier still in a stand mixer, paddle on low. The dough is sticky — that’s normal. If it cracks instead of sticking, add one more egg.",
+      },
+      shape: {
+        title: "The balls",
+        body: "Preheat the oven to [[oven:180]]. If the dough is too sticky to roll, chill it for half an hour. With oiled hands, roll balls the size of a walnut and set them on a sheet lined with parchment, 2 cm apart: they puff.",
+      },
+      bake: {
+        title: "Into the oven",
+        body: "Bake for 15 to 20 minutes: the pães de queijo should be round and barely golden. Eat them within 5 minutes, without burning your tongue.",
+        cook: { timer: { label: "18 min" } },
+      },
+    },
+    tip: "Before baking, let the balls dry a little in the open air — or overnight in the fridge, the sheet covered with a towel: their surface firms up, and a thicker crust forms in the oven.",
+    equipment: {
+      saucepan: { name: "A saucepan" },
+      "mixing-bowl": { name: "A large bowl" },
+      "wooden-spoon": { name: "A wooden spoon" },
+      grater: {
+        name: "A grater",
+        fallback: "If you don’t have one, cheese already grated, as dry as you can find.",
+      },
+      "baking-sheet": {
+        name: "A baking sheet",
+        fallback: "If you don’t have one, the oven’s drip pan, lined with parchment.",
+      },
+    },
+  },
+  /* ===== Pão de queijo recheado ============================================= */
+  "pao-de-queijo-recheado": {
+    short: "filled",
+    lead: "The bakery pão de queijo, the size of a golf ball, with a heart of fresh cheese that runs at the first bite.",
+    difficulty: "difficulty: a little patience to seal each ball properly",
+    place: {
+      label: "Savassi, Belo Horizonte",
+      note: "the bakery neighborhood, half an hour’s walk from the Mercado Central",
+    },
+    story: {
+      text: "In Savassi, the corner padaria brings out its pães de queijo recheados at ten, for the office break. The baker pipes in the requeijão with a move that never misses, then pinches the dough shut between two fingers. In Paris, with no requeijão, I used a chive cream cheese: it’s not the same thing, but the heart runs just the same.",
+      place: "Belo Horizonte, July 2025",
+    },
+    sketch: {
+      caption: "the runny heart, in Savassi",
+      imageNote: "pão de queijo split open, melting center",
+    },
+    ingredients: {
+      filling: {
+        title: "The filling",
+        note: "Well chilled, it slips into the dough without spreading.",
+        items: {
+          "cream-cheese": {
+            note: "plain, nice and firm",
+            alternatives: {
+              requeijao: {
+                comment: "the ideal: the bakeries’ own, milder and meltier",
+                rewrites: [{ from: "the cream cheese", to: "the requeijão" }],
+              },
+            },
+          },
+          chives: { prep: "snipped" },
+        },
+      },
+    },
+    steps: {
+      filling: {
+        title: "The filling",
+        body: "Mix [[cream-cheese|the cream cheese]] {{chives|with the snipped chives}}, then put it in the freezer for 30 minutes: cold and firm, it slips into the dough without spreading and doesn’t leak in the oven.",
+        cook: { timer: { label: "30 min" } },
+      },
+      shape: {
+        title: "The filled balls",
+        body: "Preheat the oven to [[oven:180]]. If the dough is too sticky, chill it for half an hour. With oiled hands, take a piece of dough the size of a golf ball and flatten it into a little cup in your palm. Set a teaspoon of well-chilled filling in the middle, pinch the dough shut all around, leaving no gap, then roll the ball to smooth it. Set them on a sheet lined with parchment, 3 cm apart.",
+      },
+      bake: {
+        body: "Bake for about 25 minutes, until nicely golden. Let them rest for 5 minutes before you bite in: the filling is scalding hot.",
+        cook: { timer: { label: "25 min" } },
+      },
+    },
+    changes: [
+      "A heart of chive cream cheese, tucked into each ball",
+      "Balls the size of a golf ball instead of a walnut",
+      "25 minutes in the oven instead of 15 to 20",
+    ],
+  },
 };

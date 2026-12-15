@@ -16,15 +16,18 @@ export const encyclopedia: EncyclopediaTexts = {
     serving: "Serving",
     stone: "Stone",
     clay: "Terracotta",
+    bag: "Bag",
   },
   ingredientCategories: {
     herb: "Herbs",
     spice: "Spices",
     condiment: "Condiments",
+    starch: "Flours and starches",
   },
   ingredientCategorySingular: {
     herb: "Herb",
     spice: "Spice",
     condiment: "Condiment",
+    starch: "Starch",
   },
 };

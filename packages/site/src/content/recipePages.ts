@@ -646,6 +646,100 @@ const somTam: RecipePageStructure = {
   prepCuts: { "green-papaya": "papaya" },
 };
 
+/* ===== Pão de queijo — Bernard's method, the Minas dough ==================== */
+
+const paoDeQueijo: RecipePageStructure = {
+  id: "pao-de-queijo",
+  family: { lang: "pt" },
+  place: { lat: -19.9229, lon: -43.9431 },
+  postcard: { image: responsiveImage("photos/places/pao-de-queijo.jpg", 1600, 900) },
+  baseServings: 15,
+  ingredients: [
+    {
+      id: "scald",
+      items: [
+        {
+          ref: "tapioca-starch",
+          qty: 500,
+          unit: "g",
+          alternatives: [{ ref: "sour-cassava-starch", qty: 500, unit: "g", sense: "choice" }],
+        },
+        { ref: "fine-salt", qty: 2, unit: "tsp" },
+        { ref: "milk", qty: 180, unit: "ml" },
+        { ref: "water", qty: 180, unit: "ml" },
+        { ref: "neutral-oil", qty: 100, unit: "ml" },
+      ],
+    },
+    {
+      id: "dough",
+      items: [
+        {
+          ref: "comte",
+          qty: 200,
+          unit: "g",
+          alternatives: [{ ref: "minas-cheese", qty: 200, unit: "g", sense: "choice" }],
+        },
+        { ref: "parmesan", qty: 200, unit: "g" },
+        { ref: "egg", qty: 3 },
+      ],
+    },
+  ],
+  steps: [
+    {
+      id: "scald",
+      cook: { uses: ["tapioca-starch", "fine-salt", "milk", "water", "neutral-oil"] },
+    },
+    { id: "cheese", cook: { timer: { seconds: 600 }, uses: ["comte", "parmesan"] } },
+    { id: "eggs", cook: { uses: ["egg"] } },
+    { id: "shape", cook: { uses: [] } },
+    { id: "bake", cook: { timer: { seconds: 1080 }, uses: [] } },
+  ],
+  equipment: [
+    { id: "saucepan" },
+    { id: "mixing-bowl" },
+    { id: "wooden-spoon" },
+    { id: "grater" },
+    { id: "baking-sheet" },
+  ],
+  techniques: [{ id: "scald-starch" }],
+  prepCuts: {},
+};
+
+/* ===== Pão de queijo recheado — the same dough, a cold heart ================ */
+
+const paoDeQueijoRecheado: DeclinationStructure = {
+  id: "pao-de-queijo-recheado",
+  mother: "pao-de-queijo",
+  place: { lat: -19.9389, lon: -43.9339 },
+  ingredients: [
+    {
+      add: {
+        id: "filling",
+        items: [
+          {
+            ref: "cream-cheese",
+            qty: 200,
+            unit: "g",
+            alternatives: [{ ref: "requeijao", qty: 200, unit: "g", sense: "choice" }],
+          },
+          { ref: "chives", qty: 0.5, unit: "bunch", optional: true },
+        ],
+      },
+      before: "scald",
+    },
+  ],
+  steps: [
+    {
+      add: { id: "filling", cook: { timer: { seconds: 1800 }, uses: ["cream-cheese", "chives"] } },
+      before: "scald",
+    },
+    { patch: "shape", set: { cook: { uses: ["cream-cheese"] } } },
+    { patch: "bake", set: { cook: { timer: { seconds: 1500 }, uses: [] } } },
+  ],
+  // Restated: the labels read the raw structure, not the inherited one.
+  techniques: [{ id: "scald-starch" }],
+};
+
 /** Every page's structure — the same in every language. */
 export const recipePageStructures: RecipePageStructures = {
   "pho-bo": phoBo,
@@ -653,6 +747,8 @@ export const recipePageStructures: RecipePageStructures = {
   "pho-chay": phoChay,
   "pho-cuon": phoCuon,
   "som-tam": somTam,
+  "pao-de-queijo": paoDeQueijo,
+  "pao-de-queijo-recheado": paoDeQueijoRecheado,
 };
 
 /* ===== The pages in a language ============================================== */

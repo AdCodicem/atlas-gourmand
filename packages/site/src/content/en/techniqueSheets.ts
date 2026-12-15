@@ -535,6 +535,51 @@ export const techniqueSheets: {
       },
       which: "with an emulsion",
     },
+    "scald-starch": {
+      name: "Scalding starch",
+      sub: "a starch, with boiling liquid",
+      lede: "Pouring boiling liquid over a starch to half-cook it. Its grains swell and turn sticky: they hold together a dough that has no gluten.",
+      peek: {
+        tool: "a saucepan and a wooden spoon",
+        measure: "the liquid at a rolling boil, poured all at once",
+      },
+      sketch: {
+        alt: "Quick pen sketch with a watercolor wash, in two steps: 1, a hand pours the steaming milk from a small saucepan onto the starch in a bowl; 2, a wooden spoon stirs the lumpy dough round. Handwritten note: all at once, never in a thin stream. Belo Horizonte.",
+      },
+      names: [
+        { where: "Brazil", gloss: "scalding the polvilho" },
+        { where: "Japan", gloss: "the scalded flour of milk bread" },
+        { where: "China", gloss: "the boiling-water dough for dumplings" },
+      ],
+      steps: [
+        "Put the starch and the salt in a large bowl: you need room to stir fast.",
+        "Bring the liquid and the fat to a rolling boil, not just a simmer: it’s the heat that makes the grains swell.",
+        "Pour it over the starch all at once, never in a thin stream.",
+        "Stir right away, hard, with the wooden spoon, until there’s no dry powder left. The dough is lumpy, sticky, translucent in places.",
+        "Let it cool before adding the eggs: hot, it would cook them.",
+      ],
+      trap: "Rescuing a dough that’s too soft with raw starch. It hasn’t been scalded, it takes up the liquid badly and dries everything out. Let the dough cool instead: it firms up as it does.",
+      tools: [
+        { name: "A saucepan", note: "to bring the liquid to a rolling boil" },
+        { name: "A wooden spoon", note: "or a mixer, dough hooks, on low speed" },
+      ],
+      record: {
+        measure: "the liquid at a rolling boil",
+        tool: "saucepan, wooden spoon",
+        learned: "Belo Horizonte, Mercado Central, 2025",
+      },
+      note: {
+        title: "At the counter",
+        text: "The cook poured the milk without waiting for the foam to settle. “Fervendo!” she shouted to her helper: boiling, not hot.",
+        signature: "Belo Horizonte, 2025",
+      },
+      which: "where you scald the starch",
+      recipes: {
+        "pao-de-queijo": {
+          role: "The whole dough depends on it: the scalded starch holds the cheese and the eggs.",
+        },
+      },
+    },
 
     /* ----- pound ----- */
     pound: {

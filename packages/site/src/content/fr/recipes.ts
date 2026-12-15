@@ -242,7 +242,16 @@ export const recipes = {
     region: "Minas Gerais",
     time: "40 min",
     sketch: "panier de petits pains",
-    tags: [],
+    tags: ["Végétarien", "Apéro"],
+  },
+  "pao-de-queijo-recheado": {
+    title: "Pão de queijo recheado",
+    subtitle: "Le pão de queijo fourré, au cream cheese et à la ciboulette",
+    country: "Brésil",
+    region: "Minas Gerais",
+    time: "1 h",
+    sketch: "pão de queijo ouvert, cœur fondant",
+    tags: ["Végétarien", "Apéro"],
   },
   "tacos-al-pastor": {
     title: "Tacos al pastor",
@@ -347,5 +356,11 @@ export const recipes = {
 export const dishSketches = {
   "pho-bo": {
     alt: "Croquis à l'encre rehaussé de lavis : un bol fumant au liseré bleu, nouilles, fines tranches de bœuf rosé, ciboule et coriandre, posé sur le coin d'une table de rue avec un tabouret dessous ; à côté, une soucoupe de citron vert et de piment, une coupelle de sauce hoisin, une cuillère et des baguettes.",
+  },
+  "pao-de-queijo": {
+    alt: "Croquis à l'encre rehaussé de lavis : une corbeille d'osier garnie de papier, pleine de petits pains au fromage dorés et craquelés ; devant, un pain ouvert en deux sur sa mie blanche et alvéolée ; à côté, une tasse de café noir sur sa soucoupe et une petite cuillère, sur le bois d'un comptoir.",
+  },
+  "pao-de-queijo-recheado": {
+    alt: "Croquis à l'encre rehaussé de lavis : une assiette de quatre pães de queijo dorés posée sur une serviette pliée, celui de devant ouvert en deux sur un cœur de fromage frais qui coule, piqué de ciboulette ; derrière, la vitrine bombée d'un comptoir de padaria.",
   },
 } satisfies DishSketchTexts;

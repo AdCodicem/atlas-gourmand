@@ -16,15 +16,18 @@ export const encyclopedia = {
     serving: "Service",
     stone: "Pierre",
     clay: "Terre cuite",
+    bag: "Paquet",
   },
   ingredientCategories: {
     herb: "Herbes",
     spice: "Épices",
     condiment: "Condiments",
+    starch: "Farines et fécules",
   },
   ingredientCategorySingular: {
     herb: "Herbe",
     spice: "Épice",
     condiment: "Condiment",
+    starch: "Fécule",
   },
 } satisfies EncyclopediaTexts;

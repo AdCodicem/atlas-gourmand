@@ -369,7 +369,9 @@ describe.each(PUBLISHED.flatMap((id) => LANGS.map((lang) => ({ id, lang }))))(
         BY_OUTLINE.get(p.getAttribute("d") ?? ""),
       );
       expect(shown.length).toBeGreaterThan(1);
-      expect(shown.length).toBeLessThan(40);
+      // Culled across, never up and down: a wide country's band draws more — Brazil's, from
+      // Greenland down to Tierra del Fuego, 49 — but never a quarter of the world.
+      expect(shown.length).toBeLessThan(Object.keys(WORLD_COUNTRIES).length / 4);
       // What a client navigation reads: those outlines, in the world's order, and no other.
       const outlines = (await dataAt(path))[routeId("recipe", lang)]?.data?.outlines as object;
       expect(Object.keys(outlines)).toEqual(shown);
