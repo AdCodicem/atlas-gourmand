@@ -36,7 +36,7 @@ imports at the top of the file, in the order of the entries.
 ## Where each one shows
 
 - `dish` — the recipe page, drawn on the page itself (`.recipeSketch`, its paper already the page's color, its caption from the page's `sketch.caption`); flat on its cards (`RecipeCard`: home, search, journal), its mentions (`RecipeMention`: encyclopedia, diet suggestions, a label's public page) and a preparation's `Peek`; the structured data's `image` — all through `content/dishSketches.ts` (`sketchProps()`, `dishSketch()`; the mockup's `useDishSketch()`), the recipe page and the home through their slice.
-- `postcard` — the recipe page, beside the story (`Photo postcard`).
+- `postcard` — the recipe page, across its foot after the stamp, 880 px at most (`Photo postcard`, taped at its top corners).
 - `plate`, `utensil`, `gesture` — the sheet's head, the encyclopedia index's tiles, the search's
   sheet results and the `Peek` card.
 - `label` — « Tes étiquettes » (trunk and detail), the journal's labels, the toast when one is

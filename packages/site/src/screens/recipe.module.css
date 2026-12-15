@@ -109,6 +109,16 @@
   padding-left: 18px;
   font: var(--text-body-md) / 1.55 var(--font-body);
 }
+/* The postcard of the place, across the foot of the recipe, after the stamp:
+   centered, 880 px at most, the container's whole width below — never edge to
+   edge. The kraft tapes stick out past its top corners: the block keeps room
+   for them, so they bite into neither the stamp above nor the page's edge. */
+.recipePostcard {
+  display: flex;
+  justify-content: center;
+  margin-top: 40px;
+  padding-top: 16px;
+}
 .familyStrip {
   margin-top: 40px;
   padding-top: 24px;
@@ -243,35 +253,13 @@
   color: var(--text-muted);
   text-align: center;
 }
-/* The travel journal: the story, the postcard of the place, then the waypoint,
-   in DOM order at every size. Mobile: the three stacked, the postcard at the
-   size of a keepsake slipped into the journal — not of a full-width
-   illustration, the dish's sketch keeps that rank. From 768 it sits beside the
-   story, whose mist it shows, and the waypoint moves below it across the full
-   width. */
+/* The travel journal: the story, then the waypoint below it, stacked at every
+   size — the postcard of the place left for the foot of the page. */
 .recipeStory {
   grid-area: story;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
-}
-/* The paperclip sticks out a third of its length past the top edge, a little
-   more on the side the tilt lifts: the cell keeps room for it, so that it bites
-   into neither the note nor the sketch above. */
-.recipePostcard {
-  display: flex;
-  justify-content: center;
-  padding-top: 20px;
-}
-@media (min-width: 768px) {
-  .recipeStory {
-    grid-template-columns: minmax(0, 1fr) clamp(220px, 38%, 290px);
-    align-items: start;
-    gap: 28px;
-  }
-  .recipeWaypoint {
-    grid-column: 1 / -1;
-  }
 }
 .recipeSteps {
   grid-area: steps;

@@ -51,7 +51,7 @@ const KINDS = {
     dir: `${ASSETS}/sketches/dishes`,
     paper: [0xf5, 0xee, 0xdd],
   },
-  postcard: { aspect: "3:2", format: "jpeg", long: 1600, dir: `${ASSETS}/photos/places` },
+  postcard: { aspect: "16:9", format: "jpeg", long: 1600, dir: `${ASSETS}/photos/places` },
   plate: { aspect: "2:3", format: "jpeg", long: 1600, dir: `${ASSETS}/drawings` },
   utensil: { aspect: "1:1", format: "jpeg", long: 1600, dir: `${ASSETS}/sketches` },
   gesture: { aspect: "1:1", format: "jpeg", long: 1600, dir: `${ASSETS}/sketches/gestures` },

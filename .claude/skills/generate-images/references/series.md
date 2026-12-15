@@ -29,11 +29,11 @@ alternatives or declinations, the journal's own version.
 
 > Never: a photograph or photorealism, a 3D render, digital gradients, a frame, a border, tape, the notebook's edge or a table under the sheet, any word, letter or signature (the page writes the caption), a person's face, tableware foreign to the place, cold or gray tones, a background color other than the cream paper.
 
-## `postcard` — the place, for an old postcard (3:2, JPEG 1600)
+## `postcard` — the place, for an old postcard (16:9, JPEG 1600)
 
 Feeds `page.postcard`: `Photo` turns it into an old postcard. Deliver the bare photograph.
 
-> A classic picture-postcard view photographed on film: a well-composed, slightly elevated view of a landmark or street scene, natural daylight, true and gentle colors, good tonal range (the site tones it sepia and fades it — deliver it untoned), clean horizon, depth from foreground to background. Timeless: nothing that dates it after the 1970s in focus.
+> A classic picture-postcard view photographed on film: a wide, well-composed, slightly elevated panorama of a landmark or street scene, natural daylight, true and gentle colors, good tonal range (the site tones it sepia and fades it — deliver it untoned), clean horizon, depth from foreground to background. Timeless: nothing that dates it after the 1970s in focus.
 
 Subject paragraph: the place the story names (`page.story.place`, `page.place`) and the moment it
 tells (« la brume de mon premier matin » → early morning mist over the lake), a recognizable view of
