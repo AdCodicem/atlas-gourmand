@@ -5,7 +5,7 @@ import type { DishSketchTexts } from "./recipeTexts";
 import { responsiveImage } from "./responsiveImage";
 
 /*
- * A dish is drawn, never photographed: the explorer's sketch of it, in ink with a watercolor wash,
+ * A dish is drawn, never photographed: the journal's sketch of it, in ink with a watercolor wash,
  * made at the table where it was served. One per recipe, shown drawn on the recipe's page itself
  * (no frame, no fastener) and flat on its thumbnails — its cards, its mentions, a preparation's
  * preview — and given to the structured data as the recipe's image. The page's one real photo is

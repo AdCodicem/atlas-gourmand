@@ -170,6 +170,32 @@ The page's structured data follow its default — the recipe as written, its def
 ## Facts beyond the recipe
 
 The same sources give the rest of the page: the dish's own name and script with its scholarly
-romanization, the place (real streets and markets, coordinates to 4 decimals), the season, how it
-is served. The story stays invented but plausible (voice.md) — nothing in it a local source would
-contradict.
+romanization, the place — a real place tied to the dish (a market, a street, a town known for it),
+otherwise its region; coordinates to 4 decimals —, the season, how it is served.
+
+## The story's facts
+
+The story reports facts, never an anecdote (voice.md, ADR 0014). Research them like the lines:
+
+- **What to look for**: the dish's history and origin (and what is only legend); its recognition —
+  UNESCO's lists, a national inventory (IPHAN, IEPHA, a ministry of culture…), a protected
+  designation (PDO, PGI, a geographical indication), a law; how it is usually eaten (when, with
+  what, by hand, who makes it); what it is today (where it is found, an industry, how it changes);
+  any other notable fact (a day of its own, a famous place, a word's origin).
+- **Each fact from at least three serious sources where possible**, local ones first (an
+  institution, a university, serious press, a reference book), cross-checked with a French or
+  English one. A fact with one source is written only if that source is authoritative (the UNESCO
+  file itself, a law's text) — and the record says so.
+- **What stays uncertain is never written as fact**: leave it out, or say it is a story (« selon un
+  récit répandu », « on le dit né… »). An origin story without documents is a legend: say so.
+- **Discard** content farms, sponsored pages, a brand's own story repeated by directories without an
+  independent source, and anything that copies another source.
+- Each fact goes into the record's « Faits du récit » with its sources (record.md); the page never
+  cites a source.
+
+## The postcard
+
+Look for a real historical image of the place tied to the dish while researching it: a printed
+postcard first, otherwise a photograph — public domain or CC0 only, the status checked on the
+file's own page (/generate-images « Postcards: a historical image first »). Note what was found,
+or that nothing was, in the record.

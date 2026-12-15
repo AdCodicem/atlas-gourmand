@@ -41,10 +41,7 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
     fallback:
       "If you don’t have one, use a steamer basket or a fine sieve lined with a damp cloth, over a covered pan. Flip the rice halfway through the same way.",
     record: {
-      provenance: "Phosy market, Luang Prabang",
       materials: "woven bamboo, aluminum",
-      acquired: "November 3, 2024, 45,000 kip",
-      state: "bamboo browned by the steam, the weave loose in one spot at the rim",
     },
     sketch: {
       alt: "Annotated sketch of the huad set in the neck of its pot. Handwritten notes: a damp cloth; huad: tightly woven bamboo; narrow neck: the cone wedges into it; mo nueng: aluminum; water: 5 cm, never touching the rice; height ≈ 28 cm. Phosy market, Luang Prabang, November 2024.",
@@ -100,10 +97,7 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
     fallback:
       "If you don’t have one, use a granite mortar, or a blender in short pulses. The sauce will be smoother.",
     record: {
-      provenance: "Cholula market, Puebla",
       materials: "black basalt carved from a single block",
-      acquired: "January 17, 2025, 650 pesos",
-      state: "seasoned with rice three times, not a speck of grit left",
     },
     sketch: {
       alt: "Annotated sketch of the molcajete, its pestle resting on the rim. Handwritten notes: tejolote; porous basalt, a single block; three legs; seasoned with rice before the first use; Ø ≈ 20 cm. Cholula market, Puebla.",
@@ -162,10 +156,7 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
     fallback:
       "If you don’t have one, use a cast-iron Dutch oven with a heavy lid, over a very low heat. Use less water than usual.",
     record: {
-      provenance: "potters’ quarter of Aïn Nokbi, Fez",
       materials: "glazed earthenware",
-      acquired: "June 6, 2024, 120 dirhams",
-      state: "bottom blackened by the embers, lid intact",
     },
     sketch: {
       alt: "Annotated sketch of the tagine, dish and conical lid. Handwritten notes: conical earthenware lid; the steam falls back; on a diffuser; never cold water; Ø ≈ 30 cm. Potters’ quarter of Aïn Nokbi, Fez.",
@@ -227,10 +218,7 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
     fallback:
       "If you don’t have one, use a sturdy mixing bowl and the end of a rolling pin. Pound gently: you want to bruise, not grind.",
     record: {
-      provenance: "night market, Khon Kaen",
       materials: "unglazed earthenware, wooden pestle",
-      acquired: "November 20, 2024, 250 baht",
-      state: "a chip on the rim, otherwise intact",
     },
     sketch: {
       alt: "Quick pen sketch with a watercolor wash: the krok, a terracotta mortar on its foot, the wooden pestle and a spoon standing in it on grated papaya and a chile. Handwritten notes: hardwood pestle; bruise, don’t grind; unglazed terracotta; Ø ≈ 25 cm. Khon Kaen, Nov. 2024.",
@@ -282,10 +270,7 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
     fallback:
       "If you don’t have one, set a metal colander over a stockpot and seal the joint with a damp dish towel. The semolina must never touch the broth.",
     record: {
-      provenance: "Seffarine Square, Fez",
       materials: "tinned copper",
-      acquired: "June 8, 2024, 650 dirhams",
-      state: "tinning worn at the bottom, one handle soldered back on",
     },
     sketch: {
       alt: "Annotated sketch of the couscoussier, the keskes set on the pot. Handwritten notes: 3 steamings, semolina not packed down; perforated basket; sealed joint; below: broth, ≈ 6 l. Seffarine Square, Fez.",
@@ -338,10 +323,7 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
     fallback:
       "If you don’t have one, a small long-handled strainer or a wide skimmer will do. Plunge it in and lift it straight out, without leaving the noodles in the water.",
     record: {
-      provenance: "Đồng Xuân market, Hanoi",
       materials: "stainless steel mesh, bamboo handle",
-      acquired: "March 9, 2025, 60,000 đồng",
-      state: "mesh a little dented, handle blackened at the end",
     },
     sketch: {
       alt: "Annotated sketch of the vợt trụng plunged into the pot of boiling water. Handwritten notes: bamboo handle, hook for hanging; stainless steel mesh, Ø ≈ 14 cm; 1–2 s; 1 portion at a time. Đồng Xuân market, Hanoi.",

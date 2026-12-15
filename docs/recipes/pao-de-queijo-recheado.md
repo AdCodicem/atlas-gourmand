@@ -2,8 +2,8 @@
 
 - **Recette** : `pao-de-queijo-recheado` · déclinaison de `pao-de-queijo`
 - **Nom d'origine** : pão de queijo recheado (`pt`)
-- **Lieu** : Brésil (`BR`), Minas Gerais (`minas-gerais`) — une padaria de la Savassi, Belo
-  Horizonte
+- **Lieu** : Brésil (`BR`), Minas Gerais (`minas-gerais`) — Belo Horizonte (aucun lieu
+  documenté pour le recheado : voir « Faits du récit »)
 - **Recherche** : 2026-12-15 · **Base** : le consensus local, pour le geste ; la garniture choisie
   par toi
 - **Sources** : 6 locales lues (une 7e illisible), 0 étrangère — toutes des sites de recettes, de
@@ -94,6 +94,35 @@ goiabada, un sandwich), Wikipédia « Romeu e Julieta » (l'association fromage 
 - **Garniture** — l'original : du requeijão ou de la goiabada (L1 à L6). Adaptation : du cream cheese
   à la ciboulette, que tu trouves partout en France. Le requeijão reste à un clic, en « Ou »,
   « l'idéal : celui des padarias, plus doux et plus fondant ». Validée par toi.
+
+## Faits du récit
+
+Recherche du 2026-12-15 (ADR 0014). Sources propres au récit :
+
+| #   | Titre                                                                             | Auteur             | Pays | Langue | Type            | Lien                                                                                                                    | Consultée le |
+| --- | --------------------------------------------------------------------------------- | ------------------ | ---- | ------ | --------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------ |
+| R1  | Mineiro de verdade: onde encontrar o melhor pão de queijo de BH                   | Catraca Livre      | BR   | pt     | presse          | https://catracalivre.com.br/gira/mineiro-de-verdade-onde-encontrar-o-melhor-pao-de-queijo-de-bh/                        | 2026-12-15   |
+| R2  | A verdadeira história do pão de queijo mineiro                                    | Itatiaia           | BR   | pt     | presse          | https://www.itatiaia.com.br/gastronomia/a-verdadeira-historia-do-pao-de-queijo-mineiro/                                 | 2026-12-15   |
+| R3  | Catupiry: como a marca que criou o requeijão cremoso virou um clássico brasileiro | InfoMoney          | BR   | pt     | presse          | https://www.infomoney.com.br/business/catupiry-como-a-marca-que-criou-o-requeijao-cremoso-virou-um-classico-brasileiro/ | 2026-12-15   |
+| R4  | Catupiry, o requeijão cremoso criado por italianos em Minas                       | Italianismo        | BR   | pt     | presse          | https://italianismo.com.br/catupiry-o-requeijao-cremoso-criado-por-italianos-em-minas/                                  | 2026-12-15   |
+| R6  | Pão de queijo recheado requeijão (fiche produit)                                  | Open Food Facts    | —    | pt     | base de données | https://world.openfoodfacts.org/product/7896074606360/                                                                  | 2026-12-15   |
+| R7  | Pão de queijo: indústria                                                          | Diário do Comércio | BR   | pt     | presse          | https://diariodocomercio.com.br/economia/pao-de-queijo-industria/                                                       | 2026-12-15   |
+
+| Fait (tel que la page le dit)                                                                                    | Sources                                                       | Statut                                                                    |
+| ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Une déclinaison récente, des padarias et des lanchonetes ; aucune source n'en date l'origine                     | R1, R2, R6                                                    | vérifié (l'absence de source est elle-même le constat)                    |
+| Fourré de requeijão cremoso, de doce de leite, de goiabada ou de calabresa                                       | R1, R6, R7                                                    | vérifié                                                                   |
+| À Belo Horizonte, des maisons spécialisées en proposent des dizaines                                             | R1                                                            | une seule source de presse, confirmée par les cartes des enseignes citées |
+| Le Catupiry, né en 1911 à Lambari (sud du Minas Gerais), chez Mário Silvestrini et sa femme, immigrants italiens | R3, R4 (et Estado de Minas, lu via les extraits de recherche) | vérifié — le prénom de l'épouse diverge (Isaíra / Rosa) : non écrit       |
+| Son nom vient du tupi et veut dire « excellent »                                                                 | R3, R4                                                        | vérifié (étymologie donnée par la marque et reprise par la presse)        |
+| L'industrie du surgelé en vend des versions fourrées, prêtes à cuire                                             | R6, R7                                                        | vérifié                                                                   |
+
+Le lieu : la **Savassi** ne tient au recheado que par des maisons récentes ; aucun lieu n'est
+documenté. La page dit Belo Horizonte, la région du plat (épingle au centre, praça Sete de Setembro,
+−19,9192, −43,9386), au lieu d'un quartier.
+
+Lus et écartés : CNN Brasil sur le Catupiry (contenu sponsorisé) ; une lanchonete de BH qui juge
+les versions fourrées rares (Itatiaia) — elle confirme qu'aucune tradition ancienne n'est à écrire.
 
 ## Ta recette
 

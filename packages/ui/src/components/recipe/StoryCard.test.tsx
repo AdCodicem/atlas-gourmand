@@ -20,8 +20,8 @@ describe("StoryCard", () => {
   it("signs only if the place is given, preceded by the dash", () => {
     const { queryByText } = render(<StoryCard>{STORY}</StoryCard>);
     expect(queryByText(/^—/)).toBeNull();
-    const { getByText } = render(<StoryCard place="Hà Nội, mars 2026">{STORY}</StoryCard>);
-    expect(getByText("— Hà Nội, mars 2026")).toBeTruthy();
+    const { getByText } = render(<StoryCard place="Hà Nội">{STORY}</StoryCard>);
+    expect(getByText("— Hà Nội")).toBeTruthy();
   });
 
   it("writes the story by hand by default, in serif on request", () => {
@@ -136,7 +136,7 @@ describe("StoryCard's seed", () => {
 
   it("tears the same sheet in French and in English, whatever the words", () => {
     const fr = render(
-      <StoryCard seed="pho-bo" title="Le bouillon" place="Hà Nội, mars 2026" attach="paperclip">
+      <StoryCard seed="pho-bo" title="Le bouillon" place="Hà Nội" attach="paperclip">
         {STORY}
       </StoryCard>,
     ).container;
@@ -147,7 +147,7 @@ describe("StoryCard's seed", () => {
     );
     expect(fingerprint(english)).toEqual(fingerprint(fr));
     const other = render(
-      <StoryCard seed="bun-cha" title="Le bouillon" place="Hà Nội, mars 2026" attach="paperclip">
+      <StoryCard seed="bun-cha" title="Le bouillon" place="Hà Nội" attach="paperclip">
         {STORY}
       </StoryCard>,
     ).container;

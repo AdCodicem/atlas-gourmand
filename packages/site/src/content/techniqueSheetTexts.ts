@@ -51,7 +51,7 @@ export interface TechniqueSheetText {
   /** Each tool's words, in the order of the structure's tools */
   tools: TechniqueToolText[];
   /** The bristol card's handwritten values — its number is structure */
-  record: { measure: string; tool: string; learned: string };
+  record: { measure: string; tool: string };
   note?: EncyclopediaNote;
   /**
    * What the see-all link says after « Voir les N recettes » and the list's name after

@@ -6,7 +6,7 @@ user-invocable: true
 
 # Add a recipe
 
-The journal's recipes are the explorer's: researched, cooked, told. Talk with the user in French.
+The journal's recipes are researched, cooked and reported: every line and every fact of the story sourced, never a first person (ADR 0014). Talk with the user in French.
 Code, ids and keys in English; words in `content/fr` (the reference) and `content/en` (complete,
 same keys). Before anything, read CLAUDE.md (« Ingredient model », « Choices and diets »,
 « Declinations », « Internationalization », « Content & brand rules »), then:
@@ -46,8 +46,9 @@ Ask with `AskUserQuestion` whatever the request doesn't say:
   `apps/site/app/published.ts` lists its id: ask whether it does now, or stays in the mockup until
   later. A declination is published only with its mother (a mother already published, or both
   together); a preparation, a card without a page, never.
-- The story is **invented but plausible** (see voice.md): the user decided so, don't ask for
-  memories unless they offer them.
+- The story **reports facts**, impersonally (voice.md, ADR 0014): history and origin, recognition,
+  how the dish is eaten, what it is today — researched with the recipe (§ 2), never invented, never
+  told as « je ». Don't ask for memories: a personal anecdote has no place on the page.
 
 ## 2. Research — the traditional version
 
@@ -81,8 +82,17 @@ recipe or a brief is compared to it, a declination researches what it changes. F
   brought down with the original as a `taste` alternative (« Plus relevé », « Comme à <lieu> »).
   The user validates them one by one; in doubt, ask rather than adapt. The structured data follow
   the page's default, so they describe the adapted version: expected.
-- The same sources give the place (real streets and markets, coordinates to 4 decimals) and the
-  dish's own name and script with its scholarly romanization.
+- The same sources give the place — a real place tied to the dish (a market, a street, a town known
+  for it), otherwise its region; coordinates to 4 decimals — and the dish's own name and script
+  with its scholarly romanization.
+- **The story's facts** (research.md « The story's facts »): its history and origin, its
+  recognition (UNESCO, a national inventory, a protected designation…), how it is usually eaten,
+  what it is today, any other notable fact — each from at least three serious sources where
+  possible, local ones first; what stays uncertain is left out or written as such (« selon un
+  récit répandu »). They go to the record's « Faits du récit », never on the page.
+- **The postcard**: search a real historical image of the place first — a postcard, otherwise a
+  photograph — public domain or CC0 only (/generate-images « Postcards: a historical image
+  first »); generate one only when nothing fits.
 
 ## 3. The draft — validated before any code
 
@@ -92,7 +102,7 @@ conversation. It holds the
 version and its sources (the research's summary: how many local and foreign sources, the matrix in
 short, where each alternative comes from), the palate adaptations with what the original does, the card (facets included), the lines as the page will show them (with
 their `prep`, `note`, alternatives and optionals), the steps with their marks, the timers, the
-utensils and gestures, the story, the lead, the tip, the stamp (shape, ink), the new pantry
+utensils and gestures, the story (its facts, each with its sources), the lead, the tip, the stamp (shape, ink), the new pantry
 foodstuffs (aisle, zone, diets broken), and two lists the user ticks:
 
 - **the sheets worth making** (notable only: specific to the cuisine, hard to find, a gesture the
@@ -116,7 +126,7 @@ written from them.
 2. **The research record** `docs/recipes/<id>.md`, from [references/record.md](references/record.md):
    the reference version, the sources, the matrix, what was decided and why — with the user's
    decisions on the draft —, the alternatives and declinations it gave, the palate adaptations, the
-   user's recipe's gaps. **In French** (CLAUDE.md « Language » makes the exception), quotes in their
+   user's recipe's gaps, and the story's facts with their sources (« Faits du récit »). **In French** (CLAUDE.md « Language » makes the exception), quotes in their
    language with a translation. Never shown on the site.
 3. In the order of data-model.md: pantry (+ `BREAKERS`) → origins and the map → the card → the page
    → the preparation → the encyclopedia mentions. French first, then the English (a translation in
@@ -158,5 +168,6 @@ written from them.
 Report what was written (files, the research record, the new foodstuffs and places) and what
 wasn't verified — the record's sources count first when fewer than three were local. Then
 offer, with `AskUserQuestion` (multi-select), the follow-ups the draft ticked: the sheets
-(/add-sheet, one by one), the images (/generate-images: the dish's sketch, the postcard, the plates
+(/add-sheet, one by one), the images (/generate-images: the dish's sketch, the postcard — a historical
+image first —, the plates
 and sketches of the new sheets), the declinations, the label (/add-label).

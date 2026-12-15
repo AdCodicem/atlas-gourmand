@@ -32,7 +32,7 @@
     "close": "Fermer les ingrédients"
   },
   "notice": {
-    "ask": "Je te préviens quand un minuteur sonne, même écran éteint ?",
+    "ask": "Être prévenu quand un minuteur sonne, même écran éteint ?",
     "yes": "Oui, préviens-moi",
     "no": "Non merci"
   },

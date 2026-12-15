@@ -36,7 +36,7 @@ const meta: Meta<typeof Photo> = {
           "deckled edges, yellowed edges and foxing, rounded, worn corners. It combines with any edge — torn, the torn side replaces " +
           "the deckle; crumpled, the creases run across the whole card, margin included (card stock cracks rather than ripples).\n\n" +
           "**Two captions, two voices.** `caption` is handwritten, in marker, _on the page_ below the photo — lowercase, " +
-          "the explorer's voice, as if jotted down that same evening: « le lac, avant que la ville se réveille ». `postcardCaption` is " +
+          "impersonal, the place and the date of the picture: « le lac Hoàn Kiếm, au petit matin ». `postcardCaption` is " +
           "_printed_ on the card, in the margin below the image, in small caps: the place first, then what you see — " +
           "« HÀ NỘI — Le lac Hoàn Kiếm ». It only exists on a postcard. Place names keep their diacritics.\n\n" +
           "**Fasteners**: the same API as the Polaroid (`attach`, `attachAt`, `attachInk`, `attachFinish`, `attachAngle`) — the paperclip " +
@@ -218,7 +218,7 @@ export const Combinations: Story = {
         postcardCaption="HÀ NỘI — Le lac Hoàn Kiếm"
         edge="torn"
         tornSide="right"
-        caption="la moitié qu'on m'a laissée"
+        caption="déchirée à droite"
       />
       <Photo
         width={300}
@@ -239,7 +239,7 @@ export const Combinations: Story = {
         postcardCaption="MÉRIDA — La Casa de Montejo"
         edge="crumpled"
         edgeLevel="heavy"
-        caption="pliée dans mon passeport"
+        caption="froissée aux coins"
       />
     </Row>
   ),
@@ -304,7 +304,7 @@ export const HandwrittenCaption: Story = {
     docs: {
       description: {
         story:
-          "Written on the page, below the photo — in marker, lowercase, the explorer's voice. Nine inks, " +
+          "Written on the page, below the photo — in marker, lowercase, impersonal. Nine inks, " +
           "charcoal by default; the tilt is drawn from the text.",
       },
     },

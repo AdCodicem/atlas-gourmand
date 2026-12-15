@@ -31,18 +31,21 @@ export const recipePages = {
     family: { name: "phở" },
     lead: "La soupe qui réveille Hanoï — bouillon clair mijoté toute la nuit, bœuf saisi par le bouillon brûlant.",
     difficulty: "difficulté : ça se mérite, mais ça se fait !",
-    place: { label: "Hanoï", note: "rue Bát Đàn, le bouillon fume depuis 4 h du matin" },
+    place: {
+      label: "Hanoï",
+      note: "rue Bát Đàn, dans le vieux quartier : une adresse de phở connue pour sa file d'attente du matin",
+    },
     story: {
-      text: "J'ai goûté ce phở un matin de brume, rue Bát Đàn. La patronne servait depuis 4 h du matin, le bouillon fumait plus que le trottoir — et personne ne parlait : on écoutait la soupe. Sa version se transmet de mère en fille depuis trois générations.",
-      place: "Hà Nội, mars 2026",
+      text: "Le phở est né dans le nord du Viêt Nam au début du XXe siècle, entre Nam Định et Hanoï ; ses parentés, cuisine chinoise ou pot-au-feu français, se discutent encore. À Hanoï, il se mange surtout le matin, dans la rue, un bouillon clair que l'on relève à table d'un trait de citron vert, de piment ou de vinaigre à l'ail. Parti vers le Sud avec les migrants de 1954, il y a pris les germes de soja et l'assiette d'herbes, puis le monde avec la diaspora après 1975. En 2024, le savoir-faire du phở de Hanoï a été inscrit au patrimoine culturel immatériel national du Viêt Nam. Depuis 2017, le 12 décembre est le jour du phở.",
+      place: "Hà Nội",
     },
     sketch: {
-      caption: "premier bol, avant même d'avoir posé le sac",
+      caption: "un bol de phở bò, ses herbes à côté",
       imageNote: "bol de phở, baguettes, herbes",
     },
     postcard: {
       alt: "La tour de la Tortue sur son îlot herbeux, au milieu du lac Hoàn Kiếm noyé de brume au petit matin ; son reflet dans l'eau immobile, les arbres et les vieux immeubles de la rive estompés, une branche de saule au premier plan",
-      caption: "la brume de mon premier matin",
+      caption: "le lac Hoàn Kiếm, au petit matin",
       printed: "HÀ NỘI — Le lac Hoàn Kiếm",
     },
     cuts: { beef: { what: "le bœuf" }, scallion: { what: "la ciboule" } },
@@ -159,13 +162,16 @@ export const recipePages = {
     short: "au poulet",
     lead: "Le phở des matins sans bœuf — un poulet fermier, un bouillon clair où le gingembre parle plus fort.",
     difficulty: "difficulté : plus court que le bò, et pas moins bon",
-    place: { label: "Hanoï", note: "rue Lý Quốc Sư, la marmite sent le gingembre" },
+    place: {
+      label: "Hanoï",
+      note: "le vieux quartier de Hanoï, où le phở gà se sert le matin comme le phở bò",
+    },
     story: {
-      text: "Rue Lý Quốc Sư, la même aube que rue Bát Đàn, une autre marmite : celle-là sent le gingembre. On y vient les jours où le bœuf a manqué au marché, on y revient pour les feuilles de combava ciselées qui tombent sur le bol au dernier moment.",
-      place: "Hà Nội, mars 2026",
+      text: "Le phở gà est le phở au poulet de Hanoï, servi aux mêmes heures que le phở bò. Selon un récit répandu, il s'est imposé vers 1939, quand l'administration coloniale interdit la vente de bœuf certains jours de la semaine. Son bouillon se fait avec un poulet entier, souvent fermier, et se relève de gingembre grillé. À Hanoï, des feuilles de citronnier finement ciselées tombent sur le bol au dernier moment : c'est sa signature.",
+      place: "Hà Nội",
     },
     sketch: {
-      caption: "deux rues plus loin, le phở gà",
+      caption: "le phở gà, ses feuilles de citronnier",
       imageNote: "bol de phở gà, feuilles de combava",
     },
     ingredients: {
@@ -202,13 +208,16 @@ export const recipePages = {
     short: "végétarien",
     lead: "Le phở des pagodes : un bouillon de champignons et de radis blanc, du tofu doré, et pas une goutte de nuoc-mâm.",
     difficulty: "difficulté : tranquille, comme la cour d'une pagode",
-    place: { label: "Huế", note: "pagode Từ Hiếu, le bouillon des moines" },
+    place: {
+      label: "Huế",
+      note: "pagode Từ Hiếu, l'une des pagodes de Huế, ville des moines et de la cuisine végétarienne",
+    },
     story: {
-      text: "À la pagode Từ Hiếu, on m'a servi un phở sans une once de viande, et j'ai cherché le bœuf pendant trois cuillerées avant de comprendre que le champignon faisait tout le travail. La nonne qui tenait la marmite m'a donné son secret en riant : une pomme, coupée en deux, qui sucre le bouillon sans qu'on la devine.",
-      place: "Huế, avril 2026",
+      text: "Le phở chay est la version végétarienne du phở, celle de la cuisine bouddhiste vietnamienne, l'ẩm thực chay. Huế, ancienne capitale impériale et ville des pagodes, en est l'un des foyers. Le bouillon y remplace les os par les champignons, le radis blanc et parfois un fruit qui le sucre, et la sauce de soja tient lieu de nước mắm. Beaucoup de Vietnamiens mangent chay le premier et le quinzième jour du mois lunaire.",
+      place: "Huế",
     },
     sketch: {
-      caption: "chez les moines, la soupe se mange en silence",
+      caption: "le phở chay, son tofu doré",
       imageNote: "bol de phở chay, tofu doré",
     },
     ingredients: {
@@ -257,13 +266,16 @@ export const recipePages = {
     short: "en rouleaux",
     lead: "Le phở qui a perdu son bouillon : la nouille en grande feuille, roulée sur du bœuf sauté à l'ail, trempée dans une sauce aigre-douce.",
     difficulty: "difficulté : se roule à table, en bavardant",
-    place: { label: "Ngũ Xã", note: "île de Ngũ Xã, sur le lac Trúc Bạch" },
+    place: {
+      label: "Ngũ Xã",
+      note: "l'île de Ngũ Xã, sur le lac Trúc Bạch, où se suivent les adresses de phở cuốn",
+    },
     story: {
-      text: "Sur l'île de Ngũ Xã, les cuisinières ont un jour manqué de bouillon et roulé la nouille autour du bœuf. On le raconte comme ça, en tout cas. Ce soir-là, au bord du lac Trúc Bạch, on en a roulé une quarantaine à quatre, et personne n'a regretté la soupe.",
-      place: "Hà Nội, mars 2026",
+      text: "Le phở cuốn roule la nouille de riz en grande feuille autour de bœuf sauté à l'ail et d'herbes, sans bouillon. On le dit né sur l'île de Ngũ Xã, au bord du lac Trúc Bạch, le jour où une cuisine aurait manqué de bouillon : le récit n'est pas daté. Les rouleaux se trempent dans une sauce aigre-douce au nước mắm et se mangent à la main, à partager. Le quartier aligne aujourd'hui des restaurants qui en ont fait leur spécialité.",
+      place: "Ngũ Xã, Hà Nội",
     },
     sketch: {
-      caption: "les rouleaux de Ngũ Xã",
+      caption: "les rouleaux et leur sauce",
       imageNote: "rouleaux de phở cuốn, sauce à tremper",
     },
     ingredients: {
@@ -339,14 +351,14 @@ export const recipePages = {
     difficulty: "difficulté : facile, si tu as un mortier",
     place: {
       label: "Khon Kaen",
-      note: "le soir, au marché de nuit, les étals de som tam s'alignent, chacun son mortier",
+      note: "le marché de nuit, où chaque étal de som tam a son mortier",
     },
     story: {
-      text: "Au marché de nuit de Khon Kaen, la vendeuse ne m'a pas demandé si je voulais du piment, mais combien : elle levait les doigts, un, deux, cinq. J'ai répondu deux, elle en a mis quatre. « Tam thai ou tam lao ? » — la version de Bangkok, sucrée, aux cacahuètes, ou celle d'ici, au poisson fermenté. J'ai pris la première, par prudence ; le pilon frappait déjà le krok, pok pok, au rythme de la file d'attente.",
-      place: "Khon Kaen, novembre 2024",
+      text: "Le som tam vient du Laos et de l'Isan, le Nord-Est thaïlandais, où il s'appelle tam mak hoong ; la papaye, elle, est arrivée d'Amérique par le commerce maritime des XVIe et XVIIe siècles. Il a gagné Bangkok avec les migrants de l'Isan au milieu du XXe siècle, et la ville en a fait le som tam thai, plus sucré, aux cacahuètes et aux crevettes séchées. Sa version de l'Isan, le som tam pu pla ra, garde le poisson fermenté et le crabe. Il se pile à la commande, au krok, et se mange avec du riz gluant et du poulet grillé. Son surnom, « pok pok », imite le bruit du pilon.",
+      place: "Khon Kaen",
     },
     sketch: {
-      caption: "tam thai, deux piments demandés, quatre servis",
+      caption: "som tam, krok et pilon",
       imageNote: "assiette de som tam, krok et pilon, piments",
     },
     cuts: { papaya: { what: "la papaye" } },
@@ -479,14 +491,14 @@ export const recipePages = {
     difficulty: "difficulté : facile, si tu acceptes d'avoir les mains qui collent",
     place: {
       label: "Mercado Central, Belo Horizonte",
-      note: "le marché couvert du centre : des allées de fromages de Minas, de cachaças et de doce de leite, et des comptoirs où l'on prend son café debout",
+      note: "le marché du centre, fondé en 1929 et racheté en 1964 par ses commerçants : quelque 400 boutiques, dont une cinquantaine de fromageries, et des comptoirs où le pão de queijo se prend chaud, avec un café",
     },
     story: {
-      text: "Au Mercado Central de Belo Horizonte, les étals de fromages ouvrent avant les autres. À sept heures, une vendeuse m'a coupé un coin de meia-cura de la Serra da Canastra, puis m'a montré du menton le comptoir d'en face, où les pães de queijo sortent du four avec un cafezinho. La croûte craque, le cœur file : c'est le polvilho azedo, m'a-t-elle dit, la fécule qu'on laisse aigrir puis sécher au soleil. Sur la recette de sa mère, elle n'a rien voulu ajouter.",
-      place: "Belo Horizonte, juillet 2025",
+      text: "Le pão de queijo vient du Minas Gerais, où le blé, importé, était rare et cher : la fécule de manioc, le polvilho, a pris sa place. Son origine n'est pas documentée : un récit le fait naître dans les fermes laitières du XVIIIe siècle, mais il apparaît à peine dans les archives et les cahiers de recettes avant le XXe. Le fromage qu'il demande, le queijo minas artesanal, est enregistré au patrimoine du Brésil depuis 2008 et inscrit depuis 2024 sur la liste du patrimoine culturel immatériel de l'UNESCO. Il se mange chaud, au petit-déjeuner ou au café de l'après-midi, avec un cafezinho ; dans les padarias du Minas, c'est le produit le plus vendu après le pão francês. Répandu dans tout le Brésil depuis les années 1950, vendu surgelé et exporté depuis les années 1990, il a même son jour, le 17 août.",
+      place: "Mercado Central, Belo Horizonte",
     },
     sketch: {
-      caption: "pães de queijo, au Mercado Central",
+      caption: "pães de queijo et cafezinho",
       imageNote: "panier de petits pains dorés, cafezinho",
     },
     postcard: {
@@ -576,15 +588,15 @@ export const recipePages = {
     lead: "Le pão de queijo des padarias, gros comme une balle de golf, avec un cœur de fromage frais qui coule à la première bouchée.",
     difficulty: "difficulté : un peu de patience pour bien refermer chaque boule",
     place: {
-      label: "Savassi, Belo Horizonte",
-      note: "le quartier des padarias, à une demi-heure à pied du Mercado Central",
+      label: "Belo Horizonte",
+      note: "la capitale du Minas Gerais, où padarias et lanchonetes vendent le pão de queijo nature ou fourré",
     },
     story: {
-      text: "À la Savassi, la padaria du coin sort ses pães de queijo recheados à dix heures, pour la pause des bureaux. Le boulanger glisse le requeijão à la poche, d'un geste qui ne rate jamais, puis referme la pâte entre deux doigts. À Paris, sans requeijão, j'ai pris un cream cheese à la ciboulette : ce n'est pas la même chose, mais le cœur coule pareil.",
-      place: "Belo Horizonte, juillet 2025",
+      text: "Le pão de queijo recheado est une déclinaison récente, celle des padarias et des lanchonetes : aucune source n'en date l'origine. On le fourre de requeijão cremoso, de doce de leite, de goiabada ou de calabresa, et à Belo Horizonte des maisons spécialisées en proposent des dizaines. Le requeijão cremoso le plus connu, le Catupiry, est né en 1911 à Lambari, dans le sud du Minas Gerais, chez un couple d'immigrants italiens, Mário Silvestrini et sa femme. Son nom vient du tupi et veut dire « excellent ». L'industrie du surgelé en vend aujourd'hui des versions fourrées, prêtes à cuire.",
+      place: "Belo Horizonte",
     },
     sketch: {
-      caption: "le cœur qui coule, à la Savassi",
+      caption: "le cœur qui coule",
       imageNote: "pão de queijo ouvert, cœur fondant",
     },
     ingredients: {

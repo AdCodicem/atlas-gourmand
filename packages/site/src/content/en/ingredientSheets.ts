@@ -37,11 +37,9 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     choose: "Firm leaves of a clear green, with no flower stalk at the center of the rosette.",
     keep: "Rolled in a damp paper towel, a week in the fridge. It freezes and dries well.",
     note: {
-      title: "At the market",
-      text: "At Bến Thành market, the stallholder handed me a leaf to crush before she’d let me pay. The smell stayed on my fingers until evening. If you find some, crush a leaf too: it’s cilantro, only stronger.",
-      signature: "Ho Chi Minh City, March 2025",
+      title: "Its name",
+      text: "In Vietnam it is called ngò gai, “thorny cilantro,” for its toothed leaves; in Puerto Rico, recao. Crush a leaf before you buy: the smell tells you how fresh it is, and it’s cilantro, only stronger.",
     },
-    record: { place: "Bến Thành market, Ho Chi Minh City", date: "March 14, 2025" },
     drawing: {
       alt: "Hand-colored engraving of culantro: a rosette of broad toothed leaves, a branching stem bearing pinkish flower heads ringed with spiny bracts, a taproot; details of the fruit numbered 1 and 2, captioned “Panicaut fétide,” pl. 585.",
       credit:
@@ -105,12 +103,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     keep: "Never in the cold: it turns black below 10 °C. Stems in a glass of water, at room temperature, two or three days.",
     note: {
       title: "At the table",
-      text: "At a street stall in Ho Chi Minh City, the man next to me stripped the whole bunch into his bowl. I did the same, and the broth took on a taste of anise. Pick the leaves off over the bowl, not before: bruised, they blacken fast.",
-      signature: "Ho Chi Minh City, March 2025",
-    },
-    record: {
-      place: "phở stall, District 3, Ho Chi Minh City",
-      date: "March 15, 2025",
+      text: "In southern Vietnam, húng quế comes to the phở’s herb plate as a whole bunch, and everyone strips it into their own bowl. Its taste of anise comes mostly from estragole, the compound in tarragon. Pick the leaves off over the bowl, not before: bruised, they blacken fast.",
     },
     drawing: {
       alt: "Hand-colored lithograph of a basil with purple spikes: a leafy stem and three clusters of purplish-pink flowers, pencil sketches of flowers beside them; captioned “Ocimum americanum – Ocimum basilicum var. purpurascens,” plate 407.",
@@ -169,10 +162,8 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     keep: "Stems in a glass of water, under a bag, in the fridge: two to three weeks. Dried or frozen, it loses its scent.",
     note: {
       title: "At the counter",
-      text: "In Hanoi, the phở seller asked me “rau mùi?” before I’d even sat down. Here, cilantro isn’t up for debate, only the amount is. If you don’t want any, say so when you order: “không rau mùi.”",
-      signature: "Hanoi, February 2025",
+      text: "In Hanoi, cilantro, rau mùi, tops the phở as a matter of course. If you don’t want any, say so when you order: “không rau mùi.” Some people find it tastes of soap: a 2012 study ties part of that to a genetic variant of an odor receptor, OR6A2.",
     },
-    record: { place: "Hàng Da market, Hanoi", date: "February 21, 2025" },
     drawing: {
       alt: "Chromolithograph of the coriander plant: stems with finely cut leaves, umbels of pink flowers and ripe fruit, a seedling with broad leaves; details numbered 1 to 14 (flowers, petals, stamens, fruit in section), captioned “Coriandrum sativum L.”",
       credit: "Köhler’s Medizinal-Pflanzen, pl. 145 (public domain)",
@@ -235,10 +226,8 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     keep: "A week in the fridge, in a bag. Stand the roots in a glass of water and it grows back.",
     note: {
       title: "At the counter",
-      text: "In Hanoi, they set a saucer of barely scalded scallion whites beside my bowl. I crunched them between sips of broth. Try it: they’re mild, almost sweet.",
-      signature: "Hanoi, February 2025",
+      text: "In Hanoi’s phở shops, a saucer of barely scalded scallion whites often comes with the bowl, to crunch between sips of broth. Try it: they’re mild, almost sweet.",
     },
-    record: { place: "Bát Đàn Street, Hanoi", date: "February 22, 2025" },
     drawing: {
       alt: "Hand-colored engraving of the Welsh onion: a large spherical umbel of cream flowers atop a hollow stalk, a swollen base with roots; single flowers marked a and b, handwritten caption “Allium fistulosum L.,” Tab. XXVI.",
       credit:
@@ -296,11 +285,9 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       "Whole, reddish-brown stars with eight even points. Buy it in the food aisle: its Japanese cousin, Illicium anisatum, is toxic and can’t be told apart by eye once dried.",
     keep: "A year in a closed jar, away from light. Ground, it goes stale within a few months.",
     note: {
-      title: "At the market",
-      text: "At Kỳ Lừa market, the sacks of star anise scented the whole aisle. The stallholder sorted the stars by their points: eight, nice and even, is top grade. Count them too, it only takes a moment.",
-      signature: "Lạng Sơn, April 2025",
+      title: "Eight points",
+      text: "Lạng Sơn, on the Chinese border, is Vietnam’s great star anise province. A star usually has eight points, and the most even are the most sought after. Count them: it only takes a moment.",
     },
-    record: { place: "Kỳ Lừa market, Lạng Sơn", date: "April 8, 2025" },
     drawing: {
       alt: "Hand-colored engraving of star anise: a sprig with dark green lance-shaped leaves and two pink-to-crimson flowers, a large eight-pointed reddish-brown star below, two of its points split open on their seed; details numbered 1 to 6 (flower from above, stamen, ring of carpels, follicle, seed, seed in section), captioned “Illicium verum Hook. f. — Badianier de Chine — anis étoilé” (Chinese star anise tree, star anise), plate 31.",
     },
@@ -359,11 +346,9 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       "A thick stick, a single layer, hard and very fragrant. Ceylon cinnamon, by contrast, rolls up in thin, crumbly layers.",
     keep: "A year or two as sticks, in a closed jar. It’s rich in coumarin, so go easy: no large amounts every day.",
     note: {
-      title: "At the market",
-      text: "In Văn Yên, bundles of bark dry along the roadsides. Someone had me chew a splinter: sweet at first, then it burns. A single stick is enough for your pot, trust me.",
-      signature: "Yên Bái, November 2024",
+      title: "Văn Yên",
+      text: "Văn Yên district, in Yên Bái province, is one of Vietnam’s great cassia regions: bundles of bark dry along its roadsides. Sweet at first, then it burns: a single stick is enough for your pot.",
     },
-    record: { place: "Mậu A market, Văn Yên", date: "November 18, 2024" },
     drawing: {
       alt: "Chromolithograph of Chinese cassia: a sprig with long, glossy, three-veined leaves, a panicle of small yellow-green flowers; details numbered 1 to 7 (flower, section, stamens, pistil, fruit), captioned “Cinnamomum Cassia Blume.”",
       credit: "Köhler’s Medizinal-Pflanzen, pl. 77 (public domain)",
@@ -422,11 +407,9 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       "Whole, hard, dark brown pods with a clear smell of smoke. Indian black cardamom has smaller pods.",
     keep: "A year whole, in a closed jar. Crack it open at the last moment.",
     note: {
-      title: "At the market",
-      text: "At the Sa Pa market, a Hmong woman put a pod in my hand and told me to smell it. It smelled of campfire. Toast it for a minute before you crack it: the smell doubles.",
-      signature: "Sa Pa, October 2024",
+      title: "The smell of fire",
+      text: "In the mountains of Lào Cai, around Sa Pa, thảo quả grows under the forest and is dried over a wood fire: that is where its smell of smoke comes from. Toast it for a minute before you crack it: the smell doubles.",
     },
-    record: { place: "Sa Pa market, Lào Cai", date: "October 26, 2024" },
     drawing: { alt: "" },
     buy: {
       where:
@@ -475,11 +458,9 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       "Check the nitrogen rating on the label: from 30 °N up, it’s top quality. Nước mắm nhĩ, the first draw, is the finest.",
     keep: "Tightly capped, away from light and heat. It darkens as it ages.",
     note: {
-      title: "At the factory",
-      text: "In a nhà thùng in Dương Đông, the owner opened the tap on a vat to let me taste the first draw. One drop on the back of my hand was enough. Do the same in the shop if they let you: a good nước mắm finishes round, not harsh.",
-      signature: "Phú Quốc, January 2025",
+      title: "Phú Quốc",
+      text: "On Phú Quốc island, nước mắm ferments in great wooden vats, housed in the nhà thùng; since 2012 its name has been a protected designation of origin in the European Union. If a shop lets you taste, one drop on the back of your hand is enough: a good nước mắm finishes round, not harsh.",
     },
-    record: { place: "nhà thùng in Dương Đông, Phú Quốc", date: "January 12, 2025" },
     drawing: {
       alt: "A naturalist’s plate showing two anchovies cut out and pasted onto old paper: at the top, a hand-colored engraving with its printed note “L’anchois ordinaire… De la Méditerranée,” at the bottom a second anchovy annotated in pen; at the foot, the handwritten line “Engraulis encrasicholus L. (Europa in littoribus).”",
       credit:
@@ -540,13 +521,8 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       "Look for the word azedo on the bag: doce is the unfermented starch. It’s white, a fine powder that squeaks between your fingers, with a faintly sour smell.",
     keep: "In a closed jar, somewhere dry: for months. If it smells musty or forms damp lumps, throw it out.",
     note: {
-      title: "At the polvilharia",
-      text: "Near Conceição dos Ouros, the racks covered a whole field, loaded with blocks of starch crumbled out in the sun. The owner’s son was turning them with a rake. “No sun, no pão de queijo that puffs up,” he told me.",
-      signature: "Conceição dos Ouros, July 2025",
-    },
-    record: {
-      place: "polvilharia in Conceição dos Ouros, Minas Gerais",
-      date: "July 22, 2025",
+      title: "The sun",
+      text: "In the polvilharias of southern Minas, the starch ferments for weeks in tanks, then dries in the sun on racks: that drying is what gives it the power to puff up in the oven. In Conceição dos Ouros, a Minas Gerais law recognized in 2025 the economic and social value of this artisanal way of making polvilho.",
     },
     drawing: {
       alt: "Hand-colored engraving of cassava: a shrub with deeply lobed palmate leaves on red stalks, sprays of small pale-green flowers, a knotty stem and brown tuberous roots, one cut open on its white flesh; details numbered 1 to 5 (two flowers, the fruit, the seed, a slice of root), captioned “Manihot esculenta Crantz – Manioc,” pl. 35.",

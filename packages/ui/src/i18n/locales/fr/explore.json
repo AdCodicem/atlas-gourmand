@@ -95,7 +95,7 @@
     "link": "Voir l'offre",
     "linkLabel": "{{link}} : {{product}}, {{partner}} (nouvel onglet)",
     "partner": "partenaire",
-    "disclosure": "Les adresses marquées « partenaire » nous rémunèrent : si tu achètes par ces liens, Atlas Gourmand touche une commission. Le prix reste le même pour toi."
+    "disclosure": "Les adresses marquées « partenaire » sont des liens rémunérés : si tu achètes par ces liens, Atlas Gourmand touche une commission. Le prix reste le même pour toi."
   },
   "explorerBadge": {
     "tasted_one": "{{count}} recette goûtée",

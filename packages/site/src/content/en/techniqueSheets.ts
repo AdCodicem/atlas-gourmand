@@ -42,12 +42,10 @@ export const techniqueSheets: {
       record: {
         measure: "1–2 mm × 4–5 cm",
         tool: "paring knife, mandoline",
-        learned: "Hội An, at Bà Lan’s, 2024",
       },
       note: {
         title: "No board",
-        text: "In Hội An, Bà Lan cut the papaya in her hand: she scored the flesh with quick, close strokes, then shaved it off. I have never dared to copy her.",
-        signature: "Hội An, 2024",
+        text: "In Vietnam as in Thailand, green papaya is often cut in the hand: the flesh is scored with quick, close strokes, then shaved off with the knife. A julienne peeler does the same work, with no risk to your fingers.",
       },
       which: "with a julienne",
       recipes: {
@@ -74,7 +72,6 @@ export const techniqueSheets: {
       record: {
         measure: "1–2 mm dice",
         tool: "paring knife",
-        learned: "Lyon, an evening class, 2019",
       },
       which: "with a brunoise",
     },
@@ -97,7 +94,6 @@ export const techniqueSheets: {
       record: {
         measure: "4–5 mm dice",
         tool: "chef’s knife",
-        learned: "Lyon, an evening class, 2019",
       },
       which: "with a macédoine",
     },
@@ -120,7 +116,6 @@ export const techniqueSheets: {
       record: {
         measure: "1–1.5 cm dice",
         tool: "chef’s knife",
-        learned: "Lyon, an evening class, 2019",
       },
       which: "with a mirepoix",
     },
@@ -143,7 +138,6 @@ export const techniqueSheets: {
       record: {
         measure: "1 cm × 1–2 mm",
         tool: "paring knife",
-        learned: "Lyon, an evening class, 2019",
       },
       which: "with a paysanne",
     },
@@ -175,12 +169,10 @@ export const techniqueSheets: {
       record: {
         measure: "2–3 cm, 45° bevel",
         tool: "Chinese cleaver",
-        learned: "Chengdu, a night market, 2023",
       },
       note: {
         title: "The cleaver",
-        text: "In Chengdu, the cook cut carrots without looking, rolling the vegetable under his palm. The cleaver did it all: cutting, crushing the garlic, scooping up.",
-        signature: "Chengdu, 2023",
+        text: "In a Chinese kitchen, the cleaver, càidāo, does it all: cutting, crushing garlic with the flat of the blade, scooping up from the board. The roll cut is made by turning the vegetable under the palm between strokes.",
       },
       which: "with a roll cut",
     },
@@ -208,7 +200,6 @@ export const techniqueSheets: {
       record: {
         measure: "2–3 mm dice",
         tool: "paring knife",
-        learned: "Lyon, an evening class, 2019",
       },
       which: "where you mince",
       recipes: {
@@ -242,7 +233,6 @@ export const techniqueSheets: {
       record: {
         measure: "2–3 mm",
         tool: "paring knife",
-        learned: "Hanoi, Bát Đàn Street, 2026",
       },
       which: "where you slice thin",
       recipes: {
@@ -281,7 +271,6 @@ export const techniqueSheets: {
       record: {
         measure: "1–2 mm",
         tool: "slicing knife",
-        learned: "Hanoi, Bát Đàn Street, 2026",
       },
       which: "where you slice against the grain",
       recipes: {
@@ -324,12 +313,10 @@ export const techniqueSheets: {
       record: {
         measure: "1–2 min for a spice",
         tool: "cast-iron pan",
-        learned: "Puebla, a comal at the market, 2025",
       },
       note: {
         title: "The comal",
-        text: "In Puebla, the dried chiles go on the comal just long enough to blister, turned with the fingertips. One second too long and the whole pot is bitter, I was told with a laugh.",
-        signature: "Puebla, 2025",
+        text: "In Mexico, dried chiles go on the comal, the griddle, just long enough to blister, turned with the fingertips. A few seconds too long and they burn: the whole sauce turns bitter.",
       },
       which: "where you dry-toast",
       recipes: {
@@ -360,7 +347,6 @@ export const techniqueSheets: {
       record: {
         measure: "85–95 °C",
         tool: "heavy-bottomed pot",
-        learned: "Hanoi, Bát Đàn Street, 2026",
       },
       which: "that simmer",
       recipes: {
@@ -398,12 +384,10 @@ export const techniqueSheets: {
       record: {
         measure: "the first 20 minutes",
         tool: "skimmer, bowl of cold water",
-        learned: "Hanoi, Bát Đàn Street, 2026",
       },
       note: {
-        title: "Bát Đàn Street",
-        text: "The cook skimmed without looking, chatting with a customer. The broth was as clear as tea.",
-        signature: "Hanoi, 2026",
+        title: "Clear as tea",
+        text: "A Hanoi phở is judged first by its broth, which must stay clear. Hence the scum taken off from the first boil, then a simmer, never a boil, which would stir the fat back in.",
       },
       which: "where you skim",
       recipes: { "pho-bo": { role: "A phở broth is judged by its clarity." } },
@@ -443,7 +427,6 @@ export const techniqueSheets: {
       record: {
         measure: "10–30 s",
         tool: "vợt trụng",
-        learned: "Hanoi, Bát Đàn Street, 2026",
       },
       which: "where you blanch",
       recipes: { "pho-bo": { role: "The bánh phở, thirty seconds, one portion at a time." } },
@@ -480,12 +463,10 @@ export const techniqueSheets: {
       record: {
         measure: "2–5 min",
         tool: "glass bowl",
-        learned: "Lima, Surquillo market, 2025",
       },
       note: {
         title: "À la minute",
-        text: "At Surquillo, the cevichera squeezed her limes in front of me, four twists of the wrist per half, not one more. The fish didn’t wait two minutes in the juice.",
-        signature: "Lima, 2025",
+        text: "In Peru, the limes for ceviche are squeezed at the last minute and gently: pressed too hard, the peel gives its bitterness to the juice. The fish sits in it for only a few minutes, and the ceviche is served at once.",
       },
       which: "“cooked” in citrus",
       recipes: {
@@ -526,12 +507,10 @@ export const techniqueSheets: {
       record: {
         measure: "drop by drop, then in a stream",
         tool: "whisk",
-        learned: "Beirut, a snack bar in Hamra, 2024",
       },
       note: {
         title: "No egg",
-        text: "In Hamra, the toum was whipped in a blender, garlic alone, the oil in a thin stream and a dash of lemon now and then. White and firm as whipped cream.",
-        signature: "Beirut, 2024",
+        text: "Lebanese toum rises without egg: garlic alone, pounded or blended, emulsifies the oil poured in a thin stream, with a dash of lemon now and then. It comes out white and firm as whipped cream.",
       },
       which: "with an emulsion",
     },
@@ -566,12 +545,10 @@ export const techniqueSheets: {
       record: {
         measure: "the liquid at a rolling boil",
         tool: "saucepan, wooden spoon",
-        learned: "Belo Horizonte, Mercado Central, 2025",
       },
       note: {
-        title: "At the counter",
-        text: "The cook poured the milk without waiting for the foam to settle. “Fervendo!” she shouted to her helper: boiling, not hot.",
-        signature: "Belo Horizonte, 2025",
+        title: "Fervendo",
+        text: "In Brazil, the pão de queijo recipe says “fervendo”: the milk and oil go onto the polvilho at a boil, without waiting for the foam to settle. Part of the starch gels, and that is what gives the middle its stretch.",
       },
       which: "where you scald the starch",
       recipes: {
@@ -613,12 +590,10 @@ export const techniqueSheets: {
       record: {
         measure: "a little at a time, hard first",
         tool: "krok, molcajete",
-        learned: "Vientiane, Khua Din market, 2024",
       },
       note: {
         title: "The sound of the market",
-        text: "At Khua Din, you can tell the som tam aisle by its sound: a knock-knock of wood on clay, from everywhere at once.",
-        signature: "Vientiane, 2024",
+        text: "Som tam’s Thai nickname, “pok pok,” mimics the sound of the wooden pestle on the clay mortar. In a market, you can tell the pounded-salad aisle by that knock-knock, from everywhere at once.",
       },
       which: "pounded in a mortar",
       recipes: {
@@ -657,7 +632,6 @@ export const techniqueSheets: {
       record: {
         measure: "three days at least",
         tool: "glass jar",
-        learned: "Hanoi, Bát Đàn Street, 2026",
       },
       which: "where you macerate",
       recipes: { "dam-toi": { role: "The garlic and the chile, three days in rice vinegar." } },

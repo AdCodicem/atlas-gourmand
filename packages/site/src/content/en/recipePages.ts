@@ -32,18 +32,21 @@ export const recipePages: typeof fr = {
     family: { name: "phở" },
     lead: "The soup that wakes Hanoi up — a clear broth simmered all night, beef seared by the scalding broth.",
     difficulty: "difficulty: you have to earn it, but it can be done!",
-    place: { label: "Hanoi", note: "Bát Đàn Street, the broth has been steaming since 4 a.m." },
+    place: {
+      label: "Hanoi",
+      note: "Bát Đàn Street, in the Old Quarter: a phở address known for its morning line",
+    },
     story: {
-      text: "I tasted this phở one misty morning on Bát Đàn Street. The owner had been serving since 4 a.m., the broth was steaming more than the sidewalk — and nobody spoke: we were listening to the soup. Her recipe has passed from mother to daughter for three generations.",
-      place: "Hà Nội, March 2026",
+      text: "Phở was born in northern Vietnam in the early 20th century, between Nam Định and Hanoi; its kinship, with Chinese cooking or French pot-au-feu, is still argued over. In Hanoi it is mostly eaten in the morning, on the street, a clear broth seasoned at the table with a squeeze of lime, chile, or garlic vinegar. It went south with the migrants of 1954, where it picked up bean sprouts and the herb plate, then around the world with the diaspora after 1975. In 2024, the craft of Hanoi phở was added to Vietnam’s national intangible cultural heritage. Since 2017, December 12 has been Phở Day.",
+      place: "Hà Nội",
     },
     sketch: {
-      caption: "first bowl, before I’d even put my bag down",
+      caption: "a bowl of phở bò, its herbs beside it",
       imageNote: "bowl of phở, chopsticks, herbs",
     },
     postcard: {
       alt: "The Turtle Tower on its grassy islet in the middle of Hoàn Kiếm Lake, wrapped in early-morning mist; its reflection in the still water, the trees and old buildings of the shore faded, a willow branch in the foreground",
-      caption: "the mist of my first morning",
+      caption: "Hoàn Kiếm Lake, early in the morning",
       printed: "HÀ NỘI — Hoàn Kiếm Lake",
     },
     cuts: { beef: { what: "the beef" }, scallion: { what: "the scallions" } },
@@ -162,13 +165,16 @@ export const recipePages: typeof fr = {
     short: "with chicken",
     lead: "The phở for mornings without beef — a free-range chicken, a clear broth where the ginger speaks louder.",
     difficulty: "difficulty: quicker than the bò, and just as good",
-    place: { label: "Hanoi", note: "Lý Quốc Sư Street, the pot smells of ginger" },
+    place: {
+      label: "Hanoi",
+      note: "Hanoi’s Old Quarter, where phở gà is served in the morning just like phở bò",
+    },
     story: {
-      text: "On Lý Quốc Sư Street, the same dawn as on Bát Đàn Street, another pot: this one smells of ginger. You come here on the days the market ran out of beef, and you come back for the finely shredded makrut lime leaves that fall onto the bowl at the last moment.",
-      place: "Hà Nội, March 2026",
+      text: "Phở gà is Hanoi’s chicken phở, served at the same hours as phở bò. According to a widespread account, it took hold around 1939, when the colonial administration banned the sale of beef on certain days of the week. Its broth is made with a whole chicken, often free-range, and lifted with charred ginger. In Hanoi, finely shredded lime leaves fall onto the bowl at the last moment: that is its signature.",
+      place: "Hà Nội",
     },
     sketch: {
-      caption: "two streets away, the phở gà",
+      caption: "phở gà, its lime leaves",
       imageNote: "bowl of phở gà, makrut lime leaves",
     },
     ingredients: {
@@ -205,13 +211,16 @@ export const recipePages: typeof fr = {
     short: "vegetarian",
     lead: "The phở of the pagodas: a broth of mushrooms and daikon, golden tofu, and not a drop of fish sauce.",
     difficulty: "difficulty: peaceful, like a pagoda courtyard",
-    place: { label: "Huế", note: "Từ Hiếu Pagoda, the monks’ broth" },
+    place: {
+      label: "Huế",
+      note: "Từ Hiếu Pagoda, one of the pagodas of Huế, a city of monks and vegetarian cooking",
+    },
     story: {
-      text: "At Từ Hiếu Pagoda, I was served a phở without an ounce of meat, and I looked for the beef for three spoonfuls before I understood that the mushroom was doing all the work. The nun who kept the pot gave me her secret, laughing: an apple, cut in half, that sweetens the broth without anyone guessing it’s there.",
-      place: "Huế, April 2026",
+      text: "Phở chay is the vegetarian phở of Vietnamese Buddhist cooking, ẩm thực chay. Huế, the former imperial capital and a city of pagodas, is one of its homes. The broth trades bones for mushrooms, daikon, and sometimes a fruit to sweeten it, and soy sauce stands in for nước mắm. Many Vietnamese eat chay on the first and fifteenth days of the lunar month.",
+      place: "Huế",
     },
     sketch: {
-      caption: "with the monks, soup is eaten in silence",
+      caption: "phở chay, its golden tofu",
       imageNote: "bowl of phở chay, golden tofu",
     },
     ingredients: {
@@ -260,12 +269,15 @@ export const recipePages: typeof fr = {
     short: "in rolls",
     lead: "The phở that lost its broth: the noodle as one big sheet, rolled around beef stir-fried with garlic, dipped in a sweet-and-sour sauce.",
     difficulty: "difficulty: rolled at the table, while you chat",
-    place: { label: "Ngũ Xã", note: "Ngũ Xã island, on Trúc Bạch Lake" },
-    story: {
-      text: "On Ngũ Xã island, the cooks once ran out of broth and rolled the noodle around the beef. That’s how the story goes, anyway. That evening, on the shore of Trúc Bạch Lake, the four of us rolled about forty of them, and nobody missed the soup.",
-      place: "Hà Nội, March 2026",
+    place: {
+      label: "Ngũ Xã",
+      note: "Ngũ Xã island, on Trúc Bạch Lake, lined with phở cuốn restaurants",
     },
-    sketch: { caption: "the rolls of Ngũ Xã", imageNote: "phở cuốn rolls, dipping sauce" },
+    story: {
+      text: "Phở cuốn rolls the rice noodle, as one big sheet, around beef stir-fried with garlic and herbs, with no broth. It is said to have been born on Ngũ Xã island, by Trúc Bạch Lake, the day a kitchen ran out of broth: the story is undated. The rolls are dipped in a sweet-and-sour sauce made with nước mắm and eaten by hand, to share. Today the neighborhood is lined with restaurants that have made it their specialty.",
+      place: "Ngũ Xã, Hà Nội",
+    },
+    sketch: { caption: "the rolls and their sauce", imageNote: "phở cuốn rolls, dipping sauce" },
     ingredients: {
       rolls: {
         title: "For the rolls",
@@ -341,14 +353,14 @@ export const recipePages: typeof fr = {
     difficulty: "difficulty: easy, if you have a mortar",
     place: {
       label: "Khon Kaen",
-      note: "in the evening, at the night market, the som tam stalls line up, each with its mortar",
+      note: "the night market, where every som tam stall has its mortar",
     },
     story: {
-      text: "At the Khon Kaen night market, the vendor didn’t ask whether I wanted chiles, but how many: she held up fingers, one, two, five. I said two; she put in four. “Tam thai or tam lao?” — the Bangkok version, sweet, with peanuts, or the local one, with fermented fish. I took the first, to be safe; the pestle was already hitting the krok, pok pok, in time with the line.",
-      place: "Khon Kaen, November 2024",
+      text: "Som tam comes from Laos and Isan, northeastern Thailand, where it is called tam mak hoong; the papaya itself came from the Americas with the sea trade of the 16th and 17th centuries. It reached Bangkok with Isan migrants in the mid-20th century, and the city made it som tam thai, sweeter, with peanuts and dried shrimp. The Isan version, som tam pu pla ra, keeps the fermented fish and the crab. It is pounded to order in a krok and eaten with sticky rice and grilled chicken. Its nickname, “pok pok,” mimics the sound of the pestle.",
+      place: "Khon Kaen",
     },
     sketch: {
-      caption: "tam thai, two chiles asked for, four served",
+      caption: "som tam, krok and pestle",
       imageNote: "plate of som tam, krok and pestle, chiles",
     },
     cuts: { papaya: { what: "the papaya" } },
@@ -481,14 +493,14 @@ export const recipePages: typeof fr = {
     difficulty: "difficulty: easy, if you don’t mind sticky hands",
     place: {
       label: "Mercado Central, Belo Horizonte",
-      note: "the covered market downtown: aisles of Minas cheeses, cachaças, and doce de leite, and counters where you drink your coffee standing up",
+      note: "the downtown market, founded in 1929 and bought by its merchants in 1964: some 400 shops, about fifty of them cheese shops, and counters where pão de queijo comes hot, with a coffee",
     },
     story: {
-      text: "At Belo Horizonte’s Mercado Central, the cheese stalls open before the others. At seven, a vendor cut me a wedge of meia-cura from the Serra da Canastra, then nodded at the counter across the aisle, where pães de queijo come out of the oven with a cafezinho. The crust cracks, the middle stretches: it’s the polvilho azedo, she told me, the starch they leave to sour, then dry in the sun. About her mother’s recipe, she wouldn’t say another word.",
-      place: "Belo Horizonte, July 2025",
+      text: "Pão de queijo comes from Minas Gerais, where wheat was imported, scarce, and dear: cassava starch, polvilho, took its place. Its origin isn’t documented: one story has it born on the dairy farms of the 18th century, but it barely shows up in archives or recipe notebooks before the 20th. The cheese it calls for, queijo minas artesanal, has been registered as Brazilian heritage since 2008 and inscribed on UNESCO’s list of intangible cultural heritage since 2024. It is eaten hot, at breakfast or with afternoon coffee, alongside a cafezinho; in Minas bakeries it is the best seller after the pão francês. Common across Brazil since the 1950s, sold frozen and exported since the 1990s, it even has its own day, August 17.",
+      place: "Mercado Central, Belo Horizonte",
     },
     sketch: {
-      caption: "pães de queijo, at the Mercado Central",
+      caption: "pães de queijo and cafezinho",
       imageNote: "basket of golden cheese breads, cafezinho",
     },
     postcard: {
@@ -578,15 +590,15 @@ export const recipePages: typeof fr = {
     lead: "The bakery pão de queijo, the size of a golf ball, with a heart of fresh cheese that runs at the first bite.",
     difficulty: "difficulty: a little patience to seal each ball properly",
     place: {
-      label: "Savassi, Belo Horizonte",
-      note: "the bakery neighborhood, half an hour’s walk from the Mercado Central",
+      label: "Belo Horizonte",
+      note: "the capital of Minas Gerais, where padarias and lanchonetes sell pão de queijo plain or filled",
     },
     story: {
-      text: "In Savassi, the corner padaria brings out its pães de queijo recheados at ten, for the office break. The baker pipes in the requeijão with a move that never misses, then pinches the dough shut between two fingers. In Paris, with no requeijão, I used a chive cream cheese: it’s not the same thing, but the heart runs just the same.",
-      place: "Belo Horizonte, July 2025",
+      text: "Pão de queijo recheado is a recent variation, the bakeries’ and snack bars’: no source dates its origin. It is filled with requeijão cremoso, doce de leite, guava paste, or calabresa sausage, and in Belo Horizonte specialty shops offer dozens of them. The best-known requeijão cremoso, Catupiry, was born in 1911 in Lambari, in southern Minas Gerais, in the home of an Italian immigrant couple, Mário Silvestrini and his wife. Its name comes from Tupi and means “excellent.” The frozen-food industry now sells filled versions, ready to bake.",
+      place: "Belo Horizonte",
     },
     sketch: {
-      caption: "the runny heart, in Savassi",
+      caption: "the runny heart",
       imageNote: "pão de queijo split open, melting center",
     },
     ingredients: {

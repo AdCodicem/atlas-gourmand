@@ -39,9 +39,7 @@
     "record": {
       "family": "Family",
       "determined": "Det.",
-      "localName": "Local name",
-      "place": "Place",
-      "date": "Date"
+      "localName": "Local name"
     },
     "botany": {
       "title": "Botany",
@@ -79,10 +77,7 @@
     "reference": "Object no. {{number}}",
     "record": {
       "object": "Object",
-      "provenance": "Provenance",
-      "materials": "Materials",
-      "acquired": "Acquired",
-      "state": "Condition"
+      "materials": "Materials"
     },
     "history": {
       "title": "History",
@@ -113,8 +108,7 @@
     "lifeSize": "life size · one square, 5 mm",
     "record": {
       "measure": "Measure",
-      "tool": "Tool",
-      "learned": "Learned"
+      "tool": "Tool"
     },
     "gesture": "How it’s done",
     "trap": "The pitfall",

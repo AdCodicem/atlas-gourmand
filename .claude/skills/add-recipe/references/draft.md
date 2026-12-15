@@ -88,9 +88,14 @@ ou rien. Rien n'est changé sans ta décision. Sinon « — ».
 ## Le carnet de voyage
 
 - Chapeau : « … »
-- Récit : « … » — signé « <Lieu local>, <mois année> »
-- Lieu : <libellé>, <lat>, <lon> — note : « … »
-- Croquis du plat : ce qu'il montre « … », légende « … » · carte postale : <vue> — légende « … », imprimé « … »
+- Récit (4 à 6 phrases de faits, sans première personne) : « … » — signé « <Lieu, graphie locale> »,
+  sans date
+  - chaque fait du récit, ses sources (L1, F2…) ; ce qui est resté incertain et a été écarté
+- Lieu (réel, lié au plat, sinon la région) : <libellé>, <lat>, <lon> — note : « … »
+- Croquis du plat : ce qu'il montre « … », légende « … »
+- Carte postale : <carte ancienne réelle | photo historique | à générer> — <fichier, auteur, date,
+  source, licence> — légende « <lieu, date de l'image> », imprimé « … » (photo seulement), crédit
+  « … » (image historique seulement)
 
 ## Nouveautés dans le garde-manger
 

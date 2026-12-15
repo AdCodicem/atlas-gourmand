@@ -575,8 +575,6 @@ function IngredientPage({
                 value: sheet.names[0]?.name ?? sheet.name,
                 lang: sheet.lang,
               },
-              { label: t("ingredient.record.place"), value: sheet.record.place },
-              { label: t("ingredient.record.date"), value: sheet.record.date },
             ]}
           />
         </div>
@@ -625,16 +623,17 @@ function IngredientPage({
       </div>
 
       <div className={s.sheetRow}>
-        <StoryCard
-          title={sheet.note.title}
-          place={sheet.note.signature}
-          icon={<Icon icon={IconPencil} size={22} />}
-          attach="tape"
-          tilt={-1.2}
-          seed={sheet.ref}
-        >
-          {sheet.note.text}
-        </StoryCard>
+        {sheet.note && (
+          <StoryCard
+            title={sheet.note.title}
+            icon={<Icon icon={IconPencil} size={22} />}
+            attach="tape"
+            tilt={-1.2}
+            seed={sheet.ref}
+          >
+            {sheet.note.text}
+          </StoryCard>
+        )}
         <UsedIn
           mentions={sheet.recipes}
           name={sheet.name}
@@ -788,10 +787,7 @@ function UtensilPage({
                 label: t("utensil.record.object"),
                 value: sheet.names.map((n) => n.name).join(", "),
               },
-              { label: t("utensil.record.provenance"), value: sheet.record.provenance },
               { label: t("utensil.record.materials"), value: sheet.record.materials },
-              { label: t("utensil.record.acquired"), value: sheet.record.acquired },
-              { label: t("utensil.record.state"), value: sheet.record.state },
             ]}
           />
         </div>
@@ -835,7 +831,6 @@ function UtensilPage({
           icon={<Icon icon={IconPencil} size={22} />}
           attach="tape"
           tilt={-1.2}
-          place={sheet.note?.signature}
           seed={sheet.id}
         >
           {sheet.fallback}
@@ -1113,7 +1108,6 @@ function TechniquePage({
             rows={[
               { label: t("technique.record.measure"), value: sheet.record.measure },
               { label: t("technique.record.tool"), value: sheet.record.tool },
-              { label: t("technique.record.learned"), value: sheet.record.learned },
             ]}
           />
         </div>
@@ -1158,7 +1152,6 @@ function TechniquePage({
           {sheet.note && (
             <StoryCard
               title={sheet.note.title}
-              place={sheet.note.signature}
               icon={<Icon icon={IconPencil} size={22} />}
               attach="tape"
               tilt={-1.2}

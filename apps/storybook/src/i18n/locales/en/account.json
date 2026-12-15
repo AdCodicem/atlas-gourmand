@@ -79,7 +79,7 @@
   },
   "forgot": {
     "title": "Forgot your password",
-    "text": "Give your journal’s address: we’ll send you a link to choose a new one.",
+    "text": "Give your journal’s address: a link to choose a new one is sent to it.",
     "submit": "Get the link",
     "back": "Back to sign-in",
     "sentTitle": "Check your inbox",
@@ -156,11 +156,11 @@
     },
     "delete": {
       "title": "Delete your account",
-      "why": "For good. The account and what it keeps disappear from our servers.",
+      "why": "For good. The account and what it keeps disappear from the site’s servers.",
       "button": "Delete my account",
       "dialogTitle": "Delete {{name}}’s journal?",
-      "dialogText": "{{what}} leave our servers. We won’t be able to get them back.",
-      "dialogEmpty": "Your account leaves our servers. We won’t be able to get it back.",
+      "dialogText": "{{what}} leave the site’s servers, with no way back.",
+      "dialogEmpty": "Your account leaves the site’s servers, with no way back.",
       "stamps_one": "{{count}} stamp",
       "stamps_other": "{{count}} stamps",
       "labels_one": "{{count}} label",

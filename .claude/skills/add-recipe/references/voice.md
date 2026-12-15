@@ -8,14 +8,24 @@ what a new recipe or sheet most often gets wrong.
 
 - **Tutoiement** everywhere the site speaks to the reader (« Fais revenir », « Tu y es presque »);
   a knowing, adventurous tone, concrete and sensory, never gimmicky.
-- **The explorer speaks as « je » in three places only**: the story (`story.text`), the handwritten
-  captions (the dish's sketch, the postcard), the encyclopedia's `note`. Elsewhere the journal is impersonal or addresses
-  « tu ».
-- **The story** (3–4 sentences): one morning, one street, one person, one detail that makes the dish
-  — the street's real name, the hour, a sound or a smell; the dish's lineage in a clause. Signed
-  `place` in the local spelling with month and year (« Hà Nội, mars 2026 »); dates stay in the
-  journal's past (2024–2026). Invented but plausible: no real person named, nothing a local would
-  find false (the right market, the right season, the right way of serving).
+- **No first person, ever** (ADR 0014): never « je / j' / mon / ma / mes / moi / nous » for the
+  journal. It reports, impersonally, or addresses « tu ». The reader's own words keep theirs
+  (« Je cuisine », « Tamponner mon carnet »): those are the reader's voice, not the journal's.
+- **The story** (`story.text`, 4–6 sentences) reports the dish's facts: its history and origin, its
+  recognition (UNESCO, a national inventory, a protected designation…), how it is usually eaten,
+  what it is today, any other notable fact the research found. Every fact verified (research.md
+  « The story's facts »), sourced in the record's « Faits du récit », never on the page; a legend
+  is said to be one (« selon un récit répandu »). Concrete words still: a name, a date, a place, a
+  gesture — never a vague superlative. Signed `place`: the place alone, in its local spelling,
+  **no date** (« Hà Nội », « Mercado Central, Belo Horizonte »).
+- **The place** (`place`): a real place tied to the dish — a market, a street, a town known for it
+  —, otherwise its region; its `note` says what the place is to the dish, impersonally, checked
+  like the story.
+- **Captions**, handwritten: the dish's sketch says what is drawn (« pães de queijo et
+  cafezinho »); the postcard's says the place and the date of the picture (« le Mercado Central,
+  vers 1930 »). Impersonal, lowercase.
+- **An encyclopedia `note`**: a factual remark worth a note, checked, impersonal — or none. No
+  signature, no purchase record (market, date, price).
 - **The lead** (`lead`, under the title): one sentence that says what the dish is and why it's worth
   it. **The subtitle** (card): a few words, lowercase after the first.
 - **Steps** in the imperative, tutoiement, one action per sentence, the cues a cook watches for
@@ -34,15 +44,14 @@ what a new recipe or sheet most often gets wrong.
 
 ## English — a translation in the same voice
 
-- First person in the story, the informal “you” elsewhere, sentence case, **US spelling**, curly
-  quotes “ ” and ’, no space before `: ; ? !`, never an emoji, numbers with a point (“1.5 kg”).
-- Not a calque: say it as an English-speaking traveler would write it. Keep the facts, the street,
-  the hour, the detail.
+- No first person (“I”, “my”, “we”), the informal “you” elsewhere, sentence case, **US spelling**,
+  curly quotes “ ” and ’, no space before `: ; ? !`, never an emoji, numbers with a point (“1.5 kg”).
+- Not a calque: say it as an English-language food writer would. Keep every fact, date and name.
 - Dish names: English's name when it has one (Hummus, Shakshuka, Mrouzia tagine), otherwise the
   original in Latin letters with its diacritics. Ingredients in English (“chile” for the pepper,
   “chili” for the Texan dish); the French culinary terms English uses stay French (julienne,
   brunoise, bouquet garni). Places in their English form (Vietnam, Hanoi, Fez); the story's
-  signature keeps the local spelling (“Hà Nội, March 2026”).
+  signature keeps the local spelling, with no date (“Hà Nội”).
 - The site's words stay consistent: « fiche » “entry”, « déclinaison » “variation”, « Où le
   trouver » “Where to find it”, « Ton carnet » “Your journal”, « Je cuisine » “Let’s cook”.
 - `rewrites` and « [[ref|…]] » marks are per language: an English alternative's `from` is the
@@ -52,5 +61,8 @@ what a new recipe or sheet most often gets wrong.
 
 - A comment in an ingredient's name (« gîte de bœuf à trancher fin » breaks the basket).
 - A word on a stamp beyond the country, the region and the code; a date on a stamp.
-- A real shop, brand or person; a price in euros on a card (cost is a facet, entered, never shown).
+- A shop, brand or person invented and presented as real; a real one cited without a source in the
+  record; a price in euros on a card (cost is a facet, entered, never shown).
+- An invented provenance: a market where something was bought, a date, a price paid, a « where I
+  learned it ».
 - A sentence French has and English hasn't (`content.test.ts` fails).

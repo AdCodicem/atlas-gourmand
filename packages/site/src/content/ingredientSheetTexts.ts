@@ -49,9 +49,7 @@ export interface IngredientSheetText {
   season: string;
   choose: string;
   keep: string;
-  note: EncyclopediaNote;
-  /** The record under the drawing: where it was bought, and when — the number is structure */
-  record: { place: string; date: string };
+  note?: EncyclopediaNote;
   drawing: EncyclopediaDrawingText;
   /** Where to find it, and each offer's words in the order of the sheet's offers */
   buy: { where: string; offers: EncyclopediaOfferText[] };
@@ -113,7 +111,7 @@ export function dressIngredientSheets(
   );
   return structures.map(({ botany: latin, ...s }) => {
     const where = `the ingredient sheet "${s.ref}"`;
-    const { botany, names, areas, record, drawing, buy, recipes, ...words } = texts[s.ref]!;
+    const { botany, names, areas, drawing, buy, recipes, ...words } = texts[s.ref]!;
     if (!latin !== !botany) throw new Error(`${where}: botany words exactly when it has a botany`);
     sameLength(s.names, names, `${where}'s names`);
     sameLength(s.buy.offers, buy.offers, `${where}'s offers`);
@@ -133,7 +131,7 @@ export function dressIngredientSheets(
       ...(latin && botany ? { botany: { ...latin, ...botany } } : {}),
       names: s.names.map((n, i) => ({ ...n, ...names[i] })),
       areas: s.areas.map((a) => ({ ...a, label: areas[a.id]! })),
-      record: { ...s.record, ...record },
+      record: s.record,
       drawing: { ...s.drawing, ...drawing },
       buy: {
         ...s.buy,

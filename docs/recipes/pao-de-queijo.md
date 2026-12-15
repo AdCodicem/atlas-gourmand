@@ -166,6 +166,66 @@ Le plat n'en demande aucune : pas de piment, pas d'abats. L'acidité du polvilho
 La fécule ordinaire par défaut n'est pas une adaptation de goût mais un choix de disponibilité, le
 tien.
 
+## Faits du récit
+
+Recherche du 2026-12-15 (ADR 0014). Sources propres au récit, numérotées R :
+
+| #   | Titre                                                                                                   | Auteur                                                             | Pays | Langue | Type                       | Lien                                                                                                                                                      | Consultée le |
+| --- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ---- | ------ | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| R1  | A história do pão de queijo: como o quitute virou símbolo de Minas                                      | Juliane Aguiar, Estado de Minas                                    | BR   | pt     | presse                     | https://www.em.com.br/trends/2026/02/7349602-a-historia-do-pao-de-queijo-como-o-quitute-virou-simbolo-de-minas.html                                       | 2026-12-15   |
+| R2  | O pão de queijo é tão longevo em Minas Gerais quanto supomos?                                           | Carolina Figueira (historienne de l'alimentation), Estado de Minas | BR   | pt     | presse (chronique savante) | https://www.em.com.br/colunistas/carolina-figueira/2024/08/6922026-o-pao-de-queijo-e-tao-longevo-em-minas-gerais-quanto-supomos.html                      | 2026-12-15   |
+| R3  | A verdadeira história do pão de queijo mineiro                                                          | Itatiaia                                                           | BR   | pt     | presse                     | https://www.itatiaia.com.br/gastronomia/a-verdadeira-historia-do-pao-de-queijo-mineiro/                                                                   | 2026-12-15   |
+| R4  | Qual é a origem do pão de queijo                                                                        | National Geographic Brasil                                         | BR   | pt     | presse                     | https://www.nationalgeographicbrasil.com/cultura/2024/08/qual-e-a-origem-do-pao-de-queijo                                                                 | 2026-12-15   |
+| R5  | Modos de fazer queijo minas artesanal é candidato a patrimônio imaterial da humanidade                  | IPHAN                                                              | BR   | pt     | institution                | https://www.gov.br/iphan/pt-br/modos-de-fazer-queijo-minas-artesanal-e-candidato-a-patrimonio-imaterial-da-humanidade                                     | 2026-12-15   |
+| R6  | Traditional ways of making Artisan Minas Cheese in Minas Gerais (dossier 02102, décision 19.COM 7.B.25) | UNESCO                                                             | —    | en     | institution                | https://ich.unesco.org/en/RL/02102                                                                                                                        | 2026-12-15   |
+| R7  | UNESCO recognizes artisanal Minas cheese as intangible heritage                                         | Agência Brasil                                                     | BR   | en     | presse publique            | https://agenciabrasil.ebc.com.br/en/cultura/noticia/2024-12/unesco-recognizes-artisanal-minas-cheese-intangible-heritage                                  | 2026-12-15   |
+| R8  | Produção de pão de queijo em Minas                                                                      | Diário do Comércio                                                 | BR   | pt     | presse                     | https://diariodocomercio.com.br/variedades/producao-pao-queijo-minas/                                                                                     | 2026-12-15   |
+| R9  | Pão de queijo: indústria                                                                                | Diário do Comércio                                                 | BR   | pt     | presse                     | https://diariodocomercio.com.br/economia/pao-de-queijo-industria/                                                                                         | 2026-12-15   |
+| R10 | Forno de Minas lança pão de queijo em comemoração aos 30 anos                                           | Mercado & Consumo                                                  | BR   | pt     | presse                     | https://www.mercadoeconsumo.com.br/2020/03/10/forno-de-minas-lanca-pao-de-queijo-em-comemoracao-aos-30-anos/                                              | 2026-12-15   |
+| R11 | Sabia que na quinta-feira é comemorado o Dia do Pão de Queijo?                                          | Uai                                                                | BR   | pt     | presse                     | https://www.uai.com.br/app/noticia/gastronomia/2017/08/14/noticias-gastronomia,211567/sabia-que-na-quinta-feira-e-comemorado-o-dia-do-pao-de-queijo.shtml | 2026-12-15   |
+| R12 | BH em pauta: casos do Mercado Central                                                                   | Prefeitura de Belo Horizonte                                       | BR   | pt     | institution                | https://prefeitura.pbh.gov.br/noticias/bh-em-pauta-casos-do-mercado-central                                                                               | 2026-12-15   |
+| R13 | Mercado Central: trajetória de adaptações e glória                                                      | Diário do Comércio                                                 | BR   | pt     | presse                     | https://diariodocomercio.com.br/especial/mercado-central-trajetoria-de-adaptacoes-e-gloria/                                                               | 2026-12-15   |
+| R14 | Pão de queijo (Brazilian cheese bread)                                                                  | Sustain, Real Bread Campaign                                       | GB   | en     | association                | https://www.sustainweb.org/realbread/bake/mar26-pao-de-queijo-brazilian-cheese-bread                                                                      | 2026-12-15   |
+| R15 | Lei 25.553, de 21/10/2025                                                                               | Assembleia Legislativa de Minas Gerais                             | BR   | pt     | texte de loi               | https://www.almg.gov.br/legislacao-mineira/texto/LEI/25553/2025/                                                                                          | 2026-12-15   |
+| R16 | Polvilho azedo (thèse)                                                                                  | Universidade Federal de Viçosa                                     | BR   | pt     | université                 | https://www.locus.ufv.br/bitstream/123456789/2849/1/texto%20completo.pdf                                                                                  | 2026-12-15   |
+
+| Fait (tel que la page le dit)                                                                                                                                                                       | Sources                                               | Statut                                                              |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------- |
+| Au Minas Gerais, le blé, importé, était rare et cher ; le polvilho a pris sa place                                                                                                                  | R1, R4, R3                                            | vérifié (explication courante, admise par les historiennes)         |
+| Son origine n'est pas documentée ; le récit des fermes laitières du XVIIIe siècle n'a pas de preuve, et le pão de queijo apparaît à peine dans les archives et les cahiers de recettes avant le XXe | R2, R3, R14 (contre R4, qui avance « vers 1750 »)     | vérifié — le récit du XVIIIe écrit comme tel                        |
+| Le queijo minas artesanal est enregistré au patrimoine du Brésil (IPHAN) depuis 2008                                                                                                                | R5, R7, R6                                            | vérifié (date exacte du 15/05/2008 d'une seule source : non écrite) |
+| Inscrit en décembre 2024 sur la liste représentative du patrimoine culturel immatériel de l'UNESCO                                                                                                  | R6, R7, R5                                            | vérifié                                                             |
+| Se mange chaud, au petit-déjeuner ou au café de l'après-midi, avec un café                                                                                                                          | R1, R3, R4                                            | vérifié                                                             |
+| Le produit le plus vendu des padarias du Minas après le pão francês                                                                                                                                 | R8 (président du syndicat de la boulangerie du Minas) | une seule source, faisant autorité sur le secteur                   |
+| Répandu dans tout le Brésil depuis les années 1950                                                                                                                                                  | R1, R4, R9                                            | vérifié                                                             |
+| Vendu surgelé et exporté depuis les années 1990 (Forno de Minas, fondée en 1990)                                                                                                                    | R9, R10, R8                                           | vérifié                                                             |
+| Le 17 août, jour du pão de queijo                                                                                                                                                                   | R11, R4, R8                                           | vérifié — date d'usage, aucune loi                                  |
+
+Le lieu : le **Mercado Central** de Belo Horizonte (Av. Augusto de Lima, 744 ; −19,9226,
+−43,9430, OpenStreetMap), fondé le 7 septembre 1929, terrain vendu en 1964 et racheté par ses
+commerçants, qui l'ont couvert à leurs frais ; quelque 400 boutiques, dont une cinquantaine de
+fromageries ; pão de queijo chaud au comptoir — R12, R13.
+
+Lus et écartés :
+
+- **Une loi déclarant le pão de queijo patrimoine du Minas** : le projet PL 4.002/2017 (ALMG) n'est
+  pas promulgué. Rien n'est écrit.
+- **Le registre IEPHA de 2023** (« Sistemas culinários da cozinha mineira – o milho e a
+  mandioca ») ne nomme pas le pão de queijo : non écrit, pour ne pas le lui attribuer.
+- **L'origine « esclaves grattant le fond des gamelles, XVIIe siècle »** : une page personnelle et
+  une source étrangère seulement.
+- **Forno de Minas, première à surgeler le pão de queijo** : affirmation de l'entreprise, sans
+  confirmation indépendante.
+- **Les fromages précis (meia-cura, Canastra, parmesão)** : pas trois sources sérieuses pour le
+  récit ; ils restent dans la recette, sourcés plus haut.
+- Aucune source française sérieuse : le recoupement hors Brésil repose sur l'UNESCO, Sustain (GB)
+  et Agência Brasil en anglais.
+
+La note de la fiche du polvilho azedo (séchage au soleil, Lei 25.553 de 2025 sur le polvilho de
+Conceição dos Ouros) : R15, R16.
+
+<!-- carte postale -->
+
 ## Ta recette
 
 La recette de Bernard Laurance, avec du comté à la place du gruyère, pour 15 personnes :

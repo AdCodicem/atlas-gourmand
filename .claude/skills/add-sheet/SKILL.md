@@ -30,10 +30,15 @@ Types: `encyclopediaData.ts` (`IngredientSheet`, `EncyclopediaName`, `Encycloped
   `<lang>/encyclopedia.ts` — ask the user first.
 - **The first section follows the nature**: `plant` → `botany` (species, authority, Latin family
   as structure; `habit`, `part` as words, `familyLabel` as eyebrow); `fermented`/`animal` → `making`.
-- **Facts are checked, the journal is fiction.** Botany, history, geography, names, uses: from
-  reliable sources (botanical references, encyclopedias, the trade's sites) — web-search and say
-  which ones in the draft. The records (`record`: number, place, date), the markets, the anecdotes,
-  the explorer's `note`: invented, plausible, first person.
+- **Everything is checked, nothing is invented** (ADR 0014). Botany, history, geography, names,
+  uses, the note: from reliable sources (botanical references, encyclopedias, institutions, the
+  trade's sites) — web-search and say which ones in the draft. No first person anywhere, no
+  invented provenance: the card (`record`) holds the sheet's number and facts only — an
+  ingredient's family, scientific and local names (drawn from the structure), a utensil's
+  `materials`, a gesture's `measure` and `tool`; never a market, a date, a price paid, a state of
+  wear or where a gesture was learned. The `note` (optional) is a factual remark worth a note —
+  a name's meaning, a place known for it, a protected designation, a gesture's reason —,
+  impersonal, with no signature; leave it out when there is nothing notable to say.
 - **Geography is a `RangeMap`**: `areas` are loose outlines in `[lon, lat]`, 8 to 16 points, never
   across the antimeridian, by role (`origin` green, `grown`/`used` teal, then rust, purple), and a
   `frame` that holds them; each area's legend `label` is words. Never tint countries.
@@ -72,7 +77,7 @@ Types: `encyclopediaData.ts` (`IngredientSheet`, `EncyclopediaName`, `Encycloped
 3. **Draft** in French, readable, and wait for a yes (`AskUserQuestion`): name and slugs, the
    lede, the first section's facts with their sources, the areas in words (« origine : Amérique
    centrale et Caraïbes ; cultivée : Asie du Sud-Est »), names, uses, taste, substitute, season,
-   choose/keep, the explorer's note, the record, where to find it and two or three offers, the
+   choose/keep, the note (a checked remark, or none) and its sources, the card's facts, where to find it and two or three offers, the
    recipes and their roles, the peek answers, and the picture's brief.
 4. **Write** the structure, then the French words, then the English (a translation in the journal's
    voice, not a calque), then the pseudo-locale needs nothing. Link it: the recipes' lines already

@@ -40,10 +40,7 @@ export const utensilSheets = {
     fallback:
       "Si tu n'en as pas, prends un panier vapeur ou une passoire fine tapissée d'un linge humide, sur une casserole couverte. Retourne le riz à mi-cuisson de la même façon.",
     record: {
-      provenance: "marché Phosy, Luang Prabang",
       materials: "bambou tressé, aluminium",
-      acquired: "3 novembre 2024, 45 000 kips",
-      state: "bambou bruni par la vapeur, une maille relâchée au bord",
     },
     sketch: {
       alt: "Croquis annoté du huad posé dans le col de sa marmite. Notes manuscrites : un linge humide ; huad : bambou tressé serré ; col étroit : le cône s'y cale ; mo nueng : aluminium ; eau : 5 cm, jamais au contact du riz ; hauteur ≈ 28 cm. Marché Phosy, Luang Prabang, novembre 2024.",
@@ -99,10 +96,7 @@ export const utensilSheets = {
     fallback:
       "Si tu n'en as pas, prends un mortier en granit, ou un mixeur par à-coups. La sauce sera plus lisse.",
     record: {
-      provenance: "marché de Cholula, Puebla",
       materials: "basalte noir taillé d'un bloc",
-      acquired: "17 janvier 2025, 650 pesos",
-      state: "culotté au riz trois fois, plus un grain de sable",
     },
     sketch: {
       alt: "Croquis annoté du molcajete et de son pilon posé sur le bord. Notes manuscrites : tejolote ; basalte poreux, d'un seul bloc ; trois pieds ; culotté au riz, avant le premier usage ; Ø ≈ 20 cm. Marché de Cholula, Puebla.",
@@ -161,10 +155,7 @@ export const utensilSheets = {
     fallback:
       "Si tu n'en as pas, prends une cocotte en fonte à couvercle lourd, à feu très doux. Mets moins d'eau que d'habitude.",
     record: {
-      provenance: "quartier des potiers d'Aïn Nokbi, Fès",
       materials: "terre cuite vernissée",
-      acquired: "6 juin 2024, 120 dirhams",
-      state: "fond noirci par les braises, couvercle intact",
     },
     sketch: {
       alt: "Croquis annoté du tajine, plat et couvercle conique. Notes manuscrites : couvercle conique en terre cuite ; la vapeur retombe ; sur diffuseur ; jamais d'eau froide ; Ø ≈ 30 cm. Quartier des potiers d'Aïn Nokbi, Fès.",
@@ -224,10 +215,7 @@ export const utensilSheets = {
     fallback:
       "Si tu n'en as pas, prends un saladier solide et le bout d'un rouleau à pâtisserie. Frappe doucement : tu veux meurtrir, pas broyer.",
     record: {
-      provenance: "marché de nuit, Khon Kaen",
       materials: "terre cuite brute, pilon en bois",
-      acquired: "20 novembre 2024, 250 bahts",
-      state: "un éclat au bord, sinon intact",
     },
     sketch: {
       alt: "Croquis rapide à la plume rehaussé de lavis : le krok, mortier de terre cuite sur son pied, le pilon en bois et une cuillère dressés dedans sur de la papaye râpée et un piment. Notes manuscrites : pilon en bois dur ; meurtrir, pas broyer ; terre cuite brute ; Ø ≈ 25 cm. Khon Kaen, nov. 2024.",
@@ -280,10 +268,7 @@ export const utensilSheets = {
     fallback:
       "Si tu n'en as pas, pose une passoire métallique sur un faitout et lute la jointure d'un torchon humide. La semoule ne doit jamais toucher le bouillon.",
     record: {
-      provenance: "place Seffarine, Fès",
       materials: "cuivre étamé",
-      acquired: "8 juin 2024, 650 dirhams",
-      state: "étamage usé au fond, une poignée ressoudée",
     },
     sketch: {
       alt: "Croquis annoté du couscoussier, le keskes posé sur la marmite. Notes manuscrites : 3 passages vapeur, semoule non tassée ; panier percé ; jointure lutée ; en bas : bouillon, ≈ 6 l. Place Seffarine, Fès.",
@@ -336,10 +321,7 @@ export const utensilSheets = {
     fallback:
       "Si tu n'en as pas, une petite passoire à manche ou une large écumoire font l'affaire. Plonge et ressors aussitôt, sans laisser les nouilles dans l'eau.",
     record: {
-      provenance: "chợ Đồng Xuân, Hanoï",
       materials: "grillage d'inox, manche en bambou",
-      acquired: "9 mars 2025, 60 000 đồng",
-      state: "grillage un peu cabossé, manche noirci au bout",
     },
     sketch: {
       alt: "Croquis annoté du vợt trụng plongé dans la marmite d'eau bouillante. Notes manuscrites : manche bambou, crochet pour pendre ; grillage inox, Ø ≈ 14 cm ; 1 à 2 s ; 1 portion à la fois. Chợ Đồng Xuân, Hanoï.",

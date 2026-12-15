@@ -67,7 +67,7 @@ export interface UtensilSheetText {
   fallback: string;
   note?: EncyclopediaNote;
   /** The inventory card's handwritten values — its number is structure */
-  record: { provenance: string; materials: string; acquired: string; state: string };
+  record: { materials: string };
   sketch: EncyclopediaDrawingText;
   /** Where to find it, then each offer's words in the order of the structure's offers */
   buy: { where: string; offers: EncyclopediaOfferText[] };

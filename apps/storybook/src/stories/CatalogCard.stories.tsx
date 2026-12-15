@@ -10,7 +10,7 @@ const meta: Meta<typeof CatalogCard> = {
     docs: {
       description: {
         component:
-          "**The explorer's record of something collected** — a foodstuff or an object of the encyclopedia. " +
+          "**The record of something catalogued** — a foodstuff, an object or a gesture of the encyclopedia. " +
           "Printed field names in small capitals, values **written by hand** (`--font-hand`, never under 17px); " +
           "a scientific name (`latin`) is set in italic serif instead, as a botanist would print it.\n\n" +
           '**Two papers.** `variant="label"` is the technical sheet set under a botanical drawing: a double ink rule, ' +
@@ -22,8 +22,8 @@ const meta: Meta<typeof CatalogCard> = {
           "languages — given, it is the only input of the tilt, so the English card leans like the French one; left " +
           "out, the title and the reference stand in. " +
           "Under `prefers-contrast: more` the blue ruling turns into the plain soft line.\n\n" +
-          "**Content**: the values are the journal's record, not an encyclopedia — the market where the herb was " +
-          "bought, the date, the price paid in local currency. `lang` marks a value that isn't French " +
+          "**Content**: the values are facts — a family, a scientific name, a local name, what an object is made of, a " +
+          "cut's measure —, never an invented provenance, a purchase date or a price paid (ADR 0014). `lang` marks a value that isn't French " +
           "(« ngò gai », `vi`). The reference is written as is: « n° 027 », « Objet n° 012 ». Without a `title`, " +
           "the header reads « Fiche technique » or « Inventaire du voyageur » — “Technical sheet”, “Traveler’s " +
           "inventory” on an English page (`catalogCard.titles`).\n\n" +
@@ -37,8 +37,6 @@ const meta: Meta<typeof CatalogCard> = {
       { label: "Famille", value: "Apiaceae" },
       { label: "Det.", value: "Eryngium foetidum L.", latin: true },
       { label: "Nom local", value: "ngò gai", lang: "vi" },
-      { label: "Lieu", value: "marché Bến Thành, Hồ Chí Minh-Ville" },
-      { label: "Date", value: "14 mars 2025" },
     ],
   },
 };

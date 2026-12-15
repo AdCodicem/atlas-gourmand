@@ -77,6 +77,24 @@ l'original, l'adaptation, comment l'original reste à un clic (ligne facultative
 alternative `taste` « Plus relevé » / « Comme à <lieu> »), pourquoi, et ta validation. Les données
 structurées de la page décrivent la version adaptée. « — » quand le plat n'en demande aucune.
 
+## Faits du récit
+
+Chaque fait que le récit de la page rapporte (histoire et origine, reconnaissances, façon de le
+manger, aujourd'hui, autre fait notable), une ligne chacun, avec ses sources — idéalement trois
+sérieuses, locales d'abord (`L` / `F` du tableau des sources, ou numérotées à part `R1`, `R2`…
+quand elles ne servent qu'au récit) — et son statut : **vérifié**, **une seule source** (dite
+faisant autorité : le texte d'une loi, la fiche UNESCO), **légende** (écrit comme tel sur la page :
+« selon un récit répandu »). Puis ce qui a été lu et écarté (incertain, contredit, invérifiable), et
+pourquoi — rien de cela n'est écrit sur la page.
+
+| Fait | Sources | Statut |
+| ---- | ------- | ------ |
+|      |         |        |
+
+Le lieu de la page (son épingle, sa note) et la carte postale : ce qui les lie au plat, leurs
+sources ; pour la carte postale, le fichier retenu (titre, auteur, date, source, licence et sa
+raison), ou ce qui a été cherché sans rien trouver.
+
 ## Ta recette
 
 Quand ta recette est la base : chaque écart avec la version traditionnelle (une quantité, un

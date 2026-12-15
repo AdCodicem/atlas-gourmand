@@ -70,7 +70,7 @@ function structureOf(page: RecipePage) {
     id: page.id,
     family: page.family?.lang,
     place: [page.place.lat, page.place.lon],
-    postcard: page.postcard?.image ?? null,
+    postcard: page.postcard ? [page.postcard.image, page.postcard.kind] : null,
     baseServings: page.baseServings,
     ingredients: page.ingredients.map((g) => ({
       id: g.id,

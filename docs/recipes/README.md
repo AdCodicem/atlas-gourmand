@@ -4,7 +4,8 @@ One record per recipe of the journal, `<id>.md` (the recipe's canonical id): how
 version was found — the sources, local first, compared line by line — and what came of their
 disagreements (the alternatives, the proposed variations). The record keeps that reference version
 whole, then says how the page's default adapts it for a French palate, without straying from it,
-and how each adaptation stays one click away. When the maintainer's own recipe is the base, the
+and how each adaptation stays one click away. It also holds the facts the page's story reports (« Faits du récit », ADR 0014), each with its
+sources: the page never cites one. When the maintainer's own recipe is the base, the
 record lists its gaps from the traditional version and what was decided.
 
 **The records are written in French**, an exception to the repository's American English (CLAUDE.md,

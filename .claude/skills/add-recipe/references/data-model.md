@@ -13,7 +13,7 @@ Not content: a doc in French (CLAUDE.md « Language »'s exception), versioned w
 never read by the site or the mockup (no test reads it). One per id, declinations and preparations
 included, from record.md — the reference version, the sources, the comparison matrix, the
 decisions, the alternatives and declinations they gave, the palate adaptations, the user's recipe's
-gaps. Written first, from the validated draft; updated when
+gaps, and the story's facts with their sources (« Faits du récit »). Written first, from the validated draft; updated when
 a decision changes.
 
 ## 1. The card — `data.ts` › `recipeStructures` (S) + `<lang>/recipes.ts` › `recipes` (T)
@@ -56,7 +56,7 @@ boiled`), `seasons` (empty = all year), `occasions` (`weeknight comfort aperitif
 - `data.ts`: `countryZone[CC]` (required in practice: the search tree, the labels' zones and
   continents, Explore), `regionCoords["CC|regionId"] = { lat, lon }` (the search map's pin),
   `placeStructures` (the map pin: `{ id, lat, lon, countryCode, regionId, ink?, photo? }`, real
-  coordinates of the story's place, 4 decimals).
+  coordinates of the page's place — a real place tied to the dish, or its region —, 4 decimals).
 - T `<lang>/places.ts`: `countries[CC]`, `regions["CC|regionId"]` (the reader's spelling:
   « Viêt Nam », “Vietnam”, « Fès », “Fez”), `labels[placeId]` (the pin's label: the dish's title).
   Missing names throw.
@@ -71,7 +71,9 @@ boiled`), `seasons` (empty = all year), `occasions` (`weeknight comfort aperitif
 A mother (`RecipePageStructure`, written as a named constant then filed under its id — the key must
 equal `id`):
 
-- `place: { lat, lon }`, `postcard: { image } | null` (null until /generate-images makes one),
+- `place: { lat, lon }`, `postcard: { image, kind } | null` (`kind`: `"card"` for a real historical
+  postcard, shown as it is; `"photo"` for a photograph, historical or generated, aged by the site —
+  null until /generate-images finds or makes one),
   `baseServings`, `family?: { lang? }` (the family name's language, for a mother with declinations).
 - `ingredients`: groups `{ id, optional?, defaultOpen?, defaultIncluded?, items }`; lines
   `{ ref, qty, unit?, optional?, defaultIncluded?, whole?, caliber?, plural?, alternatives? }` —
@@ -89,7 +91,9 @@ choice | fallback | diet | taste, diet? }` (a `diet` alternative names the `brea
 
 Its words (`RecipePageText`): `short` (the few words after the family line), `family?: { name }`,
 `lead`, `difficulty`, `place: { label, note }`, `story: { text, place }`, `sketch: { caption,
-imageNote }` (the dish's sketch: its handwritten caption, and what the placeholder says until it exists), `postcard?: { alt, caption, printed }`, `cuts?: { [key]: { what } }`, `ingredients:
+imageNote }` (the dish's sketch: its handwritten caption, and what the placeholder says until it exists), `postcard?: { alt, caption, printed?, credit? }` (`printed` for a photograph only; `credit` for a
+historical image only — author or « auteur inconnu », date, source, « domaine public » —, never for
+a generated one), `cuts?: { [key]: { what } }`, `ingredients:
 { [groupId]: { title, note?, items?: { [ref]: { name?, prep?, note?, comment?, alternatives?: {
 [altRef]: { name?, prep?, note?, label?, comment?, rewrites?: [{ from, to }] } } } } } }`, `steps:
 { [stepId]: { title, body, cook?: { timer?: { label }, tip? } } }`, `tip`, `equipment: { [id]: {
