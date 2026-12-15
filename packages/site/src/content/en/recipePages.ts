@@ -504,9 +504,10 @@ export const recipePages: typeof fr = {
       imageNote: "basket of golden cheese breads, cafezinho",
     },
     postcard: {
-      alt: "An aisle of a concrete covered market under a long arched metal roof, lit by high windows: on either side, shops with their roll-up shutters half raised, round cheeses stacked on the counters and shelves, hanging sausages, bottles and jars; farther on, vendors sweep and set out their stalls on the hexagonal tile floor",
-      caption: "the cheese shops open first",
-      printed: "BELO HORIZONTE — The Mercado Central",
+      alt: "An old real-photo postcard, in sepia: a steep cobbled street in Ouro Preto, lined with colonial houses with sash windows and iron balconies; on the left, a stone staircase climbs to an upper floor; two boys, one in a hat, lean against the wall on the right; a green hill behind",
+      caption: "Ouro Preto, rua do Paraná, December 1923",
+      credit:
+        "Unknown author, December 1923 · Museu Paulista (USP), via Wikimedia Commons · public domain",
     },
     ingredients: {
       scald: {

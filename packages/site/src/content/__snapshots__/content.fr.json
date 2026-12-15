@@ -3462,16 +3462,16 @@
     "note": "le marché du centre, fondé en 1929 et racheté en 1964 par ses commerçants : quelque 400 boutiques, dont une cinquantaine de fromageries, et des comptoirs où le pão de queijo se prend chaud, avec un café"
    },
    "postcard": {
-    "alt": "L'allée d'un marché couvert en béton sous un long toit métallique en arc, éclairé par de hautes fenêtres : de part et d'autre, des boutiques aux rideaux de fer à demi levés, des fromages ronds empilés sur les comptoirs et les étagères, des saucissons pendus, des bouteilles et des bocaux ; plus loin, des marchands balaient et dressent leurs étals sur le carrelage de tomettes hexagonales",
-    "caption": "les fromageries ouvrent avant les autres",
+    "alt": "Carte-photo ancienne, en sépia : une rue pavée en pente d'Ouro Preto, bordée de maisons coloniales à fenêtres à guillotine et à balcons de fer ; à gauche, un escalier de pierre monte vers une maison à l'étage ; deux garçons, l'un en chapeau, s'adossent au mur à droite ; au fond, une colline verte",
+    "caption": "Ouro Preto, rua do Paraná, décembre 1923",
+    "credit": "Auteur inconnu, décembre 1923 · Museu Paulista (USP), via Wikimedia Commons · domaine public",
     "image": {
-     "height": 900,
+     "height": 1001,
      "src": "/src/assets/photos/places/pao-de-queijo.jpg",
      "srcSet": "/src/assets/photos/places/pao-de-queijo-480.jpg 480w, /src/assets/photos/places/pao-de-queijo-800.jpg 800w, /src/assets/photos/places/pao-de-queijo-1200.jpg 1200w, /src/assets/photos/places/pao-de-queijo.jpg 1600w",
      "width": 1600
     },
-    "kind": "photo",
-    "printed": "BELO HORIZONTE — Le Mercado Central"
+    "kind": "card"
    },
    "prepCuts": {},
    "short": "petits pains au fromage",
@@ -3708,16 +3708,16 @@
     "note": "la capitale du Minas Gerais, où padarias et lanchonetes vendent le pão de queijo nature ou fourré"
    },
    "postcard": {
-    "alt": "L'allée d'un marché couvert en béton sous un long toit métallique en arc, éclairé par de hautes fenêtres : de part et d'autre, des boutiques aux rideaux de fer à demi levés, des fromages ronds empilés sur les comptoirs et les étagères, des saucissons pendus, des bouteilles et des bocaux ; plus loin, des marchands balaient et dressent leurs étals sur le carrelage de tomettes hexagonales",
-    "caption": "les fromageries ouvrent avant les autres",
+    "alt": "Carte-photo ancienne, en sépia : une rue pavée en pente d'Ouro Preto, bordée de maisons coloniales à fenêtres à guillotine et à balcons de fer ; à gauche, un escalier de pierre monte vers une maison à l'étage ; deux garçons, l'un en chapeau, s'adossent au mur à droite ; au fond, une colline verte",
+    "caption": "Ouro Preto, rua do Paraná, décembre 1923",
+    "credit": "Auteur inconnu, décembre 1923 · Museu Paulista (USP), via Wikimedia Commons · domaine public",
     "image": {
-     "height": 900,
+     "height": 1001,
      "src": "/src/assets/photos/places/pao-de-queijo.jpg",
      "srcSet": "/src/assets/photos/places/pao-de-queijo-480.jpg 480w, /src/assets/photos/places/pao-de-queijo-800.jpg 800w, /src/assets/photos/places/pao-de-queijo-1200.jpg 1200w, /src/assets/photos/places/pao-de-queijo.jpg 1600w",
      "width": 1600
     },
-    "kind": "photo",
-    "printed": "BELO HORIZONTE — Le Mercado Central"
+    "kind": "card"
    },
    "prepCuts": {},
    "short": "fourré",

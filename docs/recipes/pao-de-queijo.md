@@ -224,7 +224,17 @@ Lus et écartés :
 La note de la fiche du polvilho azedo (séchage au soleil, Lei 25.553 de 2025 sur le polvilho de
 Conceição dos Ouros) : R15, R16.
 
-<!-- carte postale -->
+La carte postale : **rien d'utilisable sur le Mercado Central** — sa catégorie Commons ne
+contient que des photos récentes, souvent CC BY ou CC BY-SA ; le marché, en plein air en 1929, n'a
+son bâtiment que depuis les années 1960 ; les photos de Belo Horizonte de la Library of Congress
+(Genevieve Naylor, vers 1940) ont un statut « indéterminé », écartées. Retenue : une **carte-photo
+d'Ouro Preto, rua do Paraná, décembre 1923**, auteur inconnu, collection du Museu Paulista (USP) sur
+Wikimedia Commons (`{{Museu Paulista license|PD|old}}` : photographie publiée en 1923, domaine public
+au Brésil — 70 ans après publication, Lei 9.610 art. 44 — et aux États-Unis, publiée avant 1931) —
+le Minas colonial, d'où vient la cuisine du pão de queijo. Écartées : une vue imprimée « État de
+Minas Geraes — Bello Horizonte (capitale) » (coupure de presse, trop petite une fois recadrée), une
+« Vista parcial de Belo Horizonte » (Livraria REX, licence douteuse), des fichiers trop petits ou en
+CC BY-SA. Téléchargée en 1920 px (l'original de 3722 px refusé par Wikimedia, HTTP 429).
 
 ## Ta recette
 

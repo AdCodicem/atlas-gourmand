@@ -502,9 +502,10 @@ export const recipePages = {
       imageNote: "panier de petits pains dorés, cafezinho",
     },
     postcard: {
-      alt: "L'allée d'un marché couvert en béton sous un long toit métallique en arc, éclairé par de hautes fenêtres : de part et d'autre, des boutiques aux rideaux de fer à demi levés, des fromages ronds empilés sur les comptoirs et les étagères, des saucissons pendus, des bouteilles et des bocaux ; plus loin, des marchands balaient et dressent leurs étals sur le carrelage de tomettes hexagonales",
-      caption: "les fromageries ouvrent avant les autres",
-      printed: "BELO HORIZONTE — Le Mercado Central",
+      alt: "Carte-photo ancienne, en sépia : une rue pavée en pente d'Ouro Preto, bordée de maisons coloniales à fenêtres à guillotine et à balcons de fer ; à gauche, un escalier de pierre monte vers une maison à l'étage ; deux garçons, l'un en chapeau, s'adossent au mur à droite ; au fond, une colline verte",
+      caption: "Ouro Preto, rua do Paraná, décembre 1923",
+      credit:
+        "Auteur inconnu, décembre 1923 · Museu Paulista (USP), via Wikimedia Commons · domaine public",
     },
     ingredients: {
       scald: {

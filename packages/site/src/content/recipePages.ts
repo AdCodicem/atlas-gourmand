@@ -676,7 +676,7 @@ const paoDeQueijo: RecipePageStructure = {
   id: "pao-de-queijo",
   family: { lang: "pt" },
   place: { lat: -19.9226, lon: -43.943 },
-  postcard: { image: responsiveImage("photos/places/pao-de-queijo.jpg", 1600, 900), kind: "photo" },
+  postcard: { image: responsiveImage("photos/places/pao-de-queijo.jpg", 1600, 1001), kind: "card" },
   baseServings: 15,
   ingredients: [
     {
