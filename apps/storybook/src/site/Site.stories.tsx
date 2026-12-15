@@ -49,8 +49,8 @@ const meta: Meta<typeof App> = {
           "In-memory navigation through the shared Header (burger menu below 1024px). " +
           "Layout in `site.module.css`: mobile-first, switching at 480 / 768 / 1024 / 1280. " +
           "The Map screen drives `AtlasMap` (the list under the map follows the zoom level); Home shows " +
-          "a read-only preview of it, and the recipe page slips the old postcard of the place beside the travel journal " +
-          "(`Photo`, held by a paperclip), with the `Waypoint` below. The Conversions screen sets the " +
+          "a read-only preview of it, and the recipe page stacks its travel journal and the `Waypoint`, then lays the " +
+          "old postcard of the place across its foot, after the stamp (`Photo`, taped at its top corners). The Conversions screen sets the " +
           "`UnitConverter` over the pantry, above a memo of six tables computed by `convert` — " +
           "French spoons and household measures, a spoon of each foodstuff in grams, the thermostat, " +
           "then American, British and Australian measures; " +

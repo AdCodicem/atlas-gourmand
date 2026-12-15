@@ -208,7 +208,7 @@ const phoBo: RecipePageStructure = {
   id: "pho-bo",
   family: { lang: "vi" },
   place: { lat: 21.03, lon: 105.85 },
-  postcard: { image: responsiveImage("photos/places/pho-bo.jpg", 1600, 1073) },
+  postcard: { image: responsiveImage("photos/places/pho-bo.jpg", 1600, 900) },
   baseServings: 4,
   /** The two slices of the phở, as a gauge draws them: a plate of the slice's face and thickness. */
   cuts: {

@@ -49,6 +49,8 @@ const PRIORITY = { fetchPriority: "high" } as const;
 
 /** How wide the dish's sketch is drawn (`.recipeSketch`: the column, at most 560 px). */
 const SKETCH_SIZES = "(max-width: 600px) 100vw, 560px";
+/** The postcard's width at most: below it, the page container's whole width. */
+const POSTCARD_WIDTH = 880;
 
 /**
  * « Une déclinaison de l'… » rather than « du … »: French elides the article before a vowel or a
@@ -75,8 +77,8 @@ export interface RecipePeeks {
 
 /**
  * A recipe's page: its tags, its title, its family, the dish's sketch, the travel journal (the
- * story, the postcard, the waypoint), the backpack (servings, ingredients, utensils), the steps,
- * and the stamp the cook earns at the foot. It reads its slice (`recipeData`) and nothing else of
+ * story, the waypoint), the backpack (servings, ingredients, utensils), the steps, the stamp the
+ * cook earns at the foot, then the postcard of the place across the page. It reads its slice (`recipeData`) and nothing else of
  * the content.
  *
  * What the site doesn't have yet comes from the app, through props and slots — the previews, the
@@ -331,32 +333,12 @@ export function Recipe({
           >
             {page.story.text}
           </StoryCard>
-          {/* The postcard of the place, brought back from the trip and slipped
-              beside the story: the mist it tells of, in print. The paperclip pinches
-              the outer corner, away from the dish's sketch above. */}
-          {page.postcard && (
-            <div className={s.recipePostcard}>
-              <Photo
-                image={page.postcard.image}
-                alt={page.postcard.alt}
-                postcard
-                postcardCaption={page.postcard.printed}
-                attach="paperclip"
-                attachAt="top-right"
-                tilt={2}
-                width={300}
-                caption={page.postcard.caption}
-                seed={card.id}
-              />
-            </div>
-          )}
           {/* The waypoint extends the story: you've just read where, the map
               shows it — and, where there is one, opens it full size. Its
               framing is the default one, which the site's loader picks the
               outlines for (`waypointOutlines`): a `frame` or a `ratio` given
               here goes there too, or a country goes missing. */}
           <Waypoint
-            className={s.recipeWaypoint}
             place={page.place.label}
             countryCode={card.countryCode}
             country={card.country}
@@ -493,6 +475,29 @@ export function Recipe({
           />
         </section>
       </div>
+
+      {/* The postcard of the place, brought back from the trip and taped across the foot of the
+          recipe, after the stamp: the place the story tells of, in print, wide. Outside the
+          grid — the side column is the taller of the two, and a block in its last row would pass
+          behind the backpack. Nearly straight, held by two kraft tapes on its top corners, as a
+          large print is; lazy, the dish's sketch staying the page's one priority picture. */}
+      {page.postcard && (
+        <div className={s.recipePostcard}>
+          <Photo
+            image={page.postcard.image}
+            alt={page.postcard.alt}
+            postcard
+            postcardCaption={page.postcard.printed}
+            attach="tape"
+            attachAt="corners"
+            attachFinish="kraft"
+            tilt={0.5}
+            width={POSTCARD_WIDTH}
+            caption={page.postcard.caption}
+            seed={card.id}
+          />
+        </div>
+      )}
 
       {/* The family again, at the foot of the recipe: a vignette per sister. */}
       {family.length > 1 && familyName && (
