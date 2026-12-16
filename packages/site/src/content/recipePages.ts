@@ -766,6 +766,18 @@ const paoDeQueijoRecheado: DeclinationStructure = {
 
 /* ===== Laab moo — the mother: pork, padaek and toasted rice ================== */
 
+/**
+ * The laab's utensils: the sticky rice basket, the mortar, the wok, the cleaver, the saucepan. A
+ * declination that rewrites a utensil's words restates them all (words aren't inherited).
+ */
+const LAAB_EQUIPMENT: EquipmentStructure[] = [
+  { id: "steamer", ref: "sticky-rice-steamer" },
+  { id: "krok", ref: "krok" },
+  { id: "wok" },
+  { id: "cleaver" },
+  { id: "saucepan" },
+];
+
 const laabMoo: RecipePageStructure = {
   id: "laab-moo",
   family: { lang: "lo-Latn" },
@@ -876,14 +888,14 @@ const laabMoo: RecipePageStructure = {
     },
     { id: "serve", cook: { uses: ["cabbage", "cucumber", "yardlong-bean", "culantro"] } },
   ],
-  equipment: [
-    { id: "steamer", ref: "sticky-rice-steamer" },
-    { id: "krok", ref: "krok" },
-    { id: "wok" },
-    { id: "cleaver" },
-    { id: "saucepan" },
+  equipment: LAAB_EQUIPMENT,
+  techniques: [
+    { id: "dry-toast" },
+    { id: "pound" },
+    { id: "hand-chop" },
+    { id: "slice-thin" },
+    { id: "mince" },
   ],
-  techniques: [{ id: "dry-toast" }, { id: "pound" }, { id: "slice-thin" }, { id: "mince" }],
   prepCuts: {},
 };
 
@@ -992,12 +1004,415 @@ const laabKai: DeclinationStructure = {
       },
     },
   ],
+  // Restated whole: a utensil's words aren't inherited, and the cleaver's speak of the chicken.
+  equipment: LAAB_EQUIPMENT,
   // Restated: the labels read the raw structure, not the inherited one.
   techniques: [
     { id: "dry-toast" },
     { id: "pound" },
     { id: "simmer" },
     { id: "skim" },
+    { id: "hand-chop" },
+    { id: "slice-thin" },
+    { id: "mince" },
+  ],
+};
+
+/* ===== Laab ped — duck, its skin rendered crisp ============================== */
+
+const laabPed: DeclinationStructure = {
+  id: "laab-ped",
+  mother: "laab-moo",
+  ingredients: [
+    {
+      patch: "meat",
+      set: {
+        lines: [
+          { replace: "pork", with: { ref: "duck", qty: 700, unit: "g" } },
+          { add: { ref: "garlic", qty: 4, unit: "clove" }, after: "duck" },
+          { remove: "pork-skin" },
+          {
+            replace: "pork-liver",
+            with: {
+              ref: "duck-giblets",
+              qty: 150,
+              unit: "g",
+              optional: true,
+              defaultIncluded: false,
+            },
+          },
+        ],
+      },
+    },
+    // The garlic goes into the duck's fat, before the mince: the fried garlic is gone.
+    { remove: "garlic" },
+    {
+      patch: "herbs",
+      set: { lines: [{ add: { ref: "makrut-lime-leaf", qty: 3 }, after: "mint" }] },
+    },
+  ],
+  steps: [
+    { remove: "skin" },
+    { remove: "liver" },
+    { remove: "garlic" },
+    {
+      add: { id: "duck-skin", cook: { timer: { seconds: 720 }, uses: ["duck"] } },
+      after: "khao-khua",
+    },
+    {
+      add: {
+        id: "giblets",
+        needs: ["duck-giblets"],
+        cook: { timer: { seconds: 180 }, uses: ["duck-giblets"] },
+      },
+      after: "duck-skin",
+    },
+    { patch: "chop", set: { cook: { uses: ["duck"] } } },
+    {
+      patch: "cook",
+      set: { cook: { timer: { seconds: 300 }, uses: ["duck", "meat:garlic", "meat:water"] } },
+    },
+    {
+      patch: "season",
+      set: {
+        cook: {
+          uses: ["padaek", "lime", "chili-flakes", "msg", "duck-giblets", "birds-eye-chili"],
+        },
+      },
+    },
+    {
+      patch: "herbs",
+      set: {
+        cook: {
+          uses: [
+            "herbs:shallot",
+            "scallion",
+            "cilantro",
+            "mint",
+            "makrut-lime-leaf",
+            "banana-flower",
+          ],
+        },
+      },
+    },
+  ],
+  // Restated whole: the cleaver's words speak of the duck; the saucepan only blanches the giblets.
+  equipment: [
+    { id: "steamer", ref: "sticky-rice-steamer" },
+    { id: "krok", ref: "krok" },
+    { id: "wok" },
+    { id: "cleaver" },
+    { id: "saucepan", needs: ["duck-giblets"] },
+  ],
+  // Restated: the labels read the raw structure, not the inherited one.
+  techniques: [
+    { id: "dry-toast" },
+    { id: "pound" },
+    { id: "blanch", needs: ["duck-giblets"] },
+    { id: "hand-chop" },
+    { id: "slice-thin" },
+    { id: "mince" },
+  ],
+};
+
+/* ===== Laab pa — freshwater fish, cooked, with a grilled paste ================ */
+
+const laabPa: DeclinationStructure = {
+  id: "laab-pa",
+  mother: "laab-moo",
+  place: { lat: 20.9467, lon: 101.405 },
+  postcard: null,
+  ingredients: [
+    {
+      patch: "khao-khua",
+      set: { lines: [{ patch: "sticky-rice", set: { qty: 2.5 } }] },
+    },
+    {
+      add: {
+        id: "broth",
+        items: [
+          { ref: "fish-bones", qty: 300, unit: "g", optional: true },
+          { ref: "water", qty: 500, unit: "ml" },
+          { ref: "lemongrass", qty: 1, unit: "stem" },
+          { ref: "makrut-lime-leaf", qty: 3 },
+        ],
+      },
+      before: "meat",
+    },
+    {
+      add: {
+        id: "paste",
+        items: [
+          { ref: "galangal", qty: 3, unit: "slice" },
+          { ref: "shallot", qty: 4 },
+          { ref: "garlic", qty: 6, unit: "clove" },
+          {
+            ref: "thai-eggplant",
+            qty: 4,
+            alternatives: [{ ref: "eggplant", qty: 120, unit: "g", sense: "fallback" }],
+          },
+        ],
+      },
+      before: "meat",
+    },
+    {
+      patch: "meat",
+      set: {
+        lines: [
+          {
+            replace: "pork",
+            with: {
+              ref: "tilapia",
+              qty: 500,
+              unit: "g",
+              alternatives: [{ ref: "pike-perch", qty: 500, unit: "g", sense: "fallback" }],
+            },
+          },
+          { remove: "water" },
+          { remove: "pork-skin" },
+          { remove: "pork-liver" },
+        ],
+      },
+    },
+    {
+      patch: "seasoning",
+      set: {
+        lines: [
+          // The soy sauce leaves: in a fish laab, it wouldn't make the dish fish-free.
+          {
+            patch: "padaek",
+            set: { alternatives: [{ ref: "fish-sauce", qty: 2, unit: "tbsp", sense: "choice" }] },
+          },
+          // Luang Namtha's laab takes no lime: one click puts it back.
+          { patch: "lime", set: { defaultIncluded: false } },
+          { remove: "chili-flakes" },
+          { remove: "msg" },
+        ],
+      },
+    },
+    {
+      patch: "herbs",
+      set: {
+        lines: [
+          { remove: "shallot" },
+          { remove: "banana-flower" },
+          {
+            add: { ref: "vietnamese-coriander", qty: 0.5, unit: "bunch", optional: true },
+            after: "mint",
+          },
+        ],
+      },
+    },
+  ],
+  steps: [
+    { remove: "skin" },
+    { remove: "liver" },
+    {
+      add: {
+        id: "broth",
+        cook: {
+          timer: { seconds: 900 },
+          uses: ["fish-bones", "broth:water", "lemongrass", "makrut-lime-leaf"],
+        },
+      },
+      after: "khao-khua",
+    },
+    {
+      add: {
+        id: "paste",
+        cook: {
+          timer: { seconds: 600 },
+          uses: ["galangal", "paste:shallot", "paste:garlic", "thai-eggplant"],
+        },
+      },
+      after: "broth",
+    },
+    { patch: "chop", set: { cook: { uses: ["tilapia"] } } },
+    { patch: "cook", set: { cook: { timer: { seconds: 360 }, uses: ["tilapia"] } } },
+    { patch: "season", set: { cook: { uses: ["padaek", "lime", "birds-eye-chili"] } } },
+    {
+      patch: "herbs",
+      set: { cook: { uses: ["scallion", "cilantro", "mint", "vietnamese-coriander"] } },
+    },
+  ],
+  // Restated whole: the cleaver's words speak of the fish.
+  equipment: LAAB_EQUIPMENT,
+  // Restated: the labels read the raw structure, not the inherited one.
+  techniques: [
+    { id: "dry-toast" },
+    { id: "pound" },
+    { id: "simmer" },
+    { id: "skim" },
+    { id: "hand-chop" },
+    { id: "slice-thin" },
+    { id: "mince" },
+  ],
+};
+
+/* ===== Laab tao hu — fried tofu, vegan ======================================== */
+
+const laabTaoHu: DeclinationStructure = {
+  id: "laab-tao-hu",
+  mother: "laab-moo",
+  place: { lat: 19.8947, lon: 102.1416 },
+  ingredients: [
+    {
+      patch: "meat",
+      set: {
+        lines: [
+          { replace: "pork", with: { ref: "tofu", qty: 500, unit: "g" } },
+          { add: { ref: "neutral-oil", qty: 120, unit: "ml" }, after: "tofu" },
+          { patch: "water", set: { qty: 120, unit: "ml" } },
+          { remove: "pork-skin" },
+          { remove: "pork-liver" },
+        ],
+      },
+    },
+    // The soy sauce salts it, without an alternative: the declination is vegan.
+    {
+      patch: "seasoning",
+      set: { lines: [{ replace: "padaek", with: { ref: "soy-sauce", qty: 3, unit: "tbsp" } }] },
+    },
+    // The garlic goes into the juice, in the tofu's oil: in from the start.
+    {
+      patch: "garlic",
+      set: {
+        defaultIncluded: true,
+        lines: [{ patch: "garlic", set: { qty: 2 } }, { remove: "neutral-oil" }],
+      },
+    },
+    // Its words only: the note speaks of the tofu.
+    { patch: "herbs", set: {} },
+  ],
+  steps: [
+    { remove: "skin" },
+    { remove: "liver" },
+    { remove: "garlic" },
+    { remove: "cook" },
+    {
+      add: { id: "fry", cook: { timer: { seconds: 300 }, uses: ["tofu", "neutral-oil"] } },
+      before: "chop",
+    },
+    { patch: "chop", set: { cook: { uses: ["tofu"] } } },
+    {
+      add: {
+        id: "juice",
+        cook: { timer: { seconds: 120 }, uses: ["garlic:garlic", "meat:water", "soy-sauce"] },
+      },
+      after: "chop",
+    },
+    {
+      patch: "season",
+      set: { cook: { uses: ["soy-sauce", "lime", "chili-flakes", "msg", "birds-eye-chili"] } },
+    },
+    // Its words only: the garlic isn't scattered on it any more.
+    { patch: "herbs", set: {} },
+  ],
+  // Restated whole: the cleaver's words speak of the tofu; no saucepan.
+  equipment: [
+    { id: "steamer", ref: "sticky-rice-steamer" },
+    { id: "krok", ref: "krok" },
+    { id: "wok" },
+    { id: "cleaver" },
+  ],
+  // Restated: the labels read the raw structure, not the inherited one.
+  techniques: [
+    { id: "dry-toast" },
+    { id: "pound" },
+    { id: "hand-chop" },
+    { id: "slice-thin" },
+    { id: "mince" },
+  ],
+};
+
+/* ===== Laab ngua — beef, raw by default, cooked at a click ==================== */
+
+const laabNgua: DeclinationStructure = {
+  id: "laab-ngua",
+  mother: "laab-moo",
+  place: { lat: 21.0072, lon: 101.4076 },
+  postcard: null,
+  ingredients: [
+    {
+      patch: "meat",
+      set: {
+        lines: [
+          { replace: "pork", with: { ref: "beef", qty: 500, unit: "g" } },
+          // Raw by default, the laab dip: the water put back cooks it — the cooking step needs it.
+          { patch: "water", set: { optional: true, defaultIncluded: false } },
+          {
+            replace: "pork-skin",
+            with: {
+              ref: "beef-tripe",
+              qty: 150,
+              unit: "g",
+              optional: true,
+              defaultIncluded: false,
+            },
+          },
+          {
+            replace: "pork-liver",
+            with: {
+              ref: "beef-liver",
+              qty: 150,
+              unit: "g",
+              optional: true,
+              defaultIncluded: false,
+            },
+          },
+        ],
+      },
+    },
+    // Its words only: the note speaks of meat just warm.
+    { patch: "herbs", set: {} },
+  ],
+  steps: [
+    {
+      replace: "skin",
+      with: {
+        id: "tripe",
+        needs: ["beef-tripe"],
+        cook: { timer: { seconds: 300 }, uses: ["beef-tripe"] },
+      },
+    },
+    {
+      patch: "liver",
+      set: { needs: ["beef-liver"], cook: { timer: { seconds: 60 }, uses: ["beef-liver"] } },
+    },
+    { patch: "chop", set: { cook: { uses: ["beef"] } } },
+    {
+      patch: "cook",
+      set: {
+        needs: ["meat:water"],
+        cook: { timer: { seconds: 300 }, uses: ["beef", "meat:water"] },
+      },
+    },
+    {
+      patch: "season",
+      set: {
+        cook: {
+          uses: [
+            "padaek",
+            "lime",
+            "chili-flakes",
+            "msg",
+            "beef-tripe",
+            "beef-liver",
+            "birds-eye-chili",
+          ],
+        },
+      },
+    },
+    // Its words only: raw, it is served at once.
+    { patch: "serve", set: {} },
+  ],
+  // Restated whole: the cleaver's words speak of the beef.
+  equipment: LAAB_EQUIPMENT,
+  // Restated: the labels read the raw structure, not the inherited one.
+  techniques: [
+    { id: "dry-toast" },
+    { id: "pound" },
+    { id: "hand-chop" },
     { id: "slice-thin" },
     { id: "mince" },
   ],
@@ -1014,6 +1429,10 @@ export const recipePageStructures: RecipePageStructures = {
   "pao-de-queijo-recheado": paoDeQueijoRecheado,
   "laab-moo": laabMoo,
   "laab-kai": laabKai,
+  "laab-ped": laabPed,
+  "laab-pa": laabPa,
+  "laab-tao-hu": laabTaoHu,
+  "laab-ngua": laabNgua,
 };
 
 /* ===== The pages in a language ============================================== */

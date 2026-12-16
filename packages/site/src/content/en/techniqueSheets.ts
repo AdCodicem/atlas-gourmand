@@ -204,6 +204,13 @@ export const techniqueSheets: {
       which: "where you mince",
       recipes: {
         "laab-moo": { role: "The mint and the cilantro, minced at the last moment." },
+        "laab-kai": { role: "The mint and the cilantro, minced just before serving." },
+        "laab-ped": {
+          role: "The mint, the cilantro and the makrut lime leaves, minced at the last moment.",
+        },
+        "laab-pa": { role: "The mint and the cilantro, minced over the cooled fish." },
+        "laab-tao-hu": { role: "The mint and the cilantro, minced at the last moment." },
+        "laab-ngua": { role: "The mint and the cilantro, minced just before serving." },
         moussaka: { role: "The onion of the meat sauce, in tiny dice." },
       },
     },
@@ -213,7 +220,7 @@ export const techniqueSheets: {
       lede: "Thin slices, all the same thickness: the most common cut, and the least forgiving.",
       peek: { tool: "a paring knife, a mandoline", measure: "2–3 mm slices" },
       sketch: {
-        alt: "Quick pen sketch with a watercolor wash: on a board, the left hand curled into a claw holds scallions while the right slices them, the blade against the knuckles; green rings fall in front, a whole scallion waits at the top. Handwritten notes: claw grip; 2 to 3 mm. Hà Nội, 2026.",
+        alt: "Quick pen sketch with a watercolor wash: on a board, the left hand curled into a claw holds scallions while the right slices them, the blade against the knuckles; green rings fall in front, a whole scallion waits at the top. Handwritten notes: claw grip; 2 to 3 mm.",
       },
       names: [
         { where: "Japan", gloss: "the thin cut" },
@@ -239,6 +246,11 @@ export const techniqueSheets: {
         "pho-bo": { role: "The scallions, sliced on the bias, over the broth." },
         ceviche: { role: "The red onion, in very thin slivers." },
         "laab-moo": { role: "The shallots, thinly sliced." },
+        "laab-kai": { role: "The shallots, thinly sliced, with the herbs." },
+        "laab-ped": { role: "The shallots, thinly sliced." },
+        "laab-pa": { role: "The scallions, sliced at the last moment." },
+        "laab-tao-hu": { role: "The shallots, thinly sliced." },
+        "laab-ngua": { role: "The shallots, thinly sliced." },
       },
     },
     "slice-against-grain": {
@@ -277,6 +289,51 @@ export const techniqueSheets: {
         "pho-bo": {
           role: "The raw beef shank of the bò tái, seared by the broth in the bowl.",
         },
+      },
+    },
+    "hand-chop": {
+      name: "Chopping by hand",
+      sub: "raw meat or fish, with a cleaver",
+      lede: "Chopping raw meat or fish with a cleaver, folding it back over itself again and again: it stays coarse and airy, which a grinder can’t give you.",
+      peek: { tool: "a cleaver and a wooden block", measure: "5–10 min, coarse and airy" },
+      sketch: {
+        alt: "Quick pen sketch with a watercolor wash: on a round wooden block, two hands chop in rhythm, a cleaver in each, a pile of coarsely chopped meat; a curved arrow shows the mince folded over with the flat of the blade and the block’s quarter turn. Handwritten notes: fold, turn a quarter; coarse and airy.",
+      },
+      names: [
+        { where: "Laos", gloss: "chopping into small pieces, mostly meat" },
+        { where: "Thailand", gloss: "striking with the blade, in quick, repeated blows" },
+        { where: "Vietnam" },
+      ],
+      steps: [
+        "Cut the meat or fish into strips, or into cubes smaller than 1 cm.",
+        "Lay them on a wooden block and chop with a sharp cleaver, from one side of the pile to the other.",
+        "With the flat of the blade, fold the mince back over itself, give the block a quarter turn, and chop again.",
+        "Keep going until it’s coarse and airy: you can feel it under the blade, and hear it. Allow 5 to 10 minutes.",
+        "If there’s a lot, chop it in several small batches: it goes faster.",
+      ],
+      trap: "Running the food processor nonstop: the meat turns to mush. If you have to use one, pulse it, and stop at a coarse mince.",
+      tools: [
+        { name: "Cleaver", note: "heavy and sharp; failing that, a large knife" },
+        { name: "Wooden chopping block", note: "in Laos, set on the floor" },
+      ],
+      record: {
+        measure: "5–10 min, coarse and airy",
+        tool: "cleaver, wooden block",
+      },
+      note: {
+        title: "Down at floor level",
+        text: "In Laos, the chopping board, the khiang, often has legs and sits on the floor: the cook chops sitting on a low stool, or on the bottom step of the doorway. For celebrations, the men help cut and chop the meat for the laab.",
+      },
+      which: "where you chop by hand",
+      recipes: {
+        "laab-moo": {
+          role: "The pork, in strips then under the cleaver, to a coarse, airy mince.",
+        },
+        "laab-kai": { role: "The chicken, chopped the same way." },
+        "laab-ped": { role: "The breast meat; its skin is rendered separately." },
+        "laab-pa": { role: "The fish fillets, folded back over themselves again and again." },
+        "laab-tao-hu": { role: "The fried tofu, chopped coarse, never to a paste." },
+        "laab-ngua": { role: "The beef, chopped with a cleaver, to eat raw or cooked." },
       },
     },
 
@@ -325,6 +382,12 @@ export const techniqueSheets: {
         "laab-kai": {
           role: "The galangal, shallot, garlic, eggplants and chile, dry-toasted for the kheuang lap.",
         },
+        "laab-ped": { role: "The sticky rice, dry-toasted for the khao khua." },
+        "laab-pa": {
+          role: "The galangal, shallot, garlic and eggplants, charred for the paste, and the rice for the khao khua.",
+        },
+        "laab-tao-hu": { role: "The sticky rice, dry-toasted then pounded: the khao khua." },
+        "laab-ngua": { role: "The sticky rice, dry-toasted then pounded: the khao khua." },
         "mole-poblano": {
           role: "The dried chiles and the seeds, toasted before being ground.",
         },
@@ -358,6 +421,10 @@ export const techniqueSheets: {
           role: "The lamb, over a very low heat, until it falls apart at the touch of a fork.",
         },
         "mole-poblano": { role: "The turkey, gently simmered in the sauce." },
+        "laab-kai": { role: "The carcass, twenty minutes, for the laab’s broth." },
+        "laab-pa": {
+          role: "The fish skin, with the lemongrass and the makrut lime leaves, fifteen minutes.",
+        },
       },
     },
     skim: {
@@ -393,7 +460,11 @@ export const techniqueSheets: {
         text: "A Hanoi phở is judged first by its broth, which must stay clear. Hence the scum taken off from the first boil, then a simmer, never a boil, which would stir the fat back in.",
       },
       which: "where you skim",
-      recipes: { "pho-bo": { role: "A phở broth is judged by its clarity." } },
+      recipes: {
+        "pho-bo": { role: "A phở broth is judged by its clarity." },
+        "laab-kai": { role: "The carcass broth, skimmed as it simmers." },
+        "laab-pa": { role: "The fish-skin broth, skimmed as it simmers." },
+      },
     },
     blanch: {
       name: "Blanching",
@@ -526,7 +597,7 @@ export const techniqueSheets: {
         measure: "the liquid at a rolling boil, poured all at once",
       },
       sketch: {
-        alt: "Quick pen sketch with a watercolor wash, in two steps: 1, a hand pours the steaming milk from a small saucepan onto the starch in a bowl; 2, a wooden spoon stirs the lumpy dough round. Handwritten note: all at once, never in a thin stream. Belo Horizonte.",
+        alt: "Quick pen sketch with a watercolor wash, in two steps: 1, a hand pours the steaming milk from a small saucepan onto the starch in a bowl; 2, a wooden spoon stirs the lumpy dough round. Handwritten note: all at once, never in a thin stream.",
       },
       names: [
         { where: "Brazil", gloss: "scalding the polvilho" },
@@ -603,6 +674,12 @@ export const techniqueSheets: {
         "som-tam": { role: "The pestle bruises the papaya and the dressing together." },
         "laab-moo": { role: "The toasted sticky rice, pounded to a coarse powder." },
         "laab-kai": { role: "The grilled paste, pounded in the mortar: the kheuang lap." },
+        "laab-ped": { role: "The toasted sticky rice, pounded to a coarse powder." },
+        "laab-pa": {
+          role: "The charred aromatics, pounded to a black paste with the eggplant skins.",
+        },
+        "laab-tao-hu": { role: "The toasted sticky rice, pounded to a coarse powder." },
+        "laab-ngua": { role: "The toasted sticky rice, pounded to a coarse powder." },
         "mole-poblano": { role: "The chiles and the spices, ground before cooking." },
       },
     },

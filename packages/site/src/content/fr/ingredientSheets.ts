@@ -71,6 +71,11 @@ export const ingredientSheets = {
       "pho-bo": "Une herbe parmi d'autres sur le plateau, à la mode du Sud.",
       "laab-moo":
         "Ses feuilles, sur l'assiette d'herbes et de légumes crus qui accompagne le laab.",
+      "laab-kai": "Sur l'assiette de légumes crus qui l'accompagne, comme au laab de porc.",
+      "laab-ped": "Ses feuilles, sur l'assiette crue servie avec le canard.",
+      "laab-pa": "Sur l'assiette d'herbes et de légumes crus, avec le poisson.",
+      "laab-tao-hu": "Ses feuilles, sur l'assiette crue servie à côté.",
+      "laab-ngua": "Sur l'assiette d'herbes et de légumes crus, à côté du bœuf.",
     },
   },
   "thai-basil": {
@@ -179,6 +184,11 @@ export const ingredientSheets = {
     recipes: {
       ceviche: "Ciselée sur le poisson juste avant de servir.",
       "laab-moo": "Avec la menthe et la ciboule, l'une des herbes du laab.",
+      "laab-kai": "Avec la menthe, la ciboule et le combava, sur le poulet.",
+      "laab-ped": "Avec la menthe, la ciboule et le combava, sur le canard.",
+      "laab-pa": "Avec la menthe et la ciboule, sur le poisson tiédi.",
+      "laab-tao-hu": "Avec la menthe et la ciboule, sur le tofu frit.",
+      "laab-ngua": "Avec la menthe et la ciboule, sur le bœuf haché.",
       "pho-bo": "Hachée sur le bol avec la ciboule, au dernier moment.",
     },
   },
@@ -233,6 +243,11 @@ export const ingredientSheets = {
     recipes: {
       "pho-bo": "Émincée sur le bol, les blancs servis blanchis à part.",
       "laab-moo": "En rondelles dans le laab, avec la menthe et la coriandre.",
+      "laab-kai": "En rondelles, avec les autres herbes, au dernier moment.",
+      "laab-ped": "En rondelles, avec la menthe, la coriandre et le combava.",
+      "laab-pa": "Émincée, sur le poisson, au dernier moment.",
+      "laab-tao-hu": "En rondelles dans le laab de tofu, avec les herbes.",
+      "laab-ngua": "En rondelles, mêlée au bœuf avec les herbes.",
     },
   },
   "star-anise": {
@@ -449,6 +464,10 @@ export const ingredientSheets = {
       "som-tam": "Pilé avec le citron vert et le sucre de palme, il sale la salade.",
       "pho-bo": "Le dernier assaisonnement du bouillon.",
       "laab-moo": "Au choix, à la place du padaek : plus net, moins profond.",
+      "laab-kai": "Au choix, à la place du padaek, comme au laab de porc.",
+      "laab-ped": "Au choix, à la place du padaek : plus net.",
+      "laab-pa": "Au choix, à la place du padaek, pour saler le poisson.",
+      "laab-ngua": "Au choix, à la place du padaek : plus net, moins profond.",
     },
   },
   "sour-cassava-starch": {
@@ -505,6 +524,136 @@ export const ingredientSheets = {
     },
     recipes: {
       "pao-de-queijo": "L'idéal à la place de la fécule simple : plus de croûte, une mie qui file.",
+    },
+  },
+  padaek: {
+    name: "Padaek",
+    of: "du padaek",
+    lede: "Le poisson fermenté du Laos : du poisson d'eau douce, du sel et du son de riz, tassés en jarre six mois ou plus. Il sale le laab et lui donne sa profondeur.",
+    peek: {
+      substitute: "le nuoc-mâm, plus net",
+      where: "épiceries asiatiques, en bocal, cuit",
+    },
+    making:
+      "De petits poissons d'eau douce — carpes de vase, gouramis —, ou des morceaux de plus gros, écaillés et vidés, sont salés, puis mêlés de son ou de balle de riz. On tasse le tout dans une jarre, sous une pierre bouillie, et on la ferme : il fermente au moins six mois, un an de préférence. Trois parts de poisson pour une de sel et une de son, près de 20 % de sel : c'est ce qui le garde sans froid. Dans la plaine centrale de la Thaïlande, le riz grillé remplace le son : le pla ra y est plus mou, d'un jaune soutenu.",
+    names: [
+      { where: "Laos" },
+      { where: "Thaïlande" },
+      { where: "Isan" },
+      { where: "Cambodge", gloss: "« la pâte de poisson khmère »" },
+    ],
+    areas: {
+      origin: "Padaek et pla ra : Laos et Isan",
+      "pla-ra": "Pla ra : nord et centre de la Thaïlande",
+      prahok: "Son cousin, le prahok : Cambodge",
+    },
+    taste:
+      "Très odorant, salé, profond. Dosé juste, il transforme le plat et lui donne une profondeur que le nuoc-mâm ne remplace pas.",
+    uses: "Au Laos, il sale le laab, les soupes de pousses de bambou, la sauce des nouilles qu'on roule dans une feuille de salade, et le tam mak hung, la salade de papaye verte, dont l'odeur se sent d'une pièce à l'autre. Si tu utilises les morceaux de poisson, rince d'abord le son. En Isan, on verse son jus, le nam pla ra, dans le som tam.",
+    substitute:
+      "Le [[fish-sauce|nuoc-mâm]], plus net : le salé reste, la profondeur change. À défaut, une pâte d'anchois, sans vinaigre.",
+    season:
+      "Toute l'année en bocal. Au Laos, on le fait en saison sèche, vers avril, quand il risque moins de se gâter.",
+    choose:
+      "Achète-le cuit, et d'une marque d'origine connue : le poisson d'eau douce cru peut porter la douve du foie, un parasite lié au cancer des voies biliaires. Sur une étiquette thaïe, le jus cuit se lit น้ำปลาร้าต้มสุก, « jus de pla ra bouilli ». S'il ne dit pas qu'il est cuit, fais-le bouillir 5 min avant de t'en servir : le laab l'ajoute hors du feu.",
+    keep: "Bocal bien fermé : son odeur porte loin. Salé à près de 20 %, il se garde sans froid ; au Laos, deux ans dans sa jarre.",
+    drawing: {
+      alt: "Planche lithographiée de six poissons d'eau douce d'Indochine, de profil, à l'encre noire sur papier crème, numérotés de 1 à 6 ; parmi eux une carpe de vase, « Cirrhina Jullieni » (2), et un gourami, « Trichopus parvipinnis » (3) ; celui-ci et le 5 sont seulement esquissés au trait. En tête, « Nouvelles Archives du Muséum, 2e Série » et « Mémoires, T. IV, Pl. 6 » ; en pied, la légende « 1. Dangila lineata — 2. Cirrhina Jullieni — 3. Trichopus parvipinnis — 4. Luciosoma Harmandi — 5. Barbus deauratus — 6. Bola Harmandi ».",
+      credit:
+        "H.-E. Sauvage, Nouvelles archives du Muséum d'histoire naturelle, 2e série, t. IV, pl. 6 (1881) — Biodiversity Heritage Library (domaine public)",
+    },
+    buy: {
+      where:
+        "Épiceries asiatiques, près des sauces de poisson : en bocal avec ses morceaux de poisson, sous le nom lao padaek ou thaï pla ra, ou en bouteille, le jus seul.",
+      offers: [
+        {
+          product: "Nam pla ra cuit, bouteille de 400 ml",
+          details: "Livraison en Île-de-France sous 24 h",
+          note: "le jus, pour le laab",
+        },
+        {
+          product: "Padaek cuit, morceaux de poisson, bocal de 450 g",
+          details: "Livraison en Île-de-France sous 24 h",
+        },
+        {
+          product: "Padaek de poisson d'eau douce, bocal de 250 g",
+          details: "Expédition sous 48 h",
+          note: "à faire bouillir 5 min avant usage",
+        },
+      ],
+    },
+    recipes: {
+      "laab-moo": "Le sel et la profondeur du laab, ajouté hors du feu.",
+      "laab-kai": "Ajouté avec le kheuang lap et le bouillon, il sale le hachis de poulet.",
+      "laab-ped": "Le sel du laab de canard, ajouté hors du feu.",
+      "laab-pa": "Du poisson fermenté pour saler le poisson frais, avec un peu de bouillon.",
+      "laab-ngua": "Mêlé au bœuf haché, cru ou cuit : le sel et la profondeur du laab.",
+    },
+  },
+  "banana-flower": {
+    name: "Fleur de bananier",
+    of: "de la fleur de bananier",
+    familyLabel: "Musacées",
+    lede: "Le bourgeon mâle qui pend au bout du régime de bananes. Au Laos, on l'émince cru dans le laab ; il faut le tailler dans l'eau citronnée, car il noircit à l'air.",
+    peek: {
+      substitute: "du chou, émincé très fin",
+      where: "épiceries asiatiques, fraîche, surgelée ou en saumure",
+    },
+    botany: {
+      habit:
+        "Une herbe géante, la plus grande des plantes herbacées à fleurs : son tronc, souvent haut de 5 m, n'est qu'un faux-tronc, fait des gaines de ses feuilles serrées les unes dans les autres, et tout part d'une souche souterraine. Chaque faux-tronc ne donne qu'une inflorescence, puis meurt ; les rejets nés à son pied prennent la suite.",
+      part: "Le bourgeon mâle, au bout du régime : de grandes bractées serrées comme un bouton de lotus, pourpres dehors, crème dedans, chacune abritant une rangée de petites fleurs. Les fleurs femelles, plus haut, ont donné les bananes.",
+    },
+    names: [
+      { where: "Laos" },
+      { where: "Thaïlande" },
+      { where: "Viêt Nam", gloss: "« fleur de bananier »" },
+      { where: "Philippines", gloss: "« cœur de bananier »" },
+      { where: "Tamil Nadu", gloss: "« fleur de bananier »" },
+      { where: "Bengale" },
+    ],
+    areas: {
+      origin: "Premières cultures : Nouvelle-Guinée",
+      eaten: "Fleur mangée : Asie du Sud-Est",
+      "south-asia": "Mangée aussi : Inde du Sud, Sri Lanka, Bengale",
+    },
+    taste:
+      "Crue, elle est astringente ; cuite, elle devient tendre et un peu sucrée. On la compare souvent à l'artichaut, pour sa pointe d'amertume.",
+    uses: "Au Laos, émincée crue dans le laab et les sa du Nord, effilochée à la main dans les soupes et les ragoûts. En Thaïlande, crue avec les nam phrik, en salade ou en beignets ; au Viêt Nam, en salade avec le bún riêu ; aux Philippines, dans le kare-kare ; en Inde du Sud, en beignets, les vazhaipoo vadai. Pour la tailler : ôte les bractées dures jusqu'au cœur couleur crème, puis émince-la finement depuis la pointe, directement dans un bol d'eau froide additionnée de jus de citron vert ou d'un peu de sel. Égoutte-la et presse-la au moment de servir.",
+    substitute: "Du chou blanc ou rouge, émincé très fin.",
+    season:
+      "Toute l'année en épicerie. En Thaïlande, elle se fait rare par moments, surtout en saison chaude.",
+    choose:
+      "Une fleur ferme et lourde, ses bractées pourpres couvertes d'une fine pruine. Au Laos, on préfère la longue fleur verte, qui ne noircit pas à la coupe, à la pourpre, moins chère, qui noircit très vite.",
+    keep: "Entière et au frais, jusqu'au dernier moment : une fois coupée, elle noircit vite. Émincée, elle attend dans son eau citronnée.",
+    note: {
+      title: "Le nom",
+      text: "En lao, ປີ (pī) nomme la fleur du bananier, mais aussi la flèche qui coiffe un stupa, et l'année.",
+    },
+    drawing: {
+      alt: "Chromolithographie du bananier plantain : un régime de bananes jaunes tachetées de brun, en plusieurs mains, sur sa hampe verte coupée net en haut ; autour, des détails numérotés de 1 à 7 (fleurs, étamines, fruit en coupe) ; légende « Musa paradisiaca L. », en pied « Peint d'après nature par Mme Berthe Hoola van Nooten, à Batavia », « Chromolith. par P. Depannemaeker, à Ledeberg-lez-Gand (Belgique) » et « Librairie C. Muquardt, éditeur, Bruxelles ».",
+      credit:
+        "Berthe Hoola van Nooten, Fleurs, fruits et feuillages choisis de l'île de Java, vers 1885 — Wellcome Collection (domaine public)",
+    },
+    buy: {
+      where:
+        "Épiceries asiatiques et tropicales : entière au rayon des légumes frais, ou émincée, surgelée ou en saumure.",
+      offers: [
+        { product: "Fleur entière, 400 à 600 g", details: "Livraison en Île-de-France sous 24 h" },
+        { product: "Fleur émincée, surgelée, sachet de 500 g", details: "Retrait en boutique" },
+        {
+          product: "Fleur en saumure, bocal de 540 g",
+          details: "Livraison en Île-de-France sous 24 h",
+          note: "à rincer avant",
+        },
+      ],
+    },
+    recipes: {
+      "laab-moo": "Crue, émincée fine, ajoutée avec les herbes : une marque du Nord.",
+      "laab-kai": "De même, crue, avec les herbes, au dernier moment.",
+      "laab-ped": "Crue, avec les herbes et le combava, au dernier moment.",
+      "laab-tao-hu": "Crue, émincée fine, avec les herbes, comme au laab de porc.",
+      "laab-ngua": "Crue, émincée fine, mêlée au bœuf avec les herbes.",
     },
   },
 } satisfies IngredientSheetTexts;

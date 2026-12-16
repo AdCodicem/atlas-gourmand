@@ -43,7 +43,7 @@ export const utensilSheets = {
       materials: "bambou tressé, aluminium",
     },
     sketch: {
-      alt: "Croquis annoté du huad posé dans le col de sa marmite. Notes manuscrites : un linge humide ; huad : bambou tressé serré ; col étroit : le cône s'y cale ; mo nueng : aluminium ; eau : 5 cm, jamais au contact du riz ; hauteur ≈ 28 cm. Marché Phosy, Luang Prabang, novembre 2024.",
+      alt: "Croquis annoté du huad posé dans le col de sa marmite. Notes manuscrites : un linge humide ; huad : bambou tressé serré ; col étroit : le cône s'y cale ; mo nueng : aluminium ; eau : 5 cm, jamais au contact du riz ; hauteur ≈ 28 cm.",
     },
     buy: {
       where: "Épiceries asiatiques, au rayon ustensiles, souvent en kit avec la marmite.",
@@ -57,7 +57,14 @@ export const utensilSheets = {
         { product: "Tip khao, panier de service à couvercle", details: "Expédié sous 48 h" },
       ],
     },
-    recipes: { "laab-moo": { role: "Le riz gluant qui l'accompagne, pris à la main." } },
+    recipes: {
+      "laab-moo": { role: "Le riz gluant qui l'accompagne, pris à la main." },
+      "laab-kai": { role: "Le riz gluant servi avec, pris à la main lui aussi." },
+      "laab-ped": { role: "Le riz gluant du laab de canard, pris à la main." },
+      "laab-pa": { role: "Le riz gluant qui l'accompagne, cuit à la vapeur." },
+      "laab-tao-hu": { role: "Le riz gluant qui l'accompagne, roulé en boulettes." },
+      "laab-ngua": { role: "Le riz gluant servi à côté, pour pincer le bœuf." },
+    },
   },
   molcajete: {
     name: "Molcajete",
@@ -99,7 +106,7 @@ export const utensilSheets = {
       materials: "basalte noir taillé d'un bloc",
     },
     sketch: {
-      alt: "Croquis annoté du molcajete et de son pilon posé sur le bord. Notes manuscrites : tejolote ; basalte poreux, d'un seul bloc ; trois pieds ; culotté au riz, avant le premier usage ; Ø ≈ 20 cm. Marché de Cholula, Puebla.",
+      alt: "Croquis annoté du molcajete et de son pilon posé sur le bord. Notes manuscrites : tejolote ; basalte poreux, d'un seul bloc ; trois pieds ; culotté au riz, avant le premier usage ; Ø ≈ 20 cm.",
     },
     buy: {
       where:
@@ -218,7 +225,7 @@ export const utensilSheets = {
       materials: "terre cuite brute, pilon en bois",
     },
     sketch: {
-      alt: "Croquis rapide à la plume rehaussé de lavis : le krok, mortier de terre cuite sur son pied, le pilon en bois et une cuillère dressés dedans sur de la papaye râpée et un piment. Notes manuscrites : pilon en bois dur ; meurtrir, pas broyer ; terre cuite brute ; Ø ≈ 25 cm. Khon Kaen, nov. 2024.",
+      alt: "Croquis rapide à la plume rehaussé de lavis : le krok, mortier de terre cuite sur son pied, le pilon en bois et une cuillère dressés dedans sur de la papaye râpée et un piment. Notes manuscrites : pilon en bois dur ; meurtrir, pas broyer ; terre cuite brute ; Ø ≈ 25 cm.",
     },
     buy: {
       where:
@@ -234,7 +241,15 @@ export const utensilSheets = {
         },
       ],
     },
-    recipes: { "som-tam": { role: "Pour piler la papaye sans la réduire en purée." } },
+    recipes: {
+      "som-tam": { role: "Pour piler la papaye sans la réduire en purée." },
+      "laab-moo": { role: "Pour piler le riz gluant grillé en poudre grossière : le khao khua." },
+      "laab-kai": { role: "Pour piler le kheuang lap, la pâte grillée de Luang Prabang." },
+      "laab-ped": { role: "Pour piler le khao khua." },
+      "laab-pa": { role: "Pour piler la pâte d'ail, d'échalotes et d'aubergines noircies." },
+      "laab-tao-hu": { role: "Pour piler le riz gluant grillé : le khao khua." },
+      "laab-ngua": { role: "Pour piler le khao khua, en poudre grossière." },
+    },
   },
   couscoussier: {
     name: "Couscoussier",

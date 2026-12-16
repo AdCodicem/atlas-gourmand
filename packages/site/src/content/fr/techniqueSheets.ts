@@ -210,6 +210,11 @@ export const techniqueSheets = {
       which: "où l'on cisèle",
       recipes: {
         "laab-moo": { role: "La menthe et la coriandre, ciselées au dernier moment." },
+        "laab-kai": { role: "La menthe et la coriandre, ciselées juste avant de servir." },
+        "laab-ped": { role: "La menthe, la coriandre et le combava, ciselés au dernier moment." },
+        "laab-pa": { role: "La menthe et la coriandre, ciselées sur le poisson tiédi." },
+        "laab-tao-hu": { role: "La menthe et la coriandre, ciselées au dernier moment." },
+        "laab-ngua": { role: "La menthe et la coriandre, ciselées juste avant de servir." },
         moussaka: { role: "L'oignon de la sauce à la viande, en tout petits dés." },
       },
     },
@@ -219,7 +224,7 @@ export const techniqueSheets = {
       lede: "Des tranches fines et toutes de la même épaisseur : la coupe la plus courante, et celle qui pardonne le moins.",
       peek: { tool: "un couteau d'office, une mandoline", measure: "tranches de 2 à 3 mm" },
       sketch: {
-        alt: "Croquis rapide à la plume rehaussé de lavis : sur une planche, la main gauche en griffe tient des ciboules, la droite les émince au couteau, la lame contre les phalanges ; des rondelles vertes tombent devant, une ciboule entière attend en haut. Notes manuscrites : main en griffe ; 2 à 3 mm. Hà Nội, 2026.",
+        alt: "Croquis rapide à la plume rehaussé de lavis : sur une planche, la main gauche en griffe tient des ciboules, la droite les émince au couteau, la lame contre les phalanges ; des rondelles vertes tombent devant, une ciboule entière attend en haut. Notes manuscrites : main en griffe ; 2 à 3 mm.",
       },
       names: [
         { where: "Japon", gloss: "la coupe fine" },
@@ -245,6 +250,11 @@ export const techniqueSheets = {
         "pho-bo": { role: "La ciboule, émincée en biais, sur le bouillon." },
         ceviche: { role: "L'oignon rouge, en lamelles très fines." },
         "laab-moo": { role: "Les échalotes, émincées finement." },
+        "laab-kai": { role: "Les échalotes, émincées finement, avec les herbes." },
+        "laab-ped": { role: "Les échalotes, émincées finement." },
+        "laab-pa": { role: "La ciboule, émincée au dernier moment." },
+        "laab-tao-hu": { role: "Les échalotes, émincées finement." },
+        "laab-ngua": { role: "Les échalotes, émincées finement." },
       },
     },
     "slice-against-grain": {
@@ -281,6 +291,51 @@ export const techniqueSheets = {
       which: "où l'on tranche contre le fil",
       recipes: {
         "pho-bo": { role: "Le gîte de bœuf cru du bò tái, que le bouillon saisit dans le bol." },
+      },
+    },
+    "hand-chop": {
+      name: "Hacher au couteau",
+      sub: "viande ou poisson crus, au couperet",
+      lede: "Hacher au couperet la viande ou le poisson crus, en repliant sans cesse le hachis sur lui-même : il reste grossier et aéré, ce que le hachoir ne donne pas.",
+      peek: { tool: "un couperet et un billot de bois", measure: "5 à 10 min, grossier et aéré" },
+      sketch: {
+        alt: "Croquis rapide à la plume rehaussé de lavis : sur un billot de bois rond, deux mains hachent en cadence, un couperet dans chacune, un tas de viande grossièrement hachée ; une flèche courbe montre le hachis replié du plat de la lame et le quart de tour du billot. Notes manuscrites : replier, tourner d'un quart ; grossier et aéré.",
+      },
+      names: [
+        { where: "Laos", gloss: "hacher en petits morceaux, surtout la viande" },
+        { where: "Thaïlande", gloss: "frapper de la lame, à coups serrés et répétés" },
+        { where: "Viêt Nam" },
+      ],
+      steps: [
+        "Taille la viande ou le poisson en lamelles, ou en dés de moins d'1 cm.",
+        "Pose-les sur un billot de bois et hache au couperet bien affûté, d'un bord du tas à l'autre.",
+        "Du plat de la lame, replie le hachis sur lui-même, tourne le billot d'un quart de tour, et hache de nouveau.",
+        "Recommence jusqu'à un hachis grossier et aéré : tu le sens sous la lame, et tu l'entends. Compte 5 à 10 min.",
+        "S'il y en a beaucoup, hache-le en plusieurs fois, par petits tas : ça va plus vite.",
+      ],
+      trap: "Le robot lancé d'un coup : la viande tourne en bouillie. S'il faut s'en servir, par à-coups, et pas plus loin qu'un hachis grossier.",
+      tools: [
+        { name: "Couperet", note: "lourd et affûté ; à défaut, un grand couteau" },
+        { name: "Billot de bois", note: "au Laos, posé par terre" },
+      ],
+      record: {
+        measure: "5 à 10 min, grossier et aéré",
+        tool: "couperet, billot de bois",
+      },
+      note: {
+        title: "Au ras du sol",
+        text: "Au Laos, la planche à hacher, le khiang, a souvent des pieds et se pose par terre : on hache assis sur un tabouret bas, ou sur la dernière marche du seuil. Pour les fêtes, les hommes aident à couper et à hacher la viande du laab.",
+      },
+      which: "où l'on hache au couteau",
+      recipes: {
+        "laab-moo": {
+          role: "Le porc, en lamelles puis au couperet, jusqu'au hachis grossier et aéré.",
+        },
+        "laab-kai": { role: "Le poulet, haché de même." },
+        "laab-ped": { role: "La chair des magrets ; leur peau fond à part." },
+        "laab-pa": { role: "Les filets de poisson, en repliant sans cesse le hachis." },
+        "laab-tao-hu": { role: "Le tofu frit, haché gros, jamais en purée." },
+        "laab-ngua": { role: "Le bœuf, haché au couperet, à manger cru ou cuit." },
       },
     },
     /* ----- cook ----- */
@@ -328,6 +383,12 @@ export const techniqueSheets = {
         "laab-kai": {
           role: "Le galanga, l'échalote, l'ail, les aubergines et le piment, grillés à sec pour le kheuang lap.",
         },
+        "laab-ped": { role: "Le riz gluant, grillé à sec pour le khao khua." },
+        "laab-pa": {
+          role: "Le galanga, l'échalote, l'ail et les aubergines, noircis pour la pâte, et le riz du khao khua.",
+        },
+        "laab-tao-hu": { role: "Le riz gluant, grillé à sec puis pilé : le khao khua." },
+        "laab-ngua": { role: "Le riz gluant, grillé à sec puis pilé : le khao khua." },
         "mole-poblano": { role: "Les piments séchés et les graines, grillés avant d'être broyés." },
       },
     },
@@ -361,6 +422,10 @@ export const techniqueSheets = {
           role: "L'agneau, à feu très doux, jusqu'à se défaire à la fourchette.",
         },
         "mole-poblano": { role: "La dinde, mijotée doucement dans la sauce." },
+        "laab-kai": { role: "La carcasse, vingt minutes, pour le bouillon du laab." },
+        "laab-pa": {
+          role: "La peau du poisson, avec la citronnelle et le combava, quinze minutes.",
+        },
       },
     },
     skim: {
@@ -396,7 +461,11 @@ export const techniqueSheets = {
         text: "Un phở de Hanoï se juge d'abord à son bouillon, qui doit rester clair. D'où l'écume ôtée dès les premiers bouillons, puis un frémissement, jamais une ébullition, qui remettrait le gras en suspension.",
       },
       which: "où l'on écume",
-      recipes: { "pho-bo": { role: "Un bouillon de phở se juge à sa clarté." } },
+      recipes: {
+        "pho-bo": { role: "Un bouillon de phở se juge à sa clarté." },
+        "laab-kai": { role: "Le bouillon de carcasse, écumé pendant qu'il frémit." },
+        "laab-pa": { role: "Le bouillon de peau de poisson, écumé pendant qu'il frémit." },
+      },
     },
     blanch: {
       name: "Blanchir",
@@ -515,7 +584,7 @@ export const techniqueSheets = {
         measure: "le liquide à gros bouillons, versé d'un coup",
       },
       sketch: {
-        alt: "Croquis rapide à la plume rehaussé de lavis, en deux temps : 1, une main verse d'une petite casserole le lait fumant sur la fécule, dans un saladier ; 2, une cuillère en bois tourne la pâte grumeleuse. Note manuscrite : d'un coup, jamais en filet. Belo Horizonte.",
+        alt: "Croquis rapide à la plume rehaussé de lavis, en deux temps : 1, une main verse d'une petite casserole le lait fumant sur la fécule, dans un saladier ; 2, une cuillère en bois tourne la pâte grumeleuse. Note manuscrite : d'un coup, jamais en filet.",
       },
       names: [
         { where: "Brésil", gloss: "échauder le polvilho" },
@@ -591,6 +660,12 @@ export const techniqueSheets = {
         "som-tam": { role: "Le pilon meurtrit la papaye et la sauce ensemble." },
         "laab-moo": { role: "Le riz gluant grillé, pilé en poudre grossière." },
         "laab-kai": { role: "La pâte grillée, pilée au mortier : le kheuang lap." },
+        "laab-ped": { role: "Le riz gluant grillé, pilé en poudre grossière." },
+        "laab-pa": {
+          role: "Les aromates noircis, pilés en pâte noire avec la peau des aubergines.",
+        },
+        "laab-tao-hu": { role: "Le riz gluant grillé, pilé en poudre grossière." },
+        "laab-ngua": { role: "Le riz gluant grillé, pilé en poudre grossière." },
         "mole-poblano": { role: "Les piments et les épices, broyés avant la cuisson." },
       },
     },

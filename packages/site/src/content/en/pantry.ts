@@ -193,4 +193,12 @@ export const pantry: Words<typeof fr> = {
   "dried-red-chili": { name: "dried red chile" },
   "thai-eggplant": { name: "Thai eggplant" },
   "espelette-pepper": { name: "Espelette pepper" },
+  duck: { name: "duck" },
+  "duck-giblets": { name: "duck giblets" },
+  tilapia: { name: "tilapia" },
+  "pike-perch": { name: "zander" },
+  "fish-bones": { name: "fish trimmings" },
+  "vietnamese-coriander": { name: "Vietnamese coriander" },
+  "beef-tripe": { name: "beef tripe" },
+  "beef-liver": { name: "beef liver" },
 };
