@@ -68,6 +68,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       recaito: "The lead herb: it’s the recao that gives the paste its name.",
       "chadon-beni-sauce": "Blended raw with garlic and chile, it makes the whole sauce.",
       "pho-bo": "One herb among others on the plate, the Southern way.",
+      "laab-moo": "Its leaves, on the plate of raw herbs and vegetables served with the laab.",
     },
   },
   "thai-basil": {
@@ -189,7 +190,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     },
     recipes: {
       ceviche: "Chopped over the fish just before serving.",
-      "larb-kai": "With the mint and scallions, one of the salad’s herbs.",
+      "laab-moo": "With the mint and scallions, one of the laab’s herbs.",
       "pho-bo": "Chopped over the bowl with the scallions, at the last moment.",
     },
   },
@@ -249,7 +250,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     },
     recipes: {
       "pho-bo": "Sliced over the bowl, the whites served blanched on the side.",
-      "larb-kai": "Chopped into the salad, with the mint and cilantro.",
+      "laab-moo": "Sliced into the laab, with the mint and cilantro.",
     },
   },
   "star-anise": {
@@ -489,6 +490,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       "bun-cha": "The base of the sauce everything gets dipped in.",
       "som-tam": "Pounded with lime and palm sugar, it salts the salad.",
       "pho-bo": "The broth’s final seasoning.",
+      "laab-moo": "An option in place of the padaek: cleaner, less deep.",
     },
   },
   "sour-cassava-starch": {

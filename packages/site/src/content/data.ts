@@ -569,28 +569,55 @@ export const recipeStructures: RecipeStructure[] = [
     },
   },
   {
-    id: "larb-kai",
+    id: "laab-moo",
     lang: "lo-Latn",
-    slugs: { fr: "larb-kai", en: "larb-kai" },
+    slugs: { fr: "laab-moo", en: "laab-moo" },
     countryCode: "LA",
     regionId: "luang-prabang",
-    ink: "rust",
+    ink: "bordeaux",
     stampShape: "round",
     tags: [{ ink: "green", sign: "ease" }],
     facets: {
       courses: ["main", "salad"],
-      spirit: ["traditional"],
-      minutes: { total: 40, active: 30 },
+      spirit: ["traditional", "festive"],
+      minutes: { total: 60, active: 30 },
       ease: 2,
       cost: 1,
-      protein: "poultry",
-      ingredients: ["chicken", "sticky-rice", "mint", "lime", "fish-sauce", "shallot", "chili"],
-      pork: false,
+      protein: "pork",
+      ingredients: ["pork", "sticky-rice", "padaek", "mint", "shallot", "lime", "birds-eye-chili"],
+      pork: true,
       allergens: ["fish"],
       spice: 2,
       cooking: ["sauteed"],
-      seasons: ["summer"],
-      occasions: ["weeknight", "sharing"],
+      seasons: [],
+      occasions: ["sharing", "weeknight"],
+      ahead: [],
+    },
+  },
+  {
+    id: "laab-kai",
+    lang: "lo-Latn",
+    slugs: { fr: "laab-kai", en: "laab-kai" },
+    countryCode: "LA",
+    regionId: "luang-prabang",
+    ink: "rust",
+    stampShape: "round",
+    mother: "laab-moo",
+    tags: [{ sign: "cooking:simmered" }],
+    facets: {
+      courses: ["main", "salad"],
+      spirit: ["traditional"],
+      minutes: { total: 75, active: 45 },
+      ease: 3,
+      cost: 1,
+      protein: "poultry",
+      ingredients: ["chicken", "sticky-rice", "padaek", "galangal", "mint", "shallot", "lime"],
+      pork: false,
+      allergens: ["fish"],
+      spice: 2,
+      cooking: ["sauteed", "simmered"],
+      seasons: [],
+      occasions: ["sharing"],
       ahead: [],
     },
   },
@@ -1611,6 +1638,17 @@ export const pantryStructures: Record<string, FoodstuffStructure> = {
   "red-bean-paste": { aisle: "world", zone: "east-asia" },
   strawberry: { aisle: "produce" },
   "kidney-bean": { aisle: "canned" },
+  padaek: { aisle: "world", zone: "southeast-asia" },
+  "pork-skin": { aisle: "meat" },
+  "pork-liver": { aisle: "meat" },
+  "chili-flakes": { aisle: "spices" },
+  msg: { aisle: "world", zone: "east-asia" },
+  "banana-flower": { aisle: "world", zone: "southeast-asia" },
+  cabbage: { aisle: "produce" },
+  "chicken-giblets": { aisle: "meat" },
+  "dried-red-chili": { aisle: "world", zone: "southeast-asia", whole: true },
+  "thai-eggplant": { aisle: "world", zone: "southeast-asia", whole: true },
+  "espelette-pepper": { aisle: "spices" },
 };
 
 /*
@@ -1633,11 +1671,23 @@ const MEAT = [
   "pork-bone",
   "chicken-carcass",
   "pork-belly",
+  "pork-skin",
+  "pork-liver",
+  "chicken-giblets",
 ];
 const RED_MEAT = ["marrow-bone", "beef-short-rib", "beef-shank", "beef", "lamb"];
-const PORK = ["pork", "smoked-pork-belly", "sausage", "pork-ribs", "pork-bone", "pork-belly"];
-const POULTRY = ["turkey", "chicken", "chicken-carcass"];
-const FISH = ["sea-bass-fillet", "fish-sauce", "white-fish", "salt-cod"];
+const PORK = [
+  "pork",
+  "smoked-pork-belly",
+  "sausage",
+  "pork-ribs",
+  "pork-bone",
+  "pork-belly",
+  "pork-skin",
+  "pork-liver",
+];
+const POULTRY = ["turkey", "chicken", "chicken-carcass", "chicken-giblets"];
+const FISH = ["sea-bass-fillet", "fish-sauce", "white-fish", "salt-cod", "padaek"];
 const SHELLFISH = ["dried-shrimp", "shrimp"];
 /** Molluscs: none in the pantry yet — the allergy is declared all the same */
 const MOLLUSCS: string[] = [];
@@ -1669,7 +1719,7 @@ const BREAKERS: Record<string, string[]> = {
   "no-red-meat": RED_MEAT,
   "no-poultry": POULTRY,
   // bone marrow is offal (« abats rouges »)
-  "no-offal": ["marrow-bone"],
+  "no-offal": ["marrow-bone", "pork-liver", "chicken-giblets"],
   "no-seafood": [...SHELLFISH, ...MOLLUSCS],
   "no-alcohol": [],
   "no-alliums": [
@@ -1968,6 +2018,22 @@ export const placeStructures: PlaceStructure[] = [
     lon: -43.9386,
     countryCode: "BR",
     regionId: "minas-gerais",
+    ink: "rust",
+  },
+  {
+    id: "laab-moo",
+    lat: 19.8887,
+    lon: 102.1359,
+    countryCode: "LA",
+    regionId: "luang-prabang",
+    ink: "bordeaux",
+  },
+  {
+    id: "laab-kai",
+    lat: 19.8923,
+    lon: 102.1356,
+    countryCode: "LA",
+    regionId: "luang-prabang",
     ink: "rust",
   },
   { id: "manakish", lat: 33.89, lon: 35.5, countryCode: "LB", regionId: "beirut", ink: "teal" },

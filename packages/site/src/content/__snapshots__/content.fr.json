@@ -336,6 +336,10 @@
     {
      "id": "pho-bo",
      "role": "Une herbe parmi d'autres sur le plateau, à la mode du Sud."
+    },
+    {
+     "id": "laab-moo",
+     "role": "Ses feuilles, sur l'assiette d'herbes et de légumes crus qui accompagne le laab."
     }
    ],
    "record": {
@@ -689,8 +693,8 @@
      "role": "Ciselée sur le poisson juste avant de servir."
     },
     {
-     "id": "larb-kai",
-     "role": "Avec la menthe et la ciboule, l'une des herbes de la salade."
+     "id": "laab-moo",
+     "role": "Avec la menthe et la ciboule, l'une des herbes du laab."
     },
     {
      "id": "pho-bo",
@@ -927,8 +931,8 @@
      "role": "Émincée sur le bol, les blancs servis blanchis à part."
     },
     {
-     "id": "larb-kai",
-     "role": "Ciselée dans la salade, avec la menthe et la coriandre."
+     "id": "laab-moo",
+     "role": "En rondelles dans le laab, avec la menthe et la coriandre."
     }
    ],
    "record": {
@@ -1629,6 +1633,10 @@
     {
      "id": "pho-bo",
      "role": "Le dernier assaisonnement du bouillon."
+    },
+    {
+     "id": "laab-moo",
+     "role": "Au choix, à la place du padaek : plus net, moins profond."
     }
    ],
    "record": {
@@ -1940,6 +1948,11 @@
    "caliber": "f",
    "name": "pomme"
   },
+  "banana-flower": {
+   "aisle": "world",
+   "name": "fleur de bananier",
+   "zone": "southeast-asia"
+  },
   "banh-pho-noodles": {
    "aisle": "world",
    "name": "nouilles de riz bánh phở",
@@ -2065,6 +2078,10 @@
    ],
    "name": "beurre"
   },
+  "cabbage": {
+   "aisle": "produce",
+   "name": "chou blanc"
+  },
   "carrot": {
    "aisle": "produce",
    "name": "carotte"
@@ -2113,6 +2130,17 @@
    ],
    "name": "carcasse de poulet"
   },
+  "chicken-giblets": {
+   "aisle": "meat",
+   "breaks": [
+    "pescatarian",
+    "vegetarian",
+    "vegan",
+    "no-poultry",
+    "no-offal"
+   ],
+   "name": "abats de volaille"
+  },
   "chickpea": {
    "aisle": "canned",
    "name": "pois chiche"
@@ -2120,6 +2148,10 @@
   "chili": {
    "aisle": "produce",
    "name": "piment"
+  },
+  "chili-flakes": {
+   "aisle": "spices",
+   "name": "piment en flocons"
   },
   "chives": {
    "aisle": "produce",
@@ -2227,6 +2259,12 @@
    "name": "piment séché",
    "zone": "central-america"
   },
+  "dried-red-chili": {
+   "aisle": "world",
+   "name": "piment rouge séché",
+   "whole": true,
+   "zone": "southeast-asia"
+  },
   "dried-shrimp": {
    "aisle": "world",
    "breaks": [
@@ -2276,6 +2314,10 @@
   "eggplant": {
    "aisle": "produce",
    "name": "aubergine"
+  },
+  "espelette-pepper": {
+   "aisle": "spices",
+   "name": "piment d'Espelette"
   },
   "fine-salt": {
    "aisle": "spices",
@@ -2490,6 +2532,11 @@
    "aisle": "produce",
    "name": "menthe"
   },
+  "msg": {
+   "aisle": "world",
+   "name": "glutamate",
+   "zone": "east-asia"
+  },
   "mushroom": {
    "aisle": "produce",
    "breaks": [
@@ -2530,6 +2577,16 @@
   "orange": {
    "aisle": "produce",
    "name": "orange"
+  },
+  "padaek": {
+   "aisle": "world",
+   "breaks": [
+    "vegetarian",
+    "vegan",
+    "no-fish"
+   ],
+   "name": "padaek",
+   "zone": "southeast-asia"
   },
   "palm-sugar": {
    "aisle": "world",
@@ -2603,6 +2660,17 @@
    ],
    "name": "os de porc"
   },
+  "pork-liver": {
+   "aisle": "meat",
+   "breaks": [
+    "pescatarian",
+    "vegetarian",
+    "vegan",
+    "no-pork",
+    "no-offal"
+   ],
+   "name": "foie de porc"
+  },
   "pork-ribs": {
    "aisle": "meat",
    "breaks": [
@@ -2612,6 +2680,16 @@
     "no-pork"
    ],
    "name": "travers de porc"
+  },
+  "pork-skin": {
+   "aisle": "meat",
+   "breaks": [
+    "pescatarian",
+    "vegetarian",
+    "vegan",
+    "no-pork"
+   ],
+   "name": "couenne de porc"
   },
   "potato": {
    "aisle": "produce",
@@ -2849,6 +2927,12 @@
   "thai-basil": {
    "aisle": "produce",
    "name": "basilic thaï",
+   "zone": "southeast-asia"
+  },
+  "thai-eggplant": {
+   "aisle": "world",
+   "name": "aubergine thaïe",
+   "whole": true,
    "zone": "southeast-asia"
   },
   "thyme": {
@@ -3185,6 +3269,38 @@
    "regionId": "minas-gerais"
   },
   {
+   "country": "Laos",
+   "countryCode": "LA",
+   "id": "laab-moo",
+   "ink": "bordeaux",
+   "label": "Laab moo",
+   "lat": 19.8887,
+   "lon": 102.1359,
+   "native": {
+    "lang": "lo",
+    "name": "ລາບໝູ",
+    "romanized": "lāp mū"
+   },
+   "region": "Luang Prabang",
+   "regionId": "luang-prabang"
+  },
+  {
+   "country": "Laos",
+   "countryCode": "LA",
+   "id": "laab-kai",
+   "ink": "rust",
+   "label": "Laab kai",
+   "lat": 19.8923,
+   "lon": 102.1356,
+   "native": {
+    "lang": "lo",
+    "name": "ລາບໄກ່",
+    "romanized": "lāp kai"
+   },
+   "region": "Luang Prabang",
+   "regionId": "luang-prabang"
+  },
+  {
    "country": "Liban",
    "countryCode": "LB",
    "id": "manakish",
@@ -3342,6 +3458,1019 @@
   }
  ],
  "recipePages": {
+  "laab-kai": {
+   "baseServings": 4,
+   "changes": [
+    "Des cuisses de poulet hachées au couteau, à la place du porc",
+    "Un bouillon de carcasse, dont une louche garde le laab moelleux",
+    "Le kheuang lap : galanga, piment sec, échalote, ail et aubergines grillés à sec, puis pilés",
+    "L'ail frit présent au départ, et des feuilles de combava",
+    "Le foie et le gésier à un clic, retirés au départ"
+   ],
+   "difficulty": "difficulté : moyenne, pour la pâte grillée et le bouillon",
+   "equipment": [
+    {
+     "fallback": "Si tu n'en as pas, un cuit-vapeur tapissé d'un linge humide.",
+     "name": "Panier à riz gluant et sa marmite",
+     "ref": "sticky-rice-steamer"
+    },
+    {
+     "fallback": "Si tu n'en as pas, un moulin à café, par à-coups.",
+     "name": "Mortier et pilon",
+     "ref": "krok"
+    },
+    {
+     "fallback": "Si tu n'en as pas, une grande poêle.",
+     "name": "Wok"
+    },
+    {
+     "fallback": "Si tu n'en as pas, demande à ton boucher de hacher le porc gros.",
+     "name": "Couperet ou grand couteau"
+    },
+    {
+     "name": "Casserole"
+    }
+   ],
+   "family": {
+    "lang": "lo-Latn",
+    "name": "laab"
+   },
+   "id": "laab-kai",
+   "ingredients": [
+    {
+     "id": "rice",
+     "items": [
+      {
+       "prep": "à tremper la veille",
+       "qty": 400,
+       "ref": "sticky-rice",
+       "unit": "g"
+      }
+     ],
+     "title": "Le riz gluant"
+    },
+    {
+     "id": "khao-khua",
+     "items": [
+      {
+       "prep": "cru, à griller et piler",
+       "qty": 2,
+       "ref": "sticky-rice",
+       "unit": "tbsp"
+      }
+     ],
+     "note": "Du riz gluant cru, grillé à sec puis pilé : le parfum du laab.",
+     "title": "Le khao khua"
+    },
+    {
+     "id": "broth",
+     "items": [
+      {
+       "qty": 1,
+       "ref": "chicken-carcass"
+      },
+      {
+       "qty": 600,
+       "ref": "water",
+       "unit": "ml"
+      },
+      {
+       "defaultIncluded": false,
+       "note": "foie et gésier",
+       "optional": true,
+       "prep": "comme à Luang Prabang",
+       "qty": 150,
+       "ref": "chicken-giblets",
+       "unit": "g"
+      }
+     ],
+     "title": "Le bouillon"
+    },
+    {
+     "id": "paste",
+     "items": [
+      {
+       "qty": 3,
+       "ref": "galangal",
+       "unit": "slice"
+      },
+      {
+       "alternatives": [
+        {
+         "comment": "la dose de Phia Sing",
+         "label": "Plus relevé",
+         "qty": 3,
+         "ref": "dried-red-chili",
+         "rewrites": {
+          "ajoute le piment sec pour les 2 dernières minutes": "ajoute les piments secs pour les 2 dernières minutes"
+         },
+         "sense": "taste"
+        },
+        {
+         "comment": "pilé sans être grillé",
+         "label": "Plus doux",
+         "qty": 1,
+         "ref": "espelette-pepper",
+         "rewrites": {
+          "ajoute le piment sec pour les 2 dernières minutes": "le piment d'Espelette, lui, ira directement au mortier"
+         },
+         "sense": "taste",
+         "unit": "tsp"
+        }
+       ],
+       "comment": "la dose adoucie",
+       "qty": 1,
+       "ref": "dried-red-chili"
+      },
+      {
+       "prep": "en chemise",
+       "qty": 2,
+       "ref": "shallot"
+      },
+      {
+       "prep": "en chemise",
+       "qty": 4,
+       "ref": "garlic",
+       "unit": "clove"
+      },
+      {
+       "alternatives": [
+        {
+         "comment": "plus douce, moins amère",
+         "prep": "en tranches épaisses",
+         "qty": 100,
+         "ref": "eggplant",
+         "rewrites": {
+          "les aubergines": "les tranches d'aubergine"
+         },
+         "sense": "fallback",
+         "unit": "g"
+        }
+       ],
+       "comment": "une amertume qui tient tête au piment",
+       "note": "petites et rondes",
+       "qty": 3,
+       "ref": "thai-eggplant"
+      }
+     ],
+     "note": "Grillé à sec puis pilé : la pâte de Luang Prabang.",
+     "title": "Le kheuang lap"
+    },
+    {
+     "id": "meat",
+     "items": [
+      {
+       "note": "des cuisses désossées",
+       "prep": "haché au couteau",
+       "qty": 500,
+       "ref": "chicken",
+       "unit": "g"
+      }
+     ],
+     "title": "Le poulet"
+    },
+    {
+     "id": "seasoning",
+     "items": [
+      {
+       "alternatives": [
+        {
+         "comment": "plus net, moins profond",
+         "qty": 2,
+         "ref": "fish-sauce",
+         "rewrites": {
+          "de padaek": "de nuoc-mâm",
+          "le padaek": "le nuoc-mâm"
+         },
+         "sense": "choice",
+         "unit": "tbsp"
+        },
+        {
+         "comment": "plus sucrée, sale un peu plus",
+         "diet": "no-fish",
+         "label": "Sans poisson",
+         "qty": 1.5,
+         "ref": "soy-sauce",
+         "rewrites": {
+          "de padaek": "de sauce soja",
+          "le padaek": "la sauce soja claire"
+         },
+         "sense": "diet",
+         "unit": "tbsp"
+        }
+       ],
+       "comment": "le sel et la profondeur du laab",
+       "note": "cuit, en bocal",
+       "qty": 1.5,
+       "ref": "padaek",
+       "unit": "tbsp"
+      },
+      {
+       "optional": true,
+       "prep": "pressé",
+       "qty": 1,
+       "ref": "lime"
+      },
+      {
+       "alternatives": [
+        {
+         "comment": "comme au Laos",
+         "label": "Plus relevé",
+         "prep": "émincés dans le laab",
+         "qty": 4,
+         "ref": "birds-eye-chili",
+         "rewrites": {
+          "Garde les piments frais entiers : chacun les croquera à côté.": "Émince les piments frais et mélange-les au laab."
+         },
+         "sense": "taste"
+        }
+       ],
+       "comment": "chacun pique à son goût",
+       "prep": "entiers, à côté",
+       "qty": 4,
+       "ref": "birds-eye-chili"
+      },
+      {
+       "optional": true,
+       "qty": 0.25,
+       "ref": "msg",
+       "unit": "tsp"
+      }
+     ],
+     "title": "L'assaisonnement"
+    },
+    {
+     "defaultIncluded": true,
+     "id": "garlic",
+     "items": [
+      {
+       "prep": "émincé",
+       "qty": 4,
+       "ref": "garlic",
+       "unit": "clove"
+      },
+      {
+       "qty": 2,
+       "ref": "neutral-oil",
+       "unit": "tbsp"
+      }
+     ],
+     "note": "Comme au nord du Laos : un croquant doré sur les herbes.",
+     "optional": true,
+     "title": "L'ail frit"
+    },
+    {
+     "id": "herbs",
+     "items": [
+      {
+       "prep": "émincées finement",
+       "qty": 3,
+       "ref": "shallot"
+      },
+      {
+       "prep": "en rondelles",
+       "qty": 3,
+       "ref": "scallion"
+      },
+      {
+       "prep": "ciselée",
+       "qty": 5,
+       "ref": "cilantro",
+       "unit": "sprig"
+      },
+      {
+       "prep": "effeuillée",
+       "qty": 0.5,
+       "ref": "mint",
+       "unit": "bunch"
+      },
+      {
+       "prep": "en fines lanières",
+       "qty": 3,
+       "ref": "makrut-lime-leaf"
+      },
+      {
+       "note": "fraîche, ou en saumure",
+       "optional": true,
+       "prep": "émincée finement, dans l'eau citronnée",
+       "qty": 0.25,
+       "ref": "banana-flower"
+      }
+     ],
+     "note": "Au dernier moment, sur la viande tiédie : elles ne doivent pas flétrir.",
+     "title": "Les herbes"
+    },
+    {
+     "id": "side",
+     "items": [
+      {
+       "prep": "en quartiers",
+       "qty": 0.25,
+       "ref": "cabbage"
+      },
+      {
+       "prep": "en bâtonnets",
+       "qty": 1,
+       "ref": "cucumber"
+      },
+      {
+       "alternatives": [
+        {
+         "comment": "plus tendres",
+         "qty": 100,
+         "ref": "green-bean",
+         "rewrites": {
+          "les haricots kilomètre": "les haricots verts"
+         },
+         "sense": "fallback",
+         "unit": "g"
+        }
+       ],
+       "prep": "en tronçons",
+       "qty": 4,
+       "ref": "yardlong-bean"
+      },
+      {
+       "name": "coriandre longue",
+       "optional": true,
+       "qty": 6,
+       "ref": "culantro",
+       "unit": "leaf"
+      }
+     ],
+     "note": "Des légumes crus et des herbes, à croquer entre deux bouchées.",
+     "title": "L'assiette d'à côté"
+    }
+   ],
+   "lead": "Le laab de Luang Prabang : du poulet haché au couteau, lié d'une pâte d'aubergine, d'échalote et de piment grillés, et d'une louche de bouillon.",
+   "place": {
+    "label": "Palais royal, Luang Prabang",
+    "lat": 19.8923,
+    "lon": 102.1356,
+    "note": "l'ancien palais royal, le Haw Kham, bâti à partir de 1904 et aujourd'hui Musée national de Luang Prabang : Phia Sing y dirigeait les cuisines et les cérémonies de la cour"
+   },
+   "postcard": {
+    "alt": "Lithographie ancienne en camaïeu sépia : Luang Prabang vue de l'autre rive du Mékong ; les toits de la ville s'étagent au pied de la colline du Phou Si, coiffée de son stupa, devant une chaîne de montagnes ; des pirogues sur le fleuve, des barrages de pêche sur un banc de sable, deux hommes debout sur la berge au premier plan ; imprimé en tête « Laos siamois », en pied « Ville de Luang-Prabang »",
+    "caption": "Luang Prabang depuis le Mékong, 1867",
+    "credit": "Louis Delaporte (dessin), Eugène Cicéri (lithographie), 1873 · Getty Research Institute, via Internet Archive · domaine public",
+    "image": {
+     "height": 1101,
+     "src": "/src/assets/photos/places/laab-moo.jpg",
+     "srcSet": "/src/assets/photos/places/laab-moo-480.jpg 480w, /src/assets/photos/places/laab-moo-800.jpg 800w, /src/assets/photos/places/laab-moo-1200.jpg 1200w, /src/assets/photos/places/laab-moo.jpg 1600w",
+     "width": 1600
+    },
+    "kind": "card"
+   },
+   "prepCuts": {},
+   "short": "au poulet, à la pâte grillée",
+   "sketch": {
+    "caption": "laab kai et son kheuang lap",
+    "imageNote": "laab de poulet, mortier et aubergines grillées"
+   },
+   "steps": [
+    {
+     "body": "La veille, couvre le [[rice:sticky-rice|riz gluant]] d'eau froide et laisse-le tremper toute la nuit, 4 h au moins. Égoutte-le, étale-le dans le [[sticky-rice-steamer|panier à riz gluant]] posé sur sa marmite d'eau bouillante, couvre et cuis 25 min à la vapeur, en retournant le riz d'un bloc à mi-cuisson. Garde-le dans son panier, sous un linge.",
+     "cook": {
+      "timer": {
+       "label": "25 min",
+       "seconds": 1500
+      },
+      "uses": [
+       "rice:sticky-rice"
+      ]
+     },
+     "id": "rice",
+     "title": "Le riz gluant"
+    },
+    {
+     "body": "[[dry-toast|Fais griller à sec]] le [[khao-khua:sticky-rice|riz gluant cru]] dans le wok, à feu moyen, en remuant sans arrêt, 8 à 10 min : il doit dorer jusqu'au brun noisette et sentir le pop-corn. Laisse-le tiédir, puis [[pound|pile-le]] au mortier en poudre grossière, comme du sable.",
+     "cook": {
+      "timer": {
+       "label": "10 min",
+       "seconds": 600
+      },
+      "uses": [
+       "khao-khua:sticky-rice"
+      ]
+     },
+     "id": "khao-khua",
+     "title": "Le khao khua"
+    },
+    {
+     "body": "Mets la [[chicken-carcass|carcasse]]{{chicken-giblets| et les abats}} dans une casserole avec l'[[broth:water|eau]], porte à frémissement et laisse [[simmer|frémir]] 20 min en [[skim|écumant]]. Garde le bouillon{{chicken-giblets|, et émince finement le foie et le gésier}}.",
+     "cook": {
+      "timer": {
+       "label": "20 min",
+       "seconds": 1200
+      },
+      "uses": [
+       "chicken-carcass",
+       "broth:water",
+       "chicken-giblets"
+      ]
+     },
+     "id": "broth",
+     "title": "Le bouillon"
+    },
+    {
+     "body": "Dans le wok bien chaud, sans matière grasse, [[dry-toast|fais griller]] le [[galangal|galanga]], les [[paste:shallot|échalotes]] et l'[[paste:garlic|ail]] dans leur peau et [[thai-eggplant|les aubergines]], 10 min, en les retournant, jusqu'à ce qu'ils noircissent par endroits et embaument ; [[dried-red-chili|ajoute le piment sec pour les 2 dernières minutes]]. Pèle l'échalote et l'ail, puis [[pound|pile]] le tout au mortier en pâte grossière.",
+     "cook": {
+      "timer": {
+       "label": "10 min",
+       "seconds": 600
+      },
+      "uses": [
+       "galangal",
+       "dried-red-chili",
+       "paste:shallot",
+       "paste:garlic",
+       "thai-eggplant"
+      ]
+     },
+     "id": "paste",
+     "title": "Le kheuang lap"
+    },
+    {
+     "body": "Fais dorer l'[[garlic:garlic|ail]] dans l'[[neutral-oil|huile]] à feu doux, 3 min, jusqu'à ce qu'il soit blond et croustillant. Égoutte-le sur du papier absorbant.",
+     "cook": {
+      "timer": {
+       "label": "3 min",
+       "seconds": 180
+      },
+      "uses": [
+       "garlic:garlic",
+       "neutral-oil"
+      ]
+     },
+     "id": "garlic",
+     "needs": [
+      "garlic:garlic"
+     ],
+     "title": "L'ail frit"
+    },
+    {
+     "body": "Taille le [[chicken|poulet]] en lamelles, puis hache-le au couperet, en tous sens, jusqu'à un hachis grossier et aéré.",
+     "cook": {
+      "uses": [
+       "chicken"
+      ]
+     },
+     "id": "chop",
+     "title": "Le hachis"
+    },
+    {
+     "body": "Mets le hachis dans le wok avec 100 ml de bouillon, à feu moyen. Remue en écrasant les grumeaux, 4 à 5 min, jusqu'à ce qu'il blanchisse. Hors du feu, laisse-le tiédir 5 min.",
+     "cook": {
+      "timer": {
+       "label": "5 min",
+       "seconds": 300
+      },
+      "uses": [
+       "chicken"
+      ]
+     },
+     "id": "cook",
+     "title": "La cuisson"
+    },
+    {
+     "body": "Ajoute le kheuang lap, [[padaek|le padaek]]{{lime|, le jus du citron vert}}{{msg|, le glutamate}}{{chicken-giblets|, les abats émincés}} et 4 c. à s. de bouillon, puis mélange. Ajoute le khao khua : il boit le jus. Goûte et rectifie d'un trait [[padaek|de padaek]]. [[birds-eye-chili|Garde les piments frais entiers : chacun les croquera à côté.]]",
+     "cook": {
+      "uses": [
+       "padaek",
+       "lime",
+       "msg",
+       "chicken-giblets",
+       "birds-eye-chili"
+      ]
+     },
+     "id": "season",
+     "title": "L'assaisonnement"
+    },
+    {
+     "body": "Au dernier moment, ajoute l'[[herbs:shallot|échalote]], la [[scallion|ciboule]], la [[cilantro|coriandre]], la menthe et le [[makrut-lime-leaf|combava]]{{banana-flower|, puis la fleur de bananier égouttée}}{{garlic|, et parsème d'ail frit}}. Mélange sans écraser.",
+     "cook": {
+      "uses": [
+       "herbs:shallot",
+       "scallion",
+       "cilantro",
+       "mint",
+       "makrut-lime-leaf",
+       "banana-flower"
+      ]
+     },
+     "id": "herbs",
+     "title": "Les herbes"
+    },
+    {
+     "body": "Sers le laab tiède ou à température ambiante, avec le riz gluant dans son panier, le chou, le concombre et [[yardlong-bean|les haricots kilomètre]]{{culantro|, et les feuilles de [[culantro|coriandre longue]]}}. Prends une pincée de riz, roule-la dans ta paume en boulette et pince le laab avec ; une feuille de chou sert de cuillère.",
+     "cook": {
+      "uses": [
+       "cabbage",
+       "cucumber",
+       "yardlong-bean",
+       "culantro"
+      ]
+     },
+     "id": "serve",
+     "title": "Le service"
+    }
+   ],
+   "story": {
+    "place": "Haw Kham, Luang Prabang",
+    "text": "Le laab se fait aussi au poulet, comme au canard, au poisson ou aux champignons. Phia Sing, chef des cuisines du palais royal de Luang Prabang et maître de ses cérémonies, en a laissé une recette au poulet sauvage, le lap kai pa. Il le liait d'un kheuang lap, « les ingrédients du lap » : des piments secs grillés, des échalotes, de l'ail et de petites aubergines rondes passés sur la braise, pilés avec du galanga ; il le détendait d'un bouillon sans nuoc-mâm. Il a mis ses recettes par écrit à la fin de sa vie, en 1967 ; le diplomate britannique Alan Davidson les a publiées en 1981 sous le titre Traditional Recipes of Laos."
+   },
+   "techniques": [
+    {
+     "id": "dry-toast"
+    },
+    {
+     "id": "pound"
+    },
+    {
+     "id": "simmer"
+    },
+    {
+     "id": "skim"
+    },
+    {
+     "id": "slice-thin"
+    },
+    {
+     "id": "mince"
+    }
+   ],
+   "tip": "Grille le riz jusqu'au brun noisette, jamais plus pâle : c'est lui qui donne au laab son parfum de pop-corn. Pilé gros, il crisse sous la dent ; fais-en un bocal d'avance, il se garde plusieurs semaines au sec."
+  },
+  "laab-moo": {
+   "baseServings": 4,
+   "difficulty": "difficulté : facile, une fois le riz grillé et pilé",
+   "equipment": [
+    {
+     "fallback": "Si tu n'en as pas, un cuit-vapeur tapissé d'un linge humide.",
+     "name": "Panier à riz gluant et sa marmite",
+     "ref": "sticky-rice-steamer"
+    },
+    {
+     "fallback": "Si tu n'en as pas, un moulin à café, par à-coups.",
+     "name": "Mortier et pilon",
+     "ref": "krok"
+    },
+    {
+     "fallback": "Si tu n'en as pas, une grande poêle.",
+     "name": "Wok"
+    },
+    {
+     "fallback": "Si tu n'en as pas, demande à ton boucher de hacher le porc gros.",
+     "name": "Couperet ou grand couteau"
+    },
+    {
+     "name": "Casserole"
+    }
+   ],
+   "family": {
+    "lang": "lo-Latn",
+    "name": "laab"
+   },
+   "id": "laab-moo",
+   "ingredients": [
+    {
+     "id": "rice",
+     "items": [
+      {
+       "prep": "à tremper la veille",
+       "qty": 400,
+       "ref": "sticky-rice",
+       "unit": "g"
+      }
+     ],
+     "title": "Le riz gluant"
+    },
+    {
+     "id": "khao-khua",
+     "items": [
+      {
+       "prep": "cru, à griller et piler",
+       "qty": 2,
+       "ref": "sticky-rice",
+       "unit": "tbsp"
+      }
+     ],
+     "note": "Du riz gluant cru, grillé à sec puis pilé : le parfum du laab.",
+     "title": "Le khao khua"
+    },
+    {
+     "id": "meat",
+     "items": [
+      {
+       "note": "de l'épaule",
+       "prep": "haché au couteau",
+       "qty": 500,
+       "ref": "pork",
+       "unit": "g"
+      },
+      {
+       "qty": 3,
+       "ref": "water",
+       "unit": "tbsp"
+      },
+      {
+       "defaultIncluded": false,
+       "optional": true,
+       "prep": "bouillie, en lanières, comme au Laos",
+       "qty": 100,
+       "ref": "pork-skin",
+       "unit": "g"
+      },
+      {
+       "defaultIncluded": false,
+       "optional": true,
+       "prep": "en fines lamelles, blanchi",
+       "qty": 100,
+       "ref": "pork-liver",
+       "unit": "g"
+      }
+     ],
+     "title": "Le porc"
+    },
+    {
+     "id": "seasoning",
+     "items": [
+      {
+       "alternatives": [
+        {
+         "comment": "plus net, moins profond",
+         "qty": 2,
+         "ref": "fish-sauce",
+         "rewrites": {
+          "de padaek": "de nuoc-mâm",
+          "le padaek": "le nuoc-mâm"
+         },
+         "sense": "choice",
+         "unit": "tbsp"
+        },
+        {
+         "comment": "plus sucrée, sale un peu plus",
+         "diet": "no-fish",
+         "label": "Sans poisson",
+         "qty": 1.5,
+         "ref": "soy-sauce",
+         "rewrites": {
+          "de padaek": "de sauce soja",
+          "le padaek": "la sauce soja claire"
+         },
+         "sense": "diet",
+         "unit": "tbsp"
+        }
+       ],
+       "comment": "le sel et la profondeur du laab",
+       "note": "cuit, en bocal",
+       "qty": 1.5,
+       "ref": "padaek",
+       "unit": "tbsp"
+      },
+      {
+       "optional": true,
+       "prep": "pressé",
+       "qty": 1,
+       "ref": "lime"
+      },
+      {
+       "alternatives": [
+        {
+         "comment": "la dose du Laos",
+         "label": "Plus relevé",
+         "qty": 1,
+         "ref": "chili-flakes",
+         "sense": "taste",
+         "unit": "tsp"
+        }
+       ],
+       "comment": "la dose adoucie",
+       "qty": 0.5,
+       "ref": "chili-flakes",
+       "unit": "tsp"
+      },
+      {
+       "alternatives": [
+        {
+         "comment": "comme au Laos",
+         "label": "Plus relevé",
+         "prep": "émincés dans le laab",
+         "qty": 4,
+         "ref": "birds-eye-chili",
+         "rewrites": {
+          "Garde les piments frais entiers : chacun les croquera à côté.": "Émince les piments frais et mélange-les au laab."
+         },
+         "sense": "taste"
+        }
+       ],
+       "comment": "chacun pique à son goût",
+       "prep": "entiers, à côté",
+       "qty": 4,
+       "ref": "birds-eye-chili"
+      },
+      {
+       "optional": true,
+       "qty": 0.25,
+       "ref": "msg",
+       "unit": "tsp"
+      }
+     ],
+     "title": "L'assaisonnement"
+    },
+    {
+     "defaultIncluded": false,
+     "id": "garlic",
+     "items": [
+      {
+       "prep": "émincé",
+       "qty": 4,
+       "ref": "garlic",
+       "unit": "clove"
+      },
+      {
+       "qty": 2,
+       "ref": "neutral-oil",
+       "unit": "tbsp"
+      }
+     ],
+     "note": "Comme au nord du Laos : un croquant doré sur les herbes.",
+     "optional": true,
+     "title": "L'ail frit"
+    },
+    {
+     "id": "herbs",
+     "items": [
+      {
+       "prep": "émincées finement",
+       "qty": 3,
+       "ref": "shallot"
+      },
+      {
+       "prep": "en rondelles",
+       "qty": 3,
+       "ref": "scallion"
+      },
+      {
+       "prep": "ciselée",
+       "qty": 5,
+       "ref": "cilantro",
+       "unit": "sprig"
+      },
+      {
+       "prep": "effeuillée",
+       "qty": 0.5,
+       "ref": "mint",
+       "unit": "bunch"
+      },
+      {
+       "note": "fraîche, ou en saumure",
+       "optional": true,
+       "prep": "émincée finement, dans l'eau citronnée",
+       "qty": 0.25,
+       "ref": "banana-flower"
+      }
+     ],
+     "note": "Au dernier moment, sur la viande tiédie : elles ne doivent pas flétrir.",
+     "title": "Les herbes"
+    },
+    {
+     "id": "side",
+     "items": [
+      {
+       "prep": "en quartiers",
+       "qty": 0.25,
+       "ref": "cabbage"
+      },
+      {
+       "prep": "en bâtonnets",
+       "qty": 1,
+       "ref": "cucumber"
+      },
+      {
+       "alternatives": [
+        {
+         "comment": "plus tendres",
+         "qty": 100,
+         "ref": "green-bean",
+         "rewrites": {
+          "les haricots kilomètre": "les haricots verts"
+         },
+         "sense": "fallback",
+         "unit": "g"
+        }
+       ],
+       "prep": "en tronçons",
+       "qty": 4,
+       "ref": "yardlong-bean"
+      },
+      {
+       "name": "coriandre longue",
+       "optional": true,
+       "qty": 6,
+       "ref": "culantro",
+       "unit": "leaf"
+      }
+     ],
+     "note": "Des légumes crus et des herbes, à croquer entre deux bouchées.",
+     "title": "L'assiette d'à côté"
+    }
+   ],
+   "lead": "Le plat des fêtes lao : du porc haché au couteau, assaisonné de padaek et de riz gluant grillé, noyé d'herbes fraîches, qu'on pince d'une boulette de riz gluant.",
+   "place": {
+    "label": "Luang Prabang",
+    "lat": 19.8887,
+    "lon": 102.1359,
+    "note": "la ville de l'ancien palais royal : les recettes de son cuisinier, Phia Sing, publiées en 1981, comptent trois laabs — de poisson, de poulet sauvage et de buffle"
+   },
+   "postcard": {
+    "alt": "Lithographie ancienne en camaïeu sépia : Luang Prabang vue de l'autre rive du Mékong ; les toits de la ville s'étagent au pied de la colline du Phou Si, coiffée de son stupa, devant une chaîne de montagnes ; des pirogues sur le fleuve, des barrages de pêche sur un banc de sable, deux hommes debout sur la berge au premier plan ; imprimé en tête « Laos siamois », en pied « Ville de Luang-Prabang »",
+    "caption": "Luang Prabang depuis le Mékong, 1867",
+    "credit": "Louis Delaporte (dessin), Eugène Cicéri (lithographie), 1873 · Getty Research Institute, via Internet Archive · domaine public",
+    "image": {
+     "height": 1101,
+     "src": "/src/assets/photos/places/laab-moo.jpg",
+     "srcSet": "/src/assets/photos/places/laab-moo-480.jpg 480w, /src/assets/photos/places/laab-moo-800.jpg 800w, /src/assets/photos/places/laab-moo-1200.jpg 1200w, /src/assets/photos/places/laab-moo.jpg 1600w",
+     "width": 1600
+    },
+    "kind": "card"
+   },
+   "prepCuts": {},
+   "short": "au porc",
+   "sketch": {
+    "caption": "laab moo et panier de riz gluant",
+    "imageNote": "assiette de laab piquée d'herbes, panier de riz gluant, chou et haricots kilomètre"
+   },
+   "steps": [
+    {
+     "body": "La veille, couvre le [[rice:sticky-rice|riz gluant]] d'eau froide et laisse-le tremper toute la nuit, 4 h au moins. Égoutte-le, étale-le dans le [[sticky-rice-steamer|panier à riz gluant]] posé sur sa marmite d'eau bouillante, couvre et cuis 25 min à la vapeur, en retournant le riz d'un bloc à mi-cuisson. Garde-le dans son panier, sous un linge.",
+     "cook": {
+      "timer": {
+       "label": "25 min",
+       "seconds": 1500
+      },
+      "uses": [
+       "rice:sticky-rice"
+      ]
+     },
+     "id": "rice",
+     "title": "Le riz gluant"
+    },
+    {
+     "body": "[[dry-toast|Fais griller à sec]] le [[khao-khua:sticky-rice|riz gluant cru]] dans le wok, à feu moyen, en remuant sans arrêt, 8 à 10 min : il doit dorer jusqu'au brun noisette et sentir le pop-corn. Laisse-le tiédir, puis [[pound|pile-le]] au mortier en poudre grossière, comme du sable.",
+     "cook": {
+      "timer": {
+       "label": "10 min",
+       "seconds": 600
+      },
+      "uses": [
+       "khao-khua:sticky-rice"
+      ]
+     },
+     "id": "khao-khua",
+     "title": "Le khao khua"
+    },
+    {
+     "body": "Fais bouillir la [[pork-skin|couenne]] 30 min dans une casserole d'eau salée, jusqu'à ce qu'elle se laisse percer sans résister. Égoutte-la, laisse-la refroidir, puis taille-la en fines lanières.",
+     "cook": {
+      "timer": {
+       "label": "30 min",
+       "seconds": 1800
+      },
+      "uses": [
+       "pork-skin"
+      ]
+     },
+     "id": "skin",
+     "needs": [
+      "pork-skin"
+     ],
+     "title": "La couenne"
+    },
+    {
+     "body": "Plonge le [[pork-liver|foie]] 1 min dans l'eau bouillante, juste le temps qu'il raffermisse, puis égoutte-le.",
+     "cook": {
+      "timer": {
+       "label": "1 min",
+       "seconds": 60
+      },
+      "uses": [
+       "pork-liver"
+      ]
+     },
+     "id": "liver",
+     "needs": [
+      "pork-liver"
+     ],
+     "title": "Le foie"
+    },
+    {
+     "body": "Fais dorer l'[[garlic:garlic|ail]] dans l'[[neutral-oil|huile]] à feu doux, 3 min, jusqu'à ce qu'il soit blond et croustillant. Égoutte-le sur du papier absorbant.",
+     "cook": {
+      "timer": {
+       "label": "3 min",
+       "seconds": 180
+      },
+      "uses": [
+       "garlic:garlic",
+       "neutral-oil"
+      ]
+     },
+     "id": "garlic",
+     "needs": [
+      "garlic:garlic"
+     ],
+     "title": "L'ail frit"
+    },
+    {
+     "body": "Taille le [[pork|porc]] en lamelles, puis hache-le au couperet, en tous sens, jusqu'à un hachis grossier et aéré — ou demande-le haché gros à ton boucher.",
+     "cook": {
+      "uses": [
+       "pork"
+      ]
+     },
+     "id": "chop",
+     "title": "Le hachis"
+    },
+    {
+     "body": "Mets le hachis dans le wok sec avec l'[[meat:water|eau]], à feu moyen. Remue en écrasant les grumeaux à la spatule, 4 à 5 min, jusqu'à ce que la viande ait perdu sa couleur rosée — pas plus : elle doit rester tendre. Hors du feu, laisse-la tiédir 5 min.",
+     "cook": {
+      "timer": {
+       "label": "5 min",
+       "seconds": 300
+      },
+      "uses": [
+       "pork",
+       "meat:water"
+      ]
+     },
+     "id": "cook",
+     "title": "La cuisson"
+    },
+    {
+     "body": "Ajoute [[padaek|le padaek]]{{lime|, le jus du citron vert}}, le [[chili-flakes|piment en flocons]]{{msg|, le glutamate}}{{pork-skin|, les lanières de couenne}}{{pork-liver|, le foie}}, puis mélange. Ajoute le khao khua : il boit le jus. Goûte — le laab doit être salé, acidulé, fumé — et rectifie d'un trait [[padaek|de padaek]]. [[birds-eye-chili|Garde les piments frais entiers : chacun les croquera à côté.]]",
+     "cook": {
+      "uses": [
+       "padaek",
+       "lime",
+       "chili-flakes",
+       "msg",
+       "pork-skin",
+       "pork-liver",
+       "birds-eye-chili"
+      ]
+     },
+     "id": "season",
+     "title": "L'assaisonnement"
+    },
+    {
+     "body": "Au dernier moment, ajoute l'[[herbs:shallot|échalote]], la [[scallion|ciboule]], la [[cilantro|coriandre]] et la menthe{{banana-flower|, puis la fleur de bananier égouttée}}{{garlic|, et parsème d'ail frit}}. Mélange sans écraser.",
+     "cook": {
+      "uses": [
+       "herbs:shallot",
+       "scallion",
+       "cilantro",
+       "mint",
+       "banana-flower"
+      ]
+     },
+     "id": "herbs",
+     "title": "Les herbes"
+    },
+    {
+     "body": "Sers le laab tiède ou à température ambiante, avec le riz gluant dans son panier, le chou, le concombre et [[yardlong-bean|les haricots kilomètre]]{{culantro|, et les feuilles de [[culantro|coriandre longue]]}}. Prends une pincée de riz, roule-la dans ta paume en boulette et pince le laab avec ; une feuille de chou sert de cuillère.",
+     "cook": {
+      "uses": [
+       "cabbage",
+       "cucumber",
+       "yardlong-bean",
+       "culantro"
+      ]
+     },
+     "id": "serve",
+     "title": "Le service"
+    }
+   ],
+   "story": {
+    "place": "Luang Prabang",
+    "text": "Le laab est le plat des Lao, au Laos comme en Isan, le Nord-Est thaïlandais, peuplé en majorité de Lao. Son origine n'est pas datée : en 1895, dans son Voyage dans le Laos, l'explorateur Étienne Aymonier le décrit déjà comme leur plat favori, du poisson frais haché avec des feuilles de citronnelle, du poisson fermenté et du piment. En lao, laab veut aussi dire la chance : il est de toutes les fêtes, Pi Mai, le Nouvel An lao, le baci, les mariages, les pendaisons de crémaillère. Il se mange tiède, avec une assiette de légumes et d'herbes crus et du riz gluant roulé en boulette au creux de la main, pour le pincer. Tenu pour le plat national du Laos, il est inscrit depuis le 1er décembre 2026 sur la liste représentative du patrimoine culturel immatériel de l'UNESCO, « symbole culinaire de l'identité culturelle lao ». La diaspora lao l'a emporté jusqu'aux États-Unis, où il s'écrit souvent larb."
+   },
+   "techniques": [
+    {
+     "id": "dry-toast"
+    },
+    {
+     "id": "pound"
+    },
+    {
+     "id": "slice-thin"
+    },
+    {
+     "id": "mince"
+    }
+   ],
+   "tip": "Grille le riz jusqu'au brun noisette, jamais plus pâle : c'est lui qui donne au laab son parfum de pop-corn. Pilé gros, il crisse sous la dent ; fais-en un bocal d'avance, il se garde plusieurs semaines au sec."
+  },
   "pao-de-queijo": {
    "baseServings": 15,
    "difficulty": "difficulté : facile, si tu acceptes d'avoir les mains qui collent",
@@ -6426,46 +7555,45 @@
     ],
     "ease": 2,
     "ingredients": [
-     "chicken",
+     "pork",
      "sticky-rice",
+     "padaek",
      "mint",
-     "lime",
-     "fish-sauce",
      "shallot",
-     "chili"
+     "lime",
+     "birds-eye-chili"
     ],
     "minutes": {
      "active": 30,
-     "total": 40
+     "total": 60
     },
     "occasions": [
-     "weeknight",
-     "sharing"
+     "sharing",
+     "weeknight"
     ],
-    "pork": false,
-    "protein": "poultry",
-    "seasons": [
-     "summer"
-    ],
+    "pork": true,
+    "protein": "pork",
+    "seasons": [],
     "spice": 2,
     "spirit": [
-     "traditional"
+     "traditional",
+     "festive"
     ]
    },
-   "id": "larb-kai",
-   "ink": "rust",
+   "id": "laab-moo",
+   "ink": "bordeaux",
    "lang": "lo-Latn",
    "native": {
     "lang": "lo",
-    "name": "ລາບໄກ່",
-    "romanized": "lâap kài"
+    "name": "ລາບໝູ",
+    "romanized": "lāp mū"
    },
    "region": "Luang Prabang",
    "regionId": "luang-prabang",
-   "sketch": "larb et panier de riz gluant",
+   "sketch": "laab et panier de riz gluant",
    "slugs": {
-    "en": "larb-kai",
-    "fr": "larb-kai"
+    "en": "laab-moo",
+    "fr": "laab-moo"
    },
    "stamp": {
     "country": "ລາວ",
@@ -6476,7 +7604,7 @@
     "regionLang": "lo"
    },
    "stampShape": "round",
-   "subtitle": "Poulet haché au riz grillé, à la menthe et au citron vert, servi avec le riz gluant",
+   "subtitle": "Porc haché au riz gluant grillé, au padaek et aux herbes, servi avec le riz gluant",
    "tags": [
     {
      "ink": "green",
@@ -6484,8 +7612,85 @@
      "sign": "ease"
     }
    ],
-   "time": "40 min",
-   "title": "Larb kai"
+   "time": "1 h",
+   "title": "Laab moo"
+  },
+  {
+   "country": "Laos",
+   "countryCode": "LA",
+   "facets": {
+    "ahead": [],
+    "allergens": [
+     "fish"
+    ],
+    "cooking": [
+     "sauteed",
+     "simmered"
+    ],
+    "cost": 1,
+    "courses": [
+     "main",
+     "salad"
+    ],
+    "ease": 3,
+    "ingredients": [
+     "chicken",
+     "sticky-rice",
+     "padaek",
+     "galangal",
+     "mint",
+     "shallot",
+     "lime"
+    ],
+    "minutes": {
+     "active": 45,
+     "total": 75
+    },
+    "occasions": [
+     "sharing"
+    ],
+    "pork": false,
+    "protein": "poultry",
+    "seasons": [],
+    "spice": 2,
+    "spirit": [
+     "traditional"
+    ]
+   },
+   "id": "laab-kai",
+   "ink": "rust",
+   "lang": "lo-Latn",
+   "mother": "laab-moo",
+   "native": {
+    "lang": "lo",
+    "name": "ລາບໄກ່",
+    "romanized": "lāp kai"
+   },
+   "region": "Luang Prabang",
+   "regionId": "luang-prabang",
+   "sketch": "laab de poulet et panier de riz gluant",
+   "slugs": {
+    "en": "laab-kai",
+    "fr": "laab-kai"
+   },
+   "stamp": {
+    "country": "ລາວ",
+    "countryAlt": "Laos",
+    "countryAltLang": "en",
+    "countryLang": "lo",
+    "region": "ຫຼວງພະບາງ",
+    "regionLang": "lo"
+   },
+   "stampShape": "round",
+   "subtitle": "Poulet haché au couteau, lié d'une pâte grillée et de riz gluant grillé",
+   "tags": [
+    {
+     "label": "Mijoté",
+     "sign": "cooking:simmered"
+    }
+   ],
+   "time": "1 h 15",
+   "title": "Laab kai"
   },
   {
    "country": "Thaïlande",
@@ -9685,7 +10890,7 @@
    },
    "recipes": [
     {
-     "id": "larb-kai",
+     "id": "laab-moo",
      "role": "La menthe et la coriandre, ciselées au dernier moment."
     },
     {
@@ -9761,7 +10966,7 @@
      "role": "L'oignon rouge, en lamelles très fines."
     },
     {
-     "id": "larb-kai",
+     "id": "laab-moo",
      "role": "Les échalotes, émincées finement."
     }
    ],
@@ -9896,8 +11101,12 @@
      "role": "L'oignon et le gingembre, noircis avant d'entrer dans le bouillon."
     },
     {
-     "id": "larb-kai",
+     "id": "laab-moo",
      "role": "Le riz gluant, grillé à sec puis pilé : le khao khua."
+    },
+    {
+     "id": "laab-kai",
+     "role": "Le galanga, l'échalote, l'ail, les aubergines et le piment, grillés à sec pour le kheuang lap."
     },
     {
      "id": "mole-poblano",
@@ -10367,8 +11576,12 @@
      "role": "Le pilon meurtrit la papaye et la sauce ensemble."
     },
     {
-     "id": "larb-kai",
+     "id": "laab-moo",
      "role": "Le riz gluant grillé, pilé en poudre grossière."
+    },
+    {
+     "id": "laab-kai",
+     "role": "La pâte grillée, pilée au mortier : le kheuang lap."
     },
     {
      "id": "mole-poblano",
@@ -10601,7 +11814,7 @@
    },
    "recipes": [
     {
-     "id": "larb-kai",
+     "id": "laab-moo",
      "role": "Le riz gluant qui l'accompagne, pris à la main."
     }
    ],

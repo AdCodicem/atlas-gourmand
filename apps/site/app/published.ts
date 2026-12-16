@@ -8,6 +8,8 @@
  * least of all: `routes.ts` and `react-router.config.ts` read it in Node.
  */
 export const PUBLISHED: readonly string[] = [
+  "laab-kai",
+  "laab-moo",
   "pao-de-queijo-recheado",
   "pao-de-queijo",
   "som-tam",

@@ -209,7 +209,7 @@ export const techniqueSheets = {
       },
       which: "où l'on cisèle",
       recipes: {
-        "larb-kai": { role: "La menthe et la coriandre, ciselées au dernier moment." },
+        "laab-moo": { role: "La menthe et la coriandre, ciselées au dernier moment." },
         moussaka: { role: "L'oignon de la sauce à la viande, en tout petits dés." },
       },
     },
@@ -244,7 +244,7 @@ export const techniqueSheets = {
       recipes: {
         "pho-bo": { role: "La ciboule, émincée en biais, sur le bouillon." },
         ceviche: { role: "L'oignon rouge, en lamelles très fines." },
-        "larb-kai": { role: "Les échalotes, émincées finement." },
+        "laab-moo": { role: "Les échalotes, émincées finement." },
       },
     },
     "slice-against-grain": {
@@ -324,7 +324,10 @@ export const techniqueSheets = {
       which: "où l'on grille à sec",
       recipes: {
         "pho-bo": { role: "L'oignon et le gingembre, noircis avant d'entrer dans le bouillon." },
-        "larb-kai": { role: "Le riz gluant, grillé à sec puis pilé : le khao khua." },
+        "laab-moo": { role: "Le riz gluant, grillé à sec puis pilé : le khao khua." },
+        "laab-kai": {
+          role: "Le galanga, l'échalote, l'ail, les aubergines et le piment, grillés à sec pour le kheuang lap.",
+        },
         "mole-poblano": { role: "Les piments séchés et les graines, grillés avant d'être broyés." },
       },
     },
@@ -586,7 +589,8 @@ export const techniqueSheets = {
       which: "pilées au mortier",
       recipes: {
         "som-tam": { role: "Le pilon meurtrit la papaye et la sauce ensemble." },
-        "larb-kai": { role: "Le riz gluant grillé, pilé en poudre grossière." },
+        "laab-moo": { role: "Le riz gluant grillé, pilé en poudre grossière." },
+        "laab-kai": { role: "La pâte grillée, pilée au mortier : le kheuang lap." },
         "mole-poblano": { role: "Les piments et les épices, broyés avant la cuisson." },
       },
     },

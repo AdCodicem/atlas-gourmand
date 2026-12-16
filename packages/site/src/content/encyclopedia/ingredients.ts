@@ -83,7 +83,7 @@ export const ingredientSheetStructures: IngredientSheetStructure[] = [
         { partner: "herbier", kind: "seeds", price: 3.2 },
       ],
     },
-    recipes: [{ id: "recaito" }, { id: "chadon-beni-sauce" }, { id: "pho-bo" }],
+    recipes: [{ id: "recaito" }, { id: "chadon-beni-sauce" }, { id: "pho-bo" }, { id: "laab-moo" }],
   },
   {
     ref: "thai-basil",
@@ -187,7 +187,7 @@ export const ingredientSheetStructures: IngredientSheetStructure[] = [
         { partner: "ferrand", kind: "whole", price: 2.9 },
       ],
     },
-    recipes: [{ id: "ceviche" }, { id: "larb-kai" }, { id: "pho-bo" }],
+    recipes: [{ id: "ceviche" }, { id: "laab-moo" }, { id: "pho-bo" }],
   },
   {
     ref: "scallion",
@@ -256,7 +256,7 @@ export const ingredientSheetStructures: IngredientSheetStructure[] = [
         { partner: "herbier", kind: "seeds", price: 2.4 },
       ],
     },
-    recipes: [{ id: "pho-bo" }, { id: "larb-kai" }],
+    recipes: [{ id: "pho-bo" }, { id: "laab-moo" }],
   },
   {
     ref: "star-anise",
@@ -464,7 +464,7 @@ export const ingredientSheetStructures: IngredientSheetStructure[] = [
         { partner: "mekong", kind: "bottle", price: 3.8 },
       ],
     },
-    recipes: [{ id: "bun-cha" }, { id: "som-tam" }, { id: "pho-bo" }],
+    recipes: [{ id: "bun-cha" }, { id: "som-tam" }, { id: "pho-bo" }, { id: "laab-moo" }],
   },
   {
     ref: "sour-cassava-starch",

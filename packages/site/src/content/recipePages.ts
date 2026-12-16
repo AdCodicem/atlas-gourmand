@@ -764,6 +764,245 @@ const paoDeQueijoRecheado: DeclinationStructure = {
   techniques: [{ id: "scald-starch" }],
 };
 
+/* ===== Laab moo — the mother: pork, padaek and toasted rice ================== */
+
+const laabMoo: RecipePageStructure = {
+  id: "laab-moo",
+  family: { lang: "lo-Latn" },
+  place: { lat: 19.8887, lon: 102.1359 },
+  postcard: { image: responsiveImage("photos/places/laab-moo.jpg", 1600, 1101), kind: "card" },
+  baseServings: 4,
+  ingredients: [
+    { id: "rice", items: [{ ref: "sticky-rice", qty: 400, unit: "g" }] },
+    { id: "khao-khua", items: [{ ref: "sticky-rice", qty: 2, unit: "tbsp" }] },
+    {
+      id: "meat",
+      items: [
+        { ref: "pork", qty: 500, unit: "g" },
+        { ref: "water", qty: 3, unit: "tbsp" },
+        { ref: "pork-skin", qty: 100, unit: "g", optional: true, defaultIncluded: false },
+        { ref: "pork-liver", qty: 100, unit: "g", optional: true, defaultIncluded: false },
+      ],
+    },
+    {
+      id: "seasoning",
+      items: [
+        {
+          ref: "padaek",
+          qty: 1.5,
+          unit: "tbsp",
+          alternatives: [
+            { ref: "fish-sauce", qty: 2, unit: "tbsp", sense: "choice" },
+            { ...SOY_FOR_FISH, qty: 1.5, unit: "tbsp" },
+          ],
+        },
+        { ref: "lime", qty: 1, optional: true },
+        {
+          ref: "chili-flakes",
+          qty: 0.5,
+          unit: "tsp",
+          alternatives: [{ ref: "chili-flakes", qty: 1, unit: "tsp", sense: "taste" }],
+        },
+        {
+          ref: "birds-eye-chili",
+          qty: 4,
+          alternatives: [{ ref: "birds-eye-chili", qty: 4, sense: "taste" }],
+        },
+        { ref: "msg", qty: 0.25, unit: "tsp", optional: true },
+      ],
+    },
+    {
+      id: "garlic",
+      optional: true,
+      defaultIncluded: false,
+      items: [
+        { ref: "garlic", qty: 4, unit: "clove" },
+        { ref: "neutral-oil", qty: 2, unit: "tbsp" },
+      ],
+    },
+    {
+      id: "herbs",
+      items: [
+        { ref: "shallot", qty: 3 },
+        { ref: "scallion", qty: 3 },
+        { ref: "cilantro", qty: 5, unit: "sprig" },
+        { ref: "mint", qty: 0.5, unit: "bunch" },
+        { ref: "banana-flower", qty: 0.25, optional: true },
+      ],
+    },
+    {
+      id: "side",
+      items: [
+        { ref: "cabbage", qty: 0.25 },
+        { ref: "cucumber", qty: 1 },
+        {
+          ref: "yardlong-bean",
+          qty: 4,
+          alternatives: [{ ref: "green-bean", qty: 100, unit: "g", sense: "fallback" }],
+        },
+        { ref: "culantro", qty: 6, unit: "leaf", optional: true },
+      ],
+    },
+  ],
+  steps: [
+    { id: "rice", cook: { timer: { seconds: 1500 }, uses: ["rice:sticky-rice"] } },
+    { id: "khao-khua", cook: { timer: { seconds: 600 }, uses: ["khao-khua:sticky-rice"] } },
+    { id: "skin", needs: ["pork-skin"], cook: { timer: { seconds: 1800 }, uses: ["pork-skin"] } },
+    { id: "liver", needs: ["pork-liver"], cook: { timer: { seconds: 60 }, uses: ["pork-liver"] } },
+    {
+      id: "garlic",
+      needs: ["garlic:garlic"],
+      cook: { timer: { seconds: 180 }, uses: ["garlic:garlic", "neutral-oil"] },
+    },
+    { id: "chop", cook: { uses: ["pork"] } },
+    { id: "cook", cook: { timer: { seconds: 300 }, uses: ["pork", "meat:water"] } },
+    {
+      id: "season",
+      cook: {
+        uses: [
+          "padaek",
+          "lime",
+          "chili-flakes",
+          "msg",
+          "pork-skin",
+          "pork-liver",
+          "birds-eye-chili",
+        ],
+      },
+    },
+    {
+      id: "herbs",
+      cook: { uses: ["herbs:shallot", "scallion", "cilantro", "mint", "banana-flower"] },
+    },
+    { id: "serve", cook: { uses: ["cabbage", "cucumber", "yardlong-bean", "culantro"] } },
+  ],
+  equipment: [
+    { id: "steamer", ref: "sticky-rice-steamer" },
+    { id: "krok", ref: "krok" },
+    { id: "wok" },
+    { id: "cleaver" },
+    { id: "saucepan" },
+  ],
+  techniques: [{ id: "dry-toast" }, { id: "pound" }, { id: "slice-thin" }, { id: "mince" }],
+  prepCuts: {},
+};
+
+/* ===== Laab kai — chicken, with Luang Prabang's grilled paste ================= */
+
+const laabKai: DeclinationStructure = {
+  id: "laab-kai",
+  mother: "laab-moo",
+  place: { lat: 19.8923, lon: 102.1356 },
+  ingredients: [
+    {
+      add: {
+        id: "broth",
+        items: [
+          { ref: "chicken-carcass", qty: 1 },
+          { ref: "water", qty: 600, unit: "ml" },
+          { ref: "chicken-giblets", qty: 150, unit: "g", optional: true, defaultIncluded: false },
+        ],
+      },
+      before: "meat",
+    },
+    {
+      add: {
+        id: "paste",
+        items: [
+          { ref: "galangal", qty: 3, unit: "slice" },
+          {
+            ref: "dried-red-chili",
+            qty: 1,
+            alternatives: [
+              { ref: "dried-red-chili", qty: 3, sense: "taste" },
+              { ref: "espelette-pepper", qty: 1, unit: "tsp", sense: "taste" },
+            ],
+          },
+          { ref: "shallot", qty: 2 },
+          { ref: "garlic", qty: 4, unit: "clove" },
+          {
+            ref: "thai-eggplant",
+            qty: 3,
+            alternatives: [{ ref: "eggplant", qty: 100, unit: "g", sense: "fallback" }],
+          },
+        ],
+      },
+      before: "meat",
+    },
+    {
+      patch: "meat",
+      set: {
+        lines: [
+          { replace: "pork", with: { ref: "chicken", qty: 500, unit: "g" } },
+          { remove: "water" },
+          { remove: "pork-skin" },
+          { remove: "pork-liver" },
+        ],
+      },
+    },
+    { patch: "seasoning", set: { lines: [{ remove: "chili-flakes" }] } },
+    { patch: "garlic", set: { defaultIncluded: true } },
+    {
+      patch: "herbs",
+      set: { lines: [{ add: { ref: "makrut-lime-leaf", qty: 3 }, after: "mint" }] },
+    },
+  ],
+  steps: [
+    { remove: "skin" },
+    { remove: "liver" },
+    {
+      add: {
+        id: "broth",
+        cook: {
+          timer: { seconds: 1200 },
+          uses: ["chicken-carcass", "broth:water", "chicken-giblets"],
+        },
+      },
+      after: "khao-khua",
+    },
+    {
+      add: {
+        id: "paste",
+        cook: {
+          timer: { seconds: 600 },
+          uses: ["galangal", "dried-red-chili", "paste:shallot", "paste:garlic", "thai-eggplant"],
+        },
+      },
+      after: "broth",
+    },
+    { patch: "chop", set: { cook: { uses: ["chicken"] } } },
+    { patch: "cook", set: { cook: { timer: { seconds: 300 }, uses: ["chicken"] } } },
+    {
+      patch: "season",
+      set: { cook: { uses: ["padaek", "lime", "msg", "chicken-giblets", "birds-eye-chili"] } },
+    },
+    {
+      patch: "herbs",
+      set: {
+        cook: {
+          uses: [
+            "herbs:shallot",
+            "scallion",
+            "cilantro",
+            "mint",
+            "makrut-lime-leaf",
+            "banana-flower",
+          ],
+        },
+      },
+    },
+  ],
+  // Restated: the labels read the raw structure, not the inherited one.
+  techniques: [
+    { id: "dry-toast" },
+    { id: "pound" },
+    { id: "simmer" },
+    { id: "skim" },
+    { id: "slice-thin" },
+    { id: "mince" },
+  ],
+};
+
 /** Every page's structure — the same in every language. */
 export const recipePageStructures: RecipePageStructures = {
   "pho-bo": phoBo,
@@ -773,6 +1012,8 @@ export const recipePageStructures: RecipePageStructures = {
   "som-tam": somTam,
   "pao-de-queijo": paoDeQueijo,
   "pao-de-queijo-recheado": paoDeQueijoRecheado,
+  "laab-moo": laabMoo,
+  "laab-kai": laabKai,
 };
 
 /* ===== The pages in a language ============================================== */

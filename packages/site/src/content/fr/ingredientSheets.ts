@@ -69,6 +69,8 @@ export const ingredientSheets = {
       recaito: "L'herbe maîtresse : c'est elle, le recao, qui donne son nom à la pâte.",
       "chadon-beni-sauce": "Mixée crue avec l'ail et le piment, elle fait toute la sauce.",
       "pho-bo": "Une herbe parmi d'autres sur le plateau, à la mode du Sud.",
+      "laab-moo":
+        "Ses feuilles, sur l'assiette d'herbes et de légumes crus qui accompagne le laab.",
     },
   },
   "thai-basil": {
@@ -176,7 +178,7 @@ export const ingredientSheets = {
     },
     recipes: {
       ceviche: "Ciselée sur le poisson juste avant de servir.",
-      "larb-kai": "Avec la menthe et la ciboule, l'une des herbes de la salade.",
+      "laab-moo": "Avec la menthe et la ciboule, l'une des herbes du laab.",
       "pho-bo": "Hachée sur le bol avec la ciboule, au dernier moment.",
     },
   },
@@ -230,7 +232,7 @@ export const ingredientSheets = {
     },
     recipes: {
       "pho-bo": "Émincée sur le bol, les blancs servis blanchis à part.",
-      "larb-kai": "Ciselée dans la salade, avec la menthe et la coriandre.",
+      "laab-moo": "En rondelles dans le laab, avec la menthe et la coriandre.",
     },
   },
   "star-anise": {
@@ -446,6 +448,7 @@ export const ingredientSheets = {
       "bun-cha": "La base de la sauce où l'on trempe tout.",
       "som-tam": "Pilé avec le citron vert et le sucre de palme, il sale la salade.",
       "pho-bo": "Le dernier assaisonnement du bouillon.",
+      "laab-moo": "Au choix, à la place du padaek : plus net, moins profond.",
     },
   },
   "sour-cassava-starch": {

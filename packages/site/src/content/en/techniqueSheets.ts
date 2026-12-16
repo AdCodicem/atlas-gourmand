@@ -203,7 +203,7 @@ export const techniqueSheets: {
       },
       which: "where you mince",
       recipes: {
-        "larb-kai": { role: "The mint and the cilantro, minced at the last moment." },
+        "laab-moo": { role: "The mint and the cilantro, minced at the last moment." },
         moussaka: { role: "The onion of the meat sauce, in tiny dice." },
       },
     },
@@ -238,7 +238,7 @@ export const techniqueSheets: {
       recipes: {
         "pho-bo": { role: "The scallions, sliced on the bias, over the broth." },
         ceviche: { role: "The red onion, in very thin slivers." },
-        "larb-kai": { role: "The shallots, thinly sliced." },
+        "laab-moo": { role: "The shallots, thinly sliced." },
       },
     },
     "slice-against-grain": {
@@ -321,7 +321,10 @@ export const techniqueSheets: {
       which: "where you dry-toast",
       recipes: {
         "pho-bo": { role: "The onion and the ginger, charred before going into the broth." },
-        "larb-kai": { role: "The sticky rice, dry-toasted then pounded: the khao khua." },
+        "laab-moo": { role: "The sticky rice, dry-toasted then pounded: the khao khua." },
+        "laab-kai": {
+          role: "The galangal, shallot, garlic, eggplants and chile, dry-toasted for the kheuang lap.",
+        },
         "mole-poblano": {
           role: "The dried chiles and the seeds, toasted before being ground.",
         },
@@ -598,7 +601,8 @@ export const techniqueSheets: {
       which: "pounded in a mortar",
       recipes: {
         "som-tam": { role: "The pestle bruises the papaya and the dressing together." },
-        "larb-kai": { role: "The toasted sticky rice, pounded to a coarse powder." },
+        "laab-moo": { role: "The toasted sticky rice, pounded to a coarse powder." },
+        "laab-kai": { role: "The grilled paste, pounded in the mortar: the kheuang lap." },
         "mole-poblano": { role: "The chiles and the spices, ground before cooking." },
       },
     },
