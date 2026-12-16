@@ -597,7 +597,23 @@ Lus et écartés :
 - Wikipédia (le larb, l'Isan, la cuisine lao, le royaume du Laos, le palais royal) : lue pour
   s'orienter, jamais comptée.
 
-La carte postale : voir ci-dessous
+La carte postale : **aucune carte postale ni photographie historique de Luang Prabang utilisable** —
+les seules vraies cartes de la ville sur Wikimedia Commons (« 68 cartes postales du Laos, don 1929 »,
+le palais royal compris), le marché de Gervais-Courtellemont et les clichés de la mission Pavie
+viennent de Gallica, exclu ; les photos de Joel M. Halpern (1957) sont « In copyright » chez leur
+détenteur, celles d'Olov Janse (1934) CC0 sur la seule déclaration du musée, en 1000 px ; les photos
+récentes du marché sont en CC BY ou CC BY-SA ; rien à la Library of Congress ni sur Europeana.
+Retenue : une **lithographie, « Ville de Luang-Prabang »**, dessinée sur place par Louis Delaporte en
+1867 et lithographiée par Eugène Cicéri, planche XXV de l'_Atlas_ du _Voyage d'exploration en
+Indo-Chine_ de Francis Garnier (Hachette, 1873) — la ville vue du Mékong, le Phou Si et son stupa,
+des pirogues, des barrages de pêche. Domaine public (Delaporte mort en 1925, Cicéri en 1890 ; publiée
+en 1873, donc aussi aux États-Unis ; `{{PD-old-100-expired}}` sur Commons). Montrée telle quelle
+(`kind: "card"`). Le fichier vient du scan du Getty Research Institute sur Internet Archive
+(`gri_33125013762170`, feuillet n74), celui qu'a versé Commons, redressé et recadré sur la planche :
+Wikimedia refusait le téléchargement (HTTP 429). Écartées, de la même mission : le marché de Luang
+Prabang (pl. XXVI, plusieurs femmes torse nu, et le marché n'est plus le lieu de la page), la pagode
+royale (pl. XXVII, un temple, pas le palais) et la mise à l'eau d'une pirogue (gravure sur bois du
+tome I, p. 325). Le choix de l'utilisateur : la vue de la ville.
 
 ## Ta recette
 

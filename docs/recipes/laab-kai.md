@@ -338,7 +338,9 @@ Lus et écartés :
 - ckbk, « Phia Sing and His Recipe Books » (la préface de l'édition) : refusé (403).
 - Prospect Books (425) : illisible.
 
-La carte postale : voir ci-dessous
+La carte postale : celle du laab moo, dont la déclinaison hérite — « Ville de Luang-Prabang »,
+lithographie de Louis Delaporte et Eugène Cicéri, 1873 (voir `laab-moo.md`). Le palais royal, bâti à
+partir de 1904, n'a pas d'image libre : ses cartes anciennes viennent de Gallica, exclu.
 
 ## Ta recette
 

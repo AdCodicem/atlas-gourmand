@@ -770,7 +770,7 @@ const laabMoo: RecipePageStructure = {
   id: "laab-moo",
   family: { lang: "lo-Latn" },
   place: { lat: 19.8887, lon: 102.1359 },
-  postcard: null,
+  postcard: { image: responsiveImage("photos/places/laab-moo.jpg", 1600, 1101), kind: "card" },
   baseServings: 4,
   ingredients: [
     { id: "rice", items: [{ ref: "sticky-rice", qty: 400, unit: "g" }] },

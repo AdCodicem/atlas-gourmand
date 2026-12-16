@@ -658,6 +658,12 @@ export const recipePages = {
       imageNote:
         "assiette de laab piquée d'herbes, panier de riz gluant, chou et haricots kilomètre",
     },
+    postcard: {
+      alt: "Lithographie ancienne en camaïeu sépia : Luang Prabang vue de l'autre rive du Mékong ; les toits de la ville s'étagent au pied de la colline du Phou Si, coiffée de son stupa, devant une chaîne de montagnes ; des pirogues sur le fleuve, des barrages de pêche sur un banc de sable, deux hommes debout sur la berge au premier plan ; imprimé en tête « Laos siamois », en pied « Ville de Luang-Prabang »",
+      caption: "Luang Prabang depuis le Mékong, 1867",
+      credit:
+        "Louis Delaporte (dessin), Eugène Cicéri (lithographie), 1873 · Getty Research Institute, via Internet Archive · domaine public",
+    },
     ingredients: {
       rice: { title: "Le riz gluant", items: { "sticky-rice": { prep: "à tremper la veille" } } },
       "khao-khua": {

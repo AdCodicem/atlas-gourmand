@@ -3809,7 +3809,18 @@
     "lon": 102.1356,
     "note": "l'ancien palais royal, le Haw Kham, bâti à partir de 1904 et aujourd'hui Musée national de Luang Prabang : Phia Sing y dirigeait les cuisines et les cérémonies de la cour"
    },
-   "postcard": null,
+   "postcard": {
+    "alt": "Lithographie ancienne en camaïeu sépia : Luang Prabang vue de l'autre rive du Mékong ; les toits de la ville s'étagent au pied de la colline du Phou Si, coiffée de son stupa, devant une chaîne de montagnes ; des pirogues sur le fleuve, des barrages de pêche sur un banc de sable, deux hommes debout sur la berge au premier plan ; imprimé en tête « Laos siamois », en pied « Ville de Luang-Prabang »",
+    "caption": "Luang Prabang depuis le Mékong, 1867",
+    "credit": "Louis Delaporte (dessin), Eugène Cicéri (lithographie), 1873 · Getty Research Institute, via Internet Archive · domaine public",
+    "image": {
+     "height": 1101,
+     "src": "/src/assets/photos/places/laab-moo.jpg",
+     "srcSet": "/src/assets/photos/places/laab-moo-480.jpg 480w, /src/assets/photos/places/laab-moo-800.jpg 800w, /src/assets/photos/places/laab-moo-1200.jpg 1200w, /src/assets/photos/places/laab-moo.jpg 1600w",
+     "width": 1600
+    },
+    "kind": "card"
+   },
    "prepCuts": {},
    "short": "au poulet, à la pâte grillée",
    "sketch": {
@@ -4272,7 +4283,18 @@
     "lon": 102.1359,
     "note": "la ville de l'ancien palais royal : les recettes de son cuisinier, Phia Sing, publiées en 1981, comptent trois laabs — de poisson, de poulet sauvage et de buffle"
    },
-   "postcard": null,
+   "postcard": {
+    "alt": "Lithographie ancienne en camaïeu sépia : Luang Prabang vue de l'autre rive du Mékong ; les toits de la ville s'étagent au pied de la colline du Phou Si, coiffée de son stupa, devant une chaîne de montagnes ; des pirogues sur le fleuve, des barrages de pêche sur un banc de sable, deux hommes debout sur la berge au premier plan ; imprimé en tête « Laos siamois », en pied « Ville de Luang-Prabang »",
+    "caption": "Luang Prabang depuis le Mékong, 1867",
+    "credit": "Louis Delaporte (dessin), Eugène Cicéri (lithographie), 1873 · Getty Research Institute, via Internet Archive · domaine public",
+    "image": {
+     "height": 1101,
+     "src": "/src/assets/photos/places/laab-moo.jpg",
+     "srcSet": "/src/assets/photos/places/laab-moo-480.jpg 480w, /src/assets/photos/places/laab-moo-800.jpg 800w, /src/assets/photos/places/laab-moo-1200.jpg 1200w, /src/assets/photos/places/laab-moo.jpg 1600w",
+     "width": 1600
+    },
+    "kind": "card"
+   },
    "prepCuts": {},
    "short": "au porc",
    "sketch": {

@@ -660,6 +660,12 @@ export const recipePages: typeof fr = {
       imageNote:
         "a plate of laab bristling with herbs, a basket of sticky rice, cabbage and yardlong beans",
     },
+    postcard: {
+      alt: "An old two-tone lithograph in sepia: Luang Prabang seen from the far bank of the Mekong; the town’s roofs rise at the foot of Phou Si hill, topped by its stupa, before a range of mountains; pirogues on the river, fishing weirs on a sandbank, two men standing on the bank in the foreground; printed at the top, “Laos siamois,” at the foot, “Ville de Luang-Prabang”",
+      caption: "Luang Prabang from the Mekong, 1867",
+      credit:
+        "Louis Delaporte (drawing), Eugène Cicéri (lithograph), 1873 · Getty Research Institute, via Internet Archive · public domain",
+    },
     ingredients: {
       rice: {
         title: "The sticky rice",
