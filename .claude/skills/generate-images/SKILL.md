@@ -1,15 +1,18 @@
 ---
 name: generate-images
-description: Generate Atlas Gourmand's images with Gemini — dish sketches (ink and wash), postcards of a place, botanical plates, utensil and gesture sketches, luggage labels — and wire the one the user picks into the site. Use when the user asks for an image, a dish sketch, a postcard, a plate, a sketch or a label picture, after /add-recipe, /add-sheet or /add-label offers one, or to fill every missing image at once (« les images manquantes »).
+description: Generate Atlas Gourmand's images with Gemini — dish sketches (ink and wash), postcards of a place, botanical plates, utensil and gesture sketches, luggage labels — and wire the one the user keeps into the site. Use when the user asks for an image, a dish sketch, a postcard, a plate, a sketch or a label picture, after /add-recipe, /add-sheet or /add-label offers one, or to fill every missing image at once (« les images manquantes »).
 user-invocable: true
 ---
 
 # Generate images
 
 Every picture of the journal comes out of one bench: write the prompt from the series' style block,
-generate 3–4 variants with Gemini, show them to the user on a contact sheet, finalize the pick into
-the assets, wire it, write its words in both languages. Talk with the user in French; prompts are
-written in English (Gemini follows them best), the words _inside_ an image in French.
+generate **one** image with Gemini, look at it and fix what breaks the series' rules, show it to the
+user, retouch it until they keep it, finalize it into the assets, wire it, write its words in both
+languages. The series are calibrated — an anchor each, and style blocks tested on them —, so a first
+image is usually close: a retouch costs one generation, where four variants cost four. Only a new
+anchor compares several directions. Talk with the user in French; prompts are written in English
+(Gemini follows them best), the words _inside_ an image in French.
 
 Read [references/series.md](references/series.md) before writing a prompt (one style block per
 series, what each image must and must never show) and [references/wiring.md](references/wiring.md)
@@ -22,11 +25,17 @@ beyond the Playwright Chromium the stories' tests install.
 
 - `models` — the image models the key can call (default `gemini-3-pro-image`, the most capable;
   override with `--model` or `GEMINI_IMAGE_MODEL`).
-- `generate --kind K --id ID --prompt FILE [--ref FILE]… [--n 4] [--from LETTER] [--shape S]` —
-  variants A, B, C… into `.image-work/<kind>/<id>/` (git-ignored), then `sheet.png`. `--from B`
-  retouches variant B: it goes first as the image to edit, the prompt says what to change, the new
-  variants take the next letters. `--dry-run` writes the prompt and `manual.md` without calling.
-- `sheet --kind K --id ID` — redraws the contact sheet (after a manual generation).
+- `generate --kind K --id ID --prompt FILE [--ref FILE]… [--from LETTER] [--shape S] [--n N]` —
+  one image into `.image-work/<kind>/<id>/` (git-ignored), lettered A, then B, C… for the next
+  versions; an anchor's first round makes four (A–D). `--from B` retouches version B: it goes first
+  as the image to edit, the prompt says what to change, the new version takes the next letter. When
+  the folder already holds a version, `sheet.png` puts the new one beside the one before it (the one
+  retouched, else the latest): the before/after. `--n` asks for more variants — only when the user
+  does. `--dry-run` writes the prompt and `manual.md` without calling.
+- `sheet --kind K --id ID [--letters B,D]` — redraws one image's sheet: all its versions, or those
+  named (after a manual generation, or when an automatic retouch came between two showings).
+- `sheet --kind K --ids ID[:LETTER],…` — a batch's sheet: each id's latest version (or the one
+  named), under its id, into `.image-work/<kind>/sheet.png`.
 - `finalize --kind K --id ID --pick LETTER [--shape S] [--to PATH]` — resizes, encodes and (for a
   label) keys out the ground, trims and centers it on its shape's ratio; writes into the assets and
   prints `{ path, width, height }`.
@@ -38,7 +47,8 @@ ref, the utensil/technique id, the label id.
 **No key.** `GEMINI_API_KEY` (or `GOOGLE_API_KEY`) is read from the environment, never from a file
 in the repo. Without it, `generate` writes `.image-work/<kind>/<id>/manual.md` — the prompt, the
 references to attach, the ratio — and exits with code 3: hand that file to the user (they generate
-in the Gemini app, save `A.png`, `B.png`… in that folder), then run `sheet` and carry on.
+in the Gemini app and save the result in that folder, under the letter `generate` printed), then
+carry on; `sheetLetters` in its output names the versions to put side by side with `sheet --letters`.
 
 ## Postcards: a historical image first
 
@@ -79,15 +89,17 @@ of that kind. Before the first image of a kind, if its anchor is missing:
    star anise for `plate`, the krok for `utensil`, the scallion being sliced (`slice-thin`) for `gesture`,
    « Premier départ » for `label`).
 2. Generate it as `--kind anchor-<kind> --id <subject>` from the series' style block alone, no
-   reference. Show the sheet; iterate with the user (`--from`) until they say this is the look.
+   reference: four variants, the only time the bench draws more than one. Show the sheet; once the
+   user names a direction, iterate on it one image at a time (`--from`, as in « One image » below)
+   until they say this is the look.
 3. `finalize --kind anchor-<kind> --id <subject> --pick X` writes `anchors/<kind>.jpg` (`.png` for
-   labels). The picked variant also becomes the subject's own image: copy it into
+   labels). The version kept also becomes the subject's own image: copy it into
    `.image-work/<kind>/<id>/A.<ext>` and `finalize --kind <kind> --id <id> --pick A` (the phở bò
    sketch is the dish anchor) — no second generation of the same subject. The anchor file itself is
    a style reference, never wired into the site.
 4. Models drift toward a photo of the object (a notebook with its spine, a sheet on a desk, a white
-   margin): when a variant shows more than the picture, retouch it with `--from` and the variant
-   whose ground is right as `--ref` (« keep the drawing, the ground of the second image »).
+   margin): when a version shows more than the picture, retouch it with `--from` and a version or
+   an anchor whose ground is right as `--ref` (« keep the drawing, the ground of the second image »).
 
 Changing an anchor changes the series: say so, and offer to regenerate what was made from the old one.
 
@@ -101,20 +113,32 @@ Changing an anchor changes the series: say so, and offer to regenerate what was 
 2. **Write the prompt** into `.image-work/<kind>/<id>/prompt.txt`: the series' style block, then the
    subject paragraph, then the series' « never » line. For a label, the script appends the flat
    chroma ground itself — choose `--chroma magenta` when the label's ink is `green` or `teal`.
-3. **Generate** 4 variants with the anchor (`--ref .claude/skills/generate-images/anchors/<kind>.jpg`).
+3. **Generate** one image with the anchor (`--ref .claude/skills/generate-images/anchors/<kind>.jpg`).
    Pro takes up to 3 style references and 6 object references: add an object reference only when the
    user gives one or the repo has one (an existing sketch of the same utensil, the previous version
    of the image).
-4. **Look before showing**: read `sheet.png` yourself. Drop a variant that breaks the series' rules
-   (text where there must be none, a misspelled legend, cold colors, a face, a frame drawn around the
-   picture, a dish that looks photographed) and say why. Then send the sheet to the user (`SendUserFile`, display `render`) with one
-   line per variant (A — …, B — …). Ask which one, with `AskUserQuestion` (the variants as options;
-   « Retoucher » and « Régénérer » through Other).
-5. **Retouch** with `--from <letter>` and a prompt that says only what changes (« the bowl is
-   celadon, not white; remove the spoon »), until the user picks.
-6. **Check the words in the picture** at full size (`Read` the variant): a plate's printed legend,
-   a sketch's handwritten notes, accents included. A misspelled word is retouched, never shipped.
-7. **Finalize** into the assets, then **wire** it (references/wiring.md): the import, the structure,
+4. **Look before showing**: read the image yourself at full size (`Read`), against the series'
+   rules and the facts — text where there must be none, a misspelled word (a plate's legend, a
+   sketch's notes, accents included), printed quotation marks, a frame, a border, tape or a
+   notebook's edge, a face, cold colors, a dish that looks photographed, a garnish the recipe doesn't
+   use. Such a defect is objective: **retouch it yourself** (step 6), at most twice in a row without
+   asking, and say what was fixed when showing. Still wrong after two → show it and say what is
+   left. A matter of taste (the composition, the angle, a color the rules allow) is never retouched
+   without the user.
+5. **Show it**: send the image itself (`SendUserFile`, display `render`) — a first image alone,
+   with one line on what it shows (and what was fixed); after a retouch the user asked for, the
+   before/after `sheet.png` — the version they saw, then the new one (`sheet --letters B,D` when an
+   automatic retouch came between). Ask with `AskUserQuestion`: « La garder », « Retoucher »,
+   « Recomposer » — what to change through the notes or Other.
+6. **Iterate on it**, one image a round. **Retouch** (`--from <letter>`, a prompt that says only
+   what changes: « the bowl is celadon, not white; remove the spoon ») whatever the composition can
+   keep — a color, an object, a word, the ground. **Recompose** — `generate` again without `--from`,
+   the prompt corrected — only when the composition itself is wrong (the vessel, the view, the
+   framing, what stands in the picture): a retouch keeps the composition, so retouching a wrong one
+   spends generations for nothing. Each new version goes through steps 4 and 5 again; nothing is
+   generated without the user's word but the automatic retouches of step 4.
+7. **Finalize** the version kept into the assets — read it at full size one last time: a misspelled
+   word is retouched, never shipped —, then **wire** it (references/wiring.md): the import, the structure,
    and its words in `content/fr` and `content/en` — the alt says what the picture shows and, for a
    plate or a sketch, transcribes its notes (translated in English), since a screen reader can't
    read them. Write the alt after looking at the final image, never before.
@@ -132,9 +156,13 @@ Changing an anchor changes the series: say so, and offer to regenerate what was 
 pages without `postcard`, recipes without a dish sketch (`SKETCH_FILES`, `dishSketches.ts`), ingredient sheets
 without `drawing.src`, utensils and gestures without `sketch.src`, labels without `picture`, plus the
 provisional ones the user asked to replace (`assets/sketches/`, the Wikimedia postcard and plates — the photos used only by component stories stay unless the user asks) —
-grouped by kind, and confirm the list with the user. Then work kind by kind, anchor first, one
-contact sheet per image (never a pick made for the user). Keep a running list of what is done, so a
-batch can stop and resume.
+grouped by kind, and confirm the list with the user. Then work kind by kind, anchor first: one image
+per missing item (steps 1–4 — generated, checked, its objective defects retouched), then one sheet
+for the kind (`sheet --kind K --ids a,b,c`, nine images at most a sheet), sent with one line per
+image. The user keeps some and names those to retouch or recompose (`AskUserQuestion` up to four
+images, plain words past that); those then go one by one, before/after, until kept. Nothing is
+finalized that the user hasn't kept. Keep a running list of what is done, so a batch can stop and
+resume.
 
 ## Git
 
