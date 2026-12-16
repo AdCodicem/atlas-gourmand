@@ -179,7 +179,15 @@ export const techniqueSheetStructures: TechniqueSheetStructure[] = [
     ],
     tools: [{}],
     record: { number: "G-07" },
-    recipes: [{ id: "laab-moo" }, { id: "moussaka" }],
+    recipes: [
+      { id: "laab-moo" },
+      { id: "laab-kai" },
+      { id: "laab-ped" },
+      { id: "laab-pa" },
+      { id: "laab-tao-hu" },
+      { id: "laab-ngua" },
+      { id: "moussaka" },
+    ],
   },
   {
     id: "slice-thin",
@@ -193,7 +201,16 @@ export const techniqueSheetStructures: TechniqueSheetStructure[] = [
     ],
     tools: [{}, {}],
     record: { number: "G-08" },
-    recipes: [{ id: "pho-bo" }, { id: "ceviche" }, { id: "laab-moo" }],
+    recipes: [
+      { id: "pho-bo" },
+      { id: "ceviche" },
+      { id: "laab-moo" },
+      { id: "laab-kai" },
+      { id: "laab-ped" },
+      { id: "laab-pa" },
+      { id: "laab-tao-hu" },
+      { id: "laab-ngua" },
+    ],
   },
   {
     id: "slice-against-grain",
@@ -207,6 +224,26 @@ export const techniqueSheetStructures: TechniqueSheetStructure[] = [
     record: { number: "G-09" },
     recipes: [{ id: "pho-bo" }],
   },
+  {
+    id: "hand-chop",
+    slugs: { fr: "hacher-au-couteau", en: "hand-chop" },
+    family: "cut",
+    names: [
+      { name: "fak", lang: "lo" },
+      { name: "sap", lang: "th" },
+      { name: "băm", lang: "vi" },
+    ],
+    tools: [{}, {}],
+    record: { number: "G-19" },
+    recipes: [
+      { id: "laab-moo" },
+      { id: "laab-kai" },
+      { id: "laab-ped" },
+      { id: "laab-pa" },
+      { id: "laab-tao-hu" },
+      { id: "laab-ngua" },
+    ],
+  },
   /* ----- cook ----- */
   {
     id: "dry-toast",
@@ -219,7 +256,16 @@ export const techniqueSheetStructures: TechniqueSheetStructure[] = [
     ],
     tools: [{}],
     record: { number: "G-10" },
-    recipes: [{ id: "pho-bo" }, { id: "laab-moo" }, { id: "laab-kai" }, { id: "mole-poblano" }],
+    recipes: [
+      { id: "pho-bo" },
+      { id: "laab-moo" },
+      { id: "laab-kai" },
+      { id: "laab-ped" },
+      { id: "laab-pa" },
+      { id: "laab-tao-hu" },
+      { id: "laab-ngua" },
+      { id: "mole-poblano" },
+    ],
   },
   {
     id: "simmer",
@@ -231,7 +277,13 @@ export const techniqueSheetStructures: TechniqueSheetStructure[] = [
     ],
     tools: [{}],
     record: { number: "G-11" },
-    recipes: [{ id: "pho-bo" }, { id: "mrouzia-tagine" }, { id: "mole-poblano" }],
+    recipes: [
+      { id: "pho-bo" },
+      { id: "mrouzia-tagine" },
+      { id: "mole-poblano" },
+      { id: "laab-kai" },
+      { id: "laab-pa" },
+    ],
   },
   {
     id: "skim",
@@ -243,7 +295,7 @@ export const techniqueSheetStructures: TechniqueSheetStructure[] = [
     ],
     tools: [{}, {}],
     record: { number: "G-12" },
-    recipes: [{ id: "pho-bo" }],
+    recipes: [{ id: "pho-bo" }, { id: "laab-kai" }, { id: "laab-pa" }],
   },
   {
     id: "blanch",
@@ -309,7 +361,16 @@ export const techniqueSheetStructures: TechniqueSheetStructure[] = [
     ],
     tools: [{ ref: "krok" }, { ref: "molcajete" }, {}],
     record: { number: "G-16" },
-    recipes: [{ id: "som-tam" }, { id: "laab-moo" }, { id: "laab-kai" }, { id: "mole-poblano" }],
+    recipes: [
+      { id: "som-tam" },
+      { id: "laab-moo" },
+      { id: "laab-kai" },
+      { id: "laab-ped" },
+      { id: "laab-pa" },
+      { id: "laab-tao-hu" },
+      { id: "laab-ngua" },
+      { id: "mole-poblano" },
+    ],
   },
   /* ----- keep ----- */
   {

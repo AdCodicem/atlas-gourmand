@@ -187,4 +187,12 @@ export const pantry = {
   "dried-red-chili": { name: "piment rouge séché" },
   "thai-eggplant": { name: "aubergine thaïe" },
   "espelette-pepper": { name: "piment d'Espelette" },
+  duck: { name: "canard" },
+  "duck-giblets": { name: "abats de canard" },
+  tilapia: { name: "tilapia" },
+  "pike-perch": { name: "sandre" },
+  "fish-bones": { name: "parures de poisson" },
+  "vietnamese-coriander": { name: "coriandre vietnamienne" },
+  "beef-tripe": { name: "tripes de bœuf" },
+  "beef-liver": { name: "foie de bœuf" },
 } satisfies PantryTexts;

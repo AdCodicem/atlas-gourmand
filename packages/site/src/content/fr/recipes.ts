@@ -120,6 +120,45 @@ export const recipes = {
     sketch: "laab de poulet et panier de riz gluant",
     tags: ["Mijoté"],
   },
+  "laab-ped": {
+    title: "Laab ped",
+    subtitle:
+      "Canard haché au couteau, sa peau croustillante, padaek, riz gluant grillé et combava",
+    country: "Laos",
+    region: "Luang Prabang",
+    time: "1 h 10",
+    sketch: "laab ped et sa peau croustillante",
+    tags: ["À partager"],
+  },
+  "laab-pa": {
+    title: "Laab pa",
+    subtitle:
+      "Poisson haché au couteau, lié d'une pâte grillée et d'un bouillon de sa peau, cuit au wok",
+    country: "Laos",
+    region: "Luang Namtha",
+    time: "1 h 15",
+    sketch: "laab de poisson et aubergines noircies",
+    tags: ["Poisson"],
+  },
+  "laab-tao-hu": {
+    title: "Laab tao hu",
+    subtitle:
+      "Tofu frit haché au couteau, au riz gluant grillé, à la sauce soja et aux herbes, servi avec le riz gluant",
+    country: "Laos",
+    region: "Luang Prabang",
+    time: "1 h",
+    sketch: "laab de tofu et panier de riz gluant",
+    tags: ["Végan"],
+  },
+  "laab-ngua": {
+    title: "Laab ngua",
+    subtitle: "Bœuf cru haché au couteau, au padaek, au riz gluant grillé et aux herbes",
+    country: "Laos",
+    region: "Luang Namtha",
+    time: "1 h",
+    sketch: "laab de bœuf et panier de riz gluant",
+    tags: ["Cru", "Recette de fête"],
+  },
   "som-tam": {
     title: "Som tam",
     subtitle: "Salade de papaye verte pilée au mortier, piment, citron vert et sauce de poisson",

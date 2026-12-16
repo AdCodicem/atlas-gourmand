@@ -44,7 +44,7 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
       materials: "woven bamboo, aluminum",
     },
     sketch: {
-      alt: "Annotated sketch of the huad set in the neck of its pot. Handwritten notes: a damp cloth; huad: tightly woven bamboo; narrow neck: the cone wedges into it; mo nueng: aluminum; water: 5 cm, never touching the rice; height ≈ 28 cm. Phosy market, Luang Prabang, November 2024.",
+      alt: "Annotated sketch of the huad set in the neck of its pot. Handwritten notes: a damp cloth; huad: tightly woven bamboo; narrow neck: the cone wedges into it; mo nueng: aluminum; water: 5 cm, never touching the rice; height ≈ 28 cm.",
     },
     buy: {
       where: "Asian groceries, in the kitchenware aisle, often sold as a set with the pot.",
@@ -58,7 +58,14 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
         { product: "Tip khao, lidded serving basket", details: "Ships within 48 hours" },
       ],
     },
-    recipes: { "laab-moo": { role: "The sticky rice served with it, eaten by hand." } },
+    recipes: {
+      "laab-moo": { role: "The sticky rice served with it, eaten by hand." },
+      "laab-kai": { role: "The sticky rice served alongside, also eaten by hand." },
+      "laab-ped": { role: "The sticky rice for the duck laab, eaten by hand." },
+      "laab-pa": { role: "The sticky rice served with it, steamed." },
+      "laab-tao-hu": { role: "The sticky rice served with it, rolled into little balls." },
+      "laab-ngua": { role: "The sticky rice on the side, for pinching up the beef." },
+    },
   },
   molcajete: {
     name: "Molcajete",
@@ -100,7 +107,7 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
       materials: "black basalt carved from a single block",
     },
     sketch: {
-      alt: "Annotated sketch of the molcajete, its pestle resting on the rim. Handwritten notes: tejolote; porous basalt, a single block; three legs; seasoned with rice before the first use; Ø ≈ 20 cm. Cholula market, Puebla.",
+      alt: "Annotated sketch of the molcajete, its pestle resting on the rim. Handwritten notes: tejolote; porous basalt, a single block; three legs; seasoned with rice before the first use; Ø ≈ 20 cm.",
     },
     buy: {
       where:
@@ -221,7 +228,7 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
       materials: "unglazed earthenware, wooden pestle",
     },
     sketch: {
-      alt: "Quick pen sketch with a watercolor wash: the krok, a terracotta mortar on its foot, the wooden pestle and a spoon standing in it on grated papaya and a chile. Handwritten notes: hardwood pestle; bruise, don’t grind; unglazed terracotta; Ø ≈ 25 cm. Khon Kaen, Nov. 2024.",
+      alt: "Quick pen sketch with a watercolor wash: the krok, a terracotta mortar on its foot, the wooden pestle and a spoon standing in it on grated papaya and a chile. Handwritten notes: hardwood pestle; bruise, don’t grind; unglazed terracotta; Ø ≈ 25 cm.",
     },
     buy: {
       where:
@@ -237,7 +244,17 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
         },
       ],
     },
-    recipes: { "som-tam": { role: "For pounding the papaya without turning it to mush." } },
+    recipes: {
+      "som-tam": { role: "For pounding the papaya without turning it to mush." },
+      "laab-moo": {
+        role: "For pounding the toasted sticky rice to a coarse powder: the khao khua.",
+      },
+      "laab-kai": { role: "For pounding the kheuang lap, Luang Prabang’s grilled paste." },
+      "laab-ped": { role: "For pounding the khao khua." },
+      "laab-pa": { role: "For pounding the paste of charred garlic, shallots and eggplants." },
+      "laab-tao-hu": { role: "For pounding the toasted sticky rice: the khao khua." },
+      "laab-ngua": { role: "For pounding the khao khua to a coarse powder." },
+    },
   },
   couscoussier: {
     name: "Couscoussier",

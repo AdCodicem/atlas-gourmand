@@ -20,6 +20,20 @@ const soyForFish = (from: string, to: string): AlternativeText => ({
   rewrites: [{ from, to }],
 });
 
+/** The laab's utensils, as the family names them — each recipe says its own cleaver. */
+const laabUtensils = {
+  steamer: {
+    name: "Sticky rice basket and its pot",
+    fallback: "If you don’t have one, a steamer lined with a damp cloth.",
+  },
+  krok: {
+    name: "Mortar and pestle",
+    fallback: "If you don’t have one, a coffee grinder, in short pulses.",
+  },
+  wok: { name: "Wok", fallback: "If you don’t have one, a large skillet." },
+  saucepan: { name: "Saucepan" },
+};
+
 const dippingBowls = {
   name: "Little dishes, one per guest",
   fallback: "If you don’t have any, a saucer will do.",
@@ -798,7 +812,7 @@ export const recipePages: typeof fr = {
       },
       chop: {
         title: "The chop",
-        body: "Cut the [[pork|pork]] into strips, then chop it with the cleaver, every which way, into a coarse, airy mince — or ask your butcher to grind it coarse.",
+        body: "Cut the [[pork|pork]] into strips, then [[hand-chop|chop it with the cleaver]], every which way, into a coarse, airy mince — or ask your butcher to grind it coarse.",
       },
       cook: {
         title: "The cooking",
@@ -820,20 +834,11 @@ export const recipePages: typeof fr = {
     },
     tip: "Toast the rice to a hazelnut brown, never paler: that’s what gives the laab its popcorn scent. Pounded coarse, it crunches between the teeth; make a jar ahead, it keeps for weeks somewhere dry.",
     equipment: {
-      steamer: {
-        name: "Sticky rice basket and its pot",
-        fallback: "If you don’t have one, a steamer lined with a damp cloth.",
-      },
-      krok: {
-        name: "Mortar and pestle",
-        fallback: "If you don’t have one, a coffee grinder, in short pulses.",
-      },
-      wok: { name: "Wok", fallback: "If you don’t have one, a large skillet." },
+      ...laabUtensils,
       cleaver: {
         name: "Cleaver or large knife",
         fallback: "If you don’t have one, ask your butcher to grind the pork coarse.",
       },
-      saucepan: { name: "Saucepan" },
     },
   },
   /* ===== Laab kai — chicken, Luang Prabang's grilled paste ===================== */
@@ -920,7 +925,7 @@ export const recipePages: typeof fr = {
         cook: { timer: { label: "10 min" } },
       },
       chop: {
-        body: "Cut the [[chicken|chicken]] into strips, then chop it with the cleaver, every which way, into a coarse, airy mince.",
+        body: "Cut the [[chicken|chicken]] into strips, then [[hand-chop|chop it with the cleaver]], every which way, into a coarse, airy mince.",
       },
       cook: {
         body: "Put the mince in the wok with 100 ml of broth over medium heat. Stir, breaking up the lumps, 4 to 5 min, until it turns white. Off the heat, let it cool for 5 min.",
@@ -939,6 +944,342 @@ export const recipePages: typeof fr = {
       "The kheuang lap: galangal, dried chile, shallot, garlic and eggplants dry-grilled, then pounded",
       "The fried garlic in from the start, and makrut lime leaves",
       "The liver and gizzard one click away, left out at first",
+    ],
+    equipment: {
+      ...laabUtensils,
+      cleaver: {
+        name: "Cleaver or large knife",
+        fallback: "If you don’t have one, ask your butcher to grind the chicken coarse.",
+      },
+    },
+  },
+  /* ===== Laab ped — duck, its skin rendered crisp ============================== */
+  "laab-ped": {
+    short: "with duck and crisp skin",
+    lead: "Duck laab: the meat chopped by hand, seared with garlic in its own fat, seasoned with padaek and toasted sticky rice, lifted with makrut lime, and its skin rendered until crisp, scattered over the herbs.",
+    difficulty: "difficulty: easy; patience for the skin",
+    story: {
+      text: "UNESCO’s listing names duck among the things laab is made from, along with chicken, pork, fish, mushrooms and ant eggs. In Laos, it belongs on festive tables, alongside fish, beef and turkey laabs. In Isan, across the Mekong, the raw meat is first kneaded with lime juice and mak kok, a sour wild fruit, then seared in an instant in a broth made from its bones. There it is often crowned with its skin, chiles and makrut lime leaves, all fried. It also has a raw cousin, blood laab: fresh duck blood, seasoned with fish sauce and thinned with water, poured over a mince of liver and herbs.",
+      place: "Luang Prabang",
+    },
+    sketch: {
+      caption: "laab ped and its crisp skin",
+      imageNote:
+        "a plate of duck laab strewn with strips of golden skin and makrut lime, a basket of sticky rice",
+    },
+    ingredients: {
+      meat: {
+        title: "The duck",
+        items: {
+          duck: { note: "breasts, skin on", prep: "the skin set aside, the meat chopped by hand" },
+          garlic: { prep: "sliced" },
+          "duck-giblets": {
+            note: "liver, gizzards and hearts",
+            prep: "sliced, blanched, as in Laos and Isan",
+          },
+        },
+      },
+      herbs: { items: { "makrut-lime-leaf": { prep: "in fine strips" } } },
+    },
+    steps: {
+      "duck-skin": {
+        title: "The skin",
+        body: "Remove the skin from the [[duck|duck breasts]] by sliding the knife between it and the meat, and keep the meat in the fridge. Cut the skin into 5 mm strips, put them in the cold wok over medium heat and let them render for 12 min, stirring now and then, until golden and crisp. Drain them on paper towels; keep 2 tbsp of fat in the wok.",
+        cook: { timer: { label: "12 min" } },
+      },
+      giblets: {
+        title: "The giblets",
+        body: "Trim the [[duck-giblets|giblets]] — peel the tough lining off the gizzards — and slice them thinly, then [[blanch|blanch them]] for 3 min in a saucepan of salted boiling water and drain them.",
+        cook: { timer: { label: "3 min" } },
+      },
+      chop: {
+        body: "Cut the meat of the [[duck|duck breasts]] into strips, then [[hand-chop|chop it with the cleaver]], every which way, into a coarse, airy mince.",
+      },
+      cook: {
+        body: "Put the wok back over medium heat, with its fat, and cook the [[meat:garlic|garlic]] for 1 min, until pale gold. Add the mince and the [[meat:water|water]]; stir, breaking up the lumps, 3 to 4 min, until the meat has lost its red — no longer: it should stay tender. Off the heat, let it cool for 5 min.",
+        cook: { timer: { label: "5 min" } },
+      },
+      season: {
+        body: "Add [[padaek|the padaek]]{{lime|, the lime juice}}, the [[chili-flakes|chile flakes]]{{msg|, the MSG}}{{duck-giblets|, the giblets}}, and mix. Add the khao khua: it soaks up the juices. Taste — the laab should be salty, tart and smoky — and adjust with a splash [[padaek|of padaek]]. [[birds-eye-chili|Keep the fresh chiles whole: everyone can bite into them on the side.]]",
+      },
+      herbs: {
+        body: "At the last moment, add the [[herbs:shallot|shallot]], the [[scallion|scallions]], the [[cilantro|cilantro]], the mint and the [[makrut-lime-leaf|makrut lime]]{{banana-flower|, then the drained banana blossom}}. Toss without crushing, and scatter over the crisp skin.",
+      },
+    },
+    tip: "Put the skin into the wok while it’s still cold, over medium heat, never high: it has to render before it browns. Too hot, it browns outside and stays rubbery inside. Keep the rest of the fat in a jar: it will fry vegetables.",
+    equipment: {
+      ...laabUtensils,
+      cleaver: {
+        name: "Cleaver or large knife",
+        fallback:
+          "If you don’t have one, a food processor, in short pulses: a coarse mince, never a puree.",
+      },
+    },
+    changes: [
+      "Duck breasts chopped by hand, in place of the pork",
+      "Their skin, rendered until crisp, scattered over at the last moment",
+      "The garlic cooked in the duck fat, before the meat",
+      "Makrut lime leaves, with the herbs",
+      "The liver, gizzards and hearts one click away, left out at first",
+    ],
+  },
+  /* ===== Laab pa — freshwater fish, cooked, with a grilled paste ================ */
+  "laab-pa": {
+    short: "with freshwater fish",
+    lead: "The laab of the rivers: fish chopped by hand, bound with a paste of charred garlic, shallots and eggplants and a broth of its skin, cooked in the wok until dry yet juicy.",
+    difficulty: "difficulty: medium, for the hand-chopping and the grilled paste",
+    place: {
+      label: "Luang Namtha",
+      note: "the town on the Nam Tha, in northern Laos: a cookbook from the town, Food from Northern Laos (2010), gives this cooked fish laab, its paste grilled over embers",
+    },
+    story: {
+      text: "Laab is also made with fish, and fresh fish chopped with fermented fish, lemongrass and chile is what the explorer Étienne Aymonier was already describing in 1895. Phia Sing, head of the kitchens at the royal palace in Luang Prabang, left a raw version, lap pa keng: the flesh of a barb, chopped then pounded in the mortar, salted with padaek, its skin chopped and mixed into the laab. Raw fish laab is still eaten in Laos and Isan; but raw freshwater fish there carries the liver fluke, a parasite the World Health Organization links to bile duct cancer, and it advises cooking the fish thoroughly. In Luang Namtha, a cookbook from the town, Food from Northern Laos (2010), cooks it in the wok, bound with a paste of garlic, shallots and small eggplants charred over embers, and a broth of its skin. Today, Laos farms more and more tilapia, in cages, in the Mekong and its tributaries.",
+      place: "Luang Namtha",
+    },
+    sketch: {
+      caption: "laab pa and charred eggplants",
+      imageNote:
+        "a plate of fish laab bristling with herbs, small round charred eggplants, a basket of sticky rice, cucumber",
+    },
+    ingredients: {
+      broth: {
+        title: "The broth",
+        note: "With the fillets’ skin: a few spoonfuls bind the laab.",
+        items: {
+          "fish-bones": { note: "heads and bones, from the fishmonger" },
+          lemongrass: { prep: "crushed" },
+        },
+      },
+      paste: {
+        title: "The grilled paste",
+        note: "Charred dry, then pounded: the smoky taste of fish laab.",
+        items: {
+          shallot: { prep: "unpeeled" },
+          garlic: { prep: "unpeeled" },
+          "thai-eggplant": {
+            note: "small and round",
+            prep: "halved",
+            comment: "a bitterness that stands up to the chile",
+            alternatives: {
+              eggplant: {
+                prep: "in thick slices",
+                comment: "milder, less bitter",
+                rewrites: [{ from: "the eggplants", to: "the eggplant slices" }],
+              },
+            },
+          },
+        },
+      },
+      meat: {
+        title: "The fish",
+        items: {
+          tilapia: {
+            note: "fillets, skin on",
+            prep: "chopped by hand",
+            alternatives: {
+              "pike-perch": {
+                note: "fillets, skin on, boned",
+                comment: "firmer flesh, a more delicate taste",
+                rewrites: [{ from: "tilapia fillets", to: "zander fillets" }],
+              },
+            },
+          },
+        },
+      },
+      seasoning: {
+        items: {
+          padaek: {
+            alternatives: {
+              "fish-sauce": {
+                comment: "cleaner, less deep",
+                rewrites: [
+                  { from: "the padaek", to: "the fish sauce" },
+                  { from: "of padaek", to: "of fish sauce" },
+                ],
+              },
+            },
+          },
+        },
+      },
+      herbs: {
+        note: "At the last moment, over the cooled fish: they mustn’t wilt.",
+        items: { "vietnamese-coriander": { prep: "picked" } },
+      },
+    },
+    steps: {
+      broth: {
+        title: "The broth",
+        body: "Skin the fillets and keep the fillets in the fridge. Put the skin{{fish-bones|, the [[fish-bones|trimmings]]}}, the [[lemongrass|lemongrass]] and the [[makrut-lime-leaf|makrut lime leaves]] in a saucepan with the [[broth:water|water]], bring to a bare simmer and let it [[simmer|simmer]] for 15 min, [[skim|skimming]]. Strain the broth. Keep the skin and chop it: it goes into the laab.",
+        cook: { timer: { label: "15 min" } },
+      },
+      paste: {
+        title: "The grilled paste",
+        body: "In the very hot wok, without fat, [[dry-toast|dry-grill]] the [[galangal|galangal]], the [[paste:shallot|shallots]] and the [[paste:garlic|garlic]] in their skins and [[thai-eggplant|the eggplants]] for 10 min, turning them, until their skins blacken and their flesh is tender. Peel the shallot and garlic, then [[pound|pound]] everything in the mortar, [[thai-eggplant|the eggplants]] skin and all, to a black paste.",
+        cook: { timer: { label: "10 min" } },
+      },
+      chop: {
+        body: "Cut the [[tilapia|tilapia fillets]] into pieces, then [[hand-chop|chop them with the cleaver]], every which way, folding them over on themselves again and again, into a coarse, airy mince.",
+      },
+      cook: {
+        body: "Mix the chopped fish, the grilled paste, the chopped skin and 5 tbsp of broth. Spread the mixture in the dry wok over medium heat and stir, pressing it with the spatula, 5 to 6 min, until the fish is white and opaque all the way through: the laab should be dry, yet juicy. Off the heat, let it cool for 5 min.",
+        cook: { timer: { label: "6 min" } },
+      },
+      season: {
+        body: "Add [[padaek|the padaek]]{{lime|, the lime juice}} and 4 tbsp of broth, then the khao khua: it soaks up the juices. Taste — the laab should be salty, smoky and toasty — and adjust with a splash [[padaek|of padaek]]. [[birds-eye-chili|Keep the fresh chiles whole: everyone can bite into them on the side.]]",
+      },
+      herbs: {
+        body: "At the last moment, add the [[scallion|scallions]], the [[cilantro|cilantro]] and the mint{{vietnamese-coriander|, then the [[vietnamese-coriander|Vietnamese coriander]]}}{{garlic|, and scatter over the fried garlic}}. Toss without crushing.",
+      },
+    },
+    tip: "Chop the fish with the cleaver, folding it over on itself again and again: a coarse, airy mince that the wok cooks in a few minutes. Cook it until it is white at the center, with nothing translucent left.",
+    equipment: {
+      ...laabUtensils,
+      cleaver: { name: "Cleaver", fallback: "If you don’t have one, a large, very sharp knife." },
+    },
+    changes: [
+      "Freshwater fish chopped by hand, coarse and airy, in place of the pork",
+      "A paste of garlic, shallots, galangal and small eggplants charred dry, then pounded",
+      "A broth of its skin, with lemongrass and makrut lime, a few spoonfuls of which bind the laab",
+      "Cooked in the wok until dry yet juicy",
+      "Vietnamese coriander with the herbs; no dried chile, pork skin or liver",
+    ],
+  },
+  /* ===== Laab tao hu — fried tofu, vegan ======================================== */
+  "laab-tao-hu": {
+    short: "with fried tofu, vegan",
+    lead: "A vegetarian version of laab: tofu fried until golden, then chopped by hand, salted with soy sauce, scented with toasted sticky rice and fresh herbs.",
+    difficulty: "difficulty: easy, once the tofu is fried",
+    place: {
+      label: "Luang Prabang",
+      note: "the town of the former royal palace: one of its cooking schools presents tofu laab as its vegetarian version of the national dish, with fresh herbs, bean sprouts and lime",
+    },
+    story: {
+      text: "Laab isn’t made only with meat or fish: UNESCO, which inscribed it in 2026, counts mushrooms among the things it is made from. Tofu laab, laab tao hu, is a vegetarian version of it. In 2010, a cookbook from Luang Namtha, Food from Northern Laos, gave its recipe: firm tofu fried until golden, then chopped coarse by hand. With neither padaek nor fish sauce, light soy sauce salts it, as it stands in for them in vegetarian dishes in Laos. It is eaten like every other laab, with sticky rice and raw vegetables.",
+      place: "Luang Prabang",
+    },
+    sketch: {
+      caption: "laab tao hu and its basket of sticky rice",
+      imageNote:
+        "a plate of tofu laab bristling with herbs, a basket of sticky rice, cucumber and yardlong beans",
+    },
+    ingredients: {
+      meat: {
+        title: "The tofu",
+        items: {
+          tofu: { note: "firm", prep: "in 3 cm cubes" },
+          "neutral-oil": { prep: "for frying" },
+          water: { prep: "for the juice" },
+        },
+      },
+      garlic: {
+        title: "The garlic",
+        note: "Cooked pale gold in the tofu’s oil, it flavors the juice that moistens the laab.",
+      },
+      herbs: { note: "At the last moment, over the cooled tofu: they mustn’t wilt." },
+    },
+    steps: {
+      fry: {
+        title: "The fried tofu",
+        body: "Drain the [[tofu|tofu]], pat it very dry in a clean kitchen towel, then cut it into 3 cm cubes. Heat the [[neutral-oil|oil]] in the wok over medium-high heat. Fry the cubes in two batches, 4 to 5 min each, turning them, until golden all over. Drain them on paper towels and let them cool. Keep the oil in the wok.",
+        cook: { timer: { label: "5 min" } },
+      },
+      chop: {
+        body: "On the board, [[hand-chop|chop the tofu cubes with the cleaver]], every which way, into a coarse, airy mince, its grains the size of a lentil — never a puree. Put it in a bowl.",
+      },
+      juice: {
+        title: "The pan juice",
+        body: "Leave only 2 tbsp of the tofu’s oil in the wok, over medium heat{{garlic|, and cook the [[garlic:garlic|garlic]] in it for 1 min, just pale gold}}. Pour in the [[meat:water|water]] and 1 tbsp of soy sauce, let it simmer for 1 min, then take it off the heat.",
+        cook: { timer: { label: "2 min" } },
+      },
+      season: {
+        body: "Add to the chopped tofu 2 tbsp of soy sauce{{lime|, the lime juice}}, the [[chili-flakes|chile flakes]]{{msg|, the MSG}}, then the pan juice{{garlic| and its garlic}}, a little at a time: the tofu should be moist, not swimming. Add the khao khua and mix by hand: it soaks up the juices. Taste — the laab should be salty, tart and toasty — and adjust with a splash of soy sauce. [[birds-eye-chili|Keep the fresh chiles whole: everyone can bite into them on the side.]]",
+      },
+      herbs: {
+        body: "At the last moment, add the [[herbs:shallot|shallot]], the [[scallion|scallions]], the [[cilantro|cilantro]] and the mint{{banana-flower|, then the drained banana blossom}}. Toss without crushing.",
+      },
+    },
+    tip: "Dry the tofu well before frying it: it browns without spattering, and its crust stays crisp once chopped. Chop it coarse and airy, never to a puree: that grain is what makes it a laab.",
+    equipment: {
+      steamer: laabUtensils.steamer,
+      krok: laabUtensils.krok,
+      wok: laabUtensils.wok,
+      cleaver: { name: "Cleaver", fallback: "If you don’t have one, a large knife." },
+    },
+    changes: [
+      "Firm tofu, fried until golden then chopped by hand, in place of the pork",
+      "Light soy sauce in place of the padaek: no meat, no fish",
+      "A juice of garlic cooked in the tofu’s oil, which keeps the laab moist",
+      "No pork skin, no liver",
+    ],
+  },
+  /* ===== Laab ngua — beef, raw by default, cooked at a click ==================== */
+  "laab-ngua": {
+    short: "with beef",
+    lead: "The laab of Lao weddings: raw beef chopped by hand, like a tartare, lifted with padaek, lime and toasted sticky rice — or seared in the wok, for those who like it cooked.",
+    place: {
+      label: "Luang Namtha",
+      note: "in northern Laos, on the Nam Tha: the recipes of Food from Northern Laos (2010) were gathered there from Lao cooks, among them this beef laab, raw or cooked",
+    },
+    story: {
+      text: "In the Lao countryside, beef is the meat of great occasions, weddings above all: it is what gets chopped for the laab at New Year and at the baci. Laab used to be eaten raw, like a tartare; today it is more often cooked, but beef laab is still served both ways, and raw it becomes laab dip. Its hallmark is bitterness: beef bile and phia, the stomach’s contents, boiled, are mixed in to taste. In Isan, where bile goes into raw beef dishes, it is said that its bitterness drives off the smell of the meat, and that the more bitter, the better. In Luang Namtha, in northern Laos, it is the only laab that gets lime juice.",
+      place: "Luang Namtha",
+    },
+    sketch: {
+      caption: "beef laab and its basket of sticky rice",
+      imageNote: "raw beef laab, herbs and whole chiles on the side, a basket of sticky rice",
+    },
+    ingredients: {
+      meat: {
+        title: "The beef",
+        note: "Raw by default, like laab dip; with the water, it is cooked in the wok.",
+        items: {
+          beef: { note: "tenderloin, very fresh, from a butcher", prep: "chopped by hand" },
+          water: { prep: "to cook it" },
+          "beef-tripe": {
+            note: "already cooked: blanket or book tripe",
+            prep: "in strips, as in Laos",
+          },
+          "beef-liver": { prep: "thinly sliced, blanched, as in Laos" },
+        },
+      },
+      herbs: { note: "At the last moment: they mustn’t wilt." },
+    },
+    steps: {
+      tripe: {
+        title: "The tripe",
+        body: "Drop the [[beef-tripe|tripe]] into a saucepan of salted boiling water for 5 min. Drain it, let it cool, then cut it into thin strips.",
+        cook: { timer: { label: "5 min" } },
+      },
+      liver: {
+        body: "Drop the [[beef-liver|liver]] into boiling water for 1 min, just long enough to firm up, then drain it.",
+        cook: { timer: { label: "1 min" } },
+      },
+      chop: {
+        body: "Cut the [[beef|beef]] into strips, then [[hand-chop|chop it with the cleaver]], every which way, into a coarse, airy mince. Keep it in the fridge until the last moment.",
+      },
+      cook: {
+        body: "Put the mince in the dry wok with the [[meat:water|water]] over medium heat. Stir, breaking up the lumps with the spatula, 4 to 5 min, until the meat has lost its red — no longer: it should stay tender. Off the heat, let it cool for 5 min.",
+        cook: { timer: { label: "5 min" } },
+      },
+      season: {
+        body: "Put the mince in a bowl and add [[padaek|the padaek]]{{lime|, the lime juice}}, the [[chili-flakes|chile flakes]]{{msg|, the MSG}}{{beef-tripe|, the strips of tripe}}{{beef-liver|, the liver}}, and mix. Add the khao khua: it soaks up the juices. Taste — the laab should be salty, tart and smoky — and adjust with a splash [[padaek|of padaek]]{{lime| or of lime juice}}. [[birds-eye-chili|Keep the fresh chiles whole: everyone can bite into them on the side.]]",
+      },
+      serve: {
+        body: "Serve the laab right away{{water|, warm or at room temperature}}, with the sticky rice in its basket, the cabbage, the cucumber and [[yardlong-bean|the yardlong beans]]{{culantro|, and the [[culantro|culantro]] leaves}}. Take a pinch of rice, roll it into a ball in your palm and pinch up the laab with it; a cabbage leaf makes a spoon.",
+      },
+    },
+    tip: "Raw, use tenderloin, very fresh, from a butcher; cooked, a sirloin steak will do. Never a fatty cut: chop it yourself by hand — that’s what keeps the laab airy.",
+    equipment: {
+      ...laabUtensils,
+      cleaver: {
+        name: "Cleaver or large knife",
+        fallback: "If you don’t have one, ask your butcher to grind the beef coarse.",
+      },
+    },
+    changes: [
+      "Beef chopped by hand, in place of the pork",
+      "Served raw, like a tartare — or cooked in the wok, one click on the water",
+      "The tripe and liver one click away, left out at first",
     ],
   },
 };

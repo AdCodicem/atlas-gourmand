@@ -19,6 +19,20 @@ const soyForFish = (from: string, to: string): AlternativeText => ({
   rewrites: [{ from, to }],
 });
 
+/** The laab's utensils, as the family names them — each recipe says its own cleaver. */
+const laabUtensils = {
+  steamer: {
+    name: "Panier à riz gluant et sa marmite",
+    fallback: "Si tu n'en as pas, un cuit-vapeur tapissé d'un linge humide.",
+  },
+  krok: {
+    name: "Mortier et pilon",
+    fallback: "Si tu n'en as pas, un moulin à café, par à-coups.",
+  },
+  wok: { name: "Wok", fallback: "Si tu n'en as pas, une grande poêle." },
+  saucepan: { name: "Casserole" },
+};
+
 const dippingBowls = {
   name: "Coupelles, une par convive",
   fallback: "Si tu n'en as pas, une soucoupe fait l'affaire.",
@@ -793,7 +807,7 @@ export const recipePages = {
       },
       chop: {
         title: "Le hachis",
-        body: "Taille le [[pork|porc]] en lamelles, puis hache-le au couperet, en tous sens, jusqu'à un hachis grossier et aéré — ou demande-le haché gros à ton boucher.",
+        body: "Taille le [[pork|porc]] en lamelles, puis [[hand-chop|hache-le au couperet]], en tous sens, jusqu'à un hachis grossier et aéré — ou demande-le haché gros à ton boucher.",
       },
       cook: {
         title: "La cuisson",
@@ -815,20 +829,11 @@ export const recipePages = {
     },
     tip: "Grille le riz jusqu'au brun noisette, jamais plus pâle : c'est lui qui donne au laab son parfum de pop-corn. Pilé gros, il crisse sous la dent ; fais-en un bocal d'avance, il se garde plusieurs semaines au sec.",
     equipment: {
-      steamer: {
-        name: "Panier à riz gluant et sa marmite",
-        fallback: "Si tu n'en as pas, un cuit-vapeur tapissé d'un linge humide.",
-      },
-      krok: {
-        name: "Mortier et pilon",
-        fallback: "Si tu n'en as pas, un moulin à café, par à-coups.",
-      },
-      wok: { name: "Wok", fallback: "Si tu n'en as pas, une grande poêle." },
+      ...laabUtensils,
       cleaver: {
         name: "Couperet ou grand couteau",
         fallback: "Si tu n'en as pas, demande à ton boucher de hacher le porc gros.",
       },
-      saucepan: { name: "Casserole" },
     },
   },
   /* ===== Laab kai — chicken, Luang Prabang's grilled paste ===================== */
@@ -915,7 +920,7 @@ export const recipePages = {
         cook: { timer: { label: "10 min" } },
       },
       chop: {
-        body: "Taille le [[chicken|poulet]] en lamelles, puis hache-le au couperet, en tous sens, jusqu'à un hachis grossier et aéré.",
+        body: "Taille le [[chicken|poulet]] en lamelles, puis [[hand-chop|hache-le au couperet]], en tous sens, jusqu'à un hachis grossier et aéré.",
       },
       cook: {
         body: "Mets le hachis dans le wok avec 100 ml de bouillon, à feu moyen. Remue en écrasant les grumeaux, 4 à 5 min, jusqu'à ce qu'il blanchisse. Hors du feu, laisse-le tiédir 5 min.",
@@ -934,6 +939,348 @@ export const recipePages = {
       "Le kheuang lap : galanga, piment sec, échalote, ail et aubergines grillés à sec, puis pilés",
       "L'ail frit présent au départ, et des feuilles de combava",
       "Le foie et le gésier à un clic, retirés au départ",
+    ],
+    equipment: {
+      ...laabUtensils,
+      cleaver: {
+        name: "Couperet ou grand couteau",
+        fallback: "Si tu n'en as pas, demande à ton boucher de hacher le poulet gros.",
+      },
+    },
+  },
+  /* ===== Laab ped — duck, its skin rendered crisp ============================== */
+  "laab-ped": {
+    short: "au canard, à la peau croustillante",
+    lead: "Le laab au canard : la chair hachée au couteau, saisie à l'ail dans sa propre graisse, assaisonnée de padaek et de riz gluant grillé, relevée de combava, et sa peau fondue jusqu'à croustiller, parsemée sur les herbes.",
+    difficulty: "difficulté : facile ; de la patience pour la peau",
+    story: {
+      text: "La fiche de l'UNESCO nomme le canard parmi ce dont on fait le laab, avec le poulet, le porc, le poisson, les champignons et les œufs de fourmis. Au Laos, il est des tables de fête, avec les laabs de poisson, de bœuf et de dinde. En Isan, de l'autre côté du Mékong, sa chair crue est d'abord pétrie au citron vert et au mak kok, un fruit sauvage acide, puis saisie en un instant dans un bouillon de ses os. On l'y couronne souvent de sa peau, de piments et de feuilles de combava frits. Il a aussi un cousin cru, le laab de sang : du sang de canard frais, assaisonné de nuoc-mâm et allongé d'eau, versé sur un hachis de foie et d'herbes.",
+      place: "Luang Prabang",
+    },
+    sketch: {
+      caption: "laab ped et sa peau croustillante",
+      imageNote:
+        "assiette de laab de canard semée de lanières de peau dorée et de combava, panier de riz gluant",
+    },
+    ingredients: {
+      meat: {
+        title: "Le canard",
+        items: {
+          duck: {
+            note: "des magrets, avec leur peau",
+            prep: "la peau à part, la chair hachée au couteau",
+          },
+          garlic: { prep: "émincées" },
+          "duck-giblets": {
+            note: "foie, gésier et cœurs",
+            prep: "émincés, blanchis, comme au Laos et en Isan",
+          },
+        },
+      },
+      herbs: { items: { "makrut-lime-leaf": { prep: "en fines lanières" } } },
+    },
+    steps: {
+      "duck-skin": {
+        title: "La peau",
+        body: "Retire la peau des [[duck|magrets]] en glissant le couteau entre elle et la chair, et garde la chair au frais. Taille la peau en lanières de 5 mm, mets-la dans le wok froid, à feu moyen, et laisse-la fondre 12 min en remuant de temps en temps, jusqu'à ce qu'elle soit dorée et croustillante. Égoutte-la sur du papier absorbant ; garde 2 c. à s. de graisse dans le wok.",
+        cook: { timer: { label: "12 min" } },
+      },
+      giblets: {
+        title: "Les abats",
+        body: "Pare les [[duck-giblets|abats]] — retire la peau dure du gésier —, émince-les finement, puis [[blanch|blanchis-les]] 3 min dans une casserole d'eau bouillante salée et égoutte-les.",
+        cook: { timer: { label: "3 min" } },
+      },
+      chop: {
+        body: "Taille la chair des [[duck|magrets]] en lamelles, puis [[hand-chop|hache-la au couperet]], en tous sens, jusqu'à un hachis grossier et aéré.",
+      },
+      cook: {
+        body: "Remets le wok à feu moyen, avec sa graisse, et fais blondir l'[[meat:garlic|ail]] 1 min. Ajoute le hachis et l'[[meat:water|eau]] ; remue en écrasant les grumeaux, 3 à 4 min, jusqu'à ce que la viande ait perdu sa couleur rouge — pas plus : elle doit rester tendre. Hors du feu, laisse-la tiédir 5 min.",
+        cook: { timer: { label: "5 min" } },
+      },
+      season: {
+        body: "Ajoute [[padaek|le padaek]]{{lime|, le jus du citron vert}}, le [[chili-flakes|piment en flocons]]{{msg|, le glutamate}}{{duck-giblets|, les abats}}, puis mélange. Ajoute le khao khua : il boit le jus. Goûte — le laab doit être salé, acidulé, fumé — et rectifie d'un trait [[padaek|de padaek]]. [[birds-eye-chili|Garde les piments frais entiers : chacun les croquera à côté.]]",
+      },
+      herbs: {
+        body: "Au dernier moment, ajoute l'[[herbs:shallot|échalote]], la [[scallion|ciboule]], la [[cilantro|coriandre]], la menthe et le [[makrut-lime-leaf|combava]]{{banana-flower|, puis la fleur de bananier égouttée}}. Mélange sans écraser, et parsème de peau croustillante.",
+      },
+    },
+    tip: "Mets la peau dans le wok encore froid, à feu moyen, jamais vif : elle doit fondre avant de dorer. Trop chaude, elle brunit dehors et reste caoutchouteuse dedans. Garde le reste de la graisse en bocal : elle fera sauter des légumes.",
+    equipment: {
+      ...laabUtensils,
+      cleaver: {
+        name: "Couperet ou grand couteau",
+        fallback:
+          "Si tu n'en as pas, un robot hachoir, par à-coups : un hachis grossier, jamais une purée.",
+      },
+    },
+    changes: [
+      "Des magrets de canard hachés au couteau, à la place du porc",
+      "Leur peau, fondue jusqu'à croustiller, parsemée au dernier moment",
+      "L'ail blondi dans la graisse du canard, avant la viande",
+      "Des feuilles de combava, avec les herbes",
+      "Le foie, le gésier et le cœur à un clic, retirés au départ",
+    ],
+  },
+  /* ===== Laab pa — freshwater fish, cooked, with a grilled paste ================ */
+  "laab-pa": {
+    short: "au poisson d'eau douce",
+    lead: "Le laab des rivières : du poisson haché au couteau, lié d'une pâte d'ail, d'échalotes et d'aubergines noircies, et d'un bouillon de sa peau, cuit au wok jusqu'à être sec et juteux.",
+    difficulty: "difficulté : moyenne, pour le hachis au couteau et la pâte grillée",
+    place: {
+      label: "Luang Namtha",
+      note: "la ville de la Nam Tha, dans le nord du Laos : un livre de cuisine de la ville, Food from Northern Laos (2010), donne ce laab de poisson cuit, sa pâte grillée sur la braise",
+    },
+    story: {
+      text: "Le laab se fait aussi au poisson, et c'est du poisson frais haché, avec du poisson fermenté, de la citronnelle et du piment, que l'explorateur Étienne Aymonier décrivait déjà en 1895. Phia Sing, chef des cuisines du palais royal de Luang Prabang, en a laissé une version crue, le lap pa keng : la chair d'un barbeau hachée puis pilée au mortier, salée de padaek, sa peau hachée mêlée au laab. Cru, le laab de poisson se mange encore au Laos et en Isan ; mais le poisson d'eau douce cru y transmet la douve du foie, un parasite que l'Organisation mondiale de la santé lie au cancer des voies biliaires, et elle recommande de bien le cuire. À Luang Namtha, un livre de cuisine de la ville, Food from Northern Laos (2010), le cuit au wok, lié d'une pâte d'ail, d'échalotes et de petites aubergines noircies sur la braise, et d'un bouillon de sa peau. Aujourd'hui, le Laos élève de plus en plus de tilapia, en cages, dans le Mékong et ses affluents.",
+      place: "Luang Namtha",
+    },
+    sketch: {
+      caption: "laab pa et aubergines noircies",
+      imageNote:
+        "assiette de laab de poisson piquée d'herbes, aubergines rondes noircies, panier de riz gluant, concombre",
+    },
+    ingredients: {
+      broth: {
+        title: "Le bouillon",
+        note: "Avec la peau des filets : quelques cuillerées lient le laab.",
+        items: {
+          "fish-bones": { note: "têtes et arêtes, demandées au poissonnier" },
+          lemongrass: { prep: "écrasée" },
+        },
+      },
+      paste: {
+        title: "La pâte grillée",
+        note: "Noircie à sec puis pilée : le goût fumé du laab de poisson.",
+        items: {
+          shallot: { prep: "en chemise" },
+          garlic: { prep: "en chemise" },
+          "thai-eggplant": {
+            note: "petites et rondes",
+            prep: "coupées en deux",
+            comment: "une amertume qui tient tête au piment",
+            alternatives: {
+              eggplant: {
+                prep: "en tranches épaisses",
+                comment: "plus douce, moins amère",
+                rewrites: [{ from: "les aubergines", to: "les tranches d'aubergine" }],
+              },
+            },
+          },
+        },
+      },
+      meat: {
+        title: "Le poisson",
+        items: {
+          tilapia: {
+            note: "en filets, avec la peau",
+            prep: "haché au couteau",
+            alternatives: {
+              "pike-perch": {
+                note: "en filets, avec la peau, sans arêtes",
+                comment: "une chair plus ferme, un goût plus fin",
+                rewrites: [{ from: "filets de tilapia", to: "filets de sandre" }],
+              },
+            },
+          },
+        },
+      },
+      seasoning: {
+        items: {
+          padaek: {
+            alternatives: {
+              "fish-sauce": {
+                comment: "plus net, moins profond",
+                rewrites: [
+                  { from: "le padaek", to: "le nuoc-mâm" },
+                  { from: "de padaek", to: "de nuoc-mâm" },
+                ],
+              },
+            },
+          },
+        },
+      },
+      herbs: {
+        note: "Au dernier moment, sur le poisson tiédi : elles ne doivent pas flétrir.",
+        items: { "vietnamese-coriander": { prep: "effeuillée" } },
+      },
+    },
+    steps: {
+      broth: {
+        title: "Le bouillon",
+        body: "Retire la peau des filets et garde les filets au frais. Mets la peau{{fish-bones|, les [[fish-bones|parures]]}}, la [[lemongrass|citronnelle]] et les [[makrut-lime-leaf|feuilles de combava]] dans une casserole avec l'[[broth:water|eau]], porte à frémissement et laisse [[simmer|frémir]] 15 min en [[skim|écumant]]. Filtre le bouillon. Garde la peau et hache-la : elle ira dans le laab.",
+        cook: { timer: { label: "15 min" } },
+      },
+      paste: {
+        title: "La pâte grillée",
+        body: "Dans le wok bien chaud, sans matière grasse, [[dry-toast|fais griller]] le [[galangal|galanga]], les [[paste:shallot|échalotes]] et l'[[paste:garlic|ail]] dans leur peau et [[thai-eggplant|les aubergines]], 10 min, en les retournant, jusqu'à ce que leur peau noircisse et que leur chair soit tendre. Pèle l'échalote et l'ail, puis [[pound|pile]] le tout au mortier, [[thai-eggplant|les aubergines]] avec leur peau, en pâte noire.",
+        cook: { timer: { label: "10 min" } },
+      },
+      chop: {
+        body: "Coupe les [[tilapia|filets de tilapia]] en morceaux, puis [[hand-chop|hache-les au couperet]], en tous sens, en repliant sans cesse le hachis sur lui-même, jusqu'à un hachis grossier et aéré.",
+      },
+      cook: {
+        body: "Mêle le poisson haché, la pâte grillée, la peau hachée et 5 c. à s. de bouillon. Étale ce mélange dans le wok sec, à feu moyen, et remue en l'écrasant à la spatule, 5 à 6 min, jusqu'à ce que le poisson soit blanc et opaque dans toute son épaisseur : le laab doit être sec, mais juteux. Hors du feu, laisse-le tiédir 5 min.",
+        cook: { timer: { label: "6 min" } },
+      },
+      season: {
+        body: "Ajoute [[padaek|le padaek]]{{lime|, le jus du citron vert}} et 4 c. à s. de bouillon, puis le khao khua : il boit le jus. Goûte — le laab doit être salé, fumé, grillé — et rectifie d'un trait [[padaek|de padaek]]. [[birds-eye-chili|Garde les piments frais entiers : chacun les croquera à côté.]]",
+      },
+      herbs: {
+        body: "Au dernier moment, ajoute la [[scallion|ciboule]], la [[cilantro|coriandre]] et la menthe{{vietnamese-coriander|, puis la [[vietnamese-coriander|coriandre vietnamienne]]}}{{garlic|, et parsème d'ail frit}}. Mélange sans écraser.",
+      },
+    },
+    tip: "Hache le poisson au couperet en le repliant sans cesse sur lui-même : un hachis grossier et aéré, que le wok cuit en quelques minutes. Cuis-le jusqu'à ce qu'il soit blanc à cœur, sans rien de translucide.",
+    equipment: {
+      ...laabUtensils,
+      cleaver: {
+        name: "Couperet",
+        fallback: "Si tu n'en as pas, un grand couteau bien aiguisé.",
+      },
+    },
+    changes: [
+      "Du poisson d'eau douce haché au couteau, grossier et aéré, à la place du porc",
+      "Une pâte d'ail, d'échalotes, de galanga et de petites aubergines noircies à sec, puis pilées",
+      "Un bouillon de sa peau, à la citronnelle et au combava, dont quelques cuillerées lient le laab",
+      "Cuit au wok jusqu'à être sec mais juteux",
+      "De la coriandre vietnamienne avec les herbes ; ni piment sec, ni couenne, ni foie",
+    ],
+  },
+  /* ===== Laab tao hu — fried tofu, vegan ======================================== */
+  "laab-tao-hu": {
+    short: "au tofu frit, végan",
+    lead: "Une version végétarienne du laab : du tofu frit jusqu'à dorer puis haché au couteau, salé de sauce soja, parfumé de riz gluant grillé et d'herbes fraîches.",
+    difficulty: "difficulté : facile, une fois le tofu frit",
+    place: {
+      label: "Luang Prabang",
+      note: "la ville de l'ancien palais royal : une de ses écoles de cuisine présente le laab de tofu comme sa version végétarienne du plat national, aux herbes fraîches, aux germes de soja et au citron vert",
+    },
+    story: {
+      text: "Le laab ne se fait pas qu'à la viande ou au poisson : la fiche de l'UNESCO, qui l'a inscrit en 2026, compte les champignons parmi ce qu'on y prépare. Le laab de tofu, laab tao hu, en est une version végétarienne. En 2010, un livre de cuisine de Luang Namtha, Food from Northern Laos, en donne la recette : du tofu ferme frit jusqu'à dorer, puis haché gros au couteau. Sans padaek ni nuoc-mâm, c'est la sauce soja claire qui le sale, comme elle les remplace dans les plats végétariens au Laos. Il se mange comme les autres laabs, avec du riz gluant et des légumes crus.",
+      place: "Luang Prabang",
+    },
+    sketch: {
+      caption: "laab tao hu et panier de riz gluant",
+      imageNote:
+        "assiette de laab de tofu piquée d'herbes, panier de riz gluant, concombre et haricots kilomètre",
+    },
+    ingredients: {
+      meat: {
+        title: "Le tofu",
+        items: {
+          tofu: { note: "ferme", prep: "en cubes de 3 cm" },
+          "neutral-oil": { prep: "pour la friture" },
+          water: { prep: "pour le jus" },
+        },
+      },
+      garlic: {
+        title: "L'ail",
+        note: "Blondi dans l'huile du tofu, il parfume le jus qui mouille le laab.",
+      },
+      herbs: { note: "Au dernier moment, sur le tofu tiédi : elles ne doivent pas flétrir." },
+    },
+    steps: {
+      fry: {
+        title: "Le tofu frit",
+        body: "Égoutte le [[tofu|tofu]], sèche-le bien dans un torchon propre, puis coupe-le en cubes de 3 cm. Fais chauffer l'[[neutral-oil|huile]] dans le wok, à feu moyen-vif. Fais-y frire les cubes en deux fournées, 4 à 5 min chacune, en les retournant, jusqu'à ce qu'ils soient dorés de toutes parts. Égoutte-les sur du papier absorbant et laisse-les tiédir. Garde l'huile dans le wok.",
+        cook: { timer: { label: "5 min" } },
+      },
+      chop: {
+        body: "Sur la planche, [[hand-chop|hache les cubes de tofu au couperet]], en tous sens, jusqu'à un hachis grossier et aéré, aux grains gros comme une lentille — jamais une purée. Mets-le dans un saladier.",
+      },
+      juice: {
+        title: "Le jus du wok",
+        body: "Ne laisse que 2 c. à s. de l'huile du tofu dans le wok, à feu moyen{{garlic|, et fais-y blondir l'[[garlic:garlic|ail]] 1 min, à peine doré}}. Verse l'[[meat:water|eau]] et 1 c. à s. de sauce soja, laisse frémir 1 min, puis retire du feu.",
+        cook: { timer: { label: "2 min" } },
+      },
+      season: {
+        body: "Sur le tofu haché, verse 2 c. à s. de sauce soja{{lime|, le jus du citron vert}}, le [[chili-flakes|piment en flocons]]{{msg|, le glutamate}}, puis le jus du wok{{garlic| et son ail}}, un peu à la fois : le tofu doit être moelleux, sans baigner. Ajoute le khao khua et mélange à la main : il boit le jus. Goûte — le laab doit être salé, acidulé, grillé — et rectifie d'un trait de sauce soja. [[birds-eye-chili|Garde les piments frais entiers : chacun les croquera à côté.]]",
+      },
+      herbs: {
+        body: "Au dernier moment, ajoute l'[[herbs:shallot|échalote]], la [[scallion|ciboule]], la [[cilantro|coriandre]] et la menthe{{banana-flower|, puis la fleur de bananier égouttée}}. Mélange sans écraser.",
+      },
+    },
+    tip: "Sèche bien le tofu avant de le frire : il dore sans éclabousser, et sa croûte garde son croquant une fois hachée. Hache-le grossier et aéré, jamais en purée : c'est ce grain qui en fait un laab.",
+    equipment: {
+      steamer: laabUtensils.steamer,
+      krok: laabUtensils.krok,
+      wok: laabUtensils.wok,
+      cleaver: { name: "Couperet", fallback: "Si tu n'en as pas, un grand couteau." },
+    },
+    changes: [
+      "Du tofu ferme, frit jusqu'à dorer puis haché au couteau, à la place du porc",
+      "La sauce soja claire à la place du padaek : ni viande ni poisson",
+      "Un jus d'ail blondi dans l'huile du tofu, qui garde le laab moelleux",
+      "Ni couenne ni foie",
+    ],
+  },
+  /* ===== Laab ngua — beef, raw by default, cooked at a click ==================== */
+  "laab-ngua": {
+    short: "au bœuf",
+    lead: "Le laab des noces lao : du bœuf cru haché au couteau, comme un tartare, relevé de padaek, de citron vert et de riz gluant grillé — ou saisi au wok, pour qui le préfère cuit.",
+    place: {
+      label: "Luang Namtha",
+      note: "dans le nord du Laos, au bord de la Nam Tha : les recettes de Food from Northern Laos (2010) y ont été relevées auprès de cuisinières lao, dont ce laab de bœuf, cru ou cuit",
+    },
+    story: {
+      text: "Dans les campagnes lao, le bœuf est la viande des grandes occasions, des mariages surtout : c'est lui qu'on hache pour le laab du Nouvel An et des baci. Le laab se mangeait autrefois cru, comme un tartare ; il est aujourd'hui plus souvent cuit, mais celui de bœuf se sert encore des deux façons, et cru il devient le laab dip. Sa marque est l'amertume : on y mêle, selon son goût, de la bile de bœuf et du phia, le contenu de l'estomac, bouillis. En Isan, où la bile va aux plats de bœuf cru, on dit que son amertume chasse l'odeur de la viande, et que plus c'est amer, meilleur c'est. À Luang Namtha, dans le nord du Laos, c'est le seul laab qu'on relève de citron vert.",
+      place: "Luang Namtha",
+    },
+    sketch: {
+      caption: "laab de bœuf et panier de riz gluant",
+      imageNote: "laab de bœuf cru, herbes et piments entiers à côté, panier de riz gluant",
+    },
+    ingredients: {
+      meat: {
+        title: "Le bœuf",
+        note: "Cru par défaut, comme le laab dip ; avec l'eau, il se cuit au wok.",
+        items: {
+          beef: { note: "du filet, très frais, de boucherie", prep: "haché au couteau" },
+          water: { prep: "pour le cuire" },
+          "beef-tripe": {
+            note: "déjà cuites : gras-double ou feuillet",
+            prep: "en lanières, comme au Laos",
+          },
+          "beef-liver": { prep: "en fines lamelles, blanchi, comme au Laos" },
+        },
+      },
+      herbs: { note: "Au dernier moment : elles ne doivent pas flétrir." },
+    },
+    steps: {
+      tripe: {
+        title: "Les tripes",
+        body: "Plonge les [[beef-tripe|tripes]] 5 min dans une casserole d'eau bouillante salée. Égoutte-les, laisse-les tiédir, puis taille-les en fines lanières.",
+        cook: { timer: { label: "5 min" } },
+      },
+      liver: {
+        body: "Plonge le [[beef-liver|foie]] 1 min dans l'eau bouillante, juste le temps qu'il raffermisse, puis égoutte-le.",
+        cook: { timer: { label: "1 min" } },
+      },
+      chop: {
+        body: "Taille le [[beef|bœuf]] en lamelles, puis [[hand-chop|hache-le au couperet]], en tous sens, jusqu'à un hachis grossier et aéré. Garde-le au frais jusqu'au dernier moment.",
+      },
+      cook: {
+        body: "Mets le hachis dans le wok sec avec l'[[meat:water|eau]], à feu moyen. Remue en écrasant les grumeaux à la spatule, 4 à 5 min, jusqu'à ce que la viande ait perdu sa couleur rouge — pas plus : elle doit rester tendre. Hors du feu, laisse-la tiédir 5 min.",
+        cook: { timer: { label: "5 min" } },
+      },
+      season: {
+        body: "Dans un saladier, ajoute au hachis [[padaek|le padaek]]{{lime|, le jus du citron vert}}, le [[chili-flakes|piment en flocons]]{{msg|, le glutamate}}{{beef-tripe|, les lanières de tripes}}{{beef-liver|, le foie}}, puis mélange. Ajoute le khao khua : il boit le jus. Goûte — le laab doit être salé, acidulé, fumé — et rectifie d'un trait [[padaek|de padaek]]{{lime| ou de citron vert}}. [[birds-eye-chili|Garde les piments frais entiers : chacun les croquera à côté.]]",
+      },
+      serve: {
+        body: "Sers le laab aussitôt{{water|, tiède ou à température ambiante}}, avec le riz gluant dans son panier, le chou, le concombre et [[yardlong-bean|les haricots kilomètre]]{{culantro|, et les feuilles de [[culantro|coriandre longue]]}}. Prends une pincée de riz, roule-la dans ta paume en boulette et pince le laab avec ; une feuille de chou sert de cuillère.",
+      },
+    },
+    tip: "Cru, prends du filet, très frais, chez un boucher ; cuit, un rumsteck suffit. Jamais un morceau gras : hache-le toi-même au couteau, c'est ce qui garde le laab aéré.",
+    equipment: {
+      ...laabUtensils,
+      cleaver: {
+        name: "Couperet ou grand couteau",
+        fallback: "Si tu n'en as pas, demande à ton boucher de hacher le bœuf gros.",
+      },
+    },
+    changes: [
+      "Du bœuf haché au couteau, à la place du porc",
+      "Servi cru, comme un tartare — ou cuit au wok, d'un clic sur l'eau",
+      "Les tripes et le foie à un clic, retirés au départ",
     ],
   },
 } satisfies RecipePageTexts;

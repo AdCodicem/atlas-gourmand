@@ -69,6 +69,11 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       "chadon-beni-sauce": "Blended raw with garlic and chile, it makes the whole sauce.",
       "pho-bo": "One herb among others on the plate, the Southern way.",
       "laab-moo": "Its leaves, on the plate of raw herbs and vegetables served with the laab.",
+      "laab-kai": "On the plate of raw vegetables served alongside, as with the pork laab.",
+      "laab-ped": "Its leaves, on the raw plate served with the duck.",
+      "laab-pa": "On the plate of raw herbs and vegetables, with the fish.",
+      "laab-tao-hu": "Its leaves, on the raw plate served on the side.",
+      "laab-ngua": "On the plate of raw herbs and vegetables, beside the beef.",
     },
   },
   "thai-basil": {
@@ -191,6 +196,11 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     recipes: {
       ceviche: "Chopped over the fish just before serving.",
       "laab-moo": "With the mint and scallions, one of the laab’s herbs.",
+      "laab-kai": "With the mint, scallions and makrut lime leaves, over the chicken.",
+      "laab-ped": "With the mint, scallions and makrut lime leaves, over the duck.",
+      "laab-pa": "With the mint and scallions, over the cooled fish.",
+      "laab-tao-hu": "With the mint and scallions, over the fried tofu.",
+      "laab-ngua": "With the mint and scallions, over the chopped beef.",
       "pho-bo": "Chopped over the bowl with the scallions, at the last moment.",
     },
   },
@@ -251,6 +261,11 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     recipes: {
       "pho-bo": "Sliced over the bowl, the whites served blanched on the side.",
       "laab-moo": "Sliced into the laab, with the mint and cilantro.",
+      "laab-kai": "Sliced, with the other herbs, at the last moment.",
+      "laab-ped": "Sliced, with the mint, cilantro and makrut lime leaves.",
+      "laab-pa": "Sliced, over the fish, at the last moment.",
+      "laab-tao-hu": "Sliced into the tofu laab, with the herbs.",
+      "laab-ngua": "Sliced, mixed into the beef with the herbs.",
     },
   },
   "star-anise": {
@@ -491,6 +506,10 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       "som-tam": "Pounded with lime and palm sugar, it salts the salad.",
       "pho-bo": "The broth’s final seasoning.",
       "laab-moo": "An option in place of the padaek: cleaner, less deep.",
+      "laab-kai": "An option in place of the padaek, as in the pork laab.",
+      "laab-ped": "An option in place of the padaek: cleaner.",
+      "laab-pa": "An option in place of the padaek, to salt the fish.",
+      "laab-ngua": "An option in place of the padaek: cleaner, less deep.",
     },
   },
   "sour-cassava-starch": {
@@ -547,6 +566,139 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     },
     recipes: {
       "pao-de-queijo": "The ideal in place of plain starch: more crust, a crumb that stretches.",
+    },
+  },
+  padaek: {
+    name: "Padaek",
+    of: "padaek",
+    lede: "Laos’s fermented fish: freshwater fish, salt and rice bran, packed into a jar for six months or more. It salts laab and gives it its depth.",
+    peek: {
+      substitute: "fish sauce, cleaner",
+      where: "Asian grocery stores, in jars, cooked",
+    },
+    making:
+      "Small freshwater fish — mud carp, gouramis — or pieces of larger ones, scaled and gutted, are salted, then mixed with rice bran or husks. Everything is packed into a jar under a boiled stone, and the jar is sealed: it ferments for at least six months, a year if possible. Three parts fish to one of salt and one of bran, close to 20% salt: that is what keeps it without refrigeration. On Thailand’s central plain, toasted rice takes the place of the bran: the pla ra there is softer, a deep yellow.",
+    names: [
+      { where: "Laos" },
+      { where: "Thailand" },
+      { where: "Isan" },
+      { where: "Cambodia", gloss: "“the Khmer fish paste”" },
+    ],
+    areas: {
+      origin: "Padaek and pla ra: Laos and Isan",
+      "pla-ra": "Pla ra: northern and central Thailand",
+      prahok: "Its cousin, prahok: Cambodia",
+    },
+    taste:
+      "Very pungent, salty, deep. Measured right, it transforms a dish and gives it a depth fish sauce can’t replace.",
+    uses: "In Laos, it salts laab, bamboo shoot soups, the sauce for noodles rolled up in a lettuce leaf, and tam mak hung, the green papaya salad, which you can smell from the next room. If you use the pieces of fish, rinse off the bran first. In Isan, its liquid, nam pla ra, goes into som tam.",
+    substitute:
+      "[[fish-sauce|Fish sauce]], cleaner: the saltiness stays, the depth changes. Failing that, anchovy paste, without vinegar.",
+    season:
+      "All year round, in jars. In Laos, it’s made in the dry season, around April, when it’s less likely to spoil.",
+    choose:
+      "Buy it cooked, from a brand of known origin: raw freshwater fish can carry the liver fluke, a parasite linked to bile duct cancer. On a Thai label, the cooked liquid reads น้ำปลาร้าต้มสุก, “boiled pla ra juice.” If it doesn’t say it’s cooked, boil it for 5 minutes before using it: laab adds it off the heat.",
+    keep: "In a tightly closed jar: its smell carries. Salted to nearly 20%, it keeps without refrigeration; in Laos, two years in its jar.",
+    drawing: {
+      alt: "A lithographed plate of six freshwater fish from Indochina, in profile, in black ink on cream paper, numbered 1 to 6; among them a mud carp, “Cirrhina Jullieni” (2), and a gourami, “Trichopus parvipinnis” (3), which, like number 5, is only sketched in outline. At the top, “Nouvelles Archives du Muséum, 2e Série” and “Mémoires, T. IV, Pl. 6” (memoirs, volume 4, plate 6); at the foot, the legend “1. Dangila lineata — 2. Cirrhina Jullieni — 3. Trichopus parvipinnis — 4. Luciosoma Harmandi — 5. Barbus deauratus — 6. Bola Harmandi.”",
+      credit:
+        "H.-E. Sauvage, Nouvelles archives du Muséum d’histoire naturelle, 2nd series, vol. IV, pl. 6 (1881) — Biodiversity Heritage Library (public domain)",
+    },
+    buy: {
+      where:
+        "Asian grocery stores, near the fish sauces: in jars with its pieces of fish, under the Lao name padaek or the Thai pla ra, or in bottles, the liquid alone.",
+      offers: [
+        {
+          product: "Cooked nam pla ra, 400 ml bottle",
+          details: "Delivered in the Paris region within 24 hours",
+          note: "the liquid, for laab",
+        },
+        {
+          product: "Cooked padaek, fish pieces, 450 g jar",
+          details: "Delivered in the Paris region within 24 hours",
+        },
+        {
+          product: "Freshwater fish padaek, 250 g jar",
+          details: "Ships within 48 hours",
+          note: "boil for 5 minutes before use",
+        },
+      ],
+    },
+    recipes: {
+      "laab-moo": "The laab’s salt and depth, added off the heat.",
+      "laab-kai": "Added with the kheuang lap and the broth, it salts the chopped chicken.",
+      "laab-ped": "The duck laab’s salt, added off the heat.",
+      "laab-pa": "Fermented fish to salt the fresh fish, with a little broth.",
+      "laab-ngua": "Mixed into the chopped beef, raw or cooked: the laab’s salt and depth.",
+    },
+  },
+  "banana-flower": {
+    name: "Banana blossom",
+    of: "banana blossom",
+    familyLabel: "Banana family",
+    lede: "The male bud hanging from the end of a bunch of bananas. In Laos, it’s sliced raw into laab; cut it into lime water, as it blackens in the air.",
+    peek: {
+      substitute: "cabbage, sliced very thin",
+      where: "Asian grocery stores, fresh, frozen or in brine",
+    },
+    botany: {
+      habit:
+        "A giant herb, the largest of the herbaceous flowering plants: its trunk, often 5 m tall, is only a false trunk, made of its leaf sheaths wrapped tightly one inside the other, and everything grows from an underground rootstock. Each false trunk bears a single inflorescence, then dies; the suckers at its foot take over.",
+      part: "The male bud, at the end of the bunch: large bracts packed tight like a lotus bud, purple outside, cream inside, each sheltering a row of small flowers. The female flowers, higher up, have become the bananas.",
+    },
+    names: [
+      { where: "Laos" },
+      { where: "Thailand" },
+      { where: "Vietnam", gloss: "“banana flower”" },
+      { where: "Philippines", gloss: "“banana heart”" },
+      { where: "Tamil Nadu", gloss: "“banana flower”" },
+      { where: "Bengal" },
+    ],
+    areas: {
+      origin: "First cultivated: New Guinea",
+      eaten: "Blossom eaten: Southeast Asia",
+      "south-asia": "Eaten too: South India, Sri Lanka, Bengal",
+    },
+    taste:
+      "Raw, it’s astringent; cooked, it turns tender and slightly sweet. It’s often compared to artichoke, for its hint of bitterness.",
+    uses: "In Laos, sliced raw into laab and the sa of the north, shredded by hand into soups and stews. In Thailand, raw with nam phrik, in salads or fritters; in Vietnam, in a salad with bún riêu; in the Philippines, in kare-kare; in South India, in fritters, vazhaipoo vadai. To prepare it: peel off the tough bracts down to the cream-colored heart, then slice it thinly from the tip, straight into a bowl of cold water with lime juice or a little salt. Drain it and squeeze it dry just before serving.",
+    substitute: "White or red cabbage, sliced very thin.",
+    season:
+      "All year round in grocery stores. In Thailand, it gets scarce at times, especially in the hot season.",
+    choose:
+      "A firm, heavy blossom, its purple bracts covered in a fine bloom. In Laos, the long green blossom, which doesn’t blacken when cut, is preferred over the cheaper purple one, which blackens very quickly.",
+    keep: "Whole and cool, until the last moment: once cut, it blackens fast. Sliced, it waits in its lime water.",
+    note: {
+      title: "The name",
+      text: "In Lao, ປີ (pī) names the banana blossom, but also the spire that tops a stupa, and the year.",
+    },
+    drawing: {
+      alt: "A chromolithograph of the plantain banana: a bunch of yellow bananas flecked with brown, in several hands, on its green stalk cut clean at the top; around it, details numbered 1 to 7 (flowers, stamens, a fruit in cross-section); the legend “Musa paradisiaca L.”, and at the foot “Peint d’après nature par Mme Berthe Hoola van Nooten, à Batavia” (painted from life by Mrs. Berthe Hoola van Nooten, in Batavia), “Chromolith. par P. Depannemaeker, à Ledeberg-lez-Gand (Belgique)” (chromolithograph by P. Depannemaeker, in Ledeberg near Ghent, Belgium) and “Librairie C. Muquardt, éditeur, Bruxelles” (published by C. Muquardt, Brussels).",
+      credit:
+        "Berthe Hoola van Nooten, Fleurs, fruits et feuillages choisis de l’île de Java, c. 1885 — Wellcome Collection (public domain)",
+    },
+    buy: {
+      where:
+        "Asian and tropical grocery stores: whole in the fresh produce section, or sliced, frozen or in brine.",
+      offers: [
+        {
+          product: "Whole blossom, 400 to 600 g",
+          details: "Delivered in the Paris region within 24 hours",
+        },
+        { product: "Sliced blossom, frozen, 500 g bag", details: "In-store pickup" },
+        {
+          product: "Blossom in brine, 540 g jar",
+          details: "Delivered in the Paris region within 24 hours",
+          note: "rinse before use",
+        },
+      ],
+    },
+    recipes: {
+      "laab-moo": "Raw, thinly sliced, added with the herbs: a mark of the north.",
+      "laab-kai": "The same, raw, with the herbs, at the last moment.",
+      "laab-ped": "Raw, with the herbs and the makrut lime leaves, at the last moment.",
+      "laab-tao-hu": "Raw, thinly sliced, with the herbs, as in the pork laab.",
+      "laab-ngua": "Raw, thinly sliced, mixed into the beef with the herbs.",
     },
   },
 };

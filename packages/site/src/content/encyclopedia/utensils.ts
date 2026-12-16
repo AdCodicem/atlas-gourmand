@@ -120,7 +120,14 @@ export const utensilSheetStructures: UtensilSheetStructure[] = [
         { partner: "ustensiles", kind: "serving", price: 12 },
       ],
     },
-    recipes: [{ id: "laab-moo" }],
+    recipes: [
+      { id: "laab-moo" },
+      { id: "laab-kai" },
+      { id: "laab-ped" },
+      { id: "laab-pa" },
+      { id: "laab-tao-hu" },
+      { id: "laab-ngua" },
+    ],
   },
   {
     id: "molcajete",
@@ -244,7 +251,15 @@ export const utensilSheetStructures: UtensilSheetStructure[] = [
         { partner: "mekong", kind: "single", price: 9.5 },
       ],
     },
-    recipes: [{ id: "som-tam" }],
+    recipes: [
+      { id: "som-tam" },
+      { id: "laab-moo" },
+      { id: "laab-kai" },
+      { id: "laab-ped" },
+      { id: "laab-pa" },
+      { id: "laab-tao-hu" },
+      { id: "laab-ngua" },
+    ],
   },
   {
     id: "couscoussier",
