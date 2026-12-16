@@ -97,7 +97,7 @@ pnpm + TypeScript monorepo, internal to Atlas Gourmand: the packages are never p
 - `apps/storybook/src/assets/photos/` — demo photos (Wikimedia Commons, CC0; see Credits), for the components' stories; `packages/site/src/assets/photos/places/` — the recipes' postcards, `packages/site/src/assets/sketches/dishes/` — the dishes' ink-and-wash sketches (`/generate-images`) — never shipped in `packages/ui`
 - `packages/site/src/assets/drawings/` — the encyclopedia's plates (old engravings and lithographs, public domain or CC BY; see Credits); `packages/site/src/assets/sketches/` — the utensils' semi-technical sketches (provisional, see Caveats)
 - `SKILL.md` — usage as an agent skill
-- `.claude/skills/` — the authoring skills: `/add-recipe` (a recipe, a declination, a preparation, from a dish name, a raw recipe or a brief, through a validated draft), `/add-sheet` (an encyclopedia sheet), `/add-label` (a luggage label and its rule), `/generate-images` (the journal's pictures with Gemini: anchors per series, variants on a contact sheet, finalized into `assets/`)
+- `.claude/skills/` — the authoring skills: `/add-recipe` (a recipe, a declination, a preparation, from a dish name, a raw recipe or a brief, through a validated draft), `/add-sheet` (an encyclopedia sheet), `/add-label` (a luggage label and its rule), `/generate-images` (the journal's pictures with Gemini: anchors per series, one image retouched until kept, finalized into `assets/`)
 
 ## Caveats
 

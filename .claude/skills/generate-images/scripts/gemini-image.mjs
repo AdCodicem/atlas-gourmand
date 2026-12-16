@@ -1,22 +1,30 @@
 #!/usr/bin/env node
 /* global document, Image, createImageBitmap */
 /*
- * Atlas Gourmand's image bench: generates an image with Gemini, lays the variants out on a contact
- * sheet, and finalizes the one picked into the repo's assets (resized, encoded, keyed out for a
- * luggage label). No dependency beyond Node ≥ 20 and the Playwright Chromium the stories' tests
- * already install — the canvas does the image work.
+ * Atlas Gourmand's image bench: generates an image with Gemini, retouches it, lays versions side by
+ * side on a contact sheet, and finalizes the one kept into the repo's assets (resized, encoded,
+ * keyed out for a luggage label). No dependency beyond Node ≥ 20 and the Playwright Chromium the
+ * stories' tests already install — the canvas does the image work.
  *
  *   node .claude/skills/generate-images/scripts/gemini-image.mjs <command> [options]
  *
  *   models                       list the image models the key can call
- *   generate --kind K --id ID --prompt FILE [--n 4] [--ref FILE]... [--from LETTER]
+ *   generate --kind K --id ID --prompt FILE [--n N] [--ref FILE]... [--from LETTER]
  *            [--shape S] [--aspect R] [--size 1K|2K|4K] [--model M] [--chroma green|magenta]
  *            [--dry-run]
- *                                N variants into .image-work/<kind>/<id>/ (A, B, C…) + sheet.png;
- *                                without GEMINI_API_KEY, writes manual.md (prompts to paste) instead
- *   sheet --kind K --id ID       (re)draw sheet.png from the variants in the work folder
+ *                                one image into .image-work/<kind>/<id>/ (A, then B, C… for the next
+ *                                ones) — four variants for an anchor's first round; `--from` retouches
+ *                                a version. sheet.png puts the new version beside the one before it
+ *                                (none for a first image alone). Without GEMINI_API_KEY, writes
+ *                                manual.md (the prompt to paste) instead
+ *   sheet --kind K --id ID [--letters A,C]
+ *                                (re)draw sheet.png from the versions in the work folder (all of them,
+ *                                or those named)
+ *   sheet --kind K --ids ID[:LETTER],…
+ *                                a batch's sheet: each id's latest version (or the one named), under
+ *                                its id, into .image-work/<kind>/sheet.png
  *   finalize --kind K --id ID --pick LETTER [--shape S] [--to PATH]
- *                                process the pick into the assets; prints { path, width, height }
+ *                                the version kept, into the assets; prints { path, width, height }
  *
  * Kinds: dish (the dish's ink-and-wash sketch), postcard, plate, utensil, gesture, label, anchor-<kind> (an anchor is the series'
  * reference image, finalized into the skill's anchors/ folder).
@@ -97,8 +105,8 @@ function fail(message, code = 1) {
   process.exit(code);
 }
 
-/** The kind's settings, an anchor taking its series' frame. */
-function kindOf(opts) {
+/** The kind's settings, an anchor taking its series' frame; a label's shape unless only drawn. */
+function kindOf(opts, { shapeless = false } = {}) {
   const name = opts.kind;
   if (!name) fail("--kind is required");
   const anchor = name.startsWith("anchor-");
@@ -107,7 +115,7 @@ function kindOf(opts) {
   // An anchor is only a reference: no smaller widths.
   const kind = { variants: anchor ? [] : [480, 800, 1200], ...base, name, anchor };
   if (anchor) kind.dir = rel(join(SKILL, "anchors"));
-  if (kind.keyed) {
+  if (kind.keyed && !shapeless) {
     const shape = SHAPES[opts.shape];
     if (!shape) fail(`A label needs --shape (${Object.keys(SHAPES).join(", ")})`);
     kind.aspect = shape.aspect;
@@ -116,18 +124,17 @@ function kindOf(opts) {
   return kind;
 }
 
-function workDir(opts) {
-  if (!opts.id) fail("--id is required");
-  if (!/^[a-z0-9-]+$/.test(opts.id))
-    fail("--id must be the English kebab-case id (pho-bo, star-anise)");
-  return join(WORK, opts.kind, opts.id);
+function workDir(opts, id = opts.id) {
+  if (!id) fail("--id is required");
+  if (!/^[a-z0-9-]+$/.test(id)) fail("--id must be the English kebab-case id (pho-bo, star-anise)");
+  return join(WORK, opts.kind, id);
 }
 
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const IMAGE_EXT = /\.(png|jpe?g|webp)$/i;
 
-/** The variants already in a work folder, by letter. */
-function variants(dir) {
+/** The versions already in a work folder, by letter. */
+function versions(dir) {
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
     .filter((f) => IMAGE_EXT.test(f) && /^[A-Z]\./.test(f))
@@ -233,14 +240,16 @@ async function generate(opts) {
   const chroma = opts.chroma ?? "green";
   if (kind.keyed && !CHROMA[chroma]) fail("--chroma is green or magenta");
   if (opts.aspect) kind.aspect = opts.aspect;
-  const n = Math.max(1, Math.min(8, Number(opts.n ?? 4)));
+  // One image: the series is calibrated, so a first image is retouched rather than drawn four times.
+  // An anchor's first round still compares four directions; its retouches are one image too.
+  const n = Math.max(1, Math.min(8, Number(opts.n ?? (kind.anchor && !opts.from ? 4 : 1))));
   const size = opts.size ?? "2K";
   const model = opts.model ?? DEFAULT_MODEL;
   mkdirSync(dir, { recursive: true });
 
-  const existing = variants(dir);
+  const existing = versions(dir);
   const from = opts.from && existing.find((v) => v.letter === opts.from.toUpperCase());
-  if (opts.from && !from) fail(`No variant ${opts.from} in ${rel(dir)}`);
+  if (opts.from && !from) fail(`No version ${opts.from} in ${rel(dir)}`);
   const refs = opts.ref.map((f) => resolve(f));
   for (const f of refs) if (!existsSync(f)) fail(`Reference not found: ${f}`);
   const text = prompt + (kind.keyed ? chromaClause(chroma) : "");
@@ -248,6 +257,10 @@ async function generate(opts) {
   const files = [...(from ? [from.file] : []), ...refs];
   const start = existing.length ? LETTERS.indexOf(existing.at(-1).letter) + 1 : 0;
   const letters = [...LETTERS.slice(start, start + n)];
+  if (letters.length < n) fail(`No letter left in ${rel(dir)}: finalize, or clear the folder`);
+  // What the new version is compared with: the one it retouches, else the latest before it.
+  const before = from ?? existing.at(-1);
+  const compared = (made) => [...(before ? [before.letter] : []), ...made];
   writeFileSync(
     join(dir, `prompt-${letters[0]}.txt`),
     `${text}\n\n---\nmodel: ${model}\naspect: ${kind.aspect}\nsize: ${size}\n` +
@@ -265,9 +278,8 @@ async function generate(opts) {
         "",
         `1. Attach, in this order: ${files.map((f) => `\`${rel(f)}\``).join(", ") || "nothing"}.`,
         `2. Ask for aspect ratio ${kind.aspect}, the highest resolution offered.`,
-        `3. Paste the prompt below; generate ${n} times.`,
-        `4. Save the results in \`${rel(dir)}\` as ${letters.map((l) => `\`${l}.png\``).join(", ")}.`,
-        `5. Run: node .claude/skills/generate-images/scripts/gemini-image.mjs sheet --kind ${opts.kind} --id ${opts.id}`,
+        `3. Paste the prompt below; generate ${n === 1 ? "once" : `${n} times`}.`,
+        `4. Save ${n === 1 ? "the result" : "the results"} in \`${rel(dir)}\` as ${letters.map((l) => `\`${l}.png\``).join(", ")}, then tell Claude.`,
         "",
         "```text",
         text,
@@ -275,7 +287,10 @@ async function generate(opts) {
         "",
       ].join("\n"),
     );
-    console.log(JSON.stringify({ manual: rel(manual), letters, dryRun: !!opts.dryRun }));
+    const sheet = compared(letters).length > 1 ? compared(letters).join(",") : undefined;
+    console.log(
+      JSON.stringify({ manual: rel(manual), letters, sheetLetters: sheet, dryRun: !!opts.dryRun }),
+    );
     process.exit(opts.dryRun ? 0 : 3);
   }
 
@@ -292,7 +307,8 @@ async function generate(opts) {
     writeFileSync(r.file, r.data);
   }
   const made = results.filter((r) => r.file);
-  const sheet = made.length ? await drawSheet(dir, kind) : undefined;
+  const shown = compared(made.map((r) => r.letter));
+  const sheet = shown.length > 1 ? await drawSheet(dir, kind, shown) : undefined;
   console.log(
     JSON.stringify(
       {
@@ -337,10 +353,44 @@ async function withPage(fn) {
 const dataUrl = (file) =>
   `data:${MIME[extname(file).toLowerCase()]};base64,${readFileSync(file).toString("base64")}`;
 
-/** The variants side by side, each under its letter, on the journal's paper. */
-async function drawSheet(dir, kind) {
-  const list = variants(dir);
-  if (!list.length) fail(`No variant in ${rel(dir)}`);
+/** One image's versions side by side, each under its letter: all of them, or the letters given. */
+async function drawSheet(dir, kind, letters) {
+  const all = versions(dir);
+  if (!all.length) fail(`No version in ${rel(dir)}`);
+  const list = letters
+    ? letters.map(
+        (l) =>
+          all.find((v) => v.letter === l.toUpperCase()) ?? fail(`No version ${l} in ${rel(dir)}`),
+      )
+    : all;
+  return drawGrid(
+    `${kind.name} — ${dir.split(/[\\/]/).at(-1)}`,
+    list.map((v) => ({ label: v.letter, file: v.file })),
+    kind,
+    join(dir, "sheet.png"),
+  );
+}
+
+/** A batch's sheet: each id's latest version, or the one named (`pho-bo:C`), under its id. */
+async function drawBatchSheet(opts, kind) {
+  const items = opts.ids.split(",").map((entry) => {
+    const [id, letter] = entry.trim().split(":");
+    const dir = workDir(opts, id);
+    const all = versions(dir);
+    const v = letter ? all.find((x) => x.letter === letter.toUpperCase()) : all.at(-1);
+    if (!v) fail(`No version ${letter ?? ""} in ${rel(dir)}`);
+    return { label: `${id} · ${v.letter}`, file: v.file };
+  });
+  return drawGrid(
+    `${kind.name} — ${items.length} images`,
+    items,
+    kind,
+    join(WORK, opts.kind, "sheet.png"),
+  );
+}
+
+/** Images side by side, each under its label, on the journal's paper. */
+async function drawGrid(title, list, kind, out) {
   const cols = list.length <= 2 ? list.length : list.length <= 4 ? 2 : 3;
   const checker = kind.keyed
     ? "background: repeating-conic-gradient(#e9e2d0 0 25%, #f6f1e4 0 50%) 0 0 / 24px 24px;"
@@ -354,13 +404,12 @@ async function drawSheet(dir, kind) {
     img { display: block; width: 100%; height: auto; }
     figcaption { margin-top: 10px; display: flex; justify-content: space-between; align-items: baseline; }
     small { font: 400 14px/1 system-ui, sans-serif; color: #6b5a45; }
-  </style><h1>${kind.name} — ${dir.split(/[\\/]/).at(-1)}</h1><div class="grid">${list
+  </style><h1>${title}</h1><div class="grid">${list
     .map(
       (v) =>
-        `<figure><div class="frame"><img src="${dataUrl(v.file)}"></div><figcaption>${v.letter}<small></small></figcaption></figure>`,
+        `<figure><div class="frame"><img src="${dataUrl(v.file)}"></div><figcaption>${v.label}<small></small></figcaption></figure>`,
     )
     .join("")}</div>`;
-  const out = join(dir, "sheet.png");
   await withPage(async (page) => {
     await page.setViewportSize({ width: 1600, height: 200 });
     await page.setContent(html, { waitUntil: "load" });
@@ -383,8 +432,8 @@ async function finalize(opts) {
   const kind = kindOf(opts);
   const dir = workDir(opts);
   if (!opts.pick) fail("--pick LETTER is required");
-  const pick = variants(dir).find((v) => v.letter === opts.pick.toUpperCase());
-  if (!pick) fail(`No variant ${opts.pick} in ${rel(dir)}`);
+  const pick = versions(dir).find((v) => v.letter === opts.pick.toUpperCase());
+  if (!pick) fail(`No version ${opts.pick} in ${rel(dir)}`);
   const ext = kind.format === "png" ? ".png" : ".jpg";
   const to = resolve(
     ROOT,
@@ -713,8 +762,11 @@ switch (command) {
     await generate(opts);
     break;
   case "sheet": {
-    const kind = kindOf(opts);
-    console.log(rel(await drawSheet(workDir(opts), kind)));
+    const kind = kindOf(opts, { shapeless: true });
+    const sheet = opts.ids
+      ? await drawBatchSheet(opts, kind)
+      : await drawSheet(workDir(opts), kind, opts.letters?.split(","));
+    console.log(rel(sheet));
     break;
   }
   case "finalize":
