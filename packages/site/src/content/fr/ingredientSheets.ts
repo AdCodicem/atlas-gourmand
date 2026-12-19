@@ -558,9 +558,7 @@ export const ingredientSheets = {
       "Achète-le cuit, et d'une marque d'origine connue : le poisson d'eau douce cru peut porter la douve du foie, un parasite lié au cancer des voies biliaires. Sur une étiquette thaïe, le jus cuit se lit น้ำปลาร้าต้มสุก, « jus de pla ra bouilli ». S'il ne dit pas qu'il est cuit, fais-le bouillir 5 min avant de t'en servir : le laab l'ajoute hors du feu.",
     keep: "Bocal bien fermé : son odeur porte loin. Salé à près de 20 %, il se garde sans froid ; au Laos, deux ans dans sa jarre.",
     drawing: {
-      alt: "Planche lithographiée de six poissons d'eau douce d'Indochine, de profil, à l'encre noire sur papier crème, numérotés de 1 à 6 ; parmi eux une carpe de vase, « Cirrhina Jullieni » (2), et un gourami, « Trichopus parvipinnis » (3) ; celui-ci et le 5 sont seulement esquissés au trait. En tête, « Nouvelles Archives du Muséum, 2e Série » et « Mémoires, T. IV, Pl. 6 » ; en pied, la légende « 1. Dangila lineata — 2. Cirrhina Jullieni — 3. Trichopus parvipinnis — 4. Luciosoma Harmandi — 5. Barbus deauratus — 6. Bola Harmandi ».",
-      credit:
-        "H.-E. Sauvage, Nouvelles archives du Muséum d'histoire naturelle, 2e série, t. IV, pl. 6 (1881) — Biodiversity Heritage Library (domaine public)",
+      alt: "Gravure coloriée de la carpe de vase du Mékong : un petit poisson argenté de profil, au corps fuselé couvert de grandes écailles, à la queue fourchue et aux nageoires teintées de rose ; détails numérotés de 1 à 3 (la tête vue de dessous, sur sa petite bouche ; une écaille grossie ; un second poisson vu de dessus), légende « Henicorhynchus siamensis (Sauvage, 1881) — Carpe de vase du Mékong », planche 36.",
     },
     buy: {
       where:
