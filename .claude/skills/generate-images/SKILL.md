@@ -44,8 +44,14 @@ Kinds: `dish`, `postcard`, `plate`, `utensil`, `gesture`, `label` (needs `--shap
 and `anchor-<kind>` for a series' anchor. Ids are the repo's English ids: the recipe id, the pantry
 ref, the utensil/technique id, the label id.
 
-**No key.** `GEMINI_API_KEY` (or `GOOGLE_API_KEY`) is read from the environment, never from a file
-in the repo. Without it, `generate` writes `.image-work/<kind>/<id>/manual.md` — the prompt, the
+**The key.** `GEMINI_API_KEY` (or `GOOGLE_API_KEY`) is read from the environment, never from a file
+in the repo. In a cloud session the real key is a network secret of the environment (host
+`generativelanguage.googleapis.com`, header `x-goog-api-key`, no prefix), which the session's proxy
+adds to each request; `GEMINI_API_KEY` then holds a placeholder the proxy replaces, and the script
+routes its requests through `HTTPS_PROXY` itself. A « 400: API key not valid » there means the
+secret is missing or misspelled, not the placeholder.
+
+**No key.** Without it, `generate` writes `.image-work/<kind>/<id>/manual.md` — the prompt, the
 references to attach, the ratio — and exits with code 3: hand that file to the user (they generate
 in the Gemini app and save the result in that folder, under the letter `generate` printed), then
 carry on; `sheetLetters` in its output names the versions to put side by side with `sheet --letters`.
