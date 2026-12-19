@@ -442,7 +442,7 @@ describe("a recipe", () => {
     // The dish's name is the same in both languages: the page's language says it has changed.
     await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe("en");
     expect(await page.title()).toBe("Laab moo · Atlas Gourmand");
-    await expect.poll(() => main(page)).toContain("adjust with a splash of soy sauce.");
+    await expect.poll(() => main(page)).toContain("adjust with a splash of soy sauce, until");
     // Once the prompt has left (a fifth of a second), in the page's language.
     await expect.poll(() => main(page)).toContain("tasted on March 8, 2026");
     expect(problems).toEqual([]);
