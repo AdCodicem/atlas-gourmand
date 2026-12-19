@@ -5819,7 +5819,7 @@
      "id": "mince"
     }
    ],
-   "tip": "Cru, prendre du filet, très frais, chez un boucher ; cuit, un rumsteck suffit. Jamais un morceau gras : le hacher soi-même au couteau, c'est ce qui garde le laab aéré."
+   "tip": "Cru, prendre du filet, très frais, chez un boucher ; cuit, un rumsteck suffit, jamais un morceau gras. Le hacher de préférence soi-même au couteau : c'est ce qui garde le laab aéré."
   },
   "laab-pa": {
    "baseServings": 4,
@@ -7954,7 +7954,7 @@
    },
    "steps": [
     {
-     "body": "[[dry-toast|Faire griller à sec]] les oignons et le gingembre coupés en deux, ((jusqu'à ce qu'ils noircissent légèrement)).\nLes ajouter à l'eau avec les os, [[star-anise|l'anis étoilé]], [[cinnamon-stick|la cannelle]] et [[black-cardamom|la cardamome noire]].\nLaisser [[simmer|frémir]] 3 h, sans jamais bouillir.",
+     "body": "[[dry-toast|Faire griller à sec]] les oignons et le gingembre coupés en deux, ((jusqu'à ce qu'ils noircissent légèrement)).\nLes ajouter à l'eau avec les os, [[cinnamon-stick|la cannelle]] et [[black-cardamom|la cardamome noire]].\nLaisser [[simmer|frémir]] 3 h, sans jamais bouillir.\nAjouter [[star-anise|l'anis étoilé]] pour la dernière demi-heure.",
      "cook": {
       "timer": {
        "label": "3 h",
@@ -8333,7 +8333,7 @@
    },
    "steps": [
     {
-     "body": "[[dry-toast|Faire griller à sec]] les oignons et le gingembre.\nLes mettre dans l'eau froide avec le radis, les carottes, les shiitakés et leur eau de trempage.\nAjouter la pomme, [[star-anise|l'anis étoilé]] et [[cinnamon-stick|la cannelle]].\nLaisser [[simmer|frémir]] 1 h, pas plus.",
+     "body": "[[dry-toast|Faire griller à sec]] les oignons et le gingembre.\nLes mettre dans l'eau froide avec le radis, les carottes, les shiitakés et leur eau de trempage.\nAjouter la pomme et [[cinnamon-stick|la cannelle]].\nLaisser [[simmer|frémir]] 1 h, pas plus.\nAjouter [[star-anise|l'anis étoilé]] pour la dernière demi-heure.",
      "cook": {
       "timer": {
        "label": "1 h",
@@ -8961,7 +8961,7 @@
    },
    "steps": [
     {
-     "body": "[[dry-toast|Faire griller à sec]] les oignons et le gingembre coupés en deux.\nMettre le poulet entier et les carcasses dans l'eau froide.\nAjouter les oignons, le gingembre, [[star-anise|l'anis étoilé]] et [[cinnamon-stick|la cannelle]].\nLaisser [[simmer|frémir]] 1 h 30 : le poulet doit rester entier.",
+     "body": "[[dry-toast|Faire griller à sec]] les oignons et le gingembre coupés en deux.\nMettre le poulet entier et les carcasses dans l'eau froide.\nAjouter les oignons, le gingembre et [[cinnamon-stick|la cannelle]].\nLaisser [[simmer|frémir]] 1 h 30 : le poulet doit rester entier.\nAjouter [[star-anise|l'anis étoilé]] pour la dernière demi-heure.",
      "cook": {
       "timer": {
        "label": "1 h 30",

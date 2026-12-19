@@ -128,8 +128,9 @@ export const recipePages = {
         title: "Le bouillon",
         body: [
           "[[dry-toast|Faire griller à sec]] les oignons et le gingembre coupés en deux, ((jusqu'à ce qu'ils noircissent légèrement)).",
-          "Les ajouter à l'eau avec les os, [[star-anise|l'anis étoilé]], [[cinnamon-stick|la cannelle]] et [[black-cardamom|la cardamome noire]].",
+          "Les ajouter à l'eau avec les os, [[cinnamon-stick|la cannelle]] et [[black-cardamom|la cardamome noire]].",
           "Laisser [[simmer|frémir]] 3 h, sans jamais bouillir.",
+          "Ajouter [[star-anise|l'anis étoilé]] pour la dernière demi-heure.",
         ],
         cook: { timer: { label: "3 h" }, tip: phoTip },
       },
@@ -213,8 +214,9 @@ export const recipePages = {
         body: [
           "[[dry-toast|Faire griller à sec]] les oignons et le gingembre coupés en deux.",
           "Mettre le poulet entier et les carcasses dans l'eau froide.",
-          "Ajouter les oignons, le gingembre, [[star-anise|l'anis étoilé]] et [[cinnamon-stick|la cannelle]].",
+          "Ajouter les oignons, le gingembre et [[cinnamon-stick|la cannelle]].",
           "Laisser [[simmer|frémir]] 1 h 30 : le poulet doit rester entier.",
+          "Ajouter [[star-anise|l'anis étoilé]] pour la dernière demi-heure.",
         ],
         cook: { timer: { label: "1 h 30" }, tip: chickenTip },
       },
@@ -281,8 +283,9 @@ export const recipePages = {
         body: [
           "[[dry-toast|Faire griller à sec]] les oignons et le gingembre.",
           "Les mettre dans l'eau froide avec le radis, les carottes, les shiitakés et leur eau de trempage.",
-          "Ajouter la pomme, [[star-anise|l'anis étoilé]] et [[cinnamon-stick|la cannelle]].",
+          "Ajouter la pomme et [[cinnamon-stick|la cannelle]].",
           "Laisser [[simmer|frémir]] 1 h, pas plus.",
+          "Ajouter [[star-anise|l'anis étoilé]] pour la dernière demi-heure.",
         ],
         cook: { timer: { label: "1 h" }, tip: vegetableTip },
       },
@@ -1570,7 +1573,7 @@ export const recipePages = {
         ],
       },
     },
-    tip: "Cru, prendre du filet, très frais, chez un boucher ; cuit, un rumsteck suffit. Jamais un morceau gras : le hacher soi-même au couteau, c'est ce qui garde le laab aéré.",
+    tip: "Cru, prendre du filet, très frais, chez un boucher ; cuit, un rumsteck suffit, jamais un morceau gras. Le hacher de préférence soi-même au couteau : c'est ce qui garde le laab aéré.",
     equipment: {
       ...laabUtensils,
       cleaver: {

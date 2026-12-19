@@ -131,8 +131,9 @@ export const recipePages: typeof fr = {
         title: "The broth",
         body: [
           "[[dry-toast|Dry-toast]] the halved onions and ginger, ((until they blacken slightly)).",
-          "Add them to the water with the bones, [[star-anise|the star anise]], [[cinnamon-stick|the cinnamon]], and [[black-cardamom|the black cardamom]].",
+          "Add them to the water with the bones, [[cinnamon-stick|the cinnamon]], and [[black-cardamom|the black cardamom]].",
           "Let it [[simmer|simmer]] for 3 hr, without ever boiling.",
+          "Add [[star-anise|the star anise]] for the last half hour.",
         ],
         cook: { timer: { label: "3 hr" }, tip: phoTip },
       },
@@ -216,8 +217,9 @@ export const recipePages: typeof fr = {
         body: [
           "[[dry-toast|Dry-toast]] the halved onions and ginger.",
           "Put the whole chicken and the carcasses in the cold water.",
-          "Add the onions, the ginger, [[star-anise|the star anise]], and [[cinnamon-stick|the cinnamon]].",
+          "Add the onions, the ginger, and [[cinnamon-stick|the cinnamon]].",
           "Let it [[simmer|simmer]] for 1 hr 30 min: the chicken must stay whole.",
+          "Add [[star-anise|the star anise]] for the last half hour.",
         ],
         cook: { timer: { label: "1 hr 30 min" }, tip: chickenTip },
       },
@@ -284,8 +286,9 @@ export const recipePages: typeof fr = {
         body: [
           "[[dry-toast|Dry-toast]] the onions and ginger.",
           "Put them in the cold water with the daikon, the carrots, the shiitake, and their soaking water.",
-          "Add the apple, [[star-anise|the star anise]], and [[cinnamon-stick|the cinnamon]].",
+          "Add the apple and [[cinnamon-stick|the cinnamon]].",
           "Let it [[simmer|simmer]] for 1 hr, no more.",
+          "Add [[star-anise|the star anise]] for the last half hour.",
         ],
         cook: { timer: { label: "1 hr" }, tip: vegetableTip },
       },
@@ -1569,7 +1572,7 @@ export const recipePages: typeof fr = {
         ],
       },
     },
-    tip: "Raw, use tenderloin, very fresh, from a butcher; cooked, a sirloin steak will do. Never a fatty cut: chop it by hand, at home — that’s what keeps the laab airy.",
+    tip: "Raw, use tenderloin, very fresh, from a butcher; cooked, a sirloin steak will do, never a fatty cut. Ideally, chop it by hand at home: that’s what keeps the laab airy.",
     equipment: {
       ...laabUtensils,
       cleaver: {
