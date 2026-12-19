@@ -44,6 +44,10 @@ is recorded), and the catalogs `apps/storybook/src/i18n/locales/{fr,en}/labels.j
 | `lede`  | the public page's line: « Elle se colle sur la malle de qui … »                                      | “It goes on the trunk of whoever …”                              |
 | `hint`  | secret labels only: a teaser that gives nothing away (« Il faudra faire le tour de quelque chose… ») | the same                                                         |
 
+A label speaks to the reader about what they did: it is the interface's voice, « tu » and the
+informal “you”, like « Ton carnet » — not the content's infinitive (ADR 0015), which is for the
+recipes and the sheets. Never a first person (ADR 0014).
+
 Typography as everywhere: French apostrophes and « guillemets », no emoji, English curly quotes and
 US spelling. Counts are written in words where a person would (« cinq pays »).
 

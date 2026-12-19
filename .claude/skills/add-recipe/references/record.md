@@ -77,6 +77,25 @@ l'original, l'adaptation, comment l'original reste à un clic (ligne facultative
 alternative `taste` « Plus relevé » / « Comme à <lieu> »), pourquoi, et ta validation. Les données
 structurées de la page décrivent la version adaptée. « — » quand le plat n'en demande aucune.
 
+## Consignes
+
+Ce que tu as demandé à la recette — un point tranché, une adaptation validée ou refusée, une
+correction, une préférence —, une entrée chacune ; le détail reste dans « Décisions » et
+« Adaptations », la consigne y renvoie. **Dans le dossier d'une mère**, aussi les consignes de portée
+« famille » données sur une déclinaison, et leur sort chez chaque membre : c'est ce qu'une
+déclinaison écrite plus tard lit d'abord. **Dans celui d'une déclinaison**, ses consignes de portée
+« cette recette », puis un renvoi au dossier de sa mère pour celles de la famille. « — » quand rien
+n'a été demandé.
+
+- **C<n> — <la consigne en quelques mots>** (donnée sur `<id>`, <AAAA-MM-JJ> ; portée <famille |
+  cette recette>) : <ce qui a été demandé, renvoi à « Décisions » ou « Adaptations »>
+  - `<id d'un membre>` : <héritée | adaptée — comment | écartée — pourquoi | sans objet | à
+    trancher><, évidente : appliquée d'office>
+
+Sort : **héritée** (le membre l'a telle quelle, par le code ou redite), **adaptée** (appliquée à sa
+façon), **écartée** (ses sources, ou ce qui le fait, s'y opposent), **sans objet** (il n'a rien de ce
+qu'elle touche), **à trancher** (posée, sans réponse encore).
+
 ## Faits du récit
 
 Chaque fait que le récit de la page rapporte (histoire et origine, reconnaissances, façon de le

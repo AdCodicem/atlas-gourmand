@@ -95,6 +95,10 @@ goiabada, un sandwich), Wikipédia « Romeu e Julieta » (l'association fromage 
   à la ciboulette, que tu trouves partout en France. Le requeijão reste à un clic, en « Ou »,
   « l'idéal : celui des padarias, plus doux et plus fondant ». Validée par toi.
 
+## Consignes
+
+Celles de la famille, et leur sort ici : dans le dossier de la mère ([`pao-de-queijo.md`](pao-de-queijo.md), « Consignes »). Les siennes propres sont dans « Tranché par toi », écrit avant que cette section existe.
+
 ## Faits du récit
 
 Recherche du 2026-12-15 (ADR 0014). Sources propres au récit :

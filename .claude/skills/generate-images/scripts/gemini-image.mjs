@@ -9,17 +9,23 @@
  *   node .claude/skills/generate-images/scripts/gemini-image.mjs <command> [options]
  *
  *   models                       list the image models the key can call
- *   generate --kind K --id ID --prompt FILE [--n N] [--ref FILE]... [--from LETTER]
- *            [--shape S] [--aspect R] [--size 1K|2K|4K] [--model M] [--chroma green|magenta]
- *            [--dry-run]
+ *   generate --kind K --id ID --prompt FILE [--n N] [--ref FILE]... [--object FILE]...
+ *            [--from LETTER] [--number N] [--shape S] [--aspect R] [--size 1K|2K|4K] [--model M]
+ *            [--chroma green|magenta] [--dry-run]
  *                                one image into .image-work/<kind>/<id>/ (A, then B, C… for the next
  *                                ones) — four variants for an anchor's first round; `--from` retouches
- *                                a version. sheet.png puts the new version beside the one before it
- *                                (none for a first image alone). Without GEMINI_API_KEY, writes
- *                                manual.md (the prompt to paste) instead
- *   sheet --kind K --id ID [--letters A,C]
+ *                                a version. `--ref` is a style reference (the series' anchor),
+ *                                `--object` an image of the real object (the species, the utensil,
+ *                                the dish as served): the prompt then says which image is which. A
+ *                                plate prints its sheet's number (`record.number` in
+ *                                ingredients.ts, or `--number`). sheet.png puts the new version beside
+ *                                the one before it, or a first image beside its object references.
+ *                                Without GEMINI_API_KEY, writes manual.md (the prompt to paste)
+ *                                instead
+ *   sheet --kind K --id ID [--letters A,C] [--objects]
  *                                (re)draw sheet.png from the versions in the work folder (all of them,
- *                                or those named)
+ *                                or those named), after its object references (object-1.jpg…) with
+ *                                --objects
  *   sheet --kind K --ids ID[:LETTER],…
  *                                a batch's sheet: each id's latest version (or the one named), under
  *                                its id, into .image-work/<kind>/sheet.png
@@ -51,6 +57,10 @@ const rel = (f) => relative(ROOT, f).split(sep).join("/");
 
 const DEFAULT_MODEL = process.env.GEMINI_IMAGE_MODEL || "gemini-3-pro-image";
 const API = "https://generativelanguage.googleapis.com";
+/** What one request takes at most: the version retouched, the style and the object references. */
+const MAX_IMAGES = 14;
+/** The ingredient sheets, whose catalog number a plate prints. */
+const INGREDIENT_SHEETS = "packages/site/src/content/encyclopedia/ingredients.ts";
 
 /**
  * Each kind's frame, file and home. `long` is the finished file's long side, in px; `variants` the
@@ -89,18 +99,18 @@ const CHROMA = {
 
 function parseArgs(argv) {
   const [command, ...rest] = argv;
-  const opts = { ref: [] };
+  const opts = { ref: [], object: [] };
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i];
     if (!a.startsWith("--")) fail(`Unexpected argument « ${a} »`);
     const key = a.slice(2);
-    if (key === "dry-run") {
-      opts.dryRun = true;
+    if (key === "dry-run" || key === "objects") {
+      opts[key === "dry-run" ? "dryRun" : "objects"] = true;
       continue;
     }
     const value = rest[++i];
     if (value === undefined) fail(`--${key} needs a value`);
-    if (key === "ref") opts.ref.push(value);
+    if (key === "ref" || key === "object") opts[key].push(value);
     else opts[key] = value;
   }
   return { command, opts };
@@ -138,6 +148,15 @@ function workDir(opts, id = opts.id) {
 
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const IMAGE_EXT = /\.(png|jpe?g|webp)$/i;
+
+/** The object references saved in a work folder (`object-1.jpg`…), in their order. */
+function objectFiles(dir) {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((f) => /^object-\d+\.(png|jpe?g|webp)$/i.test(f))
+    .sort((a, b) => parseInt(a.slice(7), 10) - parseInt(b.slice(7), 10))
+    .map((f) => join(dir, f));
+}
 
 /** The versions already in a work folder, by letter. */
 function versions(dir) {
@@ -238,11 +257,76 @@ function chromaClause(chroma) {
   );
 }
 
+/**
+ * The number a plate prints, « Pl. N »: its ingredient sheet's catalog number (`record.number`,
+ * « 031 » → 31), so that no two plates share one and the plate agrees with its card. A sheet entry
+ * opens on `ref` at four spaces; whatever is indented deeper belongs to it.
+ */
+function plateNumber(opts) {
+  if (opts.number) {
+    if (!/^\d+$/.test(opts.number)) fail("--number is the sheet's catalog number (031, 32…)");
+    return String(Number(opts.number));
+  }
+  const file = join(ROOT, INGREDIENT_SHEETS);
+  const source = readFileSync(file, "utf8");
+  const at = source.indexOf(`\n    ref: "${opts.id}",`);
+  if (at < 0)
+    fail(
+      `No ingredient sheet « ${opts.id} » in ${INGREDIENT_SHEETS}: write it first, or pass --number`,
+    );
+  const next = source.indexOf('\n    ref: "', at + 1);
+  const entry = source.slice(at, next < 0 ? undefined : next);
+  const found = entry.match(/record:\s*\{\s*number:\s*"(\d+)"/);
+  if (!found) fail(`The sheet « ${opts.id} » has no record.number: give it one, or pass --number`);
+  return String(Number(found[1]));
+}
+
+/** The sentence that fixes a plate's number: the anchor's own is printed otherwise. */
+function plateClause(number) {
+  return (
+    `\n\nThe plate number printed in the top right corner is Pl. ${number}, exactly — ` +
+    "never the number printed on a reference image."
+  );
+}
+
+/**
+ * Which attached image is which, once an object reference comes with the style references: the
+ * version retouched, the series' anchor (its manner, never its subject), then the real object (its
+ * shapes, never its photograph).
+ */
+function rolesClause(retouch, styles, objects) {
+  let next = 1;
+  const span = (count) => {
+    const first = next;
+    next += count;
+    return count === 1 ? `Image ${first}` : `Images ${first} to ${first + count - 1}`;
+  };
+  const one = (count, single, plural) => (count === 1 ? single : plural);
+  const said = [];
+  if (retouch)
+    said.push(`${span(1)} is the version to retouch: change only what this prompt asks.`);
+  if (styles)
+    said.push(
+      `${span(styles)} ${one(styles, "sets", "set")} the series' style: match ${one(styles, "its", "their")} ` +
+        `manner, line, paper and palette, never ${one(styles, "its", "their")} subject.`,
+    );
+  said.push(
+    `${span(objects)} ${one(objects, "shows", "show")} the real subject: draw it true to ` +
+      `${one(objects, "it", "them")} — its shape, proportions, parts, texture and colors — in the ` +
+      `series' style; never copy ${one(objects, "its", "their")} photographic look, framing, ` +
+      `background, light or composition, and add nothing ${one(objects, "it shows", "they show")} ` +
+      "that this prompt doesn't ask for.",
+  );
+  return `\n\nThe images attached, in order: ${said.join(" ")}`;
+}
+
 async function generate(opts) {
   const kind = kindOf(opts);
   const dir = workDir(opts);
   if (!opts.prompt) fail("--prompt FILE is required (the full prompt, written by the skill)");
   const prompt = readFileSync(resolve(opts.prompt), "utf8").trim();
+  // Before anything is written: a plate without its sheet's number isn't drawn.
+  const number = kind.name === "plate" ? plateNumber(opts) : undefined;
   const chroma = opts.chroma ?? "green";
   if (kind.keyed && !CHROMA[chroma]) fail("--chroma is green or magenta");
   if (opts.aspect) kind.aspect = opts.aspect;
@@ -258,15 +342,27 @@ async function generate(opts) {
   if (opts.from && !from) fail(`No version ${opts.from} in ${rel(dir)}`);
   const refs = opts.ref.map((f) => resolve(f));
   for (const f of refs) if (!existsSync(f)) fail(`Reference not found: ${f}`);
-  const text = prompt + (kind.keyed ? chromaClause(chroma) : "");
-  // The image to retouch first, then the style references, then the words.
-  const files = [...(from ? [from.file] : []), ...refs];
+  const objects = opts.object.map((f) => resolve(f));
+  for (const f of objects) if (!existsSync(f)) fail(`Object reference not found: ${f}`);
+  const text =
+    prompt +
+    (number ? plateClause(number) : "") +
+    (objects.length ? rolesClause(!!from, refs.length, objects.length) : "") +
+    (kind.keyed ? chromaClause(chroma) : "");
+  // The image to retouch first, then the style references, then the objects, then the words.
+  const files = [...(from ? [from.file] : []), ...refs, ...objects];
+  if (files.length > MAX_IMAGES)
+    fail(
+      `${files.length} images: Gemini takes ${MAX_IMAGES} at most (retouched, --ref and --object)`,
+    );
   const start = existing.length ? LETTERS.indexOf(existing.at(-1).letter) + 1 : 0;
   const letters = [...LETTERS.slice(start, start + n)];
   if (letters.length < n) fail(`No letter left in ${rel(dir)}: finalize, or clear the folder`);
   // What the new version is compared with: the one it retouches, else the latest before it.
   const before = from ?? existing.at(-1);
   const compared = (made) => [...(before ? [before.letter] : []), ...made];
+  // A first image is shown beside the object it was drawn from; a retouch, beside the one before.
+  const withObjects = !before && objects.length > 0;
   writeFileSync(
     join(dir, `prompt-${letters[0]}.txt`),
     `${text}\n\n---\nmodel: ${model}\naspect: ${kind.aspect}\nsize: ${size}\n` +
@@ -293,9 +389,17 @@ async function generate(opts) {
         "",
       ].join("\n"),
     );
-    const sheet = compared(letters).length > 1 ? compared(letters).join(",") : undefined;
+    const sheet =
+      compared(letters).length > 1 || withObjects ? compared(letters).join(",") : undefined;
     console.log(
-      JSON.stringify({ manual: rel(manual), letters, sheetLetters: sheet, dryRun: !!opts.dryRun }),
+      JSON.stringify({
+        manual: rel(manual),
+        letters,
+        sheetLetters: sheet,
+        sheetObjects: withObjects || undefined,
+        plateNumber: number,
+        dryRun: !!opts.dryRun,
+      }),
     );
     process.exit(opts.dryRun ? 0 : 3);
   }
@@ -314,11 +418,22 @@ async function generate(opts) {
   }
   const made = results.filter((r) => r.file);
   const shown = compared(made.map((r) => r.letter));
-  const sheet = shown.length > 1 ? await drawSheet(dir, kind, shown) : undefined;
+  const sheet =
+    withObjects && made.length
+      ? await drawGrid(
+          `${kind.name} — ${opts.id}`,
+          [...objectItems(objects), ...made.map((r) => ({ label: r.letter, file: r.file }))],
+          kind,
+          join(dir, "sheet.png"),
+        )
+      : shown.length > 1
+        ? await drawSheet(dir, kind, shown)
+        : undefined;
   console.log(
     JSON.stringify(
       {
         model,
+        plateNumber: number,
         made: made.map((r) => rel(r.file)),
         failed: results.filter((r) => r.error).map((r) => ({ letter: r.letter, error: r.error })),
         sheet: sheet && rel(sheet),
@@ -359,8 +474,14 @@ async function withPage(fn) {
 const dataUrl = (file) =>
   `data:${MIME[extname(file).toLowerCase()]};base64,${readFileSync(file).toString("base64")}`;
 
-/** One image's versions side by side, each under its letter: all of them, or the letters given. */
-async function drawSheet(dir, kind, letters) {
+/** Object references on a sheet, each under « object N ». */
+const objectItems = (files) => files.map((file, k) => ({ label: `object ${k + 1}`, file }));
+
+/**
+ * One image's versions side by side, each under its letter: all of them, or the letters given —
+ * after the object references saved in its folder, with `withObjects`.
+ */
+async function drawSheet(dir, kind, letters, withObjects = false) {
   const all = versions(dir);
   if (!all.length) fail(`No version in ${rel(dir)}`);
   const list = letters
@@ -371,7 +492,10 @@ async function drawSheet(dir, kind, letters) {
     : all;
   return drawGrid(
     `${kind.name} — ${dir.split(/[\\/]/).at(-1)}`,
-    list.map((v) => ({ label: v.letter, file: v.file })),
+    [
+      ...(withObjects ? objectItems(objectFiles(dir)) : []),
+      ...list.map((v) => ({ label: v.letter, file: v.file })),
+    ],
     kind,
     join(dir, "sheet.png"),
   );
@@ -771,7 +895,7 @@ switch (command) {
     const kind = kindOf(opts, { shapeless: true });
     const sheet = opts.ids
       ? await drawBatchSheet(opts, kind)
-      : await drawSheet(workDir(opts), kind, opts.letters?.split(","));
+      : await drawSheet(workDir(opts), kind, opts.letters?.split(","), opts.objects);
     console.log(rel(sheet));
     break;
   }

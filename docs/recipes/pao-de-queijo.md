@@ -166,6 +166,48 @@ Le plat n'en demande aucune : pas de piment, pas d'abats. L'acidité du polvilho
 La fécule ordinaire par défaut n'est pas une adaptation de goût mais un choix de disponibilité, le
 tien.
 
+## Consignes
+
+Reconstituées le 2026-12-19 à partir de ce dossier et de celui de `pao-de-queijo-recheado`, écrits
+avant que cette section existe. Le détail reste dans « Décisions » et « Ta recette ». Ce qu'aucun des
+deux dossiers ne dit tranché pour la déclinaison est écrit tel quel : rien n'a été changé à la
+recette.
+
+- **C1 — La fécule de manioc ordinaire par défaut, le polvilho azedo en « Ou »** (donnée sur
+  `pao-de-queijo`, 2026-12-15 ; portée famille) : celle de ta recette, qu'on trouve partout en
+  France ; l'azedo, l'idéal — « Décisions », « Fécule ».
+  - `pao-de-queijo-recheado` : héritée — la pâte de la mère, inchangée
+- **C2 — Comté et parmesan, 400 g, le meia-cura en « Ou » sur le comté** (donnée sur
+  `pao-de-queijo`, 2026-12-15 ; portée famille) : le mélange de Bernard, le gruyère remplacé —
+  « Décisions », « Fromage ».
+  - `pao-de-queijo-recheado` : héritée
+- **C3 — La pâte de Minas, pas celle de Bernard** (donnée sur `pao-de-queijo`, 2026-12-15 ; portée
+  famille) : 180 ml de lait, 180 ml d'eau, 100 ml d'huile, 3 œufs — « Décisions », « Pâte ».
+  - `pao-de-queijo-recheado` : héritée
+- **C4 — Laisser tiédir une dizaine de minutes** (donnée sur `pao-de-queijo`, 2026-12-15 ; portée
+  famille) : avant le fromage et les œufs, comme à Minas — « Décisions », « Tiédir ».
+  - `pao-de-queijo-recheado` : héritée
+- **C5 — 15 personnes, des boulettes grosses comme une noix** (donnée sur `pao-de-queijo`,
+  2026-12-15 ; portée cette recette) : les portions et la taille de ta recette, 15 à 20 min à
+  180 °C — « Décisions », « Portions et taille ».
+  - `pao-de-queijo-recheado` : adaptée — des balles de golf, 25 min à 180 °C : une boule fourrée
+    demande la place (L5) ; les 15 personnes, elles, sont héritées par le code, sans avoir été posées
+    pour des boules plus grosses
+- **C6 — Pas de beurre salé au cœur** (donnée sur `pao-de-queijo`, 2026-12-15 ; portée cette
+  recette) : d'abord une ligne facultative, puis retiré — « Décisions », « Le beurre salé ».
+  - `pao-de-queijo-recheado` : sans objet — son cœur est sa garniture
+- **C7 — L'astuce : laisser sécher les boulettes pour la croûte** (donnée sur `pao-de-queijo`,
+  2026-12-15 ; portée famille) : celle de Bernard, à ta demande — « Décisions », « L'astuce ».
+  - `pao-de-queijo-recheado` : héritée par le code — son dossier n'en dit rien, et une nuit au frais
+    n'a pas été posée pour une boule fourrée de fromage frais
+- **C8 — Le cream cheese à la ciboulette par défaut, le requeijão en « Ou »** (donnée sur
+  `pao-de-queijo-recheado`, 2026-12-15 ; portée cette recette) : la garniture — son dossier,
+  « Décisions », « La garniture ».
+  - `pao-de-queijo` : sans objet
+- **C9 — Publiée** (donnée sur `pao-de-queijo`, 2026-12-15 ; portée famille) : en tête de
+  `published.ts`.
+  - `pao-de-queijo-recheado` : héritée — publiée avec elle
+
 ## Faits du récit
 
 Recherche du 2026-12-15 (ADR 0014). Sources propres au récit, numérotées R :

@@ -39,6 +39,10 @@ Types: `encyclopediaData.ts` (`IngredientSheet`, `EncyclopediaName`, `Encycloped
   wear or where a gesture was learned. The `note` (optional) is a factual remark worth a note —
   a name's meaning, a place known for it, a protected designation, a gesture's reason —,
   impersonal, with no signature; leave it out when there is nothing notable to say.
+- **The sheet's number** (`record.number`) counts in its catalog: the next after the highest it
+  holds — ingredients and utensils on three digits (« 038 »), gestures « G-NN » —, never reused,
+  never renumbered. The card prints it, and a generated plate prints it as « Pl. N »
+  (/generate-images reads it from the structure): two sheets never share one.
 - **Geography is a `RangeMap`**: `areas` are loose outlines in `[lon, lat]`, 8 to 16 points, never
   across the antimeridian, by role (`origin` green, `grown`/`used` teal, then rust, purple), and a
   `frame` that holds them; each area's legend `label` is words. Never tint countries.
@@ -92,6 +96,7 @@ Types: `encyclopediaData.ts` (`IngredientSheet`, `EncyclopediaName`, `Encycloped
    diff, only the new sheet should appear), `pnpm lint`; then `pnpm test:stories` (the
    pseudo-locale fails on any word left untranslated). In Storybook, the sheet's page, its tile in
    the index, its `Peek` from a recipe line.
-6. **Picture**: offer `/generate-images` (kind `plate`, `utensil` or `gesture`, id = the ref or id).
+6. **Picture**: offer `/generate-images` (kind `plate`, `utensil` or `gesture`, id = the ref or id) —
+   once the structure is written: a plate prints the sheet's number.
 
 Work on the branch the caller opened, or `feat/sheet-<id>` from `main`; never commit.
