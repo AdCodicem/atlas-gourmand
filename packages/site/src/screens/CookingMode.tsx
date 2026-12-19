@@ -58,7 +58,12 @@ import { useHrefOf } from "../frame/Header";
 import { adaptRecipe } from "../content/adapt";
 import { plain, type OvenWords } from "../content/marks";
 import type { CookedStamp } from "../journal";
-import { readCookSession, writeCookSession, type CookSession } from "../cookSession";
+import {
+  readCookSession,
+  sessionServings,
+  writeCookSession,
+  type CookSession,
+} from "../cookSession";
 import type { CookCut, RecipePage } from "../content/recipePages";
 import type { CookData } from "../slices/recipe";
 import { useMedia } from "./useMedia";
@@ -111,7 +116,7 @@ const SCALES = [1, 1.15, 1.3];
  * page's language); removed lines and empty groups go.
  */
 function pickedGroups(
-  page: RecipePage,
+  page: Pick<RecipePage, "ingredients">,
   choice: IngredientChoice,
   pantry: Pantry,
 ): IngredientGroup[] {
@@ -220,7 +225,10 @@ export function CookingMode({
   const [loaded, setLoaded] = useState(false);
   useBrowserLayoutEffect(() => {
     const kept = readCookSession(recipeId);
-    if (kept) setSession((cur) => ({ ...cur, ...kept }));
+    // Servings that aren't a whole count of one at least (a session written by hand, or by an
+    // earlier version) are left out, as the recipe's page leaves them out: both show one count.
+    if (kept)
+      setSession((cur) => ({ ...cur, ...kept, servings: sessionServings(kept) ?? cur.servings }));
     setNow(Date.now());
     setLoaded(true);
   }, [recipeId]);
@@ -268,7 +276,8 @@ export function CookingMode({
       const { timers, rang } = checkTimers(latest.current, at);
       if (timers !== latest.current) patch({ timers });
       if (rang.length) {
-        const names = rang.map((k) => titles.current[Number(k)] ?? "").join(", ");
+        // As the reader's language writes a list: « a, b et c ».
+        const names = grammar.list(rang.map((k) => titles.current[Number(k)] ?? ""));
         setSaid(t("timers.rang", { names }));
         if (
           document.hidden &&
@@ -288,7 +297,7 @@ export function CookingMode({
       }
     }, 500);
     return () => clearInterval(id);
-  }, [timerKeys.length, patch, title, t]);
+  }, [timerKeys.length, patch, title, t, grammar]);
   // Sound only after a gesture: browsers keep it muted before.
   const wakeAudio = () => {
     if (!audio.current && typeof AudioContext !== "undefined") audio.current = new AudioContext();

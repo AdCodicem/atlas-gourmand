@@ -53,7 +53,6 @@ export {
 // ---- Words -------------------------------------------------------------------------------------
 export {
   LANGUAGE_NAMES,
-  langOfLocale,
   SITE_NS,
   useSiteTranslation,
   type SiteCatalog,

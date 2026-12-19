@@ -27,7 +27,7 @@ export type SiteKey = Paths<SiteCatalog>;
 export type SiteT = (key: SiteKey, options?: Record<string, unknown>) => string;
 
 /** The language a locale is read in: the pseudo-locale (`fr-XA`) is French, anything else too. */
-export function langOfLocale(locale: string | undefined): Lang {
+function langOfLocale(locale: string | undefined): Lang {
   const base = (locale ?? DEFAULT_LANG).toLowerCase().split("-")[0];
   return LANGS.find((l) => l === base) ?? DEFAULT_LANG;
 }

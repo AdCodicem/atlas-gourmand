@@ -26,6 +26,14 @@ describe("the content security policy of a page", () => {
     expect(hashOf('third("é")')).toBe(sha('third("é")'));
   });
 
+  it("reads `type` and `src` as attributes of their own, never inside `data-type` or `data-src`", () => {
+    expect(inlineScripts('<script data-src="x">run()</script>')).toEqual(["run()"]);
+    expect(inlineScripts('<script data-type="x" type="application/ld+json">{}</script>')).toEqual(
+      [],
+    );
+    expect(inlineScripts('<script src="/a.js"></script>')).toEqual([]);
+  });
+
   it("lists each hash once, and never lets an inline script run unhashed", () => {
     const policy = policyOf([hashOf("a"), hashOf("b"), hashOf("a")]);
     expect(policy).toContain(`script-src 'self' ${sha("a")} ${sha("b")};`);

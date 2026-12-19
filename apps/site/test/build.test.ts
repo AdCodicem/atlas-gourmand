@@ -226,6 +226,26 @@ describe.each(SERVED)("$path", ({ route, lang, path }) => {
     expect(hrefs.filter((h) => h.startsWith("/") && h !== "/" && h.endsWith("/"))).toEqual([]);
   });
 
+  it("links only pages the site serves", () => {
+    const hrefs = [...doc.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")!);
+    const internal = hrefs.filter((h) => h.startsWith("/")).map((h) => h.replace(/[#?].*$/, ""));
+    // An address without a page is the host's 404 page: an unpublished sister's, a stale slug.
+    const served = (h: string) =>
+      existsSync(join(BUILD, h === "/" ? "index.html" : `${h}/index.html`));
+    expect(internal.filter((h) => !served(h))).toEqual([]);
+  });
+
+  it("preloads the very faces the stylesheet names: nothing is downloaded twice", () => {
+    const sheets = links("stylesheet").map((l) => read(l.getAttribute("href")!.replace(/^\//, "")));
+    const preloads = links("preload").filter((l) => l.getAttribute("as") === "font");
+    expect(preloads.length).toBeGreaterThan(0);
+    for (const l of preloads)
+      expect(
+        sheets.some((css) => css.includes(l.getAttribute("href")!)),
+        l.href,
+      ).toBe(true);
+  });
+
   it("carries its own language's words in its data, for a client navigation into it", async () => {
     // The data a client navigation reads, next to the page: `/en.data` for the English home.
     expect((await dataAt(path)).root?.data?.lang).toBe(lang);
@@ -744,6 +764,7 @@ describe("the browser's bundle", () => {
       ...sentences(legalCatalogs[l]),
       ...sentences(recipeCatalogs[l]),
       ...sentences(cookCatalogs[l]),
+      ...sentences(homeCatalogs[l]),
     ]);
     expect(all.length).toBeGreaterThan(100);
     const leaked = all.filter((s) => scripts.includes(s) || scripts.includes(inData(s)));

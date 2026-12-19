@@ -32,6 +32,19 @@ describe("a page's slice", () => {
         }
       });
 
+      it("gives the cooking mode the part of the page it cooks from, and nothing it doesn't show", () => {
+        for (const id of withPages)
+          expect(Object.keys(cookData(id, lang).page).sort(), id).toEqual([
+            "baseServings",
+            "equipment",
+            "id",
+            "ingredients",
+            "prepCuts",
+            "steps",
+            "techniques",
+          ]);
+      });
+
       it("is plain data on the home page", () => {
         const home = homeData(lang);
         expect(carried(home)).toEqual(home);

@@ -51,7 +51,8 @@ export const policyOf = (hashes: readonly string[]) =>
   ).join("; ");
 
 const SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
-const TYPE = /\btype\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i;
+// An attribute's name starts after a blank: `data-type` and `data-src` are other attributes.
+const TYPE = /(?:^|\s)type\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i;
 /** A type the browser runs, as script-src checks it: the rest (`application/ld+json`) is data. */
 const RUN =
   /^(?:module|importmap|speculationrules|(?:text|application)\/(?:x-)?(?:java|ecma|j|live)script(?:1\.[0-5])?)$/i;
@@ -64,7 +65,7 @@ const RUN =
 export function inlineScripts(html: string): string[] {
   return [...html.matchAll(SCRIPT)]
     .filter(([, attrs]) => {
-      if (/\bsrc\s*=/i.test(attrs)) return false;
+      if (/(?:^|\s)src\s*=/i.test(attrs)) return false;
       const type = TYPE.exec(attrs);
       const value = (type?.[1] ?? type?.[2] ?? type?.[3] ?? "").trim();
       return value === "" || RUN.test(value);

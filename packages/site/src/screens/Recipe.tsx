@@ -186,8 +186,9 @@ export function Recipe({
 
   const mother = family[0];
   const isDaughter = !!mother && mother.id !== card.id;
-  const sisterLink = (id: string, title: string) => (
-    <Link className={s.familyLink} lang={card.lang} href={href({ screen: "recipe", id })}>
+  // Each name in its own language, as the vignettes write it.
+  const sisterLink = ({ id, title, lang }: { id: string; title: string; lang?: string }) => (
+    <Link className={s.familyLink} lang={lang} href={href({ screen: "recipe", id })}>
       {title}
     </Link>
   );
@@ -251,7 +252,7 @@ export function Recipe({
                       t={t}
                       i18nKey={elides(mother.title) ? "family.daughterElided" : "family.daughter"}
                       values={{ mother: mother.title, short: page.short }}
-                      components={{ mother: sisterLink(mother.id, mother.title) }}
+                      components={{ mother: sisterLink(mother) }}
                     />
                     {sisters.length > 0 && <> {t("family.sisters")} </>}
                   </>
@@ -260,7 +261,7 @@ export function Recipe({
                 )}
                 {sisters.map((r, i) => (
                   <span key={r.id}>
-                    {sisterLink(r.id, r.title)}, {r.short}
+                    {sisterLink(r)}, {r.short}
                     {i < sisters.length - 1 ? " · " : "."}
                   </span>
                 ))}
