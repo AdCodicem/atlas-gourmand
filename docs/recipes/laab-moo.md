@@ -464,6 +464,122 @@ Les citations sur lesquelles une décision repose :
 Les données structurées de la page décrivent la version adaptée : sans couenne, ½ c. à c. de piment
 en flocons, les piments frais entiers.
 
+## Consignes
+
+Reconstituées le 2026-12-19 à partir de ce dossier et de ceux des cinq déclinaisons (leurs
+« Décisions », « Tranché par toi » et « Adaptations »), écrits avant que cette section existe : les
+consignes données sur une déclinaison y avaient été reposées à chacune. Le détail reste dans
+« Décisions » et « Adaptations ».
+
+- **C1 — Le Laos, pas l'Isan ; « Laab »** (donnée sur `laab-moo`, 2026-12-15 ; portée famille) :
+  le lieu de la famille, et son orthographe — « Décisions », « Le lieu ».
+  - `laab-kai` : adaptée — la touche de Luang Prabang, le kheuang lap de Phia Sing (L3) ; « Laab
+    kai »
+  - `laab-ped` : héritée — la version du Laos, sautée ; l'épingle et la carte postale de Luang
+    Prabang
+  - `laab-ngua` : adaptée — Luang Namtha, la ville ; « Laab ngua »
+  - `laab-pa` : adaptée — Luang Namtha, au bord de la Nam Tha ; « Laab pa »
+  - `laab-tao-hu` : héritée — Luang Prabang, et la carte postale de la mère ; « Laab tao hu »
+- **C2 — Les sources de l'Isan, incluses et pondérées** (donnée sur `laab-moo`, 2026-12-15 ;
+  portée famille) : elles confortent la base sans peser sur le sucre, la dose de piment ni les
+  herbes mêlées — « Décisions », « Les sources de l'Isan ».
+  - `laab-kai` : héritée — I4, I5
+  - `laab-ped` : héritée — I6 à I9 ; la cuisson au citron de l'Isan va au récit
+  - `laab-ngua` : héritée — I7, I8
+  - `laab-pa` : héritée — I10 à I12
+  - `laab-tao-hu` : héritée — I6, I7
+- **C3 — Le citron vert, facultatif et présent au départ** (donnée sur `laab-moo`, 2026-12-15 ;
+  portée famille) : l'égalité des sources tranchée — « Décisions », « Le citron vert ».
+  - `laab-kai` : héritée
+  - `laab-ped` : héritée
+  - `laab-ngua` : héritée — L2, L7, L8, F3, I8 le mettent
+  - `laab-pa` : écartée — retiré au départ : L2 dit qu'à Luang Namtha le laab ne prend pas de
+    citron ; tranché par toi
+  - `laab-tao-hu` : héritée
+- **C4 — La peau, bouillie et retirée au départ** (donnée sur `laab-moo`, 2026-12-15 ; portée
+  cette recette) : une adaptation de texture — « Adaptations », « Peau de porc ».
+  - `laab-kai` : sans objet — pas de ligne pour la peau du poulet (« Encore ouvert » de son dossier)
+  - `laab-ped` : écartée — la peau du canard, croustillante, présente : la majorité, pas une
+    adaptation
+  - `laab-ngua` : sans objet
+  - `laab-pa` : écartée — la peau du poisson hachée dans le laab, gardée ; tranché par toi
+  - `laab-tao-hu` : sans objet
+- **C5 — Les abats en ligne facultative, retirés au départ** (donnée sur `laab-kai`, 2026-12-15 ;
+  portée famille) : un goût d'abat franc dont le laab se passe, l'original à un clic — reposée et
+  validée à chaque déclinaison qui en a.
+  - `laab-moo` : déjà ainsi — le foie, retiré au départ, la majorité lao (pas une adaptation)
+  - `laab-kai` : donnée ici — le foie et le gésier, 150 g
+  - `laab-ped` : adaptée — le foie, le gésier et le cœur, 150 g, blanchis
+  - `laab-ngua` : adaptée — les tripes et le foie, deux lignes facultatives retirées au départ
+  - `laab-pa` : sans objet
+  - `laab-tao-hu` : sans objet
+- **C6 — La fleur de bananier, présente au départ** (donnée sur `laab-moo`, 2026-12-15 ; portée
+  famille) : une marque du nord — « Décisions », « La fleur de bananier ».
+  - `laab-kai` : héritée
+  - `laab-ped` : héritée
+  - `laab-ngua` : héritée
+  - `laab-pa` : écartée — aucune recette de laab de poisson n'en met
+  - `laab-tao-hu` : héritée
+- **C7 — L'ail frit, groupe facultatif retiré au départ** (donnée sur `laab-moo`, 2026-12-15 ;
+  portée cette recette) : une marque du nord absente de la majorité — « Décisions », « L'ail
+  frit ».
+  - `laab-kai` : écartée — présent au départ : L2, L3, I5
+  - `laab-ped` : écartée — l'ail, blondi dans la graisse du canard, rejoint la viande
+  - `laab-ngua` : héritée — retiré au départ
+  - `laab-pa` : héritée — retiré au départ ; I10 en garnit son laab
+  - `laab-tao-hu` : écartée — présent au départ, dans le jus d'ail de L2
+- **C8 — Le glutamate, facultatif et présent au départ** (donnée sur `laab-moo`, 2026-12-15 ;
+  portée famille) — « Décisions », « Le glutamate ».
+  - `laab-kai` : héritée
+  - `laab-ped` : héritée
+  - `laab-ngua` : héritée
+  - `laab-pa` : écartée — aucune recette de laab de poisson n'en met, et L2 n'en utilise pas
+  - `laab-tao-hu` : héritée — dans aucune recette de laab de tofu lue, gardé comme dans la famille
+- **C9 — Le khao khua, 2 c. à s. pour 500 g** (donnée sur `laab-moo`, 2026-12-15 ; portée
+  famille) : la médiane lao — « Décisions », « Le khao khua ».
+  - `laab-kai` : héritée
+  - `laab-ped` : héritée
+  - `laab-ngua` : héritée
+  - `laab-pa` : adaptée — 2½ c. à s., la médiane des sources de poisson : mouillé de bouillon, il en
+    boit davantage
+  - `laab-tao-hu` : héritée
+- **C10 — Le piquant adapté** (donnée sur `laab-moo`, 2026-12-15 ; portée famille) : ½ c. à c. de
+  piment en flocons et les piments frais entiers à côté, l'original en « Plus relevé » —
+  « Adaptations », « Piment sec » et « Piments frais ». Reposée à chaque déclinaison.
+  - `laab-kai` : adaptée — 1 piment sec dans le kheuang lap, les 3 de Phia Sing en « Plus relevé » ;
+    les piments frais hérités ; tranché par toi
+  - `laab-ped` : héritée — confirmée par toi
+  - `laab-ngua` : héritée
+  - `laab-pa` : adaptée — pas de piment sec (aucune source lao n'en met) ; les piments frais à côté,
+    confirmés par toi
+  - `laab-tao-hu` : héritée — confirmée par toi
+- **C11 — Le piment d'Espelette en « Plus doux »** (donnée sur `laab-kai`, 2026-12-15 ; portée
+  famille) : 1 c. à c., pour qui le veut moins piquant encore — ta demande, sans source.
+  - `laab-moo` : adaptée — sur le piment en flocons (« fruité, à peine piquant »)
+  - `laab-kai` : donnée ici — pilé avec la pâte au lieu d'être grillé
+  - `laab-ped` : héritée
+  - `laab-ngua` : héritée
+  - `laab-pa` : sans objet — pas de piment sec
+  - `laab-tao-hu` : héritée
+- **C12 — Le padaek sans adaptation, 1½ c. à s., le nuoc-mâm en « Ou »** (donnée sur `laab-moo`,
+  2026-12-15 ; portée famille) — « Décisions », « Le padaek », et « Adaptations », « Padaek ».
+  - `laab-kai` : héritée
+  - `laab-ped` : héritée — reposée et validée
+  - `laab-ngua` : héritée
+  - `laab-pa` : héritée — à l'assaisonnement, le « Ou » gardé ; le « Sans poisson » de la mère retiré,
+    sans objet dans un laab de poisson
+  - `laab-tao-hu` : écartée — la sauce soja claire seule, végan par défaut, sans « Ou » ; tranché par
+    toi
+- **C13 — Le hachis « grossier et aéré », au couteau** (donnée sur `laab-ped`, `laab-ngua`,
+  `laab-pa` et `laab-tao-hu`, 2026-12-16 ; portée famille) : la page ne dit pas « fin » ; le geste
+  « hacher au couteau » (`hand-chop`) rejoint les gestes de la page — posée à chacune.
+  - `laab-moo` : déjà ainsi — l'épaule hachée au couteau en une pâte aérée (L2)
+  - `laab-kai` : déjà ainsi — la cuisse hachée au couteau (L2)
+  - `laab-ped`, `laab-ngua`, `laab-pa`, `laab-tao-hu` : données ici
+- **C14 — Publiée avec la mère** (donnée sur `laab-moo`, 2026-12-15 ; portée famille) : chaque
+  recette de la famille en tête de `published.ts`.
+  - `laab-kai`, `laab-ped`, `laab-ngua`, `laab-pa`, `laab-tao-hu` : héritée — publiées avec elle
+
 ## Faits du récit
 
 Recherche du 2026-12-15 (ADR 0014). Les sources du dossier (L, C, I) servent aussi au récit ; celles

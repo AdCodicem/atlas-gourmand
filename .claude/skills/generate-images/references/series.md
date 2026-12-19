@@ -2,8 +2,15 @@
 
 One style block per kind. A prompt is: **style block** + **subject paragraph** (the facts gathered
 from the repo) + **never line**. Keep the blocks word for word: the series' unity depends on it, the
-anchor doing the rest. Brand background, from the readme: an explorer's travel journal — cream
-paper, sepia ink, warm light; never cold-toned, never pure white or black, no emoji, no logo.
+anchor doing the rest. The script appends what it knows better than a prompt: a plate's number (its
+sheet's) and, with an object reference, which attached image is which — don't write them. Brand
+background, from the readme: an explorer's travel journal — cream paper, sepia ink, warm light;
+never cold-toned, never pure white or black, no emoji, no logo.
+
+**Words drawn in an image** (a sketch's notes, a gesture's cue) are content: French, the infinitive
+or a few words with no verb, never « tu » nor a first person (ADR 0014, ADR 0015) — copied from the
+sheet, which already speaks that way (« meurtrir, pas broyer », « le dur d'abord »). A plate's
+legend is its Latin name and its French name, nothing else.
 
 The site does the framing itself: the recipe page draws the dish's sketch on its own paper, `Photo postcard` ages a
 print (sepia, deckled margin, foxing, printed caption), the encyclopedia tapes a sketch at its
@@ -25,7 +32,8 @@ Subject paragraph: the dish exactly as the recipe serves it — the vessel (a ph
 its cone lifted, a molcajete), what is in it and on top, what is served beside it (the herbs plate,
 the lime wedges, the bread), a hint of the place's table (the stainless-steel street-stall table of
 Hanoi, a zellige corner in Fez). Only the recipe's own ingredients and garnishes; for a recipe with
-alternatives or declinations, the journal's own version.
+alternatives or declinations, the journal's own version. With a photo of the dish as its object
+reference, name what of it the recipe doesn't serve, so that it stays out.
 
 > Never: a photograph or photorealism, a 3D render, digital gradients, a frame, a border, tape, the notebook's edge or a table under the sheet, any word, letter or signature (the page writes the caption), a person's face, tableware foreign to the place, cold or gray tones, a background color other than the cream paper.
 
@@ -54,7 +62,11 @@ the nuoc-mâm) in the same manner.
 Subject paragraph: the species and authority (`botany`), what the plant looks like and which part
 the recipes use (the sheet's « Botanique »), the numbers and details to show, and the exact legend
 text — copy it character for character, and say the quotation marks are not printed (Gemini prints
-them otherwise), nor a final period. Check every numeral appears once.
+them otherwise), nor a final period. Check every numeral appears once. **The plate number** is the
+sheet's catalog number (`record.number`, « 036 » → « Pl. 36 »): the script adds it, so no two plates
+share one and the plate agrees with its card — never the anchor's « Pl. 31 », which Gemini copies
+when nothing says otherwise. The object reference: photographs of the species, or an old plate of
+it.
 
 > Never: a photograph, a modern illustration style, a table, hands, shadows or the edge of a book around the sheet, any text other than the legend and the plate number, misspelled Latin.
 
@@ -66,8 +78,9 @@ the bristol card at its foot.
 > A quick field sketch an explorer dashed off on the spot in two minutes, watching the object: a few nervous, confident strokes of a dark-brown fine pen, contours left open, lines that overshoot and are not corrected, a little scribbled hatching only where the shadow is darkest; then a watercolor wash thrown on in one or two loose patches in the object's own colors, spilling past the lines and leaving most of the drawing bare. Plain warm cream sketchbook paper, no grid, no rule. Two or three short notes in French scribbled beside the object in a quick rounded hand, each with a fast hand-drawn arrow (not a ruled leader line); a rough dimension stroke with its measure. Lots of empty paper. The sheet seen flat, cropped exactly to the paper: nothing beyond it — no notebook, no spine, no tape, no table, no shadow.
 
 Subject paragraph: the utensil (`UtensilSheet`: its parts, material, the local names), the two or
-three notes to write — copy them in French exactly, saying the quotation marks are not written —,
-the measure, and the place.
+three notes to write — copy them in French exactly, from the sheet (its gesture, its care), saying
+the quotation marks are not written —, and the measure. No place: the notes say what the object is
+and how it is used, never where it was seen. The object reference: a photograph of the local model.
 
 > Never: a finished or technical drawing, graph paper or a grid, ruled leader lines, dense hatching everywhere, a photo, a 3D render, digital gradients, tape or a table around the sheet, notes in another language than French (a local name is fine), misspelled notes, more than three notes, quotation marks around the notes, a place, a date or a signature in the notes.
 
@@ -84,6 +97,7 @@ simple gesture is one view**, the hand at its decisive moment (the claw guiding 
 pestle bruising, the skimmer lifting the foam); **a gesture in stages gets two or three small
 vignettes side by side**, numbered 1, 2, 3, read left to right (« mettre au sec, retourner, ça
 fume »). Then the one or two notes to write — the cue that matters, from `steps` or `trap`, copied
-exactly, saying the quotation marks are not written — and the place (`record.learned`).
+exactly, saying the quotation marks are not written. No place: where a gesture is done is never
+written on its sketch (ADR 0014).
 
 > Never: a face or a whole person, a finished or technical drawing, graph paper, ruled leader lines, a photo, digital gradients, tape or a table around the sheet, more than two notes, misspelled notes, quotation marks around the notes, a place, a date or a signature in the notes.

@@ -329,6 +329,10 @@ Aucune nouvelle ; celles du laab moo, héritées, validées pour la mère et con
 Les données structurées de la page décrivent la version adaptée : ½ c. à c. de piment en flocons,
 les piments frais entiers.
 
+## Consignes
+
+Celles de la famille, et leur sort ici : dans le dossier de la mère ([`laab-moo.md`](laab-moo.md), « Consignes »). Les siennes propres sont dans « Tranché par toi », écrit avant que cette section existe.
+
 ## Faits du récit
 
 Recherche du 2026-12-16 (ADR 0014). La déclinaison remplace le récit et le lieu de la mère. Les

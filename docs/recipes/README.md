@@ -6,7 +6,10 @@ disagreements (the alternatives, the proposed variations). The record keeps that
 whole, then says how the page's default adapts it for a French palate, without straying from it,
 and how each adaptation stays one click away. It also holds the facts the page's story reports (« Faits du récit », ADR 0014), each with its
 sources: the page never cites one. When the maintainer's own recipe is the base, the
-record lists its gaps from the traditional version and what was decided.
+record lists its gaps from the traditional version and what was decided. Its « Consignes » list what
+the maintainer asked of the recipe; a mother's also hold the family's — whichever member they were
+given on — and what became of each in every declination, so that a variation written later starts
+from them.
 
 **The records are written in French**, an exception to the repository's American English (CLAUDE.md,
 « Language »): the maintainer validates them beside the recipe's French draft. Quotes keep their

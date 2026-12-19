@@ -24,8 +24,9 @@ imports at the top of the file, in the order of the entries.
 - **alt** — what the picture shows, in a sentence, written by looking at the final file: for a dish's
   sketch, the kind of drawing then what it shows, never the dish's name again (« Croquis à l'encre
   rehaussé de lavis : un bol fumant, l'assiette d'herbes et les quartiers de citron vert à côté »); for a postcard, the view; for a plate or a sketch, the kind of drawing, what it
-  shows, then its notes transcribed — in French as written, in English translated, curly quotes
-  around a quoted caption (“Panicaut fétide,” pl. 585). The pseudo-locale needs nothing.
+  shows, then its notes transcribed — a plate's legend, then its number (« pl. 36 », its sheet's) —,
+  in French as written, in English translated, curly quotes around a quoted caption (“Panicaut
+  fétide,” pl. 585). The pseudo-locale needs nothing.
 - **postcard** — `caption`: handwritten, lowercase, impersonal: the place and the date of the
   picture (« le Mercado Central, vers 1930 », « le lac Hoàn Kiếm, au petit matin »); `printed`,
   for a photograph only (`kind: "photo"`): the line the site prints in its margin, the place in its

@@ -300,6 +300,10 @@ Les citations sur lesquelles une décision repose :
   cru est écarté pour la santé (voir « Décisions »).
 - Les données structurées décrivent la version par défaut, cuite, les piments à côté.
 
+## Consignes
+
+Celles de la famille, et leur sort ici : dans le dossier de la mère ([`laab-moo.md`](laab-moo.md), « Consignes »). Les siennes propres sont dans « Tranché par toi », écrit avant que cette section existe.
+
 ## Faits du récit
 
 | Fait                                                                                                                                                                                                              | Sources                                                                                                                                                              | Statut                                                                                                                    |

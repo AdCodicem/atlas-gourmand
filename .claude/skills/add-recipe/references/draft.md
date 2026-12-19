@@ -52,6 +52,16 @@ Seulement quand la base est ta recette : chaque écart avec la version tradition
 un ingrédient, une étape, un temps), et ce que je propose — l'ajouter en alternative, le corriger,
 ou rien. Rien n'est changé sans ta décision. Sinon « — ».
 
+## Consignes de la famille
+
+Pour une recette d'une famille — une déclinaison, ou une mère qui en a : chaque consigne de la
+famille (le dossier de la mère, « Consignes ») et celles que tu viens de donner, et ce qu'elle
+devient ici. Pour une mère, les déclinaisons qu'une consigne nouvelle touche. Sinon « — ».
+
+- C<n> <consigne> (donnée sur `<id>`, portée <famille | cette recette>) → <héritée | adaptée :
+  comment | écartée : pourquoi | sans objet> — <évidente, appliquée d'office | à trancher, posée
+  avant le brouillon>
+
 ## La carte
 
 - Pays `<CC>` (zone `<zone>`), région `<regionId>` « <Région> » — ou le pays entier

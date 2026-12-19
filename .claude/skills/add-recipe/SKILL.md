@@ -1,6 +1,6 @@
 ---
 name: add-recipe
-description: Add a recipe to Atlas Gourmand's journal — a full journal recipe (card, page, story, stamp, map pin, cooking mode, French and English), a declination of an existing one, a preparation, or a page for an existing card — from a dish name, the user's raw recipe or a guided brief, with a readable draft validated before any code. Use when the user wants a new recipe, a variation (« une déclinaison »), a base preparation, or to give an existing card its page.
+description: Add a recipe to Atlas Gourmand's journal — a full journal recipe (card, page, story, stamp, map pin, cooking mode, French and English), a declination of an existing one, a preparation, or a page for an existing card — from a dish name, the user's raw recipe or a guided brief, with a readable draft validated before any code. Use when the user wants a new recipe, a variation (« une déclinaison »), a base preparation, or to give an existing card its page — and whenever they ask a change of a recipe that has a mother or declinations, since what they ask of one member is checked for the whole family.
 user-invocable: true
 ---
 
@@ -41,7 +41,9 @@ Ask with `AskUserQuestion` whatever the request doesn't say:
   - _a guided brief_ → ask, a round of up to four questions at a time: the place (country, city,
     the street or market if they have one), the version (a family's, a street stall's, a region's),
     servings, the lines they insist on, the alternatives and diets to plan for, the season;
-  - _a declination_ → which mother, what changes (the protein, the broth, the form), how far.
+  - _a declination_ → which mother, what changes (the protein, the broth, the form), how far. It
+    starts from the family's consignes: read its mother's record first (« Consignes and the
+    family »).
 - **Published on the site?** A recipe with a page joins the real site (`apps/site`) only when
   `apps/site/app/published.ts` lists its id: ask whether it does now, or stays in the mockup until
   later. A declination is published only with its mother (a mother already published, or both
@@ -103,7 +105,8 @@ version and its sources (the research's summary: how many local and foreign sour
 short, where each alternative comes from), the palate adaptations with what the original does, the card (facets included), the lines as the page will show them (with
 their `prep`, `note`, alternatives and optionals), the steps with their marks, the timers, the
 utensils and gestures, the story (its facts, each with its sources), the lead, the tip, the stamp (shape, ink), the new pantry
-foodstuffs (aisle, zone, diets broken), and two lists the user ticks:
+foodstuffs (aisle, zone, diets broken), for a member of a family what becomes of the family's
+consignes (« Consignes and the family »), and two lists the user ticks:
 
 - **the sheets worth making** (notable only: specific to the cuisine, hard to find, a gesture the
   recipe teaches, a utensil you can't guess — the onion and the water get none), handed to
@@ -126,7 +129,8 @@ written from them.
 2. **The research record** `docs/recipes/<id>.md`, from [references/record.md](references/record.md):
    the reference version, the sources, the matrix, what was decided and why — with the user's
    decisions on the draft —, the alternatives and declinations it gave, the palate adaptations, the
-   user's recipe's gaps, and the story's facts with their sources (« Faits du récit »). **In French** (CLAUDE.md « Language » makes the exception), quotes in their
+   user's recipe's gaps, the story's facts with their sources (« Faits du récit »), and the user's
+   consignes (« Consignes »: in a mother's record, the family's). **In French** (CLAUDE.md « Language » makes the exception), quotes in their
    language with a translation. Never shown on the site.
 3. In the order of data-model.md: pantry (+ `BREAKERS`) → origins and the map → the card → the page
    → the preparation → the encyclopedia mentions. French first, then the English (a translation in
@@ -141,10 +145,18 @@ written from them.
    alternative for each line that breaks a common profile when a faithful substitute exists.
 5. A declination is written as what it changes (`ListPatch`), its words cover only what it brings,
    `changes` lists by hand what changes; the mother's family line and vignettes follow by themselves.
+   The family's consignes are applied as the validated draft says, and their fate recorded in the
+   mother's record (« Consignes and the family »).
 6. The cooking data is structured (`cook`: timer, uses, cuts) — never read out of the text. The
    cuts the recipe asks for are `cuts` + `prepCuts` when a technique sheet defines them.
-7. Fix the « first page outside the phở family » traps (data-model.md § 9) the first time they apply.
-8. If the user said it's published: its id at the head of `PUBLISHED` (`apps/site/app/published.ts`,
+7. The steps in the infinitive, **one action a line** (ADR 0015, voice.md): a sentence for one
+   gesture, an array of lines for several — five at most, about 100 characters each —, the cue in
+   its sentence as `((jusqu'à …))`, an option a line of its own (« Ou … »). A step longer than that
+   is cut in two: two ids, the timer and the uses on the right one, in both languages — and in a
+   mother, every declination whose `ListPatch` names the old id is patched again (`patchList`
+   ignores an unknown target without a word).
+8. Fix the « first page outside the phở family » traps (data-model.md § 9) the first time they apply.
+9. If the user said it's published: its id at the head of `PUBLISHED` (`apps/site/app/published.ts`,
    newest first — data-model.md § 7). Its pictures follow by themselves.
 
 ## 5. Verify
@@ -161,13 +173,56 @@ written from them.
   and 8 (rounding reads well: « 1 gros œuf », no « 0,33 botte »), each alternative taken (the steps
   follow), a diet profile (« Tes préférences ») that adapts it, the basket fed from it, the
   cooking mode to the end (timers, cuts, the stamp), the map pin. Share screenshots.
-- Re-read the page as a cook: could someone make this dish from it?
+- Re-read the page as a cook: could someone make this dish from it? Each step one action a line,
+  five lines at most, about 100 characters each, in both languages; no « tu » nor “you” in what the
+  recipe says (ADR 0015).
+- A member of a family: every consigne checked for every member, its fate in the mother's record;
+  each member's `changes` still true.
 
 ## 6. Hand over
 
 Report what was written (files, the research record, the new foodstuffs and places) and what
-wasn't verified — the record's sources count first when fewer than three were local. Then
+wasn't verified — the record's sources count first when fewer than three were local —, and the
+consignes applied without asking to other members of the family, each with the member and why it
+was evident. Then
 offer, with `AskUserQuestion` (multi-select), the follow-ups the draft ticked: the sheets
 (/add-sheet, one by one), the images (/generate-images: the dish's sketch, the postcard — a historical
 image first —, the plates
 and sketches of the new sheets), the declinations, the label (/add-label).
+
+## Consignes and the family
+
+A **consigne** is anything the user asks of a recipe: a point they settle, an adaptation they
+validate or refuse, a correction after reading the draft or the page, a preference (« pas de
+glutamate », « les abats retirés au départ », « le hachis grossier et aéré »). A family is a mother
+and her declinations: what the user asks of one member may hold for the others, whichever member it
+was given on — check it every time, without being asked, and never make the user say it twice.
+
+- **When.** A declination is created, alone or with its mother: its draft starts from the family's
+  consignes (draft.md « Consignes de la famille »). A consigne is given on a mother that has
+  declinations: each declination is checked. A consigne is given on a declination: the mother and
+  every sister are checked. Also when the change comes outside this skill's flow — a correction asked
+  in passing on a recipe of a family follows these rules.
+- **Recorded once, in the mother's record** (record.md « Consignes »): each consigne, the member and
+  the date it was given on, its scope — `famille` (it holds for every member that has what it
+  touches) or `cette recette` — and its fate in each member: `héritée` (the member has it unchanged,
+  by the code or restated), `adaptée` (applied in the member's own form — and how), `écartée` (and
+  why: its own sources, what makes it), `sans objet` (the member has nothing it touches),
+  `à trancher` (asked, no answer yet). A declination's record keeps only its own-scope consignes,
+  and points to its mother's for the family's. That list is what a declination written in another
+  session starts from: read it before the research.
+- **Applied when it is evident, asked when it isn't.** Evident: the member has what the consigne
+  touches, the same and for the same reason — the same line, group or step inherited unchanged, or
+  its own line playing the same role (each laab's offal line, left out at first) — and nothing in its
+  own sources argues against it. Apply it without asking, record it, and say so in the hand-over.
+  Not evident — the member replaces or patches what the consigne touches, its own sources disagree
+  (a declination doesn't reopen its mother's version, nor the mother a declination's), the consigne
+  would change what makes the member (its name, its protein, its form), or it needs rewording to fit
+  → ask with `AskUserQuestion`, up to four points a round, each option a reading, yours first with
+  « (Recommandé) ».
+- **What the code carries is checked too.** A declination inherits whatever it doesn't patch: a
+  change to the mother's structure or words flows into every member that doesn't patch it — check
+  it should (a consigne of scope `cette recette` on the mother may need a declination to patch the
+  old line back) —, and a step cut or renamed in the mother breaks the declinations' patches that
+  name it. Re-read each member's `changes` (« Ce qui change par rapport à … ») and its family line:
+  they must still be true.

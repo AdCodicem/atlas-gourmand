@@ -303,6 +303,10 @@ Les citations sur lesquelles une décision repose :
 Les données structurées de la page décrivent la version adaptée : sans abats, ½ c. à c. de piment en
 flocons, les piments frais entiers.
 
+## Consignes
+
+Celles de la famille, et leur sort ici : dans le dossier de la mère ([`laab-moo.md`](laab-moo.md), « Consignes »). Les siennes propres sont dans « Tranché par toi », écrit avant que cette section existe.
+
 ## Faits du récit
 
 Recherche du 2026-12-16 (ADR 0014). R1 (la fiche UNESCO) est décrite dans le dossier de la mère.
