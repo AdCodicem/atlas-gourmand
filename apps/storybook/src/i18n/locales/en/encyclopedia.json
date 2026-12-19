@@ -55,7 +55,7 @@
       "title": "In the kitchen",
       "taste": "Flavor",
       "uses": "Uses",
-      "substitute": "If you don’t have any"
+      "substitute": "Failing that"
     },
     "practice": {
       "title": "In practice",
@@ -93,7 +93,7 @@
       "after": "After",
       "store": "Storing"
     },
-    "fallback": "If you don’t have one"
+    "fallback": "Failing that"
   },
   "gestures": {
     "anchors": "Jump to an action",

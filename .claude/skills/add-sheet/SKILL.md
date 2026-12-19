@@ -64,8 +64,12 @@ Types: `encyclopediaData.ts` (`IngredientSheet`, `EncyclopediaName`, `Encycloped
   `gauge` (`CutGauge`: `shape`, `section`, `length`, `thickness`, `angle`, in mm) instead.
   Without an image, the striped placeholder — and the alt is still written (it says what the
   drawing will show). Offer `/generate-images` at the end.
-- **Utensils** list « si tu n'en as pas » (`fallback`), `care` (before, after, store), the gesture
-  as `steps`; **gestures** have « Le geste » (`steps`, tutoiement), « Le piège » (`trap`), `tools`
+- **Written in the infinitive** (ADR 0015, voice.md): the gesture, « Le piège », the care, the
+  substitute, the previews' answers — never « tu / ton / ta », in English never “you”; one action
+  a step, short.
+- **Utensils** list « À défaut » (`fallback`, starting on the infinitive, never on « À défaut »
+  again), `care` (before, after, store), the gesture as `steps`; **gestures** have « Le geste »
+  (`steps`, in the infinitive), « Le piège » (`trap`), `tools`
   (a `ref` when the utensil has a sheet), `which` (« avec une julienne »), and a `family`
   (`cut`, `cook`, `bind`, `pound`, `keep` — a gesture of another kitchen goes with its cousins).
 

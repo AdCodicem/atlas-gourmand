@@ -163,7 +163,7 @@ export const WithPreviews: Story = {
             lang: "vi",
             lede: "La badiane. Une étoile à huit branches, cueillie verte dans les montagnes de Lạng Sơn.",
             rows: [
-              { label: "Si tu n'en as pas", value: "anis vert ou fenouil, dans une mousseline" },
+              { label: "À défaut", value: "anis vert ou fenouil, dans une mousseline" },
               { label: "Où le trouver", value: "épiceries asiatiques, magasins d'épices" },
             ],
           }
@@ -175,7 +175,7 @@ export const WithPreviews: Story = {
               lang: "vi",
               lede: "La sauce de poisson. Des anchois et du sel, rien d'autre, et un an de patience dans des cuves de bois.",
               rows: [
-                { label: "Si tu n'en as pas", value: "la sauce soja claire, sans poisson" },
+                { label: "À défaut", value: "la sauce soja claire, sans poisson" },
                 { label: "Où le trouver", value: "épiceries asiatiques, appellation Phú Quốc" },
               ],
             }

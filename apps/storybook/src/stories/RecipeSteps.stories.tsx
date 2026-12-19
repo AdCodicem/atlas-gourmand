@@ -8,29 +8,24 @@ const ROUTE: RecipeStep[] = [
     title: "Le bouillon",
     duration: "3 h",
     body:
-      "Fais griller à sec oignons et gingembre coupés en deux, jusqu'à ce qu'ils noircissent " +
-      "légèrement. Ajoute-les à l'eau avec les os, l'anis et la cannelle. Trois heures de " +
-      "frémissement, pas une ébullition.",
+      "Faire frémir les os avec les oignons et le gingembre grillés, l'anis et la cannelle, sans " +
+      "jamais bouillir.",
   },
   {
     title: "L'écume",
-    body:
-      "Écume régulièrement : un bouillon de phở se juge à sa clarté. Sale au nuoc-mâm en fin " +
-      "de cuisson seulement.",
+    body: "Écumer régulièrement : un bouillon de phở se juge à sa clarté.",
     note: "rue Bát Đàn, la patronne écumait toutes les vingt minutes sans jamais s'asseoir",
   },
   {
     title: "Les nouilles",
     duration: "30 s",
-    body:
-      "Trente secondes dans l'eau chaude pour les bánh phở, pas plus. Égoutte et répartis dans " +
-      "les bols chauds.",
+    body: "Plonger les bánh phở 30 s dans l'eau chaude, pas plus, puis les répartir dans les bols.",
   },
   {
     title: "Le dressage",
     body:
-      "Tranches de bœuf cru posées sur les nouilles — le bouillon brûlant les saisit. Herbes, " +
-      "citron vert, et sers sans attendre.",
+      "Poser les tranches de bœuf cru sur les nouilles : le bouillon brûlant les saisit. Servir " +
+      "sans attendre.",
   },
 ];
 
@@ -47,9 +42,12 @@ const meta: Meta<typeof RecipeSteps> = {
           "at the last gesture.\n\n" +
           "**One step = one gesture.** `title` fits in two or three words and names the gesture " +
           "(« Le bouillon », « L'écume »); it doesn't summarize the sentence that follows, and it's optional " +
-          "when the gesture speaks for itself. `body` is written with *tutoiement* (informal *tu*), in the " +
-          "imperative, in the voice of the traveler showing how — never the neutral prose of a technical data sheet. " +
-          "Two gestures that follow each other in time make two steps.\n\n" +
+          "when the gesture speaks for itself. `body` is written in the infinitive, like a French recipe book " +
+          "(« Faire dorer l'ail », « L'égoutter » — ADR 0015), concrete and sensory, never the neutral prose of a " +
+          "technical data sheet: one action, a sentence; several, a list of one action a line (five at most), which " +
+          "marks itself `data-route-marks` — each line's dot then sits on the dotted line, where the route says " +
+          "(`--route-mark-x`, `--route-mark-clear`), and the last step's line runs down to its last dot. The site's " +
+          "step text draws those lines (« Site/Mockup », a recipe page); the stories here keep plain sentences.\n\n" +
           "**Duration.** `duration` states how long the step takes (« 3 h », « une nuit au frais »); " +
           "it's an annotation read before getting started, not a timer: no countdown, " +
           "no icon. Only set it when it changes how you organize; don't repeat it in the " +

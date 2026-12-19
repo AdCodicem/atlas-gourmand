@@ -55,7 +55,7 @@
       "title": "En cuisine",
       "taste": "Saveur",
       "uses": "Usages",
-      "substitute": "Si tu n'en as pas"
+      "substitute": "À défaut"
     },
     "practice": {
       "title": "En pratique",
@@ -93,7 +93,7 @@
       "after": "Après",
       "store": "Ranger"
     },
-    "fallback": "Si tu n'en as pas"
+    "fallback": "À défaut"
   },
   "gestures": {
     "anchors": "Aller à une action",

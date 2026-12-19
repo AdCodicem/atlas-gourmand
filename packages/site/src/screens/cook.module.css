@@ -538,26 +538,40 @@
   margin-top: 8px;
 }
 .cookSteps {
+  /* The current step's frame: its border, its padding (the milestone's side and the foot alike,
+     so « C'est fait » sits as far from the frame's corner each way), its room above the milestone
+     and below the frame. */
+  --cook-frame-border: 1.5px;
+  --cook-frame-pad: 10px;
+  --cook-frame-top: 12px;
+  --cook-frame-after: 20px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .cookStep {
+  --cook-rail: 32px;
+  --cook-rail-gap: 12px;
   display: flex;
   scroll-margin-top: 10px;
 }
-/* The rail — the milestones linked by the journal's dotted line — only where the steps have
-   room for it; narrower, the number goes beside the title and the text takes the width. */
+/* The rail — the milestones linked by the journal's dotted line, each step's actions dotted on
+   it — at every width: narrower on a phone, so the text keeps its room. */
 .cookRail {
-  display: none;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  width: var(--cook-rail);
+  margin-right: var(--cook-rail-gap);
 }
 .cookBadge {
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: var(--cook-rail);
+  height: var(--cook-rail);
   box-sizing: border-box;
   border: 1.5px solid var(--ink-700);
   border-radius: 50%;
@@ -574,30 +588,32 @@
   background: var(--ink-900);
   color: var(--text-on-ink);
 }
+/* The line runs to the next milestone; on the last step, only down to its actions, which end it
+   on their last dot (`--route-mark-tail`). */
+.cookStep:not([data-last]) .cookRail::after,
+.cookStep[data-last]:has([data-route-marks]) .cookRail::after {
+  content: "";
+  flex: 1 1 auto;
+  margin: 6px 0 4px;
+  border-left: 2px dotted var(--ink-300);
+}
+/* The last step's line ends on its last action, though what it uses and its timer follow: the
+   paper strip reaches down past them, and the step clips it at its foot. */
+.cookStep[data-last] {
+  --route-mark-tail: block;
+  --route-mark-tail-reach: -100vh;
+  overflow: clip;
+}
 @container (min-width: 600px) {
-  .cookRail {
-    display: flex;
-    flex: none;
-    flex-direction: column;
-    align-items: center;
-    width: 40px;
-    margin-right: 18px;
-  }
-  .cookRail .cookBadge {
-    width: 40px;
-    height: 40px;
-  }
-  .cookStep:not([data-last]) .cookRail::after {
-    content: "";
-    flex: 1 1 auto;
-    margin: 6px 0 4px;
-    border-left: 2px dotted var(--ink-300);
-  }
-  .cookStepHead .cookBadge {
-    display: none;
+  .cookStep {
+    --cook-rail: 40px;
+    --cook-rail-gap: 18px;
   }
 }
 .cookStepBody {
+  /* Where a step's actions dot themselves: on the rail's line — beyond the current step's frame. */
+  --route-mark-x: calc(-1 * (var(--cook-rail) / 2 + var(--cook-rail-gap)));
+  --route-mark-indent: 0px;
   flex: 1 1 auto;
   min-width: 0;
   padding: 7px 0 24px;
@@ -605,12 +621,34 @@
 .cookStep[data-state="done"] .cookStepBody {
   padding-bottom: 14px;
 }
-.cookStep[data-state="current"] .cookStepBody {
-  margin-bottom: 20px;
-  padding: 14px 16px 16px;
-  border: 1.5px solid var(--ink-700);
-  border-radius: 12px;
+/* The current step is framed whole — its milestone, its dots, its text. The frame reaches out by
+   its padding and border, so the rail stays in line with the other steps'; its corners round
+   about the same centers as « C'est fait »'s. */
+.cookStep[data-state="current"] {
+  --step-dot-paper: var(--surface-card);
+  position: relative;
+  margin: 0 calc(-1 * (var(--cook-frame-pad) + var(--cook-frame-border))) var(--cook-frame-after);
+  padding: var(--cook-frame-top) var(--cook-frame-pad) var(--cook-frame-pad);
+  border: var(--cook-frame-border) solid var(--ink-700);
+  border-radius: calc(var(--radius-md) + var(--cook-frame-pad));
   background: var(--surface-card);
+}
+.cookStep[data-state="current"] .cookStepBody {
+  padding-bottom: 0;
+}
+/* The line runs on through the frame, unbroken and in one stroke each way — two dotted strokes
+   meeting end to end would double a dot: the step before carries its own over the frame's border
+   down to the milestone (above the frame's paper), the current step's carries it out of the frame
+   down to the next. */
+.cookStep:has(+ .cookStep[data-state="current"]) .cookRail::after {
+  position: relative;
+  z-index: 1;
+  margin-bottom: calc(-1 * (var(--cook-frame-border) + var(--cook-frame-top) - 4px));
+}
+.cookStep[data-state="current"]:not([data-last]) .cookRail::after {
+  margin-bottom: calc(
+    -1 * (var(--cook-frame-pad) + var(--cook-frame-border) + var(--cook-frame-after) - 4px)
+  );
 }
 .cookStepHead {
   display: flex;
@@ -694,12 +732,14 @@ button.cookStepHead {
   border-radius: var(--radius-md);
 }
 .cookLaunch {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
+  width: 100%;
   min-height: 52px;
   margin-top: 14px;
-  padding: 0 18px 0 14px;
+  padding: 0 18px;
   border: 1.5px solid var(--ink-700);
   border-radius: var(--radius-md);
   background: var(--surface-card);

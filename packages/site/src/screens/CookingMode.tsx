@@ -66,6 +66,7 @@ import {
 } from "../cookSession";
 import type { CookCut, RecipePage } from "../content/recipePages";
 import type { CookData } from "../slices/recipe";
+import { StepText } from "./StepText";
 import { useMedia } from "./useMedia";
 import shared from "./page.module.css";
 import s from "./cook.module.css";
@@ -550,11 +551,6 @@ export function CookingMode({
               return g?.items.find((l) => l.ref === key.slice(at + 1));
             })
             .filter((l): l is Ingredient => !!l);
-          const badge = (
-            <span className={s.cookBadge} aria-hidden="true">
-              {isDone ? <Icon icon={IconCheck} size={18} strokeWidth={2.5} /> : i + 1}
-            </span>
-          );
           return (
             <li
               key={i}
@@ -565,8 +561,11 @@ export function CookingMode({
               data-state={isDone ? "done" : isCurrent ? "current" : "next"}
               data-last={i === steps.length - 1 || undefined}
             >
+              {/* The milestone, on the rail at every width. */}
               <span className={s.cookRail} aria-hidden="true">
-                {badge}
+                <span className={s.cookBadge}>
+                  {isDone ? <Icon icon={IconCheck} size={18} strokeWidth={2.5} /> : i + 1}
+                </span>
               </span>
               <div className={s.cookStepBody}>
                 {isDone ? (
@@ -578,7 +577,6 @@ export function CookingMode({
                       setOpened((o) => (o.includes(i) ? o.filter((k) => k !== i) : [...o, i]))
                     }
                   >
-                    {badge}
                     <h3 className={s.cookStepTitle}>{step.title}</h3>
                     <span className={s.cookTag}>{t("step.done")}</span>
                     <Icon
@@ -590,14 +588,17 @@ export function CookingMode({
                   </button>
                 ) : (
                   <div className={s.cookStepHead}>
-                    {badge}
                     <h3 className={s.cookStepTitle}>{step.title}</h3>
                     {isCurrent && <span className={s.cookTag}>{t("step.current")}</span>}
                   </div>
                 )}
                 {open && (
                   <>
-                    <p className={s.cookText}>{plain(step.body, ovenSay)}</p>
+                    <StepText
+                      className={s.cookText}
+                      body={step.body}
+                      words={(text) => plain(text, ovenSay)}
+                    />
                     {uses.length > 0 && (
                       <div className={s.cookUses}>
                         <span className={s.cookUsesLabel}>{t("step.uses")}</span>

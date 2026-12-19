@@ -42,6 +42,7 @@ import { plain, type OvenWords } from "../content/marks";
 import type { CookedStamp } from "../journal";
 import type { RecipeData } from "../slices/recipe";
 import { recipeTrail, type TrailStep } from "../slices/trail";
+import { StepText } from "./StepText";
 import shared from "./page.module.css";
 import s from "./recipe.module.css";
 
@@ -461,7 +462,7 @@ export function Recipe({
             <RecipeSteps
               steps={adapted.steps.map((step) => ({
                 title: step.title,
-                body: linked(step.body),
+                body: <StepText body={step.body} words={linked} />,
               }))}
             />
           </Section>

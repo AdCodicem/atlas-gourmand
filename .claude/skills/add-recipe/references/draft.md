@@ -73,15 +73,19 @@ ou rien. Rien n'est changé sans ta décision. Sinon « — ».
 
 ## Les étapes
 
-1. **<Titre>** (`<step-id>`) — <texte, avec les [[ref|mots]] et {{ref|mots}}> · minuteur <durée> ·
-   utilise `<refs>` · a besoin de `<refs>`
+1. **<Titre>** (`<step-id>`) · minuteur <durée> · utilise `<refs>` · a besoin de `<refs>`
+   - <une action à l'infinitif, avec les [[ref|mots]] et {{ref|mots}}, ((jusqu'à <repère>))>
+   - <une action par ligne, 100 caractères environ, 5 lignes au plus>
+   - Ou <une option>
 …
+
+(Une étape d'une seule action s'écrit en une phrase, sans liste.)
 
 **L'astuce du carnet** : …
 
 ## Ustensiles et gestes
 
-- Ustensiles : <nom> (`<id>`, fiche existante | à créer | sans fiche) — si tu n'en as pas : …
+- Ustensiles : <nom> (`<id>`, fiche existante | à créer | sans fiche) — à défaut : …
 - Gestes : <nom> (`<technique-id>`, fiche existante | à créer)
 - Coupes dessinées : <ligne> → <coupe> (<mesures en mm>)
 

@@ -12,16 +12,29 @@
    from its bottom and lands exactly on its center, whatever the container's width. */
 .step {
   --rs-num: 32px;
+  --rs-gap: 14px;
+  /* Where the dotted line runs, from the body's left edge: a step's actions mark themselves on
+     it (the site's step text reads these two, and sets its lines' dots there, unindented). */
+  --route-mark-x: calc(-1 * (var(--rs-num) / 2 + var(--rs-gap)));
+  --route-mark-indent: 0px;
+  /* …and clear the milestone by a few dashes: the first action's dot never touches its circle. */
+  --route-mark-clear: calc(var(--rs-num) - 18px);
   position: relative;
   display: flex;
-  gap: 14px;
+  gap: var(--rs-gap);
   padding-bottom: 24px;
 }
 .step:last-child {
   padding-bottom: 0;
 }
-/* The line stops at the last milestone: a route doesn't carry on into the void. */
-.step:not(:last-child)::before {
+/* The line stops at the last milestone: a route doesn't carry on into the void — unless the
+   last step's actions mark themselves on it (`data-route-marks`): then it runs down to them, and
+   they end it on their last dot (`--route-mark-tail`). */
+.step:last-child {
+  --route-mark-tail: block;
+}
+.step:not(:last-child)::before,
+.step:last-child:has([data-route-marks])::before {
   content: "";
   position: absolute;
   left: calc(var(--rs-num) / 2 - 0.75px); /* half the dashed rule (1.5px) */
@@ -34,6 +47,8 @@
   align-items: center;
   justify-content: center;
   flex: none;
+  /* --rs-num is the drawn diameter, border included: the line runs through the circle's center. */
+  box-sizing: border-box;
   width: var(--rs-num);
   height: var(--rs-num);
   border-radius: 50%;
@@ -91,7 +106,7 @@
 @container (min-width: 480px) {
   .step {
     --rs-num: 36px;
-    gap: 18px;
+    --rs-gap: 18px;
     padding-bottom: 26px;
   }
 }

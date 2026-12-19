@@ -24,19 +24,19 @@ const soyForFish = (from: string, to: string): AlternativeText => ({
 const laabUtensils = {
   steamer: {
     name: "Sticky rice basket and its pot",
-    fallback: "If you don’t have one, a steamer lined with a damp cloth.",
+    fallback: "Failing that, a steamer lined with a damp cloth.",
   },
   krok: {
     name: "Mortar and pestle",
-    fallback: "If you don’t have one, a coffee grinder, in short pulses.",
+    fallback: "Failing that, a coffee grinder, in short pulses.",
   },
-  wok: { name: "Wok", fallback: "If you don’t have one, a large skillet." },
+  wok: { name: "Wok", fallback: "Failing that, a large skillet." },
   saucepan: { name: "Saucepan" },
 };
 
 const dippingBowls = {
   name: "Little dishes, one per guest",
-  fallback: "If you don’t have any, a saucer will do.",
+  fallback: "Failing that, a saucer will do.",
 };
 
 export const recipePages: typeof fr = {
@@ -45,7 +45,7 @@ export const recipePages: typeof fr = {
     short: "with beef",
     family: { name: "phở" },
     lead: "The soup that wakes Hanoi up — a clear broth simmered all night, beef seared by the scalding broth.",
-    difficulty: "difficulty: you have to earn it, but it can be done!",
+    difficulty: "difficulty: it has to be earned, but it can be done!",
     place: {
       label: "Hanoi",
       note: "Bát Đàn Street, in the Old Quarter: a phở address known for its morning line",
@@ -129,21 +129,36 @@ export const recipePages: typeof fr = {
     steps: {
       broth: {
         title: "The broth",
-        body: "[[dry-toast|Dry-toast]] the halved onions and ginger until they blacken slightly. Add them to the water with the bones, [[star-anise|the star anise]], [[cinnamon-stick|the cinnamon]], and [[black-cardamom|the black cardamom]]. Three hours at a [[simmer|simmer]], never a boil.",
+        body: [
+          "[[dry-toast|Dry-toast]] the halved onions and ginger, ((until they blacken slightly)).",
+          "Add them to the water with the bones, [[cinnamon-stick|the cinnamon]], and [[black-cardamom|the black cardamom]].",
+          "Let it [[simmer|simmer]] for 3 hr, without ever boiling.",
+          "Add [[star-anise|the star anise]] for the last half hour.",
+        ],
         cook: { timer: { label: "3 hr" }, tip: phoTip },
       },
       skim: {
         title: "Skimming",
-        body: "[[skim|Skim]] regularly: a phở broth is judged by its clarity. Season [[fish-sauce|with the fish sauce]] only at the end of cooking.",
+        body: [
+          "[[skim|Skim]] regularly: a phở broth is judged by its clarity.",
+          "Season [[fish-sauce|with the fish sauce]] only at the end of cooking.",
+        ],
       },
       noodles: {
         title: "The noodles",
-        body: "Thirty seconds in boiling water to [[blanch|blanch]] the bánh phở, no more, one portion at a time in the [[noodle-basket|vợt trụng]]. Drain and divide among the warm bowls.",
+        body: [
+          "[[blanch|Blanch]] the bánh phở for 30 sec in boiling water, no more, one portion at a time in the [[noodle-basket|vợt trụng]].",
+          "Drain them and divide them among the warm bowls.",
+        ],
         cook: { timer: { label: "30 sec" } },
       },
       assembly: {
         title: "The assembly",
-        body: "Slices of raw beef [[slice-against-grain|cut against the grain]], laid on the noodles — the scalding broth sears them. [[slice-thin|Thinly sliced]] [[scallion|scallions]], [[cilantro|cilantro]], lime{{garlic-vinegar|, a dash of [[garlic-vinegar|dấm tỏi]] if you have some}}, and serve right away.",
+        body: [
+          "Lay the slices of raw beef, [[slice-against-grain|cut against the grain]], on the noodles: the scalding broth sears them.",
+          "Add the [[slice-thin|thinly sliced]] [[scallion|scallions]], the [[cilantro|cilantro]], and the lime{{garlic-vinegar|, and a dash of [[garlic-vinegar|dấm tỏi]]}}.",
+          "Serve right away.",
+        ],
       },
       "hot-sauce": {
         title: "The hot sauce",
@@ -154,21 +169,20 @@ export const recipePages: typeof fr = {
     equipment: {
       stockpot: {
         name: "Large stockpot, about 8 l",
-        fallback:
-          "If you don’t have one, use your biggest Dutch oven and top it up with hot water as it cooks.",
+        fallback: "Failing that, the biggest Dutch oven, topped up with hot water as it cooks.",
       },
       "cast-iron-pan": {
         name: "Cast-iron skillet, to char the onions and ginger",
         fallback:
-          "If you don’t have one, hold them right over the gas flame, or put them under the oven’s broiler.",
+          "Failing that, hold them right over the gas flame, or put them under the oven’s broiler.",
       },
       "fine-strainer": {
         name: "Fine-mesh strainer",
-        fallback: "If you don’t have one, line an ordinary strainer with a clean kitchen towel.",
+        fallback: "Failing that, line an ordinary strainer with a clean kitchen towel.",
       },
       "noodle-basket": {
         name: "Vợt trụng, the noodle basket",
-        fallback: "If you don’t have one, a small strainer with a handle will do.",
+        fallback: "Failing that, a small strainer with a handle will do.",
       },
       "dipping-bowls": dippingBowls,
     },
@@ -200,15 +214,29 @@ export const recipePages: typeof fr = {
     },
     steps: {
       broth: {
-        body: "[[dry-toast|Dry-toast]] the halved onions and ginger. Put the whole chicken and the carcasses in the cold water, and add the onions and ginger with [[star-anise|the star anise]] and [[cinnamon-stick|the cinnamon]]. An hour and a half at a [[simmer|simmer]]: the chicken must stay whole.",
+        body: [
+          "[[dry-toast|Dry-toast]] the halved onions and ginger.",
+          "Put the whole chicken and the carcasses in the cold water.",
+          "Add the onions, the ginger, and [[cinnamon-stick|the cinnamon]].",
+          "Let it [[simmer|simmer]] for 1 hr 30 min: the chicken must stay whole.",
+          "Add [[star-anise|the star anise]] for the last half hour.",
+        ],
         cook: { timer: { label: "1 hr 30 min" }, tip: chickenTip },
       },
       chicken: {
         title: "The chicken",
-        body: "Take the chicken out, let it cool a little, then shred the meat by hand. The skin and bones go back into the pot: they haven’t finished their work.",
+        body: [
+          "Take the chicken out and let it cool a little.",
+          "Shred the meat by hand.",
+          "Put the skin and bones back into the pot: they haven’t finished their work.",
+        ],
       },
       assembly: {
-        body: "The shredded chicken on the noodles, the [[slice-thin|thinly sliced]] [[scallion|scallions]], the [[cilantro|cilantro]], the makrut lime leaves, the lime{{garlic-vinegar|, a dash of [[garlic-vinegar|dấm tỏi]] if you have some}}, and serve right away.",
+        body: [
+          "Lay the shredded chicken on the noodles.",
+          "Add the [[slice-thin|thinly sliced]] [[scallion|scallions]], the [[cilantro|cilantro]], the makrut lime leaves, and the lime{{garlic-vinegar|, and a dash of [[garlic-vinegar|dấm tỏi]]}}.",
+          "Serve right away.",
+        ],
       },
     },
     tip: chickenTip,
@@ -255,18 +283,37 @@ export const recipePages: typeof fr = {
     steps: {
       broth: {
         title: "The broth",
-        body: "[[dry-toast|Dry-toast]] the onions and ginger. Put them in the cold water with the daikon, the carrots, the shiitake and their soaking water, the apple, [[star-anise|the star anise]], and [[cinnamon-stick|the cinnamon]]. One hour at a [[simmer|simmer]], no more.",
+        body: [
+          "[[dry-toast|Dry-toast]] the onions and ginger.",
+          "Put them in the cold water with the daikon, the carrots, the shiitake, and their soaking water.",
+          "Add the apple and [[cinnamon-stick|the cinnamon]].",
+          "Let it [[simmer|simmer]] for 1 hr, no more.",
+          "Add [[star-anise|the star anise]] for the last half hour.",
+        ],
         cook: { timer: { label: "1 hr" }, tip: vegetableTip },
       },
       skim: {
-        body: "[[skim|Skim]] for the first few minutes, then strain. Season with the soy sauce at the end of cooking, taste, and add more if it needs it.",
+        body: [
+          "[[skim|Skim]] for the first few minutes.",
+          "Then strain the broth.",
+          "Season with the soy sauce at the end of cooking.",
+          "Taste, and add more if it needs it.",
+        ],
       },
       tofu: {
         title: "The tofu",
-        body: "Pat the tofu dry, cut it into half-centimeter slices, and brown it in a skillet with a drizzle of oil, two minutes per side.",
+        body: [
+          "Pat the tofu dry.",
+          "Cut it into half-centimeter slices.",
+          "Brown it in a skillet with a drizzle of oil, 2 min per side.",
+        ],
       },
       assembly: {
-        body: "The golden tofu on the noodles, the [[slice-thin|thinly sliced]] [[scallion|scallions]], the [[cilantro|cilantro]], the lime{{garlic-vinegar|, a dash of [[garlic-vinegar|dấm tỏi]] if you have some}}, and the scalding broth over the top.",
+        body: [
+          "Lay the golden tofu on the noodles.",
+          "Add the [[slice-thin|thinly sliced]] [[scallion|scallions]], the [[cilantro|cilantro]], and the lime{{garlic-vinegar|, and a dash of [[garlic-vinegar|dấm tỏi]]}}.",
+          "Pour the scalding broth over the top.",
+        ],
       },
     },
     tip: vegetableTip,
@@ -282,7 +329,7 @@ export const recipePages: typeof fr = {
   "pho-cuon": {
     short: "in rolls",
     lead: "The phở that lost its broth: the noodle as one big sheet, rolled around beef stir-fried with garlic, dipped in a sweet-and-sour sauce.",
-    difficulty: "difficulty: rolled at the table, while you chat",
+    difficulty: "difficulty: rolled at the table, mid-conversation",
     place: {
       label: "Ngũ Xã",
       note: "Ngũ Xã island, on Trúc Bạch Lake, lined with phở cuốn restaurants",
@@ -320,7 +367,7 @@ export const recipePages: typeof fr = {
           "birds-eye-chili": {
             prep: "thinly sliced",
             alternatives: {
-              "birds-eye-chili": { label: "Hotter", comment: "enough to make you cry" },
+              "birds-eye-chili": { label: "Hotter", comment: "enough to bring tears" },
             },
           },
         },
@@ -329,27 +376,42 @@ export const recipePages: typeof fr = {
     steps: {
       sauce: {
         title: "The sauce",
-        body: "Dissolve the sugar in the lukewarm water, then add [[dipping-sauce:fish-sauce|the fish sauce]], the lime juice, and the crushed garlic{{birds-eye-chili|, then the chile}}. Taste: not too salty, not too sweet.",
+        body: [
+          "Dissolve the sugar in the lukewarm water.",
+          "Add [[dipping-sauce:fish-sauce|the fish sauce]], the lime juice, and the crushed garlic{{birds-eye-chili|, then the chile}}.",
+          "Taste: not too salty, not too sweet.",
+        ],
       },
       beef: {
         title: "The beef",
-        body: "Mix the beef with the minced garlic and [[rolls:fish-sauce|the fish sauce]], let it marinate for ten minutes, then sear it over high heat in the oil, barely two minutes: it should stay pink.",
+        body: [
+          "Mix the beef with the minced garlic and [[rolls:fish-sauce|the fish sauce]].",
+          "Let it marinate for 10 min.",
+          "Sear it over high heat in the oil, barely 2 min: it should stay pink.",
+        ],
         cook: { timer: { label: "10 min" } },
       },
       roll: {
         title: "The rolls",
-        body: "Unfold a noodle sheet, lay on a lettuce leaf, a few sprigs of herbs, and a spoonful of beef, then roll it up tight, without folding in the sides.",
+        body: [
+          "Unfold a noodle sheet.",
+          "Lay on it a lettuce leaf, a few sprigs of herbs, and a spoonful of beef.",
+          "Roll it up tight, without folding in the sides.",
+        ],
       },
       serve: {
         title: "At the table",
-        body: "Lay the rolls side by side, the sauce in little dishes: everyone dips their own, and goes back for more.",
+        body: [
+          "Lay the rolls side by side.",
+          "Serve the sauce in little dishes: everyone dips their own, and goes back for more.",
+        ],
       },
     },
     tip: "The sheets tear when they’re cold: steam them for ten seconds before rolling.",
     equipment: {
       wok: {
         name: "Skillet or wok",
-        fallback: "If you don’t have one, the biggest skillet in the kitchen.",
+        fallback: "Failing that, the biggest skillet in the kitchen.",
       },
       "dipping-bowls": dippingBowls,
     },
@@ -363,8 +425,8 @@ export const recipePages: typeof fr = {
   /* ===== Som tam ============================================================ */
   "som-tam": {
     short: "tam thai",
-    lead: "A salad you pound more than you toss: green papaya, chile, lime, palm sugar, and fish sauce, in a clay mortar.",
-    difficulty: "difficulty: easy, if you have a mortar",
+    lead: "A salad pounded more than tossed: green papaya, chile, lime, palm sugar, and fish sauce, in a clay mortar.",
+    difficulty: "difficulty: easy, with a mortar",
     place: {
       label: "Khon Kaen",
       note: "the night market, where every som tam stall has its mortar",
@@ -459,43 +521,63 @@ export const recipePages: typeof fr = {
     steps: {
       papaya: {
         title: "The papaya",
-        body: "[[green-papaya|Peel and seed the green papaya]], then cut it into a coarse [[julienne|julienne]], long sticks barely 2 mm thick. Keep it in cold water — it only gets crisper — and drain it when you’re ready to pound.",
+        body: [
+          "[[green-papaya|Peel and seed the green papaya]].",
+          "Cut into a coarse [[julienne|julienne]], long sticks barely 2 mm thick.",
+          "Keep in cold water: everything only gets crisper.",
+          "Drain just before pounding.",
+        ],
       },
       base: {
         title: "Garlic and chile",
-        body: "In the [[krok|krok]], [[pound|pound]] the garlic and [[birds-eye-chili|the chile]] to a coarse paste.",
+        body: "In the [[krok|krok]], [[pound|pound]] the garlic and [[birds-eye-chili|the chile]], ((until they form a coarse paste)).",
       },
       crunch: {
         title: "Sugar and crunch",
-        body: "Add [[palm-sugar|the palm sugar]]{{dried-shrimp|, the dried shrimp}}{{peanut|, the peanuts}} and pound a few more times: the sugar melts, the rest barely breaks.",
+        body: [
+          "Add [[palm-sugar|the palm sugar]]{{dried-shrimp|, the dried shrimp}}{{peanut|, the peanuts}}.",
+          "Pound a few more times: the sugar melts, the rest barely breaks.",
+        ],
       },
       bruise: {
         title: "Bruising",
-        body: "Add [[yardlong-bean|the beans]] and the tomato and crush them just enough to release their juice.",
+        body: [
+          "Add [[yardlong-bean|the beans]] and the tomato.",
+          "Crush them just enough, ((until they release their juice)).",
+        ],
       },
       dressing: {
         title: "The dressing",
-        body: "Squeeze the lime over the mortar, drop the rinds in, pour in [[fish-sauce|the fish sauce]]. Taste from the tip of the spoon: sour, salty, sweet, hot — none should take over.",
+        body: [
+          "Squeeze the lime over the mortar.",
+          "Drop the rinds in.",
+          "Pour in [[fish-sauce|the fish sauce]].",
+          "Taste from the tip of the spoon: sour, salty, sweet, hot — none should take over.",
+        ],
       },
       toss: {
         title: "Papaya under the pestle",
-        body: "Add [[green-papaya|the papaya]]. Pound with one hand, turn with the spoon in the other, barely a minute: everything should soak it up without going soft. Serve right away, the juice pooled on the plate.",
+        body: [
+          "Add [[green-papaya|the papaya]].",
+          "Pound with one hand, turn with the spoon in the other, barely a minute, ((until everything soaks it up without going soft)).",
+          "Serve right away, the juice pooled on the plate.",
+        ],
         cook: { timer: { label: "1 min" } },
       },
     },
-    tip: "You don’t grind the papaya, you bruise it. The pestle strikes, the spoon turns, in the same rhythm — that sound, “pok pok,” is what gave the salad its nickname.",
+    tip: "The papaya isn’t ground, it’s bruised. The pestle strikes, the spoon turns, in the same rhythm — that sound, “pok pok,” is what gave the salad its nickname.",
     equipment: {
       krok: {
         name: "Krok, the clay mortar and its pestle",
-        fallback: "If you don’t have one, a sturdy bowl and a rolling pin.",
+        fallback: "Failing that, a sturdy bowl and a rolling pin.",
       },
       shredder: {
         name: "Paring knife or julienne peeler",
-        fallback: "If you don’t have one, the coarse side of a box grater, in long strokes.",
+        fallback: "Failing that, the coarse side of a box grater, in long strokes.",
       },
       spoon: {
         name: "A large spoon, for turning",
-        fallback: "If you don’t have one, a spatula will do.",
+        fallback: "Failing that, a spatula will do.",
       },
     },
   },
@@ -504,7 +586,7 @@ export const recipePages: typeof fr = {
     short: "little cheese breads",
     family: { name: "pão de queijo" },
     lead: "Little cheese breads, crisp outside and chewy within: cassava starch scalded with boiling milk, without a gram of wheat flour.",
-    difficulty: "difficulty: easy, if you don’t mind sticky hands",
+    difficulty: "difficulty: easy, but hands get sticky",
     place: {
       label: "Mercado Central, Belo Horizonte",
       note: "the downtown market, founded in 1929 and bought by its merchants in 1964: some 400 shops, about fifty of them cheese shops, and counters where pão de queijo comes hot, with a coffee",
@@ -563,24 +645,44 @@ export const recipePages: typeof fr = {
     steps: {
       scald: {
         title: "Scald the starch",
-        body: "Mix [[tapioca-starch|the tapioca starch]] and the salt in a large bowl. Bring the milk, water, and oil to a boil, then [[scald-starch|pour them over the starch all at once]]. Stir hard with a wooden spoon until all the starch is wet: the dough is lumpy, translucent in places.",
+        body: [
+          "Mix [[tapioca-starch|the tapioca starch]] and the salt in a large bowl.",
+          "Bring the milk, water, and oil to a boil.",
+          "[[scald-starch|Pour them over the starch all at once]].",
+          "Stir hard with a wooden spoon, ((until the dough is lumpy, translucent in places, with no dry starch left)).",
+        ],
       },
       cheese: {
         title: "The cheese",
-        body: "Let the dough cool for about 10 minutes: hot, it would cook the eggs and melt the cheese. Add [[comte|the Comté]] and the grated Parmesan, and mix well.",
+        body: [
+          "Let the dough cool for about 10 minutes: hot, it would cook the eggs and melt the cheese.",
+          "Add [[comte|the Comté]] and the grated Parmesan, and mix well.",
+        ],
         cook: { timer: { label: "10 min" } },
       },
       eggs: {
         title: "The eggs, one at a time",
-        body: "Add the eggs one at a time, kneading by hand after each: it’s easier than with a spoon, and easier still in a stand mixer, paddle on low. The dough is sticky — that’s normal. If it cracks instead of sticking, add one more egg.",
+        body: [
+          "Add the eggs one at a time, kneading by hand after each: easier than with a spoon.",
+          "Or work them in with a stand mixer, paddle on low: easier still.",
+          "The dough sticks — that’s normal; if it cracks instead of sticking, add one more egg.",
+        ],
       },
       shape: {
         title: "The balls",
-        body: "Preheat the oven to [[oven:180]]. If the dough is too sticky to roll, chill it for half an hour. With oiled hands, roll balls the size of a walnut and set them on a sheet lined with parchment, 2 cm apart: they puff.",
+        body: [
+          "Preheat the oven to [[oven:180]].",
+          "If the dough is too sticky to roll, chill it for half an hour.",
+          "With oiled hands, roll balls the size of a walnut.",
+          "Set them on a sheet lined with parchment, 2 cm apart: they puff.",
+        ],
       },
       bake: {
         title: "Into the oven",
-        body: "Bake for 15 to 20 minutes: the pães de queijo should be round and barely golden. Eat them within 5 minutes, without burning your tongue.",
+        body: [
+          "Bake for 15 to 20 minutes, ((until the pães de queijo are round and barely golden)).",
+          "Eat them within 5 minutes, without getting burned.",
+        ],
         cook: { timer: { label: "18 min" } },
       },
     },
@@ -591,11 +693,11 @@ export const recipePages: typeof fr = {
       "wooden-spoon": { name: "A wooden spoon" },
       grater: {
         name: "A grater",
-        fallback: "If you don’t have one, cheese already grated, as dry as you can find.",
+        fallback: "Failing that, cheese already grated, as dry as possible.",
       },
       "baking-sheet": {
         name: "A baking sheet",
-        fallback: "If you don’t have one, the oven’s drip pan, lined with parchment.",
+        fallback: "Failing that, the oven’s drip pan, lined with parchment.",
       },
     },
   },
@@ -637,15 +739,34 @@ export const recipePages: typeof fr = {
     steps: {
       filling: {
         title: "The filling",
-        body: "Mix [[cream-cheese|the cream cheese]] {{chives|with the snipped chives}}, then put it in the freezer for 30 minutes: cold and firm, it slips into the dough without spreading and doesn’t leak in the oven.",
+        body: [
+          "{{chives|Mix [[cream-cheese|the cream cheese]] with the snipped chives.}}",
+          "Put the filling in the freezer for 30 minutes: cold and firm, it doesn’t spread or leak in the oven.",
+        ],
         cook: { timer: { label: "30 min" } },
+      },
+      ready: {
+        title: "Before shaping",
+        body: [
+          "Preheat the oven to [[oven:180]].",
+          "If the dough is too sticky, chill it for half an hour.",
+        ],
       },
       shape: {
         title: "The filled balls",
-        body: "Preheat the oven to [[oven:180]]. If the dough is too sticky, chill it for half an hour. With oiled hands, take a piece of dough the size of a golf ball and flatten it into a little cup in your palm. Set a teaspoon of well-chilled filling in the middle, pinch the dough shut all around, leaving no gap, then roll the ball to smooth it. Set them on a sheet lined with parchment, 3 cm apart.",
+        body: [
+          "With oiled hands, flatten a piece of dough the size of a golf ball into a little cup in the palm.",
+          "Set a teaspoon of well-chilled filling in the middle.",
+          "Pinch the dough shut all around, leaving no gap.",
+          "Roll the ball to smooth it.",
+          "Set the balls on a sheet lined with parchment, 3 cm apart.",
+        ],
       },
       bake: {
-        body: "Bake for about 25 minutes, until nicely golden. Let them rest for 5 minutes before you bite in: the filling is scalding hot.",
+        body: [
+          "Bake for about 25 minutes, ((until nicely golden)).",
+          "Let them rest for 5 minutes before biting in: the filling is scalding hot.",
+        ],
         cook: { timer: { label: "25 min" } },
       },
     },
@@ -725,7 +846,10 @@ export const recipePages: typeof fr = {
           lime: { prep: "juiced" },
           "chili-flakes": {
             comment: "the gentler dose",
-            alternatives: { "chili-flakes": { label: "Hotter", comment: "the Lao dose" } },
+            alternatives: {
+              "chili-flakes": { label: "Hotter", comment: "the Lao dose" },
+              "espelette-pepper": { label: "Milder", comment: "fruity, barely hot" },
+            },
           },
           "birds-eye-chili": {
             prep: "whole, on the side",
@@ -787,17 +911,31 @@ export const recipePages: typeof fr = {
     steps: {
       rice: {
         title: "The sticky rice",
-        body: "The night before, cover the [[rice:sticky-rice|sticky rice]] with cold water and let it soak overnight, at least 4 hr. Drain it, spread it in the [[sticky-rice-steamer|sticky rice basket]] set over its pot of boiling water, cover and steam for 25 min, flipping the rice over in one block halfway through. Keep it in its basket, under a cloth.",
+        body: [
+          "The night before, cover the [[rice:sticky-rice|sticky rice]] with cold water and let it soak overnight, at least 4 hr.",
+          "Drain it and spread it in the [[sticky-rice-steamer|sticky rice basket]], set over its pot of boiling water.",
+          "Cover and steam for 25 min.",
+          "Halfway through, flip the rice over in one block.",
+          "Keep it in its basket, under a cloth.",
+        ],
         cook: { timer: { label: "25 min" } },
       },
       "khao-khua": {
         title: "The khao khua",
-        body: "[[dry-toast|Dry-toast]] the [[khao-khua:sticky-rice|raw sticky rice]] in the wok over medium heat, stirring constantly, 8 to 10 min: it should turn a hazelnut brown and smell like popcorn. Let it cool, then [[pound|pound it]] in the mortar to a coarse powder, like sand.",
+        body: [
+          "[[dry-toast|Dry-toast]] the [[khao-khua:sticky-rice|raw sticky rice]] in the wok over medium heat for 8 to 10 min, stirring constantly, ((until hazelnut brown and smelling of popcorn)).",
+          "Let it cool.",
+          "[[pound|Pound it]] in the mortar, ((until it turns to a coarse powder, like sand)).",
+        ],
         cook: { timer: { label: "10 min" } },
       },
       skin: {
         title: "The pork skin",
-        body: "Boil the [[pork-skin|pork skin]] in a pot of salted water for 30 min, until a knife goes through it without resistance. Drain it, let it cool, then cut it into thin strips.",
+        body: [
+          "Boil the [[pork-skin|pork skin]] in a pot of salted water for 30 min, ((until a knife goes through it without resistance)).",
+          "Drain it and let it cool.",
+          "Cut it into thin strips.",
+        ],
         cook: { timer: { label: "30 min" } },
       },
       liver: {
@@ -807,37 +945,63 @@ export const recipePages: typeof fr = {
       },
       garlic: {
         title: "The fried garlic",
-        body: "Fry the [[garlic:garlic|garlic]] in the [[neutral-oil|oil]] over low heat for 3 min, until pale gold and crisp. Drain it on paper towels.",
+        body: [
+          "Fry the [[garlic:garlic|garlic]] in the [[neutral-oil|oil]] over low heat for 3 min, ((until pale gold and crisp)).",
+          "Drain it on paper towels.",
+        ],
         cook: { timer: { label: "3 min" } },
       },
       chop: {
         title: "The chop",
-        body: "Cut the [[pork|pork]] into strips, then [[hand-chop|chop it with the cleaver]], every which way, into a coarse, airy mince — or ask your butcher to grind it coarse.",
+        body: [
+          "Cut the [[pork|pork]] into strips.",
+          "[[hand-chop|Chop it with the cleaver]], every which way, ((until it is a coarse, airy mince)).",
+          "Or have the butcher grind it coarse.",
+        ],
       },
       cook: {
         title: "The cooking",
-        body: "Put the mince in the dry wok with the [[meat:water|water]] over medium heat. Stir, breaking up the lumps with the spatula, 4 to 5 min, until the meat has lost its pink — no longer: it should stay tender. Off the heat, let it cool for 5 min.",
+        body: [
+          "Put the mince in the dry wok with the [[meat:water|water]] over medium heat.",
+          "Stir for 4 to 5 min, breaking up the lumps with the spatula, ((until the meat has lost its pink — no longer: it should stay tender)).",
+          "Off the heat, let it cool for 5 min.",
+        ],
         cook: { timer: { label: "5 min" } },
       },
       season: {
         title: "The seasoning",
-        body: "Add [[padaek|the padaek]]{{lime|, the lime juice}}, the [[chili-flakes|chile flakes]]{{msg|, the MSG}}{{pork-skin|, the strips of pork skin}}{{pork-liver|, the liver}}, and mix. Add the khao khua: it soaks up the juices. Taste — the laab should be salty, tart and smoky — and adjust with a splash [[padaek|of padaek]]. [[birds-eye-chili|Keep the fresh chiles whole: everyone can bite into them on the side.]]",
+        body: [
+          "Add [[padaek|the padaek]]{{lime|, the lime juice}}, the [[chili-flakes|chile flakes]]{{msg|, the MSG}}{{pork-skin|, the strips of pork skin}}{{pork-liver|, the liver}}, and mix.",
+          "Add the khao khua: it soaks up the juices.",
+          "Taste and adjust with a splash [[padaek|of padaek]], ((until the laab is salty, tart and smoky)).",
+          "[[birds-eye-chili|Keep the fresh chiles whole: everyone can bite into them on the side.]]",
+        ],
       },
       herbs: {
         title: "The herbs",
-        body: "At the last moment, add the [[herbs:shallot|shallot]], the [[scallion|scallions]], the [[cilantro|cilantro]] and the mint{{banana-flower|, then the drained banana blossom}}{{garlic|, and scatter over the fried garlic}}. Toss without crushing.",
+        body: [
+          "At the last moment, add the [[herbs:shallot|shallot]], the [[scallion|scallions]], the [[cilantro|cilantro]] and the mint.",
+          "{{banana-flower|Add the drained banana blossom.}}",
+          "{{garlic|Scatter over the fried garlic.}}",
+          "Toss without crushing.",
+        ],
       },
       serve: {
         title: "Serving",
-        body: "Serve the laab warm or at room temperature, with the sticky rice in its basket, the cabbage, the cucumber and [[yardlong-bean|the yardlong beans]]{{culantro|, and the [[culantro|culantro]] leaves}}. Take a pinch of rice, roll it into a ball in your palm and pinch up the laab with it; a cabbage leaf makes a spoon.",
+        body: [
+          "Serve the laab warm or at room temperature.",
+          "Set out alongside the sticky rice in its basket, the cabbage, the cucumber and [[yardlong-bean|the yardlong beans]]{{culantro|, and the [[culantro|culantro]] leaves}}.",
+          "At the table, take a pinch of rice and roll it into a ball in the palm of the hand.",
+          "Pinch up the laab with the ball; a cabbage leaf makes a spoon.",
+        ],
       },
     },
-    tip: "Toast the rice to a hazelnut brown, never paler: that’s what gives the laab its popcorn scent. Pounded coarse, it crunches between the teeth; make a jar ahead, it keeps for weeks somewhere dry.",
+    tip: "Toast the rice to a hazelnut brown, never paler: that’s what gives the laab its popcorn scent. Pounded coarse, it crunches between the teeth. It keeps for weeks somewhere dry, so toast a jar ahead.",
     equipment: {
       ...laabUtensils,
       cleaver: {
         name: "Cleaver or large knife",
-        fallback: "If you don’t have one, ask your butcher to grind the pork coarse.",
+        fallback: "Failing that, have the butcher grind the pork coarse.",
       },
     },
   },
@@ -875,8 +1039,8 @@ export const recipePages: typeof fr = {
                 comment: "Phia Sing’s dose",
                 rewrites: [
                   {
-                    from: "add the dried chile for the last 2 minutes",
-                    to: "add the dried chiles for the last 2 minutes",
+                    from: "Add the dried chile for the last 2 minutes.",
+                    to: "Add the dried chiles for the last 2 minutes.",
                   },
                 ],
               },
@@ -885,8 +1049,8 @@ export const recipePages: typeof fr = {
                 comment: "pounded without grilling",
                 rewrites: [
                   {
-                    from: "add the dried chile for the last 2 minutes",
-                    to: "the Espelette pepper goes straight into the mortar",
+                    from: "Add the dried chile for the last 2 minutes.",
+                    to: "The Espelette pepper goes straight into the mortar.",
                   },
                 ],
               },
@@ -916,26 +1080,54 @@ export const recipePages: typeof fr = {
     steps: {
       broth: {
         title: "The broth",
-        body: "Put the [[chicken-carcass|carcass]]{{chicken-giblets| and the giblets}} in a saucepan with the [[broth:water|water]], bring to a bare simmer and let it [[simmer|simmer]] for 20 min, [[skim|skimming]]. Keep the broth{{chicken-giblets|, and thinly slice the liver and gizzard}}.",
+        body: [
+          "Put the [[chicken-carcass|carcass]]{{chicken-giblets| and the giblets}} in a saucepan with the [[broth:water|water]].",
+          "Bring to a bare simmer, then let it [[simmer|simmer]] for 20 min, [[skim|skimming]].",
+          "Keep the broth.",
+          "{{chicken-giblets|Thinly slice the liver and gizzard.}}",
+        ],
         cook: { timer: { label: "20 min" } },
       },
       paste: {
         title: "The kheuang lap",
-        body: "In the very hot wok, without fat, [[dry-toast|dry-grill]] the [[galangal|galangal]], the [[paste:shallot|shallots]] and the [[paste:garlic|garlic]] in their skins and [[thai-eggplant|the eggplants]] for 10 min, turning them, until charred in spots and fragrant; [[dried-red-chili|add the dried chile for the last 2 minutes]]. Peel the shallot and garlic, then [[pound|pound]] everything in the mortar to a coarse paste.",
+        body: [
+          "Put the [[galangal|galangal]], the [[paste:shallot|shallots]] and the [[paste:garlic|garlic]] in their skins, and [[thai-eggplant|the eggplants]] in the very hot wok, without fat.",
+          "[[dry-toast|Dry-grill them]] for 10 min, turning them, ((until charred in spots and fragrant)).",
+          "[[dried-red-chili|Add the dried chile for the last 2 minutes.]]",
+          "Peel the shallots and garlic.",
+          "[[pound|Pound]] everything in the mortar, ((until it turns to a coarse paste)).",
+        ],
         cook: { timer: { label: "10 min" } },
       },
       chop: {
-        body: "Cut the [[chicken|chicken]] into strips, then [[hand-chop|chop it with the cleaver]], every which way, into a coarse, airy mince.",
+        body: [
+          "Cut the [[chicken|chicken]] into strips.",
+          "[[hand-chop|Chop it with the cleaver]], every which way, ((until it is a coarse, airy mince)).",
+        ],
       },
       cook: {
-        body: "Put the mince in the wok with 100 ml of broth over medium heat. Stir, breaking up the lumps, 4 to 5 min, until it turns white. Off the heat, let it cool for 5 min.",
+        body: [
+          "Put the mince in the wok with 100 ml of broth over medium heat.",
+          "Stir for 4 to 5 min, breaking up the lumps, ((until it turns white)).",
+          "Off the heat, let it cool for 5 min.",
+        ],
         cook: { timer: { label: "5 min" } },
       },
       season: {
-        body: "Add the kheuang lap, [[padaek|the padaek]]{{lime|, the lime juice}}{{msg|, the MSG}}{{chicken-giblets|, the sliced giblets}} and 4 tbsp of broth, and mix. Add the khao khua: it soaks up the juices. Taste and adjust with a splash [[padaek|of padaek]]. [[birds-eye-chili|Keep the fresh chiles whole: everyone can bite into them on the side.]]",
+        body: [
+          "Add the kheuang lap, [[padaek|the padaek]]{{lime|, the lime juice}}{{msg|, the MSG}}{{chicken-giblets|, the sliced giblets}} and 4 tbsp of broth, and mix.",
+          "Add the khao khua: it soaks up the juices.",
+          "Taste and adjust with a splash [[padaek|of padaek]].",
+          "[[birds-eye-chili|Keep the fresh chiles whole: everyone can bite into them on the side.]]",
+        ],
       },
       herbs: {
-        body: "At the last moment, add the [[herbs:shallot|shallot]], the [[scallion|scallions]], the [[cilantro|cilantro]], the mint and the [[makrut-lime-leaf|makrut lime]]{{banana-flower|, then the drained banana blossom}}{{garlic|, and scatter over the fried garlic}}. Toss without crushing.",
+        body: [
+          "At the last moment, add the [[herbs:shallot|shallot]], the [[scallion|scallions]], the [[cilantro|cilantro]], the mint and the [[makrut-lime-leaf|makrut lime]].",
+          "{{banana-flower|Add the drained banana blossom.}}",
+          "{{garlic|Scatter over the fried garlic.}}",
+          "Toss without crushing.",
+        ],
       },
     },
     changes: [
@@ -949,7 +1141,7 @@ export const recipePages: typeof fr = {
       ...laabUtensils,
       cleaver: {
         name: "Cleaver or large knife",
-        fallback: "If you don’t have one, ask your butcher to grind the chicken coarse.",
+        fallback: "Failing that, have the butcher grind the chicken coarse.",
       },
     },
   },
@@ -984,26 +1176,54 @@ export const recipePages: typeof fr = {
     steps: {
       "duck-skin": {
         title: "The skin",
-        body: "Remove the skin from the [[duck|duck breasts]] by sliding the knife between it and the meat, and keep the meat in the fridge. Cut the skin into 5 mm strips, put them in the cold wok over medium heat and let them render for 12 min, stirring now and then, until golden and crisp. Drain them on paper towels; keep 2 tbsp of fat in the wok.",
+        body: [
+          "Remove the skin from the [[duck|duck breasts]] by sliding the knife between it and the meat, then keep the meat in the fridge.",
+          "Cut the skin into 5 mm strips.",
+          "Put them in the cold wok over medium heat.",
+          "Let them render for 12 min, stirring now and then, ((until golden and crisp)).",
+          "Drain them on paper towels; keep 2 tbsp of fat in the wok.",
+        ],
         cook: { timer: { label: "12 min" } },
       },
       giblets: {
         title: "The giblets",
-        body: "Trim the [[duck-giblets|giblets]] — peel the tough lining off the gizzards — and slice them thinly, then [[blanch|blanch them]] for 3 min in a saucepan of salted boiling water and drain them.",
+        body: [
+          "Trim the [[duck-giblets|giblets]]: peel the tough lining off the gizzards.",
+          "Slice them thinly.",
+          "[[blanch|Blanch them]] for 3 min in a saucepan of salted boiling water, then drain them.",
+        ],
         cook: { timer: { label: "3 min" } },
       },
       chop: {
-        body: "Cut the meat of the [[duck|duck breasts]] into strips, then [[hand-chop|chop it with the cleaver]], every which way, into a coarse, airy mince.",
+        body: [
+          "Cut the meat of the [[duck|duck breasts]] into strips.",
+          "[[hand-chop|Chop it with the cleaver]], every which way, ((until it is a coarse, airy mince)).",
+        ],
       },
       cook: {
-        body: "Put the wok back over medium heat, with its fat, and cook the [[meat:garlic|garlic]] for 1 min, until pale gold. Add the mince and the [[meat:water|water]]; stir, breaking up the lumps, 3 to 4 min, until the meat has lost its red — no longer: it should stay tender. Off the heat, let it cool for 5 min.",
+        body: [
+          "Put the wok back over medium heat, with its fat, and cook the [[meat:garlic|garlic]] in it for 1 min, until pale gold.",
+          "Add the mince and the [[meat:water|water]].",
+          "Stir for 3 to 4 min, breaking up the lumps, ((until the meat has lost its red — no longer: it should stay tender)).",
+          "Off the heat, let it cool for 5 min.",
+        ],
         cook: { timer: { label: "5 min" } },
       },
       season: {
-        body: "Add [[padaek|the padaek]]{{lime|, the lime juice}}, the [[chili-flakes|chile flakes]]{{msg|, the MSG}}{{duck-giblets|, the giblets}}, and mix. Add the khao khua: it soaks up the juices. Taste — the laab should be salty, tart and smoky — and adjust with a splash [[padaek|of padaek]]. [[birds-eye-chili|Keep the fresh chiles whole: everyone can bite into them on the side.]]",
+        body: [
+          "Add [[padaek|the padaek]]{{lime|, the lime juice}}, the [[chili-flakes|chile flakes]]{{msg|, the MSG}}{{duck-giblets|, the giblets}}, and mix.",
+          "Add the khao khua: it soaks up the juices.",
+          "Taste and adjust with a splash [[padaek|of padaek]], ((until the laab is salty, tart and smoky)).",
+          "[[birds-eye-chili|Keep the fresh chiles whole: everyone can bite into them on the side.]]",
+        ],
       },
       herbs: {
-        body: "At the last moment, add the [[herbs:shallot|shallot]], the [[scallion|scallions]], the [[cilantro|cilantro]], the mint and the [[makrut-lime-leaf|makrut lime]]{{banana-flower|, then the drained banana blossom}}. Toss without crushing, and scatter over the crisp skin.",
+        body: [
+          "At the last moment, add the [[herbs:shallot|shallot]], the [[scallion|scallions]], the [[cilantro|cilantro]], the mint and the [[makrut-lime-leaf|makrut lime]].",
+          "{{banana-flower|Add the drained banana blossom.}}",
+          "Toss without crushing.",
+          "Scatter over the crisp skin.",
+        ],
       },
     },
     tip: "Put the skin into the wok while it’s still cold, over medium heat, never high: it has to render before it browns. Too hot, it browns outside and stays rubbery inside. Keep the rest of the fat in a jar: it will fry vegetables.",
@@ -1011,8 +1231,7 @@ export const recipePages: typeof fr = {
       ...laabUtensils,
       cleaver: {
         name: "Cleaver or large knife",
-        fallback:
-          "If you don’t have one, a food processor, in short pulses: a coarse mince, never a puree.",
+        fallback: "Failing that, a food processor, in short pulses: a coarse mince, never a puree.",
       },
     },
     changes: [
@@ -1114,32 +1333,61 @@ export const recipePages: typeof fr = {
     steps: {
       broth: {
         title: "The broth",
-        body: "Skin the fillets and keep the fillets in the fridge. Put the skin{{fish-bones|, the [[fish-bones|trimmings]]}}, the [[lemongrass|lemongrass]] and the [[makrut-lime-leaf|makrut lime leaves]] in a saucepan with the [[broth:water|water]], bring to a bare simmer and let it [[simmer|simmer]] for 15 min, [[skim|skimming]]. Strain the broth. Keep the skin and chop it: it goes into the laab.",
+        body: [
+          "Skin the fillets, then keep the fillets in the fridge.",
+          "Put the skin{{fish-bones|, the [[fish-bones|trimmings]]}}, the [[lemongrass|lemongrass]] and the [[makrut-lime-leaf|makrut lime leaves]] in a saucepan with the [[broth:water|water]].",
+          "Bring to a bare simmer, then let it [[simmer|simmer]] for 15 min, [[skim|skimming]].",
+          "Strain the broth.",
+          "Keep the skin and chop it: it goes into the laab.",
+        ],
         cook: { timer: { label: "15 min" } },
       },
       paste: {
         title: "The grilled paste",
-        body: "In the very hot wok, without fat, [[dry-toast|dry-grill]] the [[galangal|galangal]], the [[paste:shallot|shallots]] and the [[paste:garlic|garlic]] in their skins and [[thai-eggplant|the eggplants]] for 10 min, turning them, until their skins blacken and their flesh is tender. Peel the shallot and garlic, then [[pound|pound]] everything in the mortar, [[thai-eggplant|the eggplants]] skin and all, to a black paste.",
+        body: [
+          "Put the [[galangal|galangal]], the [[paste:shallot|shallots]] and the [[paste:garlic|garlic]] in their skins, and [[thai-eggplant|the eggplants]] in the very hot wok, without fat.",
+          "[[dry-toast|Dry-grill them]] for 10 min, turning them, ((until their skins blacken and their flesh is tender)).",
+          "Peel the shallots and garlic.",
+          "[[pound|Pound]] everything in the mortar, [[thai-eggplant|the eggplants]] skin and all, ((until it turns to a black paste)).",
+        ],
         cook: { timer: { label: "10 min" } },
       },
       chop: {
-        body: "Cut the [[tilapia|tilapia fillets]] into pieces, then [[hand-chop|chop them with the cleaver]], every which way, folding them over on themselves again and again, into a coarse, airy mince.",
+        body: [
+          "Cut the [[tilapia|tilapia fillets]] into pieces.",
+          "[[hand-chop|Chop them with the cleaver]], every which way, folding them over on themselves again and again, ((until they are a coarse, airy mince)).",
+        ],
       },
       cook: {
-        body: "Mix the chopped fish, the grilled paste, the chopped skin and 5 tbsp of broth. Spread the mixture in the dry wok over medium heat and stir, pressing it with the spatula, 5 to 6 min, until the fish is white and opaque all the way through: the laab should be dry, yet juicy. Off the heat, let it cool for 5 min.",
+        body: [
+          "Mix the chopped fish, the grilled paste, the chopped skin and 5 tbsp of broth.",
+          "Spread the mixture in the dry wok over medium heat.",
+          "Stir for 5 to 6 min, pressing it with the spatula, ((until the fish is white and opaque all the way through: the laab should be dry, yet juicy)).",
+          "Off the heat, let it cool for 5 min.",
+        ],
         cook: { timer: { label: "6 min" } },
       },
       season: {
-        body: "Add [[padaek|the padaek]]{{lime|, the lime juice}} and 4 tbsp of broth, then the khao khua: it soaks up the juices. Taste — the laab should be salty, smoky and toasty — and adjust with a splash [[padaek|of padaek]]. [[birds-eye-chili|Keep the fresh chiles whole: everyone can bite into them on the side.]]",
+        body: [
+          "Add [[padaek|the padaek]]{{lime|, the lime juice}} and 4 tbsp of broth.",
+          "Add the khao khua: it soaks up the juices.",
+          "Taste and adjust with a splash [[padaek|of padaek]], ((until the laab is salty, smoky and toasty)).",
+          "[[birds-eye-chili|Keep the fresh chiles whole: everyone can bite into them on the side.]]",
+        ],
       },
       herbs: {
-        body: "At the last moment, add the [[scallion|scallions]], the [[cilantro|cilantro]] and the mint{{vietnamese-coriander|, then the [[vietnamese-coriander|Vietnamese coriander]]}}{{garlic|, and scatter over the fried garlic}}. Toss without crushing.",
+        body: [
+          "At the last moment, add the [[scallion|scallions]], the [[cilantro|cilantro]] and the mint.",
+          "{{vietnamese-coriander|Add the [[vietnamese-coriander|Vietnamese coriander]].}}",
+          "{{garlic|Scatter over the fried garlic.}}",
+          "Toss without crushing.",
+        ],
       },
     },
     tip: "Chop the fish with the cleaver, folding it over on itself again and again: a coarse, airy mince that the wok cooks in a few minutes. Cook it until it is white at the center, with nothing translucent left.",
     equipment: {
       ...laabUtensils,
-      cleaver: { name: "Cleaver", fallback: "If you don’t have one, a large, very sharp knife." },
+      cleaver: { name: "Cleaver", fallback: "Failing that, a large, very sharp knife." },
     },
     changes: [
       "Freshwater fish chopped by hand, coarse and airy, in place of the pork",
@@ -1185,22 +1433,46 @@ export const recipePages: typeof fr = {
     steps: {
       fry: {
         title: "The fried tofu",
-        body: "Drain the [[tofu|tofu]], pat it very dry in a clean kitchen towel, then cut it into 3 cm cubes. Heat the [[neutral-oil|oil]] in the wok over medium-high heat. Fry the cubes in two batches, 4 to 5 min each, turning them, until golden all over. Drain them on paper towels and let them cool. Keep the oil in the wok.",
+        body: [
+          "Drain the [[tofu|tofu]] and pat it very dry in a clean kitchen towel.",
+          "Cut it into 3 cm cubes.",
+          "Heat the [[neutral-oil|oil]] in the wok over medium-high heat.",
+          "Fry the cubes in it in two batches, 4 to 5 min each, turning them, ((until golden all over)).",
+          "Drain them on paper towels and let them cool; keep the oil in the wok.",
+        ],
         cook: { timer: { label: "5 min" } },
       },
       chop: {
-        body: "On the board, [[hand-chop|chop the tofu cubes with the cleaver]], every which way, into a coarse, airy mince, its grains the size of a lentil — never a puree. Put it in a bowl.",
+        body: [
+          "On the board, [[hand-chop|chop the tofu cubes with the cleaver]], every which way, ((until it is a coarse, airy mince with grains the size of a lentil — never a puree)).",
+          "Put it in a bowl.",
+        ],
       },
       juice: {
         title: "The pan juice",
-        body: "Leave only 2 tbsp of the tofu’s oil in the wok, over medium heat{{garlic|, and cook the [[garlic:garlic|garlic]] in it for 1 min, just pale gold}}. Pour in the [[meat:water|water]] and 1 tbsp of soy sauce, let it simmer for 1 min, then take it off the heat.",
+        body: [
+          "Leave only 2 tbsp of the tofu’s oil in the wok, over medium heat.",
+          "{{garlic|Cook the [[garlic:garlic|garlic]] in it for 1 min, just pale gold.}}",
+          "Pour in the [[meat:water|water]] and 1 tbsp of soy sauce.",
+          "Let it simmer for 1 min, then take it off the heat.",
+        ],
         cook: { timer: { label: "2 min" } },
       },
       season: {
-        body: "Add to the chopped tofu 2 tbsp of soy sauce{{lime|, the lime juice}}, the [[chili-flakes|chile flakes]]{{msg|, the MSG}}, then the pan juice{{garlic| and its garlic}}, a little at a time: the tofu should be moist, not swimming. Add the khao khua and mix by hand: it soaks up the juices. Taste — the laab should be salty, tart and toasty — and adjust with a splash of soy sauce. [[birds-eye-chili|Keep the fresh chiles whole: everyone can bite into them on the side.]]",
+        body: [
+          "Add to the chopped tofu 2 tbsp of soy sauce{{lime|, the lime juice}}, the [[chili-flakes|chile flakes]]{{msg|, the MSG}}.",
+          "Pour in the pan juice{{garlic| and its garlic}} a little at a time, ((until the tofu is moist, not swimming)).",
+          "Add the khao khua and mix by hand: it soaks up the juices.",
+          "Taste and adjust with a splash of soy sauce, ((until the laab is salty, tart and toasty)).",
+          "[[birds-eye-chili|Keep the fresh chiles whole: everyone can bite into them on the side.]]",
+        ],
       },
       herbs: {
-        body: "At the last moment, add the [[herbs:shallot|shallot]], the [[scallion|scallions]], the [[cilantro|cilantro]] and the mint{{banana-flower|, then the drained banana blossom}}. Toss without crushing.",
+        body: [
+          "At the last moment, add the [[herbs:shallot|shallot]], the [[scallion|scallions]], the [[cilantro|cilantro]] and the mint.",
+          "{{banana-flower|Add the drained banana blossom.}}",
+          "Toss without crushing.",
+        ],
       },
     },
     tip: "Dry the tofu well before frying it: it browns without spattering, and its crust stays crisp once chopped. Chop it coarse and airy, never to a puree: that grain is what makes it a laab.",
@@ -1208,7 +1480,7 @@ export const recipePages: typeof fr = {
       steamer: laabUtensils.steamer,
       krok: laabUtensils.krok,
       wok: laabUtensils.wok,
-      cleaver: { name: "Cleaver", fallback: "If you don’t have one, a large knife." },
+      cleaver: { name: "Cleaver", fallback: "Failing that, a large knife." },
     },
     changes: [
       "Firm tofu, fried until golden then chopped by hand, in place of the pork",
@@ -1257,7 +1529,11 @@ export const recipePages: typeof fr = {
     steps: {
       tripe: {
         title: "The tripe",
-        body: "Drop the [[beef-tripe|tripe]] into a saucepan of salted boiling water for 5 min. Drain it, let it cool, then cut it into thin strips.",
+        body: [
+          "Drop the [[beef-tripe|tripe]] into a saucepan of salted boiling water for 5 min.",
+          "Drain it and let it cool.",
+          "Cut it into thin strips.",
+        ],
         cook: { timer: { label: "5 min" } },
       },
       liver: {
@@ -1265,25 +1541,43 @@ export const recipePages: typeof fr = {
         cook: { timer: { label: "1 min" } },
       },
       chop: {
-        body: "Cut the [[beef|beef]] into strips, then [[hand-chop|chop it with the cleaver]], every which way, into a coarse, airy mince. Keep it in the fridge until the last moment.",
+        body: [
+          "Cut the [[beef|beef]] into strips.",
+          "[[hand-chop|Chop it with the cleaver]], every which way, ((until it is a coarse, airy mince)).",
+          "Keep it in the fridge until the last moment.",
+        ],
       },
       cook: {
-        body: "Put the mince in the dry wok with the [[meat:water|water]] over medium heat. Stir, breaking up the lumps with the spatula, 4 to 5 min, until the meat has lost its red — no longer: it should stay tender. Off the heat, let it cool for 5 min.",
+        body: [
+          "Put the mince in the dry wok with the [[meat:water|water]] over medium heat.",
+          "Stir for 4 to 5 min, breaking up the lumps with the spatula, ((until the meat has lost its red — no longer: it should stay tender)).",
+          "Off the heat, let it cool for 5 min.",
+        ],
         cook: { timer: { label: "5 min" } },
       },
       season: {
-        body: "Put the mince in a bowl and add [[padaek|the padaek]]{{lime|, the lime juice}}, the [[chili-flakes|chile flakes]]{{msg|, the MSG}}{{beef-tripe|, the strips of tripe}}{{beef-liver|, the liver}}, and mix. Add the khao khua: it soaks up the juices. Taste — the laab should be salty, tart and smoky — and adjust with a splash [[padaek|of padaek]]{{lime| or of lime juice}}. [[birds-eye-chili|Keep the fresh chiles whole: everyone can bite into them on the side.]]",
+        body: [
+          "Put the mince in a bowl and add [[padaek|the padaek]]{{lime|, the lime juice}}, the [[chili-flakes|chile flakes]]{{msg|, the MSG}}{{beef-tripe|, the strips of tripe}}{{beef-liver|, the liver}}, and mix.",
+          "Add the khao khua: it soaks up the juices.",
+          "Taste and adjust with a splash [[padaek|of padaek]]{{lime| or of lime juice}}, ((until the laab is salty, tart and smoky)).",
+          "[[birds-eye-chili|Keep the fresh chiles whole: everyone can bite into them on the side.]]",
+        ],
       },
       serve: {
-        body: "Serve the laab right away{{water|, warm or at room temperature}}, with the sticky rice in its basket, the cabbage, the cucumber and [[yardlong-bean|the yardlong beans]]{{culantro|, and the [[culantro|culantro]] leaves}}. Take a pinch of rice, roll it into a ball in your palm and pinch up the laab with it; a cabbage leaf makes a spoon.",
+        body: [
+          "Serve the laab right away{{water|, warm or at room temperature}}.",
+          "Set out alongside the sticky rice in its basket, the cabbage, the cucumber and [[yardlong-bean|the yardlong beans]]{{culantro|, and the [[culantro|culantro]] leaves}}.",
+          "At the table, take a pinch of rice and roll it into a ball in the palm of the hand.",
+          "Pinch up the laab with the ball; a cabbage leaf makes a spoon.",
+        ],
       },
     },
-    tip: "Raw, use tenderloin, very fresh, from a butcher; cooked, a sirloin steak will do. Never a fatty cut: chop it yourself by hand — that’s what keeps the laab airy.",
+    tip: "Raw, use tenderloin, very fresh, from a butcher; cooked, a sirloin steak will do, never a fatty cut. Ideally, chop it by hand at home: that’s what keeps the laab airy.",
     equipment: {
       ...laabUtensils,
       cleaver: {
         name: "Cleaver or large knife",
-        fallback: "If you don’t have one, ask your butcher to grind the beef coarse.",
+        fallback: "Failing that, have the butcher grind the beef coarse.",
       },
     },
     changes: [

@@ -394,17 +394,17 @@ describe("the accessible display", () => {
 describe("a recipe", () => {
   it("follows the alternative picked into its steps, and the device keeps it", async () => {
     const { page, problems } = await open("/fr/recettes/laab-moo");
-    expect(await main(page)).toContain("rectifie d'un trait de padaek.");
+    expect(await main(page)).toContain("rectifier d'un trait de padaek");
     await page
       .getByRole("button", { name: /^Sans poisson :/ })
       .first()
       .click();
-    await expect.poll(() => main(page)).toContain("Ajoute la sauce soja claire");
-    expect(await main(page)).not.toContain("rectifie d'un trait de padaek");
+    await expect.poll(() => main(page)).toContain("Ajouter la sauce soja claire");
+    expect(await main(page)).not.toContain("rectifier d'un trait de padaek");
     expect((await journal(page)).choices["laab-moo"]).toBeDefined();
     await page.reload({ waitUntil: "networkidle" });
     await settled(page);
-    await expect.poll(() => main(page)).toContain("Ajoute la sauce soja claire");
+    await expect.poll(() => main(page)).toContain("Ajouter la sauce soja claire");
     expect(problems).toEqual([]);
     await page.context().close();
   });
@@ -442,7 +442,7 @@ describe("a recipe", () => {
     // The dish's name is the same in both languages: the page's language says it has changed.
     await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe("en");
     expect(await page.title()).toBe("Laab moo · Atlas Gourmand");
-    await expect.poll(() => main(page)).toContain("adjust with a splash of soy sauce.");
+    await expect.poll(() => main(page)).toContain("adjust with a splash of soy sauce, until");
     // Once the prompt has left (a fifth of a second), in the page's language.
     await expect.poll(() => main(page)).toContain("tasted on March 8, 2026");
     expect(problems).toEqual([]);
@@ -558,7 +558,7 @@ describe("the cooking mode", () => {
     expect(await page.title()).toBe("Laab moo · Atlas Gourmand");
     expect(await page.getByRole("navigation", { name: "Menu principal" }).count()).toBe(1);
     await expect.poll(() => servings(page)).toBe("5");
-    expect(await main(page)).toContain("Ajoute la sauce soja claire");
+    expect(await main(page)).toContain("Ajouter la sauce soja claire");
     expect(problems).toEqual([]);
     expect(violations).toEqual([]);
     await page.context().close();

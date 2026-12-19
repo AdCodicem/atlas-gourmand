@@ -1,0 +1,61 @@
+/* A step's text — its actions, one a line, and their cues. Shared by the recipe's page and the
+   cooking mode, whose type sizes it inherits. */
+
+.lines {
+  display: grid;
+  gap: 0.4em;
+  /* Off the title — and, on a route, off its milestone (`--route-mark-clear`). */
+  margin: var(--route-mark-clear, 0.45em) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.lines > li {
+  position: relative;
+  padding-left: var(--route-mark-indent, 1em);
+}
+/* Each action is a dot on the step's dotted line, where the route publishes it
+   (`--route-mark-x`); without a route (the cooking mode on a phone), a dot in the margin. The
+   dot sits on the action's first line, a ring of paper breaking the dashes around it. */
+.lines > li::before {
+  content: "";
+  position: absolute;
+  left: var(--route-mark-x, 0.3em);
+  top: 0.5lh;
+  box-sizing: content-box;
+  width: var(--step-dot, 6px);
+  height: var(--step-dot, 6px);
+  border: var(--step-dot-ring, 3px) solid var(--step-dot-paper, var(--surface-page));
+  border-radius: 50%;
+  background: var(--step-dot-ink, var(--border-ink));
+  background-clip: padding-box;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+
+/* On the last step, the route's line comes down to the actions and ends on the last dot: a strip
+   of paper hides what runs below it (`--route-mark-tail`, set by the route on its last step) —
+   down to the li's foot, or further when the route says how far (`--route-mark-tail-reach`). */
+.lines > li:last-child::after {
+  content: "";
+  display: var(--route-mark-tail, none);
+  position: absolute;
+  left: var(--route-mark-x, 0.3em);
+  top: 0.5lh;
+  bottom: var(--route-mark-tail-reach, -2px);
+  width: 6px;
+  background: var(--step-dot-paper, var(--surface-page));
+  transform: translateX(-50%);
+}
+
+/* A cue keeps the sentence's ink: only the eye and the italics set it apart. */
+.cue {
+  font-style: italic;
+}
+.cueLead {
+  white-space: nowrap;
+}
+.cueSign {
+  display: inline-block;
+  margin-right: 0.2em;
+  vertical-align: -0.18em;
+}

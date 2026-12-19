@@ -94,7 +94,7 @@ describe("recipeJsonLd", () => {
     cookMinutes: 360,
     servings: 4,
     ingredients: ["1,5 kg os à moelle"],
-    steps: [{ name: "Le bouillon", text: "Blanchis les os." }, { text: "Sers." }],
+    steps: [{ name: "Le bouillon", text: "Blanchir les os." }, { text: "Servir." }],
     cuisine: "vietnamienne",
     keywords: ["soupe", "bœuf"],
     diets: ["GlutenFreeDiet"],
@@ -112,8 +112,8 @@ describe("recipeJsonLd", () => {
       keywords: "soupe, bœuf",
       suitableForDiet: ["https://schema.org/GlutenFreeDiet"],
       recipeInstructions: [
-        { "@type": "HowToStep", name: "Le bouillon", text: "Blanchis les os." },
-        { "@type": "HowToStep", text: "Sers." },
+        { "@type": "HowToStep", name: "Le bouillon", text: "Blanchir les os." },
+        { "@type": "HowToStep", text: "Servir." },
       ],
     });
   });

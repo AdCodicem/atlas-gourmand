@@ -235,7 +235,7 @@ export interface EquipmentItem {
   ref?: string;
   /** French name as the recipe writes it */
   name: string;
-  /** « Si tu n'en as pas » — one line */
+  /** « À défaut » — one line, starting on the infinitive */
   fallback?: string;
 }
 

@@ -24,21 +24,21 @@ export const utensilSheets = {
     materials:
       "Le huad est en bambou tressé serré. Le mo nueng est une marmite en aluminium, dont le col reçoit la pointe du cône.",
     steps: [
-      "Fais tremper le riz gluant une nuit, quatre heures au minimum.",
-      "Verse 5 cm d'eau dans la marmite et porte à gros bouillons. L'eau ne doit jamais toucher le riz.",
-      "Égoutte le riz dans le panier mouillé, couvre-le d'un linge et laisse cuire 15 minutes.",
-      "Retourne le bloc de riz d'un coup de poignet dans le panier, puis compte encore 5 à 10 minutes.",
-      "Étale-le sur un plateau en bois, évente-le pour chasser la vapeur, puis range-le dans le tip khao.",
+      "Faire tremper le riz gluant une nuit, quatre heures au minimum.",
+      "Verser 5 cm d'eau dans la marmite et porter à gros bouillons. L'eau ne doit jamais toucher le riz.",
+      "Égoutter le riz dans le panier mouillé, le couvrir d'un linge et laisser cuire 15 minutes.",
+      "Retourner le bloc de riz d'un coup de poignet dans le panier, puis compter encore 5 à 10 minutes.",
+      "L'étaler sur un plateau en bois, l'éventer pour chasser la vapeur, puis le ranger dans le tip khao.",
     ],
     care: {
       before:
-        "Fais tremper un panier neuf plusieurs heures, une nuit si possible, pour lui ôter son goût de bambou. Mouille-le avant chaque cuisson.",
-      after: "Gratte le riz collé, puis rince à l'eau claire, sans savon.",
+        "Faire tremper un panier neuf plusieurs heures, une nuit si possible, pour lui ôter son goût de bambou. Le mouiller avant chaque cuisson.",
+      after: "Gratter le riz collé, puis rincer à l'eau claire, sans savon.",
       store:
-        "Laisse-le sécher complètement, au soleil si possible, avant de le ranger au sec. Humide, il moisit.",
+        "Le laisser sécher complètement, au soleil si possible, avant de le ranger au sec. Humide, il moisit.",
     },
     fallback:
-      "Si tu n'en as pas, prends un panier vapeur ou une passoire fine tapissée d'un linge humide, sur une casserole couverte. Retourne le riz à mi-cuisson de la même façon.",
+      "Prendre un panier vapeur ou une passoire fine tapissée d'un linge humide, sur une casserole couverte. Retourner le riz à mi-cuisson de la même façon.",
     record: {
       materials: "bambou tressé, aluminium",
     },
@@ -52,7 +52,7 @@ export const utensilSheets = {
         {
           product: "Huad seul, bambou tressé, 28 cm",
           details: "Retrait en boutique ou livraison sous 24 h",
-          note: "prends-en deux, ils s'usent",
+          note: "en prendre deux, ils s'usent",
         },
         { product: "Tip khao, panier de service à couvercle", details: "Expédié sous 48 h" },
       ],
@@ -85,23 +85,22 @@ export const utensilSheets = {
       "Le molcajete vient de Mésoamérique, où les Aztèques et les Mayas s'en servaient déjà. Son nom vient du nahuatl molcaxitl, le bol à sauce. Le vrai est taillé dans un seul bloc de basalte poreux, pilon compris. On y prépare toujours salsas et guacamole, et sa pierre garde si bien la chaleur qu'on y sert des plats brûlants.",
     areas: { origin: { label: "Origine : Mésoamérique, du centre du Mexique au Guatemala" } },
     materials:
-      "Basalte vésiculé, taillé d'un seul bloc. Méfie-toi des imitations en béton mêlé de grains volcaniques.",
+      "Basalte vésiculé, taillé d'un seul bloc. Se méfier des imitations en béton mêlé de grains volcaniques.",
     steps: [
-      "Pose le molcajete sur un torchon plié, il ne glissera pas.",
-      "Écrase d'abord l'ail avec le gros sel, en roulant le tejolote contre les parois.",
-      "Ajoute les piments grillés, puis les tomates, une poignée à la fois.",
-      "Broie en cercles, sans taper : tu veux une sauce grenue, pas une purée.",
-      "Sers dans le molcajete, il garde la sauce à bonne température.",
+      "Poser le molcajete sur un torchon plié : il ne glissera pas.",
+      "Écraser d'abord l'ail avec le gros sel, en roulant le tejolote contre les parois.",
+      "Ajouter les piments grillés, puis les tomates, une poignée à la fois.",
+      "Broyer en cercles, sans taper, pour une sauce grenue, pas une purée.",
+      "Servir dans le molcajete : il garde la sauce à bonne température.",
     ],
     care: {
       before:
-        "Culotte-le avant le premier usage : broie du riz blanc cru, rince, et recommence jusqu'à ce que le riz ne grisaille plus. Finis par une pâte d'ail.",
+        "Le culotter avant le premier usage : broyer du riz blanc cru, rincer, et recommencer jusqu'à ce que le riz ne grisaille plus. Finir par une pâte d'ail.",
       after:
-        "Rince à l'eau chaude avec une brosse dure, sans savon de préférence : la pierre poreuse garde les odeurs.",
-      store: "Laisse-le sécher à l'air libre avant de le ranger.",
+        "Rincer à l'eau chaude avec une brosse dure, sans savon de préférence : la pierre poreuse garde les odeurs.",
+      store: "Le laisser sécher à l'air libre avant de le ranger.",
     },
-    fallback:
-      "Si tu n'en as pas, prends un mortier en granit, ou un mixeur par à-coups. La sauce sera plus lisse.",
+    fallback: "Prendre un mortier en granit, ou un mixeur par à-coups. La sauce sera plus lisse.",
     record: {
       materials: "basalte noir taillé d'un bloc",
     },
@@ -110,7 +109,7 @@ export const utensilSheets = {
     },
     buy: {
       where:
-        "Épiceries mexicaines et boutiques d'ustensiles. Vérifie que la pierre est taillée d'un seul bloc.",
+        "Épiceries mexicaines et boutiques d'ustensiles. Vérifier que la pierre est taillée d'un seul bloc.",
       offers: [
         {
           product: "Molcajete en basalte, Ø 20 cm, avec tejolote",
@@ -146,21 +145,21 @@ export const utensilSheets = {
     materials:
       "Terre cuite, brute ou vernissée. Un tajine de cuisson est épais et sobre ; les tajines peints sont souvent faits pour servir.",
     steps: [
-      "Huile le fond et tapisse-le d'oignons émincés : ils protègent la viande.",
-      "Pose la viande et les épices, avec un fond d'eau seulement.",
-      "Mets le tajine sur un diffuseur, à feu doux, et ferme le couvercle.",
-      "Laisse mijoter sans soulever le couvercle trop souvent : la vapeur fait le travail.",
-      "Sers dans le tajine, à même la table.",
+      "Huiler le fond et le tapisser d'oignons émincés : ils protègent la viande.",
+      "Poser la viande et les épices, avec un fond d'eau seulement.",
+      "Mettre le tajine sur un diffuseur, à feu doux, et fermer le couvercle.",
+      "Laisser mijoter sans soulever le couvercle trop souvent : la vapeur fait le travail.",
+      "Servir dans le tajine, à même la table.",
     ],
     care: {
       before:
-        "Culotte un tajine neuf : trempe-le au moins une heure, frotte l'intérieur d'huile d'olive, passe-le au four doux et laisse-le refroidir dedans.",
+        "Culotter un tajine neuf : le tremper au moins une heure, frotter l'intérieur d'huile d'olive, le passer au four doux et l'y laisser refroidir.",
       after:
-        "Lave à l'eau chaude, sans détergent fort. Jamais d'eau froide sur un tajine chaud, ni de tajine froid sur un feu vif.",
-      store: "Laisse-le sécher complètement avant de le ranger, couvercle posé.",
+        "Laver à l'eau chaude, sans détergent fort. Jamais d'eau froide sur un tajine chaud, ni de tajine froid sur un feu vif.",
+      store: "Le laisser sécher complètement avant de le ranger, couvercle posé.",
     },
     fallback:
-      "Si tu n'en as pas, prends une cocotte en fonte à couvercle lourd, à feu très doux. Mets moins d'eau que d'habitude.",
+      "Prendre une cocotte en fonte à couvercle lourd, à feu très doux. Mettre moins d'eau que d'habitude.",
     record: {
       materials: "terre cuite vernissée",
     },
@@ -169,7 +168,7 @@ export const utensilSheets = {
     },
     buy: {
       where:
-        "Épiceries orientales et magasins d'ustensiles. Pour cuire, choisis un tajine de cuisson, pas un tajine décoratif.",
+        "Épiceries orientales et magasins d'ustensiles. Pour cuire, choisir un tajine de cuisson, pas un tajine décoratif.",
       offers: [
         {
           product: "Tajine de cuisson en terre cuite, Ø 30 cm",
@@ -207,20 +206,20 @@ export const utensilSheets = {
     materials:
       "Terre cuite brute, cuite une seule fois à température modérée, donc fragile. Pilon en bois dur.",
     steps: [
-      "Pile d'abord l'ail et les piments.",
-      "Ajoute les haricots kilomètre et les tomates, écrase-les à peine.",
-      "Verse la papaye râpée, le citron vert, le sucre de palme et la sauce de poisson.",
-      "Frappe d'une main et retourne de l'autre avec une cuillère, au rythme du pilon.",
-      "Goûte et rectifie : acide, salé, sucré, piquant.",
+      "Piler d'abord l'ail et les piments.",
+      "Ajouter les haricots kilomètre et les tomates, les écraser à peine.",
+      "Verser la papaye râpée, le citron vert, le sucre de palme et la sauce de poisson.",
+      "Frapper d'une main et retourner de l'autre avec une cuillère, au rythme du pilon.",
+      "Goûter et rectifier : acide, salé, sucré, piquant.",
     ],
     care: {
-      before: "Rince-le à l'eau tiède avant le premier usage.",
-      after: "Rince à l'eau tiède, sans savon : la terre poreuse en prendrait l'odeur.",
+      before: "Le rincer à l'eau tiède avant le premier usage.",
+      after: "Rincer à l'eau tiède, sans savon : la terre poreuse en prendrait l'odeur.",
       store:
-        "Laisse sécher complètement, pilon compris, sinon le bois moisit. Évite les chocs, la terre se fend vite.",
+        "Laisser sécher complètement, pilon compris, sinon le bois moisit. Éviter les chocs, la terre se fend vite.",
     },
     fallback:
-      "Si tu n'en as pas, prends un saladier solide et le bout d'un rouleau à pâtisserie. Frappe doucement : tu veux meurtrir, pas broyer.",
+      "Prendre un saladier solide et le bout d'un rouleau à pâtisserie. Frapper doucement : meurtrir, pas broyer.",
     record: {
       materials: "terre cuite brute, pilon en bois",
     },
@@ -229,7 +228,7 @@ export const utensilSheets = {
     },
     buy: {
       where:
-        "Épiceries asiatiques bien fournies et boutiques d'ustensiles. Le transport est risqué : vérifie l'emballage.",
+        "Épiceries asiatiques bien fournies et boutiques d'ustensiles. Le transport est risqué : vérifier l'emballage.",
       offers: [
         {
           product: "Krok en terre cuite et pilon en bois, Ø 25 cm",
@@ -268,20 +267,20 @@ export const utensilSheets = {
     materials:
       "Aluminium ou inox aujourd'hui, terre cuite autrefois. Deux pièces : la marmite et le panier percé qui s'y emboîte.",
     steps: [
-      "Mouille la semoule d'eau salée, roule-la entre tes paumes, puis huile-la.",
-      "Lute la jointure entre marmite et panier avec une bande de tissu enduite de pâte, pour que la vapeur ne fuie pas.",
-      "Verse la semoule dans le panier sans tasser, sur le bouillon frémissant. Compte 15 à 20 minutes une fois que la vapeur la traverse.",
-      "Renverse-la dans un grand plat, arrose-la d'eau et égrène-la du bout des doigts.",
-      "Recommence deux fois. Au dernier passage, ajoute le beurre.",
+      "Mouiller la semoule d'eau salée, la rouler entre les paumes, puis l'huiler.",
+      "Luter la jointure entre marmite et panier avec une bande de tissu enduite de pâte, pour que la vapeur ne fuie pas.",
+      "Verser la semoule dans le panier sans tasser, sur le bouillon frémissant. Compter 15 à 20 minutes une fois que la vapeur la traverse.",
+      "La renverser dans un grand plat, l'arroser d'eau et l'égrener du bout des doigts.",
+      "Recommencer deux fois. Au dernier passage, ajouter le beurre.",
     ],
     care: {
-      before: "Lave un couscoussier neuf à l'eau chaude savonneuse et rince bien.",
+      before: "Laver un couscoussier neuf à l'eau chaude savonneuse et bien rincer.",
       after:
-        "Débouche les trous du panier avec une brosse. Pas de tampon métallique sur l'aluminium.",
-      store: "Range-le bien sec, le panier dans la marmite.",
+        "Déboucher les trous du panier avec une brosse. Pas de tampon métallique sur l'aluminium.",
+      store: "Le ranger bien sec, le panier dans la marmite.",
     },
     fallback:
-      "Si tu n'en as pas, pose une passoire métallique sur un faitout et lute la jointure d'un torchon humide. La semoule ne doit jamais toucher le bouillon.",
+      "Poser une passoire métallique sur un faitout et luter la jointure d'un torchon humide. La semoule ne doit jamais toucher le bouillon.",
     record: {
       materials: "cuivre étamé",
     },
@@ -322,19 +321,19 @@ export const utensilSheets = {
     materials:
       "Un panier profond en grillage d'inox, d'environ 14 cm de diamètre. Un long manche en bois ou en bambou, qui ne chauffe pas, souvent terminé par un crochet.",
     steps: [
-      "Garde une petite casserole d'eau à gros bouillons, à part du bouillon.",
-      "Mets une seule portion de bánh phở dans le panier : l'eau doit circuler.",
-      "Plonge le panier, secoue-le, ressors-le : une ou deux secondes suffisent pour des nouilles fraîches.",
-      "Égoutte d'un coup sec et renverse les nouilles dans un bol chaud.",
-      "Pose la viande et verse le bouillon brûlant par-dessus.",
+      "Garder une petite casserole d'eau à gros bouillons, à part du bouillon.",
+      "Mettre une seule portion de bánh phở dans le panier : l'eau doit circuler.",
+      "Plonger le panier, le secouer, le ressortir : une ou deux secondes suffisent pour des nouilles fraîches.",
+      "Égoutter d'un coup sec et renverser les nouilles dans un bol chaud.",
+      "Poser la viande et verser le bouillon brûlant par-dessus.",
     ],
     care: {
-      before: "Lave-le à l'eau chaude savonneuse avant le premier usage et rince bien.",
-      after: "Brosse le grillage à l'eau chaude tout de suite, avant que l'amidon ne sèche.",
-      store: "Suspends-le par son crochet, manche bien sec.",
+      before: "Le laver à l'eau chaude savonneuse avant le premier usage et bien rincer.",
+      after: "Brosser le grillage à l'eau chaude tout de suite, avant que l'amidon ne sèche.",
+      store: "Le suspendre par son crochet, manche bien sec.",
     },
     fallback:
-      "Si tu n'en as pas, une petite passoire à manche ou une large écumoire font l'affaire. Plonge et ressors aussitôt, sans laisser les nouilles dans l'eau.",
+      "Une petite passoire à manche ou une large écumoire font l'affaire. Plonger et ressortir aussitôt, sans laisser les nouilles dans l'eau.",
     record: {
       materials: "grillage d'inox, manche en bambou",
     },

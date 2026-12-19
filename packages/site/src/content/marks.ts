@@ -9,6 +9,24 @@
 export const MARK = /\[\[([a-z0-9-]+)\|([^\]]+)\]\]/g;
 
 /**
+ * « ((jusqu'à…)) » — a cue in a step's line: what the cook watches for to know the action is done,
+ * written in the action's own sentence. The page draws it after an eye, in italics; read as words
+ * elsewhere. One capture: `split` keeps the cue's words at the odd indexes.
+ */
+export const CUE = /\(\(([^()]+)\)\)/g;
+
+/**
+ * A step's lines — one action each, a line break between them (`dressRecipePages` joins a step
+ * written as a list). A line an optional took whole with it (« {{ref|…}} ») is gone, not empty.
+ */
+export function stepLines(body: string): string[] {
+  return body
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
+/**
  * « [[oven:180]] » — an oven temperature in a step, in °C as the journal writes it (a conventional
  * oven): the page writes it for the reader's oven, 20 °C lower for a fan oven (`FAN_OFFSET_C`).
  */
@@ -31,5 +49,7 @@ export function ovenWords(text: string, say: OvenWords = asWritten): string {
  * absent: the recipe as written).
  */
 export function plain(text: string, say?: OvenWords): string {
-  return ovenWords(text, say).replace(MARK, (_whole, _ref, words: string) => words);
+  return ovenWords(text, say)
+    .replace(MARK, (_whole, _ref, words: string) => words)
+    .replace(CUE, (_whole, words: string) => words);
 }

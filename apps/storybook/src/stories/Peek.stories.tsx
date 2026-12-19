@@ -14,7 +14,7 @@ const NGO_GAI: PeekSheet = {
   lede: "La coriandre longue. Une herbe d'Amérique tropicale, qui a fini sur le plateau d'herbes du phở.",
   image: culantroPlate,
   rows: [
-    { label: "Si tu n'en as pas", value: "la coriandre, en doublant la dose" },
+    { label: "À défaut", value: "la coriandre, en doublant la dose" },
     { label: "Où le trouver", value: "épiceries asiatiques et antillaises, au frais" },
   ],
   onOpen: () => {},
@@ -28,7 +28,7 @@ const NGO_RI: PeekSheet = {
   lede: "La coriandre. Au Việt Nam, elle tombe hachée sur le bol de phở avec la ciboule, au Nord comme au Sud.",
   image: cilantroPlate,
   rows: [
-    { label: "Si tu n'en as pas", value: "le ngò gai, moitié moins" },
+    { label: "À défaut", value: "le ngò gai, moitié moins" },
     { label: "Où le trouver", value: "partout, au rayon frais" },
   ],
   onOpen: () => {},
@@ -42,7 +42,7 @@ const HOI: PeekSheet = {
   lede: "La badiane. Une étoile à huit branches, cueillie verte dans les montagnes de Lạng Sơn, qui donne au bouillon du phở sa note douce.",
   image: starAnisePlate,
   rows: [
-    { label: "Si tu n'en as pas", value: "anis vert ou fenouil, dans une mousseline" },
+    { label: "À défaut", value: "anis vert ou fenouil, dans une mousseline" },
     { label: "Où le trouver", value: "épiceries asiatiques, magasins d'épices" },
   ],
   onOpen: () => {},
@@ -55,7 +55,7 @@ const THAO_QUA: PeekSheet = {
   lang: "vi",
   lede: "La cardamome noire du phở. Un gros fruit ridé, séché au feu de bois dans les montagnes du Nord.",
   rows: [
-    { label: "Si tu n'en as pas", value: "la cardamome noire de l'Inde" },
+    { label: "À défaut", value: "la cardamome noire de l'Inde" },
     { label: "Où le trouver", value: "épiceries asiatiques, sous le nom de tsaoko" },
   ],
   onOpen: () => {},
@@ -70,7 +70,7 @@ const VOT_TRUNG: PeekSheet = {
   lede: "Le petit panier à long manche du marchand de phở. Une portion de nouilles, une ou deux secondes dans l'eau bouillante, et le bol est prêt.",
   image: noodleBasketSketch,
   rows: [
-    { label: "Si tu n'en as pas", value: "une petite passoire à manche" },
+    { label: "À défaut", value: "une petite passoire à manche" },
     { label: "Où le trouver", value: "épiceries asiatiques, rayon ustensiles" },
   ],
   onOpen: () => {},
@@ -151,7 +151,7 @@ const meta: Meta<typeof Peek> = {
           "it).\n\n" +
           "**Content.** The answers are **written for the card**: a few words, a line or two, the way a hand would " +
           "note them — « la coriandre, en doublant la dose », not the sheet's first sentence. An ingredient and a " +
-          "utensil answer « Si tu n'en as pas » and « Où le trouver »; a gesture « Outil » and « Mesure »; a " +
+          "utensil answer « À défaut » and « Où le trouver »; a gesture « Outil » and « Mesure »; a " +
           "preparation « Temps », « Dedans » " +
           "and « Se garde ». Two or three rows: it is a quick look, the page keeps the rest.\n\n" +
           "**Behavior.** *Mouse*: the card comes out after a third of a second of hover and stays while the pointer " +
@@ -221,9 +221,9 @@ export const Step: Story = {
   },
   render: () => (
     <p style={prose}>
-      Ajoute à l'eau les os, <Peek {...HOI}>l'anis étoilé</Peek> et{" "}
-      <Peek {...THAO_QUA}>la cardamome noire</Peek>. Au moment de servir, réchauffe les nouilles
-      dans le <Peek {...VOT_TRUNG}>vợt trụng</Peek>, puis un filet de{" "}
+      Ajouter à l'eau les os, <Peek {...HOI}>l'anis étoilé</Peek> et{" "}
+      <Peek {...THAO_QUA}>la cardamome noire</Peek>. Au moment de servir, réchauffer les nouilles
+      dans le <Peek {...VOT_TRUNG}>vợt trụng</Peek>, puis verser un filet de{" "}
       <Peek {...DAM_TOI}>dấm tỏi</Peek> dans chaque bol.
     </p>
   ),
@@ -263,7 +263,7 @@ export const Gesture: Story = {
   args: { ...JULIENNE, children: "en julienne" },
   render: (args) => (
     <p style={prose}>
-      Taille la papaye verte <Peek {...args} />, puis <Peek {...ECUMER}>écume</Peek> le bouillon
+      Tailler la papaye verte <Peek {...args} />, puis <Peek {...ECUMER}>écumer</Peek> le bouillon
       pendant qu'elle dégorge.
     </p>
   ),

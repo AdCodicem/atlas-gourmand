@@ -59,9 +59,11 @@ export interface CookStep {
 }
 
 /**
- * A step of the page. Its `body` cites what has a page as « [[ref|texte]] » and the words that
- * only hold while an optional is kept as « {{ref|texte}} »: removed, the clause goes. `needs`
- * lists the refs without which the step itself goes (the hot sauce's step, without the sauce).
+ * A step of the page. Its `body` is one action's sentence, or one action a line (`stepLines`); it
+ * cites what has a page as « [[ref|texte]] », the words that only hold while an optional is kept
+ * as « {{ref|texte}} » (removed, the clause goes — a whole line with it), and what the cook
+ * watches for as « ((jusqu'à…)) », in its action's sentence. `needs` lists the refs without which
+ * the step itself goes (the hot sauce's step, without the sauce).
  */
 export interface PageStep {
   /** English key, unique within the recipe — what a declination patches */
@@ -757,6 +759,7 @@ const paoDeQueijoRecheado: DeclinationStructure = {
       add: { id: "filling", cook: { timer: { seconds: 1800 }, uses: ["cream-cheese", "chives"] } },
       before: "scald",
     },
+    { add: { id: "ready", cook: { uses: [] } }, before: "shape" },
     { patch: "shape", set: { cook: { uses: ["cream-cheese"] } } },
     { patch: "bake", set: { cook: { timer: { seconds: 1500 }, uses: [] } } },
   ],
@@ -813,7 +816,10 @@ const laabMoo: RecipePageStructure = {
           ref: "chili-flakes",
           qty: 0.5,
           unit: "tsp",
-          alternatives: [{ ref: "chili-flakes", qty: 1, unit: "tsp", sense: "taste" }],
+          alternatives: [
+            { ref: "chili-flakes", qty: 1, unit: "tsp", sense: "taste" },
+            { ref: "espelette-pepper", qty: 1, unit: "tsp", sense: "taste" },
+          ],
         },
         {
           ref: "birds-eye-chili",

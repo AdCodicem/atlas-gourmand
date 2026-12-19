@@ -33,13 +33,13 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
     ],
     care: {
       before:
-        "Soak a new basket for several hours, overnight if you can, to take away its taste of bamboo. Wet it before each use.",
+        "Soak a new basket for several hours, overnight if possible, to take away its taste of bamboo. Wet it before each use.",
       after: "Scrape off the stuck rice, then rinse in clean water, without soap.",
       store:
         "Let it dry completely, in the sun if possible, before putting it away somewhere dry. Left damp, it molds.",
     },
     fallback:
-      "If you don’t have one, use a steamer basket or a fine sieve lined with a damp cloth, over a covered pan. Flip the rice halfway through the same way.",
+      "Use a steamer basket or a fine sieve lined with a damp cloth, over a covered pan. Flip the rice halfway through the same way.",
     record: {
       materials: "woven bamboo, aluminum",
     },
@@ -91,7 +91,7 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
       "Set the molcajete on a folded dish towel, so it won’t slide.",
       "Crush the garlic with the coarse salt first, rolling the tejolote against the sides.",
       "Add the roasted chiles, then the tomatoes, a handful at a time.",
-      "Grind in circles, without pounding: you want a chunky sauce, not a purée.",
+      "Grind in circles, without pounding, for a chunky sauce, not a purée.",
       "Serve in the molcajete: it keeps the sauce at the right temperature.",
     ],
     care: {
@@ -101,8 +101,7 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
         "Rinse with hot water and a stiff brush, preferably without soap: the porous stone holds on to smells.",
       store: "Let it air-dry before putting it away.",
     },
-    fallback:
-      "If you don’t have one, use a granite mortar, or a blender in short pulses. The sauce will be smoother.",
+    fallback: "Use a granite mortar, or a blender in short pulses. The sauce will be smoother.",
     record: {
       materials: "black basalt carved from a single block",
     },
@@ -161,7 +160,7 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
       store: "Let it dry completely before putting it away, lid on.",
     },
     fallback:
-      "If you don’t have one, use a cast-iron Dutch oven with a heavy lid, over a very low heat. Use less water than usual.",
+      "Use a cast-iron Dutch oven with a heavy lid, over a very low heat. Use less water than usual.",
     record: {
       materials: "glazed earthenware",
     },
@@ -194,7 +193,7 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
     of: "a krok",
     categoryLabel: "Mortar",
     region: "Isan, Laos",
-    lede: "The clay mortar and its wooden pestle. You don’t grind in it, you bruise: it is the tool for som tam.",
+    lede: "The clay mortar and its wooden pestle. Nothing is ground in it, only bruised: it is the tool for som tam.",
     peek: {
       fallback: "a sturdy mixing bowl and a rolling pin",
       where: "well-stocked Asian groceries",
@@ -223,7 +222,7 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
         "Let it dry completely, pestle included, or the wood will mold. Avoid knocks: clay cracks easily.",
     },
     fallback:
-      "If you don’t have one, use a sturdy mixing bowl and the end of a rolling pin. Pound gently: you want to bruise, not grind.",
+      "Use a sturdy mixing bowl and the end of a rolling pin. Pound gently: bruise, don’t grind.",
     record: {
       materials: "unglazed earthenware, wooden pestle",
     },
@@ -273,10 +272,10 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
     materials:
       "Aluminum or stainless steel today, earthenware in the past. Two pieces: the pot, and the perforated basket that fits into it.",
     steps: [
-      "Moisten the semolina with salted water, roll it between your palms, then oil it.",
+      "Moisten the semolina with salted water, roll it between the palms, then oil it.",
       "Seal the joint between pot and basket with a strip of cloth coated in dough, so the steam doesn’t escape.",
       "Pour the semolina into the basket without packing it down, over the simmering broth. Count 15 to 20 minutes once the steam comes through it.",
-      "Tip it out into a large dish, sprinkle it with water and separate the grains with your fingertips.",
+      "Tip it out into a large dish, sprinkle it with water and separate the grains with the fingertips.",
       "Repeat twice. On the last pass, add the butter.",
     ],
     care: {
@@ -285,7 +284,7 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
       store: "Put it away completely dry, the basket inside the pot.",
     },
     fallback:
-      "If you don’t have one, set a metal colander over a stockpot and seal the joint with a damp dish towel. The semolina must never touch the broth.",
+      "Set a metal colander over a stockpot and seal the joint with a damp dish towel. The semolina must never touch the broth.",
     record: {
       materials: "tinned copper",
     },
@@ -338,7 +337,7 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
       store: "Hang it by its hook, the handle completely dry.",
     },
     fallback:
-      "If you don’t have one, a small long-handled strainer or a wide skimmer will do. Plunge it in and lift it straight out, without leaving the noodles in the water.",
+      "A small long-handled strainer or a wide skimmer will do. Plunge it in and lift it straight out, without leaving the noodles in the water.",
     record: {
       materials: "stainless steel mesh, bamboo handle",
     },

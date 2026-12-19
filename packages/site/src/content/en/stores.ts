@@ -10,7 +10,7 @@ export const stores: Words<typeof fr> = {
     },
     market: {
       name: "The Saturday market",
-      note: "five stalls, the rest you get elsewhere",
+      note: "five stalls, the rest bought elsewhere",
     },
     "asian-grocery": {
       name: "The Asian grocery",

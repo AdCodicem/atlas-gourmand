@@ -52,7 +52,7 @@ export interface TechniqueSheet {
   sketch?: EncyclopediaDrawing;
   /** « Ailleurs on dit » — the gesture's names in other kitchens */
   names: EncyclopediaName[];
-  /** The gesture, step by step — tutoiement; may cite a sheet as « [[ref|texte]] » */
+  /** The gesture, step by step — in the infinitive, one action a step; may cite a sheet as « [[ref|texte]] » */
   steps: string[];
   /** « Le piège » — the common mistake and how to avoid it */
   trap: string;

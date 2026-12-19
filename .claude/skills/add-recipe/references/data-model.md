@@ -96,7 +96,9 @@ historical image only — author or « auteur inconnu », date, source, « domai
 a generated one), `cuts?: { [key]: { what } }`, `ingredients:
 { [groupId]: { title, note?, items?: { [ref]: { name?, prep?, note?, comment?, alternatives?: {
 [altRef]: { name?, prep?, note?, label?, comment?, rewrites?: [{ from, to }] } } } } } }`, `steps:
-{ [stepId]: { title, body, cook?: { timer?: { label }, tip? } } }`, `tip`, `equipment: { [id]: {
+{ [stepId]: { title, body, cook?: { timer?: { label }, tip? } } }` — `body` a sentence for one
+action, an array of lines for several (one action a line, five at most; joined by a line break
+once dressed) —, `tip`, `equipment: { [id]: {
 name, fallback? } }`. A mother must have `short, lead, difficulty, story, sketch, tip`; every group a
 title, every step a title and body, every utensil a name; a timer's `seconds` and `label` come in
 pairs; cut keys resolve. Stray or duplicate keys throw.
@@ -104,8 +106,9 @@ pairs; cut keys resolve. Stray or duplicate keys throw.
 Marks in a step's `body` (and a sheet's `uses`/`substitute`): « [[ref|mots]] » cites what has a page
 (a `Peek`) or what may change (an alternative's `rewrites.from` must equal those words exactly, in
 that language — `recipePages.test.ts`); « [[group:ref|mots]] » where a ref is in two groups;
-« {{ref|mots}} » a clause that only holds while the optional line is kept; « [[oven:180]] » an oven
-temperature in °C.
+« {{ref|mots}} » a clause — or a whole line — that only holds while the optional line is kept;
+« [[oven:180]] » an oven temperature in °C; « ((jusqu'à …)) » the cue that ends an action, drawn
+in italics behind an eye (ADR 0015).
 
 A declination (`DeclinationStructure`): `{ id, mother }` plus any field replaced whole, and
 `ingredients`/`steps` either whole or as `ListPatch`es — `{ replace, with } | { remove } | { add,

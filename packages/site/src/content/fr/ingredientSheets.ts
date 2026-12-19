@@ -42,7 +42,7 @@ export const ingredientSheets = {
     keep: "Roulée dans un papier humide, une semaine au réfrigérateur. Elle se congèle et se sèche bien.",
     note: {
       title: "Son nom",
-      text: "Au Viêt Nam, on l'appelle ngò gai, « la coriandre épineuse », pour les dents de ses feuilles ; à Porto Rico, recao. Froisse une feuille avant de l'acheter : l'odeur dit sa fraîcheur, et c'est la coriandre, en plus fort.",
+      text: "Au Viêt Nam, on l'appelle ngò gai, « la coriandre épineuse », pour les dents de ses feuilles ; à Porto Rico, recao. Froisser une feuille avant de l'acheter : l'odeur dit sa fraîcheur, et c'est la coriandre, en plus fort.",
     },
     drawing: {
       alt: "Gravure coloriée du panicaut fétide : rosette de larges feuilles dentées, tige ramifiée portant des capitules rosés entourés de bractées épineuses, racine pivotante ; détails du fruit numérotés 1 et 2, légende « Panicaut fétide », pl. 585.",
@@ -109,7 +109,7 @@ export const ingredientSheets = {
     keep: "Jamais au froid : il noircit sous 10 °C. Tiges dans un verre d'eau, à température ambiante, deux ou trois jours.",
     note: {
       title: "À table",
-      text: "Dans le Sud du Viêt Nam, le húng quế arrive en bouquet entier sur l'assiette d'herbes du phở, et chacun l'effeuille dans son bol. Son goût anisé tient surtout à l'estragole, la molécule de l'estragon. Effeuille-le au-dessus du bol, pas avant : froissé, il noircit vite.",
+      text: "Dans le Sud du Viêt Nam, le húng quế arrive en bouquet entier sur l'assiette d'herbes du phở, et chacun l'effeuille dans son bol. Son goût anisé tient surtout à l'estragole, la molécule de l'estragon. L'effeuiller au-dessus du bol, pas avant : froissé, il noircit vite.",
     },
     drawing: {
       alt: "Lithographie coloriée d'un basilic à épis pourpres : tige feuillue et trois grappes de fleurs rose violacé, croquis de fleurs au crayon à côté ; légende « Ocimum americanum – Ocimum basilicum var. purpurascens », planche 407.",
@@ -152,14 +152,14 @@ export const ingredientSheets = {
     taste:
       "Verte et citronnée. Certains lui trouvent un goût de savon : c'est génétique, affaire d'un récepteur sensible aux aldéhydes.",
     uses: "Toujours crue, ajoutée au dernier moment : la chaleur l'éteint. Au Pérou, où on l'appelle culantro, elle parfume le ceviche.",
-    substitute: "Le [[culantro|ngò gai]], plus puissant : divise la dose par deux.",
+    substitute: "Le [[culantro|ngò gai]], plus puissant : diviser la dose par deux.",
     season:
       "Toute l'année. Au jardin, au printemps et à l'automne : la chaleur la fait monter en graines.",
     choose: "Une botte d'un vert vif, sans feuilles jaunies ni tiges molles.",
     keep: "Tiges dans un verre d'eau, sous un sac, au réfrigérateur : deux à trois semaines. Séchée ou congelée, elle perd son parfum.",
     note: {
       title: "Au comptoir",
-      text: "À Hanoï, la coriandre, rau mùi, garnit le phở d'office. Si tu n'en veux pas, dis-le à la commande : « không rau mùi ». Certains lui trouvent un goût de savon : une étude de 2012 en relie une part à une variante génétique d'un récepteur olfactif, OR6A2.",
+      text: "À Hanoï, la coriandre, rau mùi, garnit le phở d'office. Pour un bol sans coriandre, le dire à la commande : « không rau mùi ». Certains lui trouvent un goût de savon : une étude de 2012 en relie une part à une variante génétique d'un récepteur olfactif, OR6A2.",
     },
     drawing: {
       alt: "Chromolithographie de la coriandre : tiges aux feuilles finement découpées, ombelles de fleurs roses et de fruits mûrs, plantule aux feuilles larges ; détails numérotés de 1 à 14 (fleurs, pétales, étamines, fruits coupés), légende « Coriandrum sativum L. ».",
@@ -225,7 +225,7 @@ export const ingredientSheets = {
     keep: "Une semaine au réfrigérateur, dans un sac. Racines dans un verre d'eau, elle repousse.",
     note: {
       title: "Au comptoir",
-      text: "Dans les échoppes de phở de Hanoï, une soucoupe de blancs de ciboule à peine ébouillantés accompagne souvent le bol, à croquer entre deux gorgées de bouillon. Essaie : c'est doux, presque sucré.",
+      text: "Dans les échoppes de phở de Hanoï, une soucoupe de blancs de ciboule à peine ébouillantés accompagne souvent le bol, à croquer entre deux gorgées de bouillon. À essayer : c'est doux, presque sucré.",
     },
     drawing: {
       alt: "Gravure coloriée de la ciboule : grosse ombelle sphérique de fleurs crème au sommet d'une hampe creuse, base renflée avec racines ; fleurs isolées notées a et b, légende manuscrite « Allium fistulosum L. », Tab. XXVI.",
@@ -279,17 +279,18 @@ export const ingredientSheets = {
     season:
       "Deux récoltes au Viêt Nam, en juillet-août et en novembre-décembre. Séchée, on la trouve toute l'année.",
     choose:
-      "Des étoiles entières, brun-rouge, à huit branches régulières. Achète-la au rayon alimentaire : sa cousine japonaise, Illicium anisatum, est toxique et ne se distingue pas à l'œil une fois sèche.",
+      "Des étoiles entières, brun-rouge, à huit branches régulières. L'acheter au rayon alimentaire : sa cousine japonaise, Illicium anisatum, est toxique et ne se distingue pas à l'œil une fois sèche.",
     keep: "Un an dans un bocal fermé, à l'abri de la lumière. Moulue, elle s'évente en quelques mois.",
     note: {
       title: "Huit branches",
-      text: "Lạng Sơn, à la frontière chinoise, est la grande province de la badiane du Viêt Nam. Une étoile compte d'ordinaire huit branches, et les plus régulières sont les plus recherchées. Compte-les : ça ne prend qu'un instant.",
+      text: "Lạng Sơn, à la frontière chinoise, est la grande province de la badiane du Viêt Nam. Une étoile compte d'ordinaire huit branches, et les plus régulières sont les plus recherchées. Les compter : ça ne prend qu'un instant.",
     },
     drawing: {
       alt: "Gravure coloriée de l'anis étoilé : rameau aux feuilles lancéolées vert sombre et deux fleurs roses à cramoisies, grande étoile brun-rouge à huit branches en bas, deux d'entre elles ouvertes sur leur graine ; détails numérotés de 1 à 6 (fleur vue de dessus, étamine, anneau des carpelles, follicule, graine, graine en coupe), légende « Illicium verum Hook. f. — Badianier de Chine — anis étoilé », planche 31.",
     },
     buy: {
-      where: "Épiceries asiatiques et magasins d'épices. Préfère les étoiles entières à la poudre.",
+      where:
+        "Épiceries asiatiques et magasins d'épices. Préférer les étoiles entières à la poudre.",
       offers: [
         { product: "Étoiles entières, 50 g", details: "Expédition sous 48 h" },
         {
@@ -329,14 +330,14 @@ export const ingredientSheets = {
     taste:
       "Chaude, sucrée, presque piquante. Bien plus franche que la cannelle de Ceylan, plus fine et florale.",
     uses: "Un bâton suffit pour le bouillon du phở, avec [[star-anise|la badiane]]. Le Mexique, lui, cuisine à la cannelle de Ceylan : c'est elle qu'il faut au mole.",
-    substitute: "La cannelle de Ceylan, plus douce : prévois-en un peu plus.",
+    substitute: "La cannelle de Ceylan, plus douce : en prévoir un peu plus.",
     season: "Épice sèche, disponible toute l'année.",
     choose:
       "Un bâton épais, d'une seule couche, dur et très odorant. La cannelle de Ceylan, elle, s'enroule en fines couches friables.",
     keep: "Un an ou deux en bâtons, dans un bocal fermé. Riche en coumarine, elle se dose : pas de grosses quantités tous les jours.",
     note: {
       title: "Văn Yên",
-      text: "Le district de Văn Yên, dans la province de Yên Bái, est l'un des grands bassins de la cannelle du Viêt Nam : les fagots d'écorce y sèchent au bord des routes. Sucrée d'abord, elle brûle ensuite : un seul bâton suffit pour ta marmite.",
+      text: "Le district de Văn Yên, dans la province de Yên Bái, est l'un des grands bassins de la cannelle du Viêt Nam : les fagots d'écorce y sèchent au bord des routes. Sucrée d'abord, elle brûle ensuite : un seul bâton suffit pour une marmite.",
     },
     drawing: {
       alt: "Chromolithographie de la casse de Chine : rameau aux longues feuilles luisantes à trois nervures, panicule de petites fleurs jaune-vert ; détails numérotés de 1 à 7 (fleur, coupe, étamines, pistil, fruit), légende « Cinnamomum Cassia Blume ».",
@@ -389,10 +390,10 @@ export const ingredientSheets = {
       "Récoltée d'août à octobre et séchée au feu sur place. Sèche, on la trouve toute l'année.",
     choose:
       "Des fruits entiers, durs, brun foncé, avec une nette odeur de fumée. La cardamome noire indienne a des gousses plus petites.",
-    keep: "Un an entière, en bocal fermé. Ouvre-la au dernier moment.",
+    keep: "Un an entière, en bocal fermé. L'ouvrir au dernier moment.",
     note: {
       title: "L'odeur du feu",
-      text: "Dans les montagnes de Lào Cai, autour de Sa Pa, le thảo quả pousse sous la forêt et sèche au-dessus d'un feu de bois : de là vient son odeur de fumée. Fais-le griller une minute avant de le casser, l'odeur double.",
+      text: "Dans les montagnes de Lào Cai, autour de Sa Pa, le thảo quả pousse sous la forêt et sèche au-dessus d'un feu de bois : de là vient son odeur de fumée. Le faire griller une minute avant de le casser : l'odeur double.",
     },
     drawing: { alt: "" },
     buy: {
@@ -432,11 +433,11 @@ export const ingredientSheets = {
       "La sauce soja claire, pour une version sans poisson. Le goût change, le salé reste.",
     season: "Toute l'année. À Phú Quốc, les anchois se pêchent surtout d'août à novembre.",
     choose:
-      "Regarde le degré d'azote sur l'étiquette : à partir de 30 °N, c'est la qualité supérieure. Le nước mắm nhĩ, le premier jus, est le plus fin.",
+      "Regarder le degré d'azote sur l'étiquette : à partir de 30 °N, c'est la qualité supérieure. Le nước mắm nhĩ, le premier jus, est le plus fin.",
     keep: "Bouchon bien fermé, à l'abri de la lumière et de la chaleur. Il fonce en vieillissant.",
     note: {
       title: "Phú Quốc",
-      text: "Sur l'île de Phú Quốc, le nước mắm fermente dans de grandes cuves de bois, abritées dans les nhà thùng ; depuis 2012, son nom est une appellation d'origine protégée dans l'Union européenne. Si on te laisse goûter en boutique, une goutte sur le dos de la main suffit : un bon nước mắm finit rond, pas âpre.",
+      text: "Sur l'île de Phú Quốc, le nước mắm fermente dans de grandes cuves de bois, abritées dans les nhà thùng ; depuis 2012, son nom est une appellation d'origine protégée dans l'Union européenne. Pour le goûter en boutique, une goutte sur le dos de la main suffit : un bon nước mắm finit rond, pas âpre.",
     },
     drawing: {
       alt: "Planche de naturaliste montrant deux anchois découpés et collés sur papier ancien : en haut une gravure coloriée avec sa notice imprimée « L'anchois ordinaire… De la Méditerranée », en bas un second anchois annoté à la plume ; en pied, la mention manuscrite « Engraulis encrasicholus L. (Europa in littoribus) ».",
@@ -445,7 +446,7 @@ export const ingredientSheets = {
     },
     buy: {
       where:
-        "Épiceries asiatiques. Cherche l'appellation Phú Quốc, protégée dans l'Union européenne depuis 2012, et le degré d'azote sur l'étiquette.",
+        "Épiceries asiatiques. Chercher l'appellation Phú Quốc, protégée dans l'Union européenne depuis 2012, et le degré d'azote sur l'étiquette.",
       offers: [
         { product: "Bouteille de 500 ml, 30 °N", details: "Livraison en Île-de-France sous 24 h" },
         {
@@ -497,8 +498,8 @@ export const ingredientSheets = {
       "La fécule de manioc ordinaire : le polvilho doce, ou la farine de tapioca des épiceries asiatiques. La pâte gonfle moins et la croûte est plus fine, mais le pão de queijo reste bon. Certains mêlent les deux, moitié-moitié.",
     season: "Toute l'année : c'est un produit sec.",
     choose:
-      "Cherche le mot azedo sur le paquet : doce, c'est la fécule non fermentée. Il est blanc, en poudre fine qui crisse sous les doigts, avec une légère odeur aigre.",
-    keep: "Dans un bocal fermé, au sec : des mois. S'il sent le moisi ou fait des grumeaux humides, jette-le.",
+      "Chercher le mot azedo sur le paquet : doce, c'est la fécule non fermentée. Il est blanc, en poudre fine qui crisse sous les doigts, avec une légère odeur aigre.",
+    keep: "Dans un bocal fermé, au sec : des mois. S'il sent le moisi ou fait des grumeaux humides, le jeter.",
     note: {
       title: "Le soleil",
       text: "Dans les polvilharias du Sud du Minas, la fécule fermente des semaines en bacs, puis sèche au soleil sur des claies : c'est ce séchage qui lui donne le pouvoir de gonfler au four. À Conceição dos Ouros, une loi du Minas Gerais a reconnu en 2025 l'intérêt économique et social de cette façon artisanale de faire le polvilho.",
@@ -508,7 +509,7 @@ export const ingredientSheets = {
     },
     buy: {
       where:
-        "Épiceries brésiliennes et latino-américaines, au rayon des farines : des sachets de 500 g ou 1 kg marqués « polvilho azedo ». Ne le confonds pas avec le polvilho doce, la fécule non fermentée.",
+        "Épiceries brésiliennes et latino-américaines, au rayon des farines : des sachets de 500 g ou 1 kg marqués « polvilho azedo ». Ne pas le confondre avec le polvilho doce, la fécule non fermentée.",
       offers: [
         {
           product: "Polvilho azedo du Minas, 1 kg",
@@ -549,13 +550,13 @@ export const ingredientSheets = {
     },
     taste:
       "Très odorant, salé, profond. Dosé juste, il transforme le plat et lui donne une profondeur que le nuoc-mâm ne remplace pas.",
-    uses: "Au Laos, il sale le laab, les soupes de pousses de bambou, la sauce des nouilles qu'on roule dans une feuille de salade, et le tam mak hung, la salade de papaye verte, dont l'odeur se sent d'une pièce à l'autre. Si tu utilises les morceaux de poisson, rince d'abord le son. En Isan, on verse son jus, le nam pla ra, dans le som tam.",
+    uses: "Au Laos, il sale le laab, les soupes de pousses de bambou, la sauce des nouilles qu'on roule dans une feuille de salade, et le tam mak hung, la salade de papaye verte, dont l'odeur se sent d'une pièce à l'autre. Avec les morceaux de poisson, rincer d'abord le son. En Isan, on verse son jus, le nam pla ra, dans le som tam.",
     substitute:
-      "Le [[fish-sauce|nuoc-mâm]], plus net : le salé reste, la profondeur change. À défaut, une pâte d'anchois, sans vinaigre.",
+      "Le [[fish-sauce|nuoc-mâm]], plus net : le salé reste, la profondeur change. Sinon, une pâte d'anchois, sans vinaigre.",
     season:
       "Toute l'année en bocal. Au Laos, on le fait en saison sèche, vers avril, quand il risque moins de se gâter.",
     choose:
-      "Achète-le cuit, et d'une marque d'origine connue : le poisson d'eau douce cru peut porter la douve du foie, un parasite lié au cancer des voies biliaires. Sur une étiquette thaïe, le jus cuit se lit น้ำปลาร้าต้มสุก, « jus de pla ra bouilli ». S'il ne dit pas qu'il est cuit, fais-le bouillir 5 min avant de t'en servir : le laab l'ajoute hors du feu.",
+      "L'acheter cuit, et d'une marque d'origine connue : le poisson d'eau douce cru peut porter la douve du foie, un parasite lié au cancer des voies biliaires. Sur une étiquette thaïe, le jus cuit se lit น้ำปลาร้าต้มสุก, « jus de pla ra bouilli ». Si l'étiquette ne dit pas qu'il est cuit, le faire bouillir 5 min avant de s'en servir : le laab l'ajoute hors du feu.",
     keep: "Bocal bien fermé : son odeur porte loin. Salé à près de 20 %, il se garde sans froid ; au Laos, deux ans dans sa jarre.",
     drawing: {
       alt: "Gravure coloriée de la carpe de vase du Mékong : un petit poisson argenté de profil, au corps fuselé couvert de grandes écailles, à la queue fourchue et aux nageoires teintées de rose ; détails numérotés de 1 à 3 (la tête vue de dessous, sur sa petite bouche ; une écaille grossie ; un second poisson vu de dessus), légende « Henicorhynchus siamensis (Sauvage, 1881) — Carpe de vase du Mékong », planche 36.",
@@ -617,7 +618,7 @@ export const ingredientSheets = {
     },
     taste:
       "Crue, elle est astringente ; cuite, elle devient tendre et un peu sucrée. On la compare souvent à l'artichaut, pour sa pointe d'amertume.",
-    uses: "Au Laos, émincée crue dans le laab et les sa du Nord, effilochée à la main dans les soupes et les ragoûts. En Thaïlande, crue avec les nam phrik, en salade ou en beignets ; au Viêt Nam, en salade avec le bún riêu ; aux Philippines, dans le kare-kare ; en Inde du Sud, en beignets, les vazhaipoo vadai. Pour la tailler : ôte les bractées dures jusqu'au cœur couleur crème, puis émince-la finement depuis la pointe, directement dans un bol d'eau froide additionnée de jus de citron vert ou d'un peu de sel. Égoutte-la et presse-la au moment de servir.",
+    uses: "Au Laos, émincée crue dans le laab et les sa du Nord, effilochée à la main dans les soupes et les ragoûts. En Thaïlande, crue avec les nam phrik, en salade ou en beignets ; au Viêt Nam, en salade avec le bún riêu ; aux Philippines, dans le kare-kare ; en Inde du Sud, en beignets, les vazhaipoo vadai. Pour la tailler : ôter les bractées dures jusqu'au cœur couleur crème, puis l'émincer finement depuis la pointe, directement dans un bol d'eau froide additionnée de jus de citron vert ou d'un peu de sel. L'égoutter et la presser au moment de servir.",
     substitute: "Du chou blanc ou rouge, émincé très fin.",
     season:
       "Toute l'année en épicerie. En Thaïlande, elle se fait rare par moments, surtout en saison chaude.",
