@@ -7,8 +7,8 @@ import { responsiveImage } from "./responsiveImage";
 /*
  * A dish is drawn, never photographed: the journal's sketch of it, in ink with a watercolor wash,
  * made at the table where it was served. One per recipe, shown drawn on the recipe's page itself
- * (no frame, no fastener) and flat on its thumbnails — its cards, its mentions, a preparation's
- * preview — and given to the structured data as the recipe's image. The page's one real photo is
+ * (no frame, no fastener) and flat on its thumbnails — its cards, its mentions, its family's
+ * vignettes, a preparation's preview — and given to the structured data as the recipe's image. The page's one real photo is
  * the old postcard of the place.
  */
 
@@ -49,6 +49,12 @@ const SKETCH_TEXTS: Record<Locale, DishSketchTexts> = {
   en: enSketches,
   [PSEUDO]: pseudoDeep(frSketches),
 };
+
+/**
+ * A recipe's sketch without its words, for a picture drawn beside the dish's name and decorative
+ * there (its family's vignettes) — nothing until it exists.
+ */
+export const dishSketchFile = (id: string): Omit<DishSketch, "alt"> | undefined => SKETCH_FILES[id];
 
 /** The recipes that have a sketch. */
 export const dishSketchIds = (): string[] => Object.keys(SKETCH_FILES);

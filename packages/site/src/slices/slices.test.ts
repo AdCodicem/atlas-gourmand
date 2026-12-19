@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LANGS } from "@atlas-gourmand/ui";
+import { dishSketchIds } from "../content/dishSketches";
 import { recipePageStructures } from "../content/recipePages";
 import { homeData } from "./home";
 import { cookData, recipeData } from "./recipe";
@@ -51,6 +52,16 @@ describe("a recipe's slice", () => {
     expect(family.map((r) => r.id)).toEqual(["pho-bo", "pho-ga", "pho-chay", "pho-cuon"]);
     expect(familyName?.name).toBe("phở");
     expect(mother).toMatchObject({ id: "pho-bo", title: "Phở bò" });
+  });
+
+  it("draws each sister's sketch on its vignette, once it exists", () => {
+    const sketched = new Set(dishSketchIds());
+    const { family } = recipeData("pho-ga", "fr");
+    for (const sister of family)
+      expect(sister.sketch !== undefined, sister.id).toBe(sketched.has(sister.id));
+    expect(family.find((r) => r.id === "pho-bo")?.sketch?.src).toBe(
+      recipeData("pho-bo", "fr").sketch?.src,
+    );
   });
 
   it("names only the published recipes of its family", () => {

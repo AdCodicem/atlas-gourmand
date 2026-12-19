@@ -64,13 +64,22 @@
   flex-direction: column;
   min-width: 0;
 }
+/* A vignette's line: what sets it apart, then its time — which goes under it whole, the clock
+   with it, rather than breaking (« 1 h » / « 15 »). */
 .familyMeta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  gap: 2px 4px;
   margin-top: 2px;
   font: 13px/16px var(--font-body);
   color: var(--text-secondary);
+}
+.familyTime {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
 }
 .familyClock {
   display: block;

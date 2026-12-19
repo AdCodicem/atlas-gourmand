@@ -50,6 +50,8 @@ const PRIORITY = { fetchPriority: "high" } as const;
 
 /** How wide the dish's sketch is drawn (`.recipeSketch`: the column, at most 560 px). */
 const SKETCH_SIZES = "(max-width: 600px) 100vw, 560px";
+/** How wide a family vignette's sketch is drawn (`.familyThumb`). */
+const FAMILY_THUMB_SIZES = "64px";
 /** The postcard's width at most: below it, the page container's whole width. */
 const POSTCARD_WIDTH = 880;
 /** An upright card's width at most: narrower, so it never towers over the page. */
@@ -534,7 +536,23 @@ export function Recipe({
                   aria-current={r.id === card.id ? "page" : undefined}
                   href={href({ screen: "recipe", id: r.id })}
                 >
-                  <span className={s.familyThumb} aria-hidden="true" />
+                  {/* The dish's sketch, flat, cut square. Its alt stays empty: the dish is named
+                      right beside it, and the link's name is those words alone. */}
+                  {r.sketch ? (
+                    <img
+                      className={s.familyThumb}
+                      src={r.sketch.src}
+                      width={r.sketch.width}
+                      height={r.sketch.height}
+                      srcSet={r.sketch.srcSet}
+                      sizes={FAMILY_THUMB_SIZES}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : (
+                    <span className={s.familyThumb} aria-hidden="true" />
+                  )}
                   <span className={shared.familyText}>
                     <span className={s.familyName} lang={r.lang}>
                       {r.title}
@@ -545,9 +563,11 @@ export function Recipe({
                       </span>
                     )}
                     <span className={shared.familyMeta}>
-                      <span>{r.short} ·</span>
-                      <Icon icon={IconClock} size={14} className={shared.familyClock} />
-                      <span>{r.time}</span>
+                      <span>{r.short}&nbsp;·</span>
+                      <span className={shared.familyTime}>
+                        <Icon icon={IconClock} size={14} className={shared.familyClock} />
+                        <span>{r.time}</span>
+                      </span>
                     </span>
                     {r.id === mother.id && (
                       <span className={s.familyOrigin}>{t("family.original")}</span>
