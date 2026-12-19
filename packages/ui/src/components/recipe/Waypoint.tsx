@@ -14,7 +14,7 @@ import {
 } from "../map/sheet";
 import { countryLabel, worldMap, type WorldCountry } from "../map/geo";
 import { formatCoords } from "../map/projection";
-import { WAYPOINT_RATIO, waypointCamera } from "./waypointFrame";
+import { WAYPOINT_MIN_RATIO, WAYPOINT_RATIO, waypointCamera } from "./waypointFrame";
 import { useUiTranslation } from "../../i18n/i18n";
 
 /** Framing of the vignette. */
@@ -127,6 +127,11 @@ export function Waypoint({
   const paper = seed ?? `${place} ${country}`;
   const lean = angle ?? pinAngle(seed ?? `${place}${country}`);
   const [x, y] = camera.toSheet(at);
+  // The map is fitted by the sheet's width and centered in its height: on a sheet its reading
+  // stretched taller, a point off the frame's middle lies its share of the frame's height —
+  // the width over the ratio — from the sheet's middle, not that share of the sheet's own height.
+  const below = Number(((y - 50) / ratio).toFixed(3));
+  const top = below ? `calc(50% ${below < 0 ? "-" : "+"} ${Math.abs(below)}cqi)` : "50%";
 
   const Root: ElementType = href ? Link : onClick ? "button" : "div";
 
@@ -156,11 +161,12 @@ export function Waypoint({
             focus={geo ? cc : undefined}
             tint={ink ?? "red"}
             still
+            minRatio={WAYPOINT_MIN_RATIO}
           />
           {/* The paper first — the pin is planted on top of it, not under it. */}
           <Wear level={wear} seed={paper} />
           {/* The pin is decorative: the reading below already names the place. */}
-          <span className={styles.pin} style={{ left: `${x}%`, top: `${y}%` }}>
+          <span className={styles.pin} style={{ left: `${x}%`, top }}>
             <PinMark angle={lean} />
           </span>
         </span>

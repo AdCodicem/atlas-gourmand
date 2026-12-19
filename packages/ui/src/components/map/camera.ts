@@ -55,7 +55,7 @@ const STILL_MARGIN = 0.1;
 /**
  * The countries a still frame can show, each one whole. A sheet always shows its frame's width
  * — never more, but for the margin above —, while its height is the host's: a `Waypoint` in a row
- * stretches as tall as its reading (half as tall again on the recipe pages), and the map then
+ * stretches as tall as its reading (twice as tall as wide at most), and the map then
  * shows more above and below. So the countries are culled across, never up and down: a country
  * is drawn as soon as one of its rings reaches the frame's width — Australia under Hanoi's
  * vignette, France for a far-flung territory —, and dropping the others changes no pixel. Among

@@ -7,7 +7,9 @@ import { createUiI18n } from "../../i18n/i18n";
 import { Waypoint } from "./Waypoint";
 import { pinAngle } from "../map/sheet";
 import { outlineSpans, registerWorldMap } from "../map/geo";
+import { project } from "../map/projection";
 import { waypointOutlines, WORLD_COUNTRIES } from "../../world-map";
+import { WAYPOINT_MIN_RATIO, WAYPOINT_RATIO } from "./waypointFrame";
 
 registerWorldMap(WORLD_COUNTRIES);
 
@@ -20,6 +22,15 @@ const hanoi = {
 } as const;
 
 const puebla = { place: "Puebla", countryCode: "MX", lat: 19.04, lon: -98.2 } as const;
+
+const luangPrabang = {
+  place: "Luang Prabang",
+  countryCode: "LA",
+  lat: 19.8923,
+  lon: 102.1356,
+} as const;
+
+const lima = { place: "Lima", countryCode: "PE", lat: -12.05, lon: -77.04 } as const;
 
 describe("Waypoint", () => {
   it("announces the place, the country and the reading", () => {
@@ -126,6 +137,33 @@ function across(c: HTMLElement): [number, number] {
   return [(vx - tx) / scale, (vx + vw - tx) / scale];
 }
 
+/** The vignette's `viewBox` and the camera that brings the world into it. */
+function cameraOf(c: HTMLElement) {
+  const svg = c.querySelector("svg")!;
+  const [vx, vy, vw, vh] = svg.getAttribute("viewBox")!.split(" ").map(Number);
+  const cam = (svg.querySelector("svg > g") as SVGGElement).style.transform;
+  const [, tx, ty, scale] = /translate\(([-\d.]+)px, ([-\d.]+)px\) scale\(([\d.]+)\)/
+    .exec(cam)!
+    .map(Number);
+  const toView = ([x, y]: readonly [number, number]) => [x * scale + tx, y * scale + ty] as const;
+  return { vx, vy, vw, vh, toView };
+}
+
+/** The graticule's lines, in `viewBox` units: the meridians run down, the parallels across. */
+function graticuleOf(c: HTMLElement) {
+  const { toView } = cameraOf(c);
+  const d = c.querySelector("svg > g > path:not([transform])")!.getAttribute("d")!;
+  const lines = d
+    .split("M")
+    .filter(Boolean)
+    .map((line) =>
+      line.split("L").map((pt) => toView(pt.split(" ").map(Number) as [number, number])),
+    );
+  const runsDown = (l: (typeof lines)[number]) =>
+    Math.abs(l[l.length - 1][1] - l[0][1]) > Math.abs(l[l.length - 1][0] - l[0][0]);
+  return { meridians: lines.filter(runsDown), parallels: lines.filter((l) => !runsDown(l)) };
+}
+
 describe("Waypoint's geography", () => {
   it("draws only the countries around the place, not the world's", () => {
     const countries = drawn(render(<Waypoint {...hanoi} />).container);
@@ -159,6 +197,61 @@ describe("Waypoint's geography", () => {
     const countries = drawn(render(<Waypoint {...hanoi} />).container);
     expect(countries).toEqual(expect.arrayContaining(["au", "ru", "id"]));
     expect(countries).not.toContain("fj");
+  });
+
+  it("runs its graticule over the whole sheet, however tall its reading stretches it", () => {
+    for (const place of [luangPrabang, hanoi, puebla, lima]) {
+      const { container } = render(<Waypoint {...place} />);
+      const { vx, vy, vw, vh } = cameraOf(container);
+      // The tallest sheet the vignette is drawn on, the map fitted by its width and centered.
+      const half = vw / WAYPOINT_MIN_RATIO / 2;
+      const [top, bottom] = [vy + vh / 2 - half, vy + vh / 2 + half];
+      const { meridians, parallels } = graticuleOf(container);
+      const ys = (l: (typeof meridians)[number]) => l.map(([, y]) => y);
+      const xs = (l: (typeof meridians)[number]) => l.map(([x]) => x);
+      for (const m of meridians) {
+        expect(Math.min(...ys(m)), place.place).toBeLessThanOrEqual(top);
+        expect(Math.max(...ys(m)), place.place).toBeGreaterThanOrEqual(bottom);
+      }
+      // Every parallel crosses the sheet from edge to edge — also on the side facing the central
+      // meridian, where the window widens toward the equator.
+      for (const p of parallels) {
+        expect(Math.min(...xs(p)), place.place).toBeLessThanOrEqual(vx);
+        expect(Math.max(...xs(p)), place.place).toBeGreaterThanOrEqual(vx + vw);
+      }
+      // And they reach the top and the bottom of it, a step apart at most.
+      const rows = parallels.map((p) => p[Math.floor(p.length / 2)][1]).sort((a, b) => a - b);
+      const step = Math.max(...rows.slice(1).map((y, i) => y - rows[i]));
+      expect(rows[0] - top, place.place).toBeLessThanOrEqual(step);
+      expect(bottom - rows[rows.length - 1], place.place).toBeLessThanOrEqual(step);
+    }
+  });
+
+  it("plants the pin on its place, however tall its reading stretches the sheet", () => {
+    for (const frame of ["region", "country"] as const) {
+      const place = { ...hanoi, frame };
+      const { container } = render(<Waypoint {...place} />);
+      const { vy, vw, vh, toView } = cameraOf(container);
+      const [, at] = toView(project(place.lon, place.lat));
+      // The pin's box, which the drawn pushpin fills.
+      const pinBox = container.querySelector("svg[viewBox='0 0 18 24']")!.parentElement!
+        .parentElement as HTMLElement;
+      const { top } = pinBox.style;
+      // `calc(50% ± Ncqi)` — or `50%` where the place is the frame's middle.
+      const [, sign = "+", n = "0"] = /^calc\(50% ([+-]) ([\d.]+)cqi\)$/.exec(top) ?? [];
+      const below = Number(sign + n);
+      if (frame === "region") expect(top).toBe("50%");
+      else expect(below).not.toBe(0);
+      // A sheet `width` wide, from its frame's height to twice as tall as wide.
+      const width = 300;
+      for (const height of [width / WAYPOINT_RATIO, width, width / WAYPOINT_MIN_RATIO]) {
+        // `preserveAspectRatio` meets by the width, the frame centered in the height.
+        const s = width / vw;
+        const map = (height - vh * s) / 2 + (at - vy) * s;
+        const pin = height / 2 + (below * width) / 100;
+        expect(pin, `${frame} at ${height}px`).toBeCloseTo(map, 1);
+      }
+    }
   });
 
   it("draws a country whole, from the one of its territories the frame reaches", () => {
