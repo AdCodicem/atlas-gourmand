@@ -11,8 +11,8 @@ import { useServings } from "../servings";
 import { langOfRequest, recipeWords } from "../words.server";
 
 /*
- * A published recipe's page, at its slug in each language (`/fr/recettes/pho-bo`,
- * `/en/recipes/pho-bo`): `@atlas-gourmand/site`'s recipe screen, drawn from its slice, which the
+ * A published recipe's page, at its slug in each language (`/fr/recettes/laab-moo`,
+ * `/en/recipes/laab-moo`): `@atlas-gourmand/site`'s recipe screen, drawn from its slice, which the
  * loader builds at build time and the page carries (ADR 0013). Only what the site has: no
  * previews (M04 — the marks read as their plain words), no map behind the waypoint and no country
  * in the trail (M05), no favorite (M06), no basket and no converter (M07), a conventional oven —

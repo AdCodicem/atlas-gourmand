@@ -16,11 +16,6 @@ export const PUBLISHED: readonly string[] = [
   "laab-moo",
   "pao-de-queijo-recheado",
   "pao-de-queijo",
-  "som-tam",
-  "pho-cuon",
-  "pho-chay",
-  "pho-ga",
-  "pho-bo",
 ];
 
 /** Whether the site serves a recipe. */
