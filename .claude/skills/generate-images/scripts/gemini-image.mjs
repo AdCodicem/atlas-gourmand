@@ -29,10 +29,16 @@
  * Kinds: dish (the dish's ink-and-wash sketch), postcard, plate, utensil, gesture, label, anchor-<kind> (an anchor is the series'
  * reference image, finalized into the skill's anchors/ folder).
  */
+import * as http from "node:http";
 import { createRequire } from "node:module";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+
+// In a cloud session the key is a network secret, added by the session's proxy to each request:
+// fetch() ignores HTTPS_PROXY unless told to (NODE_USE_ENV_PROXY=1 at start, or this, Node ≥ 24.5).
+if ((process.env.HTTPS_PROXY || process.env.https_proxy) && http.setGlobalProxyFromEnv)
+  http.setGlobalProxyFromEnv();
 
 const SKILL = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = resolve(SKILL, "../../..");
