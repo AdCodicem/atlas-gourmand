@@ -25,7 +25,7 @@ export const indexableOf = (value: string | undefined) => value === "true";
 /**
  * Whether the site asks to be indexed: `VITE_INDEXABLE` in `apps/site/.env.production`, the code a
  * release's tag carries — never a workflow's, which rebuilds whatever tag it deploys (#75). It says
- * `false` until M03's opening, released as `v1.0.0`, so a rollback to a `0.x` tag hides the site
+ * `true` since M03's opening, released as `v1.0.0`, so a rollback to a `0.x` tag hides the site
  * again; a preview's build forces it off (`site.yml`: an environment variable outranks the file).
  * Off, every page says `noindex` and the build writes no sitemap and no `robots.txt`: nothing
  * hides a page from a crawler, which must read the `noindex`. On, the pages say `index, follow`

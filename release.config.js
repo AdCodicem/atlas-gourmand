@@ -6,8 +6,8 @@
  * the GitHub Release. The workflow then deploys the tag.
  *
  * `feat` releases a minor, `fix` and `perf` a patch, `!` or a `BREAKING CHANGE` footer a major;
- * the other types release nothing. The site stays in `0.x` until M03 opens it to search engines:
- * no commit carries a breaking change before that one (CONTRIBUTING.md).
+ * the other types release nothing. The site left `0.x` when M03 opened it to search engines
+ * (`v1.0.0`), the first breaking change (CONTRIBUTING.md).
  *
  * @type {import("semantic-release").GlobalConfig}
  */

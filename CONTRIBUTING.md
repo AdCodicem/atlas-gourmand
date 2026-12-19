@@ -75,11 +75,11 @@ doesn't contain releases nothing, whatever its type: `storybook` (Storybook
 isn't deployed) and `api` (until M06 deploys the backend). CI checks every pull
 request title.
 
-**No breaking change before M03.** The site stays in `0.x` until it opens to
-search engines: no commit carries `!` or a `BREAKING CHANGE:` footer until
-M03's pull request that sets `VITE_INDEXABLE=true` in `apps/site/.env.production`
-(the switch travels with the tag, #75), whose footer says the site opens to
-search engines — that release is `v1.0.0`.
+**The site left `0.x` when it opened to search engines.** No commit carried
+`!` or a `BREAKING CHANGE:` footer before M03's pull request that set
+`VITE_INDEXABLE=true` in `apps/site/.env.production` (the switch travels with
+the tag, #75), whose footer says the site opens to search engines — that
+release is `v1.0.0`. A breaking change now releases a major.
 
 ## Pull requests
 
