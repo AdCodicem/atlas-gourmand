@@ -19,6 +19,13 @@ export type WaypointFraming = Pick<
 export const WAYPOINT_RATIO = 1.6;
 
 /**
+ * The narrowest a vignette is drawn, width / height. Beside its reading it stretches as tall as
+ * the reading — the map shows more above and below its frame —, never past twice as tall as wide
+ * (`Waypoint.module.css` caps it there), and its graticule reaches that far.
+ */
+export const WAYPOINT_MIN_RATIO = 0.5;
+
+/**
  * The vignette's camera, among `outlines`: the whole country (`frame="country"`), or a window
  * around the place wide enough for the coastline to keep the detail that was kept of it.
  */

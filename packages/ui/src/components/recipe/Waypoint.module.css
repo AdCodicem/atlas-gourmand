@@ -119,12 +119,18 @@
    moves to the left and the reading lines up beside it. */
 @container (min-width: 420px) {
   .body {
-    flex-direction: row;
-    align-items: stretch;
+    display: grid;
+    grid-template-columns: 56% minmax(0, 1fr);
     gap: var(--space-4);
   }
+  /* As tall as the reading beside it — the map shows more above and below its
+     frame —, never more than twice as tall as wide (`WAYPOINT_MIN_RATIO`:
+     2 × 56cqi), which is as far as the graticule reaches; past that, centered
+     against the reading. The percentage reads the row the reading sets, less
+     the sheet's 1px border (`map/sheet.module.css`). */
   .sheet {
-    flex: 0 0 56%;
+    align-self: center;
+    height: min(100% - 2px, 112cqi);
   }
   .legend {
     justify-content: center;

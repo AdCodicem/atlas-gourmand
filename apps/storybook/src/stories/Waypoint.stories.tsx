@@ -35,7 +35,8 @@ const meta: Meta<typeof Waypoint> = {
           "`note` is the handwritten aside, impersonal (ADR 0014): what the place is to the dish, checked like the story's facts " +
           "— « rue Bát Đàn, dans le vieux quartier : une adresse de phở connue pour sa file d'attente du matin ».\n\n" +
           "**Responsive**: like every component, it follows its *container*. In a narrow column the vignette sits above " +
-          "the reading; from 420px wide, it moves to the left and the reading lines up beside it.",
+          "the reading; from 420px wide, it moves to the left and the reading lines up beside it — as tall as the reading, " +
+          "the map showing more above and below, never past twice as tall as wide; the graticule runs over all of it.",
       },
     },
   },

@@ -71,34 +71,60 @@ const STEPS = [30, 20, 10, 5, 2, 1] as const;
 const label = (v: number, pos: string, neg: string) =>
   v === 0 ? "0°" : `${Math.abs(v)}°${v < 0 ? neg : pos}`;
 
+/** Samples of a line — enough for its bend to read smooth at any zoom, a reach a few times
+ *  taller than the frame included. */
+const SAMPLES = 24;
+
+/** How far past the sheet's edges the lines run, as a share of the frame. */
+const EDGE = 0.01;
+
+/**
+ * The longitudes an x-range of world space covers between two latitudes. The
+ * longitude an x stands for depends on the latitude it is read at — meridians
+ * converge toward the poles —, so each edge is read where it reaches farthest:
+ * the side facing the central meridian at the latitude nearest the equator,
+ * the side away from it at the one nearest the pole.
+ */
+function lonSpan(wx0: number, wx1: number, south: number, north: number) {
+  const lats = [north, south, Math.min(north, Math.max(south, 0))];
+  return {
+    west: Math.max(-180, Math.min(...lats.map((lat) => lonAtX(wx0, lat)))),
+    east: Math.min(180, Math.max(...lats.map((lat) => lonAtX(wx1, lat)))),
+  };
+}
+
 /**
  * Meridians and parallels of the current framing. Natural Earth's lines are
  * curved: each one is sampled, not drawn in a single stroke. The step tightens
  * with the zoom — every 30° for the whole world, every degree on a region — so
  * that there is always enough to get your bearings, never enough to clutter.
+ * `minRatio` reaches above and below the frame (see `MapCanvas`): the step
+ * stays the frame's, the lines run on to cover what a taller sheet shows.
  */
-function graticule(camera: Camera) {
+function graticule(camera: Camera, minRatio?: number) {
   const [vx, vy, vw, vh] = camera.viewBox;
   const wx0 = (vx - camera.tx) / camera.scale;
   const wx1 = (vx + vw - camera.tx) / camera.scale;
-  const north = Math.min(89, latAtY((vy - camera.ty) / camera.scale));
-  const south = Math.max(-89, latAtY((vy + vh - camera.ty) / camera.scale));
-  // The longitude an x covers depends on the latitude it is read at: we go by
-  // the edge closest to the pole, where the meridians converge, otherwise the
-  // window would be cut short on one side.
-  const edge = Math.abs(north) > Math.abs(south) ? north : south;
-  const west = Math.max(-180, lonAtX(wx0, edge));
-  const east = Math.min(180, lonAtX(wx1, edge));
-
-  const span = Math.max(east - west, north - south);
+  const latAt = (y: number) => latAtY((y - camera.ty) / camera.scale);
+  const north = Math.min(89, latAt(vy));
+  const south = Math.max(-89, latAt(vy + vh));
+  const frame = lonSpan(wx0, wx1, south, north);
+  const span = Math.max(frame.east - frame.west, north - south);
   const step = STEPS.find((s) => s <= span / 5) ?? 1;
-  const N = 24;
+
+  // A sheet fitted by its width shows as much more above the frame as below it. The lines run
+  // a hair past every edge, so that rounding never stops one short of it.
+  const reach = (minRatio ? Math.max(0, (vw / minRatio - vh) / 2) : 0) + vh * EDGE;
+  const top = Math.min(89, latAt(vy - reach));
+  const bottom = Math.max(-89, latAt(vy + vh + reach));
+  const past = (wx1 - wx0) * EDGE;
+  const { west, east } = lonSpan(wx0 - past, wx1 + past, bottom, top);
 
   const meridians: Array<{ lon: number; d: string }> = [];
   for (let lon = Math.ceil(west / step) * step; lon <= east; lon += step) {
     const pts: string[] = [];
-    for (let i = 0; i <= N; i++) {
-      const lat = south + ((north - south) * i) / N;
+    for (let i = 0; i <= SAMPLES; i++) {
+      const lat = bottom + ((top - bottom) * i) / SAMPLES;
       pts.push(
         project(lon, lat)
           .map((v) => v.toFixed(1))
@@ -109,10 +135,10 @@ function graticule(camera: Camera) {
   }
 
   const parallels: Array<{ lat: number; d: string }> = [];
-  for (let lat = Math.ceil(south / step) * step; lat <= north; lat += step) {
+  for (let lat = Math.ceil(bottom / step) * step; lat <= top; lat += step) {
     const pts: string[] = [];
-    for (let i = 0; i <= N; i++) {
-      const lon = west + ((east - west) * i) / N;
+    for (let i = 0; i <= SAMPLES; i++) {
+      const lon = west + ((east - west) * i) / SAMPLES;
       pts.push(
         project(lon, lat)
           .map((v) => v.toFixed(1))
@@ -181,6 +207,7 @@ export function MapCanvas({
   degrees,
   areas,
   still,
+  minRatio,
   outlines,
   onCountry,
 }: {
@@ -204,6 +231,13 @@ export function MapCanvas({
    * the sheet. Never on a map whose camera travels.
    */
   still?: boolean;
+  /**
+   * The narrowest the sheet may be drawn, width / height, when its host lets it grow taller than
+   * the camera's `viewBox` — a `Waypoint` stretched beside its reading: the SVG, fitted by its
+   * width, then shows more above and below the frame, and the graticule reaches that far. The
+   * host caps the sheet's height to match. Default: the `viewBox`'s own aspect.
+   */
+  minRatio?: number;
   /** The countries to draw, by ISO2 code — the registry's (`@atlas-gourmand/ui/world-map`) when absent */
   outlines?: Readonly<Record<string, WorldCountry>>;
 }) {
@@ -213,7 +247,7 @@ export function MapCanvas({
   const card = useMemo(() => cardinals(locale), [locale]);
   const world = outlines ?? worldMap();
   const countries = still ? countriesInView(camera, world) : Object.entries(world);
-  const grid = useMemo(() => graticule(camera), [camera]);
+  const grid = useMemo(() => graticule(camera, minRatio), [camera, minRatio]);
   const toVB = (pt: readonly [number, number]) => [pt[0] * scale + tx, pt[1] * scale + ty];
   const blurId = `ar${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const washes = useMemo(
