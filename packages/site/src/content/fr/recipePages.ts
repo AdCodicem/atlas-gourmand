@@ -23,13 +23,13 @@ const soyForFish = (from: string, to: string): AlternativeText => ({
 const laabUtensils = {
   steamer: {
     name: "Panier à riz gluant et sa marmite",
-    fallback: "Si tu n'en as pas, un cuit-vapeur tapissé d'un linge humide.",
+    fallback: "À défaut, un cuit-vapeur tapissé d'un linge humide.",
   },
   krok: {
     name: "Mortier et pilon",
-    fallback: "Si tu n'en as pas, un moulin à café, par à-coups.",
+    fallback: "À défaut, un moulin à café, par à-coups.",
   },
-  wok: { name: "Wok", fallback: "Si tu n'en as pas, une grande poêle." },
+  wok: { name: "Wok", fallback: "À défaut, une grande poêle." },
   saucepan: { name: "Casserole" },
 };
 
@@ -732,8 +732,8 @@ export const recipePages = {
                 comment: "comme au Laos",
                 rewrites: [
                   {
-                    from: "Garde les piments frais entiers : chacun les croquera à côté.",
-                    to: "Émince les piments frais et mélange-les au laab.",
+                    from: "Garder les piments frais entiers : chacun les croquera à côté.",
+                    to: "Émincer les piments frais et les mélanger au laab.",
                   },
                 ],
               },
@@ -782,57 +782,97 @@ export const recipePages = {
     steps: {
       rice: {
         title: "Le riz gluant",
-        body: "La veille, couvre le [[rice:sticky-rice|riz gluant]] d'eau froide et laisse-le tremper toute la nuit, 4 h au moins. Égoutte-le, étale-le dans le [[sticky-rice-steamer|panier à riz gluant]] posé sur sa marmite d'eau bouillante, couvre et cuis 25 min à la vapeur, en retournant le riz d'un bloc à mi-cuisson. Garde-le dans son panier, sous un linge.",
+        body: [
+          "La veille, couvrir le [[rice:sticky-rice|riz gluant]] d'eau froide et le laisser tremper toute la nuit, 4 h au moins.",
+          "L'égoutter et l'étaler dans le [[sticky-rice-steamer|panier à riz gluant]], posé sur sa marmite d'eau bouillante.",
+          "Couvrir et cuire 25 min à la vapeur.",
+          "À mi-cuisson, retourner le riz d'un bloc.",
+          "Le garder dans son panier, sous un linge.",
+        ],
         cook: { timer: { label: "25 min" } },
       },
       "khao-khua": {
         title: "Le khao khua",
-        body: "[[dry-toast|Fais griller à sec]] le [[khao-khua:sticky-rice|riz gluant cru]] dans le wok, à feu moyen, en remuant sans arrêt, 8 à 10 min : il doit dorer jusqu'au brun noisette et sentir le pop-corn. Laisse-le tiédir, puis [[pound|pile-le]] au mortier en poudre grossière, comme du sable.",
+        body: [
+          "[[dry-toast|Faire griller à sec]] le [[khao-khua:sticky-rice|riz gluant cru]] dans le wok, à feu moyen, 8 à 10 min, en remuant sans cesse, ((jusqu'à ce qu'il soit brun noisette et sente le pop-corn)).",
+          "Le laisser tiédir.",
+          "[[pound|Le piler]] au mortier, ((jusqu'à une poudre grossière, comme du sable)).",
+        ],
         cook: { timer: { label: "10 min" } },
       },
       skin: {
         title: "La couenne",
-        body: "Fais bouillir la [[pork-skin|couenne]] 30 min dans une casserole d'eau salée, jusqu'à ce qu'elle se laisse percer sans résister. Égoutte-la, laisse-la refroidir, puis taille-la en fines lanières.",
+        body: [
+          "Faire bouillir la [[pork-skin|couenne]] 30 min dans une casserole d'eau salée, ((jusqu'à ce qu'elle se laisse percer sans résister)).",
+          "L'égoutter et la laisser refroidir.",
+          "La tailler en fines lanières.",
+        ],
         cook: { timer: { label: "30 min" } },
       },
       liver: {
         title: "Le foie",
-        body: "Plonge le [[pork-liver|foie]] 1 min dans l'eau bouillante, juste le temps qu'il raffermisse, puis égoutte-le.",
+        body: "Plonger le [[pork-liver|foie]] 1 min dans l'eau bouillante, le temps qu'il raffermisse, puis l'égoutter.",
         cook: { timer: { label: "1 min" } },
       },
       garlic: {
         title: "L'ail frit",
-        body: "Fais dorer l'[[garlic:garlic|ail]] dans l'[[neutral-oil|huile]] à feu doux, 3 min, jusqu'à ce qu'il soit blond et croustillant. Égoutte-le sur du papier absorbant.",
+        body: [
+          "Faire dorer l'[[garlic:garlic|ail]] dans l'[[neutral-oil|huile]], à feu doux, 3 min, ((jusqu'à ce qu'il soit blond et croustillant)).",
+          "L'égoutter sur du papier absorbant.",
+        ],
         cook: { timer: { label: "3 min" } },
       },
       chop: {
         title: "Le hachis",
-        body: "Taille le [[pork|porc]] en lamelles, puis [[hand-chop|hache-le au couperet]], en tous sens, jusqu'à un hachis grossier et aéré — ou demande-le haché gros à ton boucher.",
+        body: [
+          "Tailler le [[pork|porc]] en lamelles.",
+          "[[hand-chop|Le hacher au couperet]], en tous sens, ((jusqu'à un hachis grossier et aéré)).",
+          "Ou le faire hacher gros par le boucher.",
+        ],
       },
       cook: {
         title: "La cuisson",
-        body: "Mets le hachis dans le wok sec avec l'[[meat:water|eau]], à feu moyen. Remue en écrasant les grumeaux à la spatule, 4 à 5 min, jusqu'à ce que la viande ait perdu sa couleur rosée — pas plus : elle doit rester tendre. Hors du feu, laisse-la tiédir 5 min.",
+        body: [
+          "Mettre le hachis dans le wok sec avec l'[[meat:water|eau]], à feu moyen.",
+          "Remuer 4 à 5 min en écrasant les grumeaux à la spatule, ((jusqu'à ce que la viande ne soit plus rosée, pas plus : elle doit rester tendre)).",
+          "Hors du feu, laisser tiédir 5 min.",
+        ],
         cook: { timer: { label: "5 min" } },
       },
       season: {
         title: "L'assaisonnement",
-        body: "Ajoute [[padaek|le padaek]]{{lime|, le jus du citron vert}}, le [[chili-flakes|piment en flocons]]{{msg|, le glutamate}}{{pork-skin|, les lanières de couenne}}{{pork-liver|, le foie}}, puis mélange. Ajoute le khao khua : il boit le jus. Goûte — le laab doit être salé, acidulé, fumé — et rectifie d'un trait [[padaek|de padaek]]. [[birds-eye-chili|Garde les piments frais entiers : chacun les croquera à côté.]]",
+        body: [
+          "Ajouter [[padaek|le padaek]]{{lime|, le jus du citron vert}}, le [[chili-flakes|piment en flocons]]{{msg|, le glutamate}}{{pork-skin|, les lanières de couenne}}{{pork-liver|, le foie}}, puis mélanger.",
+          "Ajouter le khao khua : il boit le jus.",
+          "Goûter et rectifier d'un trait [[padaek|de padaek]], ((jusqu'à ce que le laab soit salé, acidulé, fumé)).",
+          "[[birds-eye-chili|Garder les piments frais entiers : chacun les croquera à côté.]]",
+        ],
       },
       herbs: {
         title: "Les herbes",
-        body: "Au dernier moment, ajoute l'[[herbs:shallot|échalote]], la [[scallion|ciboule]], la [[cilantro|coriandre]] et la menthe{{banana-flower|, puis la fleur de bananier égouttée}}{{garlic|, et parsème d'ail frit}}. Mélange sans écraser.",
+        body: [
+          "Au dernier moment, ajouter l'[[herbs:shallot|échalote]], la [[scallion|ciboule]], la [[cilantro|coriandre]] et la menthe.",
+          "{{banana-flower|Ajouter la fleur de bananier égouttée.}}",
+          "{{garlic|Parsemer d'ail frit.}}",
+          "Mélanger sans écraser.",
+        ],
       },
       serve: {
         title: "Le service",
-        body: "Sers le laab tiède ou à température ambiante, avec le riz gluant dans son panier, le chou, le concombre et [[yardlong-bean|les haricots kilomètre]]{{culantro|, et les feuilles de [[culantro|coriandre longue]]}}. Prends une pincée de riz, roule-la dans ta paume en boulette et pince le laab avec ; une feuille de chou sert de cuillère.",
+        body: [
+          "Servir le laab tiède ou à température ambiante.",
+          "Poser à côté le riz gluant dans son panier, le chou, le concombre et [[yardlong-bean|les haricots kilomètre]]{{culantro|, et les feuilles de [[culantro|coriandre longue]]}}.",
+          "À table, prendre une pincée de riz et la rouler en boulette au creux de la main.",
+          "Pincer le laab avec la boulette ; une feuille de chou sert de cuillère.",
+        ],
       },
     },
-    tip: "Grille le riz jusqu'au brun noisette, jamais plus pâle : c'est lui qui donne au laab son parfum de pop-corn. Pilé gros, il crisse sous la dent ; fais-en un bocal d'avance, il se garde plusieurs semaines au sec.",
+    tip: "Griller le riz jusqu'au brun noisette, jamais plus pâle : c'est lui qui donne au laab son parfum de pop-corn. Pilé gros, il crisse sous la dent. Il se garde plusieurs semaines au sec : autant en griller un bocal d'avance.",
     equipment: {
       ...laabUtensils,
       cleaver: {
         name: "Couperet ou grand couteau",
-        fallback: "Si tu n'en as pas, demande à ton boucher de hacher le porc gros.",
+        fallback: "À défaut, faire hacher le porc gros par le boucher.",
       },
     },
   },
@@ -927,7 +967,7 @@ export const recipePages = {
         cook: { timer: { label: "5 min" } },
       },
       season: {
-        body: "Ajoute le kheuang lap, [[padaek|le padaek]]{{lime|, le jus du citron vert}}{{msg|, le glutamate}}{{chicken-giblets|, les abats émincés}} et 4 c. à s. de bouillon, puis mélange. Ajoute le khao khua : il boit le jus. Goûte et rectifie d'un trait [[padaek|de padaek]]. [[birds-eye-chili|Garde les piments frais entiers : chacun les croquera à côté.]]",
+        body: "Ajoute le kheuang lap, [[padaek|le padaek]]{{lime|, le jus du citron vert}}{{msg|, le glutamate}}{{chicken-giblets|, les abats émincés}} et 4 c. à s. de bouillon, puis mélange. Ajoute le khao khua : il boit le jus. Goûte et rectifie d'un trait [[padaek|de padaek]]. [[birds-eye-chili|Garder les piments frais entiers : chacun les croquera à côté.]]",
       },
       herbs: {
         body: "Au dernier moment, ajoute l'[[herbs:shallot|échalote]], la [[scallion|ciboule]], la [[cilantro|coriandre]], la menthe et le [[makrut-lime-leaf|combava]]{{banana-flower|, puis la fleur de bananier égouttée}}{{garlic|, et parsème d'ail frit}}. Mélange sans écraser.",
@@ -998,7 +1038,7 @@ export const recipePages = {
         cook: { timer: { label: "5 min" } },
       },
       season: {
-        body: "Ajoute [[padaek|le padaek]]{{lime|, le jus du citron vert}}, le [[chili-flakes|piment en flocons]]{{msg|, le glutamate}}{{duck-giblets|, les abats}}, puis mélange. Ajoute le khao khua : il boit le jus. Goûte — le laab doit être salé, acidulé, fumé — et rectifie d'un trait [[padaek|de padaek]]. [[birds-eye-chili|Garde les piments frais entiers : chacun les croquera à côté.]]",
+        body: "Ajoute [[padaek|le padaek]]{{lime|, le jus du citron vert}}, le [[chili-flakes|piment en flocons]]{{msg|, le glutamate}}{{duck-giblets|, les abats}}, puis mélange. Ajoute le khao khua : il boit le jus. Goûte — le laab doit être salé, acidulé, fumé — et rectifie d'un trait [[padaek|de padaek]]. [[birds-eye-chili|Garder les piments frais entiers : chacun les croquera à côté.]]",
       },
       herbs: {
         body: "Au dernier moment, ajoute l'[[herbs:shallot|échalote]], la [[scallion|ciboule]], la [[cilantro|coriandre]], la menthe et le [[makrut-lime-leaf|combava]]{{banana-flower|, puis la fleur de bananier égouttée}}. Mélange sans écraser, et parsème de peau croustillante.",
@@ -1128,7 +1168,7 @@ export const recipePages = {
         cook: { timer: { label: "6 min" } },
       },
       season: {
-        body: "Ajoute [[padaek|le padaek]]{{lime|, le jus du citron vert}} et 4 c. à s. de bouillon, puis le khao khua : il boit le jus. Goûte — le laab doit être salé, fumé, grillé — et rectifie d'un trait [[padaek|de padaek]]. [[birds-eye-chili|Garde les piments frais entiers : chacun les croquera à côté.]]",
+        body: "Ajoute [[padaek|le padaek]]{{lime|, le jus du citron vert}} et 4 c. à s. de bouillon, puis le khao khua : il boit le jus. Goûte — le laab doit être salé, fumé, grillé — et rectifie d'un trait [[padaek|de padaek]]. [[birds-eye-chili|Garder les piments frais entiers : chacun les croquera à côté.]]",
       },
       herbs: {
         body: "Au dernier moment, ajoute la [[scallion|ciboule]], la [[cilantro|coriandre]] et la menthe{{vietnamese-coriander|, puis la [[vietnamese-coriander|coriandre vietnamienne]]}}{{garlic|, et parsème d'ail frit}}. Mélange sans écraser.",
@@ -1198,7 +1238,7 @@ export const recipePages = {
         cook: { timer: { label: "2 min" } },
       },
       season: {
-        body: "Sur le tofu haché, verse 2 c. à s. de sauce soja{{lime|, le jus du citron vert}}, le [[chili-flakes|piment en flocons]]{{msg|, le glutamate}}, puis le jus du wok{{garlic| et son ail}}, un peu à la fois : le tofu doit être moelleux, sans baigner. Ajoute le khao khua et mélange à la main : il boit le jus. Goûte — le laab doit être salé, acidulé, grillé — et rectifie d'un trait de sauce soja. [[birds-eye-chili|Garde les piments frais entiers : chacun les croquera à côté.]]",
+        body: "Sur le tofu haché, verse 2 c. à s. de sauce soja{{lime|, le jus du citron vert}}, le [[chili-flakes|piment en flocons]]{{msg|, le glutamate}}, puis le jus du wok{{garlic| et son ail}}, un peu à la fois : le tofu doit être moelleux, sans baigner. Ajoute le khao khua et mélange à la main : il boit le jus. Goûte — le laab doit être salé, acidulé, grillé — et rectifie d'un trait de sauce soja. [[birds-eye-chili|Garder les piments frais entiers : chacun les croquera à côté.]]",
       },
       herbs: {
         body: "Au dernier moment, ajoute l'[[herbs:shallot|échalote]], la [[scallion|ciboule]], la [[cilantro|coriandre]] et la menthe{{banana-flower|, puis la fleur de bananier égouttée}}. Mélange sans écraser.",
@@ -1273,7 +1313,7 @@ export const recipePages = {
         cook: { timer: { label: "5 min" } },
       },
       season: {
-        body: "Dans un saladier, ajoute au hachis [[padaek|le padaek]]{{lime|, le jus du citron vert}}, le [[chili-flakes|piment en flocons]]{{msg|, le glutamate}}{{beef-tripe|, les lanières de tripes}}{{beef-liver|, le foie}}, puis mélange. Ajoute le khao khua : il boit le jus. Goûte — le laab doit être salé, acidulé, fumé — et rectifie d'un trait [[padaek|de padaek]]{{lime| ou de citron vert}}. [[birds-eye-chili|Garde les piments frais entiers : chacun les croquera à côté.]]",
+        body: "Dans un saladier, ajoute au hachis [[padaek|le padaek]]{{lime|, le jus du citron vert}}, le [[chili-flakes|piment en flocons]]{{msg|, le glutamate}}{{beef-tripe|, les lanières de tripes}}{{beef-liver|, le foie}}, puis mélange. Ajoute le khao khua : il boit le jus. Goûte — le laab doit être salé, acidulé, fumé — et rectifie d'un trait [[padaek|de padaek]]{{lime| ou de citron vert}}. [[birds-eye-chili|Garder les piments frais entiers : chacun les croquera à côté.]]",
       },
       serve: {
         body: "Sers le laab aussitôt{{water|, tiède ou à température ambiante}}, avec le riz gluant dans son panier, le chou, le concombre et [[yardlong-bean|les haricots kilomètre]]{{culantro|, et les feuilles de [[culantro|coriandre longue]]}}. Prends une pincée de riz, roule-la dans ta paume en boulette et pince le laab avec ; une feuille de chou sert de cuillère.",

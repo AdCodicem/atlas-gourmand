@@ -81,7 +81,8 @@ export interface GroupText {
 /** A step's words — and those the cooking mode adds to it. */
 export interface StepText {
   title?: string;
-  body?: string;
+  /** One action: its sentence; several: one a line, joined by a line break once dressed */
+  body?: string | readonly string[];
   cook?: { timer?: { label: string }; tip?: string };
 }
 
@@ -283,6 +284,10 @@ function dressCook(
   };
 }
 
+/** A step's text as the page carries it: its lines joined by a line break (`stepLines`). */
+const stepBody = (body: string | readonly string[]) =>
+  typeof body === "string" ? body : body.join("\n");
+
 function dressStep(
   step: PageStepStructure,
   words: StepText | undefined,
@@ -293,7 +298,7 @@ function dressStep(
   return {
     ...step,
     title: words.title,
-    body: words.body,
+    body: stepBody(words.body),
     cook: dressCook(step.cook, words.cook, cuts, `${path}.cook`),
   };
 }
@@ -311,7 +316,7 @@ function dressStepChanges(
   return {
     ...rest,
     ...(words?.title !== undefined && { title: words.title }),
-    ...(words?.body !== undefined && { body: words.body }),
+    ...(words?.body !== undefined && { body: stepBody(words.body) }),
     ...(cook && { cook: dressCook(cook, words?.cook, cuts, `${path}.cook`) }),
   };
 }

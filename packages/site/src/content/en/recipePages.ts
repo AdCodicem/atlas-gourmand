@@ -24,13 +24,13 @@ const soyForFish = (from: string, to: string): AlternativeText => ({
 const laabUtensils = {
   steamer: {
     name: "Sticky rice basket and its pot",
-    fallback: "If you don’t have one, a steamer lined with a damp cloth.",
+    fallback: "Failing that, a steamer lined with a damp cloth.",
   },
   krok: {
     name: "Mortar and pestle",
-    fallback: "If you don’t have one, a coffee grinder, in short pulses.",
+    fallback: "Failing that, a coffee grinder, in short pulses.",
   },
-  wok: { name: "Wok", fallback: "If you don’t have one, a large skillet." },
+  wok: { name: "Wok", fallback: "Failing that, a large skillet." },
   saucepan: { name: "Saucepan" },
 };
 
@@ -787,17 +787,31 @@ export const recipePages: typeof fr = {
     steps: {
       rice: {
         title: "The sticky rice",
-        body: "The night before, cover the [[rice:sticky-rice|sticky rice]] with cold water and let it soak overnight, at least 4 hr. Drain it, spread it in the [[sticky-rice-steamer|sticky rice basket]] set over its pot of boiling water, cover and steam for 25 min, flipping the rice over in one block halfway through. Keep it in its basket, under a cloth.",
+        body: [
+          "The night before, cover the [[rice:sticky-rice|sticky rice]] with cold water and let it soak overnight, at least 4 hr.",
+          "Drain it and spread it in the [[sticky-rice-steamer|sticky rice basket]], set over its pot of boiling water.",
+          "Cover and steam for 25 min.",
+          "Halfway through, flip the rice over in one block.",
+          "Keep it in its basket, under a cloth.",
+        ],
         cook: { timer: { label: "25 min" } },
       },
       "khao-khua": {
         title: "The khao khua",
-        body: "[[dry-toast|Dry-toast]] the [[khao-khua:sticky-rice|raw sticky rice]] in the wok over medium heat, stirring constantly, 8 to 10 min: it should turn a hazelnut brown and smell like popcorn. Let it cool, then [[pound|pound it]] in the mortar to a coarse powder, like sand.",
+        body: [
+          "[[dry-toast|Dry-toast]] the [[khao-khua:sticky-rice|raw sticky rice]] in the wok over medium heat for 8 to 10 min, stirring constantly, ((until hazelnut brown and smelling of popcorn)).",
+          "Let it cool.",
+          "[[pound|Pound it]] in the mortar, ((until it turns to a coarse powder, like sand)).",
+        ],
         cook: { timer: { label: "10 min" } },
       },
       skin: {
         title: "The pork skin",
-        body: "Boil the [[pork-skin|pork skin]] in a pot of salted water for 30 min, until a knife goes through it without resistance. Drain it, let it cool, then cut it into thin strips.",
+        body: [
+          "Boil the [[pork-skin|pork skin]] in a pot of salted water for 30 min, ((until a knife goes through it without resistance)).",
+          "Drain it and let it cool.",
+          "Cut it into thin strips.",
+        ],
         cook: { timer: { label: "30 min" } },
       },
       liver: {
@@ -807,37 +821,63 @@ export const recipePages: typeof fr = {
       },
       garlic: {
         title: "The fried garlic",
-        body: "Fry the [[garlic:garlic|garlic]] in the [[neutral-oil|oil]] over low heat for 3 min, until pale gold and crisp. Drain it on paper towels.",
+        body: [
+          "Fry the [[garlic:garlic|garlic]] in the [[neutral-oil|oil]] over low heat for 3 min, ((until pale gold and crisp)).",
+          "Drain it on paper towels.",
+        ],
         cook: { timer: { label: "3 min" } },
       },
       chop: {
         title: "The chop",
-        body: "Cut the [[pork|pork]] into strips, then [[hand-chop|chop it with the cleaver]], every which way, into a coarse, airy mince — or ask your butcher to grind it coarse.",
+        body: [
+          "Cut the [[pork|pork]] into strips.",
+          "[[hand-chop|Chop it with the cleaver]], every which way, ((until it is a coarse, airy mince)).",
+          "Or have the butcher grind it coarse.",
+        ],
       },
       cook: {
         title: "The cooking",
-        body: "Put the mince in the dry wok with the [[meat:water|water]] over medium heat. Stir, breaking up the lumps with the spatula, 4 to 5 min, until the meat has lost its pink — no longer: it should stay tender. Off the heat, let it cool for 5 min.",
+        body: [
+          "Put the mince in the dry wok with the [[meat:water|water]] over medium heat.",
+          "Stir for 4 to 5 min, breaking up the lumps with the spatula, ((until the meat has lost its pink — no longer: it should stay tender)).",
+          "Off the heat, let it cool for 5 min.",
+        ],
         cook: { timer: { label: "5 min" } },
       },
       season: {
         title: "The seasoning",
-        body: "Add [[padaek|the padaek]]{{lime|, the lime juice}}, the [[chili-flakes|chile flakes]]{{msg|, the MSG}}{{pork-skin|, the strips of pork skin}}{{pork-liver|, the liver}}, and mix. Add the khao khua: it soaks up the juices. Taste — the laab should be salty, tart and smoky — and adjust with a splash [[padaek|of padaek]]. [[birds-eye-chili|Keep the fresh chiles whole: everyone can bite into them on the side.]]",
+        body: [
+          "Add [[padaek|the padaek]]{{lime|, the lime juice}}, the [[chili-flakes|chile flakes]]{{msg|, the MSG}}{{pork-skin|, the strips of pork skin}}{{pork-liver|, the liver}}, and mix.",
+          "Add the khao khua: it soaks up the juices.",
+          "Taste and adjust with a splash [[padaek|of padaek]], ((until the laab is salty, tart and smoky)).",
+          "[[birds-eye-chili|Keep the fresh chiles whole: everyone can bite into them on the side.]]",
+        ],
       },
       herbs: {
         title: "The herbs",
-        body: "At the last moment, add the [[herbs:shallot|shallot]], the [[scallion|scallions]], the [[cilantro|cilantro]] and the mint{{banana-flower|, then the drained banana blossom}}{{garlic|, and scatter over the fried garlic}}. Toss without crushing.",
+        body: [
+          "At the last moment, add the [[herbs:shallot|shallot]], the [[scallion|scallions]], the [[cilantro|cilantro]] and the mint.",
+          "{{banana-flower|Add the drained banana blossom.}}",
+          "{{garlic|Scatter over the fried garlic.}}",
+          "Toss without crushing.",
+        ],
       },
       serve: {
         title: "Serving",
-        body: "Serve the laab warm or at room temperature, with the sticky rice in its basket, the cabbage, the cucumber and [[yardlong-bean|the yardlong beans]]{{culantro|, and the [[culantro|culantro]] leaves}}. Take a pinch of rice, roll it into a ball in your palm and pinch up the laab with it; a cabbage leaf makes a spoon.",
+        body: [
+          "Serve the laab warm or at room temperature.",
+          "Set out alongside the sticky rice in its basket, the cabbage, the cucumber and [[yardlong-bean|the yardlong beans]]{{culantro|, and the [[culantro|culantro]] leaves}}.",
+          "At the table, take a pinch of rice and roll it into a ball in the palm of the hand.",
+          "Pinch up the laab with the ball; a cabbage leaf makes a spoon.",
+        ],
       },
     },
-    tip: "Toast the rice to a hazelnut brown, never paler: that’s what gives the laab its popcorn scent. Pounded coarse, it crunches between the teeth; make a jar ahead, it keeps for weeks somewhere dry.",
+    tip: "Toast the rice to a hazelnut brown, never paler: that’s what gives the laab its popcorn scent. Pounded coarse, it crunches between the teeth. It keeps for weeks somewhere dry, so toast a jar ahead.",
     equipment: {
       ...laabUtensils,
       cleaver: {
         name: "Cleaver or large knife",
-        fallback: "If you don’t have one, ask your butcher to grind the pork coarse.",
+        fallback: "Failing that, have the butcher grind the pork coarse.",
       },
     },
   },

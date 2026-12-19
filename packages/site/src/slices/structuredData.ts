@@ -12,7 +12,7 @@ import {
   type SchemaDiet,
 } from "@atlas-gourmand/ui";
 import { adaptRecipe } from "../content/adapt";
-import { plain } from "../content/marks";
+import { plain, stepLines } from "../content/marks";
 import type { Route } from "../paths";
 import type { HomeData } from "./home";
 import type { RecipeData } from "./recipe";
@@ -83,7 +83,10 @@ export function recipeStructuredData(
           { pantry, servings: page.baseServings },
           grammar,
         ),
-        steps: written.steps.map((step) => ({ name: step.title, text: plain(step.body) })),
+        steps: written.steps.map((step) => ({
+          name: step.title,
+          text: stepLines(plain(step.body)).join(" "),
+        })),
         cuisine: card.country,
         category: data.category,
         keywords: card.tags.map((t) => t.label),
