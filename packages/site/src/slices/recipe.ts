@@ -95,13 +95,23 @@ export interface FamilyMember {
   sketch?: Omit<DishSketch, "alt">;
 }
 
-/** What the cooking mode reads: the recipe's card and page, named in one language. */
+/**
+ * What the cooking mode reads of a recipe's page: its lines, its steps and its cuts, and what the
+ * reader's choice follows (`adaptRecipe`) — never the story, the postcard, the place, the lead nor
+ * the family, which stay behind on the recipe's page.
+ */
+export type CookPage = Pick<
+  RecipePage,
+  "id" | "baseServings" | "ingredients" | "steps" | "equipment" | "techniques" | "prepCuts"
+>;
+
+/** What the cooking mode reads: the recipe's card and the part of its page it cooks from. */
 export interface CookData {
   locale: Locale;
   lang: Lang;
   card: SliceCard;
-  /** The recipe's page, whole — a declination read over its mother */
-  page: RecipePage;
+  /** The part of the recipe's page it cooks from — a declination read over its mother */
+  page: CookPage;
   /** The foodstuffs its lines and their alternatives name, in the page's language */
   pantry: Pantry;
   /** The gestures it asks for and its cuts are made with, named — by gesture id */
@@ -110,6 +120,8 @@ export interface CookData {
 
 /** What a recipe's page reads. */
 export interface RecipeData extends CookData {
+  /** The recipe's page, whole — a declination read over its mother */
+  page: RecipePage;
   /**
    * Its family, the mother first, then her declinations in the cards' order — only the published
    * ones, and none at all when the mother isn't: a family is read from its mother
@@ -158,7 +170,23 @@ function gesturesOf(page: RecipePage): Set<string> {
  */
 export function cookData(id: string, locale: Locale): CookData {
   const { locale: at, lang, card, page, pantry, techniques } = recipeData(id, locale);
-  return { locale: at, lang, card, page, pantry, techniques };
+  const { baseServings, ingredients, steps, equipment, prepCuts } = page;
+  return {
+    locale: at,
+    lang,
+    card,
+    page: {
+      id: page.id,
+      baseServings,
+      ingredients,
+      steps,
+      equipment,
+      techniques: page.techniques,
+      prepCuts,
+    },
+    pantry,
+    techniques,
+  };
 }
 
 /**

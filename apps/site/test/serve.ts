@@ -1,7 +1,7 @@
 import { readFile, stat } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { extname, join } from "node:path";
+import { extname, join, resolve, sep } from "node:path";
 
 /*
  * The built site served as Azure Static Web Apps serves it, from its own
@@ -71,7 +71,9 @@ export async function serveBuild(root: string): Promise<{ origin: string; server
         res.writeHead(301, { location: path.replace(/\/(index\.html)?$/, "") }).end();
         return;
       }
-      const file = await fileAt(join(root, path));
+      // Never a file outside the build: an encoded « ../ » reads as the 404 page.
+      const within = resolve(root, `.${path}`);
+      const file = within.startsWith(resolve(root) + sep) ? await fileAt(within) : undefined;
       if (file) {
         res.writeHead(200, { "content-type": types[extname(file)] ?? "application/octet-stream" });
         res.end(await readFile(file));

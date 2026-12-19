@@ -11,7 +11,7 @@ import { homeWords, langOfRequest } from "../words.server";
  * The home page: `@atlas-gourmand/site`'s home, drawn from its slice, which the loader builds at
  * build time and the page carries (ADR 0013) — the hero, its figures counted from the published
  * recipes, « Dernières escales » the latest of them. Only what the site has: no search field and
- * no map (M05), no journal block (M06). A card says « cuisinée » once the device keeps its stamp.
+ * no map (M05), no journal block (M06). A card says « fait ! » once the device keeps its stamp.
  */
 
 const route = { screen: "home" } as const;

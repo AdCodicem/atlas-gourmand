@@ -63,7 +63,7 @@ export const EXAMPLE_RECIPE = "pho-bo";
  * page into the cooking mode, in whatever language is read.
  */
 function readerChoice(
-  page: RecipePage,
+  page: Pick<RecipePage, "ingredients">,
   stored: IngredientChoice | undefined,
   diets: readonly string[],
   content: SiteContent,

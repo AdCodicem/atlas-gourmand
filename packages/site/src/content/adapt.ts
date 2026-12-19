@@ -30,7 +30,7 @@ const CLAUSE = /\{\{([a-z0-9-]+)\|((?:[^{}])+?)\}\}/g;
  * gives it, else the catalog's (`catalog`, the pantry in the text's language). The marks stay marks:
  * `linked`/`plain` read them after.
  */
-export function adaptText(
+function adaptText(
   text: string,
   swaps: Record<string, IngredientAlternative | null>,
   catalog: Pantry,
@@ -69,7 +69,7 @@ export const SHOWN_DIETS = ["no-fish", "vegetarian", "vegan", "no-pork", "no-glu
  * (and its alternatives' `rewrites`), `catalog` names the lines in that same language.
  */
 export function adaptRecipe(
-  page: RecipePage,
+  page: Pick<RecipePage, "ingredients" | "steps" | "equipment" | "techniques">,
   choice: IngredientChoice,
   catalog: Pantry,
 ): AdaptedRecipe {
@@ -108,7 +108,7 @@ export function adaptRecipe(
  * what they couldn't — named from `catalog`.
  */
 export function openingChoice(
-  page: RecipePage,
+  page: Pick<RecipePage, "ingredients">,
   diets: readonly string[],
   stored: IngredientChoice | undefined,
   catalog: Pantry,

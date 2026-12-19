@@ -19,7 +19,7 @@ import s from "./home.module.css";
  */
 export interface HomeProps {
   data: HomeData;
-  /** Whether the reader stamped a recipe — its card says « cuisinée » by hand */
+  /** Whether the reader stamped a recipe — its card says « fait ! » by hand */
   isCooked?: (id: string) => boolean;
   /** A card's ribbon, keeping the recipe among the favorites — none when absent */
   favoriteOf?: (id: string) => { favorite?: boolean; onFavorite?: () => void };
