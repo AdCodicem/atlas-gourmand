@@ -600,9 +600,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       "Buy it cooked, from a brand of known origin: raw freshwater fish can carry the liver fluke, a parasite linked to bile duct cancer. On a Thai label, the cooked liquid reads น้ำปลาร้าต้มสุก, “boiled pla ra juice.” If it doesn’t say it’s cooked, boil it for 5 minutes before using it: laab adds it off the heat.",
     keep: "In a tightly closed jar: its smell carries. Salted to nearly 20%, it keeps without refrigeration; in Laos, two years in its jar.",
     drawing: {
-      alt: "A lithographed plate of six freshwater fish from Indochina, in profile, in black ink on cream paper, numbered 1 to 6; among them a mud carp, “Cirrhina Jullieni” (2), and a gourami, “Trichopus parvipinnis” (3), which, like number 5, is only sketched in outline. At the top, “Nouvelles Archives du Muséum, 2e Série” and “Mémoires, T. IV, Pl. 6” (memoirs, volume 4, plate 6); at the foot, the legend “1. Dangila lineata — 2. Cirrhina Jullieni — 3. Trichopus parvipinnis — 4. Luciosoma Harmandi — 5. Barbus deauratus — 6. Bola Harmandi.”",
-      credit:
-        "H.-E. Sauvage, Nouvelles archives du Muséum d’histoire naturelle, 2nd series, vol. IV, pl. 6 (1881) — Biodiversity Heritage Library (public domain)",
+      alt: "Hand-colored engraving of the Mekong mud carp: a small silvery fish in profile, its spindle-shaped body covered in large scales, a forked tail and fins tinged pink; details numbered 1 to 3 (the head seen from below, showing its small mouth; a scale enlarged; a second fish seen from above), captioned “Henicorhynchus siamensis (Sauvage, 1881) — Carpe de vase du Mékong” (Mekong mud carp), plate 36.",
     },
     buy: {
       where:

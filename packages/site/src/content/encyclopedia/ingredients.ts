@@ -648,7 +648,7 @@ export const ingredientSheetStructures: IngredientSheetStructure[] = [
     ],
     frame: "fit",
     record: { number: "036" },
-    drawing: { src: responsiveImage("drawings/padaek.jpg", 1191, 1600) },
+    drawing: { src: responsiveImage("drawings/padaek.jpg", 1073, 1599) },
     buy: {
       units: ["tbsp", "g"],
       defaultQty: 400,
