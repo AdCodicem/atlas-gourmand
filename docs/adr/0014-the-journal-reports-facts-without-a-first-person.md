@@ -4,7 +4,8 @@ Date: 2026-12-15
 
 ## Status
 
-Accepted
+Accepted. Its informal second person in the content is superseded by
+[ADR 0015](0015-recipes-are-written-in-the-infinitive.md).
 
 ## Context
 

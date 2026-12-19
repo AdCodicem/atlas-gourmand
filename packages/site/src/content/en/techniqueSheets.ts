@@ -27,9 +27,11 @@ export const techniqueSheets: {
         { where: "Vietnam", gloss: "slicing into threads" },
       ],
       steps: [
-        "Cut the vegetable into 5 cm lengths, then take a thin slice off one side so it sits flat.",
-        "Cut slabs 1 to 2 mm thick, with a knife or a mandoline.",
-        "Stack three or four slabs and cut them into sticks of the same width.",
+        "Cut the vegetable into 5 cm lengths.",
+        "Take a thin slice off one side, so it sits flat.",
+        "Cut it into slabs 1 to 2 mm thick, with a knife or a mandoline.",
+        "Stack three or four slabs.",
+        "Cut them into sticks of the same width.",
       ],
       trap: "Slabs of uneven thickness make uneven sticks: the thin ones are cooked before the thick ones. Get the thickness right on the slab, not on the stick.",
       tools: [
@@ -45,7 +47,7 @@ export const techniqueSheets: {
       },
       note: {
         title: "No board",
-        text: "In Vietnam as in Thailand, green papaya is often cut in the hand: the flesh is scored with quick, close strokes, then shaved off with the knife. A julienne peeler does the same work, with no risk to your fingers.",
+        text: "In Vietnam as in Thailand, green papaya is often cut in the hand: the flesh is scored with quick, close strokes, then shaved off with the knife. A julienne peeler does the same work, with no risk to the fingers.",
       },
       which: "with a julienne",
       recipes: {
@@ -107,9 +109,10 @@ export const techniqueSheets: {
         { where: "Louisiana", gloss: "onion, celery and bell pepper" },
       ],
       steps: [
-        "Peel the onion and the carrot, string the celery.",
+        "Peel the onion and the carrot.",
+        "String the celery.",
         "Cut them into 1 to 1.5 cm dice: the longer the cooking, the bigger the dice can be.",
-        "Sweat them without browning if the stock is to stay light, brown them if it is to be dark.",
+        "Sweat them without browning for a light stock, brown them for a dark one.",
       ],
       trap: "Cutting too fine for a long cooking: the dice fall apart and cloud the stock.",
       tools: [{ name: "Chef’s knife", note: "a large blade whose tip never leaves the board" }],
@@ -131,7 +134,7 @@ export const techniqueSheets: {
       steps: [
         "Cut the vegetable into sticks 1 cm thick.",
         "Cut each stick into thin squares 1 to 2 mm thick.",
-        "For a round vegetable, quarter it lengthwise, then slice: thin quarters.",
+        "For a round vegetable: quarter it lengthwise, then slice it into thin quarters.",
       ],
       trap: "Squares that are too thick: the soup takes longer to cook and the tender vegetables collapse before the others.",
       tools: [{ name: "Paring knife" }],
@@ -154,8 +157,9 @@ export const techniqueSheets: {
         { where: "Japan", gloss: "the random cut" },
       ],
       steps: [
-        "Lay the vegetable across the board and cut its end on the bias, the blade at 45°.",
-        "Roll it a quarter turn toward you, without changing the angle of the blade.",
+        "Lay the vegetable across the board.",
+        "Cut its end on the bias, the blade at 45°.",
+        "Roll it a quarter turn toward the body, without changing the angle of the blade.",
         "Cut again 2 to 3 cm farther along: each piece has two slanted faces that cross.",
         "Carry on to the end, always by the same quarter turn.",
       ],
@@ -189,11 +193,12 @@ export const techniqueSheets: {
         { where: "Spain", gloss: "to chop" },
       ],
       steps: [
-        "Cut the shallot in half from tip to root, lay it flat and keep the root: it holds the layers together.",
+        "Cut the shallot in half from tip to root.",
+        "Lay it flat, keeping the root: it holds the layers together.",
         "Score it lengthwise every 2 to 3 mm, without cutting through the root.",
-        "Make two or three horizontal cuts, your hand flat on top.",
+        "Make two or three horizontal cuts, one hand flat on top.",
         "Slice across: the tiny dice fall away on their own.",
-        "For herbs, roll the leaves into a cigar and slice finely.",
+        "For herbs: roll the leaves into a cigar, then slice them finely.",
       ],
       trap: "A dull blade: it crushes instead of slicing, the shallot weeps its juice and turns acrid.",
       tools: [{ name: "Paring knife", note: "freshly sharpened: the whole gesture depends on it" }],
@@ -201,7 +206,7 @@ export const techniqueSheets: {
         measure: "2–3 mm dice",
         tool: "paring knife",
       },
-      which: "where you mince",
+      which: "that call for mincing",
       recipes: {
         "laab-moo": { role: "The mint and the cilantro, minced at the last moment." },
         "laab-kai": { role: "The mint and the cilantro, minced just before serving." },
@@ -228,9 +233,10 @@ export const techniqueSheets: {
         { where: "China", gloss: "cutting into slices" },
       ],
       steps: [
-        "Lay the vegetable flat; if it rolls, take off a thin slice to give it a base.",
-        "Curl your fingertips into a claw: the blade slides against your knuckles, never against your nails.",
-        "Move your hand along 2 to 3 mm with each cut, in a steady rhythm.",
+        "Lay the vegetable flat.",
+        "If it rolls, take off a thin slice to give it a base.",
+        "Curl the fingertips into a claw: the blade slides against the knuckles, never against the nails.",
+        "Move the hand along 2 to 3 mm with each cut, in a steady rhythm.",
       ],
       trap: "Watching the knife rather than the hand that guides it: the hand is what makes the thickness.",
       tools: [
@@ -241,7 +247,7 @@ export const techniqueSheets: {
         measure: "2–3 mm",
         tool: "paring knife",
       },
-      which: "where you slice thin",
+      which: "that call for thin slicing",
       recipes: {
         "pho-bo": { role: "The scallions, sliced on the bias, over the broth." },
         ceviche: { role: "The red onion, in very thin slivers." },
@@ -270,8 +276,9 @@ export const techniqueSheets: {
       ],
       steps: [
         "Find the direction of the fibers: fine lines running parallel across the surface of the meat.",
-        "For raw beef, put the piece in the freezer for twenty minutes: it firms up and slices thinner.",
-        "Set the blade perpendicular to the fibers and slice in a single stroke, without sawing, 1 or 2 mm thick.",
+        "For raw beef, put the piece in the freezer for twenty minutes: firmer, it slices thinner.",
+        "Set the blade perpendicular to the fibers.",
+        "Slice in a single stroke, without sawing, 1 or 2 mm thick.",
       ],
       trap: "Slicing along the fibers: every slice keeps whole strands, and even the hottest broth won’t change that.",
       tools: [
@@ -284,7 +291,7 @@ export const techniqueSheets: {
         measure: "1–2 mm",
         tool: "slicing knife",
       },
-      which: "where you slice against the grain",
+      which: "that call for slicing against the grain",
       recipes: {
         "pho-bo": {
           role: "The raw beef shank of the bò tái, seared by the broth in the bowl.",
@@ -294,7 +301,7 @@ export const techniqueSheets: {
     "hand-chop": {
       name: "Chopping by hand",
       sub: "raw meat or fish, with a cleaver",
-      lede: "Chopping raw meat or fish with a cleaver, folding it back over itself again and again: it stays coarse and airy, which a grinder can’t give you.",
+      lede: "Chopping raw meat or fish with a cleaver, folding it back over itself again and again: it stays coarse and airy, which a grinder can’t give.",
       peek: { tool: "a cleaver and a wooden block", measure: "5–10 min, coarse and airy" },
       sketch: {
         alt: "Quick pen sketch with a watercolor wash: on a round wooden block, two hands chop in rhythm, a cleaver in each, a pile of coarsely chopped meat; a curved arrow shows the mince folded over with the flat of the blade and the block’s quarter turn. Handwritten notes: fold, turn a quarter; coarse and airy.",
@@ -306,12 +313,14 @@ export const techniqueSheets: {
       ],
       steps: [
         "Cut the meat or fish into strips, or into cubes smaller than 1 cm.",
-        "Lay them on a wooden block and chop with a sharp cleaver, from one side of the pile to the other.",
-        "With the flat of the blade, fold the mince back over itself, give the block a quarter turn, and chop again.",
-        "Keep going until it’s coarse and airy: you can feel it under the blade, and hear it. Allow 5 to 10 minutes.",
+        "Lay them on a wooden block.",
+        "Chop with a sharp cleaver, from one side of the pile to the other.",
+        "With the flat of the blade, fold the mince back over itself.",
+        "Give the block a quarter turn, and chop again.",
+        "Keep going 5 to 10 minutes, until coarse and airy: it can be felt under the blade, and heard.",
         "If there’s a lot, chop it in several small batches: it goes faster.",
       ],
-      trap: "Running the food processor nonstop: the meat turns to mush. If you have to use one, pulse it, and stop at a coarse mince.",
+      trap: "Running the food processor nonstop: the meat turns to mush. If one has to be used, pulse it, and stop at a coarse mince.",
       tools: [
         { name: "Cleaver", note: "heavy and sharp; failing that, a large knife" },
         { name: "Wooden chopping block", note: "in Laos, set on the floor" },
@@ -324,7 +333,7 @@ export const techniqueSheets: {
         title: "Down at floor level",
         text: "In Laos, the chopping board, the khiang, often has legs and sits on the floor: the cook chops sitting on a low stool, or on the bottom step of the doorway. For celebrations, the men help cut and chop the meat for the laab.",
       },
-      which: "where you chop by hand",
+      which: "that call for chopping by hand",
       recipes: {
         "laab-moo": {
           role: "The pork, in strips then under the cleaver, to a coarse, airy mince.",
@@ -356,8 +365,9 @@ export const techniqueSheets: {
       ],
       steps: [
         "Heat the pan empty, over medium heat, without oil.",
-        "For spices, tip them in and stir constantly: one to two minutes, until fragrant.",
-        "For the phở’s onion and ginger, lay them cut in half, cut side down, and let them blacken without touching them.",
+        "For spices, tip them in and stir constantly for one to two minutes, until fragrant.",
+        "For the phở’s onion and ginger, lay them cut in half, cut side down.",
+        "Let them blacken without touching them.",
         "Take them out of the pan at once: it keeps on cooking.",
       ],
       trap: "Wandering off to do something else: between toasted and burnt, there are thirty seconds. A burnt spice makes the whole dish bitter.",
@@ -375,7 +385,7 @@ export const techniqueSheets: {
         title: "The comal",
         text: "In Mexico, dried chiles go on the comal, the griddle, just long enough to blister, turned with the fingertips. A few seconds too long and they burn: the whole sauce turns bitter.",
       },
-      which: "where you dry-toast",
+      which: "that call for dry-toasting",
       recipes: {
         "pho-bo": { role: "The onion and the ginger, charred before going into the broth." },
         "laab-moo": { role: "The sticky rice, dry-toasted then pounded: the khao khua." },
@@ -404,9 +414,11 @@ export const techniqueSheets: {
         { where: "Japan", gloss: "the gentlest flame" },
       ],
       steps: [
-        "Bring the liquid to a boil, then turn the heat down at once.",
+        "Bring the liquid to a boil.",
+        "Turn the heat down at once.",
         "Find the setting where a few bubbles rise, one by one, without the surface moving.",
-        "Half-cover it if need be, and check now and then: the heat drifts.",
+        "Half-cover it if need be.",
+        "Check now and then: the heat drifts.",
       ],
       trap: "Letting it boil: the meat shrinks and toughens, the fat mixes into the liquid and the broth turns cloudy.",
       tools: [{ name: "Heavy-bottomed pot", note: "it holds an even heat for hours" }],
@@ -441,10 +453,11 @@ export const techniqueSheets: {
         { where: "Japan", gloss: "removing the bitterness" },
       ],
       steps: [
-        "Bring it gently to a simmer: the foam forms better when the water heats up without boiling all at once.",
-        "Pass the skimmer flat just under the surface, from the edge toward the center, without stirring the bottom.",
+        "Bring it gently to a simmer: the foam forms better when the water heats without boiling all at once.",
+        "Pass the skimmer flat under the surface, from the edge toward the center, without stirring the bottom.",
         "Dip the skimmer in the bowl of cold water between passes.",
-        "Keep going as long as any rises. After that, a pass now and then is enough.",
+        "Keep going as long as any rises.",
+        "After that, skim again now and then.",
       ],
       trap: "Letting it boil: the foam breaks up into particles that stay suspended, and no pass will catch them.",
       tools: [
@@ -459,7 +472,7 @@ export const techniqueSheets: {
         title: "Clear as tea",
         text: "A Hanoi phở is judged first by its broth, which must stay clear. Hence the scum taken off from the first boil, then a simmer, never a boil, which would stir the fat back in.",
       },
-      which: "where you skim",
+      which: "that call for skimming",
       recipes: {
         "pho-bo": { role: "A phở broth is judged by its clarity." },
         "laab-kai": { role: "The carcass broth, skimmed as it simmers." },
@@ -488,7 +501,9 @@ export const techniqueSheets: {
       steps: [
         "Bring a large pot of water to a rolling boil: it mustn’t drop off the boil when the food goes in.",
         "Plunge one portion at a time in the [[noodle-basket|basket]], 10 to 30 seconds for fresh noodles.",
-        "Shake, drain, and serve at once. For a vegetable, then plunge it into ice water to set its color.",
+        "Drain with a shake.",
+        "Serve at once.",
+        "For a vegetable, then plunge it into ice water to set its color.",
       ],
       trap: "Plunging everything in at once: the water stops boiling, the noodles stick and cook instead of warming through.",
       tools: [
@@ -502,7 +517,7 @@ export const techniqueSheets: {
         measure: "10–30 s",
         tool: "vợt trụng",
       },
-      which: "where you blanch",
+      which: "that call for blanching",
       recipes: { "pho-bo": { role: "The bánh phở, thirty seconds, one portion at a time." } },
     },
     "cure-citrus": {
@@ -524,9 +539,11 @@ export const techniqueSheets: {
         { where: "Tahiti", gloss: "raw fish" },
       ],
       steps: [
-        "Cut a very fresh white fish into 2 cm cubes and salt it.",
-        "Squeeze the limes at the last moment, without forcing: the end of the squeeze brings out the bitterness of the peel.",
-        "Pour the juice over the fish, stir, and count 2 to 5 minutes: the outside turns white, the center stays pearly.",
+        "Cut a very fresh white fish into 2 cm cubes.",
+        "Salt it.",
+        "Squeeze the limes at the last moment, without forcing: squeezed too hard, they turn the juice bitter.",
+        "Pour the juice over the fish and stir.",
+        "Count 2 to 5 minutes: the outside turns white, the center stays pearly.",
         "Serve at once.",
       ],
       trap: "Leaving it to marinate for an hour: the fish turns firm and mealy. A Lima ceviche is eaten almost on the spot.",
@@ -566,7 +583,8 @@ export const techniqueSheets: {
       ],
       steps: [
         "Take the ingredients out ahead of time: a yolk and an oil at the same temperature come together better.",
-        "Wedge the bowl on a rolled-up dish towel and whisk the yolk with the mustard.",
+        "Wedge the bowl on a rolled-up dish towel.",
+        "Whisk the yolk with the mustard.",
         "Pour in the oil drop by drop, whisking constantly, until it thickens.",
         "Only then switch to a thin stream.",
       ],
@@ -605,11 +623,11 @@ export const techniqueSheets: {
         { where: "China", gloss: "the boiling-water dough for dumplings" },
       ],
       steps: [
-        "Put the starch and the salt in a large bowl: you need room to stir fast.",
-        "Bring the liquid and the fat to a rolling boil, not just a simmer: it’s the heat that makes the grains swell.",
+        "Put the starch and the salt in a large bowl: stirring fast takes room.",
+        "Bring the liquid and the fat to a rolling boil, not a simmer: the heat makes the grains swell.",
         "Pour it over the starch all at once, never in a thin stream.",
-        "Stir right away, hard, with the wooden spoon, until there’s no dry powder left. The dough is lumpy, sticky, translucent in places.",
-        "Let it cool before adding the eggs: hot, it would cook them.",
+        "Stir right away with the wooden spoon, hard, until there’s no dry powder left.",
+        "Let the dough cool, lumpy, sticky and translucent in places: hot, it would cook the eggs.",
       ],
       trap: "Rescuing a dough that’s too soft with raw starch. It hasn’t been scalded, it takes up the liquid badly and dries everything out. Let the dough cool instead: it firms up as it does.",
       tools: [
@@ -624,7 +642,7 @@ export const techniqueSheets: {
         title: "Fervendo",
         text: "In Brazil, the pão de queijo recipe says “fervendo”: the milk and oil go onto the polvilho at a boil, without waiting for the foam to settle. Part of the starch gels, and that is what gives the middle its stretch.",
       },
-      which: "where you scald the starch",
+      which: "that call for scalding the starch",
       recipes: {
         "pao-de-queijo": {
           role: "The whole dough depends on it: the scalded starch holds the cheese and the eggs.",
@@ -651,9 +669,11 @@ export const techniqueSheets: {
       ],
       steps: [
         "Start with what is hard and dry (seeds, garlic, chile), with a pinch of coarse salt as an abrasive.",
-        "Pound straight down, then crush with a circular motion against the side.",
-        "Add the soft things next, herbs or tomato, and the liquids last.",
-        "For som tam, barely pound in the [[krok|krok]]: you bruise the papaya, you don’t reduce it.",
+        "Pound straight down.",
+        "Then crush with a circular motion against the side.",
+        "Add the soft things, herbs or tomato.",
+        "Pour in the liquids last.",
+        "For som tam, barely pound in the [[krok|krok]]: the papaya is bruised, not reduced.",
       ],
       trap: "Putting everything in at once: the seeds roll under the leaves, and the leaves turn to juice before the seeds are broken.",
       tools: [
@@ -667,7 +687,7 @@ export const techniqueSheets: {
       },
       note: {
         title: "The sound of the market",
-        text: "Som tam’s Thai nickname, “pok pok,” mimics the sound of the wooden pestle on the clay mortar. In a market, you can tell the pounded-salad aisle by that knock-knock, from everywhere at once.",
+        text: "Som tam’s Thai nickname, “pok pok,” mimics the sound of the wooden pestle on the clay mortar. In a market, the pounded-salad aisle is known by that knock-knock, from everywhere at once.",
       },
       which: "pounded in a mortar",
       recipes: {
@@ -701,10 +721,11 @@ export const techniqueSheets: {
         { where: "Japan", gloss: "to marinate, to pickle" },
       ],
       steps: [
-        "Scald the jar and its lid, and let them air-dry.",
+        "Scald the jar and its lid.",
+        "Let them air-dry.",
         "Put the food in: for a [[garlic-vinegar|dấm tỏi]], the peeled garlic and the sliced chile.",
         "Cover it completely with liquid: nothing should stick out.",
-        "Close it and forget about it for three days at least, away from the light.",
+        "Close the jar and forget about it for three days at least, away from the light.",
       ],
       trap: "Letting a piece stick out: in the air, it is the first to mold, and the whole jar with it.",
       tools: [
@@ -714,7 +735,7 @@ export const techniqueSheets: {
         measure: "three days at least",
         tool: "glass jar",
       },
-      which: "where you macerate",
+      which: "that call for macerating",
       recipes: { "dam-toi": { role: "The garlic and the chile, three days in rice vinegar." } },
     },
   },

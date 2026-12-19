@@ -4,8 +4,8 @@ import { RecipeSteps } from "./RecipeSteps";
 
 const STEPS = [
   { title: "Le bouillon", body: "Trois heures de frémissement.", duration: "3 h" },
-  { title: "L'écume", body: "Écume régulièrement.", note: "un bouillon se juge à sa clarté" },
-  { body: "Sers sans attendre." },
+  { title: "L'écume", body: "Écumer régulièrement.", note: "un bouillon se juge à sa clarté" },
+  { body: "Servir sans attendre." },
 ];
 
 describe("RecipeSteps", () => {
@@ -17,7 +17,7 @@ describe("RecipeSteps", () => {
     expect(screen.getByRole("heading", { name: "Le bouillon" })).toBeInTheDocument();
     expect(screen.getByText("3 h")).toBeInTheDocument();
     expect(screen.getByText("un bouillon se juge à sa clarté")).toBeInTheDocument();
-    expect(screen.getByText("Sers sans attendre.")).toBeInTheDocument();
+    expect(screen.getByText("Servir sans attendre.")).toBeInTheDocument();
   });
 
   it("lays the pasted object under the instruction, outside its measure", () => {

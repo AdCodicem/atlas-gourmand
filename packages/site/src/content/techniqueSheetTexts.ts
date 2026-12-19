@@ -44,7 +44,7 @@ export interface TechniqueSheetText {
   sketch?: EncyclopediaDrawingText;
   /** Each name's words, in the order of the structure's names */
   names: EncyclopediaNameText[];
-  /** The gesture, step by step — addressed to the reader; may cite a sheet as « [[ref|texte]] » */
+  /** The gesture, step by step — in the infinitive, one action a step; may cite a sheet as « [[ref|texte]] » */
   steps: string[];
   /** « Le piège » — the common mistake and how to avoid it */
   trap: string;
@@ -55,7 +55,7 @@ export interface TechniqueSheetText {
   note?: EncyclopediaNote;
   /**
    * What the see-all link says after « Voir les N recettes » and the list's name after
-   * « Recettes » (« avec une julienne », “with a julienne”; « où l'on écume », “where you skim”)
+   * « Recettes » (« avec une julienne », “with a julienne”; « où l'on écume », “that call for skimming”)
    */
   which: string;
   /** Each mention's role, by recipe id — left out when the sheet cites no recipe */

@@ -31,7 +31,7 @@ import { hrefOf } from "./routes";
  * the ingredient list, the shopping list and the running texts ask the same question the same way.
  *
  * Everything is read in the reader's language: the sheets from the content, the card's own words
- * (« Si tu n'en as pas », « Où le trouver »…) from the `site` catalog. A card is seeded by its key,
+ * (« À défaut », « Où le trouver »…) from the `site` catalog. A card is seeded by its key,
  * so it leans the same in every language.
  */
 

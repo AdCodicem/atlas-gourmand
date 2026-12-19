@@ -6,9 +6,9 @@ import type { AlternativeText, RecipePageTexts } from "../recipePageTexts";
  * cuts by key. A declination says only what it rewrites, keyed by what its changes bring.
  */
 
-const phoTip = "Ajoute l'anis étoilé en fin de cuisson, jamais avant — il devient amer.";
+const phoTip = "Ajouter l'anis étoilé en fin de cuisson, jamais avant — il devient amer.";
 const chickenTip =
-  "Ne laisse jamais bouillir le poulet : à gros bouillons, sa chair se défait et le bouillon se trouble.";
+  "Ne jamais laisser bouillir le poulet : à gros bouillons, sa chair se défait et le bouillon se trouble.";
 const vegetableTip =
   "Le bouillon de légumes ne gagne rien à cuire plus d'une heure : passé ce temps, le radis le rend amer.";
 
@@ -35,7 +35,7 @@ const laabUtensils = {
 
 const dippingBowls = {
   name: "Coupelles, une par convive",
-  fallback: "Si tu n'en as pas, une soucoupe fait l'affaire.",
+  fallback: "À défaut, une soucoupe fait l'affaire.",
 };
 
 export const recipePages = {
@@ -126,25 +126,39 @@ export const recipePages = {
     steps: {
       broth: {
         title: "Le bouillon",
-        body: "Fais [[dry-toast|griller à sec]] oignons et gingembre coupés en deux, jusqu'à ce qu'ils noircissent légèrement. Ajoute-les à l'eau avec les os, [[star-anise|l'anis étoilé]], [[cinnamon-stick|la cannelle]] et [[black-cardamom|la cardamome noire]]. Trois heures de [[simmer|frémissement]], pas une ébullition.",
+        body: [
+          "[[dry-toast|Faire griller à sec]] les oignons et le gingembre coupés en deux, ((jusqu'à ce qu'ils noircissent légèrement)).",
+          "Les ajouter à l'eau avec les os, [[star-anise|l'anis étoilé]], [[cinnamon-stick|la cannelle]] et [[black-cardamom|la cardamome noire]].",
+          "Laisser [[simmer|frémir]] 3 h, sans jamais bouillir.",
+        ],
         cook: { timer: { label: "3 h" }, tip: phoTip },
       },
       skim: {
         title: "L'écume",
-        body: "[[skim|Écume]] régulièrement : un bouillon de phở se juge à sa clarté. Sale [[fish-sauce|au nuoc-mâm]] en fin de cuisson seulement.",
+        body: [
+          "[[skim|Écumer]] régulièrement : un bouillon de phở se juge à sa clarté.",
+          "Saler [[fish-sauce|au nuoc-mâm]] en fin de cuisson seulement.",
+        ],
       },
       noodles: {
         title: "Les nouilles",
-        body: "Trente secondes dans l'eau bouillante pour [[blanch|blanchir]] les bánh phở, pas plus, une portion à la fois dans le [[noodle-basket|vợt trụng]]. Égoutte et répartis dans les bols chauds.",
+        body: [
+          "[[blanch|Blanchir]] les bánh phở 30 s dans l'eau bouillante, pas plus, une portion à la fois dans le [[noodle-basket|vợt trụng]].",
+          "Les égoutter et les répartir dans les bols chauds.",
+        ],
         cook: { timer: { label: "30 s" } },
       },
       assembly: {
         title: "Le dressage",
-        body: "Tranches de bœuf cru [[slice-against-grain|taillées contre le fil]], posées sur les nouilles — le bouillon brûlant les saisit. [[scallion|Ciboule]] [[slice-thin|émincée]], [[cilantro|coriandre]], citron vert{{garlic-vinegar|, un filet de [[garlic-vinegar|dấm tỏi]] si tu en as}}, et sers sans attendre.",
+        body: [
+          "Poser sur les nouilles les tranches de bœuf cru [[slice-against-grain|taillées contre le fil]] : le bouillon brûlant les saisit.",
+          "Ajouter la [[scallion|ciboule]] [[slice-thin|émincée]], la [[cilantro|coriandre]] et le citron vert{{garlic-vinegar|, et un filet de [[garlic-vinegar|dấm tỏi]]}}.",
+          "Servir sans attendre.",
+        ],
       },
       "hot-sauce": {
         title: "La sauce piquante",
-        body: "Mélange la sauce hoisin et la sriracha, une coupelle par convive : chacun y trempe sa viande.",
+        body: "Mélanger la sauce hoisin et la sriracha, une coupelle par convive : chacun y trempe sa viande.",
       },
     },
     tip: phoTip,
@@ -152,20 +166,19 @@ export const recipePages = {
       stockpot: {
         name: "Grande marmite, 8 l environ",
         fallback:
-          "Si tu n'en as pas, prends ta plus grande cocotte et rajoute de l'eau chaude en cours de cuisson.",
+          "À défaut, la plus grande cocotte, en rajoutant de l'eau chaude en cours de cuisson.",
       },
       "cast-iron-pan": {
         name: "Poêle en fonte, pour griller oignons et gingembre",
-        fallback:
-          "Si tu n'en as pas, passe-les directement sur la flamme du gaz, ou sous le gril du four.",
+        fallback: "À défaut, les passer directement sur la flamme du gaz, ou sous le gril du four.",
       },
       "fine-strainer": {
         name: "Passoire fine",
-        fallback: "Si tu n'en as pas, tapisse une passoire ordinaire d'un linge propre.",
+        fallback: "À défaut, tapisser une passoire ordinaire d'un linge propre.",
       },
       "noodle-basket": {
         name: "Vợt trụng, le panier à nouilles",
-        fallback: "Si tu n'en as pas, une petite passoire à manche fait l'affaire.",
+        fallback: "À défaut, une petite passoire à manche fait l'affaire.",
       },
       "dipping-bowls": dippingBowls,
     },
@@ -197,15 +210,28 @@ export const recipePages = {
     },
     steps: {
       broth: {
-        body: "Fais [[dry-toast|griller à sec]] oignons et gingembre coupés en deux. Mets le poulet entier et les carcasses dans l'eau froide, ajoute-les avec [[star-anise|l'anis étoilé]] et [[cinnamon-stick|la cannelle]]. Une heure et demie de [[simmer|frémissement]] : le poulet doit rester entier.",
+        body: [
+          "[[dry-toast|Faire griller à sec]] les oignons et le gingembre coupés en deux.",
+          "Mettre le poulet entier et les carcasses dans l'eau froide.",
+          "Ajouter les oignons, le gingembre, [[star-anise|l'anis étoilé]] et [[cinnamon-stick|la cannelle]].",
+          "Laisser [[simmer|frémir]] 1 h 30 : le poulet doit rester entier.",
+        ],
         cook: { timer: { label: "1 h 30" }, tip: chickenTip },
       },
       chicken: {
         title: "Le poulet",
-        body: "Sors le poulet, laisse-le tiédir, puis effiloche la chair à la main. La peau et les os retournent dans la marmite : ils n'ont pas fini leur travail.",
+        body: [
+          "Sortir le poulet et le laisser tiédir.",
+          "Effilocher la chair à la main.",
+          "Remettre la peau et les os dans la marmite : ils n'ont pas fini leur travail.",
+        ],
       },
       assembly: {
-        body: "Le poulet effiloché sur les nouilles, la [[scallion|ciboule]] [[slice-thin|émincée]], la [[cilantro|coriandre]], les feuilles de combava, le citron vert{{garlic-vinegar|, un filet de [[garlic-vinegar|dấm tỏi]] si tu en as}}, et sers sans attendre.",
+        body: [
+          "Poser le poulet effiloché sur les nouilles.",
+          "Ajouter la [[scallion|ciboule]] [[slice-thin|émincée]], la [[cilantro|coriandre]], les feuilles de combava et le citron vert{{garlic-vinegar|, et un filet de [[garlic-vinegar|dấm tỏi]]}}.",
+          "Servir sans attendre.",
+        ],
       },
     },
     tip: chickenTip,
@@ -252,18 +278,36 @@ export const recipePages = {
     steps: {
       broth: {
         title: "Le bouillon",
-        body: "Fais [[dry-toast|griller à sec]] oignons et gingembre. Mets-les dans l'eau froide avec le radis, les carottes, les shiitakés et leur eau de trempage, la pomme, [[star-anise|l'anis étoilé]] et [[cinnamon-stick|la cannelle]]. Une heure de [[simmer|frémissement]], pas plus.",
+        body: [
+          "[[dry-toast|Faire griller à sec]] les oignons et le gingembre.",
+          "Les mettre dans l'eau froide avec le radis, les carottes, les shiitakés et leur eau de trempage.",
+          "Ajouter la pomme, [[star-anise|l'anis étoilé]] et [[cinnamon-stick|la cannelle]].",
+          "Laisser [[simmer|frémir]] 1 h, pas plus.",
+        ],
         cook: { timer: { label: "1 h" }, tip: vegetableTip },
       },
       skim: {
-        body: "[[skim|Écume]] les premières minutes, puis filtre. Sale à la sauce soja en fin de cuisson, goûte, resale s'il le faut.",
+        body: [
+          "[[skim|Écumer]] les premières minutes.",
+          "Puis filtrer le bouillon.",
+          "Saler à la sauce soja en fin de cuisson.",
+          "Goûter, et resaler s'il le faut.",
+        ],
       },
       tofu: {
         title: "Le tofu",
-        body: "Éponge le tofu, coupe-le en tranches d'un demi-centimètre et dore-le à la poêle, deux minutes par face, dans un filet d'huile.",
+        body: [
+          "Éponger le tofu.",
+          "Le couper en tranches d'un demi-centimètre.",
+          "Le dorer à la poêle dans un filet d'huile, 2 min par face.",
+        ],
       },
       assembly: {
-        body: "Le tofu doré sur les nouilles, la [[scallion|ciboule]] [[slice-thin|émincée]], la [[cilantro|coriandre]], le citron vert{{garlic-vinegar|, un filet de [[garlic-vinegar|dấm tỏi]] si tu en as}}, et le bouillon brûlant par-dessus.",
+        body: [
+          "Poser le tofu doré sur les nouilles.",
+          "Ajouter la [[scallion|ciboule]] [[slice-thin|émincée]], la [[cilantro|coriandre]] et le citron vert{{garlic-vinegar|, et un filet de [[garlic-vinegar|dấm tỏi]]}}.",
+          "Verser le bouillon brûlant par-dessus.",
+        ],
       },
     },
     tip: vegetableTip,
@@ -327,27 +371,42 @@ export const recipePages = {
     steps: {
       sauce: {
         title: "La sauce",
-        body: "Fais fondre le sucre dans l'eau tiède, ajoute [[dipping-sauce:fish-sauce|le nuoc-mâm]], le jus de citron vert, l'ail pilé{{birds-eye-chili| et le piment}}. Goûte : ni trop salée, ni trop sucrée.",
+        body: [
+          "Faire fondre le sucre dans l'eau tiède.",
+          "Ajouter [[dipping-sauce:fish-sauce|le nuoc-mâm]], le jus de citron vert et l'ail pilé{{birds-eye-chili|, puis le piment}}.",
+          "Goûter : ni trop salée, ni trop sucrée.",
+        ],
       },
       beef: {
         title: "Le bœuf",
-        body: "Mélange le bœuf avec l'ail haché et [[rolls:fish-sauce|le nuoc-mâm]], laisse mariner dix minutes, puis saisis-le à feu vif dans l'huile, deux minutes à peine : il doit rester rosé.",
+        body: [
+          "Mélanger le bœuf avec l'ail haché et [[rolls:fish-sauce|le nuoc-mâm]].",
+          "Laisser mariner 10 min.",
+          "Le saisir à feu vif dans l'huile, 2 min à peine : il doit rester rosé.",
+        ],
         cook: { timer: { label: "10 min" } },
       },
       roll: {
         title: "Les rouleaux",
-        body: "Déplie une feuille de nouille, pose une feuille de laitue, quelques brins d'herbes et une cuillerée de bœuf, puis roule serré, sans replier les côtés.",
+        body: [
+          "Déplier une feuille de nouille.",
+          "Y poser une feuille de laitue, quelques brins d'herbes et une cuillerée de bœuf.",
+          "Rouler serré, sans replier les côtés.",
+        ],
       },
       serve: {
         title: "À table",
-        body: "Dresse les rouleaux côte à côte, la sauce dans des coupelles : chacun y trempe le sien, et on recommence.",
+        body: [
+          "Dresser les rouleaux côte à côte.",
+          "Servir la sauce dans des coupelles : chacun y trempe le sien, et on recommence.",
+        ],
       },
     },
-    tip: "Les feuilles se déchirent froides : passe-les dix secondes à la vapeur avant de rouler.",
+    tip: "Les feuilles se déchirent froides : les passer dix secondes à la vapeur avant de rouler.",
     equipment: {
       wok: {
         name: "Poêle ou wok",
-        fallback: "Si tu n'en as pas, la plus grande poêle de la cuisine.",
+        fallback: "À défaut, la plus grande poêle de la cuisine.",
       },
       "dipping-bowls": dippingBowls,
     },
@@ -362,7 +421,7 @@ export const recipePages = {
   "som-tam": {
     short: "tam thai",
     lead: "Une salade qu'on pile plus qu'on ne la mélange : papaye verte, piment, citron vert, sucre de palme et nuoc-mâm, dans un mortier de terre.",
-    difficulty: "difficulté : facile, si tu as un mortier",
+    difficulty: "difficulté : facile, avec un mortier",
     place: {
       label: "Khon Kaen",
       note: "le marché de nuit, où chaque étal de som tam a son mortier",
@@ -445,7 +504,7 @@ export const recipePages = {
                 prep: "en julienne",
                 comment: "plus sucrées, moins croquantes",
                 rewrites: [
-                  { from: "La papaye verte : pèle-la, épépine-la", to: "Les carottes : pèle-les" },
+                  { from: "Peler et épépiner la papaye verte", to: "Peler les carottes" },
                   { from: "la papaye", to: "les carottes" },
                 ],
               },
@@ -457,27 +516,47 @@ export const recipePages = {
     steps: {
       papaya: {
         title: "La papaye",
-        body: "[[green-papaya|La papaye verte : pèle-la, épépine-la]], puis taille en [[julienne|julienne]] grossière, en longs bâtonnets d'à peine 2 mm. Garde au frais dans l'eau froide, tout n'en sera que plus croquant, et égoutte au moment de piler.",
+        body: [
+          "[[green-papaya|Peler et épépiner la papaye verte]].",
+          "Tailler en [[julienne|julienne]] grossière, en longs bâtonnets d'à peine 2 mm.",
+          "Garder au frais dans l'eau froide : tout n'en sera que plus croquant.",
+          "Égoutter au moment de piler.",
+        ],
       },
       base: {
         title: "L'ail et le piment",
-        body: "Dans le [[krok|krok]], [[pound|pile]] l'ail et [[birds-eye-chili|le piment]] jusqu'à une pâte grossière.",
+        body: "Dans le [[krok|krok]], [[pound|piler]] l'ail et [[birds-eye-chili|le piment]], ((jusqu'à une pâte grossière)).",
       },
       crunch: {
         title: "Le sucre et le croquant",
-        body: "Ajoute [[palm-sugar|le sucre de palme]]{{dried-shrimp|, les crevettes séchées}}{{peanut|, les cacahuètes}} et pile encore quelques coups : le sucre fond, le reste se brise à peine.",
+        body: [
+          "Ajouter [[palm-sugar|le sucre de palme]]{{dried-shrimp|, les crevettes séchées}}{{peanut|, les cacahuètes}}.",
+          "Piler encore quelques coups : le sucre fond, le reste se brise à peine.",
+        ],
       },
       bruise: {
         title: "Meurtrir",
-        body: "Ajoute [[yardlong-bean|les haricots]] et la tomate, écrase-les juste assez pour qu'ils rendent leur jus.",
+        body: [
+          "Ajouter [[yardlong-bean|les haricots]] et la tomate.",
+          "Les écraser juste assez, ((jusqu'à ce qu'ils rendent leur jus)).",
+        ],
       },
       dressing: {
         title: "L'assaisonnement",
-        body: "Presse le citron vert au-dessus du mortier, jette les écorces dedans, verse [[fish-sauce|le nuoc-mâm]]. Goûte au bout de la cuillère : acide, salé, sucré, piquant, aucun ne doit dominer.",
+        body: [
+          "Presser le citron vert au-dessus du mortier.",
+          "Jeter les écorces dedans.",
+          "Verser [[fish-sauce|le nuoc-mâm]].",
+          "Goûter au bout de la cuillère : acide, salé, sucré, piquant, aucun ne doit dominer.",
+        ],
       },
       toss: {
         title: "La papaye au pilon",
-        body: "Verse [[green-papaya|la papaye]]. Frappe d'une main, retourne de l'autre à la cuillère, une minute à peine : tout doit s'imbiber sans ramollir. Sers aussitôt, le jus au fond de l'assiette.",
+        body: [
+          "Verser [[green-papaya|la papaye]].",
+          "Frapper d'une main, retourner de l'autre à la cuillère, une minute à peine, ((jusqu'à ce que tout s'imbibe sans ramollir)).",
+          "Servir aussitôt, le jus au fond de l'assiette.",
+        ],
         cook: { timer: { label: "1 min" } },
       },
     },
@@ -485,15 +564,15 @@ export const recipePages = {
     equipment: {
       krok: {
         name: "Krok, le mortier de terre et son pilon",
-        fallback: "Si tu n'en as pas, un saladier solide et un rouleau à pâtisserie.",
+        fallback: "À défaut, un saladier solide et un rouleau à pâtisserie.",
       },
       shredder: {
         name: "Couteau d'office ou râpe à julienne",
-        fallback: "Si tu n'en as pas, une râpe à gros trous, en longs passages.",
+        fallback: "À défaut, une râpe à gros trous, en longs passages.",
       },
       spoon: {
         name: "Une grande cuillère, pour retourner",
-        fallback: "Si tu n'en as pas, une spatule fait l'affaire.",
+        fallback: "À défaut, une spatule fait l'affaire.",
       },
     },
   },
@@ -502,7 +581,7 @@ export const recipePages = {
     short: "petits pains au fromage",
     family: { name: "pão de queijo" },
     lead: "Des petits pains au fromage, croustillants dehors et élastiques dedans : de la fécule de manioc échaudée au lait bouillant, sans un gramme de farine de blé.",
-    difficulty: "difficulté : facile, si tu acceptes d'avoir les mains qui collent",
+    difficulty: "difficulté : facile, mais les mains collent",
     place: {
       label: "Mercado Central, Belo Horizonte",
       note: "le marché du centre, fondé en 1929 et racheté en 1964 par ses commerçants : quelque 400 boutiques, dont une cinquantaine de fromageries, et des comptoirs où le pão de queijo se prend chaud, avec un café",
@@ -561,39 +640,59 @@ export const recipePages = {
     steps: {
       scald: {
         title: "Échauder la fécule",
-        body: "Mélange [[tapioca-starch|la fécule de manioc]] et le sel dans une grande terrine. Porte à ébullition le lait, l'eau et l'huile, puis [[scald-starch|verse-les d'un coup sur la fécule]]. Mélange vigoureusement à la cuillère en bois, jusqu'à ce que toute la fécule soit mouillée : la pâte est grumeleuse, translucide par endroits.",
+        body: [
+          "Mélanger [[tapioca-starch|la fécule de manioc]] et le sel dans une grande terrine.",
+          "Porter à ébullition le lait, l'eau et l'huile.",
+          "[[scald-starch|Les verser d'un coup sur la fécule]].",
+          "Mélanger vigoureusement à la cuillère en bois, ((jusqu'à une pâte grumeleuse, translucide par endroits, sans fécule sèche)).",
+        ],
       },
       cheese: {
         title: "Le fromage",
-        body: "Laisse tiédir la pâte une dizaine de minutes : chaude, elle cuirait les œufs et ferait fondre le fromage. Ajoute [[comte|le comté]] et le parmesan râpés, et mélange bien.",
+        body: [
+          "Laisser tiédir la pâte une dizaine de minutes : chaude, elle cuirait les œufs et ferait fondre le fromage.",
+          "Ajouter [[comte|le comté]] et le parmesan râpés, et bien mélanger.",
+        ],
         cook: { timer: { label: "10 min" } },
       },
       eggs: {
         title: "Les œufs, un à un",
-        body: "Ajoute les œufs un à un, en pétrissant à la main entre chaque : c'est plus facile qu'à la cuillère, et plus facile encore au robot, feuille à vitesse lente. La pâte est collante, c'est normal. Si elle casse au lieu de coller, ajoute un œuf de plus.",
+        body: [
+          "Ajouter les œufs un à un, en pétrissant à la main entre chaque : plus facile qu'à la cuillère.",
+          "Ou les incorporer au robot, feuille à vitesse lente : plus facile encore.",
+          "La pâte colle, c'est normal ; si elle casse au lieu de coller, ajouter un œuf de plus.",
+        ],
       },
       shape: {
         title: "Les boulettes",
-        body: "Préchauffe le four à [[oven:180]]. Si la pâte colle trop pour être roulée, mets-la une demi-heure au frais. Les mains huilées, roule des boulettes grosses comme une noix et pose-les sur une plaque couverte de papier cuisson, à 2 cm l'une de l'autre : elles gonflent.",
+        body: [
+          "Préchauffer le four à [[oven:180]].",
+          "Si la pâte colle trop pour être roulée, la mettre une demi-heure au frais.",
+          "Les mains huilées, rouler des boulettes grosses comme une noix.",
+          "Les poser sur une plaque couverte de papier cuisson, à 2 cm l'une de l'autre : elles gonflent.",
+        ],
       },
       bake: {
         title: "Au four",
-        body: "Enfourne 15 à 20 min : les pães de queijo doivent être bien ronds et à peine dorés. Mange-les dans les 5 minutes, sans te brûler.",
+        body: [
+          "Enfourner 15 à 20 min, ((jusqu'à ce que les pães de queijo soient bien ronds et à peine dorés)).",
+          "Les manger dans les 5 minutes, sans se brûler.",
+        ],
         cook: { timer: { label: "18 min" } },
       },
     },
-    tip: "Avant d'enfourner, laisse les boulettes sécher un peu à l'air — ou une nuit au frais, la plaque couverte d'un torchon : leur surface croûte, et une croûte plus épaisse se forme à la cuisson.",
+    tip: "Avant d'enfourner, laisser les boulettes sécher un peu à l'air — ou une nuit au frais, la plaque couverte d'un torchon : leur surface croûte, et une croûte plus épaisse se forme à la cuisson.",
     equipment: {
       saucepan: { name: "Une casserole" },
       "mixing-bowl": { name: "Une grande terrine" },
       "wooden-spoon": { name: "Une cuillère en bois" },
       grater: {
         name: "Une râpe",
-        fallback: "Si tu n'en as pas, du fromage déjà râpé, le plus sec possible.",
+        fallback: "À défaut, du fromage déjà râpé, le plus sec possible.",
       },
       "baking-sheet": {
         name: "Une plaque de four",
-        fallback: "Si tu n'en as pas, la lèchefrite, couverte de papier cuisson.",
+        fallback: "À défaut, la lèchefrite, couverte de papier cuisson.",
       },
     },
   },
@@ -635,15 +734,34 @@ export const recipePages = {
     steps: {
       filling: {
         title: "La garniture",
-        body: "Mélange [[cream-cheese|le cream cheese]] {{chives|avec la ciboulette ciselée}}, puis mets-le 30 minutes au congélateur : froid et ferme, il se glisse dans la pâte sans s'étaler et ne fuit pas au four.",
+        body: [
+          "{{chives|Mélanger [[cream-cheese|le cream cheese]] avec la ciboulette ciselée.}}",
+          "Mettre la garniture 30 minutes au congélateur : froide et ferme, elle ne s'étale pas et ne fuit pas au four.",
+        ],
         cook: { timer: { label: "30 min" } },
+      },
+      ready: {
+        title: "Avant de façonner",
+        body: [
+          "Préchauffer le four à [[oven:180]].",
+          "Si la pâte colle trop, la mettre une demi-heure au frais.",
+        ],
       },
       shape: {
         title: "Les boules fourrées",
-        body: "Préchauffe le four à [[oven:180]]. Si la pâte colle trop, mets-la une demi-heure au frais. Les mains huilées, prends un morceau de pâte gros comme une balle de golf et aplatis-le dans ta paume en coupelle. Pose au centre une cuillerée à café de garniture bien froide, referme en pinçant la pâte tout autour, sans laisser de trou, puis roule la boule pour la lisser. Pose-les sur une plaque couverte de papier cuisson, à 3 cm l'une de l'autre.",
+        body: [
+          "Les mains huilées, aplatir en coupelle dans la paume un morceau de pâte gros comme une balle de golf.",
+          "Poser au centre une cuillerée à café de garniture bien froide.",
+          "Refermer en pinçant la pâte tout autour, sans laisser de trou.",
+          "Rouler la boule pour la lisser.",
+          "Poser les boules sur une plaque couverte de papier cuisson, à 3 cm l'une de l'autre.",
+        ],
       },
       bake: {
-        body: "Enfourne 25 min environ, jusqu'à ce qu'ils soient bien dorés. Laisse-les reposer 5 minutes avant de mordre dedans : la garniture est brûlante.",
+        body: [
+          "Enfourner 25 min environ, ((jusqu'à ce qu'ils soient bien dorés)).",
+          "Les laisser reposer 5 minutes avant de mordre dedans : la garniture est brûlante.",
+        ],
         cook: { timer: { label: "25 min" } },
       },
     },
@@ -720,7 +838,10 @@ export const recipePages = {
           lime: { prep: "pressé" },
           "chili-flakes": {
             comment: "la dose adoucie",
-            alternatives: { "chili-flakes": { label: "Plus relevé", comment: "la dose du Laos" } },
+            alternatives: {
+              "chili-flakes": { label: "Plus relevé", comment: "la dose du Laos" },
+              "espelette-pepper": { label: "Plus doux", comment: "fruité, à peine piquant" },
+            },
           },
           "birds-eye-chili": {
             prep: "entiers, à côté",
@@ -910,8 +1031,8 @@ export const recipePages = {
                 comment: "la dose de Phia Sing",
                 rewrites: [
                   {
-                    from: "ajoute le piment sec pour les 2 dernières minutes",
-                    to: "ajoute les piments secs pour les 2 dernières minutes",
+                    from: "Ajouter le piment sec pour les 2 dernières minutes.",
+                    to: "Ajouter les piments secs pour les 2 dernières minutes.",
                   },
                 ],
               },
@@ -920,8 +1041,8 @@ export const recipePages = {
                 comment: "pilé sans être grillé",
                 rewrites: [
                   {
-                    from: "ajoute le piment sec pour les 2 dernières minutes",
-                    to: "le piment d'Espelette, lui, ira directement au mortier",
+                    from: "Ajouter le piment sec pour les 2 dernières minutes.",
+                    to: "Le piment d'Espelette, lui, ira directement au mortier.",
                   },
                 ],
               },
@@ -951,26 +1072,54 @@ export const recipePages = {
     steps: {
       broth: {
         title: "Le bouillon",
-        body: "Mets la [[chicken-carcass|carcasse]]{{chicken-giblets| et les abats}} dans une casserole avec l'[[broth:water|eau]], porte à frémissement et laisse [[simmer|frémir]] 20 min en [[skim|écumant]]. Garde le bouillon{{chicken-giblets|, et émince finement le foie et le gésier}}.",
+        body: [
+          "Mettre la [[chicken-carcass|carcasse]]{{chicken-giblets| et les abats}} dans une casserole avec l'[[broth:water|eau]].",
+          "Porter à frémissement, puis laisser [[simmer|frémir]] 20 min en [[skim|écumant]].",
+          "Garder le bouillon.",
+          "{{chicken-giblets|Émincer finement le foie et le gésier.}}",
+        ],
         cook: { timer: { label: "20 min" } },
       },
       paste: {
         title: "Le kheuang lap",
-        body: "Dans le wok bien chaud, sans matière grasse, [[dry-toast|fais griller]] le [[galangal|galanga]], les [[paste:shallot|échalotes]] et l'[[paste:garlic|ail]] dans leur peau et [[thai-eggplant|les aubergines]], 10 min, en les retournant, jusqu'à ce qu'ils noircissent par endroits et embaument ; [[dried-red-chili|ajoute le piment sec pour les 2 dernières minutes]]. Pèle l'échalote et l'ail, puis [[pound|pile]] le tout au mortier en pâte grossière.",
+        body: [
+          "Mettre dans le wok bien chaud, sans matière grasse, le [[galangal|galanga]], les [[paste:shallot|échalotes]] et l'[[paste:garlic|ail]] dans leur peau, et [[thai-eggplant|les aubergines]].",
+          "[[dry-toast|Les faire griller]] 10 min en les retournant, ((jusqu'à ce qu'ils noircissent par endroits et embaument)).",
+          "[[dried-red-chili|Ajouter le piment sec pour les 2 dernières minutes.]]",
+          "Peler les échalotes et l'ail.",
+          "[[pound|Piler]] le tout au mortier, ((jusqu'à une pâte grossière)).",
+        ],
         cook: { timer: { label: "10 min" } },
       },
       chop: {
-        body: "Taille le [[chicken|poulet]] en lamelles, puis [[hand-chop|hache-le au couperet]], en tous sens, jusqu'à un hachis grossier et aéré.",
+        body: [
+          "Tailler le [[chicken|poulet]] en lamelles.",
+          "[[hand-chop|Le hacher au couperet]], en tous sens, ((jusqu'à un hachis grossier et aéré)).",
+        ],
       },
       cook: {
-        body: "Mets le hachis dans le wok avec 100 ml de bouillon, à feu moyen. Remue en écrasant les grumeaux, 4 à 5 min, jusqu'à ce qu'il blanchisse. Hors du feu, laisse-le tiédir 5 min.",
+        body: [
+          "Mettre le hachis dans le wok avec 100 ml de bouillon, à feu moyen.",
+          "Remuer 4 à 5 min en écrasant les grumeaux, ((jusqu'à ce qu'il blanchisse)).",
+          "Hors du feu, le laisser tiédir 5 min.",
+        ],
         cook: { timer: { label: "5 min" } },
       },
       season: {
-        body: "Ajoute le kheuang lap, [[padaek|le padaek]]{{lime|, le jus du citron vert}}{{msg|, le glutamate}}{{chicken-giblets|, les abats émincés}} et 4 c. à s. de bouillon, puis mélange. Ajoute le khao khua : il boit le jus. Goûte et rectifie d'un trait [[padaek|de padaek]]. [[birds-eye-chili|Garder les piments frais entiers : chacun les croquera à côté.]]",
+        body: [
+          "Ajouter le kheuang lap, [[padaek|le padaek]]{{lime|, le jus du citron vert}}{{msg|, le glutamate}}{{chicken-giblets|, les abats émincés}} et 4 c. à s. de bouillon, puis mélanger.",
+          "Ajouter le khao khua : il boit le jus.",
+          "Goûter et rectifier d'un trait [[padaek|de padaek]].",
+          "[[birds-eye-chili|Garder les piments frais entiers : chacun les croquera à côté.]]",
+        ],
       },
       herbs: {
-        body: "Au dernier moment, ajoute l'[[herbs:shallot|échalote]], la [[scallion|ciboule]], la [[cilantro|coriandre]], la menthe et le [[makrut-lime-leaf|combava]]{{banana-flower|, puis la fleur de bananier égouttée}}{{garlic|, et parsème d'ail frit}}. Mélange sans écraser.",
+        body: [
+          "Au dernier moment, ajouter l'[[herbs:shallot|échalote]], la [[scallion|ciboule]], la [[cilantro|coriandre]], la menthe et le [[makrut-lime-leaf|combava]].",
+          "{{banana-flower|Ajouter la fleur de bananier égouttée.}}",
+          "{{garlic|Parsemer d'ail frit.}}",
+          "Mélanger sans écraser.",
+        ],
       },
     },
     changes: [
@@ -984,7 +1133,7 @@ export const recipePages = {
       ...laabUtensils,
       cleaver: {
         name: "Couperet ou grand couteau",
-        fallback: "Si tu n'en as pas, demande à ton boucher de hacher le poulet gros.",
+        fallback: "À défaut, faire hacher le poulet gros par le boucher.",
       },
     },
   },
@@ -1022,35 +1171,62 @@ export const recipePages = {
     steps: {
       "duck-skin": {
         title: "La peau",
-        body: "Retire la peau des [[duck|magrets]] en glissant le couteau entre elle et la chair, et garde la chair au frais. Taille la peau en lanières de 5 mm, mets-la dans le wok froid, à feu moyen, et laisse-la fondre 12 min en remuant de temps en temps, jusqu'à ce qu'elle soit dorée et croustillante. Égoutte-la sur du papier absorbant ; garde 2 c. à s. de graisse dans le wok.",
+        body: [
+          "Retirer la peau des [[duck|magrets]] en glissant le couteau entre elle et la chair, puis garder la chair au frais.",
+          "Tailler la peau en lanières de 5 mm.",
+          "La mettre dans le wok froid, à feu moyen.",
+          "La laisser fondre 12 min en remuant de temps en temps, ((jusqu'à ce qu'elle soit dorée et croustillante)).",
+          "L'égoutter sur du papier absorbant ; garder 2 c. à s. de graisse dans le wok.",
+        ],
         cook: { timer: { label: "12 min" } },
       },
       giblets: {
         title: "Les abats",
-        body: "Pare les [[duck-giblets|abats]] — retire la peau dure du gésier —, émince-les finement, puis [[blanch|blanchis-les]] 3 min dans une casserole d'eau bouillante salée et égoutte-les.",
+        body: [
+          "Parer les [[duck-giblets|abats]] : retirer la peau dure du gésier.",
+          "Les émincer finement.",
+          "[[blanch|Les blanchir]] 3 min dans une casserole d'eau bouillante salée, puis les égoutter.",
+        ],
         cook: { timer: { label: "3 min" } },
       },
       chop: {
-        body: "Taille la chair des [[duck|magrets]] en lamelles, puis [[hand-chop|hache-la au couperet]], en tous sens, jusqu'à un hachis grossier et aéré.",
+        body: [
+          "Tailler la chair des [[duck|magrets]] en lamelles.",
+          "[[hand-chop|La hacher au couperet]], en tous sens, ((jusqu'à un hachis grossier et aéré)).",
+        ],
       },
       cook: {
-        body: "Remets le wok à feu moyen, avec sa graisse, et fais blondir l'[[meat:garlic|ail]] 1 min. Ajoute le hachis et l'[[meat:water|eau]] ; remue en écrasant les grumeaux, 3 à 4 min, jusqu'à ce que la viande ait perdu sa couleur rouge — pas plus : elle doit rester tendre. Hors du feu, laisse-la tiédir 5 min.",
+        body: [
+          "Remettre le wok à feu moyen, avec sa graisse, et y faire blondir l'[[meat:garlic|ail]] 1 min.",
+          "Ajouter le hachis et l'[[meat:water|eau]].",
+          "Remuer 3 à 4 min en écrasant les grumeaux, ((jusqu'à ce que la viande ait perdu sa couleur rouge, pas plus : elle doit rester tendre)).",
+          "Hors du feu, la laisser tiédir 5 min.",
+        ],
         cook: { timer: { label: "5 min" } },
       },
       season: {
-        body: "Ajoute [[padaek|le padaek]]{{lime|, le jus du citron vert}}, le [[chili-flakes|piment en flocons]]{{msg|, le glutamate}}{{duck-giblets|, les abats}}, puis mélange. Ajoute le khao khua : il boit le jus. Goûte — le laab doit être salé, acidulé, fumé — et rectifie d'un trait [[padaek|de padaek]]. [[birds-eye-chili|Garder les piments frais entiers : chacun les croquera à côté.]]",
+        body: [
+          "Ajouter [[padaek|le padaek]]{{lime|, le jus du citron vert}}, le [[chili-flakes|piment en flocons]]{{msg|, le glutamate}}{{duck-giblets|, les abats}}, puis mélanger.",
+          "Ajouter le khao khua : il boit le jus.",
+          "Goûter et rectifier d'un trait [[padaek|de padaek]], ((jusqu'à ce que le laab soit salé, acidulé, fumé)).",
+          "[[birds-eye-chili|Garder les piments frais entiers : chacun les croquera à côté.]]",
+        ],
       },
       herbs: {
-        body: "Au dernier moment, ajoute l'[[herbs:shallot|échalote]], la [[scallion|ciboule]], la [[cilantro|coriandre]], la menthe et le [[makrut-lime-leaf|combava]]{{banana-flower|, puis la fleur de bananier égouttée}}. Mélange sans écraser, et parsème de peau croustillante.",
+        body: [
+          "Au dernier moment, ajouter l'[[herbs:shallot|échalote]], la [[scallion|ciboule]], la [[cilantro|coriandre]], la menthe et le [[makrut-lime-leaf|combava]].",
+          "{{banana-flower|Ajouter la fleur de bananier égouttée.}}",
+          "Mélanger sans écraser.",
+          "Parsemer de peau croustillante.",
+        ],
       },
     },
-    tip: "Mets la peau dans le wok encore froid, à feu moyen, jamais vif : elle doit fondre avant de dorer. Trop chaude, elle brunit dehors et reste caoutchouteuse dedans. Garde le reste de la graisse en bocal : elle fera sauter des légumes.",
+    tip: "Mettre la peau dans le wok encore froid, à feu moyen, jamais vif : elle doit fondre avant de dorer. Trop chaude, elle brunit dehors et reste caoutchouteuse dedans. Le reste de la graisse se garde en bocal : elle fera sauter des légumes.",
     equipment: {
       ...laabUtensils,
       cleaver: {
         name: "Couperet ou grand couteau",
-        fallback:
-          "Si tu n'en as pas, un robot hachoir, par à-coups : un hachis grossier, jamais une purée.",
+        fallback: "À défaut, un robot hachoir, par à-coups : un hachis grossier, jamais une purée.",
       },
     },
     changes: [
@@ -1152,34 +1328,63 @@ export const recipePages = {
     steps: {
       broth: {
         title: "Le bouillon",
-        body: "Retire la peau des filets et garde les filets au frais. Mets la peau{{fish-bones|, les [[fish-bones|parures]]}}, la [[lemongrass|citronnelle]] et les [[makrut-lime-leaf|feuilles de combava]] dans une casserole avec l'[[broth:water|eau]], porte à frémissement et laisse [[simmer|frémir]] 15 min en [[skim|écumant]]. Filtre le bouillon. Garde la peau et hache-la : elle ira dans le laab.",
+        body: [
+          "Retirer la peau des filets, puis garder les filets au frais.",
+          "Mettre la peau{{fish-bones|, les [[fish-bones|parures]]}}, la [[lemongrass|citronnelle]] et les [[makrut-lime-leaf|feuilles de combava]] dans une casserole avec l'[[broth:water|eau]].",
+          "Porter à frémissement, puis laisser [[simmer|frémir]] 15 min en [[skim|écumant]].",
+          "Filtrer le bouillon.",
+          "Garder la peau et la hacher : elle ira dans le laab.",
+        ],
         cook: { timer: { label: "15 min" } },
       },
       paste: {
         title: "La pâte grillée",
-        body: "Dans le wok bien chaud, sans matière grasse, [[dry-toast|fais griller]] le [[galangal|galanga]], les [[paste:shallot|échalotes]] et l'[[paste:garlic|ail]] dans leur peau et [[thai-eggplant|les aubergines]], 10 min, en les retournant, jusqu'à ce que leur peau noircisse et que leur chair soit tendre. Pèle l'échalote et l'ail, puis [[pound|pile]] le tout au mortier, [[thai-eggplant|les aubergines]] avec leur peau, en pâte noire.",
+        body: [
+          "Mettre dans le wok bien chaud, sans matière grasse, le [[galangal|galanga]], les [[paste:shallot|échalotes]] et l'[[paste:garlic|ail]] dans leur peau, et [[thai-eggplant|les aubergines]].",
+          "[[dry-toast|Les faire griller]] 10 min en les retournant, ((jusqu'à ce que leur peau noircisse et que leur chair soit tendre)).",
+          "Peler les échalotes et l'ail.",
+          "[[pound|Piler]] le tout au mortier, [[thai-eggplant|les aubergines]] avec leur peau, ((jusqu'à une pâte noire)).",
+        ],
         cook: { timer: { label: "10 min" } },
       },
       chop: {
-        body: "Coupe les [[tilapia|filets de tilapia]] en morceaux, puis [[hand-chop|hache-les au couperet]], en tous sens, en repliant sans cesse le hachis sur lui-même, jusqu'à un hachis grossier et aéré.",
+        body: [
+          "Couper les [[tilapia|filets de tilapia]] en morceaux.",
+          "[[hand-chop|Les hacher au couperet]], en tous sens, en repliant sans cesse le hachis sur lui-même, ((jusqu'à un hachis grossier et aéré)).",
+        ],
       },
       cook: {
-        body: "Mêle le poisson haché, la pâte grillée, la peau hachée et 5 c. à s. de bouillon. Étale ce mélange dans le wok sec, à feu moyen, et remue en l'écrasant à la spatule, 5 à 6 min, jusqu'à ce que le poisson soit blanc et opaque dans toute son épaisseur : le laab doit être sec, mais juteux. Hors du feu, laisse-le tiédir 5 min.",
+        body: [
+          "Mêler le poisson haché, la pâte grillée, la peau hachée et 5 c. à s. de bouillon.",
+          "Étaler ce mélange dans le wok sec, à feu moyen.",
+          "Remuer 5 à 6 min en l'écrasant à la spatule, ((jusqu'à ce que le poisson soit blanc et opaque dans toute son épaisseur : le laab doit être sec, mais juteux)).",
+          "Hors du feu, le laisser tiédir 5 min.",
+        ],
         cook: { timer: { label: "6 min" } },
       },
       season: {
-        body: "Ajoute [[padaek|le padaek]]{{lime|, le jus du citron vert}} et 4 c. à s. de bouillon, puis le khao khua : il boit le jus. Goûte — le laab doit être salé, fumé, grillé — et rectifie d'un trait [[padaek|de padaek]]. [[birds-eye-chili|Garder les piments frais entiers : chacun les croquera à côté.]]",
+        body: [
+          "Ajouter [[padaek|le padaek]]{{lime|, le jus du citron vert}} et 4 c. à s. de bouillon.",
+          "Ajouter le khao khua : il boit le jus.",
+          "Goûter et rectifier d'un trait [[padaek|de padaek]], ((jusqu'à ce que le laab soit salé, fumé, grillé)).",
+          "[[birds-eye-chili|Garder les piments frais entiers : chacun les croquera à côté.]]",
+        ],
       },
       herbs: {
-        body: "Au dernier moment, ajoute la [[scallion|ciboule]], la [[cilantro|coriandre]] et la menthe{{vietnamese-coriander|, puis la [[vietnamese-coriander|coriandre vietnamienne]]}}{{garlic|, et parsème d'ail frit}}. Mélange sans écraser.",
+        body: [
+          "Au dernier moment, ajouter la [[scallion|ciboule]], la [[cilantro|coriandre]] et la menthe.",
+          "{{vietnamese-coriander|Ajouter la [[vietnamese-coriander|coriandre vietnamienne]].}}",
+          "{{garlic|Parsemer d'ail frit.}}",
+          "Mélanger sans écraser.",
+        ],
       },
     },
-    tip: "Hache le poisson au couperet en le repliant sans cesse sur lui-même : un hachis grossier et aéré, que le wok cuit en quelques minutes. Cuis-le jusqu'à ce qu'il soit blanc à cœur, sans rien de translucide.",
+    tip: "Hacher le poisson au couperet en le repliant sans cesse sur lui-même : un hachis grossier et aéré, que le wok cuit en quelques minutes. Le cuire jusqu'à ce qu'il soit blanc à cœur, sans rien de translucide.",
     equipment: {
       ...laabUtensils,
       cleaver: {
         name: "Couperet",
-        fallback: "Si tu n'en as pas, un grand couteau bien aiguisé.",
+        fallback: "À défaut, un grand couteau bien aiguisé.",
       },
     },
     changes: [
@@ -1226,30 +1431,54 @@ export const recipePages = {
     steps: {
       fry: {
         title: "Le tofu frit",
-        body: "Égoutte le [[tofu|tofu]], sèche-le bien dans un torchon propre, puis coupe-le en cubes de 3 cm. Fais chauffer l'[[neutral-oil|huile]] dans le wok, à feu moyen-vif. Fais-y frire les cubes en deux fournées, 4 à 5 min chacune, en les retournant, jusqu'à ce qu'ils soient dorés de toutes parts. Égoutte-les sur du papier absorbant et laisse-les tiédir. Garde l'huile dans le wok.",
+        body: [
+          "Égoutter le [[tofu|tofu]] et bien le sécher dans un torchon propre.",
+          "Le couper en cubes de 3 cm.",
+          "Faire chauffer l'[[neutral-oil|huile]] dans le wok, à feu moyen-vif.",
+          "Y faire frire les cubes en deux fournées, 4 à 5 min chacune, en les retournant, ((jusqu'à ce qu'ils soient dorés de toutes parts)).",
+          "Les égoutter sur du papier absorbant et les laisser tiédir ; garder l'huile dans le wok.",
+        ],
         cook: { timer: { label: "5 min" } },
       },
       chop: {
-        body: "Sur la planche, [[hand-chop|hache les cubes de tofu au couperet]], en tous sens, jusqu'à un hachis grossier et aéré, aux grains gros comme une lentille — jamais une purée. Mets-le dans un saladier.",
+        body: [
+          "Sur la planche, [[hand-chop|hacher les cubes de tofu au couperet]], en tous sens, ((jusqu'à un hachis grossier et aéré, aux grains gros comme une lentille, jamais une purée)).",
+          "Le mettre dans un saladier.",
+        ],
       },
       juice: {
         title: "Le jus du wok",
-        body: "Ne laisse que 2 c. à s. de l'huile du tofu dans le wok, à feu moyen{{garlic|, et fais-y blondir l'[[garlic:garlic|ail]] 1 min, à peine doré}}. Verse l'[[meat:water|eau]] et 1 c. à s. de sauce soja, laisse frémir 1 min, puis retire du feu.",
+        body: [
+          "Ne laisser que 2 c. à s. de l'huile du tofu dans le wok, à feu moyen.",
+          "{{garlic|Y faire blondir l'[[garlic:garlic|ail]] 1 min, à peine doré.}}",
+          "Verser l'[[meat:water|eau]] et 1 c. à s. de sauce soja.",
+          "Laisser frémir 1 min, puis retirer du feu.",
+        ],
         cook: { timer: { label: "2 min" } },
       },
       season: {
-        body: "Sur le tofu haché, verse 2 c. à s. de sauce soja{{lime|, le jus du citron vert}}, le [[chili-flakes|piment en flocons]]{{msg|, le glutamate}}, puis le jus du wok{{garlic| et son ail}}, un peu à la fois : le tofu doit être moelleux, sans baigner. Ajoute le khao khua et mélange à la main : il boit le jus. Goûte — le laab doit être salé, acidulé, grillé — et rectifie d'un trait de sauce soja. [[birds-eye-chili|Garder les piments frais entiers : chacun les croquera à côté.]]",
+        body: [
+          "Sur le tofu haché, ajouter 2 c. à s. de sauce soja{{lime|, le jus du citron vert}}, le [[chili-flakes|piment en flocons]]{{msg|, le glutamate}}.",
+          "Verser le jus du wok{{garlic| et son ail}} peu à peu, ((jusqu'à ce que le tofu soit moelleux, sans baigner)).",
+          "Ajouter le khao khua et mélanger à la main : il boit le jus.",
+          "Goûter et rectifier d'un trait de sauce soja, ((jusqu'à ce que le laab soit salé, acidulé, grillé)).",
+          "[[birds-eye-chili|Garder les piments frais entiers : chacun les croquera à côté.]]",
+        ],
       },
       herbs: {
-        body: "Au dernier moment, ajoute l'[[herbs:shallot|échalote]], la [[scallion|ciboule]], la [[cilantro|coriandre]] et la menthe{{banana-flower|, puis la fleur de bananier égouttée}}. Mélange sans écraser.",
+        body: [
+          "Au dernier moment, ajouter l'[[herbs:shallot|échalote]], la [[scallion|ciboule]], la [[cilantro|coriandre]] et la menthe.",
+          "{{banana-flower|Ajouter la fleur de bananier égouttée.}}",
+          "Mélanger sans écraser.",
+        ],
       },
     },
-    tip: "Sèche bien le tofu avant de le frire : il dore sans éclabousser, et sa croûte garde son croquant une fois hachée. Hache-le grossier et aéré, jamais en purée : c'est ce grain qui en fait un laab.",
+    tip: "Bien sécher le tofu avant de le frire : il dore sans éclabousser, et sa croûte garde son croquant une fois hachée. Le hacher grossier et aéré, jamais en purée : c'est ce grain qui en fait un laab.",
     equipment: {
       steamer: laabUtensils.steamer,
       krok: laabUtensils.krok,
       wok: laabUtensils.wok,
-      cleaver: { name: "Couperet", fallback: "Si tu n'en as pas, un grand couteau." },
+      cleaver: { name: "Couperet", fallback: "À défaut, un grand couteau." },
     },
     changes: [
       "Du tofu ferme, frit jusqu'à dorer puis haché au couteau, à la place du porc",
@@ -1298,33 +1527,55 @@ export const recipePages = {
     steps: {
       tripe: {
         title: "Les tripes",
-        body: "Plonge les [[beef-tripe|tripes]] 5 min dans une casserole d'eau bouillante salée. Égoutte-les, laisse-les tiédir, puis taille-les en fines lanières.",
+        body: [
+          "Plonger les [[beef-tripe|tripes]] 5 min dans une casserole d'eau bouillante salée.",
+          "Les égoutter et les laisser tiédir.",
+          "Les tailler en fines lanières.",
+        ],
         cook: { timer: { label: "5 min" } },
       },
       liver: {
-        body: "Plonge le [[beef-liver|foie]] 1 min dans l'eau bouillante, juste le temps qu'il raffermisse, puis égoutte-le.",
+        body: "Plonger le [[beef-liver|foie]] 1 min dans l'eau bouillante, juste le temps qu'il raffermisse, puis l'égoutter.",
         cook: { timer: { label: "1 min" } },
       },
       chop: {
-        body: "Taille le [[beef|bœuf]] en lamelles, puis [[hand-chop|hache-le au couperet]], en tous sens, jusqu'à un hachis grossier et aéré. Garde-le au frais jusqu'au dernier moment.",
+        body: [
+          "Tailler le [[beef|bœuf]] en lamelles.",
+          "[[hand-chop|Le hacher au couperet]], en tous sens, ((jusqu'à un hachis grossier et aéré)).",
+          "Le garder au frais jusqu'au dernier moment.",
+        ],
       },
       cook: {
-        body: "Mets le hachis dans le wok sec avec l'[[meat:water|eau]], à feu moyen. Remue en écrasant les grumeaux à la spatule, 4 à 5 min, jusqu'à ce que la viande ait perdu sa couleur rouge — pas plus : elle doit rester tendre. Hors du feu, laisse-la tiédir 5 min.",
+        body: [
+          "Mettre le hachis dans le wok sec avec l'[[meat:water|eau]], à feu moyen.",
+          "Remuer 4 à 5 min en écrasant les grumeaux à la spatule, ((jusqu'à ce que la viande ait perdu sa couleur rouge, pas plus : elle doit rester tendre)).",
+          "Hors du feu, la laisser tiédir 5 min.",
+        ],
         cook: { timer: { label: "5 min" } },
       },
       season: {
-        body: "Dans un saladier, ajoute au hachis [[padaek|le padaek]]{{lime|, le jus du citron vert}}, le [[chili-flakes|piment en flocons]]{{msg|, le glutamate}}{{beef-tripe|, les lanières de tripes}}{{beef-liver|, le foie}}, puis mélange. Ajoute le khao khua : il boit le jus. Goûte — le laab doit être salé, acidulé, fumé — et rectifie d'un trait [[padaek|de padaek]]{{lime| ou de citron vert}}. [[birds-eye-chili|Garder les piments frais entiers : chacun les croquera à côté.]]",
+        body: [
+          "Dans un saladier, ajouter au hachis [[padaek|le padaek]]{{lime|, le jus du citron vert}}, le [[chili-flakes|piment en flocons]]{{msg|, le glutamate}}{{beef-tripe|, les lanières de tripes}}{{beef-liver|, le foie}}, puis mélanger.",
+          "Ajouter le khao khua : il boit le jus.",
+          "Goûter et rectifier d'un trait [[padaek|de padaek]]{{lime| ou de citron vert}}, ((jusqu'à ce que le laab soit salé, acidulé, fumé)).",
+          "[[birds-eye-chili|Garder les piments frais entiers : chacun les croquera à côté.]]",
+        ],
       },
       serve: {
-        body: "Sers le laab aussitôt{{water|, tiède ou à température ambiante}}, avec le riz gluant dans son panier, le chou, le concombre et [[yardlong-bean|les haricots kilomètre]]{{culantro|, et les feuilles de [[culantro|coriandre longue]]}}. Prends une pincée de riz, roule-la dans ta paume en boulette et pince le laab avec ; une feuille de chou sert de cuillère.",
+        body: [
+          "Servir le laab aussitôt{{water|, tiède ou à température ambiante}}.",
+          "Poser à côté le riz gluant dans son panier, le chou, le concombre et [[yardlong-bean|les haricots kilomètre]]{{culantro|, et les feuilles de [[culantro|coriandre longue]]}}.",
+          "À table, prendre une pincée de riz et la rouler en boulette au creux de la main.",
+          "Pincer le laab avec la boulette ; une feuille de chou sert de cuillère.",
+        ],
       },
     },
-    tip: "Cru, prends du filet, très frais, chez un boucher ; cuit, un rumsteck suffit. Jamais un morceau gras : hache-le toi-même au couteau, c'est ce qui garde le laab aéré.",
+    tip: "Cru, prendre du filet, très frais, chez un boucher ; cuit, un rumsteck suffit. Jamais un morceau gras : le hacher soi-même au couteau, c'est ce qui garde le laab aéré.",
     equipment: {
       ...laabUtensils,
       cleaver: {
         name: "Couperet ou grand couteau",
-        fallback: "Si tu n'en as pas, demande à ton boucher de hacher le bœuf gros.",
+        fallback: "À défaut, faire hacher le bœuf gros par le boucher.",
       },
     },
     changes: [

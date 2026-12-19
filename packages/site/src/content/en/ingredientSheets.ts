@@ -38,7 +38,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     keep: "Rolled in a damp paper towel, a week in the fridge. It freezes and dries well.",
     note: {
       title: "Its name",
-      text: "In Vietnam it is called ngò gai, “thorny cilantro,” for its toothed leaves; in Puerto Rico, recao. Crush a leaf before you buy: the smell tells you how fresh it is, and it’s cilantro, only stronger.",
+      text: "In Vietnam it is called ngò gai, “thorny cilantro,” for its toothed leaves; in Puerto Rico, recao. Crush a leaf before buying: the smell tells how fresh it is, and it’s cilantro, only stronger.",
     },
     drawing: {
       alt: "Hand-colored engraving of culantro: a rosette of broad toothed leaves, a branching stem bearing pinkish flower heads ringed with spiny bracts, a taproot; details of the fruit numbered 1 and 2, captioned “Panicaut fétide,” pl. 585.",
@@ -168,7 +168,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     keep: "Stems in a glass of water, under a bag, in the fridge: two to three weeks. Dried or frozen, it loses its scent.",
     note: {
       title: "At the counter",
-      text: "In Hanoi, cilantro, rau mùi, tops the phở as a matter of course. If you don’t want any, say so when you order: “không rau mùi.” Some people find it tastes of soap: a 2012 study ties part of that to a genetic variant of an odor receptor, OR6A2.",
+      text: "In Hanoi, cilantro, rau mùi, tops the phở as a matter of course. For a bowl without it, say so when ordering: “không rau mùi.” Some people find it tastes of soap: a 2012 study ties part of that to a genetic variant of an odor receptor, OR6A2.",
     },
     drawing: {
       alt: "Chromolithograph of the coriander plant: stems with finely cut leaves, umbels of pink flowers and ripe fruit, a seedling with broad leaves; details numbered 1 to 14 (flowers, petals, stamens, fruit in section), captioned “Coriandrum sativum L.”",
@@ -296,7 +296,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     uses: "Dry-toasted, then steeped in the phở broth. It also goes into Chinese five-spice powder.",
     substitute: "Aniseed or fennel seeds, more subtle, tied up in a muslin bag.",
     season:
-      "Two harvests in Vietnam, in July–August and in November–December. Dried, you’ll find it all year round.",
+      "Two harvests in Vietnam, in July–August and in November–December. Dried, it can be found all year round.",
     choose:
       "Whole, reddish-brown stars with eight even points. Buy it in the food aisle: its Japanese cousin, Illicium anisatum, is toxic and can’t be told apart by eye once dried.",
     keep: "A year in a closed jar, away from light. Ground, it goes stale within a few months.",
@@ -355,7 +355,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     },
     taste:
       "Warm, sweet, almost hot. Far bolder than Ceylon cinnamon, which is finer and more floral.",
-    uses: "One stick is enough for the phở broth, with [[star-anise|the star anise]]. Mexico, for its part, cooks with Ceylon cinnamon: that’s the one your mole needs.",
+    uses: "One stick is enough for the phở broth, with [[star-anise|the star anise]]. Mexico, for its part, cooks with Ceylon cinnamon: that’s the one mole needs.",
     substitute: "Ceylon cinnamon, which is milder: plan on a little more.",
     season: "A dried spice, available all year round.",
     choose:
@@ -363,7 +363,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     keep: "A year or two as sticks, in a closed jar. It’s rich in coumarin, so go easy: no large amounts every day.",
     note: {
       title: "Văn Yên",
-      text: "Văn Yên district, in Yên Bái province, is one of Vietnam’s great cassia regions: bundles of bark dry along its roadsides. Sweet at first, then it burns: a single stick is enough for your pot.",
+      text: "Văn Yên district, in Yên Bái province, is one of Vietnam’s great cassia regions: bundles of bark dry along its roadsides. Sweet at first, then it burns: a single stick is enough for a pot.",
     },
     drawing: {
       alt: "Chromolithograph of Chinese cassia: a sprig with long, glossy, three-veined leaves, a panicle of small yellow-green flowers; details numbered 1 to 7 (flower, section, stamens, pistil, fruit), captioned “Cinnamomum Cassia Blume.”",
@@ -418,13 +418,13 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     uses: "Split, dry-toasted, then dropped into the phở broth with [[star-anise|the star anise]] and [[cinnamon-stick|the cinnamon]].",
     substitute: "Indian black cardamom, Amomum subulatum, smaller and smoky too.",
     season:
-      "Harvested from August to October and fire-dried on the spot. Dried, you’ll find it all year round.",
+      "Harvested from August to October and fire-dried on the spot. Dried, it can be found all year round.",
     choose:
       "Whole, hard, dark brown pods with a clear smell of smoke. Indian black cardamom has smaller pods.",
     keep: "A year whole, in a closed jar. Crack it open at the last moment.",
     note: {
       title: "The smell of fire",
-      text: "In the mountains of Lào Cai, around Sa Pa, thảo quả grows under the forest and is dried over a wood fire: that is where its smell of smoke comes from. Toast it for a minute before you crack it: the smell doubles.",
+      text: "In the mountains of Lào Cai, around Sa Pa, thảo quả grows under the forest and is dried over a wood fire: that is where its smell of smoke comes from. Toast it for a minute before cracking it: the smell doubles.",
     },
     drawing: { alt: "" },
     buy: {
@@ -475,7 +475,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     keep: "Tightly capped, away from light and heat. It darkens as it ages.",
     note: {
       title: "Phú Quốc",
-      text: "On Phú Quốc island, nước mắm ferments in great wooden vats, housed in the nhà thùng; since 2012 its name has been a protected designation of origin in the European Union. If a shop lets you taste, one drop on the back of your hand is enough: a good nước mắm finishes round, not harsh.",
+      text: "On Phú Quốc island, nước mắm ferments in great wooden vats, housed in the nhà thùng; since 2012 its name has been a protected designation of origin in the European Union. To taste it in a shop, one drop on the back of the hand is enough: a good nước mắm finishes round, not harsh.",
     },
     drawing: {
       alt: "A naturalist’s plate showing two anchovies cut out and pasted onto old paper: at the top, a hand-colored engraving with its printed note “L’anchois ordinaire… De la Méditerranée,” at the bottom a second anchovy annotated in pen; at the foot, the handwritten line “Engraulis encrasicholus L. (Europa in littoribus).”",
@@ -539,7 +539,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       "Plain cassava starch: polvilho doce, or the tapioca starch of Asian grocery stores. The dough rises less and the crust is thinner, but the pão de queijo is still good. Some cooks mix the two, half and half.",
     season: "All year round: it’s a dry product.",
     choose:
-      "Look for the word azedo on the bag: doce is the unfermented starch. It’s white, a fine powder that squeaks between your fingers, with a faintly sour smell.",
+      "Look for the word azedo on the bag: doce is the unfermented starch. It’s white, a fine powder that squeaks between the fingers, with a faintly sour smell.",
     keep: "In a closed jar, somewhere dry: for months. If it smells musty or forms damp lumps, throw it out.",
     note: {
       title: "The sun",
@@ -591,9 +591,9 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     },
     taste:
       "Very pungent, salty, deep. Measured right, it transforms a dish and gives it a depth fish sauce can’t replace.",
-    uses: "In Laos, it salts laab, bamboo shoot soups, the sauce for noodles rolled up in a lettuce leaf, and tam mak hung, the green papaya salad, which you can smell from the next room. If you use the pieces of fish, rinse off the bran first. In Isan, its liquid, nam pla ra, goes into som tam.",
+    uses: "In Laos, it salts laab, bamboo shoot soups, the sauce for noodles rolled up in a lettuce leaf, and tam mak hung, the green papaya salad, whose smell carries from one room to the next. With the pieces of fish, rinse off the bran first. In Isan, its liquid, nam pla ra, goes into som tam.",
     substitute:
-      "[[fish-sauce|Fish sauce]], cleaner: the saltiness stays, the depth changes. Failing that, anchovy paste, without vinegar.",
+      "[[fish-sauce|Fish sauce]], cleaner: the saltiness stays, the depth changes. Otherwise, anchovy paste, without vinegar.",
     season:
       "All year round, in jars. In Laos, it’s made in the dry season, around April, when it’s less likely to spoil.",
     choose:

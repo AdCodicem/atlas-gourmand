@@ -60,10 +60,10 @@ export interface UtensilSheetText {
   /** Each area's legend line, by area id (« Usage quotidien : Laos, Isan ») */
   areas: Record<string, { label: string }>;
   materials: string;
-  /** The gesture, step by step — addressed to the reader (« tu », “you”) */
+  /** The gesture, step by step — in the infinitive (“Drain it”, no “you”), one action a step */
   steps: string[];
   care: { before: string; after: string; store: string };
-  /** « Si tu n'en as pas » */
+  /** « À défaut » — starts on the infinitive, never on « À défaut » again */
   fallback: string;
   note?: EncyclopediaNote;
   /** The inventory card's handwritten values — its number is structure */

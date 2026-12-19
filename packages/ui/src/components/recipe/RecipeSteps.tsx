@@ -6,7 +6,11 @@ import styles from "./RecipeSteps.module.css";
 export interface RecipeStep {
   /** The gesture in two or three words (« Le bouillon », « L'écume ») — not a sentence */
   title?: string;
-  /** The gesture told using tutoiement (informal *tu*) */
+  /**
+   * The gesture, in the infinitive (« Faire dorer l'ail ») — a sentence, or a list of one
+   * action a line that marks itself `data-route-marks`: its dots then sit on the route's line,
+   * where `--route-mark-x` says, and the last step's line runs down to them
+   */
   body: ReactNode;
   /** Stated duration or resting time (« 3 h », « une nuit au frais ») — an announcement, never a timer */
   duration?: string;

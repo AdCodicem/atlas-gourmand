@@ -13,7 +13,7 @@ const NGO_GAI: PeekSheet = {
   lang: "vi",
   lede: "La coriandre longue.",
   rows: [
-    { label: "Si tu n'en as pas", value: "la coriandre, en doublant la dose" },
+    { label: "À défaut", value: "la coriandre, en doublant la dose" },
     { label: "Où le trouver", value: "épiceries asiatiques et antillaises, au frais" },
   ],
 };

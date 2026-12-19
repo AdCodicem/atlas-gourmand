@@ -345,7 +345,7 @@ export const WithPreviews: Story = {
               lang: "vi",
               lede: "La coriandre. Au Việt Nam, elle tombe hachée sur le bol de phở avec la ciboule, au Nord comme au Sud.",
               rows: [
-                { label: "Si tu n'en as pas", value: "le ngò gai, moitié moins" },
+                { label: "À défaut", value: "le ngò gai, moitié moins" },
                 { label: "Où le trouver", value: "partout, au rayon frais" },
               ],
             },

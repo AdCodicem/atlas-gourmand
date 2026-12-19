@@ -227,7 +227,7 @@ describe("rewrites", () => {
     expect(
       adaptRecipe(bo, fishFree, contentOf("en").pantry).steps.find((s) => s.id === "skim")?.body,
     ).toBe(
-      "[[skim|Skim]] regularly: a phở broth is judged by its clarity. Season [[soy-sauce|with the light soy sauce]] only at the end of cooking.",
+      "[[skim|Skim]] regularly: a phở broth is judged by its clarity.\nSeason [[soy-sauce|with the light soy sauce]] only at the end of cooking.",
     );
     const fallback = { picks: { "broth:black-cardamom": 1 }, off: {}, groupsOff: {} };
     expect(adaptRecipe(bo, fallback, contentOf("en").pantry).steps[0].body).toContain(
@@ -241,10 +241,10 @@ describe("rewrites", () => {
     };
     const steps = adaptRecipe(cuon, both, contentOf("en").pantry).steps;
     expect(steps.find((s) => s.id === "sauce")?.body).toContain(
-      "add [[soy-sauce|the soy sauce]], the lime juice",
+      "Add [[soy-sauce|the soy sauce]], the lime juice",
     );
     expect(steps.find((s) => s.id === "beef")?.body).toContain(
-      "the minced garlic and [[soy-sauce|the soy sauce]], let it marinate",
+      "the minced garlic and [[soy-sauce|the soy sauce]].",
     );
   });
 
@@ -252,7 +252,7 @@ describe("rewrites", () => {
     const cuon = recipePage("pho-cuon", "en");
     const mild = { picks: {}, off: { "dipping-sauce:birds-eye-chili": true }, groupsOff: {} };
     expect(adaptRecipe(cuon, mild, contentOf("en").pantry).steps[0].body).toContain(
-      "the lime juice, and the crushed garlic. Taste",
+      "the lime juice, and the crushed garlic.\nTaste",
     );
   });
 

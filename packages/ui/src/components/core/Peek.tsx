@@ -25,7 +25,7 @@ export type PeekKind = "ingredient" | "utensil" | "preparation" | "technique";
 
 /** One line of the card: a printed field name, a handwritten answer. */
 export interface PeekRow {
-  /** Printed field name, in capitals on the card (« Si tu n'en as pas ») */
+  /** Printed field name, in capitals on the card (« À défaut ») */
   label: string;
   /** Handwritten answer — a few words written for the preview, not a sentence lifted from the page */
   value: ReactNode;

@@ -759,6 +759,7 @@ const paoDeQueijoRecheado: DeclinationStructure = {
       add: { id: "filling", cook: { timer: { seconds: 1800 }, uses: ["cream-cheese", "chives"] } },
       before: "scald",
     },
+    { add: { id: "ready", cook: { uses: [] } }, before: "shape" },
     { patch: "shape", set: { cook: { uses: ["cream-cheese"] } } },
     { patch: "bake", set: { cook: { timer: { seconds: 1500 }, uses: [] } } },
   ],
@@ -815,7 +816,10 @@ const laabMoo: RecipePageStructure = {
           ref: "chili-flakes",
           qty: 0.5,
           unit: "tsp",
-          alternatives: [{ ref: "chili-flakes", qty: 1, unit: "tsp", sense: "taste" }],
+          alternatives: [
+            { ref: "chili-flakes", qty: 1, unit: "tsp", sense: "taste" },
+            { ref: "espelette-pepper", qty: 1, unit: "tsp", sense: "taste" },
+          ],
         },
         {
           ref: "birds-eye-chili",

@@ -380,6 +380,9 @@ Les citations sur lesquelles une décision repose :
     source ;
   - `chili-flakes` → `chili-flakes` (1 c. à c.) — `taste` « Plus relevé » — d'où : l'original (L1,
     L4) gardé derrière une adaptation ;
+  - `chili-flakes` → `espelette-pepper` (1 c. à c.) — `taste` « Plus doux » — d'où : ta demande,
+    comme au laab kai ; aucune source — les déclinaisons qui gardent le piment en flocons (ped,
+    tao-hu, ngua) en héritent ;
   - `birds-eye-chili` → `birds-eye-chili` (émincés dans le laab) — `taste` « Plus relevé » — d'où :
     l'original (L1, L2) gardé derrière une adaptation ;
   - `yardlong-bean` → `green-bean` (100 g) — `fallback` « À défaut » — d'où : la France.
@@ -442,7 +445,9 @@ Les citations sur lesquelles une décision repose :
   sans elle (L2 hors variante, L5). Validée par toi.
 - **Piment sec** — l'original : ≈ 1 c. à c. pour 500 g (L1 ≈ ¾, L4 1 ; L5 2), l'Isan bien plus (1⅔ à
   3⅓ c. à s.) ; L4 dit le laab lao « very spicy ». Adaptation : ½ c. à c. de piment en flocons.
-  L'original reste en `taste` « Plus relevé » : 1 c. à c., « comme au Laos ». Validée par toi.
+  L'original reste en `taste` « Plus relevé » : 1 c. à c., « comme au Laos ». Validée par toi. Pour
+  qui le veut moins piquant encore, 1 c. à c. de piment d'Espelette en `taste` « Plus doux »
+  (« fruité, à peine piquant ») : ta demande, comme au laab kai.
 - **Piments frais** — l'original : émincés dans le laab (L1 ½ c. à s., L2 6, F1 ≈ 3⅓). Adaptation :
   4 piments oiseau entiers, posés à côté, comme les sert Tamarind à Luang Prabang (C2) — chacun les
   croque à sa mesure. L'original reste en `taste` « Plus relevé » : les mêmes, émincés dans le laab,

@@ -35,10 +35,10 @@ export interface UtensilSheet {
   areas: MapArea[];
   frame: RangeMapFrame;
   materials: string;
-  /** The gesture, step by step — tutoiement */
+  /** The gesture, step by step — in the infinitive, one action a step */
   steps: string[];
   care: { before: string; after: string; store: string };
-  /** « Si tu n'en as pas » */
+  /** « À défaut » — starts on the infinitive, never on « À défaut » again */
   fallback: string;
   note?: EncyclopediaNote;
   /** The bristol inventory card: the object's number and what it is made of */
