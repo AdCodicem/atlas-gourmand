@@ -501,9 +501,9 @@ describe("the other scripts' faces (#62)", () => {
     },
   );
 
-  it("are written by the som tam, in Thai, on its page and in its cooking mode", () => {
-    expect(scriptsOf(recipeData("som-tam", "fr"))).toEqual(["thai"]);
-    expect(scriptsOf(cookData("som-tam", "fr"))).toEqual(["thai"]);
+  it("are written by the laab moo, in Lao, on its page and in its cooking mode", () => {
+    expect(scriptsOf(recipeData("laab-moo", "fr", { published: isPublished }))).toEqual(["lao"]);
+    expect(scriptsOf(cookData("laab-moo", "fr"))).toEqual(["lao"]);
   });
 });
 

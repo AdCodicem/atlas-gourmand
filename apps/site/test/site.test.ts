@@ -393,36 +393,36 @@ describe("the accessible display", () => {
 
 describe("a recipe", () => {
   it("follows the alternative picked into its steps, and the device keeps it", async () => {
-    const { page, problems } = await open("/fr/recettes/pho-bo");
-    expect(await main(page)).toContain("Sale au nuoc-mâm en fin de cuisson seulement.");
+    const { page, problems } = await open("/fr/recettes/laab-moo");
+    expect(await main(page)).toContain("rectifie d'un trait de padaek.");
     await page
       .getByRole("button", { name: /^Sans poisson :/ })
       .first()
       .click();
-    await expect.poll(() => main(page)).toContain("Sale à la sauce soja claire en fin de cuisson");
-    expect(await main(page)).not.toContain("au nuoc-mâm");
-    expect((await journal(page)).choices["pho-bo"]).toBeDefined();
+    await expect.poll(() => main(page)).toContain("Ajoute la sauce soja claire");
+    expect(await main(page)).not.toContain("rectifie d'un trait de padaek");
+    expect((await journal(page)).choices["laab-moo"]).toBeDefined();
     await page.reload({ waitUntil: "networkidle" });
     await settled(page);
-    await expect.poll(() => main(page)).toContain("Sale à la sauce soja claire en fin de cuisson");
+    await expect.poll(() => main(page)).toContain("Ajoute la sauce soja claire");
     expect(problems).toEqual([]);
     await page.context().close();
   });
 
   it("strikes the stamp once, and the device keeps it with its date", async () => {
-    const { page, problems } = await open("/fr/recettes/pho-bo", { now: "2026-03-08T12:00:00" });
+    const { page, problems } = await open("/fr/recettes/laab-moo", { now: "2026-03-08T12:00:00" });
     await page.getByRole("button", { name: "Tamponner mon carnet" }).click();
     await expect.poll(() => main(page)).toContain("goûtée le 8 mars 2026");
     expect(await page.getByRole("button", { name: "Tamponner mon carnet" }).count()).toBe(0);
     const kept = await journal(page);
-    expect(kept.cooked).toEqual([{ id: "pho-bo", date: "2026-03-08" }]);
-    expect(kept.cookedTimes).toEqual({ "pho-bo": 1 });
+    expect(kept.cooked).toEqual([{ id: "laab-moo", date: "2026-03-08" }]);
+    expect(kept.cookedTimes).toEqual({ "laab-moo": 1 });
     await page.reload({ waitUntil: "networkidle" });
     await settled(page);
     await expect.poll(() => main(page)).toContain("goûtée le 8 mars 2026");
     expect(await page.getByRole("button", { name: "Tamponner mon carnet" }).count()).toBe(0);
     // Its sister has her own stamp to earn.
-    await page.goto(`${origin}/fr/recettes/pho-ga`, { waitUntil: "networkidle" });
+    await page.goto(`${origin}/fr/recettes/laab-kai`, { waitUntil: "networkidle" });
     await settled(page);
     expect(await page.getByRole("button", { name: "Tamponner mon carnet" }).count()).toBe(1);
     expect(problems).toEqual([]);
@@ -430,7 +430,7 @@ describe("a recipe", () => {
   });
 
   it("leads to the same recipe in the other language, the choice and the stamp following", async () => {
-    const { page, problems } = await open("/fr/recettes/pho-bo", { now: "2026-03-08T12:00:00" });
+    const { page, problems } = await open("/fr/recettes/laab-moo", { now: "2026-03-08T12:00:00" });
     await page
       .getByRole("button", { name: /^Sans poisson :/ })
       .first()
@@ -438,13 +438,11 @@ describe("a recipe", () => {
     await page.getByRole("button", { name: "Tamponner mon carnet" }).click();
     await page.getByRole("button", { name: /^FR, langue/ }).click();
     await page.getByRole("link", { name: "English" }).click();
-    await page.waitForURL(`${origin}/en/recipes/pho-bo`);
+    await page.waitForURL(`${origin}/en/recipes/laab-moo`);
     // The dish's name is the same in both languages: the page's language says it has changed.
     await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe("en");
-    expect(await page.title()).toBe("Phở bò · Atlas Gourmand");
-    await expect
-      .poll(() => main(page))
-      .toContain("Season with the light soy sauce only at the end of cooking.");
+    expect(await page.title()).toBe("Laab moo · Atlas Gourmand");
+    await expect.poll(() => main(page)).toContain("adjust with a splash of soy sauce.");
     // Once the prompt has left (a fifth of a second), in the page's language.
     await expect.poll(() => main(page)).toContain("tasted on March 8, 2026");
     expect(problems).toEqual([]);
@@ -453,10 +451,10 @@ describe("a recipe", () => {
 
   it("is marked cooked on the home once its stamp is struck", async () => {
     const { page, problems } = await open("/fr");
-    const card = page.locator('main a[href="/fr/recettes/pho-bo"]');
+    const card = page.locator('main a[href="/fr/recettes/laab-moo"]');
     expect(await card.innerText()).not.toContain("fait !");
     await card.click();
-    await page.waitForURL(`${origin}/fr/recettes/pho-bo`);
+    await page.waitForURL(`${origin}/fr/recettes/laab-moo`);
     await page.getByRole("button", { name: "Tamponner mon carnet" }).click();
     await page.getByRole("link", { name: "Atlas Gourmand" }).first().click();
     await page.waitForURL(`${origin}/fr`);
@@ -476,17 +474,17 @@ describe("a recipe", () => {
           [...document.fonts].some((face) => face.family.includes(f) && face.status === "loaded"),
         family,
       );
-    const opened = await open("/fr/recettes/som-tam");
-    await expect.poll(() => loaded(opened.page, "Noto Sans Thai")).toBe(true);
+    const opened = await open("/fr/recettes/laab-moo");
+    await expect.poll(() => loaded(opened.page, "Noto Sans Lao")).toBe(true);
     expect(opened.problems).toEqual([]);
     await opened.page.context().close();
-    // Reached by a client navigation from a page that writes no Thai: the home, which names the
-    // som tam in its own script under its card, brings its stylesheet along.
+    // Reached by a client navigation from a page that writes no Lao: the home, which names the
+    // laab moo in its own script under its card, brings its stylesheet along.
     const { page, problems } = await open("/fr/mentions-legales");
-    expect(await loaded(page, "Noto Sans Thai")).toBe(false);
+    expect(await loaded(page, "Noto Sans Lao")).toBe(false);
     await page.getByRole("link", { name: "Atlas Gourmand" }).first().click();
     await page.waitForURL(`${origin}/fr`);
-    await expect.poll(() => loaded(page, "Noto Sans Thai")).toBe(true);
+    await expect.poll(() => loaded(page, "Noto Sans Lao")).toBe(true);
     expect(problems).toEqual([]);
     await page.context().close();
   });
@@ -501,25 +499,25 @@ describe("a recipe", () => {
 });
 
 describe("the cooking mode", () => {
-  const RECIPE = "/fr/recettes/pho-bo";
-  const COOK = "/fr/recettes/pho-bo/en-cuisine";
+  const RECIPE = "/fr/recettes/laab-moo";
+  const COOK = "/fr/recettes/laab-moo/en-cuisine";
   /** The servings a portion stepper shows — the recipe page's or the cooking mode's. */
   const servings = (page: Page) =>
     page
       .getByRole("button", { name: "Moins", exact: true })
       .locator("xpath=following-sibling::span[1]")
       .innerText();
-  /** The cooking session the device keeps for the phở bò. */
+  /** The cooking session the device keeps for the laab moo. */
   const session = (page: Page) =>
     page.evaluate(
       (key) => JSON.parse(localStorage.getItem(key) ?? "null"),
-      cookSessionKey("pho-bo"),
+      cookSessionKey("laab-moo"),
     );
-  /** The cooking mode cooks the phở bò for six, its nuoc-mâm swapped for light soy sauce. */
+  /** The cooking mode cooks the laab moo for six, its padaek swapped for light soy sauce. */
   const cooksTheChoice = async (page: Page) => {
     await expect.poll(() => servings(page)).toBe("6");
     await expect.poll(() => main(page)).toContain("sauce soja claire");
-    expect(await main(page)).not.toContain("nuoc-mâm");
+    expect(await main(page)).not.toContain("padaek");
   };
 
   it("cooks the alternative and the servings set on the recipe's page, from a bookmark too", async () => {
@@ -533,11 +531,12 @@ describe("the cooking mode", () => {
     await more.click();
     expect(await servings(page)).toBe("6");
     expect((await session(page)).servings).toBe(6);
-    // « Je cuisine »: the frame gives way to the cooking mode, its heading the dish.
+    // « Je cuisine »: the frame gives way to the cooking mode, its heading the dish — with its
+    // own name, which the band writes under it.
     await page.getByRole("link", { name: "Je cuisine" }).click();
     await page.waitForURL(origin + COOK);
-    await expect.poll(() => focused(page)).toBe("h1:Phở bò");
-    expect(await page.title()).toBe("Phở bò · Mode cuisine · Atlas Gourmand");
+    await expect.poll(() => focused(page)).toBe("h1:Laab mooລາບໝູ · lāp mū");
+    expect(await page.title()).toBe("Laab moo · Mode cuisine · Atlas Gourmand");
     expect(await page.locator("header, nav, footer").count()).toBe(0);
     await cooksTheChoice(page);
     // Reloaded, then opened from a bookmark: the device still has both.
@@ -555,11 +554,11 @@ describe("the cooking mode", () => {
     await page.getByRole("button", { name: "Afficher les réglages" }).click();
     await page.getByRole("link", { name: "Quitter le mode cuisine" }).click();
     await page.waitForURL(origin + RECIPE);
-    await expect.poll(() => focused(page)).toBe("h1:Phở bò");
-    expect(await page.title()).toBe("Phở bò · Atlas Gourmand");
+    await expect.poll(() => focused(page)).toBe("h1:Laab moo");
+    expect(await page.title()).toBe("Laab moo · Atlas Gourmand");
     expect(await page.getByRole("navigation", { name: "Menu principal" }).count()).toBe(1);
     await expect.poll(() => servings(page)).toBe("5");
-    expect(await main(page)).toContain("Sale à la sauce soja claire en fin de cuisson");
+    expect(await main(page)).toContain("Ajoute la sauce soja claire");
     expect(problems).toEqual([]);
     expect(violations).toEqual([]);
     await page.context().close();
@@ -601,7 +600,7 @@ describe("the cooking mode", () => {
     await settled(page);
     // Still running after the reload, a little less of it left.
     expect(await page.getByRole("button", { name: "Mettre en pause" }).count()).toBeGreaterThan(0);
-    await expect.poll(() => countdown.getAttribute("aria-label")).not.toMatch(/3:00:00$/);
+    await expect.poll(() => countdown.getAttribute("aria-label")).not.toMatch(/25:00$/);
     // A tap on the countdown opens the dial in a dialog; « Annuler » puts it away.
     await countdown.click();
     const dialog = page.getByRole("dialog", { name: "Ajuster le minuteur" });
@@ -630,14 +629,14 @@ describe("the cooking mode", () => {
     while ((await finish.count()) > 0) await finish.click();
     await page.getByRole("button", { name: "Tamponner mon carnet" }).click();
     await expect.poll(() => main(page)).toContain("goûtée le 8 mars 2026");
-    expect((await journal(page)).cooked).toEqual([{ id: "pho-bo", date: "2026-03-08" }]);
+    expect((await journal(page)).cooked).toEqual([{ id: "laab-moo", date: "2026-03-08" }]);
     // The way out once stamped, back to the recipe's page, which shows the stamp.
     await page
       .locator("main section")
       .getByRole("link", { name: "Quitter le mode cuisine" })
       .click();
     await page.waitForURL(origin + RECIPE);
-    await expect.poll(() => focused(page)).toBe("h1:Phở bò");
+    await expect.poll(() => focused(page)).toBe("h1:Laab moo");
     await expect.poll(() => main(page)).toContain("goûtée le 8 mars 2026");
     expect(await page.getByRole("button", { name: "Tamponner mon carnet" }).count()).toBe(0);
     expect(problems).toEqual([]);

@@ -14,7 +14,7 @@ import { cookWords, langOfRequest } from "../words.server";
 
 /*
  * A published recipe's cooking mode, under its page in each language
- * (`/fr/recettes/pho-bo/en-cuisine`, `/en/recipes/pho-bo/cook`): `@atlas-gourmand/site`'s
+ * (`/fr/recettes/laab-moo/en-cuisine`, `/en/recipes/laab-moo/cook`): `@atlas-gourmand/site`'s
  * cooking mode, drawn from its slice, which the loader builds at build time and the page carries
  * (ADR 0013). It replaces the frame — no header, no footer: the whole window is the recipe, and
  * leaving it is a link back to its page. Never indexed, and no structured data: the recipe's page
@@ -55,7 +55,7 @@ export const meta: Route.MetaFunction = ({ matches, loaderData }) => {
       route: { screen: "cook", id },
       lang,
       slugs,
-      // « Phở bò · Mode cuisine · Atlas Gourmand »: the dish, then the mode, as the band says them.
+      // « Laab moo · Mode cuisine · Atlas Gourmand »: the dish, then the mode, as the band says them.
       title: titled(`${recipe.card.title} · ${words.cook.band.mode}`),
       indexable: false,
     }),
