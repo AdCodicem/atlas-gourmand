@@ -231,7 +231,8 @@ amères, le kheuang lap pilé avec la viande hachée, du padek, du bouillon.
   - pas de bile, ni ligne ni garde-manger ; l'amertume reste dans le récit ;
   - les tripes (achetées cuites) et le foie (blanchi) : facultatifs, retirés au départ ;
   - pas de buffle en « Ou » ;
-  - le lieu : Luang Namtha, la ville, sans carte postale (`postcard: null`, à générer plus tard) ;
+  - le lieu : Luang Namtha, la ville, une carte postale générée ensuite (non créditée,
+    `kind: "photo"`) : la ville au matin, « LUANG NAMTHA — Vue générale » ;
   - l'encre du tampon : `sepia` ;
   - le hachis : « grossier et aéré » ; le geste « hacher au couteau » (`hand-chop`) rejoint les
     gestes de la page ;

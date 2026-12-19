@@ -411,4 +411,22 @@ export const dishSketches = {
   "pao-de-queijo-recheado": {
     alt: "Croquis à l'encre rehaussé de lavis : une assiette de quatre pães de queijo dorés posée sur une serviette pliée, celui de devant ouvert en deux sur un cœur de fromage frais qui coule, piqué de ciboulette ; derrière, la vitrine bombée d'un comptoir de padaria.",
   },
+  "laab-moo": {
+    alt: "Croquis à l'encre rehaussé de lavis : une assiette de porc haché doré, semé de riz grillé et piqué de menthe, de coriandre, de rondelles de ciboule et d'échalote, trois petits piments entiers à côté ; derrière, un panier de riz gluant en bambou tressé, son couvercle ôté ; à droite, une assiette de chou, de concombre et de haricots kilomètre, sur un plateau rond en rotin.",
+  },
+  "laab-kai": {
+    alt: "Croquis à l'encre rehaussé de lavis : une assiette de poulet haché, rougi par sa pâte de piment grillé, semé d'ail frit, de menthe et de fines lanières de combava ; derrière, un mortier de terre cuite et son pilon de bois, la pâte sombre au fond, deux petites aubergines thaïes rondes noircies par la braise et un panier de riz gluant ouvert ; à droite, un quartier de chou, des rondelles de concombre et des haricots kilomètre, sur un guéridon.",
+  },
+  "laab-ped": {
+    alt: "Croquis à l'encre rehaussé de lavis : une assiette de canard haché, brun sombre, sous des lanières de peau dorée et croustillante, de la menthe, de la coriandre et des rondelles de ciboule, quatre petits piments entiers à côté ; derrière, un panier de riz gluant ouvert ; à droite, un quartier de chou, du concombre et des haricots kilomètre, sur un plateau rond en rotin.",
+  },
+  "laab-pa": {
+    alt: "Croquis à l'encre rehaussé de lavis : une assiette de poisson haché, pâle, semé de riz grillé, sous un bouquet de menthe, de coriandre vietnamienne et de rondelles de ciboule, des rondelles de concombre au bord ; à côté, trois aubergines rondes noircies et quelques petits piments entiers ; devant, un panier de riz gluant, son couvercle posé contre lui.",
+  },
+  "laab-tao-hu": {
+    alt: "Croquis à l'encre rehaussé de lavis : une assiette de tofu frit, doré, en gros morceaux, semé de riz grillé, de menthe, de coriandre, de ciboule et d'échalote, quatre petits piments rouges à côté ; derrière, un panier de riz gluant ouvert ; à droite, un quartier de chou, du concombre et des haricots kilomètre, sur un plateau rond en rotin.",
+  },
+  "laab-ngua": {
+    alt: "Croquis à l'encre rehaussé de lavis : une assiette de bœuf cru haché, rouge sombre, semé de riz grillé et piqué de menthe, de coriandre, de ciboule et d'échalote, un demi-citron vert et quelques petits piments à côté ; derrière, un panier de riz gluant ouvert et une assiette de chou, de concombre et de haricots kilomètre, sur un grand plateau rond en rotin.",
+  },
 } satisfies DishSketchTexts;

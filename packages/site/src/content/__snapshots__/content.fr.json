@@ -5611,7 +5611,18 @@
     "lon": 101.4076,
     "note": "dans le nord du Laos, au bord de la Nam Tha : les recettes de Food from Northern Laos (2010) y ont été relevées auprès de cuisinières lao, dont ce laab de bœuf, cru ou cuit"
    },
-   "postcard": null,
+   "postcard": {
+    "alt": "Luang Namtha vue d'une hauteur, dans la lumière du matin : une large rue de terre bordée d'arbres file entre des maisons de bois et des maisons blanchies à la chaux, la flèche dorée d'un temple parmi les toits, quelques passants et un cycliste au loin ; derrière, les rizières de la vallée où serpente la Nam Tha, et des montagnes boisées",
+    "caption": "Luang Namtha, au matin",
+    "image": {
+     "height": 893,
+     "src": "/src/assets/photos/places/laab-ngua.jpg",
+     "srcSet": "/src/assets/photos/places/laab-ngua-480.jpg 480w, /src/assets/photos/places/laab-ngua-800.jpg 800w, /src/assets/photos/places/laab-ngua-1200.jpg 1200w, /src/assets/photos/places/laab-ngua.jpg 1600w",
+     "width": 1600
+    },
+    "kind": "photo",
+    "printed": "LUANG NAMTHA — Vue générale"
+   },
    "prepCuts": {},
    "short": "au bœuf",
    "sketch": {
@@ -6108,7 +6119,18 @@
     "lon": 101.405,
     "note": "la ville de la Nam Tha, dans le nord du Laos : un livre de cuisine de la ville, Food from Northern Laos (2010), donne ce laab de poisson cuit, sa pâte grillée sur la braise"
    },
-   "postcard": null,
+   "postcard": {
+    "alt": "La rivière Nam Tha, large et lente, s'incurve entre des berges de bambous et de hautes herbes dans la lumière dorée de fin d'après-midi ; une longue pirogue amarrée sur un banc de sable, des maisons de bois sur pilotis sous les arbres, des rizières vertes au fond de la vallée et des crêtes boisées à l'horizon",
+    "caption": "la Nam Tha, en fin d'après-midi",
+    "image": {
+     "height": 893,
+     "src": "/src/assets/photos/places/laab-pa.jpg",
+     "srcSet": "/src/assets/photos/places/laab-pa-480.jpg 480w, /src/assets/photos/places/laab-pa-800.jpg 800w, /src/assets/photos/places/laab-pa-1200.jpg 1200w, /src/assets/photos/places/laab-pa.jpg 1600w",
+     "width": 1600
+    },
+    "kind": "photo",
+    "printed": "LUANG NAMTHA — La rivière Nam Tha"
+   },
    "prepCuts": {},
    "short": "au poisson d'eau douce",
    "sketch": {
@@ -13906,7 +13928,13 @@
     "tool": "couteau d'office"
    },
    "sketch": {
-    "alt": "Croquis : une demi-échalote entaillée en peigne, la lame qui tranche en travers"
+    "alt": "Croquis rapide à la plume rehaussé de lavis : sur une planche, la main gauche tient une demi-échalote par-dessus, sa racine gardée, la droite la tranche en travers au couteau d'office ; de petits dés roses tombent devant la lame. Notes manuscrites : garder la racine ; 2 à 3 mm.",
+    "src": {
+     "height": 1600,
+     "src": "/src/assets/sketches/gestures/mince.jpg",
+     "srcSet": "/src/assets/sketches/gestures/mince-480.jpg 480w, /src/assets/sketches/gestures/mince-800.jpg 800w, /src/assets/sketches/gestures/mince-1200.jpg 1200w, /src/assets/sketches/gestures/mince.jpg 1600w",
+     "width": 1600
+    }
    },
    "slugs": {
     "en": "mince",
@@ -14148,7 +14176,13 @@
     "tool": "couperet, billot de bois"
    },
    "sketch": {
-    "alt": "Croquis rapide à la plume rehaussé de lavis : sur un billot de bois rond, deux mains hachent en cadence, un couperet dans chacune, un tas de viande grossièrement hachée ; une flèche courbe montre le hachis replié du plat de la lame et le quart de tour du billot. Notes manuscrites : replier, tourner d'un quart ; grossier et aéré."
+    "alt": "Croquis rapide à la plume rehaussé de lavis : sur un billot de bois rond, deux mains hachent en cadence, un couperet dans chacune, un tas de viande grossièrement hachée ; une flèche courbe montre le hachis replié du plat de la lame et le quart de tour du billot. Notes manuscrites : replier, tourner d'un quart ; grossier et aéré.",
+    "src": {
+     "height": 1600,
+     "src": "/src/assets/sketches/gestures/hand-chop.jpg",
+     "srcSet": "/src/assets/sketches/gestures/hand-chop-480.jpg 480w, /src/assets/sketches/gestures/hand-chop-800.jpg 800w, /src/assets/sketches/gestures/hand-chop-1200.jpg 1200w, /src/assets/sketches/gestures/hand-chop.jpg 1600w",
+     "width": 1600
+    }
    },
    "slugs": {
     "en": "hand-chop",
@@ -14248,7 +14282,13 @@
     "tool": "poêle en fonte"
    },
    "sketch": {
-    "alt": "Croquis : une poêle en fonte, l'oignon et le gingembre coupés en deux, face contre le fond"
+    "alt": "Croquis rapide à la plume rehaussé de lavis : dans une poêle en fonte sans matière grasse, une main remue à la spatule de bois des grains de riz gluant qui blondissent, un filet de fumée au-dessus ; des flèches pour le mouvement. Notes manuscrites : sans huile ; remuer sans arrêt.",
+    "src": {
+     "height": 1600,
+     "src": "/src/assets/sketches/gestures/dry-toast.jpg",
+     "srcSet": "/src/assets/sketches/gestures/dry-toast-480.jpg 480w, /src/assets/sketches/gestures/dry-toast-800.jpg 800w, /src/assets/sketches/gestures/dry-toast-1200.jpg 1200w, /src/assets/sketches/gestures/dry-toast.jpg 1600w",
+     "width": 1600
+    }
    },
    "slugs": {
     "en": "dry-toast",
@@ -14755,7 +14795,13 @@
     "tool": "krok, molcajete"
    },
    "sketch": {
-    "alt": "Croquis : un pilon qui tombe droit dans un mortier, puis tourne contre la paroi"
+    "alt": "Croquis rapide à la plume rehaussé de lavis : une main tient droit un long pilon de bois dans un mortier de terre cuite, du riz grillé à moitié réduit en poudre au fond ; une flèche droite pour le pilon qui tombe, une flèche courbe pour le pilon qui tourne contre la paroi. Notes manuscrites : peu à la fois ; le dur d'abord.",
+    "src": {
+     "height": 1600,
+     "src": "/src/assets/sketches/gestures/pound.jpg",
+     "srcSet": "/src/assets/sketches/gestures/pound-480.jpg 480w, /src/assets/sketches/gestures/pound-800.jpg 800w, /src/assets/sketches/gestures/pound-1200.jpg 1200w, /src/assets/sketches/gestures/pound.jpg 1600w",
+     "width": 1600
+    }
    },
    "slugs": {
     "en": "pound-in-a-mortar",

@@ -188,7 +188,7 @@ export const techniqueSheets = {
       lede: "Tailler un oignon ou une échalote en tout petits dés sans l'écraser, ou des herbes en fines lanières sans les meurtrir.",
       peek: { tool: "un couteau d'office bien affûté", measure: "dés de 2 à 3 mm" },
       sketch: {
-        alt: "Croquis : une demi-échalote entaillée en peigne, la lame qui tranche en travers",
+        alt: "Croquis rapide à la plume rehaussé de lavis : sur une planche, la main gauche tient une demi-échalote par-dessus, sa racine gardée, la droite la tranche en travers au couteau d'office ; de petits dés roses tombent devant la lame. Notes manuscrites : garder la racine ; 2 à 3 mm.",
       },
       names: [
         { where: "Japon", gloss: "la coupe en miettes" },
@@ -348,7 +348,7 @@ export const techniqueSheets = {
         measure: "jusqu'à ce que ça embaume, noirci par endroits",
       },
       sketch: {
-        alt: "Croquis : une poêle en fonte, l'oignon et le gingembre coupés en deux, face contre le fond",
+        alt: "Croquis rapide à la plume rehaussé de lavis : dans une poêle en fonte sans matière grasse, une main remue à la spatule de bois des grains de riz gluant qui blondissent, un filet de fumée au-dessus ; des flèches pour le mouvement. Notes manuscrites : sans huile ; remuer sans arrêt.",
       },
       names: [
         { where: "Mexique", gloss: "griller jusqu'à noircir, sur le comal" },
@@ -628,7 +628,7 @@ export const techniqueSheets = {
         measure: "peu à la fois, le dur avant le tendre",
       },
       sketch: {
-        alt: "Croquis : un pilon qui tombe droit dans un mortier, puis tourne contre la paroi",
+        alt: "Croquis rapide à la plume rehaussé de lavis : une main tient droit un long pilon de bois dans un mortier de terre cuite, du riz grillé à moitié réduit en poudre au fond ; une flèche droite pour le pilon qui tombe, une flèche courbe pour le pilon qui tourne contre la paroi. Notes manuscrites : peu à la fois ; le dur d'abord.",
       },
       names: [
         { where: "Thaïlande", gloss: "piler, d'où le som tam" },

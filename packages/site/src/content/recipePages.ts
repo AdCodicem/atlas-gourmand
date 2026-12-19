@@ -1121,7 +1121,7 @@ const laabPa: DeclinationStructure = {
   id: "laab-pa",
   mother: "laab-moo",
   place: { lat: 20.9467, lon: 101.405 },
-  postcard: null,
+  postcard: { image: responsiveImage("photos/places/laab-pa.jpg", 1600, 893), kind: "photo" },
   ingredients: [
     {
       patch: "khao-khua",
@@ -1331,7 +1331,7 @@ const laabNgua: DeclinationStructure = {
   id: "laab-ngua",
   mother: "laab-moo",
   place: { lat: 21.0072, lon: 101.4076 },
-  postcard: null,
+  postcard: { image: responsiveImage("photos/places/laab-ngua.jpg", 1600, 893), kind: "photo" },
   ingredients: [
     {
       patch: "meat",
