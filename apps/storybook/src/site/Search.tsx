@@ -747,30 +747,52 @@ export function Search({
                       </button>
                       {open && (
                         <ul className={s.familyFoldList}>
-                          {kids.map((k) => (
-                            <li key={k.id}>
-                              <SiteLink
-                                className={s.familyFoldRow}
-                                href={href({ screen: "recipe", id: k.id })}
-                              >
-                                <span className={s.familyFoldThumb} aria-hidden="true" />
-                                <span className={shared.familyText}>
-                                  <span className={s.familyFoldName} lang={k.lang}>
-                                    {k.title}
-                                  </span>
-                                  <span className={shared.familyMeta}>
-                                    <span>{content.recipePages[k.id]?.short ?? ""} ·</span>
-                                    <Icon
-                                      icon={IconClock}
-                                      size={14}
-                                      className={shared.familyClock}
+                          {kids.map((k) => {
+                            const thumb = sketchOf(k.id).image;
+                            return (
+                              <li key={k.id}>
+                                <SiteLink
+                                  className={s.familyFoldRow}
+                                  href={href({ screen: "recipe", id: k.id })}
+                                >
+                                  {/* The dish's sketch, decorative: its name follows. */}
+                                  {thumb ? (
+                                    <img
+                                      className={s.familyFoldThumb}
+                                      src={thumb.src}
+                                      width={thumb.width}
+                                      height={thumb.height}
+                                      srcSet={thumb.srcSet}
+                                      sizes="40px"
+                                      alt=""
+                                      loading="lazy"
+                                      decoding="async"
                                     />
-                                    <span>{formatMinutes(k.facets.minutes.total, content)}</span>
+                                  ) : (
+                                    <span className={s.familyFoldThumb} aria-hidden="true" />
+                                  )}
+                                  <span className={shared.familyText}>
+                                    <span className={s.familyFoldName} lang={k.lang}>
+                                      {k.title}
+                                    </span>
+                                    <span className={shared.familyMeta}>
+                                      <span>{content.recipePages[k.id]?.short ?? ""}&nbsp;·</span>
+                                      <span className={shared.familyTime}>
+                                        <Icon
+                                          icon={IconClock}
+                                          size={14}
+                                          className={shared.familyClock}
+                                        />
+                                        <span>
+                                          {formatMinutes(k.facets.minutes.total, content)}
+                                        </span>
+                                      </span>
+                                    </span>
                                   </span>
-                                </span>
-                              </SiteLink>
-                            </li>
-                          ))}
+                                </SiteLink>
+                              </li>
+                            );
+                          })}
                         </ul>
                       )}
                     </div>

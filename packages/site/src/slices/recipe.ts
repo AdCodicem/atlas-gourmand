@@ -3,7 +3,7 @@ import { recipeCatalogs } from "../catalogs";
 import { SHOWN_DIETS } from "../content/adapt";
 import { contentOf } from "../content/contentOf";
 import type { DemoRecipe, Preparation, RecipeFacets } from "../content/data";
-import { dishSketch, type DishSketch } from "../content/dishSketches";
+import { dishSketch, dishSketchFile, type DishSketch } from "../content/dishSketches";
 import type { RecipePage } from "../content/recipePages";
 import { dietLabel, valueLabel } from "../content/searchModel";
 import { catalogIn } from "./words";
@@ -88,6 +88,11 @@ export interface FamilyMember {
   time: string;
   /** What sets it apart in its family, a few words — « au bœuf », « en rouleaux » */
   short: string;
+  /**
+   * Its sketch, drawn flat on its vignette beside its name — decorative there, so without its
+   * words; none until it exists, and the vignette keeps the striped placeholder
+   */
+  sketch?: Omit<DishSketch, "alt">;
 }
 
 /** What the cooking mode reads: the recipe's card and page, named in one language. */
@@ -181,14 +186,18 @@ export function recipeData(id: string, locale: Locale, options: SliceOptions = {
   );
   const family: FamilyMember[] =
     motherCard && motherPage && members.some((r) => r.id === motherId)
-      ? [motherCard, ...members.filter((r) => r.id !== motherId)].map((r) => ({
-          id: r.id,
-          title: r.title,
-          lang: r.lang,
-          native: r.native,
-          time: r.time,
-          short: content.recipePages[r.id].short,
-        }))
+      ? [motherCard, ...members.filter((r) => r.id !== motherId)].map((r) => {
+          const sketch = dishSketchFile(r.id);
+          return {
+            id: r.id,
+            title: r.title,
+            lang: r.lang,
+            native: r.native,
+            time: r.time,
+            short: content.recipePages[r.id].short,
+            ...(sketch && { sketch }),
+          };
+        })
       : [];
 
   const refs = refsOf(page);
