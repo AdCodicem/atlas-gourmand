@@ -412,4 +412,22 @@ export const dishSketches: Record<keyof typeof frSketches, DishSketchText> = {
   "pao-de-queijo-recheado": {
     alt: "Ink sketch with a watercolor wash: a plate of four golden pães de queijo on a folded napkin, the front one split open on a runny heart of cream cheese flecked with chives; behind, the curved glass case of a bakery counter.",
   },
+  "laab-moo": {
+    alt: "Ink sketch with a watercolor wash: a plate of golden minced pork scattered with toasted rice and bristling with mint, cilantro, scallion rings, and shallot, three small whole chiles beside it; behind, a woven bamboo sticky-rice basket, its lid off; on the right, a plate of cabbage, cucumber, and yardlong beans, on a round rattan tray table.",
+  },
+  "laab-kai": {
+    alt: "Ink sketch with a watercolor wash: a plate of minced chicken, reddened by its grilled chile paste, scattered with fried garlic, mint, and thin slivers of makrut lime leaf; behind, a clay mortar with its wooden pestle, the dark paste at the bottom, two small round Thai eggplants blackened by the coals, and an open sticky-rice basket; on the right, a wedge of cabbage, cucumber slices, and yardlong beans, on a small round table.",
+  },
+  "laab-ped": {
+    alt: "Ink sketch with a watercolor wash: a plate of dark brown minced duck under strips of crisp golden skin, mint, cilantro, and scallion rings, four small whole chiles beside it; behind, an open sticky-rice basket; on the right, a wedge of cabbage, cucumber, and yardlong beans, on a round rattan tray table.",
+  },
+  "laab-pa": {
+    alt: "Ink sketch with a watercolor wash: a plate of pale minced fish scattered with toasted rice under a bunch of mint, Vietnamese coriander, and scallion rings, cucumber slices at the edge; beside it, three round blackened eggplants, and a few small whole chiles; in front, a sticky-rice basket, its lid propped against it.",
+  },
+  "laab-tao-hu": {
+    alt: "Ink sketch with a watercolor wash: a plate of golden fried tofu in coarse pieces, scattered with toasted rice, mint, cilantro, scallions, and shallot, four small red chiles beside it; behind, an open sticky-rice basket; on the right, a wedge of cabbage, cucumber, and yardlong beans, on a round rattan tray table.",
+  },
+  "laab-ngua": {
+    alt: "Ink sketch with a watercolor wash: a plate of dark red minced raw beef scattered with toasted rice and bristling with mint, cilantro, scallions, and shallot, half a lime and a few small chiles beside it; behind, an open sticky-rice basket and a plate of cabbage, cucumber, and yardlong beans, on a large round rattan tray table.",
+  },
 };

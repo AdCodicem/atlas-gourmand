@@ -182,7 +182,7 @@ export const techniqueSheets: {
       lede: "Cutting an onion or a shallot into tiny dice without crushing it, or herbs into fine ribbons without bruising them.",
       peek: { tool: "a well-sharpened paring knife", measure: "2–3 mm dice" },
       sketch: {
-        alt: "Sketch: half a shallot scored like a comb, the blade slicing across",
+        alt: "Quick pen sketch with a watercolor wash: on a board, the left hand holds half a shallot from above, its root kept, while the right slices it crosswise with a paring knife; tiny pink dice fall in front of the blade. Handwritten notes: keep the root; 2 to 3 mm.",
       },
       names: [
         { where: "Japan", gloss: "the crumb cut" },
@@ -347,7 +347,7 @@ export const techniqueSheets: {
         measure: "until fragrant, charred in places",
       },
       sketch: {
-        alt: "Sketch: a cast-iron pan, the onion and the ginger cut in half, cut side down",
+        alt: "Quick pen sketch with a watercolor wash: in a cast-iron pan with no fat, a hand stirs sticky rice grains turning golden with a wooden spatula, a wisp of smoke above; arrows for the movement. Handwritten notes: no oil; keep stirring.",
       },
       names: [
         { where: "Mexico", gloss: "to toast until blackened, on the comal" },
@@ -642,7 +642,7 @@ export const techniqueSheets: {
         measure: "a little at a time, hard before soft",
       },
       sketch: {
-        alt: "Sketch: a pestle dropping straight into a mortar, then turning against the side",
+        alt: "Quick pen sketch with a watercolor wash: a hand holds a long wooden pestle upright in a terracotta mortar, toasted rice half ground to powder at the bottom; a straight arrow for the pestle falling, a curved arrow for it grinding round against the wall. Handwritten notes: a little at a time; hard things first.",
       },
       names: [
         { where: "Thailand", gloss: "to pound, hence som tam" },

@@ -173,6 +173,7 @@ export const techniqueSheetStructures: TechniqueSheetStructure[] = [
     id: "mince",
     slugs: { fr: "ciseler", en: "mince" },
     family: "cut",
+    sketch: { src: responsiveImage("sketches/gestures/mince.jpg", 1600, 1600) },
     names: [
       { name: "mijingiri", lang: "ja" },
       { name: "picar", lang: "es" },
@@ -228,6 +229,7 @@ export const techniqueSheetStructures: TechniqueSheetStructure[] = [
     id: "hand-chop",
     slugs: { fr: "hacher-au-couteau", en: "hand-chop" },
     family: "cut",
+    sketch: { src: responsiveImage("sketches/gestures/hand-chop.jpg", 1600, 1600) },
     names: [
       { name: "fak", lang: "lo" },
       { name: "sap", lang: "th" },
@@ -249,6 +251,7 @@ export const techniqueSheetStructures: TechniqueSheetStructure[] = [
     id: "dry-toast",
     slugs: { fr: "griller-a-sec", en: "dry-toast" },
     family: "cook",
+    sketch: { src: responsiveImage("sketches/gestures/dry-toast.jpg", 1600, 1600) },
     names: [
       { name: "tatemar", lang: "es" },
       { name: "rang", lang: "vi" },
@@ -354,6 +357,7 @@ export const techniqueSheetStructures: TechniqueSheetStructure[] = [
     id: "pound",
     slugs: { fr: "piler-au-mortier", en: "pound-in-a-mortar" },
     family: "pound",
+    sketch: { src: responsiveImage("sketches/gestures/pound.jpg", 1600, 1600) },
     names: [
       { name: "tam", lang: "th" },
       { name: "giã", lang: "vi" },

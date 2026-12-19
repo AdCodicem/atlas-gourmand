@@ -271,7 +271,7 @@ Les citations sur lesquelles une décision repose :
 - **Tranché par toi** :
   - le lieu : Luang Namtha, au bord de la Nam Tha (20,9467, 101,4050), sans nommer la maison
     d'hôtes ; une nouvelle région `luang-namtha` (tampon « ຫຼວງນ້ຳທາ ») ; pas de carte postale
-    (`postcard: null`), à générer plus tard ;
+    au départ, générée ensuite (non créditée, voir « La carte postale ») ;
   - le poisson : le tilapia, le sandre « À défaut » ;
   - cuit seulement, sans alternative crue ;
   - la peau hachée dans le laab ;
@@ -352,8 +352,9 @@ braise » (L2, introduction et p. 151–155).
   (Haw Kham, 19.8923, 102.1356), et aucune source ne lie un lieu précis de la ville au laab de
   poisson.
 
-**La carte postale** — tranché par toi : aucune pour l'instant (`postcard: null`), à générer plus
-tard.
+**La carte postale** — tranché par toi : aucune au départ (`postcard: null`), puis générée (option
+A, non créditée, `kind: "photo"`) : la Nam Tha en fin d'après-midi, « LUANG NAMTHA — La rivière Nam
+Tha ».
 
 - Option A : **rien trouvé** dans le domaine public pour Luang Namtha — recherche Wikimedia Commons
   (« Luang Namtha », « Nam Tha », « Muang Sing » : 184 fichiers, tous récents, CC BY ou CC BY-SA,

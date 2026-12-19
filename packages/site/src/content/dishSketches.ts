@@ -36,6 +36,12 @@ const SKETCH_FILES: Record<string, Omit<DishSketch, "alt">> = {
     1600,
     1067,
   ),
+  "laab-moo": responsiveImage("sketches/dishes/laab-moo.jpg", 1600, 1073),
+  "laab-kai": responsiveImage("sketches/dishes/laab-kai.jpg", 1600, 1073),
+  "laab-ped": responsiveImage("sketches/dishes/laab-ped.jpg", 1600, 1073),
+  "laab-pa": responsiveImage("sketches/dishes/laab-pa.jpg", 1600, 1073),
+  "laab-tao-hu": responsiveImage("sketches/dishes/laab-tao-hu.jpg", 1600, 1073),
+  "laab-ngua": responsiveImage("sketches/dishes/laab-ngua.jpg", 1600, 1073),
 };
 
 const SKETCH_TEXTS: Record<Locale, DishSketchTexts> = {

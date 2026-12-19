@@ -1041,6 +1041,11 @@ export const recipePages: typeof fr = {
       imageNote:
         "a plate of fish laab bristling with herbs, small round charred eggplants, a basket of sticky rice, cucumber",
     },
+    postcard: {
+      alt: "The Nam Tha River, wide and slow, curving between banks of bamboo and tall grasses in the golden light of late afternoon; a long wooden boat moored on a sandbank, wooden houses on stilts under the trees, green rice paddies on the valley floor, and wooded ridges on the horizon",
+      caption: "the Nam Tha, late in the afternoon",
+      printed: "LUANG NAMTHA — The Nam Tha River",
+    },
     ingredients: {
       broth: {
         title: "The broth",
@@ -1227,6 +1232,11 @@ export const recipePages: typeof fr = {
     sketch: {
       caption: "beef laab and its basket of sticky rice",
       imageNote: "raw beef laab, herbs and whole chiles on the side, a basket of sticky rice",
+    },
+    postcard: {
+      alt: "Luang Namtha seen from a rise in the morning light: a wide, tree-lined dirt street running between wooden houses and whitewashed ones, the gilded spire of a temple among the roofs, a few people walking and a cyclist far off; behind, the rice paddies of the valley where the Nam Tha winds, and wooded mountains",
+      caption: "Luang Namtha, in the morning",
+      printed: "LUANG NAMTHA — General view",
     },
     ingredients: {
       meat: {

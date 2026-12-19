@@ -1039,6 +1039,11 @@ export const recipePages = {
       imageNote:
         "assiette de laab de poisson piquée d'herbes, aubergines rondes noircies, panier de riz gluant, concombre",
     },
+    postcard: {
+      alt: "La rivière Nam Tha, large et lente, s'incurve entre des berges de bambous et de hautes herbes dans la lumière dorée de fin d'après-midi ; une longue pirogue amarrée sur un banc de sable, des maisons de bois sur pilotis sous les arbres, des rizières vertes au fond de la vallée et des crêtes boisées à l'horizon",
+      caption: "la Nam Tha, en fin d'après-midi",
+      printed: "LUANG NAMTHA — La rivière Nam Tha",
+    },
     ingredients: {
       broth: {
         title: "Le bouillon",
@@ -1228,6 +1233,11 @@ export const recipePages = {
     sketch: {
       caption: "laab de bœuf et panier de riz gluant",
       imageNote: "laab de bœuf cru, herbes et piments entiers à côté, panier de riz gluant",
+    },
+    postcard: {
+      alt: "Luang Namtha vue d'une hauteur, dans la lumière du matin : une large rue de terre bordée d'arbres file entre des maisons de bois et des maisons blanchies à la chaux, la flèche dorée d'un temple parmi les toits, quelques passants et un cycliste au loin ; derrière, les rizières de la vallée où serpente la Nam Tha, et des montagnes boisées",
+      caption: "Luang Namtha, au matin",
+      printed: "LUANG NAMTHA — Vue générale",
     },
     ingredients: {
       meat: {
