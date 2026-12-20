@@ -70,7 +70,6 @@
   "waiting": {
     "map": "The map is still being drawn: soon, every recipe will have its pin on it.",
     "explore": "The notebooks are still being sorted by country and season: soon, you’ll be able to wander through them.",
-    "encyclopedia": "The entries are still being copied out neatly: the ingredients, the utensils and the techniques are coming soon.",
     "convert": "The conversion tables are still drying: soon, you’ll go from cups to grams without counting."
   },
   "notFound": {

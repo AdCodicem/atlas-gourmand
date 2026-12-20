@@ -20,6 +20,7 @@ import {
   useBrowserLayoutEffect,
   type ImageSource,
   type NativeName,
+  type WorldCountry,
 } from "@atlas-gourmand/ui";
 import { IconArrowDown, IconArrowRight, IconPencil } from "@tabler/icons-react";
 import { Icon } from "../icons";
@@ -478,15 +479,17 @@ function Names({ names }: { names: EncyclopediaName[] }) {
 function Geography({
   sheet,
   seed,
+  outlines,
 }: {
   sheet: IngredientSheetData["sheet"] | UtensilSheetData["sheet"];
   seed: string;
+  outlines?: EncyclopediaSheetProps["outlines"];
 }) {
   const { t } = useTranslation("encyclopedia");
   return (
     <section className={s.facts}>
       <h2 className={s.factsTitle}>{t("sheet.geography")}</h2>
-      <RangeMap areas={sheet.areas} frame={sheet.frame} seed={seed} />
+      <RangeMap areas={sheet.areas} frame={sheet.frame} seed={seed} outlines={outlines} />
     </section>
   );
 }
@@ -623,6 +626,11 @@ export interface EncyclopediaSheetProps {
   onSeeAll?: () => void;
   /** What the app writes into the page for a crawler, first in its `main` */
   structuredData?: ReactNode;
+  /**
+   * The outlines its geography draws (`rangeMapOutlines` for the sheet's areas, from
+   * `@atlas-gourmand/ui/world-map`), carried by the page — absent, the registry's
+   */
+  outlines?: Readonly<Record<string, WorldCountry>>;
 }
 
 /** What a sheet's kind draws, with what the page shares. */
@@ -665,6 +673,7 @@ export function EncyclopediaSheet(props: EncyclopediaSheetProps) {
 
 function IngredientBody({
   data,
+  outlines,
   warning,
   addToList,
   addressBook,
@@ -693,6 +702,7 @@ function IngredientBody({
             width={440}
             imageNote={sheet.name}
             seed={sheet.ref}
+            priority
           />
           <CatalogCard
             reference={t("ingredient.reference", { number: sheet.record.number })}
@@ -746,7 +756,7 @@ function IngredientBody({
               ]}
             />
           )}
-          <Geography sheet={sheet} seed={sheet.ref} />
+          <Geography sheet={sheet} seed={sheet.ref} outlines={outlines} />
           <Facts
             title={t("ingredient.kitchen.title")}
             rows={[
@@ -784,7 +794,7 @@ function IngredientBody({
   );
 }
 
-function UtensilBody({ data, addressBook, onSeeAll }: SheetBodyProps<UtensilSheetData>) {
+function UtensilBody({ data, outlines, addressBook, onSeeAll }: SheetBodyProps<UtensilSheetData>) {
   const { t } = useTranslation("encyclopedia");
   const { sheet } = data;
   return (
@@ -804,6 +814,7 @@ function UtensilBody({ data, addressBook, onSeeAll }: SheetBodyProps<UtensilShee
             imageNote={sheet.name}
             seed={sheet.id}
             width={480}
+            priority
             attach="tape"
             attachAt="corners"
             attachFinish="kraft"
@@ -832,7 +843,7 @@ function UtensilBody({ data, addressBook, onSeeAll }: SheetBodyProps<UtensilShee
               [t("utensil.history.origin"), sheet.history],
             ]}
           />
-          <Geography sheet={sheet} seed={sheet.id} />
+          <Geography sheet={sheet} seed={sheet.id} outlines={outlines} />
           <section className={s.facts}>
             <h2 className={s.factsTitle}>{t("utensil.gesture.title")}</h2>
             <dl className={s.kv}>
@@ -892,6 +903,7 @@ function TechniqueBody({ data, onSeeAll, peekOf, linked }: SheetBodyProps<Techni
               imageNote={sheet.name.toLocaleLowerCase(data.lang)}
               seed={sheet.id}
               width={480}
+              priority
               attach="tape"
               attachAt="corners"
               attachFinish="kraft"

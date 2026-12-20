@@ -2,8 +2,6 @@ import type { CSSProperties } from "react";
 import styles from "./RangeMap.module.css";
 import {
   AREA_INKS,
-  cameraOf,
-  fitBox,
   foldVars,
   INK_CLASS,
   MapCanvas,
@@ -12,7 +10,8 @@ import {
   type MapArea,
   type MapWear,
 } from "./sheet";
-import { boxOfPoints, padBox, project, WORLD_VIEW } from "./projection";
+import type { WorldCountry } from "./geo";
+import { rangeCamera } from "./rangeFrame";
 
 /** Framing: the whole world, or a window fitted around the areas. */
 export type RangeMapFrame = "world" | "fit";
@@ -44,6 +43,12 @@ export interface RangeMapProps {
    * language; without it they derive from the area labels, as before.
    */
   seed?: string;
+  /**
+   * The countries' outlines it draws, by ISO2 code — what `rangeMapOutlines` (from
+   * `@atlas-gourmand/ui/world-map`) picks for these props: the countries its frame shows, carried
+   * by the page; absent, the outlines the `world-map` entry registers
+   */
+  outlines?: Readonly<Record<string, WorldCountry>>;
   className?: string;
   style?: CSSProperties;
 }
@@ -55,18 +60,11 @@ export function RangeMap({
   legend = true,
   wear = true,
   seed,
+  outlines,
   className,
   style,
 }: RangeMapProps) {
-  const view = fitBox(WORLD_VIEW, ratio);
-  // Fitted: the areas' frame, padded so the wash's soft edge isn't cut, and
-  // never tighter than a country's worth of coastline.
-  const pts = areas.flatMap((a) => a.points.map(([lon, lat]) => project(lon, lat)));
-  const target =
-    frame === "world" || pts.length === 0
-      ? view
-      : fitBox(padBox(boxOfPoints(pts, 24), 0.22), ratio);
-  const camera = cameraOf(view, target);
+  const camera = rangeCamera({ areas, frame, ratio });
   const paper = seed ?? areas.map((a) => a.label).join(" ");
 
   return (
@@ -75,7 +73,7 @@ export function RangeMap({
         className={`${sheetStyles.sheet} ${styles.sheet}`}
         style={{ aspectRatio: String(ratio), ...foldVars(paper) }}
       >
-        <MapCanvas camera={camera} areas={areas} still />
+        <MapCanvas camera={camera} areas={areas} outlines={outlines} still />
         <Wear level={wear} seed={paper} />
       </div>
       {legend && areas.length > 0 && (

@@ -685,6 +685,8 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
               <Header
                 active={screen === "recipe" ? "search" : screen === "place" ? "explore" : screen}
                 route={currentRoute}
+                // The encyclopedia remembers its tab, like a book left open.
+                encyclopediaTab={encyclopedia.tab}
                 basket={({ onOpen }) => (
                   <BasketButton
                     count={basket.length}

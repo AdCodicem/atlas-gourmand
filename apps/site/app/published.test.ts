@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { recipeData, recipeStructures } from "@atlas-gourmand/site/content";
+import { CONTENT_SLUGS, recipeData, recipeStructures } from "@atlas-gourmand/site/content";
 import { LANGS } from "@atlas-gourmand/site/paths";
 import { publishedSlugs } from "./content.server";
 import { recipeHrefs } from "./paths";
@@ -44,9 +44,13 @@ describe("the published recipes", () => {
     expect(new Set(hrefs).size).toBe(hrefs.length);
   });
 
-  it("are the site's whole slug table, in the list's order", () => {
+  it("are the site's recipes in its slug table, in the list's order, beside every sheet", () => {
     const slugs = publishedSlugs();
-    expect(Object.keys(slugs)).toEqual(["recipe"]);
+    expect(Object.keys(slugs)).toEqual(["recipe", "ingredients", "utensils", "gestures"]);
+    for (const tab of ["ingredients", "utensils", "gestures"] as const)
+      expect(slugs[tab]).toEqual(
+        CONTENT_SLUGS[tab]?.map(({ id, slugs: own }) => ({ id, slugs: own })),
+      );
     expect(slugs.recipe?.map((r) => r.id)).toEqual(PUBLISHED);
     for (const { id, slugs: bySlug } of slugs.recipe ?? [])
       expect(bySlug).toEqual(cardOf(id)?.slugs);

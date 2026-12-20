@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { siteCatalogs } from "@atlas-gourmand/site/catalogs";
-import { DEFAULT_LANG, LANGS } from "@atlas-gourmand/site/paths";
+import { DEFAULT_LANG, hrefOf, LANGS } from "@atlas-gourmand/site/paths";
 import { SITE_URL } from "../app/head";
 
 /*
@@ -73,6 +73,14 @@ describe(`the host at ${ORIGIN}`, () => {
       expect(target(response)).toBe(ORIGIN + path.slice(0, -1));
     },
   );
+
+  it.each(LANGS)("leads the encyclopedia to its ingredients' tab, in %s", async (lang) => {
+    const response = await get(hrefOf({ screen: "encyclopedia" }, lang));
+    expect(response.status).toBe(301);
+    expect(target(response)).toBe(
+      ORIGIN + hrefOf({ screen: "encyclopedia", view: { tab: "ingredients" } }, lang),
+    );
+  });
 
   it("answers an unknown address with the 404 page", async () => {
     const response = await get("/nulle-part");

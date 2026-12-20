@@ -1,5 +1,6 @@
 import {
   cookCatalogs,
+  encyclopediaCatalogs,
   homeCatalogs,
   recipeCatalogs,
   siteCatalogs,
@@ -50,3 +51,6 @@ export const homeWords = (lang: Lang) => ({ home: homeCatalogs[lang] });
 
 /** The cooking mode's own words (the `cook` namespace), which only the cooking modes carry. */
 export const cookWords = (lang: Lang) => ({ cook: cookCatalogs[lang] });
+
+/** The encyclopedia's own words (the `encyclopedia` namespace), which only its tabs and sheets carry. */
+export const encyclopediaWords = (lang: Lang) => ({ encyclopedia: encyclopediaCatalogs[lang] });
