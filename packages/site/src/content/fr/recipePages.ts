@@ -596,6 +596,11 @@ export const recipePages = {
       caption: "flamiche, chicons et bière",
       imageNote: "flamiche dorée dans sa tourtière, une part servie, chicons et bière",
     },
+    postcard: {
+      alt: "Vue de Maroilles depuis la rive : le grand moulin de brique aux encadrements de pierre et au haut toit d'ardoise, sa roue au bord de la rivière bordée de saules ; à droite, la longue grange dîmière ; à gauche, des prés bordés de haies où paissent des vaches, et au fond le village et son clocher.",
+      caption: "le moulin de l'abbaye, à Maroilles",
+      printed: "MAROILLES — Le moulin de l'abbaye",
+    },
     ingredients: {
       dough: {
         title: "La pâte",
@@ -629,7 +634,7 @@ export const recipePages = {
           "Délayer [[fresh-yeast|la levure]] dans le lait tiède avec le sucre.",
           "Mettre la farine et le sel dans une terrine, et creuser un puits.",
           "Y verser l'œuf battu et le beurre fondu, puis le lait à la levure.",
-          "Pétrir 10 min, ((jusqu'à une pâte lisse et souple, qui se détache des doigts)).",
+          "[[knead|Pétrir]] 10 min, ((jusqu'à une pâte lisse et souple, qui se détache des doigts)).",
         ],
       },
       rise: {
@@ -761,7 +766,7 @@ export const recipePages = {
       eggs: {
         title: "Les œufs, un à un",
         body: [
-          "Ajouter les œufs un à un, en pétrissant à la main entre chaque : plus facile qu'à la cuillère.",
+          "Ajouter les œufs un à un, en [[knead|pétrissant]] à la main entre chaque : plus facile qu'à la cuillère.",
           "Ou les incorporer au robot, feuille à vitesse lente : plus facile encore.",
           "La pâte colle, c'est normal ; si elle casse au lieu de coller, ajouter un œuf de plus.",
         ],

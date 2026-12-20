@@ -86,12 +86,14 @@
   }
  ],
  "ingredientCategories": {
+  "cheese": "Fromages",
   "condiment": "Condiments",
   "herb": "Herbes",
   "spice": "Épices",
   "starch": "Farines et fécules"
  },
  "ingredientCategorySingular": {
+  "cheese": "Fromage",
   "condiment": "Condiment",
   "herb": "Herbe",
   "spice": "Épice",
@@ -2573,6 +2575,157 @@
    "substitute": "Du chou blanc ou rouge, émincé très fin.",
    "taste": "Crue, elle est astringente ; cuite, elle devient tendre et un peu sucrée. On la compare souvent à l'artichaut, pour sa pointe d'amertume.",
    "uses": "Au Laos, émincée crue dans le laab et les sa du Nord, effilochée à la main dans les soupes et les ragoûts. En Thaïlande, crue avec les nam phrik, en salade ou en beignets ; au Viêt Nam, en salade avec le bún riêu ; aux Philippines, dans le kare-kare ; en Inde du Sud, en beignets, les vazhaipoo vadai. Pour la tailler : ôter les bractées dures jusqu'au cœur couleur crème, puis l'émincer finement depuis la pointe, directement dans un bol d'eau froide additionnée de jus de citron vert ou d'un peu de sel. L'égoutter et la presser au moment de servir."
+  },
+  {
+   "areas": [
+    {
+     "id": "origin",
+     "ink": "green",
+     "label": "Aire de l'AOP : la Thiérache, entre Nord et Aisne",
+     "points": [
+      [
+       3.62,
+       50.16
+      ],
+      [
+       3.8,
+       50.22
+      ],
+      [
+       3.88,
+       50.22
+      ],
+      [
+       4.15,
+       50.27
+      ],
+      [
+       4.27,
+       50.13
+      ],
+      [
+       4.2,
+       50.03
+      ],
+      [
+       4.17,
+       49.93
+      ],
+      [
+       4.24,
+       49.8
+      ],
+      [
+       4.18,
+       49.72
+      ],
+      [
+       3.95,
+       49.78
+      ],
+      [
+       3.75,
+       49.84
+      ],
+      [
+       3.6,
+       49.88
+      ],
+      [
+       3.62,
+       50
+      ],
+      [
+       3.57,
+       50.09
+      ]
+     ]
+    }
+   ],
+   "buy": {
+    "defaultQty": 1,
+    "defaultUnit": "",
+    "offers": [
+     {
+      "details": "Expédition sous 48 h, au frais",
+      "kind": "whole",
+      "partner": "cremerie",
+      "price": 5.4,
+      "product": "Maroilles AOP, mignon de 360 g"
+     },
+     {
+      "details": "Expédition sous 48 h, au frais",
+      "kind": "whole",
+      "partner": "cremerie",
+      "price": 9.9,
+      "product": "Maroilles AOP, grand format de 750 g"
+     },
+     {
+      "details": "Expédition sous 48 h, au frais",
+      "kind": "whole",
+      "partner": "cremerie",
+      "price": 3.2,
+      "product": "Maroilles AOP, quart de 180 g"
+     }
+    ],
+    "units": [
+     "",
+     "g"
+    ],
+    "where": "Au rayon fromages de tout supermarché, en boîte, du quart au maroilles entier ; à la coupe chez un fromager. Le format est écrit après le nom."
+   },
+   "category": "cheese",
+   "choose": "Une croûte rouge-orangé, homogène, plus ou moins humide, et une pâte souple sous le doigt. Le format est écrit après le nom : sorbais, mignon ou quart. Un cœur encore crayeux dit un fromage jeune ; souple jusqu'au centre, il est plus affiné, et plus fort.",
+   "drawing": {
+    "alt": "Planche d'encyclopédie ancienne, gravure coloriée : un maroilles entier, carré, sa croûte rouge-orangé luisante marquée des claies, une part taillée dans un côté et posée à côté, sur sa pâte crème piquée de quelques trous ; dessous, quatre carrés de tailles décroissantes, leurs côtés notés à la main : 13 cm, 12,5 cm, 11,5 cm, 8,5 cm ; légende « Maroilles — Thiérache », pl. 38.",
+    "src": {
+     "height": 1600,
+     "src": "/src/assets/drawings/maroilles.jpg",
+     "srcSet": "/src/assets/drawings/maroilles-480.jpg 480w, /src/assets/drawings/maroilles-800.jpg 800w, /src/assets/drawings/maroilles.jpg 1047w",
+     "width": 1047
+    }
+   },
+   "frame": "fit",
+   "keep": "Au réfrigérateur, entre 2 et 6 °C, dans sa boîte, elle-même enfermée dans une boîte hermétique : son odeur gagne tout. Le sortir une demi-heure avant de le servir.",
+   "lede": "Le fromage carré de la Thiérache, à pâte molle et croûte lavée rouge-orangé : une odeur de cave qui porte loin, une pâte douce et à peine salée.",
+   "making": "Un fromage au seul lait de vache — cru, thermisé ou pasteurisé —, fait et affiné dans l'aire de l'appellation. On emprésure le lait entre 32 et 38 °C, on découpe le caillé en cubes et on le moule dans des moules carrés, en le retournant au moins trois fois pendant qu'il s'égoutte. Salé au sel sec ou en saumure, il ressuie deux jours au moins, puis descend en cave, humide et fraîche (9 à 16 °C). On l'y brosse ou on le lave à l'eau salée, souvent ensemencée du ferment du rouge, Brevibacterium linens : c'est lui qui colore la croûte. Quatre formats : le maroilles (12,5 à 13 cm de côté, 5 semaines d'affinage au moins), le sorbais (12 à 12,5 cm, 4 semaines), le mignon (11 à 11,5 cm, 4 semaines) et le quart (8 à 8,5 cm, 3 semaines).",
+   "name": "Maroilles",
+   "names": [
+    {
+     "gloss": "l'autre nom de l'appellation, déjà chez Savary des Brûlons en 1723",
+     "lang": "fr",
+     "name": "Marolles",
+     "where": "Nord et Aisne"
+    }
+   ],
+   "nature": "fermented",
+   "note": {
+    "text": "Vingt et un ans avant le décret de 1976, un jugement du tribunal de Château-Thierry, le 17 juillet 1955, posait déjà que ce fromage tire sa valeur « du cru du lait, de la flore bactérienne particulière à la région, des caves d'affinage spéciales à son sous-sol ». Le cahier des charges de l'appellation le cite toujours.",
+    "title": "Le jugement de 1955"
+   },
+   "of": "du maroilles",
+   "peek": {
+    "substitute": "un rollot ou un munster, croûte lavée aussi",
+    "where": "rayon fromages, en boîte ou à la coupe"
+   },
+   "recipes": [
+    {
+     "id": "flamiche-au-maroilles",
+     "role": "Le fromage de la flamiche : un mignon, en tranches, enfoncé dans la pâte levée."
+    }
+   ],
+   "record": {
+    "number": "038"
+   },
+   "ref": "maroilles",
+   "season": "Toute l'année.",
+   "slugs": {
+    "en": "maroilles",
+    "fr": "maroilles"
+   },
+   "substitute": "Un autre fromage de vache à croûte lavée : le rollot, de la même famille, ou un munster, affiné au même ferment du rouge. La flamiche garde son fondant, un peu moins son goût de cave.",
+   "taste": "Une odeur soutenue de cave, de brique humide et de sous-bois, un peu ammoniaquée. En bouche, une pâte lactée, à peine salée, avec une pointe d'acidité et d'amertume, de la noisette et une note d'ail. Jeune, il garde un cœur crayeux ; plus affiné, il devient souple jusqu'au centre, et plus fort.",
+   "uses": "Fondu, il fait la flamiche, la tarte au maroilles et la goyère ; en sauce, il nappe un filet mignon ou un lapin rôti. Cru, il finit le repas, avec une bière. Son caillé frais, mêlé d'herbes et d'épices, donne la boulette d'Avesnes ; lavé des mois à l'eau salée, le vieux-lille."
   }
  ],
  "lang": "fr",
@@ -4442,7 +4595,18 @@
     "lon": 3.7617,
     "note": "le bourg qui a donné son nom au fromage ; de son abbaye, fondée vers 650 et détruite à la Révolution, restent le moulin et la grange dîmière, devenue la Maison du Parc naturel régional de l'Avesnois"
    },
-   "postcard": null,
+   "postcard": {
+    "alt": "Vue de Maroilles depuis la rive : le grand moulin de brique aux encadrements de pierre et au haut toit d'ardoise, sa roue au bord de la rivière bordée de saules ; à droite, la longue grange dîmière ; à gauche, des prés bordés de haies où paissent des vaches, et au fond le village et son clocher.",
+    "caption": "le moulin de l'abbaye, à Maroilles",
+    "image": {
+     "height": 893,
+     "src": "/src/assets/photos/places/flamiche-au-maroilles.jpg",
+     "srcSet": "/src/assets/photos/places/flamiche-au-maroilles-480.jpg 480w, /src/assets/photos/places/flamiche-au-maroilles-800.jpg 800w, /src/assets/photos/places/flamiche-au-maroilles-1200.jpg 1200w, /src/assets/photos/places/flamiche-au-maroilles.jpg 1600w",
+     "width": 1600
+    },
+    "kind": "photo",
+    "printed": "MAROILLES — Le moulin de l'abbaye"
+   },
    "prepCuts": {},
    "short": "tarte levée au maroilles",
    "sketch": {
@@ -4451,7 +4615,7 @@
    },
    "steps": [
     {
-     "body": "Délayer [[fresh-yeast|la levure]] dans le lait tiède avec le sucre.\nMettre la farine et le sel dans une terrine, et creuser un puits.\nY verser l'œuf battu et le beurre fondu, puis le lait à la levure.\nPétrir 10 min, ((jusqu'à une pâte lisse et souple, qui se détache des doigts)).",
+     "body": "Délayer [[fresh-yeast|la levure]] dans le lait tiède avec le sucre.\nMettre la farine et le sel dans une terrine, et creuser un puits.\nY verser l'œuf battu et le beurre fondu, puis le lait à la levure.\n[[knead|Pétrir]] 10 min, ((jusqu'à une pâte lisse et souple, qui se détache des doigts)).",
      "cook": {
       "uses": [
        "fresh-yeast",
@@ -4529,7 +4693,11 @@
     "place": "Maroilles",
     "text": "Spécialité de l'Avesnois et de la Thiérache, le bocage à cheval sur le Nord et l'Aisne, la flamiche se fait avec le fromage du pays. Le maroilles doit son nom au bourg de Maroilles et à son abbaye, dont les moines, selon la tradition, l'affinaient déjà au Xe siècle. Reconnu en appellation d'origine depuis 1976, il garde la forme carrée des anciens moules taillés dans le bois de Thiérache. La flamiche n'est pas la tarte au maroilles : elle se fait sur une pâte levée où l'on enfonce les tranches de fromage, quand la tarte se monte sur une pâte brisée. Elle se mange brûlante, en parts, avec une salade de chicons et une bière du pays."
    },
-   "techniques": [],
+   "techniques": [
+    {
+     "id": "knead"
+    }
+   ],
    "tip": "Si le fromage reste pâle en fin de cuisson, passer la flamiche 2 min sous le gril : il doit bouillonner et roussir par endroits."
   },
   "laab-kai": {
@@ -7591,7 +7759,7 @@
      "title": "Le fromage"
     },
     {
-     "body": "Ajouter les œufs un à un, en pétrissant à la main entre chaque : plus facile qu'à la cuillère.\nOu les incorporer au robot, feuille à vitesse lente : plus facile encore.\nLa pâte colle, c'est normal ; si elle casse au lieu de coller, ajouter un œuf de plus.",
+     "body": "Ajouter les œufs un à un, en [[knead|pétrissant]] à la main entre chaque : plus facile qu'à la cuillère.\nOu les incorporer au robot, feuille à vitesse lente : plus facile encore.\nLa pâte colle, c'est normal ; si elle casse au lieu de coller, ajouter un œuf de plus.",
      "cook": {
       "uses": [
        "egg"
@@ -7628,6 +7796,9 @@
    "techniques": [
     {
      "id": "scald-starch"
+    },
+    {
+     "id": "knead"
     }
    ],
    "tip": "Avant d'enfourner, laisser les boulettes sécher un peu à l'air — ou une nuit au frais, la plaque couverte d'un torchon : leur surface croûte, et une croûte plus épaisse se forme à la cuisson."
@@ -7852,7 +8023,7 @@
      "title": "Le fromage"
     },
     {
-     "body": "Ajouter les œufs un à un, en pétrissant à la main entre chaque : plus facile qu'à la cuillère.\nOu les incorporer au robot, feuille à vitesse lente : plus facile encore.\nLa pâte colle, c'est normal ; si elle casse au lieu de coller, ajouter un œuf de plus.",
+     "body": "Ajouter les œufs un à un, en [[knead|pétrissant]] à la main entre chaque : plus facile qu'à la cuillère.\nOu les incorporer au robot, feuille à vitesse lente : plus facile encore.\nLa pâte colle, c'est normal ; si elle casse au lieu de coller, ajouter un œuf de plus.",
      "cook": {
       "uses": [
        "egg"
@@ -7899,6 +8070,9 @@
    "techniques": [
     {
      "id": "scald-starch"
+    },
+    {
+     "id": "knead"
     }
    ],
    "tip": "Avant d'enfourner, laisser les boulettes sécher un peu à l'air — ou une nuit au frais, la plaque couverte d'un torchon : leur surface croûte, et une croûte plus épaisse se forme à la cuisson."
@@ -15090,6 +15264,89 @@
    ],
    "trap": "Rattraper une pâte trop molle avec de la fécule crue. Elle n'est pas échaudée, elle boit mal et dessèche tout. Laisser plutôt la pâte refroidir : elle raffermit en tiédissant.",
    "which": "où l'on échaude la fécule"
+  },
+  {
+   "family": "bind",
+   "id": "knead",
+   "lede": "Écraser, étirer, replier une pâte, encore et encore. Avec une farine de blé, le gluten se forme et s'organise en un réseau élastique, qui retiendra le gaz de la levure.",
+   "name": "Pétrir",
+   "names": [
+    {
+     "gloss": "pétrir, de pasta, la pâte",
+     "lang": "it",
+     "name": "impastare",
+     "where": "Italie"
+    },
+    {
+     "gloss": "pétrir ; aussi tresser",
+     "lang": "hi",
+     "name": "gū̃dhnā",
+     "where": "Inde"
+    },
+    {
+     "gloss": "pétrir ; la pâte se dit ʿajīn",
+     "lang": "ar",
+     "name": "ʿajana",
+     "where": "Monde arabe"
+    }
+   ],
+   "note": {
+    "text": "Le verbe vient du bas latin pistrire, tiré de pistrix, « celle qui pétrit ». Chrétien de Troyes écrit déjà pestrir, vers 1180.",
+    "title": "Pistrix"
+   },
+   "peek": {
+    "measure": "une dizaine de minutes, jusqu'à une pâte lisse",
+    "tool": "les mains, sur un plan à peine fariné"
+   },
+   "recipes": [
+    {
+     "id": "flamiche-au-maroilles",
+     "role": "Dix minutes de pétrissage font la pâte souple qui lèvera en une heure."
+    },
+    {
+     "id": "pao-de-queijo",
+     "role": "Les œufs s'y incorporent à la main, un à un : une pâte sans gluten, qu'il suffit de rendre homogène."
+    }
+   ],
+   "record": {
+    "measure": "une dizaine de minutes, jusqu'à une pâte lisse",
+    "number": "G-20",
+    "tool": "les mains"
+   },
+   "sketch": {
+    "alt": "Croquis rapide à la plume rehaussé de lavis : deux mains sur une grosse boule de pâte, sur une planche de bois farinée ; la paume de l'une l'écrase et la pousse devant soi, une flèche droite ; l'autre en tient le bord. Une flèche courbe pour le pli ramené, deux flèches en arc au pied de la boule pour le quart de tour. Note manuscrite : jusqu'à ce qu'elle ne colle plus.",
+    "src": {
+     "height": 1600,
+     "src": "/src/assets/sketches/gestures/knead.jpg",
+     "srcSet": "/src/assets/sketches/gestures/knead-480.jpg 480w, /src/assets/sketches/gestures/knead-800.jpg 800w, /src/assets/sketches/gestures/knead-1200.jpg 1200w, /src/assets/sketches/gestures/knead.jpg 1600w",
+     "width": 1600
+    }
+   },
+   "slugs": {
+    "en": "knead",
+    "fr": "petrir"
+   },
+   "steps": [
+    "Rassembler la pâte en boule sur le plan de travail à peine fariné.",
+    "L'écraser et la pousser devant soi avec la paume de la main.",
+    "La replier sur elle-même, vers soi.",
+    "Lui faire faire un quart de tour, et recommencer.",
+    "Continuer une dizaine de minutes, jusqu'à une pâte lisse, élastique, qui ne colle plus aux doigts.",
+    "Pour vérifier, étirer un petit morceau entre les doigts : il doit s'amincir jusqu'à laisser passer le jour sans se déchirer. S'il se déchire, pétrir encore 2 min."
+   ],
+   "sub": "une pâte, à la main",
+   "tools": [
+    {
+     "name": "Les mains",
+     "note": "la paume surtout"
+    },
+    {
+     "name": "Un robot",
+     "note": "crochet pétrisseur, à vitesse lente"
+    }
+   ],
+   "trap": "Rajouter de la farine dès que la pâte colle. Au début elle colle toujours ; c'est le pétrissage qui la rend lisse. Trop de farine la rend sèche et dense. Fariner à peine le plan de travail, et continuer.",
+   "which": "où l'on pétrit la pâte"
   },
   {
    "family": "pound",

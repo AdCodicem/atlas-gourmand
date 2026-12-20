@@ -121,7 +121,7 @@ export type EncyclopediaDrawingStructure = Omit<EncyclopediaDrawing, "alt" | "cr
 /** A drawing's words in one language: its alt text and its credit line. */
 export type EncyclopediaDrawingText = Pick<EncyclopediaDrawing, "alt" | "credit">;
 
-export type IngredientCategory = "herb" | "spice" | "condiment" | "starch";
+export type IngredientCategory = "herb" | "spice" | "condiment" | "starch" | "cheese";
 
 /** The encyclopedia's shared tables without their words: the offer kinds' inks, the families' order. */
 export interface EncyclopediaStructures {
@@ -148,7 +148,7 @@ export const encyclopediaStructures: EncyclopediaStructures = {
     clay: { ink: "rust" },
     bag: { ink: "sepia" },
   },
-  ingredientCategories: ["herb", "spice", "condiment", "starch"],
+  ingredientCategories: ["herb", "spice", "condiment", "starch", "cheese"],
 };
 
 /** One sheet of the encyclopedia's ingredient side. */
@@ -273,6 +273,7 @@ export const partners: Record<string, string> = {
   herbier: "L'Herbier de Ménilmontant",
   tropiques: "Tropiques Château-Rouge",
   ustensiles: "La Batterie vagabonde",
+  cremerie: "La Crèmerie des quatre carrés",
 };
 
 /** The shared tables and the ingredient sheets without their words. */

@@ -23,11 +23,13 @@ export const encyclopedia = {
     spice: "Épices",
     condiment: "Condiments",
     starch: "Farines et fécules",
+    cheese: "Fromages",
   },
   ingredientCategorySingular: {
     herb: "Herbe",
     spice: "Épice",
     condiment: "Condiment",
     starch: "Fécule",
+    cheese: "Fromage",
   },
 } satisfies EncyclopediaTexts;

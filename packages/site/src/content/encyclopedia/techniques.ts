@@ -352,6 +352,20 @@ export const techniqueSheetStructures: TechniqueSheetStructure[] = [
     record: { number: "G-18" },
     recipes: [{ id: "pao-de-queijo" }],
   },
+  {
+    id: "knead",
+    slugs: { fr: "petrir", en: "knead" },
+    family: "bind",
+    sketch: { src: responsiveImage("sketches/gestures/knead.jpg", 1600, 1600) },
+    names: [
+      { name: "impastare", lang: "it" },
+      { name: "gū̃dhnā", lang: "hi" },
+      { name: "ʿajana", lang: "ar" },
+    ],
+    tools: [{}, {}],
+    record: { number: "G-20" },
+    recipes: [{ id: "flamiche-au-maroilles" }, { id: "pao-de-queijo" }],
+  },
   /* ----- pound ----- */
   {
     id: "pound",
