@@ -21,6 +21,7 @@ import {
 import { DEFAULT_LANG, hrefOf, LANGS, type Lang, type Route } from "@atlas-gourmand/site/paths";
 import { uiResources } from "@atlas-gourmand/ui/catalogs";
 import { WORLD_COUNTRIES } from "@atlas-gourmand/ui/world-map";
+import { SUBDIVISIONS, waypointBorders } from "@atlas-gourmand/ui/subdivisions";
 import { publishedSlugs } from "../app/content.server";
 import { DIRECTIVES } from "../app/csp.server";
 import { INDEXABLE, SITE_URL } from "../app/head";
@@ -380,7 +381,7 @@ describe.each(PUBLISHED.flatMap((id) => LANGS.map((lang) => ({ id, lang }))))(
     });
 
     it("draws the countries its waypoint frames, from their outlines it carries alone", async () => {
-      // The world's 229 outlines once weighed 160 KB of every recipe page, and 75 KB gzipped of
+      // The world's 229 outlines (234 since the overseas regions) once weighed 160 KB of every recipe page, and 75 KB gzipped of
       // its script: the vignette draws those across its frame (`MapCanvas`'s `still`), its own
       // country among them, from the outlines its loader picked (`waypointOutlines`). Counted,
       // not weighed: the count follows the geography, the bytes the content too.
@@ -399,6 +400,27 @@ describe.each(PUBLISHED.flatMap((id) => LANGS.map((lang) => ({ id, lang }))))(
       const [html, data] = [read(`${path.slice(1)}/index.html`), read(`${path.slice(1)}.data`)];
       const others = Object.entries(WORLD_COUNTRIES).filter(([cc]) => !shown.includes(cc));
       expect(others.filter(([, c]) => html.includes(c.d) || data.includes(c.d))).toEqual([]);
+    });
+
+    it("draws its country's inner boundaries, from the lines it carries alone", async () => {
+      // In a detailed country (ADR 0016) the vignette draws its regions' and departments' boundaries
+      // across its frame, carried by the page (`waypointBorders`, its terroir framed whole);
+      // elsewhere none. Never in the bundle: no page's script imports a map.
+      const borders = (await dataAt(path))[routeId("recipe", lang)]?.data?.borders as object;
+      expect(borders).toEqual(
+        waypointBorders({
+          countryCode: recipe.card.countryCode,
+          lat: recipe.page.place.lat,
+          lon: recipe.page.place.lon,
+          terroir: recipe.terroir,
+        }),
+      );
+      const drawn = doc.querySelectorAll("main svg g[clip-path] path").length;
+      expect(drawn > 0).toBe(SUBDIVISIONS[recipe.card.countryCode.toLowerCase()] !== undefined);
+      // The terroir, when its place is an area, is washed in its ink.
+      expect(doc.querySelectorAll("main svg g[filter] path").length).toBe(recipe.terroir ? 1 : 0);
+      const lines = Object.values(SUBDIVISIONS).flatMap((c) => c.l.flat());
+      expect(lines.filter((d) => bundle().includes(d))).toEqual([]);
     });
 
     it("leads to its published sisters alone", () => {

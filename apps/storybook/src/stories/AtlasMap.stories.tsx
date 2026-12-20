@@ -60,7 +60,9 @@ const meta: Meta<typeof AtlasMap> = {
           "the pins' names, the recipes left out, the graduations' letters (30°O in French, 30°W in English). A country is named " +
           "by its places (`country`), else by `countryLabel(code, locale)`: Natural Earth in French, CLDR in English. " +
           "`seed` is the only input of the paper (folds, crumple) and each pin leans by its place's `id`, so the map is the same " +
-          "sheet in every language. A region is keyed by its places' `regionId` when they carry one: the views the map emits " +
+          "sheet in every language. **A detailed country** (France, with `@atlas-gourmand/ui/subdivisions`) goes down its " +
+          "own rungs — region, then department — their boundaries drawn at every one, and a recipe whose place is an area " +
+          "has its terroir washed in its ink from the country's rung (ADR 0016). A region is keyed by its places' `regionId` when they carry one: the views the map emits " +
           "carry it too, and a view kept across a change of language still opens the region, named as the places now write it." +
           "\n\n**Accessibility.** A pin's name begins with the label written on the map (« Việt Nam, 6 recettes »); « +5 » is a counter, not a label, and the name gives the count in words. The drawn pin is 18 × 24, and its hit area reaches 24 px with an `::after` without growing the drawing. Where pins crowd (a region's recipes), the host lists the same recipes beside the map, as the Map screen does. The focus ring goes on the drawing and its label, not on the button's box.",
       },
@@ -91,6 +93,40 @@ export const Region: Story = {
   args: {
     defaultView: { level: "region", continent: "asia", countryCode: "VN", region: "Hanoï" },
     seed: "hanoi",
+  },
+};
+
+export const DetailedCountry: Story = {
+  name: "A detailed country",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "France is detailed (`@atlas-gourmand/ui/subdivisions`, Natural Earth 1:10m): from its own rung the map draws " +
+          "the boundaries of its regions, and finer the boundaries of its departments — both finer than a border between " +
+          "countries, clipped to the 1:50m coast. A place's `subdivisions` (its region, then its department) make the map " +
+          "walk **country › region › department › recipes**, one rung per click; its `terroir` — the Avesnois, an area " +
+          "rather than a town — is washed in its recipe's ink from the country's rung down. The overseas regions are " +
+          "countries of their own on the map, never grouped with France.",
+      },
+    },
+  },
+  args: {
+    defaultView: { level: "country", continent: "europe", countryCode: "FR" },
+    seed: "france",
+  },
+};
+
+export const Department: Story = {
+  name: "A department",
+  args: {
+    defaultView: {
+      level: "subdivision",
+      continent: "europe",
+      countryCode: "FR",
+      subdivision: "FR-59",
+    },
+    seed: "nord",
   },
 };
 

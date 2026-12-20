@@ -58,3 +58,9 @@
     transition: none;
   }
 }
+
+/* What a row writes beside its name — the country an overseas region belongs to. */
+.note {
+  color: var(--text-muted);
+  font-size: var(--text-body-sm);
+}

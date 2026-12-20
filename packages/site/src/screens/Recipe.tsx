@@ -24,6 +24,7 @@ import {
   type ImageSource,
   type IngredientChoice,
   type PeekSheet,
+  type CountrySubdivisions,
   type WorldCountry,
 } from "@atlas-gourmand/ui";
 import {
@@ -120,6 +121,12 @@ export interface RecipeProps {
    * which that entry fills on import
    */
   outlines?: Readonly<Record<string, WorldCountry>>;
+  /**
+   * The inner boundaries the waypoint draws in a detailed country (`waypointBorders`, from
+   * `@atlas-gourmand/ui/subdivisions`), carried by the page — absent, the registry's, which that
+   * entry fills on import
+   */
+  borders?: Readonly<Record<string, CountrySubdivisions>>;
   /** The converter's page: an aside under the backpack leads there */
   converterHref?: string;
   /** The ribbon that keeps the recipe among the favorites */
@@ -146,6 +153,7 @@ export function Recipe({
   ovenWords,
   mapHref,
   outlines,
+  borders,
   converterHref,
   favorite,
   onAddToBasket,
@@ -347,8 +355,9 @@ export function Recipe({
           {/* The waypoint extends the story: you've just read where, the map
               shows it — and, where there is one, opens it full size. Its
               framing is the default one, which the site's loader picks the
-              outlines for (`waypointOutlines`): a `frame` or a `ratio` given
-              here goes there too, or a country goes missing. */}
+              outlines for (`waypointOutlines`) and the boundaries
+              (`waypointBorders`), with its terroir framed whole: a `frame` or
+              a `ratio` given here goes there too, or a country goes missing. */}
           <Waypoint
             place={page.place.label}
             countryCode={card.countryCode}
@@ -359,6 +368,8 @@ export function Recipe({
             note={page.place.note}
             href={mapHref}
             outlines={outlines}
+            borders={borders}
+            terroir={data.terroir}
             seed={card.id}
           />
         </div>

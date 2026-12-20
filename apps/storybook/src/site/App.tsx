@@ -34,7 +34,7 @@ import {
 } from "@atlas-gourmand/site";
 import { CookScreen, EXAMPLE_RECIPE, HomeScreen, RecipeScreen } from "./screens";
 import { MapScreen } from "./MapScreen";
-import { Explore } from "./Explore";
+import { Explore, PlacePage } from "./Explore";
 import { Search } from "./Search";
 import { HeaderSearch } from "./HeaderSearch";
 import {
@@ -399,6 +399,12 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
     setLabelId(id);
     go("label");
   };
+  // A place's explore page: a detailed country, a region, a department (ADR 0016).
+  const [placeId, setPlaceId] = useState(start?.screen === "place" ? start.id : "FR");
+  const openPlace = (id: string) => {
+    setPlaceId(id);
+    go("place");
+  };
   // The encyclopedia remembers its tab and the sheet open in it, like a book left open.
   const [encyclopedia, setEncyclopedia] = useState<EncyclopediaView>(
     start?.screen === "encyclopedia" && start.view ? start.view : { tab: "ingredients" },
@@ -453,6 +459,7 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
     if (route.screen === "recipe" || route.screen === "cook") openRecipe(route.id, route.screen);
     else if (route.screen === "encyclopedia" && route.view) openEncyclopedia(route.view);
     else if (route.screen === "label") openLabel(route.id);
+    else if (route.screen === "place") openPlace(route.id);
     else {
       // The sign-in pages bring the reader back where they were.
       if ((route.screen === "signin" || route.screen === "signup") && !isAuthScreen(screen))
@@ -468,7 +475,9 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
         ? { screen, view: encyclopedia }
         : screen === "label"
           ? { screen, id: labelId }
-          : { screen };
+          : screen === "place"
+            ? { screen, id: placeId }
+            : { screen };
   const goTo = (route: Route) => navigate(route);
 
   // ===== The journal's content, and what it records ============================================
@@ -640,7 +649,7 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
     const own = (isTitled(screen) ? i18n.t(`titles.${screen}`) : "") || h1 || "";
     document.title = own ? `${own} · Atlas Gourmand` : "Atlas Gourmand";
     if (visits > 0) focusHeading(root.current);
-  }, [screen, visits, recipeId, encyclopedia, labelId, i18n, i18n.language]);
+  }, [screen, visits, recipeId, encyclopedia, labelId, placeId, i18n, i18n.language]);
 
   // The cooking mode takes the whole window: no header, no footer, nothing but the recipe.
   if (screen === "cook") {
@@ -674,7 +683,7 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
               {/* The keyboard's first stop: straight to the screen's heading, past the menu. */}
               <SkipLink main={() => root.current?.querySelector("main")} />
               <Header
-                active={screen === "recipe" ? "search" : screen}
+                active={screen === "recipe" ? "search" : screen === "place" ? "explore" : screen}
                 route={currentRoute}
                 basket={({ onOpen }) => (
                   <BasketButton
@@ -762,6 +771,7 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
                 />
               )}
               {screen === "explore" && <Explore go={go} />}
+              {screen === "place" && <PlacePage id={placeId} />}
               {screen === "encyclopedia" && (
                 <Encyclopedia view={encyclopedia} openSearch={openSearch} onAddToBasket={fill} />
               )}

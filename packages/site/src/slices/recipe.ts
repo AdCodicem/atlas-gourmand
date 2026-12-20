@@ -6,6 +6,7 @@ import type { DemoRecipe, Preparation, RecipeFacets } from "../content/data";
 import { dishSketch, dishSketchFile, type DishSketch } from "../content/dishSketches";
 import type { RecipePage } from "../content/recipePages";
 import { dietLabel, valueLabel } from "../content/searchModel";
+import { terroirOf } from "../content/subdivisions";
 import { catalogIn } from "./words";
 
 /*
@@ -145,6 +146,11 @@ export interface RecipeData extends CookData {
   category?: string;
   /** The trail's first step, « Accueil » */
   home: string;
+  /**
+   * The recipe's terroir, when its place is an area (`TERROIRS`): washed in its ink on the
+   * waypoint — none for a town
+   */
+  terroir?: ReadonlyArray<readonly [number, number]>;
 }
 
 /** Every ref a page's ingredient lines and their alternatives cite. */
@@ -200,6 +206,7 @@ export function recipeData(id: string, locale: Locale, options: SliceOptions = {
   const card = content.recipes.find((r) => r.id === id);
   const page = content.recipePages[id];
   if (!card || !page) throw new Error(`recipeData: no page for « ${id} »`);
+  const terroir = terroirOf(card.countryCode, card.regionId);
   const lower = (text: string) => text.toLocaleLowerCase(lang);
 
   // The family, read from its mother: a sister without a page, or unpublished, isn't named.
@@ -267,5 +274,6 @@ export function recipeData(id: string, locale: Locale, options: SliceOptions = {
     diet,
     category: courses.length > 0 ? valueLabel("course", courses[0], content) : undefined,
     home: catalogIn(recipeCatalogs, content.locale).trail.home,
+    ...(terroir && { terroir }),
   };
 }

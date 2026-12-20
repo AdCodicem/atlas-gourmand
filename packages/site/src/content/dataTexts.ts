@@ -191,6 +191,12 @@ export interface PlaceTexts {
   /** Each region's name, by `countryCode|regionId` (« VN|hanoi »: « Hanoï », "Hanoi") */
   regions: Record<string, string>;
   /**
+   * Each subdivision of a detailed country, by ISO 3166-2 code, as the journal writes it in the
+   * reader's language (« FR-BRE »: « Bretagne », “Brittany”) — the content's spelling wins over the
+   * dataset's, as for the countries
+   */
+  subdivisions: Record<string, string>;
+  /**
    * Each place's label, by recipe id: the reader's name for the dish, in Latin letters (« Tajine
    * mrouzia », "Mrouzia tagine", « Salade grecque ») — its own name, in its own script, comes from
    * `DISH_NAMES` (origins.ts) and is written under it

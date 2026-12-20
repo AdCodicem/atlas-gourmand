@@ -12,7 +12,7 @@ import type { WaypointProps } from "./Waypoint";
 /** What decides a vignette's frame: its country, its place, its framing and its aspect. */
 export type WaypointFraming = Pick<
   WaypointProps,
-  "countryCode" | "lat" | "lon" | "frame" | "ratio"
+  "countryCode" | "lat" | "lon" | "frame" | "ratio" | "terroir"
 >;
 
 /** A vignette's aspect, width / height, unless it is told another. */
@@ -27,16 +27,25 @@ export const WAYPOINT_MIN_RATIO = 0.5;
 
 /**
  * The vignette's camera, among `outlines`: the whole country (`frame="country"`), or a window
- * around the place wide enough for the coastline to keep the detail that was kept of it.
+ * around the place wide enough for the coastline to keep the detail that was kept of it — or, for
+ * a place that is an area, wide enough to show its terroir whole and what lies around it.
  */
 export function waypointCamera(
-  { countryCode, lat, lon, frame = "region", ratio = WAYPOINT_RATIO }: WaypointFraming,
+  { countryCode, lat, lon, frame = "region", ratio = WAYPOINT_RATIO, terroir }: WaypointFraming,
   outlines: Readonly<Record<string, WorldCountry>>,
 ) {
   const cc = countryCode.toLowerCase();
   const geo: WorldCountry | undefined = outlines[cc];
   const at = project(lon, lat);
-  const span = Math.max(6, (geo?.b[2] ?? 20) * 0.45);
+  const area = terroir?.length
+    ? boxOfPoints(
+        terroir.map(([x, y]) => project(x, y)),
+        0,
+      )
+    : undefined;
+  const span = area
+    ? Math.max(6, 1.8 * Math.max(area[2], area[3]))
+    : Math.max(6, (geo?.b[2] ?? 20) * 0.45);
   const camera = cameraOf(
     fitBox(WORLD_VIEW, ratio),
     fitBox(

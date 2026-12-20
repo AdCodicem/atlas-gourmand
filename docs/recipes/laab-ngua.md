@@ -268,6 +268,11 @@ Les données structurées de la page décrivent la version par défaut : crue, s
 
 Celles de la famille, et leur sort ici : dans le dossier de la mère ([`laab-moo.md`](laab-moo.md), « Consignes »). Les siennes propres sont dans « Tranché par toi », écrit avant que cette section existe.
 
+## Terroir
+
+Celui du laab pa, la province de Luang Namtha (`TERROIRS["LA|luang-namtha"]`) : voir
+`laab-pa.md`, « Terroir ».
+
 ## Faits du récit
 
 Recherche du 2026-12-16 (ADR 0014). La déclinaison remplace le récit et le lieu de la mère.

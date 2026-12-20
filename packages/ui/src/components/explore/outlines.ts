@@ -24,8 +24,8 @@ import type { WorldZone } from "./aisles";
  *   north-america    us — the contiguous United States
  *   central-america  mx — Mexico
  *   caribbean        cu — Cuba
- *   south-america    ar,bo,br,cl,co,ec,gy,pe,py,sr,uy,ve,+fr — French Guiana included
- *   europe           pt,es,ad,+fr,mc,be,nl,lu,de,ch,li,at,it,sm,dk — mainland Western Europe
+ *   south-america    ar,bo,br,cl,co,ec,gy,pe,py,sr,uy,ve,gf — French Guiana included
+ *   europe           pt,es,ad,fr,mc,be,nl,lu,de,ch,li,at,it,sm,dk — mainland Western Europe
  *   oceania          au — Australia
  *
  * Retrace one with `node scripts/trace-outline.mjs <iso,iso,…> --preview <file> --write <zone>`,

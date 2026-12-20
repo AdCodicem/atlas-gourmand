@@ -256,11 +256,11 @@ describe("Waypoint's geography", () => {
 
   it("draws a country whole, from the one of its territories the frame reaches", () => {
     const { container } = render(
-      <Waypoint place="Cayenne" countryCode="FR" country="France" lat={4.93} lon={-52.33} />,
+      <Waypoint place="Anchorage" countryCode="US" country="États-Unis" lat={61.22} lon={-149.9} />,
     );
-    // French Guiana is France's: the whole of France is drawn, mainland included.
-    expect(drawn(container)).toContain("fr");
-    expect(drawn(container)).not.toContain("de");
+    // Alaska is the United States': the whole country is drawn, the lower 48 included.
+    expect(drawn(container)).toContain("us");
+    expect(drawn(container)).not.toContain("fr");
   });
 
   it("hands a page the outlines it draws, from which it draws the same (`waypointOutlines`)", () => {

@@ -172,6 +172,25 @@ Le plat est français, et le maroilles le fait : rien à adoucir.
   cette recette) : l'épingle et la signature du récit au bourg de Maroilles — voir « Faits du
   récit ».
 
+## Terroir
+
+Le lieu de la recette est une zone, l'Avesnois : son terroir est lavé à l'encre de la recette sur la
+carte et dans la vignette (ADR 0016). Département : Nord (`FR-59`), région Hauts-de-France
+(`FR-HDF`) ; l'épingle (Maroilles) y tombe.
+
+Contour retenu (`TERROIRS["FR|avesnois"]`, 12 points) : le périmètre du Parc naturel régional de
+l'Avesnois, environ 124 000 ha, plutôt que l'aire de l'AOP Maroilles, qui déborde sur la Thiérache
+de l'Aisne et nommerait un autre pays. Il suit la frontière belge au nord et à l'est (Bavay,
+Jeumont, Cousolre, Trélon, Anor), la Thiérache au sud (Fourmies, Wignehies), et la lisière ouest de
+la forêt de Mormal (Le Quesnoy, Landrecies).
+
+- Fédération des parcs naturels régionaux, dépliant des cinq parcs des Hauts-de-France (superficie,
+  124 000 ha) : https://www.hauts-de-france.developpement-durable.gouv.fr/IMG/pdf/depliant_5_parcs_hdf-2.pdf
+- Décret n° 2019-426 prorogeant le classement du PNR de l'Avesnois (périmètre classé) :
+  https://www.hauts-de-france.developpement-durable.gouv.fr/IMG/pdf/decret_2019-426_09-05-19.pdf
+- CNPN, avis sur le projet de charte du PNR de l'Avesnois (2024, carte du périmètre) :
+  https://www.avis-biodiversite.developpement-durable.gouv.fr/IMG/pdf/cnpn_avis-projet-charte-pnr_avesnois_cep_du_28_05_2024_vf.pdf
+
 ## Faits du récit
 
 | Fait                                                                                               | Sources                                                                                                                                             | Statut                                      |

@@ -2,6 +2,7 @@ import { useId, useMemo, type CSSProperties, type ReactNode } from "react";
 import styles from "./sheet.module.css";
 import { worldMap, type WorldCountry } from "./geo";
 import { countriesInView, type Camera } from "./camera";
+import type { CountrySubdivisions } from "./subdivisions";
 import { cardinals, latAtY, lonAtX, project } from "./projection";
 import { CrumpleFilter, type CrumpleSettings } from "../core/crumple";
 import { hashStr, jitter, seededRandom } from "../../seed";
@@ -167,6 +168,11 @@ export interface MapArea {
   ink?: MapInk;
   /** Outline in degrees, `[lon, lat]`, 8 to 16 points drawn loosely around the range — never across the antimeridian */
   points: ReadonlyArray<readonly [number, number]>;
+  /**
+   * A deeper wash — a recipe's terroir, laid over a country tinted in the same ink, where the
+   * range's light wash would vanish
+   */
+  deep?: boolean;
 }
 
 /** Default wash inks, by an area's position in the list. */
@@ -209,9 +215,18 @@ export function MapCanvas({
   still,
   minRatio,
   outlines,
+  borders,
   onCountry,
 }: {
   camera: Camera;
+  /**
+   * Inner boundaries to draw, by the ISO2 code of the country they divide — its regions' and its
+   * departments' (`@atlas-gourmand/ui/subdivisions`, or the few a page carries): laid over the
+   * countries, under the graticule, clipped to the country's own outline so that a line never runs
+   * out past the world map's coast. A department's line is finer than a region's, a region's than
+   * a border between countries.
+   */
+  borders?: Readonly<Record<string, CountrySubdivisions>>;
   /** Washed areas, laid over the countries and the graticule */
   areas?: readonly MapArea[];
   /** ISO2 codes of the countries that carry at least one recipe */
@@ -249,14 +264,34 @@ export function MapCanvas({
   const countries = still ? countriesInView(camera, world) : Object.entries(world);
   const grid = useMemo(() => graticule(camera, minRatio), [camera, minRatio]);
   const toVB = (pt: readonly [number, number]) => [pt[0] * scale + tx, pt[1] * scale + ty];
-  const blurId = `ar${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const blurId = `ar${uid}`;
+  const inner = Object.entries(borders ?? {}).flatMap(([code, subs]) => {
+    const cc = code.toLowerCase();
+    const c = world[cc];
+    return c ? [{ cc, c, subs }] : [];
+  });
   const washes = useMemo(
     () => (areas ?? []).map((a, i) => ({ ...a, d: areaPath(a.points), i })),
     [areas],
   );
   // The wash is blurred in world units (the group is scaled by the camera):
-  // dividing by the scale keeps the same soft edge on the sheet at any zoom.
-  const blur = (viewBox[2] * 0.009) / scale;
+  // dividing by the scale keeps the same soft edge on the sheet at any zoom —
+  // never softer than an eighth of the smallest area, which a terroir seen
+  // from its country's rung would otherwise melt away into the paper.
+  const smallest = useMemo(
+    () =>
+      Math.min(
+        ...washes.map(({ points }) => {
+          const p = points.map(([lon, lat]) => project(lon, lat));
+          const xs = p.map((q) => q[0]);
+          const ys = p.map((q) => q[1]);
+          return Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+        }),
+      ),
+    [washes],
+  );
+  const blur = Math.min((viewBox[2] * 0.009) / scale, smallest / 8);
 
   return (
     <svg className={styles.map} viewBox={viewBox.join(" ")} aria-hidden="true">
@@ -281,6 +316,29 @@ export function MapCanvas({
             onClick={onCountry && visited?.has(cc) ? () => onCountry(cc) : undefined}
           />
         ))}
+        {inner.map(({ cc, c, subs }) => (
+          <g key={`b${cc}`}>
+            <clipPath id={`bd${uid}${cc}`}>
+              <path transform={`translate(${c.x} ${c.y}) scale(${c.k})`} d={c.d} />
+            </clipPath>
+            <g clipPath={`url(#bd${uid}${cc})`}>
+              {[...subs.l]
+                .map((rung, i) => ({ rung, i }))
+                .reverse()
+                .map(({ rung, i }) =>
+                  rung.length ? (
+                    <path
+                      key={i}
+                      className={i === 0 ? styles.border1 : styles.border2}
+                      transform={`translate(${subs.x} ${subs.y}) scale(${subs.k})`}
+                      d={rung.join("")}
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  ) : null,
+                )}
+            </g>
+          </g>
+        ))}
         <path
           className={styles.graticule}
           d={[...grid.meridians, ...grid.parallels].map((l) => l.d).join("")}
@@ -297,7 +355,13 @@ export function MapCanvas({
               {washes.map((a) => (
                 <path
                   key={a.id}
-                  className={`${styles.area} ${INK_CLASS[a.ink ?? AREA_INKS[a.i % AREA_INKS.length]]}`}
+                  className={[
+                    styles.area,
+                    a.deep && styles.deep,
+                    INK_CLASS[a.ink ?? AREA_INKS[a.i % AREA_INKS.length]],
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
                   d={a.d}
                 />
               ))}

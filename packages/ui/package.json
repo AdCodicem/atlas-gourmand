@@ -7,13 +7,15 @@
     ".": "./src/index.ts",
     "./country-maps": "./src/country-maps.ts",
     "./world-map": "./src/world-map.ts",
+    "./subdivisions": "./src/subdivisions.ts",
     "./catalogs": "./src/catalogs.ts"
   },
   "sideEffects": [
     "**/*.css",
     "./src/catalogs.ts",
     "./src/country-maps.ts",
-    "./src/world-map.ts"
+    "./src/world-map.ts",
+    "./src/subdivisions.ts"
   ],
   "scripts": {
     "test": "vitest run",

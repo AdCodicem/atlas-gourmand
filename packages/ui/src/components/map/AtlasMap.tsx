@@ -20,14 +20,16 @@ import {
   PinMark,
   sheetStyles,
   Wear,
+  type MapArea,
   type MapInk,
   type MapWear,
 } from "./sheet";
+import { subdivisionsOf, type CountrySubdivisions } from "./subdivisions";
 import { continentView, countryLabel, worldMap, type ContinentId, type WorldCountry } from "./geo";
 import { boxOfPoints, padBox, project, WORLD_VIEW, type Box } from "./projection";
 import { useUiTranslation } from "../../i18n/i18n";
 
-export type MapLevel = "world" | "continent" | "country" | "region";
+export type MapLevel = "world" | "continent" | "country" | "subdivision" | "region";
 export type { MapInk, MapWear };
 
 /** A recipe placed on the map. */
@@ -60,6 +62,19 @@ export interface MapPlace {
    * name is its key. Give it to every place of a region, or none.
    */
   regionId?: string;
+  /**
+   * Where the place lies in a detailed country (`@atlas-gourmand/ui/subdivisions`), from the top
+   * rung down — its region, then its department: `[{ id: "FR-HDF", name: "Hauts-de-France" },
+   * { id: "FR-59", name: "Nord" }]`, ISO 3166-2 codes, names in the reader's language. Given, the
+   * map walks country › region › department › recipes instead of country › `region` › recipes.
+   */
+  subdivisions?: ReadonlyArray<{ id: string; name: string }>;
+  /**
+   * The place's terroir, when it is an area rather than a town (the Avesnois, the Isan): 8 to 16
+   * points in degrees, `[lon, lat]`, drawn around it — washed in the pin's ink from the country's
+   * rung down.
+   */
+  terroir?: MapArea["points"];
   /** Pin ink — default: the brand accent */
   ink?: MapInk;
   /**
@@ -82,6 +97,11 @@ export interface AtlasView {
   /** Region, as written by the `places` */
   region?: string;
   /**
+   * The subdivision in view, by ISO 3166-2 code (« FR-HDF », then « FR-59 »), at the
+   * `subdivision` level — one of the places' `subdivisions`
+   */
+  subdivision?: string;
+  /**
    * The region's `regionId`, as the `places` carry it — matched first when both the view and the
    * places have one, so `{ level: "region", regionId: "hanoi" }` opens Hanoi in any language.
    * The map writes both in the views it emits.
@@ -96,14 +116,21 @@ function inRegion(place: MapPlace, view: AtlasView): boolean {
   return view.region !== undefined && place.region === view.region;
 }
 
+/** Where `code` stands in a place's subdivisions, or −1. */
+const depthIn = (place: MapPlace, code: string | undefined) =>
+  code === undefined ? -1 : (place.subdivisions ?? []).findIndex((s) => s.id === code);
+
 /**
  * The journal's world map — the road map you unfold on the table to find
  * where the recipes come from. Each click takes you down one rung: the whole
- * world, a continent, a country, a region. Recipes are planted at their real
+ * world, a continent, a country, a region. A detailed country — France, with
+ * `@atlas-gourmand/ui/subdivisions` — goes down its own rungs instead, its
+ * region then its department, their boundaries drawn at every one; a recipe's
+ * terroir is washed in its ink from the country's rung down. Recipes are planted at their real
  * coordinates; those that overlap at the current scale make a single pin,
  * which a click unfolds at the next level.
  *
- * The geography (229 countries, Natural Earth borders) is only loaded if the
+ * The geography (234 countries and overseas regions, Natural Earth borders) is only loaded if the
  * app imports `@atlas-gourmand/ui/world-map` — without it the map shrinks to
  * its grid, and the pins stay accurate.
  *
@@ -266,20 +293,43 @@ export function AtlasMap({
           if (current.level === "world") return true;
           if (current.level === "continent") return continent === current.continent;
           if (!focusCode || cc !== focusCode) return false;
+          if (current.level === "subdivision") return depthIn(place, current.subdivision) >= 0;
           return current.level === "country" || inRegion(place, current);
         })
         .map((g) => g.place),
     [tagged, current, focusCode],
   );
 
+  /* The detailed country in view, if any: its boundaries are drawn from its own rung down. */
+  const focusSubs: CountrySubdivisions | undefined =
+    focusCode && current.level !== "world" && current.level !== "continent"
+      ? subdivisionsOf(focusCode)
+      : undefined;
+
   /* Framing: the level's raw frame, widened to the sheet's aspect ratio. */
   const camera = useMemo(() => {
     let frame: Box = WORLD_VIEW;
+    const sub = current.subdivision ? focusSubs?.u[current.subdivision] : undefined;
     if (current.level === "continent" && current.continent) {
       frame = continentView(current.continent);
     } else if (current.level === "country" && focusCountry) {
       frame = padBox(focusCountry.b, 0.16);
-    } else if (current.level === "region") {
+    } else if (current.level === "subdivision" && sub) {
+      // A subdivision is framed whole, never tighter than a sixth of its country: a department
+      // around Paris would otherwise fill the sheet with three streets of a 1:50m coast.
+      const min = (focusCountry?.b[2] ?? 20) / 6;
+      const [x, y, w, h] = sub.b;
+      frame = padBox(
+        boxOfPoints(
+          [
+            [x, y],
+            [x + w, y + h],
+          ],
+          min,
+        ),
+        0.18,
+      );
+    } else if (current.level === "region" || current.level === "subdivision") {
       // A region has no border here: its frame is its recipes. The minimum
       // window is close to half the country, not just enough to hold the pins:
       // two addresses in the same city would fit on a postage stamp, and the
@@ -295,7 +345,28 @@ export function AtlasMap({
       );
     }
     return cameraOf(fitBox(WORLD_VIEW, ratio), fitBox(frame, ratio));
-  }, [current, focusCountry, inView, ratio]);
+  }, [current, focusCountry, focusSubs, inView, ratio]);
+
+  /* The terroirs of the country in view, washed in their recipe's ink. */
+  const washes = useMemo((): MapArea[] => {
+    if (!focusCode || current.level === "world" || current.level === "continent") return [];
+    const seen = new Set<string>();
+    return tagged.flatMap(({ place, cc }) => {
+      if (cc !== focusCode || !place.terroir) return [];
+      const id = place.regionId ?? place.region ?? place.id;
+      if (seen.has(id)) return [];
+      seen.add(id);
+      return [
+        {
+          id,
+          label: place.region ?? place.label,
+          ink: place.ink ?? "red",
+          points: place.terroir,
+          deep: true,
+        },
+      ];
+    });
+  }, [tagged, focusCode, current.level]);
 
   /* One pin per rung of the hierarchy, not per recipe: the world and the
      continents pin countries, a country pins its regions, and only a region
@@ -304,9 +375,18 @@ export function AtlasMap({
      other. */
   const pins = useMemo(() => {
     const groups = new Map<string, MapPlace[]>();
+    /** The subdivision a place's pin stands for at this rung, if it stands for one. */
+    const subOf = (p: MapPlace) =>
+      current.level === "country"
+        ? p.subdivisions?.[0]
+        : current.level === "subdivision"
+          ? p.subdivisions?.[depthIn(p, current.subdivision) + 1]
+          : undefined;
     for (const p of inView) {
-      const key =
-        current.level === "region"
+      const sub = subOf(p);
+      const key = sub
+        ? `s:${sub.id}`
+        : current.level === "region" || current.level === "subdivision"
           ? p.id
           : current.level === "country"
             ? (p.regionId ?? p.region ?? p.id)
@@ -337,31 +417,32 @@ export function AtlasMap({
       // pinning it to the edge — the count in the bar accounts for it.
       if (x < -2 || x > 102 || y < -2 || y > 102) continue;
       const first = group[best];
+      const sub = subOf(first);
+      const atRecipe = !sub && (current.level === "region" || current.level === "subdivision");
       out.push({
         key,
         places: [first, ...group.filter((p) => p !== first)],
         at,
-        label:
-          current.level === "region"
+        label: sub
+          ? sub.name
+          : atRecipe
             ? first.label
             : current.level === "country"
               ? (first.region ?? first.label)
               : nameOf(first.countryCode),
         native:
-          current.level === "region" && group.length === 1
-            ? shownNativeName(first.label, first.native)
-            : undefined,
+          atRecipe && group.length === 1 ? shownNativeName(first.label, first.native) : undefined,
         // A photo only shows if the pin stands for that very recipe: at world
         // and continent level a pin stands for a whole country, and the photo
         // would lie about what a click will open.
         photo:
-          group.length === 1 && (current.level === "country" || current.level === "region")
+          group.length === 1 && current.level !== "world" && current.level !== "continent"
             ? first.photo
             : undefined,
       });
     }
     return out.slice(0, Math.max(0, maxPins));
-  }, [inView, camera, current.level, maxPins, nameOf]);
+  }, [inView, camera, current.level, current.subdivision, maxPins, nameOf]);
 
   /* Label placement: labels sit beside their pin, and shift vertically as
      long as they overlap another one. Those that find no room are dropped —
@@ -438,6 +519,20 @@ export function AtlasMap({
       if (current.level === "continent") {
         return { level: "country", continent: current.continent, countryCode: place.countryCode };
       }
+      const next =
+        current.level === "country"
+          ? place.subdivisions?.[0]
+          : current.level === "subdivision"
+            ? place.subdivisions?.[depthIn(place, current.subdivision) + 1]
+            : undefined;
+      if (next) {
+        return {
+          level: "subdivision",
+          continent: current.continent,
+          countryCode: place.countryCode,
+          subdivision: next.id,
+        };
+      }
       if (current.level === "country" && place.region) {
         return {
           level: "region",
@@ -483,6 +578,24 @@ export function AtlasMap({
       view: { level: "country", continent: current.continent, countryCode: current.countryCode },
     });
   }
+  if (current.level === "subdivision" && current.subdivision) {
+    // Every rung above the one in view, named as a place of the view writes it.
+    const named = tagged.find(
+      (g) => g.cc === focusCode && depthIn(g.place, current.subdivision) >= 0,
+    )?.place;
+    const depth = named ? depthIn(named, current.subdivision) : -1;
+    for (const step of named?.subdivisions?.slice(0, depth + 1) ?? []) {
+      trail.push({
+        label: step.name,
+        view: {
+          level: "subdivision",
+          continent: current.continent,
+          countryCode: current.countryCode,
+          subdivision: step.id,
+        },
+      });
+    }
+  }
   if (current.region !== undefined || current.regionId !== undefined) {
     // The region is named as the places write it now: a view kept from another language carries
     // its old name, and its id finds the new one.
@@ -509,6 +622,8 @@ export function AtlasMap({
           visited={visited}
           focus={focusCode}
           degrees={size.w >= 420 ? (camera.viewBox[2] / size.w) * 9 : undefined}
+          borders={focusSubs && focusCode ? { [focusCode]: focusSubs } : undefined}
+          areas={washes.length ? washes : undefined}
           onCountry={onCountry}
         />
 
@@ -600,12 +715,16 @@ export function AtlasMap({
             <nav className={styles.crumbs} aria-label={t("atlasMap.levels")}>
               {trail.map((step, i) =>
                 i === trail.length - 1 ? (
-                  <span key={step.view.level} className={styles.here} aria-current="true">
+                  <span
+                    key={`${step.view.level}${step.view.subdivision ?? ""}`}
+                    className={styles.here}
+                    aria-current="true"
+                  >
                     {step.label}
                   </span>
                 ) : (
                   <button
-                    key={step.view.level}
+                    key={`${step.view.level}${step.view.subdivision ?? ""}`}
                     type="button"
                     className={styles.crumb}
                     onClick={() => go(step.view)}

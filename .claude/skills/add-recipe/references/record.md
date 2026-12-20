@@ -96,6 +96,15 @@ Sort : **héritée** (le membre l'a telle quelle, par le code ou redite), **adap
 façon), **écartée** (ses sources, ou ce qui le fait, s'y opposent), **sans objet** (il n'a rien de ce
 qu'elle touche), **à trancher** (posée, sans réponse encore).
 
+## Terroir
+
+Ville ou zone (ADR 0016) : une ville reste une épingle seule — le dire et s'arrêter là. Une zone :
+le contour retenu (`TERROIRS["CC|regionId"]`, 8 à 16 points), ce qu'il suit (périmètre d'un parc,
+aire d'une AOP, limites d'une province, fleuves et chaînes qui la bornent) et pourquoi celui-là
+plutôt qu'un plus large, ses sources (liens), ce qui a été écarté. Dans un pays détaillé (la
+France), le département (`FR-NN`) et sa région, où tombe l'épingle. Une déclinaison au même lieu
+renvoie à sa mère.
+
 ## Faits du récit
 
 Chaque fait que le récit de la page rapporte (histoire et origine, reconnaissances, façon de le

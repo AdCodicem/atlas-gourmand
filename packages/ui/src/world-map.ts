@@ -1,5 +1,5 @@
 // Opt-in entry point `@atlas-gourmand/ui/world-map` (~185 KB of outlines).
-// Importing it registers the outlines of the 229 countries with `AtlasMap` and
+// Importing it registers the outlines of the 234 countries and overseas regions with `AtlasMap` and
 // `Waypoint`: without it both components work, but only show the atlas grid —
 // the pins, for their part, stay in place, since the projection doesn't depend
 // on the outlines. A page that shows a waypoint alone needn't ship them:
@@ -20,13 +20,13 @@ export { WORLD_COUNTRIES };
 
 /**
  * The outlines a `Waypoint` with these props draws — the countries across its frame, each one
- * whole, and its own —, out of the world's 229, in their order: plain data (a dozen countries,
+ * whole, and its own —, out of the world's 234, in their order: plain data (a dozen countries,
  * ~20 KB rather than ~185 KB), which a page's loader computes where the page is built and carries
  * in its data, for the waypoint's `outlines`. The waypoint then draws exactly what it would from
  * the registry, and the page's script imports no map.
  */
 export function waypointOutlines(
-  place: Pick<WaypointProps, "countryCode" | "lat" | "lon" | "frame" | "ratio">,
+  place: Pick<WaypointProps, "countryCode" | "lat" | "lon" | "frame" | "ratio" | "terroir">,
 ): Record<string, WorldCountry> {
   return waypointOutlinesIn(place, WORLD_COUNTRIES);
 }

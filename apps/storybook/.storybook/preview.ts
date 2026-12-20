@@ -17,6 +17,8 @@ import "@atlas-gourmand/tokens/scripts.css";
 import "@atlas-gourmand/ui/country-maps";
 // World map borders: without them, AtlasMap and Waypoint only have the grid.
 import "@atlas-gourmand/ui/world-map";
+// Inner boundaries of the detailed countries: France's regions and departments.
+import "@atlas-gourmand/ui/subdivisions";
 import "./preview.css";
 
 /** Set by each `pnpm test:stories` project: every story is checked in both displays. */

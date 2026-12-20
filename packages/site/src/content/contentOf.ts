@@ -1,5 +1,6 @@
 import { langOf, PSEUDO, pseudoDeep, type Lang, type Locale } from "@atlas-gourmand/ui";
-import { dataStructures, recipeStructures, type DemoRecipe } from "./data";
+import { dataStructures, recipeStructures, type DemoPlace, type DemoRecipe } from "./data";
+import { subdivisionPathOf, terroirOf } from "./subdivisions";
 import { ingredientEncyclopediaStructures } from "./encyclopediaData";
 import { techniqueFamilyStructures, techniqueSheetStructures } from "./encyclopedia/techniques";
 import { utensilSheetStructures } from "./encyclopedia/utensils";
@@ -102,9 +103,40 @@ export interface SiteContent extends DataContent, IngredientEncyclopedia {
   techniqueSheets: TechniqueSheet[];
   /** The gestures' families, in the tab's order */
   techniqueFamilies: Record<TechniqueFamily, string>;
+  /** Every subdivision of a detailed country, named — by ISO 3166-2 code (« FR-BRE »: « Bretagne ») */
+  subdivisionNames: Record<string, string>;
+  /** Every country the journal names, as it writes it — by ISO 3166-1 code */
+  countryNames: Record<string, string>;
 }
 
 const cache = new Map<Locale, SiteContent>();
+
+/** The cards, each with its department and region named (`subdivisions`), from `subdivision`. */
+function withSubdivisions(recipes: DemoRecipe[], names: Record<string, string>): DemoRecipe[] {
+  return recipes.map((r) => {
+    if (!r.subdivision) return r;
+    const path = subdivisionPathOf(r.subdivision);
+    if (path.at(-1) !== r.subdivision)
+      throw new Error(`The recipe "${r.id}" lies in an unknown subdivision "${r.subdivision}"`);
+    return {
+      ...r,
+      subdivisions: path.map((id) => {
+        const name = names[id];
+        if (!name) throw new Error(`No name for the subdivision "${id}"`);
+        return { id, name };
+      }),
+    };
+  });
+}
+
+/** The map's places, each with its recipe's subdivisions and its terroir. */
+function placesWithin(places: DemoPlace[], recipes: DemoRecipe[]): DemoPlace[] {
+  return places.map((p) => {
+    const subdivisions = recipes.find((r) => r.id === p.id)?.subdivisions;
+    const terroir = terroirOf(p.countryCode, p.regionId);
+    return { ...p, ...(subdivisions && { subdivisions }), ...(terroir && { terroir }) };
+  });
+}
 
 /** The content in a locale — assembled once per locale. */
 export function contentOf(locale: Locale): SiteContent {
@@ -116,12 +148,20 @@ export function contentOf(locale: Locale): SiteContent {
       locale === PSEUDO
         ? { ...pseudoDeep(TEXTS.fr), recipePages: pseudoRecipePages(TEXTS.fr.recipePages) }
         : TEXTS[lang];
+    const recipes = withSubdivisions(
+      dressRecipes(recipeStructures, texts.recipes),
+      texts.places.subdivisions,
+    );
+    const data = dressData(dataStructures, texts);
     content = {
       lang,
       locale,
-      recipes: dressRecipes(recipeStructures, texts.recipes),
+      recipes,
       recipePages: dressRecipePages(recipePageStructures, texts.recipePages),
-      ...dressData(dataStructures, texts),
+      ...data,
+      places: placesWithin(data.places, recipes),
+      subdivisionNames: texts.places.subdivisions,
+      countryNames: texts.places.countries,
       search: dressSearch(searchStructures, texts.search, locale),
       ...dressIngredientEncyclopedia(ingredientEncyclopediaStructures, texts),
       ...dressUtensilSheets(utensilSheetStructures, texts.utensilSheets, lang),

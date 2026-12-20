@@ -31,6 +31,7 @@ export type ScreenId =
   | "cook"
   | "map"
   | "explore"
+  | "place"
   | "encyclopedia"
   | "search"
   | "convert"
@@ -65,18 +66,26 @@ export type Route =
   | { screen: "encyclopedia"; view?: EncyclopediaView }
   /** A label's public page — the same for everyone, nothing personal on it */
   | { screen: "label"; id: string }
+  /**
+   * A place's explore page: a detailed country (« FR »), one of its regions (« FR-HDF ») or
+   * departments (« FR-59 ») — under the explore page, its address hierarchical
+   * (`/fr/explorer/france/hauts-de-france/nord`, ADR 0016)
+   */
+  | { screen: "place"; id: string }
   | { screen: PlainScreen };
 
 /** A page whose address is fixed: no slug in it. */
-export type PlainScreen = Exclude<ScreenId, "recipe" | "cook" | "encyclopedia" | "label">;
+export type PlainScreen = Exclude<ScreenId, "recipe" | "cook" | "encyclopedia" | "label" | "place">;
 
-/** What has a slug of its own: a recipe, a label, a sheet of one of the encyclopedia's tabs. */
-export type SlugKind = "recipe" | "label" | EncyclopediaTab;
+/** What has a slug of its own: a recipe, a label, a sheet of one of the encyclopedia's tabs, a place. */
+export type SlugKind = "recipe" | "label" | "place" | EncyclopediaTab;
 
 /** One item with its slug in each language, keyed by its canonical id (a sheet: its pantry ref). */
 export interface Slugged {
   id: string;
   slugs: Readonly<Record<Lang, string>>;
+  /** The item its address nests under — a place's: a department's region, a region's country */
+  parent?: string;
 }
 
 /** The content's slugs, by kind — a kind left out has no page yet. */
@@ -176,6 +185,18 @@ export function hrefOf(route: Route, lang: Lang, slugs: SlugTable = NO_SLUGS): s
     }
     case "label":
       return `${base}/${w.label}/${slugOf("label", route.id) ?? route.id}`;
+    case "place": {
+      // The place and every place above it, the country first.
+      const segments: string[] = [];
+      for (
+        let item = slugs.place?.find((i) => i.id === route.id);
+        item;
+        item = item.parent ? slugs.place?.find((i) => i.id === item!.parent) : undefined
+      )
+        segments.unshift(item.slugs[lang]);
+      const path = segments.length ? segments.join("/") : route.id.toLowerCase();
+      return `${base}/${w.screens.explore}/${path}`;
+    }
     default: {
       const path = w.screens[route.screen];
       return path ? `${base}/${path}` : base;
@@ -223,6 +244,16 @@ function pageOf(segments: string[], hash: string, lang: Lang, slugs: SlugTable):
       screen: "encyclopedia",
       view: { tab, item, ...(item && hash === `#${w.buy}` ? { section: "buy" } : null) },
     };
+  }
+  if (first === w.screens.explore && second) {
+    // Down the places, one segment a rung: each must be a child of the one before.
+    let parent: string | undefined;
+    for (const slug of segments.slice(1)) {
+      const item = slugs.place?.find((i) => i.parent === parent && i.slugs[lang] === slug);
+      if (!item) return undefined;
+      parent = item.id;
+    }
+    return parent ? { screen: "place", id: parent } : undefined;
   }
   if (first === w.label && second && !third) {
     const id = idOf("label", second);

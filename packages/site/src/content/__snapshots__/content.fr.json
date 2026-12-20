@@ -85,6 +85,24 @@
    "countryCode": "IT"
   }
  ],
+ "countryNames": {
+  "BR": "Brésil",
+  "ET": "Éthiopie",
+  "FR": "France",
+  "GE": "Géorgie",
+  "GR": "Grèce",
+  "IT": "Italie",
+  "JP": "Japon",
+  "LA": "Laos",
+  "LB": "Liban",
+  "MA": "Maroc",
+  "MX": "Mexique",
+  "NZ": "Nouvelle-Zélande",
+  "PE": "Pérou",
+  "TH": "Thaïlande",
+  "VN": "Viêt Nam",
+  "ZA": "Afrique du Sud"
+ },
  "ingredientCategories": {
   "condiment": "Condiments",
   "herb": "Herbes",
@@ -4043,7 +4061,65 @@
     "romanized": "sôm tam"
    },
    "region": "Isan",
-   "regionId": "isan"
+   "regionId": "isan",
+   "terroir": [
+    [
+     101.3,
+     17.9
+    ],
+    [
+     101.65,
+     17.9
+    ],
+    [
+     102.75,
+     17.88
+    ],
+    [
+     103.7,
+     18.4
+    ],
+    [
+     104.78,
+     17.4
+    ],
+    [
+     104.75,
+     16.55
+    ],
+    [
+     105.2,
+     16.05
+    ],
+    [
+     105.6,
+     15.3
+    ],
+    [
+     105.2,
+     14.35
+    ],
+    [
+     103.6,
+     14.4
+    ],
+    [
+     102.9,
+     14.2
+    ],
+    [
+     101.5,
+     14.35
+    ],
+    [
+     101.3,
+     15.6
+    ],
+    [
+     101.35,
+     16.8
+    ]
+   ]
   },
   {
    "country": "Brésil",
@@ -4058,7 +4134,73 @@
     "name": "Pão de queijo"
    },
    "region": "Minas Gerais",
-   "regionId": "minas-gerais"
+   "regionId": "minas-gerais",
+   "terroir": [
+    [
+     -44.2,
+     -14.25
+    ],
+    [
+     -42.5,
+     -14.9
+    ],
+    [
+     -40.9,
+     -15.9
+    ],
+    [
+     -39.9,
+     -17.6
+    ],
+    [
+     -41.2,
+     -19.3
+    ],
+    [
+     -41.8,
+     -20.8
+    ],
+    [
+     -43.4,
+     -22.3
+    ],
+    [
+     -44.6,
+     -22.85
+    ],
+    [
+     -46.6,
+     -22.6
+    ],
+    [
+     -47.5,
+     -20.4
+    ],
+    [
+     -49.5,
+     -20.1
+    ],
+    [
+     -51,
+     -19.7
+    ],
+    [
+     -49.8,
+     -18.6
+    ],
+    [
+     -47.4,
+     -17.6
+    ],
+    [
+     -47.3,
+     -15.9
+    ],
+    [
+     -45.9,
+     -14.9
+    ]
+   ]
   },
   {
    "country": "Brésil",
@@ -4069,7 +4211,73 @@
    "lat": -19.9192,
    "lon": -43.9386,
    "region": "Minas Gerais",
-   "regionId": "minas-gerais"
+   "regionId": "minas-gerais",
+   "terroir": [
+    [
+     -44.2,
+     -14.25
+    ],
+    [
+     -42.5,
+     -14.9
+    ],
+    [
+     -40.9,
+     -15.9
+    ],
+    [
+     -39.9,
+     -17.6
+    ],
+    [
+     -41.2,
+     -19.3
+    ],
+    [
+     -41.8,
+     -20.8
+    ],
+    [
+     -43.4,
+     -22.3
+    ],
+    [
+     -44.6,
+     -22.85
+    ],
+    [
+     -46.6,
+     -22.6
+    ],
+    [
+     -47.5,
+     -20.4
+    ],
+    [
+     -49.5,
+     -20.1
+    ],
+    [
+     -51,
+     -19.7
+    ],
+    [
+     -49.8,
+     -18.6
+    ],
+    [
+     -47.4,
+     -17.6
+    ],
+    [
+     -47.3,
+     -15.9
+    ],
+    [
+     -45.9,
+     -14.9
+    ]
+   ]
   },
   {
    "country": "France",
@@ -4084,7 +4292,67 @@
     "name": "Flamiche au maroilles"
    },
    "region": "Avesnois",
-   "regionId": "avesnois"
+   "regionId": "avesnois",
+   "subdivisions": [
+    {
+     "id": "FR-HDF",
+     "name": "Hauts-de-France"
+    },
+    {
+     "id": "FR-59",
+     "name": "Nord"
+    }
+   ],
+   "terroir": [
+    [
+     3.58,
+     50.25
+    ],
+    [
+     3.72,
+     50.31
+    ],
+    [
+     3.86,
+     50.31
+    ],
+    [
+     4,
+     50.33
+    ],
+    [
+     4.16,
+     50.29
+    ],
+    [
+     4.22,
+     50.18
+    ],
+    [
+     4.23,
+     50.05
+    ],
+    [
+     4.17,
+     49.97
+    ],
+    [
+     4.02,
+     49.96
+    ],
+    [
+     3.86,
+     49.99
+    ],
+    [
+     3.72,
+     50.04
+    ],
+    [
+     3.6,
+     50.12
+    ]
+   ]
   },
   {
    "country": "Laos",
@@ -4148,7 +4416,53 @@
     "romanized": "lāp pā"
    },
    "region": "Luang Namtha",
-   "regionId": "luang-namtha"
+   "regionId": "luang-namtha",
+   "terroir": [
+    [
+     100.55,
+     21.1
+    ],
+    [
+     100.85,
+     21.35
+    ],
+    [
+     101.15,
+     21.6
+    ],
+    [
+     101.5,
+     21.55
+    ],
+    [
+     101.75,
+     21.3
+    ],
+    [
+     101.85,
+     21
+    ],
+    [
+     101.75,
+     20.7
+    ],
+    [
+     101.55,
+     20.4
+    ],
+    [
+     101.2,
+     20.35
+    ],
+    [
+     100.9,
+     20.55
+    ],
+    [
+     100.6,
+     20.75
+    ]
+   ]
   },
   {
    "country": "Laos",
@@ -4180,7 +4494,53 @@
     "romanized": "lāp ngūa"
    },
    "region": "Luang Namtha",
-   "regionId": "luang-namtha"
+   "regionId": "luang-namtha",
+   "terroir": [
+    [
+     100.55,
+     21.1
+    ],
+    [
+     100.85,
+     21.35
+    ],
+    [
+     101.15,
+     21.6
+    ],
+    [
+     101.5,
+     21.55
+    ],
+    [
+     101.75,
+     21.3
+    ],
+    [
+     101.85,
+     21
+    ],
+    [
+     101.75,
+     20.7
+    ],
+    [
+     101.55,
+     20.4
+    ],
+    [
+     101.2,
+     20.35
+    ],
+    [
+     100.9,
+     20.55
+    ],
+    [
+     100.6,
+     20.75
+    ]
+   ]
   },
   {
    "country": "Liban",
@@ -11119,6 +11479,17 @@
     "regionLang": "fr"
    },
    "stampShape": "postage",
+   "subdivision": "FR-59",
+   "subdivisions": [
+    {
+     "id": "FR-HDF",
+     "name": "Hauts-de-France"
+    },
+    {
+     "id": "FR-59",
+     "name": "Nord"
+    }
+   ],
    "subtitle": "Pâte levée au beurre, maroilles fondu et crème",
    "tags": [
     {
@@ -13845,6 +14216,117 @@
    "note": "épicerie du monde : une zone, un rayon"
   }
  ],
+ "subdivisionNames": {
+  "FR-01": "Ain",
+  "FR-02": "Aisne",
+  "FR-03": "Allier",
+  "FR-04": "Alpes-de-Haute-Provence",
+  "FR-05": "Hautes-Alpes",
+  "FR-06": "Alpes-Maritimes",
+  "FR-07": "Ardèche",
+  "FR-08": "Ardennes",
+  "FR-09": "Ariège",
+  "FR-10": "Aube",
+  "FR-11": "Aude",
+  "FR-12": "Aveyron",
+  "FR-13": "Bouches-du-Rhône",
+  "FR-14": "Calvados",
+  "FR-15": "Cantal",
+  "FR-16": "Charente",
+  "FR-17": "Charente-Maritime",
+  "FR-18": "Cher",
+  "FR-19": "Corrèze",
+  "FR-20R": "Corse",
+  "FR-21": "Côte-d'Or",
+  "FR-22": "Côtes-d'Armor",
+  "FR-23": "Creuse",
+  "FR-24": "Dordogne",
+  "FR-25": "Doubs",
+  "FR-26": "Drôme",
+  "FR-27": "Eure",
+  "FR-28": "Eure-et-Loir",
+  "FR-29": "Finistère",
+  "FR-2A": "Corse-du-Sud",
+  "FR-2B": "Haute-Corse",
+  "FR-30": "Gard",
+  "FR-31": "Haute-Garonne",
+  "FR-32": "Gers",
+  "FR-33": "Gironde",
+  "FR-34": "Hérault",
+  "FR-35": "Ille-et-Vilaine",
+  "FR-36": "Indre",
+  "FR-37": "Indre-et-Loire",
+  "FR-38": "Isère",
+  "FR-39": "Jura",
+  "FR-40": "Landes",
+  "FR-41": "Loir-et-Cher",
+  "FR-42": "Loire",
+  "FR-43": "Haute-Loire",
+  "FR-44": "Loire-Atlantique",
+  "FR-45": "Loiret",
+  "FR-46": "Lot",
+  "FR-47": "Lot-et-Garonne",
+  "FR-48": "Lozère",
+  "FR-49": "Maine-et-Loire",
+  "FR-50": "Manche",
+  "FR-51": "Marne",
+  "FR-52": "Haute-Marne",
+  "FR-53": "Mayenne",
+  "FR-54": "Meurthe-et-Moselle",
+  "FR-55": "Meuse",
+  "FR-56": "Morbihan",
+  "FR-57": "Moselle",
+  "FR-58": "Nièvre",
+  "FR-59": "Nord",
+  "FR-60": "Oise",
+  "FR-61": "Orne",
+  "FR-62": "Pas-de-Calais",
+  "FR-63": "Puy-de-Dôme",
+  "FR-64": "Pyrénées-Atlantiques",
+  "FR-65": "Hautes-Pyrénées",
+  "FR-66": "Pyrénées-Orientales",
+  "FR-67": "Bas-Rhin",
+  "FR-68": "Haut-Rhin",
+  "FR-69": "Rhône",
+  "FR-70": "Haute-Saône",
+  "FR-71": "Saône-et-Loire",
+  "FR-72": "Sarthe",
+  "FR-73": "Savoie",
+  "FR-74": "Haute-Savoie",
+  "FR-75": "Paris",
+  "FR-76": "Seine-Maritime",
+  "FR-77": "Seine-et-Marne",
+  "FR-78": "Yvelines",
+  "FR-79": "Deux-Sèvres",
+  "FR-80": "Somme",
+  "FR-81": "Tarn",
+  "FR-82": "Tarn-et-Garonne",
+  "FR-83": "Var",
+  "FR-84": "Vaucluse",
+  "FR-85": "Vendée",
+  "FR-86": "Vienne",
+  "FR-87": "Haute-Vienne",
+  "FR-88": "Vosges",
+  "FR-89": "Yonne",
+  "FR-90": "Territoire de Belfort",
+  "FR-91": "Essonne",
+  "FR-92": "Hauts-de-Seine",
+  "FR-93": "Seine-Saint-Denis",
+  "FR-94": "Val-de-Marne",
+  "FR-95": "Val-d'Oise",
+  "FR-ARA": "Auvergne-Rhône-Alpes",
+  "FR-BFC": "Bourgogne-Franche-Comté",
+  "FR-BRE": "Bretagne",
+  "FR-CVL": "Centre-Val de Loire",
+  "FR-GES": "Grand Est",
+  "FR-HDF": "Hauts-de-France",
+  "FR-IDF": "Île-de-France",
+  "FR-NAQ": "Nouvelle-Aquitaine",
+  "FR-NOR": "Normandie",
+  "FR-OCC": "Occitanie",
+  "FR-PAC": "Provence-Alpes-Côte d'Azur",
+  "FR-PDL": "Pays de la Loire"
+ },
  "techniqueFamilies": {
   "bind": "Lier et émulsionner",
   "cook": "Cuire",

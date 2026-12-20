@@ -93,6 +93,26 @@ export const LabelPublicPage: Story = {
   args: { storage: demoStorage(), start: { screen: "label", id: "golden-pestle" } },
 };
 
+export const PlacePage: Story = {
+  name: "A department's explore page",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A place of a detailed country has its explore page (ADR 0016), at a hierarchical address — " +
+          "« /fr/explorer/france/hauts-de-france/nord »: the trail up to France, then its recipes. A region's page " +
+          "lists its departments that hold recipes, France's its regions.",
+      },
+    },
+  },
+  args: { storage: demoStorage(), start: { screen: "place", id: "FR-59" } },
+};
+
+export const RegionPage: Story = {
+  name: "A region's explore page",
+  args: { storage: demoStorage(), start: { screen: "place", id: "FR-HDF" } },
+};
+
 export const Preferences: Story = {
   name: "Preferences, without an account",
   args: { storage: demoStorage(), start: { screen: "preferences" } },

@@ -19,6 +19,7 @@ import {
   type Season,
   type Spirit,
 } from "./data";
+import { DETAILED_COUNTRIES, OVERSEAS } from "./subdivisions";
 import { interpolate, writeMinutes, type SearchContent, type SearchWords } from "./searchTexts";
 
 /* ===== The structure: the facets' values, the panels, the sorts ===== */
@@ -201,11 +202,13 @@ export function currentSeason(d = new Date(), hemisphere: "north" | "south" = "n
   return opposite[north];
 }
 
-/* ===== Places: zone › country › region ===== */
+/* ===== Places: zone › country › region (› department) ===== */
 
 /**
  * Keys of the « Pays et région » tree: `z:southeast-asia`, `k:VN`, `r:VN|hanoi` (the `regionId`), and `n:KR` for a country's
  * recipes that name no region — the box that keeps ticking every region from ticking the country.
+ * A detailed country (`DETAILED_COUNTRIES`) nests its subdivisions instead of its `regionId`s:
+ * `s:FR-HDF`, then `s:FR-59` — the terroir is never a node (ADR 0016).
  */
 export function placeHit(r: DemoRecipe, key: string): boolean {
   const body = key.slice(2);
@@ -215,7 +218,9 @@ export function placeHit(r: DemoRecipe, key: string): boolean {
     case "k":
       return r.countryCode === body;
     case "n":
-      return r.countryCode === body && !r.regionId;
+      return r.countryCode === body && (DETAILED_COUNTRIES[body] ? !r.subdivision : !r.regionId);
+    case "s":
+      return r.subdivisions?.some((s) => s.id === body) ?? false;
     default:
       return `${r.countryCode}|${r.regionId}` === body;
   }
@@ -235,8 +240,34 @@ export function placeLabel(
   if (key[0] === "z") return search.zones[body as WorldZone] ?? body;
   if (key[0] === "k") return countryName(body, recipes);
   if (key[0] === "n") return search.places.noRegion;
+  if (key[0] === "s") {
+    for (const r of recipes) {
+      const hit = r.subdivisions?.find((s) => s.id === body);
+      if (hit) return hit.name;
+    }
+    return body;
+  }
   const [cc, id] = body.split("|");
   return recipes.find((r) => r.countryCode === cc && r.regionId === id)?.region ?? id;
+}
+
+/**
+ * What a place's row writes beside its name: the country an overseas region belongs to
+ * (« Guadeloupe » — « France »), as the journal names it; nothing for any other place.
+ */
+export function placeNote(
+  key: string,
+  content: Pick<SearchContent, "search" | "recipes"> & {
+    countries?: Array<{ countryCode: string; country: string }>;
+  },
+): string | undefined {
+  const of = key[0] === "k" ? OVERSEAS[key.slice(2)] : undefined;
+  if (!of) return undefined;
+  return (
+    content.recipes.find((r) => r.countryCode === of)?.country ??
+    content.countries?.find((c) => c.countryCode === of)?.country ??
+    of
+  );
 }
 
 /** A place's name standing alone, out of the tree — as a tag. */
@@ -265,6 +296,8 @@ export function placeTree(content: Pick<SearchContent, "search" | "recipes">): T
       value: `z:${id}`,
       children: codes.map((cc) => {
         const mine = inside.filter((r) => r.countryCode === cc);
+        if (DETAILED_COUNTRIES[cc])
+          return { value: `k:${cc}`, children: subdivisionNodes(cc, mine, byName) };
         const named = new Map(mine.flatMap((r) => (r.regionId ? [[r.regionId, r.region!]] : [])));
         const regions = [...named.keys()].sort((a, b) => byName(named.get(a)!, named.get(b)!));
         const rest = regions.length > 0 && mine.some((r) => !r.regionId);
@@ -278,6 +311,38 @@ export function placeTree(content: Pick<SearchContent, "search" | "recipes">): T
       }),
     };
   }).filter((c) => c.children.length > 0);
+}
+
+/**
+ * A detailed country's branch: its regions, each with its departments, alphabetical in the reading
+ * language — those its recipes lie in —, and `n:CC` for its recipes that name none.
+ */
+function subdivisionNodes(
+  cc: string,
+  mine: DemoRecipe[],
+  byName: (a: string, b: string) => number,
+): TreeNode[] {
+  const named = new Map<string, string>();
+  const under = new Map<string, Set<string>>();
+  for (const r of mine) {
+    const [top, ...rest] = r.subdivisions ?? [];
+    if (!top) continue;
+    named.set(top.id, top.name);
+    const kids = under.get(top.id) ?? under.set(top.id, new Set()).get(top.id)!;
+    for (const s of rest) {
+      named.set(s.id, s.name);
+      kids.add(s.id);
+    }
+  }
+  const sorted = (ids: Iterable<string>) =>
+    [...ids].sort((a, b) => byName(named.get(a)!, named.get(b)!));
+  const nodes: TreeNode[] = sorted(under.keys()).map((id) => ({
+    value: `s:${id}`,
+    children: sorted(under.get(id)!).map((d) => ({ value: `s:${d}` })),
+  }));
+  return nodes.length > 0 && mine.some((r) => !r.subdivision)
+    ? [...nodes, { value: `n:${cc}` }]
+    : nodes;
 }
 
 /* ===== The facets, as the engine sees them ===== */

@@ -28,7 +28,10 @@ import { batchesOf, type DataStructures } from "./dataTexts";
 export type RecipeTextKey = "title" | "subtitle" | "country" | "region" | "time" | "sketch";
 
 /** A recipe card without its words: the same in every language. */
-export type RecipeStructure = Omit<DemoRecipe, RecipeTextKey | "tags" | "native" | "stamp"> & {
+export type RecipeStructure = Omit<
+  DemoRecipe,
+  RecipeTextKey | "tags" | "native" | "stamp" | "subdivisions"
+> & {
   tags: Array<Omit<DemoRecipe["tags"][number], "label">>;
 };
 
@@ -72,6 +75,18 @@ export interface DemoRecipe {
    * while `region` is only displayed. Set exactly when `region` is.
    */
   regionId?: string;
+  /**
+   * Where it lies in a detailed country (`DETAILED_COUNTRIES`, subdivisions.ts): its department, by
+   * ISO 3166-2 code (« FR-59 ») — the region above it follows. What the search's tree, the map's
+   * rungs and the explore pages key on; a test checks its pin lies inside it. The terroir
+   * (`region`) stays the recipe's place.
+   */
+  subdivision?: string;
+  /**
+   * That department and its region, top rung first, named in the reader's language — dressed from
+   * `subdivision`, never written by hand
+   */
+  subdivisions?: Array<{ id: string; name: string }>;
   ink: StampInk;
   stampShape: StampShape;
   time: string;
@@ -789,6 +804,7 @@ export const recipeStructures: RecipeStructure[] = [
     slugs: { fr: "flamiche-au-maroilles", en: "flamiche-au-maroilles" },
     countryCode: "FR",
     regionId: "avesnois",
+    subdivision: "FR-59",
     ink: "rust",
     stampShape: "postage",
     tags: [{ ink: "green", sign: "diet:vegetarian" }, { sign: "occasion:comfort" }],
@@ -2141,6 +2157,10 @@ export interface DemoPlace {
   ink?: MapInk;
   /** Featured recipe: the memo clip holds its vignette on the map */
   photo?: boolean;
+  /** Its recipe's department and region, named — dressed from the card's `subdivision` */
+  subdivisions?: Array<{ id: string; name: string }>;
+  /** Its terroir, when its region is an area (`TERROIRS`) — dressed, never written here */
+  terroir?: ReadonlyArray<readonly [number, number]>;
 }
 
 /**
@@ -2148,7 +2168,10 @@ export interface DemoPlace {
  * region's id, its ink. The label, the country and the region are each language's
  * (`content/<lang>/places.ts`).
  */
-export type PlaceStructure = Omit<DemoPlace, "native" | "label" | "country" | "region">;
+export type PlaceStructure = Omit<
+  DemoPlace,
+  "native" | "label" | "country" | "region" | "subdivisions" | "terroir"
+>;
 
 export const placeStructures: PlaceStructure[] = [
   {
@@ -2372,12 +2395,16 @@ export const countryZone: Record<string, WorldZone> = {
   US: "north-america",
   MX: "central-america",
   PR: "caribbean",
+  // France's overseas regions, each in its own zone, a country's rung of its own (ADR 0016)
+  GP: "caribbean",
+  MQ: "caribbean",
+  GF: "south-america",
+  RE: "africa",
+  YT: "africa",
   TT: "caribbean",
   CU: "caribbean",
   HT: "caribbean",
   JM: "caribbean",
-  GP: "caribbean",
-  MQ: "caribbean",
   PE: "south-america",
   AR: "south-america",
   BR: "south-america",

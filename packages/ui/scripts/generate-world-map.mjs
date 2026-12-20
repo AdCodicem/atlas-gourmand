@@ -247,31 +247,118 @@ for (const f of JSON.parse(readFileSync(nePath, "utf8")).features) {
   }
 }
 
+/* ── Overseas regions, places of their own ──────────────────────────────
+   France's five overseas regions (DROM) are a country's rung on the
+   journal's map — a recipe from Guadeloupe is pinned, framed and filed under
+   the Caribbean, never grouped with Paris (ADR 0016). Natural Earth draws
+   them inside France's multipolygon: each landmass whose first point falls
+   in one of these boxes (degrees: west, south, east, north) becomes an entry
+   of its own, keyed by its ISO 3166-1 code, and France keeps the rest —
+   Europe alone, Corsica included. */
+const OVERSEAS = {
+  FR: [
+    {
+      iso: "GP",
+      name: "Guadeloupe",
+      fr: "Guadeloupe",
+      continent: "North America",
+      box: [-62, 15.7, -60.8, 16.7],
+      label: [-61.55, 16.2],
+    },
+    {
+      iso: "MQ",
+      name: "Martinique",
+      fr: "Martinique",
+      continent: "North America",
+      box: [-61.4, 14.3, -60.7, 15],
+      label: [-61.0, 14.65],
+    },
+    {
+      iso: "GF",
+      name: "French Guiana",
+      fr: "Guyane",
+      continent: "South America",
+      box: [-55, 1.9, -51.2, 6],
+      label: [-53.1, 4.0],
+    },
+    {
+      iso: "RE",
+      name: "Réunion",
+      fr: "La Réunion",
+      continent: "Africa",
+      box: [55, -21.6, 56, -20.7],
+      label: [55.5, -21.1],
+    },
+    {
+      iso: "YT",
+      name: "Mayotte",
+      fr: "Mayotte",
+      continent: "Africa",
+      box: [44.8, -13.2, 45.5, -12.5],
+      label: [45.13, -12.82],
+    },
+  ],
+};
+
+/** The first point of a polygon's outer ring, in degrees. */
+function firstPoint(poly) {
+  const i = poly[0][0];
+  return (i < 0 ? arcsLL[~i] : arcsLL[i])[i < 0 ? arcsLL[~i].length - 1 : 0];
+}
+
+/** A country's polygons, its overseas regions split off into entries of their own. */
+function splitOverseas(p, polys) {
+  const parts = OVERSEAS[p.ISO_A2_EH] ?? OVERSEAS[p.ISO_A2];
+  if (!parts) return [{ p, polys }];
+  const out = parts.map((o) => ({
+    p: {
+      NAME: o.name,
+      NAME_FR: o.fr,
+      ISO_A2_EH: o.iso,
+      ISO_A2: o.iso,
+      CONTINENT: o.continent,
+      LABEL_X: o.label[0],
+      LABEL_Y: o.label[1],
+    },
+    polys: [],
+  }));
+  const home = { p, polys: [] };
+  for (const poly of polys) {
+    const [lon, lat] = firstPoint(poly);
+    const i = parts.findIndex(
+      ({ box: [w, s, e, n] }) => lon >= w && lon <= e && lat >= s && lat <= n,
+    );
+    (i < 0 ? home : out[i]).polys.push(poly);
+  }
+  return [home, ...out.filter((o) => o.polys.length)];
+}
+
 /* ── Pass 1: tolerance of each country, then of each arc ───────────────── */
 const selected = [];
 for (const g of topo.objects.countries.geometries) {
-  const p = byName.get(g.properties?.name) ?? byIso.get(String(Number(g.id)));
-  const continent = p && CONTINENTS[p.CONTINENT];
-  if (!continent) continue; // Antarctica, "Seven seas", unjoined countries
-  const polys = polysOf(g);
-  if (!polys.length) continue;
+  const joined = byName.get(g.properties?.name) ?? byIso.get(String(Number(g.id)));
+  if (!joined || !CONTINENTS[joined.CONTINENT]) continue; // Antarctica, "Seven seas", unjoined countries
+  for (const { p, polys } of splitOverseas(joined, polysOf(g))) {
+    const continent = CONTINENTS[p.CONTINENT];
+    if (!polys.length) continue;
 
-  // The tolerance is set by the largest landmass — the one with the largest
-  // *area*, not the widest extent: once Russia is cut at the antimeridian, it
-  // is the Eurasian block that must set it, not the piece of Chukotka left
-  // wide at the other end of the map.
-  let main = 0;
-  let widest = 0;
-  for (const poly of polys) {
-    for (const r of worldRings(poly[0], arcsLL)) {
-      const a = ringArea(r);
-      if (a > widest) {
-        widest = a;
-        main = diagOf(bboxOf(r));
+    // The tolerance is set by the largest landmass — the one with the largest
+    // *area*, not the widest extent: once Russia is cut at the antimeridian, it
+    // is the Eurasian block that must set it, not the piece of Chukotka left
+    // wide at the other end of the map.
+    let main = 0;
+    let widest = 0;
+    for (const poly of polys) {
+      for (const r of worldRings(poly[0], arcsLL)) {
+        const a = ringArea(r);
+        if (a > widest) {
+          widest = a;
+          main = diagOf(bboxOf(r));
+        }
       }
     }
+    selected.push({ p, continent, polys, tol: Math.max(main * TOL, 0.002) });
   }
-  selected.push({ p, continent, polys, tol: Math.max(main * TOL, 0.002) });
 }
 
 const arcTol = new Float64Array(arcsLL.length).fill(Infinity);

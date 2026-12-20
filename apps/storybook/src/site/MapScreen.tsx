@@ -26,6 +26,8 @@ function atLevel(view: AtlasView, places: DemoPlace[]) {
     if (view.level === "continent") return geo?.c === view.continent;
     if (p.countryCode.toLowerCase() !== view.countryCode?.toLowerCase()) return false;
     if (view.level === "country") return true;
+    if (view.level === "subdivision")
+      return p.subdivisions?.some((x) => x.id === view.subdivision) ?? false;
     return view.regionId !== undefined ? p.regionId === view.regionId : p.region === view.region;
   });
 }
@@ -56,7 +58,13 @@ export function MapScreen({
         view={view}
         onViewChange={(next) => {
           setView(next);
-          if (next.level === "region") onRegion?.();
+          // A detailed country's last rung, its department, is the map down to a region.
+          if (
+            next.level === "region" ||
+            (next.level === "subdivision" &&
+              places.some((p) => p.subdivisions?.at(-1)?.id === next.subdivision))
+          )
+            onRegion?.();
           setPicked(undefined);
         }}
         selected={picked}
