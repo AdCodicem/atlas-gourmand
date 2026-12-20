@@ -23,7 +23,6 @@ import {
   type Ingredient,
   type ImageSource,
   type IngredientChoice,
-  type PeekSheet,
   type CountrySubdivisions,
   type WorldCountry,
   grammarOf,
@@ -40,11 +39,12 @@ import { Icon } from "../icons";
 import { useHrefOf } from "../frame/Header";
 import { optionSign, tagSign } from "../signs/facetIcons";
 import { adaptRecipe } from "../content/adapt";
-import { plain, type OvenWords } from "../content/marks";
+import type { OvenWords } from "../content/marks";
 import type { CookedStamp } from "../journal";
 import type { RecipeData } from "../slices/recipe";
 import { recipeTrail, type TrailStep } from "../slices/trail";
 import { fillSlots, writtenList } from "./lists";
+import { linkedWords, usePeekOf, type PeekWarning } from "./peeks";
 import { StepText } from "./StepText";
 import shared from "./page.module.css";
 import s from "./recipe.module.css";
@@ -74,14 +74,6 @@ function keyOf(c: IngredientChoice, servings: number) {
   return JSON.stringify([on(c.picks), on(c.off), on(c.groupsOff), servings]);
 }
 
-/** The previews a page's words open — the mockup's; the site has none yet. */
-export interface RecipePeeks {
-  /** The preview of whatever has a page under this key (a foodstuff, a utensil, a gesture) */
-  peekOf: (ref: string) => PeekSheet | undefined;
-  /** A text of the content with its marks turned into previews, its oven written for the reader */
-  linked: (text: string) => ReactNode;
-}
-
 /**
  * A recipe's page: its tags, its title, its family, the dish's sketch, the travel journal (the
  * story, the waypoint), the backpack (servings, ingredients, utensils), the steps, the stamp the
@@ -105,9 +97,9 @@ export interface RecipeProps {
   /** The servings — kept by the app when given with `onServings`, the page's first count otherwise */
   servings?: number;
   onServings?: (servings: number) => void;
-  /** The previews: without them, the marks read as their plain words */
-  peeks?: RecipePeeks;
-  /** How the oven temperatures read where nothing previews — the journal's own when absent */
+  /** What the reader's profile adds to a preview's card (one of their allergens) */
+  peekWarning?: PeekWarning;
+  /** How the oven temperatures read — the journal's own when absent */
   ovenWords?: OvenWords;
   /** The map's page: the waypoint leads there */
   mapHref?: string;
@@ -145,7 +137,7 @@ export function Recipe({
   onChoice,
   servings: givenServings,
   onServings,
-  peeks,
+  peekWarning,
   ovenWords,
   mapHref,
   outlines,
@@ -183,8 +175,10 @@ export function Recipe({
 
   const adapted = adaptRecipe(page, choice, pantry);
   const { picked } = adapted;
+  // The previews the page carries: a mark, a line, a utensil or a gesture without one reads plain.
+  const peekOf = usePeekOf(data.peeks, lang, peekWarning);
   /** A text with its marks read: previews where there are some, plain words otherwise. */
-  const linked = (text: string): ReactNode => (peeks ? peeks.linked(text) : plain(text, ovenWords));
+  const linked = (text: string): ReactNode => linkedWords(text, peekOf, ovenWords);
 
   // The preparations still in the selection: made at home, poured as a batch by the basket.
   const made = data.preparations.filter((pr) => picked.some((i) => i.ref === pr.ref));
@@ -392,13 +386,10 @@ export function Recipe({
               choice={choice}
               onChoiceChange={setChoice}
               optionIcon={optionSign}
-              foodstuffLink={
-                peeks &&
-                ((ref) => {
-                  const peek = peeks.peekOf(ref);
-                  return peek && { peek };
-                })
-              }
+              foodstuffLink={(ref) => {
+                const peek = peekOf(ref);
+                return peek && { peek };
+              }}
             />
             {onAddToBasket && (
               <div className={s.asideCta}>
@@ -427,7 +418,7 @@ export function Recipe({
                 <div className={s.asideLabel}>{t("kit.equipment")}</div>
                 <ul className={shared.equipment}>
                   {adapted.equipment.map((e, i) => {
-                    const peek = e.ref ? peeks?.peekOf(e.ref) : undefined;
+                    const peek = e.ref ? peekOf(e.ref) : undefined;
                     return (
                       <li key={e.ref ?? i}>
                         {peek ? <Peek {...peek}>{e.name}</Peek> : e.name}
@@ -461,7 +452,7 @@ export function Recipe({
               <p className={s.asideLabel}>{t("steps.techniques")}</p>
               <ul className={s.recipeGestureList}>
                 {adapted.techniques.map(({ id }) => {
-                  const peek = peeks?.peekOf(id);
+                  const peek = peekOf(id);
                   const name = peek?.name ?? data.techniques[id];
                   return (
                     name && <li key={id}>{peek ? <Peek {...peek}>{peek.name}</Peek> : name}</li>

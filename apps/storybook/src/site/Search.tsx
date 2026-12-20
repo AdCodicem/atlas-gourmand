@@ -62,7 +62,8 @@ import {
   type SortId,
 } from "@atlas-gourmand/site/content";
 import { useContent, useDishSketch } from "./content";
-import { EncyclopediaEntry } from "./Encyclopedia";
+import { EncyclopediaEntry } from "@atlas-gourmand/site/encyclopedia";
+import encyclopedia from "@atlas-gourmand/site/encyclopedia.module.css";
 import { SiteLink, useHref } from "./routes";
 import { searchLists, suggestionGroups, useSearchFacets } from "./searchSuggest";
 import { useFavoriteProps } from "./journalContext";
@@ -637,7 +638,7 @@ export function Search({
               <h2 className={shared.blockTitle} id="search-encyclopedia">
                 {t("encyclopedia.title")}
               </h2>
-              <div className={s.encyclopediaGrid}>
+              <div className={encyclopedia.encyclopediaGrid}>
                 {ingredientHits.map((i) => (
                   <EncyclopediaEntry
                     key={i.ref}

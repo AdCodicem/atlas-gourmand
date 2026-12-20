@@ -95,7 +95,8 @@ export function AddressBook({
             <li key={o.id} className={styles.entry}>
               <div className={styles.main}>
                 <p className={styles.partner}>
-                  {o.partner}
+                  {/* A shop's name: never translated. */}
+                  <span translate="no">{o.partner}</span>
                   {sponsored && <span className={styles.paid}>{t("addressBook.partner")}</span>}
                 </p>
                 <p className={styles.product}>{o.product}</p>

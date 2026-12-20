@@ -1,4 +1,5 @@
 import type { Route } from "../paths";
+import type { EncyclopediaIndexData, SheetData } from "./encyclopedia";
 import type { RecipeData } from "./recipe";
 
 /** A step of a page's trail: where it leads — the page itself has none —, in the page's language. */
@@ -18,5 +19,33 @@ export function recipeTrail(data: RecipeData, between: readonly TrailStep[] = []
     { label: data.home, route: { screen: "home" } },
     ...between,
     { label: data.card.title, lang: data.card.lang },
+  ];
+}
+
+/**
+ * A sheet's trail: home, the encyclopedia — at its first tab's address, the encyclopedia itself
+ * being no page —, the sheet's tab, the sheet.
+ */
+export function sheetTrail(data: SheetData): TrailStep[] {
+  return [
+    { label: data.home, route: { screen: "home" } },
+    {
+      label: data.encyclopedia,
+      route: { screen: "encyclopedia", view: { tab: "ingredients" } },
+    },
+    { label: data.tabName, route: { screen: "encyclopedia", view: { tab: data.tab } } },
+    { label: data.sheet.name, lang: "lang" in data.sheet ? data.sheet.lang : undefined },
+  ];
+}
+
+/** A tab's trail, as its structured data say it: home, the encyclopedia, the tab. */
+export function indexTrail(data: EncyclopediaIndexData): TrailStep[] {
+  return [
+    { label: data.home, route: { screen: "home" } },
+    {
+      label: data.encyclopedia,
+      route: { screen: "encyclopedia", view: { tab: "ingredients" } },
+    },
+    { label: data.tabName },
   ];
 }

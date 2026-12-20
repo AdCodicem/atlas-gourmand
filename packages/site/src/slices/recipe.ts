@@ -7,6 +7,7 @@ import { dishSketch, dishSketchFile, type DishSketch } from "../content/dishSket
 import type { RecipePage } from "../content/recipePages";
 import { dietLabel, valueLabel } from "../content/searchModel";
 import { terroirOf } from "../content/subdivisions";
+import { citedIn, peeksOf, type PeekData } from "./peeks";
 import { catalogIn } from "./words";
 
 /*
@@ -20,6 +21,15 @@ import { catalogIn } from "./words";
 export interface SliceOptions {
   /** Whether a recipe is published: a family, a list, a link only names the published ones */
   published?: (id: string) => boolean;
+}
+
+/** What a recipe's page is built with: the published recipes, and whether it previews. */
+export interface RecipeSliceOptions extends SliceOptions {
+  /**
+   * Whether the page carries the previews of what it cites — on by default; off, `peeks` is empty
+   * and every mark reads as its plain words
+   */
+  previews?: boolean;
 }
 
 /** What a page shows of a recipe's card — its words in the page's language. */
@@ -151,6 +161,12 @@ export interface RecipeData extends CookData {
    * waypoint — none for a town
    */
   terroir?: ReadonlyArray<readonly [number, number]>;
+  /**
+   * The previews of what the page cites — its lines and their alternatives, its utensils, its
+   * gestures, the marks of its steps and tips —, by key: only what has a page (a sheet, a
+   * published preparation)
+   */
+  peeks: Record<string, PeekData>;
 }
 
 /** Every ref a page's ingredient lines and their alternatives cite. */
@@ -160,6 +176,19 @@ function refsOf(page: RecipePage): Set<string> {
       g.items.flatMap((it) => [it.ref, ...(it.alternatives ?? []).map((a) => a.ref)]),
     ),
   );
+}
+
+/**
+ * Every key a recipe's page cites: its lines and their alternatives, its utensils, the gestures of
+ * « Les gestes », and the marks of its texts (steps, tips).
+ */
+export function citedBy(page: RecipePage): Set<string> {
+  return new Set([
+    ...refsOf(page),
+    ...page.equipment.flatMap((e) => (e.ref ? [e.ref] : [])),
+    ...page.techniques.map((t) => t.id),
+    ...citedIn(page),
+  ]);
 }
 
 /** The gestures a page asks for and those its cuts are made with. */
@@ -175,7 +204,14 @@ function gesturesOf(page: RecipePage): Set<string> {
  * What the cooking mode reads of a recipe, in a locale — the recipe must have a page.
  */
 export function cookData(id: string, locale: Locale): CookData {
-  const { locale: at, lang, card, page, pantry, techniques } = recipeData(id, locale);
+  const {
+    locale: at,
+    lang,
+    card,
+    page,
+    pantry,
+    techniques,
+  } = recipeData(id, locale, { previews: false });
   const { baseServings, ingredients, steps, equipment, prepCuts } = page;
   return {
     locale: at,
@@ -199,7 +235,11 @@ export function cookData(id: string, locale: Locale): CookData {
  * What a recipe's page reads, in a locale — the recipe must have a page. `published` keeps its
  * family to the recipes that have a page on the site.
  */
-export function recipeData(id: string, locale: Locale, options: SliceOptions = {}): RecipeData {
+export function recipeData(
+  id: string,
+  locale: Locale,
+  options: RecipeSliceOptions = {},
+): RecipeData {
   const content = contentOf(locale);
   const { lang } = content;
   const published = options.published ?? (() => true);
@@ -275,5 +315,6 @@ export function recipeData(id: string, locale: Locale, options: SliceOptions = {
     category: courses.length > 0 ? valueLabel("course", courses[0], content) : undefined,
     home: catalogIn(recipeCatalogs, content.locale).trail.home,
     ...(terroir && { terroir }),
+    peeks: options.previews === false ? {} : peeksOf(citedBy(page), locale, { published }),
   };
 }

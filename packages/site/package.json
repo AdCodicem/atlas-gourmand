@@ -1,7 +1,7 @@
 {
   "name": "@atlas-gourmand/site",
   "private": true,
-  "description": "Atlas Gourmand's site code shared by the real site and the Storybook mockup: the frame, the addresses, the site's words, the content and its pages' slices, the home page, the recipe page and the cooking mode.",
+  "description": "Atlas Gourmand's site code shared by the real site and the Storybook mockup: the frame, the addresses, the site's words, the content and its pages' slices, the home page, the recipe page, the cooking mode and the encyclopedia.",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -11,6 +11,8 @@
     "./home": "./src/screens/Home.tsx",
     "./recipe": "./src/screens/Recipe.tsx",
     "./cook": "./src/screens/CookingMode.tsx",
+    "./encyclopedia": "./src/screens/Encyclopedia.tsx",
+    "./encyclopedia.module.css": "./src/screens/encyclopedia.module.css",
     "./page.module.css": "./src/screens/page.module.css",
     "./assets/*": "./src/assets/*"
   },

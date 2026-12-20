@@ -6,13 +6,15 @@ import frRecipe from "./locales/fr/recipe.json";
 import enRecipe from "./locales/en/recipe.json";
 import frCook from "./locales/fr/cook.json";
 import enCook from "./locales/en/cook.json";
+import frEncyclopedia from "./locales/fr/encyclopedia.json";
+import enEncyclopedia from "./locales/en/encyclopedia.json";
 import type { Lang } from "./paths";
 import type { SiteCatalog } from "./i18n";
 
 /*
  * The site's words: the `site` namespace — what every page shares: the header, the footer, the
  * titles, the previews — and one namespace per screen this package draws (`home`, `recipe`,
- * `cook`). French is the reference and types every key; English must say all of it.
+ * `cook`, `encyclopedia`). French is the reference and types every key; English must say all of it.
  *
  * An entry of its own, apart from the components: whoever renders the pages decides how the words
  * travel. The mockup bundles them; the real site reads them at build time and hands each page
@@ -43,6 +45,13 @@ export type CookCatalog = typeof frCook;
 export const cookCatalogs: Readonly<Record<Lang, CookCatalog>> = {
   fr: frCook,
   en: enCook satisfies CookCatalog,
+};
+
+/** The encyclopedia's namespace, `encyclopedia`: its index and its sheets. */
+export type EncyclopediaCatalog = typeof frEncyclopedia;
+export const encyclopediaCatalogs: Readonly<Record<Lang, EncyclopediaCatalog>> = {
+  fr: frEncyclopedia,
+  en: enEncyclopedia satisfies EncyclopediaCatalog,
 };
 
 export type { SiteCatalog };
