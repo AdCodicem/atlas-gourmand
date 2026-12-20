@@ -468,8 +468,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     taste: "Salty, deep, very umami, with a strong smell that mellows in cooking.",
     uses: "It salts the phở broth at the end of cooking and makes the sauce for bún chả. In Thailand, it’s pounded into som tam.",
     substitute: "Light soy sauce, for a fish-free version. The taste changes, the saltiness stays.",
-    season:
-      "All year round: it keeps.",
+    season: "All year round: it keeps.",
     choose:
       "Check the nitrogen rating on the label: the higher it is, the richer the nước mắm; 30 °N and up marks the top of the range. Nước mắm nhĩ, the first draw, is the finest.",
     keep: "Tightly capped, away from light and heat. It darkens as it ages.",

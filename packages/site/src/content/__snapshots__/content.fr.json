@@ -336,7 +336,7 @@
    ],
    "nature": "plant",
    "note": {
-    "text": "Au Viêt Nam, on l'appelle ngò gai, « la coriandre épineuse », pour les dents de ses feuilles ; à Porto Rico, recao. Froisser une feuille avant de l'acheter : l'odeur dit sa fraîcheur, et c'est la coriandre, en plus fort.",
+    "text": "Ngò gai veut dire « la coriandre à épines », pour les dents qui bordent ses feuilles. À Porto Rico, son nom, recao, a donné le sien au recaíto, la pâte d'herbes qu'elle parfume.",
     "title": "Son nom"
    },
    "of": "de la coriandre longue",
@@ -466,7 +466,7 @@
     "family": "Lamiaceae",
     "habit": "Herbe tropicale à tige carrée et violacée, cultivée en annuelle sous nos climats. Petites feuilles étroites et brillantes, fleurs rose-mauve en épis.",
     "part": "Feuilles et sommités fraîches.",
-    "species": "Ocimum basilicum var. thyrsiflora"
+    "species": "Ocimum basilicum var. thyrsiflorum"
    },
    "buy": {
     "defaultQty": 1,
@@ -540,7 +540,7 @@
    ],
    "nature": "plant",
    "note": {
-    "text": "Dans le Sud du Viêt Nam, le húng quế arrive en bouquet entier sur l'assiette d'herbes du phở, et chacun l'effeuille dans son bol. Son goût anisé tient surtout à l'estragole, la molécule de l'estragon. L'effeuiller au-dessus du bol, pas avant : froissé, il noircit vite.",
+    "text": "Dans le Sud du Viêt Nam, le húng quế arrive en bouquet entier sur l'assiette d'herbes du phở, et chacun l'effeuille dans son bol. Son goût anisé tient surtout à l'estragole, la molécule de l'estragon.",
     "title": "À table"
    },
    "of": "du basilic thaï",
@@ -687,7 +687,7 @@
    },
    "familyLabel": "Apiacées",
    "frame": "fit",
-   "keep": "Tiges dans un verre d'eau, sous un sac, au réfrigérateur : deux à trois semaines. Séchée ou congelée, elle perd son parfum.",
+   "keep": "Tiges dans un verre d'eau, sous un sac, au réfrigérateur : jusqu'à deux semaines. Séchée ou congelée, elle perd son parfum.",
    "lede": "La coriandre. Au Viêt Nam, elle tombe hachée sur le bol de phở avec la ciboule, au Nord comme au Sud.",
    "name": "Coriandre",
    "names": [
@@ -719,7 +719,7 @@
    ],
    "nature": "plant",
    "note": {
-    "text": "À Hanoï, la coriandre, rau mùi, garnit le phở d'office. Pour un bol sans coriandre, le dire à la commande : « không rau mùi ». Certains lui trouvent un goût de savon : une étude de 2012 en relie une part à une variante génétique d'un récepteur olfactif, OR6A2.",
+    "text": "À Hanoï, la coriandre, rau mùi, garnit le phở d'office : un bol sans coriandre se commande « không rau mùi ».",
     "title": "Au comptoir"
    },
    "of": "de la coriandre",
@@ -771,7 +771,7 @@
     "fr": "coriandre"
    },
    "substitute": "Le [[culantro|ngò gai]], plus puissant : diviser la dose par deux.",
-   "taste": "Verte et citronnée. Certains lui trouvent un goût de savon : c'est génétique, affaire d'un récepteur sensible aux aldéhydes.",
+   "taste": "Verte et citronnée. Certains lui trouvent un goût de savon : une étude de 2012 en relie une part à une variante d'un récepteur olfactif, OR6A2, sensible aux aldéhydes.",
    "uses": "Toujours crue, ajoutée au dernier moment : la chaleur l'éteint. Au Pérou, où on l'appelle culantro, elle parfume le ceviche."
   },
   {
@@ -977,8 +977,8 @@
    ],
    "nature": "plant",
    "note": {
-    "text": "Dans les échoppes de phở de Hanoï, une soucoupe de blancs de ciboule à peine ébouillantés accompagne souvent le bol, à croquer entre deux gorgées de bouillon. À essayer : c'est doux, presque sucré.",
-    "title": "Au comptoir"
+    "text": "Fistulosum, en latin, veut dire « en forme de tuyau » : ses feuilles et ses hampes sont creuses. Dans le Nord du Viêt Nam, on dit plutôt hành hoa que hành lá.",
+    "title": "Son nom"
    },
    "of": "de la ciboule",
    "peek": {
@@ -988,7 +988,7 @@
    "recipes": [
     {
      "id": "pho-bo",
-     "role": "Émincée sur le bol, les blancs servis blanchis à part."
+     "role": "Émincée sur le bol, au dernier moment."
     },
     {
      "id": "laab-moo",
@@ -1026,7 +1026,7 @@
    },
    "substitute": "La cébette, ou le vert des oignons nouveaux.",
    "taste": "Un oignon doux et vert. Le blanc pique un peu, le vert est plus herbacé.",
-   "uses": "Émincée crue sur le phở. À Hanoï, on sert aussi les blancs entiers à part, juste blanchis."
+   "uses": "Émincée crue sur le phở, en rondelles dans le laab. Le blanc, plus piquant, se fait aussi revenir comme un oignon."
   },
   {
    "areas": [
@@ -1081,7 +1081,7 @@
    "botany": {
     "authority": "Hook.f.",
     "family": "Schisandraceae",
-    "habit": "Arbre toujours vert, de 2 à 6 m au Viêt Nam. Son fruit est une étoile de six à huit branches, chacune portant une graine.",
+    "habit": "Arbre toujours vert, de 8 à 15 m. Son fruit est une étoile de six à huit branches, le plus souvent huit, chacune portant une graine.",
     "part": "Fruit cueilli avant maturité, séché jusqu'à virer au brun-rouge.",
     "species": "Illicium verum"
    },
@@ -1160,7 +1160,7 @@
    ],
    "nature": "plant",
    "note": {
-    "text": "Lạng Sơn, à la frontière chinoise, est la grande province de la badiane du Viêt Nam. Une étoile compte d'ordinaire huit branches, et les plus régulières sont les plus recherchées. Les compter : ça ne prend qu'un instant.",
+    "text": "Lạng Sơn, à la frontière chinoise, porte environ 70 % des forêts de badiane du Viêt Nam, et sa badiane y est protégée par une indication géographique.",
     "title": "Huit branches"
    },
    "of": "de l'anis étoilé",
@@ -1171,21 +1171,21 @@
    "recipes": [
     {
      "id": "pho-bo",
-     "role": "Grillée à sec, elle infuse le bouillon pendant toute la cuisson."
+     "role": "Ajoutée au bouillon pour sa dernière demi-heure."
     }
    ],
    "record": {
     "number": "031"
    },
    "ref": "star-anise",
-   "season": "Deux récoltes au Viêt Nam, en juillet-août et en novembre-décembre. Séchée, on la trouve toute l'année.",
+   "season": "Deux récoltes au Viêt Nam : la grande, de juillet à octobre ; la petite, le hồi tứ quý, de janvier à mars. Séchée, on la trouve toute l'année.",
    "slugs": {
     "en": "star-anise",
     "fr": "anis-etoile"
    },
    "substitute": "Des graines d'anis vert ou de fenouil, plus discrètes, enfermées dans une mousseline.",
    "taste": "Anisé, chaud et doux, plus puissant que l'anis vert. Les deux doivent leur goût à la même molécule, l'anéthol.",
-   "uses": "Grillée à sec puis infusée dans le bouillon du phở. Elle entre aussi dans le cinq-épices chinois."
+   "uses": "Infusée dans le bouillon du phở, souvent grillée à sec avant. Elle entre aussi dans le cinq-épices chinois."
   },
   {
    "areas": [
@@ -1376,7 +1376,7 @@
    ],
    "nature": "plant",
    "note": {
-    "text": "Le district de Văn Yên, dans la province de Yên Bái, est l'un des grands bassins de la cannelle du Viêt Nam : les fagots d'écorce y sèchent au bord des routes. Sucrée d'abord, elle brûle ensuite : un seul bâton suffit pour une marmite.",
+    "text": "Le district de Văn Yên, dans la province de Yên Bái, est l'un des grands bassins de la cannelle du Viêt Nam : les fagots d'écorce y sèchent au bord des routes. Depuis 2010, le quế Văn Yên est une indication géographique.",
     "title": "Văn Yên"
    },
    "of": "de la cannelle de Chine",
@@ -1504,8 +1504,8 @@
     },
     {
      "lang": "vi",
-     "name": "tò ho",
-     "where": "Lào Cai"
+     "name": "đò ho",
+     "where": "Nord du Viêt Nam"
     },
     {
      "gloss": "« fruit d'herbe »",
@@ -1521,7 +1521,7 @@
    ],
    "nature": "plant",
    "note": {
-    "text": "Dans les montagnes de Lào Cai, autour de Sa Pa, le thảo quả pousse sous la forêt et sèche au-dessus d'un feu de bois : de là vient son odeur de fumée. Le faire griller une minute avant de le casser : l'odeur double.",
+    "text": "Dans les montagnes de Lào Cai, autour de Sa Pa, le thảo quả pousse sous la forêt et sèche au-dessus d'un feu de bois : de là vient son odeur de fumée.",
     "title": "L'odeur du feu"
    },
    "of": "de la cardamome noire",
@@ -1532,21 +1532,21 @@
    "recipes": [
     {
      "id": "pho-bo",
-     "role": "Fendue et grillée, elle donne au bouillon sa note fumée."
+     "role": "Écrasée, elle donne au bouillon de Hanoï sa note fumée."
     }
    ],
    "record": {
     "number": "033"
    },
    "ref": "black-cardamom",
-   "season": "Récoltée d'août à octobre et séchée au feu sur place. Sèche, on la trouve toute l'année.",
+   "season": "Récoltée à l'automne et séchée au feu sur place. Sèche, on la trouve toute l'année.",
    "slugs": {
     "en": "black-cardamom",
     "fr": "cardamome-noire"
    },
    "substitute": "La cardamome noire de l'Inde, Amomum subulatum, plus petite et fumée elle aussi.",
    "taste": "Fumé, résineux, avec une fraîcheur presque mentholée. Rien à voir avec la cardamome verte.",
-   "uses": "Fendue, grillée à sec, puis plongée dans le bouillon du phở avec [[star-anise|la badiane]] et [[cinnamon-stick|la cannelle]]."
+   "uses": "Écrasée, parfois grillée à sec avant, puis plongée dans le bouillon du phở avec [[star-anise|la badiane]] et [[cinnamon-stick|la cannelle]]."
   },
   {
    "areas": [
@@ -1657,7 +1657,7 @@
     "where": "Épiceries asiatiques. Chercher l'appellation Phú Quốc, protégée dans l'Union européenne depuis 2012, et le degré d'azote sur l'étiquette."
    },
    "category": "condiment",
-   "choose": "Regarder le degré d'azote sur l'étiquette : à partir de 30 °N, c'est la qualité supérieure. Le nước mắm nhĩ, le premier jus, est le plus fin.",
+   "choose": "Regarder le degré d'azote sur l'étiquette : plus il est haut, plus le nước mắm est riche ; 30 °N et plus annoncent un haut de gamme. Le nước mắm nhĩ, le premier jus, est le plus fin.",
    "drawing": {
     "alt": "Planche de naturaliste montrant deux anchois découpés et collés sur papier ancien : en haut une gravure coloriée avec sa notice imprimée « L'anchois ordinaire… De la Méditerranée », en bas un second anchois annoté à la plume ; en pied, la mention manuscrite « Engraulis encrasicholus L. (Europa in littoribus) ».",
     "credit": "Cuvier, Le Règne animal, Poissons pl. 104 — Iconographia Zoologica, Université d'Amsterdam (domaine public)",
@@ -1666,11 +1666,11 @@
    "frame": "fit",
    "keep": "Bouchon bien fermé, à l'abri de la lumière et de la chaleur. Il fonce en vieillissant.",
    "lede": "La sauce de poisson. Des anchois et du sel, rien d'autre, et un an de patience dans des cuves de bois.",
-   "making": "Des anchois frais, les cá cơm, sont mêlés à du sel, environ trois parts de poisson pour une de sel. À Phú Quốc, ils fermentent douze à dix-huit mois dans de grandes cuves de bois cerclées de rotin, puis on soutire le jus.",
+   "making": "Des anchois frais, les cá cơm, sont mêlés à du sel, environ trois parts de poisson pour une de sel. À Phú Quốc, ils fermentent douze à quinze mois dans de grandes cuves de bois cerclées de rotin, puis on soutire le jus.",
    "name": "Nuoc-mâm",
    "names": [
     {
-     "gloss": "« eau de poisson »",
+     "gloss": "« eau de poisson fermenté »",
      "lang": "vi",
      "name": "nước mắm",
      "where": "Viêt Nam"
@@ -1693,7 +1693,7 @@
    ],
    "nature": "fermented",
    "note": {
-    "text": "Sur l'île de Phú Quốc, le nước mắm fermente dans de grandes cuves de bois, abritées dans les nhà thùng ; depuis 2012, son nom est une appellation d'origine protégée dans l'Union européenne. Pour le goûter en boutique, une goutte sur le dos de la main suffit : un bon nước mắm finit rond, pas âpre.",
+    "text": "Sur l'île de Phú Quốc, le nước mắm fermente dans de grandes cuves de bois, abritées dans les nhà thùng ; depuis 2012, son nom est une appellation d'origine protégée dans l'Union européenne, la première accordée à un produit vietnamien.",
     "title": "Phú Quốc"
    },
    "of": "du nuoc-mâm",
@@ -1739,13 +1739,13 @@
     "number": "034"
    },
    "ref": "fish-sauce",
-   "season": "Toute l'année. À Phú Quốc, les anchois se pêchent surtout d'août à novembre.",
+   "season": "Toute l'année : c'est une conserve.",
    "slugs": {
     "en": "fish-sauce",
     "fr": "nuoc-mam"
    },
    "substitute": "La sauce soja claire, pour une version sans poisson. Le goût change, le salé reste.",
-   "taste": "Salé, profond, très umami. Plus il est riche en azote, moins il paraît salé.",
+   "taste": "Salé, profond, très umami, avec une odeur forte qui s'adoucit à la cuisson.",
    "uses": "Il sale le bouillon du phở en fin de cuisson et fait la sauce du bún chả. En Thaïlande, on le pile dans le som tam."
   },
   {
@@ -14546,7 +14546,7 @@
     }
    ],
    "note": {
-    "text": "Au Viêt Nam comme en Thaïlande, la papaye verte se taille souvent dans la main : la chair est entaillée de petits coups serrés, puis rabotée au couteau. Une râpe à julienne fait le même travail, sans risque pour les doigts.",
+    "text": "Au Laos comme en Thaïlande, la papaye verte se taille souvent dans la main : la chair est entaillée de petits coups serrés, puis rabotée au couteau. Une râpe à julienne fait le même travail, sans risque pour les doigts.",
     "title": "Sans planche"
    },
    "peek": {
@@ -14699,7 +14699,7 @@
      "name": "Couteau de chef ou d'office"
     }
    ],
-   "trap": "Garder les chutes avec les dés : les morceaux arrondis cuisent à leur rythme. Les garder pour un bouillon.",
+   "trap": "Mêler les chutes aux dés : les morceaux arrondis cuisent à leur rythme. Les réserver pour un bouillon.",
    "which": "avec une macédoine"
   },
   {
@@ -15251,7 +15251,7 @@
     }
    ],
    "note": {
-    "text": "Au Mexique, les piments séchés passent sur le comal, la plaque de cuisson, le temps de cloquer, retournés du bout des doigts. Quelques secondes de trop et ils brûlent : toute la sauce devient amère.",
+    "text": "Au Mexique, les piments séchés passent sur le comal, la plaque de cuisson, le temps de s'assouplir et d'embaumer, retournés du bout des doigts. Quelques secondes de trop et ils brûlent : toute la sauce devient amère.",
     "title": "Le comal"
    },
    "peek": {
@@ -15563,8 +15563,8 @@
     }
    ],
    "note": {
-    "text": "Au Pérou, le citron du ceviche se presse à la minute et sans insister : trop pressée, l'écorce rend son amertume au jus. Le poisson n'y reste que quelques minutes, et le ceviche se sert aussitôt.",
-    "title": "À la minute"
+    "text": "Au Pérou, le ceviche est déclaré patrimoine culturel de la nation depuis 2004 ; en 2023, l'Unesco a inscrit les pratiques et les savoirs liés à sa préparation au patrimoine culturel immatériel de l'humanité.",
+    "title": "Patrimoine"
    },
    "peek": {
     "measure": "2 à 5 minutes pour un ceviche à la liménienne",
@@ -15856,7 +15856,7 @@
     }
    ],
    "note": {
-    "text": "Le surnom thaï du som tam, « pok pok », imite le bruit du pilon de bois sur le mortier de terre cuite. Dans un marché, l'allée des salades pilées se reconnaît à ce toc-toc, de partout à la fois.",
+    "text": "Le surnom thaï du som tam, « pok pok », imite le bruit du pilon de bois sur le mortier de terre cuite.",
     "title": "Le bruit du marché"
    },
    "peek": {
@@ -15937,7 +15937,7 @@
     },
     {
      "name": "Mortier en marbre",
-     "note": "le plus courant en France, pour les pâtes fines"
+     "note": "lisse et lourd, pour les pâtes fines"
     }
    ],
    "trap": "Tout mettre d'un coup : les graines roulent sous les feuilles, et les feuilles virent au jus avant que les graines soient brisées.",
@@ -16884,12 +16884,12 @@
    },
    "category": "blanch",
    "categoryLabel": "Blanchiment",
-   "fallback": "Une petite passoire à manche ou une large écumoire font l'affaire. Plonger et ressortir aussitôt, sans laisser les nouilles dans l'eau.",
+   "fallback": "Prendre une petite passoire à manche ou une large écumoire. Plonger et ressortir aussitôt, sans laisser les nouilles dans l'eau.",
    "frame": "fit",
    "history": "Le phở naît au début du XXe siècle dans le Nord du Viêt Nam, dans la province de Nam Định puis à Hanoï. Les premiers marchands portaient leur cuisine à l'épaule, au bout d'une palanche : c'était le gánh phở. Les nouilles fraîches, déjà cuites, ne font que passer dans l'eau bouillante pour se réchauffer. Le vợt trụng sert à ce geste, bol après bol.",
    "id": "noodle-basket",
    "lang": "fr",
-   "lede": "Le petit panier à long manche du marchand de phở. Une portion de nouilles, une ou deux secondes dans l'eau bouillante, et le bol est prêt.",
+   "lede": "Le petit panier à long manche du marchand de phở. Une portion de nouilles, quelques secondes dans l'eau bouillante, et le bol est prêt.",
    "materials": "Un panier profond en grillage d'inox, d'environ 14 cm de diamètre. Un long manche en bois ou en bambou, qui ne chauffe pas, souvent terminé par un crochet.",
    "name": "Panier à nouilles",
    "names": [
@@ -16936,7 +16936,7 @@
    "steps": [
     "Garder une petite casserole d'eau à gros bouillons, à part du bouillon.",
     "Mettre une seule portion de bánh phở dans le panier : l'eau doit circuler.",
-    "Plonger le panier, le secouer, le ressortir : une ou deux secondes suffisent pour des nouilles fraîches.",
+    "Plonger le panier, le secouer, le ressortir : 10 à 30 secondes suffisent pour des nouilles fraîches.",
     "Égoutter d'un coup sec et renverser les nouilles dans un bol chaud.",
     "Poser la viande et verser le bouillon brûlant par-dessus."
    ]

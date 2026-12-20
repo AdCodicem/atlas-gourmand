@@ -386,8 +386,7 @@ export const ingredientSheets = {
       "Fumé, résineux, avec une fraîcheur presque mentholée. Rien à voir avec la cardamome verte.",
     uses: "Écrasée, parfois grillée à sec avant, puis plongée dans le bouillon du phở avec [[star-anise|la badiane]] et [[cinnamon-stick|la cannelle]].",
     substitute: "La cardamome noire de l'Inde, Amomum subulatum, plus petite et fumée elle aussi.",
-    season:
-      "Récoltée à l'automne et séchée au feu sur place. Sèche, on la trouve toute l'année.",
+    season: "Récoltée à l'automne et séchée au feu sur place. Sèche, on la trouve toute l'année.",
     choose:
       "Des fruits entiers, durs, brun foncé, avec une nette odeur de fumée. La cardamome noire indienne a des gousses plus petites.",
     keep: "Un an entière, en bocal fermé. L'ouvrir au dernier moment.",
