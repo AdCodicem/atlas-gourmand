@@ -193,6 +193,11 @@ export function Recipe({
   );
   const sisters = family.filter((r) => r.id !== card.id && r.id !== mother?.id);
   const grammar = grammarOf(data.locale);
+  /** The sentence before a name: « du phở », « de l'ossobuco » — the grammar says which. */
+  const elided = <K extends "label" | "daughter" | "changes" | "stripLabel" | "title">(
+    key: `family.${K}`,
+    name: string,
+  ) => (grammar.elides(name) ? (`${key}Elided` as const) : key);
 
   return (
     // `contenu`: where the skip link leads, should the page run no script.
@@ -242,16 +247,14 @@ export function Recipe({
           {family.length > 1 && familyName && (
             <nav
               className={s.recipeFamily}
-              aria-label={t("family.label", { name: familyName.name })}
+              aria-label={t(elided("family.label", familyName.name), { name: familyName.name })}
             >
               <Icon icon={IconVersions} size={16} className={s.recipeFamilySign} />
               <span>
                 {isDaughter && (
                   <Trans
                     t={t}
-                    i18nKey={
-                      grammar.elides(mother.title) ? "family.daughterElided" : "family.daughter"
-                    }
+                    i18nKey={elided("family.daughter", mother.title)}
                     values={{ mother: mother.title, short: page.short }}
                     components={{ mother: sisterLink(mother) }}
                   />
@@ -280,7 +283,7 @@ export function Recipe({
               <p className={s.recipeChangesTitle}>
                 <Trans
                   t={t}
-                  i18nKey="family.changes"
+                  i18nKey={elided("family.changes", data.mother.title)}
                   values={{ dish: lower(data.mother.title) }}
                   components={{ dish: <span lang={data.mother.lang} /> }}
                 />
@@ -526,12 +529,12 @@ export function Recipe({
       {family.length > 1 && familyName && (
         <nav
           className={s.familyStrip}
-          aria-label={t("family.stripLabel", { name: familyName.name })}
+          aria-label={t(elided("family.stripLabel", familyName.name), { name: familyName.name })}
         >
           <h2 className={s.familyTitle}>
             <Trans
               t={t}
-              i18nKey="family.title"
+              i18nKey={elided("family.title", familyName.name)}
               values={{ name: familyName.name }}
               components={{ dish: <span lang={familyName.lang} /> }}
             />

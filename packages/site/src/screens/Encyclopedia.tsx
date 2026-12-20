@@ -794,7 +794,13 @@ function IngredientBody({
   );
 }
 
-function UtensilBody({ data, outlines, addressBook, onSeeAll }: SheetBodyProps<UtensilSheetData>) {
+function UtensilBody({
+  data,
+  outlines,
+  addressBook,
+  onSeeAll,
+  linked,
+}: SheetBodyProps<UtensilSheetData>) {
   const { t } = useTranslation("encyclopedia");
   const { sheet } = data;
   return (
@@ -854,7 +860,7 @@ function UtensilBody({ data, outlines, addressBook, onSeeAll }: SheetBodyProps<U
             </dl>
             <ol className={s.steps}>
               {sheet.steps.map((step) => (
-                <li key={step}>{step}</li>
+                <li key={step}>{linked(step)}</li>
               ))}
             </ol>
           </section>

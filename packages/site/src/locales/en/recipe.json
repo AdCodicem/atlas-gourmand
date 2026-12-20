@@ -1,14 +1,18 @@
 {
   "family": {
     "label": "The {{name}} family",
+    "labelElided": "The {{name}} family",
     "alsoAs": "Also comes as {{list}}.",
     "daughter": "A variation on <mother>{{mother}}</mother> — {{short}}.",
     "daughterElided": "A variation on <mother>{{mother}}</mother> — {{short}}.",
     "sisters": "Its sisters: {{list}}.",
     "sister": "<sister>{{title}}</sister> ({{short}})",
     "changes": "What changes from <dish>{{dish}}</dish>",
+    "changesElided": "What changes from <dish>{{dish}}</dish>",
     "stripLabel": "The {{name}} family, in thumbnails",
+    "stripLabelElided": "The {{name}} family, in thumbnails",
     "title": "The <dish>{{name}}</dish> family",
+    "titleElided": "The <dish>{{name}}</dish> family",
     "original": "the original"
   },
   "cook": "Let’s cook",

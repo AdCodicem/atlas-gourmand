@@ -157,9 +157,11 @@ export function peekData(
         {
           // What one batch takes, by its catalog names: the card never says more than the recipe.
           label: w.inside,
-          value: preparation.batch.items
-            .map((item) => item.name ?? content.pantry[item.ref]?.name ?? item.ref)
-            .join(", "),
+          value: grammarOf(locale).list(
+            preparation.batch.items.map(
+              (item) => item.name ?? content.pantry[item.ref]?.name ?? item.ref,
+            ),
+          ),
         },
         { label: w.keeps, value: preparation.keeps },
       ],

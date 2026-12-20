@@ -783,6 +783,15 @@ describe("the content", () => {
     expect(pages).toEqual(["/", ...SERVED.map((p) => p.path), NOT_FOUND_PATH].sort());
   });
 
+  it("shows no mark's brackets: every « [[ref|words]] » a page draws is read", () => {
+    for (const { path } of SERVED) {
+      const doc = htmlAt(path);
+      for (const script of doc.querySelectorAll("script")) script.remove();
+      const text = doc.body.textContent ?? "";
+      expect(text.match(/.{0,40}(\[\[|\]\]).{0,40}/)?.[0], path).toBeUndefined();
+    }
+  });
+
   it("brings the pictures its pages show, and no other", () => {
     const named = readdirSync(BUILD, { recursive: true, encoding: "utf8" })
       .filter((f) => /\.(html|data)$/.test(f))
@@ -1009,6 +1018,14 @@ describe("the browser's bundle", () => {
           : [],
     );
 
+  /** Every string a slice holds, however deep. */
+  const strings = (data: unknown): string[] =>
+    typeof data === "string"
+      ? [data]
+      : data && typeof data === "object"
+        ? Object.values(data).flatMap(strings)
+        : [];
+
   it("carries no catalog: a page brings its words in its HTML", () => {
     const scripts = bundle();
     const all = LANGS.flatMap((l) => [
@@ -1052,15 +1069,15 @@ describe("the browser's bundle", () => {
     expect(leaked).toEqual([]);
   });
 
-  it("carries no sheet: a sheet's page brings its slice in its HTML", () => {
+  it("carries no sheet: a sheet's page brings its slice and its previews in its HTML", () => {
     const scripts = bundle();
     const all = SHEETS.flatMap(({ tab, item }) =>
       LANGS.flatMap((l) => {
-        const { sheet } = sheetData(tab, item, l)!;
-        return [sheet.lede, ...("steps" in sheet ? sheet.steps : [])];
+        const { sheet, peeks } = sheetData(tab, item, l)!;
+        return strings({ sheet, peeks });
       }),
-    ).filter((text) => text.length >= 24);
-    expect(all.length).toBeGreaterThan(SHEETS.length);
+    ).filter((text) => text.length >= 24 && !/^(\/|data:)/.test(text));
+    expect(all.length).toBeGreaterThan(SHEETS.length * LANGS.length * 10);
     const leaked = all.filter((s) => scripts.includes(s) || scripts.includes(inData(s)));
     expect(leaked).toEqual([]);
   });
