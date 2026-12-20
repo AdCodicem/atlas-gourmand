@@ -38,7 +38,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     keep: "Rolled in a damp paper towel, a week in the fridge. It freezes and dries well.",
     note: {
       title: "Its name",
-      text: "In Vietnam it is called ngò gai, “thorny cilantro,” for its toothed leaves; in Puerto Rico, recao. Crush a leaf before buying: the smell tells how fresh it is, and it’s cilantro, only stronger.",
+      text: "Ngò gai means “thorny cilantro,” for the teeth along its leaves. In Puerto Rico its name, recao, gave its own to recaíto, the herb paste it flavors.",
     },
     drawing: {
       alt: "Hand-colored engraving of culantro: a rosette of broad toothed leaves, a branching stem bearing pinkish flower heads ringed with spiny bracts, a taproot; details of the fruit numbered 1 and 2, captioned “Panicaut fétide,” pl. 585.",
@@ -109,7 +109,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     keep: "Never in the cold: it turns black below 10 °C. Stems in a glass of water, at room temperature, two or three days.",
     note: {
       title: "At the table",
-      text: "In southern Vietnam, húng quế comes to the phở’s herb plate as a whole bunch, and everyone strips it into their own bowl. Its taste of anise comes mostly from estragole, the compound in tarragon. Pick the leaves off over the bowl, not before: bruised, they blacken fast.",
+      text: "In southern Vietnam, húng quế comes to the phở’s herb plate as a whole bunch, and everyone strips it into their own bowl. Its taste of anise comes mostly from estragole, the compound in tarragon.",
     },
     drawing: {
       alt: "Hand-colored lithograph of a basil with purple spikes: a leafy stem and three clusters of purplish-pink flowers, pencil sketches of flowers beside them; captioned “Ocimum americanum – Ocimum basilicum var. purpurascens,” plate 407.",
@@ -160,15 +160,15 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       origin: "Origin: the Mediterranean basin",
     },
     taste:
-      "Green and lemony. Some people find it tastes of soap: that’s genetic, down to a receptor sensitive to aldehydes.",
+      "Green and lemony. Some people find it tastes of soap: a 2012 study ties part of that to a variant of an odor receptor, OR6A2, sensitive to aldehydes.",
     uses: "Always raw, added at the last moment: heat kills it. In Peru, where it’s called culantro, it flavors ceviche.",
     substitute: "[[culantro|Ngò gai]], which is stronger: halve the amount.",
     season: "All year round. In the garden, in spring and fall: heat makes it go to seed.",
     choose: "A bright green bunch, with no yellowed leaves or limp stems.",
-    keep: "Stems in a glass of water, under a bag, in the fridge: two to three weeks. Dried or frozen, it loses its scent.",
+    keep: "Stems in a glass of water, under a bag, in the fridge: up to two weeks. Dried or frozen, it loses its scent.",
     note: {
       title: "At the counter",
-      text: "In Hanoi, cilantro, rau mùi, tops the phở as a matter of course. For a bowl without it, say so when ordering: “không rau mùi.” Some people find it tastes of soap: a 2012 study ties part of that to a genetic variant of an odor receptor, OR6A2.",
+      text: "In Hanoi, cilantro, rau mùi, tops the phở as a matter of course: a bowl without it is ordered “không rau mùi.”",
     },
     drawing: {
       alt: "Chromolithograph of the coriander plant: stems with finely cut leaves, umbels of pink flowers and ripe fruit, a seedling with broad leaves; details numbered 1 to 14 (flowers, petals, stamens, fruit in section), captioned “Coriandrum sativum L.”",
@@ -230,14 +230,14 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       grown: "Grown: China, Korea, Japan, Vietnam",
     },
     taste: "A mild, green onion. The white has a little bite, the green is more grassy.",
-    uses: "Sliced raw over phở. In Hanoi, the whites are also served whole on the side, just blanched.",
+    uses: "Sliced raw over phở, in rings in laab. The white, sharper, is also sautéed like an onion.",
     substitute: "Green onions, or the green tops of spring onions.",
     season: "All year round, at its peak from spring to fall.",
     choose: "Firm, bright green leaves and a clean white, with no slimy parts.",
     keep: "A week in the fridge, in a bag. Stand the roots in a glass of water and it grows back.",
     note: {
-      title: "At the counter",
-      text: "In Hanoi’s phở shops, a saucer of barely scalded scallion whites often comes with the bowl, to crunch between sips of broth. Try it: they’re mild, almost sweet.",
+      title: "Its name",
+      text: "Fistulosum is Latin for “pipe-shaped”: its leaves and flower stalks are hollow. In northern Vietnam it goes by hành hoa rather than hành lá.",
     },
     drawing: {
       alt: "Hand-colored engraving of the Welsh onion: a large spherical umbel of cream flowers atop a hollow stalk, a swollen base with roots; single flowers marked a and b, handwritten caption “Allium fistulosum L.,” Tab. XXVI.",
@@ -259,7 +259,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       ],
     },
     recipes: {
-      "pho-bo": "Sliced over the bowl, the whites served blanched on the side.",
+      "pho-bo": "Sliced over the bowl, at the last moment.",
       "laab-moo": "Sliced into the laab, with the mint and cilantro.",
       "laab-kai": "Sliced, with the other herbs, at the last moment.",
       "laab-ped": "Sliced, with the mint, cilantro and makrut lime leaves.",
@@ -279,7 +279,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     },
     botany: {
       habit:
-        "An evergreen tree, 2 to 6 m tall in Vietnam. Its fruit is a star of six to eight points, each holding one seed.",
+        "An evergreen tree, 8 to 15 m tall. Its fruit is a star of six to eight points, most often eight, each holding one seed.",
       part: "The fruit, picked unripe and dried until it turns reddish brown.",
     },
     names: [
@@ -293,16 +293,16 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     },
     taste:
       "Anise-like, warm and sweet, stronger than aniseed. Both owe their taste to the same molecule, anethole.",
-    uses: "Dry-toasted, then steeped in the phở broth. It also goes into Chinese five-spice powder.",
+    uses: "Steeped in the phở broth, often dry-toasted first. It also goes into Chinese five-spice powder.",
     substitute: "Aniseed or fennel seeds, more subtle, tied up in a muslin bag.",
     season:
-      "Two harvests in Vietnam, in July–August and in November–December. Dried, it can be found all year round.",
+      "Two harvests in Vietnam: the main one from July to October, the smaller one, hồi tứ quý, from January to March. Dried, it can be found all year round.",
     choose:
       "Whole, reddish-brown stars with eight even points. Buy it in the food aisle: its Japanese cousin, Illicium anisatum, is toxic and can’t be told apart by eye once dried.",
     keep: "A year in a closed jar, away from light. Ground, it goes stale within a few months.",
     note: {
       title: "Eight points",
-      text: "Lạng Sơn, on the Chinese border, is Vietnam’s great star anise province. A star usually has eight points, and the most even are the most sought after. Count them: it only takes a moment.",
+      text: "Lạng Sơn, on the Chinese border, holds about 70% of Vietnam’s star anise forests, and its star anise is protected by a geographical indication.",
     },
     drawing: {
       alt: "Hand-colored engraving of star anise: a sprig with dark green lance-shaped leaves and two pink-to-crimson flowers, a large eight-pointed reddish-brown star below, two of its points split open on their seed; details numbered 1 to 6 (flower from above, stamen, ring of carpels, follicle, seed, seed in section), captioned “Illicium verum Hook. f. — Badianier de Chine — anis étoilé” (Chinese star anise tree, star anise), plate 31.",
@@ -326,7 +326,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       ],
     },
     recipes: {
-      "pho-bo": "Dry-toasted, it steeps in the broth for the whole cooking time.",
+      "pho-bo": "Added to the broth for its last half hour.",
     },
   },
   "cinnamon-stick": {
@@ -363,7 +363,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     keep: "A year or two as sticks, in a closed jar. It’s rich in coumarin, so go easy: no large amounts every day.",
     note: {
       title: "Văn Yên",
-      text: "Văn Yên district, in Yên Bái province, is one of Vietnam’s great cassia regions: bundles of bark dry along its roadsides. Sweet at first, then it burns: a single stick is enough for a pot.",
+      text: "Văn Yên district, in Yên Bái province, is one of Vietnam’s great cassia regions: bundles of bark dry along its roadsides. Since 2010, quế Văn Yên has been a geographical indication.",
     },
     drawing: {
       alt: "Chromolithograph of Chinese cassia: a sprig with long, glossy, three-veined leaves, a panicle of small yellow-green flowers; details numbered 1 to 7 (flower, section, stamens, pistil, fruit), captioned “Cinnamomum Cassia Blume.”",
@@ -407,7 +407,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     },
     names: [
       { where: "Vietnam" },
-      { where: "Lào Cai" },
+      { where: "Northern Vietnam" },
       { where: "China", gloss: "“herb fruit”" },
       { where: "France" },
     ],
@@ -415,16 +415,16 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       origin: "Origin: Yunnan and the highlands of northern Vietnam",
     },
     taste: "Smoky, resinous, with an almost minty coolness. Nothing like green cardamom.",
-    uses: "Split, dry-toasted, then dropped into the phở broth with [[star-anise|the star anise]] and [[cinnamon-stick|the cinnamon]].",
+    uses: "Crushed, sometimes dry-toasted first, then dropped into the phở broth with [[star-anise|the star anise]] and [[cinnamon-stick|the cinnamon]].",
     substitute: "Indian black cardamom, Amomum subulatum, smaller and smoky too.",
     season:
-      "Harvested from August to October and fire-dried on the spot. Dried, it can be found all year round.",
+      "Harvested in the fall and fire-dried on the spot. Dried, it can be found all year round.",
     choose:
       "Whole, hard, dark brown pods with a clear smell of smoke. Indian black cardamom has smaller pods.",
     keep: "A year whole, in a closed jar. Crack it open at the last moment.",
     note: {
       title: "The smell of fire",
-      text: "In the mountains of Lào Cai, around Sa Pa, thảo quả grows under the forest and is dried over a wood fire: that is where its smell of smoke comes from. Toast it for a minute before cracking it: the smell doubles.",
+      text: "In the mountains of Lào Cai, around Sa Pa, thảo quả grows under the forest and is dried over a wood fire: that is where its smell of smoke comes from.",
     },
     drawing: { alt: "" },
     buy: {
@@ -443,7 +443,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       ],
     },
     recipes: {
-      "pho-bo": "Split and toasted, it gives the broth its smoky note.",
+      "pho-bo": "Crushed, it gives the Hanoi broth its smoky note.",
     },
   },
   "fish-sauce": {
@@ -455,9 +455,9 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       where: "Asian grocery stores, Phú Quốc designation",
     },
     making:
-      "Fresh anchovies, cá cơm, are mixed with salt, about three parts fish to one of salt. On Phú Quốc, they ferment for twelve to eighteen months in large wooden vats bound with rattan, then the liquid is drawn off.",
+      "Fresh anchovies, cá cơm, are mixed with salt, about three parts fish to one of salt. On Phú Quốc, they ferment for twelve to fifteen months in large wooden vats bound with rattan, then the liquid is drawn off.",
     names: [
-      { where: "Vietnam", gloss: "“fish water”" },
+      { where: "Vietnam", gloss: "“fermented fish water”" },
       { where: "France" },
       { where: "Thailand" },
       { where: "Laos" },
@@ -465,17 +465,17 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
     areas: {
       origin: "Production: the coasts of Vietnam, Phú Quốc island",
     },
-    taste: "Salty, deep, very umami. The richer it is in nitrogen, the less salty it tastes.",
+    taste: "Salty, deep, very umami, with a strong smell that mellows in cooking.",
     uses: "It salts the phở broth at the end of cooking and makes the sauce for bún chả. In Thailand, it’s pounded into som tam.",
     substitute: "Light soy sauce, for a fish-free version. The taste changes, the saltiness stays.",
     season:
-      "All year round. Around Phú Quốc, the anchovies are mostly caught from August to November.",
+      "All year round: it keeps.",
     choose:
-      "Check the nitrogen rating on the label: from 30 °N up, it’s top quality. Nước mắm nhĩ, the first draw, is the finest.",
+      "Check the nitrogen rating on the label: the higher it is, the richer the nước mắm; 30 °N and up marks the top of the range. Nước mắm nhĩ, the first draw, is the finest.",
     keep: "Tightly capped, away from light and heat. It darkens as it ages.",
     note: {
       title: "Phú Quốc",
-      text: "On Phú Quốc island, nước mắm ferments in great wooden vats, housed in the nhà thùng; since 2012 its name has been a protected designation of origin in the European Union. To taste it in a shop, one drop on the back of the hand is enough: a good nước mắm finishes round, not harsh.",
+      text: "On Phú Quốc island, nước mắm ferments in great wooden vats, housed in the nhà thùng; since 2012 its name has been a protected designation of origin in the European Union, the first granted to a Vietnamese product.",
     },
     drawing: {
       alt: "A naturalist’s plate showing two anchovies cut out and pasted onto old paper: at the top, a hand-colored engraving with its printed note “L’anchois ordinaire… De la Méditerranée,” at the bottom a second anchovy annotated in pen; at the foot, the handwritten line “Engraulis encrasicholus L. (Europa in littoribus).”",

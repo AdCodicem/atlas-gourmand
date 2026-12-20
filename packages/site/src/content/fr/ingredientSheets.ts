@@ -42,7 +42,7 @@ export const ingredientSheets = {
     keep: "Roulée dans un papier humide, une semaine au réfrigérateur. Elle se congèle et se sèche bien.",
     note: {
       title: "Son nom",
-      text: "Au Viêt Nam, on l'appelle ngò gai, « la coriandre épineuse », pour les dents de ses feuilles ; à Porto Rico, recao. Froisser une feuille avant de l'acheter : l'odeur dit sa fraîcheur, et c'est la coriandre, en plus fort.",
+      text: "Ngò gai veut dire « la coriandre à épines », pour les dents qui bordent ses feuilles. À Porto Rico, son nom, recao, a donné le sien au recaíto, la pâte d'herbes qu'elle parfume.",
     },
     drawing: {
       alt: "Gravure coloriée du panicaut fétide : rosette de larges feuilles dentées, tige ramifiée portant des capitules rosés entourés de bractées épineuses, racine pivotante ; détails du fruit numérotés 1 et 2, légende « Panicaut fétide », pl. 585.",
@@ -109,7 +109,7 @@ export const ingredientSheets = {
     keep: "Jamais au froid : il noircit sous 10 °C. Tiges dans un verre d'eau, à température ambiante, deux ou trois jours.",
     note: {
       title: "À table",
-      text: "Dans le Sud du Viêt Nam, le húng quế arrive en bouquet entier sur l'assiette d'herbes du phở, et chacun l'effeuille dans son bol. Son goût anisé tient surtout à l'estragole, la molécule de l'estragon. L'effeuiller au-dessus du bol, pas avant : froissé, il noircit vite.",
+      text: "Dans le Sud du Viêt Nam, le húng quế arrive en bouquet entier sur l'assiette d'herbes du phở, et chacun l'effeuille dans son bol. Son goût anisé tient surtout à l'estragole, la molécule de l'estragon.",
     },
     drawing: {
       alt: "Lithographie coloriée d'un basilic à épis pourpres : tige feuillue et trois grappes de fleurs rose violacé, croquis de fleurs au crayon à côté ; légende « Ocimum americanum – Ocimum basilicum var. purpurascens », planche 407.",
@@ -150,16 +150,16 @@ export const ingredientSheets = {
     ],
     areas: { origin: "Origine : bassin méditerranéen" },
     taste:
-      "Verte et citronnée. Certains lui trouvent un goût de savon : c'est génétique, affaire d'un récepteur sensible aux aldéhydes.",
+      "Verte et citronnée. Certains lui trouvent un goût de savon : une étude de 2012 en relie une part à une variante d'un récepteur olfactif, OR6A2, sensible aux aldéhydes.",
     uses: "Toujours crue, ajoutée au dernier moment : la chaleur l'éteint. Au Pérou, où on l'appelle culantro, elle parfume le ceviche.",
     substitute: "Le [[culantro|ngò gai]], plus puissant : diviser la dose par deux.",
     season:
       "Toute l'année. Au jardin, au printemps et à l'automne : la chaleur la fait monter en graines.",
     choose: "Une botte d'un vert vif, sans feuilles jaunies ni tiges molles.",
-    keep: "Tiges dans un verre d'eau, sous un sac, au réfrigérateur : deux à trois semaines. Séchée ou congelée, elle perd son parfum.",
+    keep: "Tiges dans un verre d'eau, sous un sac, au réfrigérateur : jusqu'à deux semaines. Séchée ou congelée, elle perd son parfum.",
     note: {
       title: "Au comptoir",
-      text: "À Hanoï, la coriandre, rau mùi, garnit le phở d'office. Pour un bol sans coriandre, le dire à la commande : « không rau mùi ». Certains lui trouvent un goût de savon : une étude de 2012 en relie une part à une variante génétique d'un récepteur olfactif, OR6A2.",
+      text: "À Hanoï, la coriandre, rau mùi, garnit le phở d'office : un bol sans coriandre se commande « không rau mùi ».",
     },
     drawing: {
       alt: "Chromolithographie de la coriandre : tiges aux feuilles finement découpées, ombelles de fleurs roses et de fruits mûrs, plantule aux feuilles larges ; détails numérotés de 1 à 14 (fleurs, pétales, étamines, fruits coupés), légende « Coriandrum sativum L. ».",
@@ -218,14 +218,14 @@ export const ingredientSheets = {
       grown: "Cultivée : Chine, Corée, Japon, Viêt Nam",
     },
     taste: "Un oignon doux et vert. Le blanc pique un peu, le vert est plus herbacé.",
-    uses: "Émincée crue sur le phở. À Hanoï, on sert aussi les blancs entiers à part, juste blanchis.",
+    uses: "Émincée crue sur le phở, en rondelles dans le laab. Le blanc, plus piquant, se fait aussi revenir comme un oignon.",
     substitute: "La cébette, ou le vert des oignons nouveaux.",
     season: "Toute l'année, avec un pic du printemps à l'automne.",
     choose: "Des feuilles fermes et bien vertes, un blanc net, sans partie visqueuse.",
     keep: "Une semaine au réfrigérateur, dans un sac. Racines dans un verre d'eau, elle repousse.",
     note: {
-      title: "Au comptoir",
-      text: "Dans les échoppes de phở de Hanoï, une soucoupe de blancs de ciboule à peine ébouillantés accompagne souvent le bol, à croquer entre deux gorgées de bouillon. À essayer : c'est doux, presque sucré.",
+      title: "Son nom",
+      text: "Fistulosum, en latin, veut dire « en forme de tuyau » : ses feuilles et ses hampes sont creuses. Dans le Nord du Viêt Nam, on dit plutôt hành hoa que hành lá.",
     },
     drawing: {
       alt: "Gravure coloriée de la ciboule : grosse ombelle sphérique de fleurs crème au sommet d'une hampe creuse, base renflée avec racines ; fleurs isolées notées a et b, légende manuscrite « Allium fistulosum L. », Tab. XXVI.",
@@ -241,7 +241,7 @@ export const ingredientSheets = {
       ],
     },
     recipes: {
-      "pho-bo": "Émincée sur le bol, les blancs servis blanchis à part.",
+      "pho-bo": "Émincée sur le bol, au dernier moment.",
       "laab-moo": "En rondelles dans le laab, avec la menthe et la coriandre.",
       "laab-kai": "En rondelles, avec les autres herbes, au dernier moment.",
       "laab-ped": "En rondelles, avec la menthe, la coriandre et le combava.",
@@ -261,7 +261,7 @@ export const ingredientSheets = {
     },
     botany: {
       habit:
-        "Arbre toujours vert, de 2 à 6 m au Viêt Nam. Son fruit est une étoile de six à huit branches, chacune portant une graine.",
+        "Arbre toujours vert, de 8 à 15 m. Son fruit est une étoile de six à huit branches, le plus souvent huit, chacune portant une graine.",
       part: "Fruit cueilli avant maturité, séché jusqu'à virer au brun-rouge.",
     },
     names: [
@@ -273,17 +273,17 @@ export const ingredientSheets = {
     areas: { origin: "Origine : Guangxi et nord-est du Viêt Nam (Lạng Sơn, Cao Bằng)" },
     taste:
       "Anisé, chaud et doux, plus puissant que l'anis vert. Les deux doivent leur goût à la même molécule, l'anéthol.",
-    uses: "Grillée à sec puis infusée dans le bouillon du phở. Elle entre aussi dans le cinq-épices chinois.",
+    uses: "Infusée dans le bouillon du phở, souvent grillée à sec avant. Elle entre aussi dans le cinq-épices chinois.",
     substitute:
       "Des graines d'anis vert ou de fenouil, plus discrètes, enfermées dans une mousseline.",
     season:
-      "Deux récoltes au Viêt Nam, en juillet-août et en novembre-décembre. Séchée, on la trouve toute l'année.",
+      "Deux récoltes au Viêt Nam : la grande, de juillet à octobre ; la petite, le hồi tứ quý, de janvier à mars. Séchée, on la trouve toute l'année.",
     choose:
       "Des étoiles entières, brun-rouge, à huit branches régulières. L'acheter au rayon alimentaire : sa cousine japonaise, Illicium anisatum, est toxique et ne se distingue pas à l'œil une fois sèche.",
     keep: "Un an dans un bocal fermé, à l'abri de la lumière. Moulue, elle s'évente en quelques mois.",
     note: {
       title: "Huit branches",
-      text: "Lạng Sơn, à la frontière chinoise, est la grande province de la badiane du Viêt Nam. Une étoile compte d'ordinaire huit branches, et les plus régulières sont les plus recherchées. Les compter : ça ne prend qu'un instant.",
+      text: "Lạng Sơn, à la frontière chinoise, porte environ 70 % des forêts de badiane du Viêt Nam, et sa badiane y est protégée par une indication géographique.",
     },
     drawing: {
       alt: "Gravure coloriée de l'anis étoilé : rameau aux feuilles lancéolées vert sombre et deux fleurs roses à cramoisies, grande étoile brun-rouge à huit branches en bas, deux d'entre elles ouvertes sur leur graine ; détails numérotés de 1 à 6 (fleur vue de dessus, étamine, anneau des carpelles, follicule, graine, graine en coupe), légende « Illicium verum Hook. f. — Badianier de Chine — anis étoilé », planche 31.",
@@ -301,7 +301,7 @@ export const ingredientSheets = {
         { product: "Badiane moulue, 40 g", details: "Expédition sous 48 h" },
       ],
     },
-    recipes: { "pho-bo": "Grillée à sec, elle infuse le bouillon pendant toute la cuisson." },
+    recipes: { "pho-bo": "Ajoutée au bouillon pour sa dernière demi-heure." },
   },
   "cinnamon-stick": {
     name: "Cannelle de Chine",
@@ -337,7 +337,7 @@ export const ingredientSheets = {
     keep: "Un an ou deux en bâtons, dans un bocal fermé. Riche en coumarine, elle se dose : pas de grosses quantités tous les jours.",
     note: {
       title: "Văn Yên",
-      text: "Le district de Văn Yên, dans la province de Yên Bái, est l'un des grands bassins de la cannelle du Viêt Nam : les fagots d'écorce y sèchent au bord des routes. Sucrée d'abord, elle brûle ensuite : un seul bâton suffit pour une marmite.",
+      text: "Le district de Văn Yên, dans la province de Yên Bái, est l'un des grands bassins de la cannelle du Viêt Nam : les fagots d'écorce y sèchent au bord des routes. Depuis 2010, le quế Văn Yên est une indication géographique.",
     },
     drawing: {
       alt: "Chromolithographie de la casse de Chine : rameau aux longues feuilles luisantes à trois nervures, panicule de petites fleurs jaune-vert ; détails numérotés de 1 à 7 (fleur, coupe, étamines, pistil, fruit), légende « Cinnamomum Cassia Blume ».",
@@ -377,23 +377,23 @@ export const ingredientSheets = {
     },
     names: [
       { where: "Viêt Nam" },
-      { where: "Lào Cai" },
+      { where: "Nord du Viêt Nam" },
       { where: "Chine", gloss: "« fruit d'herbe »" },
       { where: "France" },
     ],
     areas: { origin: "Origine : Yunnan et hautes terres du nord du Viêt Nam" },
     taste:
       "Fumé, résineux, avec une fraîcheur presque mentholée. Rien à voir avec la cardamome verte.",
-    uses: "Fendue, grillée à sec, puis plongée dans le bouillon du phở avec [[star-anise|la badiane]] et [[cinnamon-stick|la cannelle]].",
+    uses: "Écrasée, parfois grillée à sec avant, puis plongée dans le bouillon du phở avec [[star-anise|la badiane]] et [[cinnamon-stick|la cannelle]].",
     substitute: "La cardamome noire de l'Inde, Amomum subulatum, plus petite et fumée elle aussi.",
     season:
-      "Récoltée d'août à octobre et séchée au feu sur place. Sèche, on la trouve toute l'année.",
+      "Récoltée à l'automne et séchée au feu sur place. Sèche, on la trouve toute l'année.",
     choose:
       "Des fruits entiers, durs, brun foncé, avec une nette odeur de fumée. La cardamome noire indienne a des gousses plus petites.",
     keep: "Un an entière, en bocal fermé. L'ouvrir au dernier moment.",
     note: {
       title: "L'odeur du feu",
-      text: "Dans les montagnes de Lào Cai, autour de Sa Pa, le thảo quả pousse sous la forêt et sèche au-dessus d'un feu de bois : de là vient son odeur de fumée. Le faire griller une minute avant de le casser : l'odeur double.",
+      text: "Dans les montagnes de Lào Cai, autour de Sa Pa, le thảo quả pousse sous la forêt et sèche au-dessus d'un feu de bois : de là vient son odeur de fumée.",
     },
     drawing: { alt: "" },
     buy: {
@@ -408,7 +408,7 @@ export const ingredientSheets = {
         },
       ],
     },
-    recipes: { "pho-bo": "Fendue et grillée, elle donne au bouillon sa note fumée." },
+    recipes: { "pho-bo": "Écrasée, elle donne au bouillon de Hanoï sa note fumée." },
   },
   "fish-sauce": {
     name: "Nuoc-mâm",
@@ -419,25 +419,25 @@ export const ingredientSheets = {
       where: "épiceries asiatiques, appellation Phú Quốc",
     },
     making:
-      "Des anchois frais, les cá cơm, sont mêlés à du sel, environ trois parts de poisson pour une de sel. À Phú Quốc, ils fermentent douze à dix-huit mois dans de grandes cuves de bois cerclées de rotin, puis on soutire le jus.",
+      "Des anchois frais, les cá cơm, sont mêlés à du sel, environ trois parts de poisson pour une de sel. À Phú Quốc, ils fermentent douze à quinze mois dans de grandes cuves de bois cerclées de rotin, puis on soutire le jus.",
     names: [
-      { where: "Viêt Nam", gloss: "« eau de poisson »" },
+      { where: "Viêt Nam", gloss: "« eau de poisson fermenté »" },
       { where: "France" },
       { where: "Thaïlande" },
       { where: "Laos" },
     ],
     areas: { origin: "Production : côtes du Viêt Nam, île de Phú Quốc" },
-    taste: "Salé, profond, très umami. Plus il est riche en azote, moins il paraît salé.",
+    taste: "Salé, profond, très umami, avec une odeur forte qui s'adoucit à la cuisson.",
     uses: "Il sale le bouillon du phở en fin de cuisson et fait la sauce du bún chả. En Thaïlande, on le pile dans le som tam.",
     substitute:
       "La sauce soja claire, pour une version sans poisson. Le goût change, le salé reste.",
-    season: "Toute l'année. À Phú Quốc, les anchois se pêchent surtout d'août à novembre.",
+    season: "Toute l'année : c'est une conserve.",
     choose:
-      "Regarder le degré d'azote sur l'étiquette : à partir de 30 °N, c'est la qualité supérieure. Le nước mắm nhĩ, le premier jus, est le plus fin.",
+      "Regarder le degré d'azote sur l'étiquette : plus il est haut, plus le nước mắm est riche ; 30 °N et plus annoncent un haut de gamme. Le nước mắm nhĩ, le premier jus, est le plus fin.",
     keep: "Bouchon bien fermé, à l'abri de la lumière et de la chaleur. Il fonce en vieillissant.",
     note: {
       title: "Phú Quốc",
-      text: "Sur l'île de Phú Quốc, le nước mắm fermente dans de grandes cuves de bois, abritées dans les nhà thùng ; depuis 2012, son nom est une appellation d'origine protégée dans l'Union européenne. Pour le goûter en boutique, une goutte sur le dos de la main suffit : un bon nước mắm finit rond, pas âpre.",
+      text: "Sur l'île de Phú Quốc, le nước mắm fermente dans de grandes cuves de bois, abritées dans les nhà thùng ; depuis 2012, son nom est une appellation d'origine protégée dans l'Union européenne, la première accordée à un produit vietnamien.",
     },
     drawing: {
       alt: "Planche de naturaliste montrant deux anchois découpés et collés sur papier ancien : en haut une gravure coloriée avec sa notice imprimée « L'anchois ordinaire… De la Méditerranée », en bas un second anchois annoté à la plume ; en pied, la mention manuscrite « Engraulis encrasicholus L. (Europa in littoribus) ».",
