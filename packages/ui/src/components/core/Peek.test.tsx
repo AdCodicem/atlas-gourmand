@@ -80,6 +80,27 @@ describe("Peek", () => {
     expect(screen.getByRole("button", { name: "ngò gai" })).toHaveFocus();
   });
 
+  it("goes back when the page scrolls, but follows its word while that word holds the focus", async () => {
+    const user = userEvent.setup();
+    render(
+      <Peek {...NGO_GAI} onOpen={vi.fn()}>
+        ngò gai
+      </Peek>,
+    );
+    const word = screen.getByRole("button", { name: "ngò gai" });
+    // The keyboard's focus scrolls the page to the word: the card stays out, by its word.
+    await user.tab();
+    fireEvent.scroll(window);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    // A mouse's card goes back on the first scroll.
+    await user.keyboard("{Escape}");
+    word.blur();
+    await user.hover(word);
+    await waitFor(() => expect(screen.getByRole("dialog")).toBeInTheDocument());
+    fireEvent.scroll(window);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
   it("still goes to the page on a mouse click, and on Enter", async () => {
     const user = userEvent.setup();
     const onOpen = vi.fn();
@@ -115,6 +136,23 @@ describe("Peek", () => {
     await user.click(screen.getByRole("button", { name: "Voir la fiche" }));
     expect(onOpen).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("opens on a tap whose focus comes once the finger is lifted, as a phone's browser does", () => {
+    render(
+      <Peek {...NGO_GAI} onOpen={vi.fn()}>
+        ngò gai
+      </Peek>,
+    );
+    const word = screen.getByRole("button", { name: "ngò gai" });
+    for (const type of ["pointerdown", "pointerup"]) {
+      const press = new MouseEvent(type, { bubbles: true });
+      Object.defineProperty(press, "pointerType", { value: "touch" });
+      fireEvent(word, press);
+    }
+    fireEvent.focus(word);
+    fireEvent.click(word, { detail: 1 });
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 
   it("puts the card back when something else is pressed", async () => {

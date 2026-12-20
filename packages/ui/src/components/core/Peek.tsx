@@ -127,6 +127,8 @@ const OPEN_DELAY = 320;
 const SWITCH_DELAY = 90;
 /** Time to carry the pointer from the word onto its card. */
 const CLOSE_DELAY = 220;
+/** How long after a finger is lifted its focus is still the tap's own, the click to come deciding. */
+const TAP_FOCUS_DELAY = 500;
 /** Clear space kept between the card and the edge of the screen. */
 const EDGE = 6;
 
@@ -394,15 +396,34 @@ export function Peek({
         quietFocus.current = false;
       }
     };
-    // The card is laid against the viewport: once the page moves, it no longer sits by its word.
+    // The card is laid against the viewport: once the page moves, it no longer sits by its word,
+    // and goes back. But a keyboard's focus scrolls the page to the word it lands on: while the
+    // word or its card holds the focus and the word stays in view, the card follows it instead.
+    const onScroll = () => {
+      const trigger = triggerRef.current;
+      const pop = popRef.current;
+      const box = trigger?.getBoundingClientRect();
+      if (
+        trigger &&
+        pop &&
+        box &&
+        within(document.activeElement) &&
+        box.top >= 0 &&
+        box.bottom <= window.innerHeight
+      ) {
+        place(trigger, pop, pointer.current);
+        return;
+      }
+      hide();
+    };
     document.addEventListener("pointerdown", onPress, true);
     document.addEventListener("keydown", onKey);
-    window.addEventListener("scroll", hide, { capture: true, passive: true });
+    window.addEventListener("scroll", onScroll, { capture: true, passive: true });
     window.addEventListener("resize", hide);
     return () => {
       document.removeEventListener("pointerdown", onPress, true);
       document.removeEventListener("keydown", onKey);
-      window.removeEventListener("scroll", hide, { capture: true });
+      window.removeEventListener("scroll", onScroll, { capture: true });
       window.removeEventListener("resize", hide);
     };
   }, [open, hide, within]);
@@ -436,8 +457,11 @@ export function Peek({
       pointer.current = { type: e.pointerType || "mouse", x: e.clientX, y: e.clientY };
       pressing.current = true;
     },
-    onPointerUp: () => {
-      pressing.current = false;
+    onPointerUp: (e: PointerEvent) => {
+      // A finger's tap focuses the word only after it is lifted, right before the click: the
+      // press lasts until that click, which decides (or for a moment, should no click follow).
+      if ((e.pointerType || "mouse") === "mouse") pressing.current = false;
+      else setTimeout(() => (pressing.current = false), TAP_FOCUS_DELAY);
     },
     onPointerCancel: () => {
       pressing.current = false;

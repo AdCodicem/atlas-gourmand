@@ -28,11 +28,15 @@ export function rangeCamera({ areas, frame = "fit", ratio = 2 }: RangeFraming): 
   return cameraOf(view, target);
 }
 
-/** The outlines a range map draws, out of `world`, in its order: those its frame shows. */
+/**
+ * The outlines a range map draws, out of `world`, in its order: those its frame shows — across and
+ * up and down, the sheet being drawn at its own aspect (`framed`).
+ */
 export function rangeOutlinesIn(
   framing: RangeFraming,
   world: Readonly<Record<string, WorldCountry>>,
 ): Record<string, WorldCountry> {
-  const shown = new Set(countriesInView(rangeCamera(framing), world).map(([code]) => code));
+  const camera = rangeCamera(framing);
+  const shown = new Set(countriesInView(camera, world, { framed: true }).map(([code]) => code));
   return Object.fromEntries(Object.entries(world).filter(([code]) => shown.has(code)));
 }

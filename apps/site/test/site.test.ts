@@ -90,15 +90,22 @@ async function open(
   {
     viewport = WIDE,
     accessible = false,
+    touch = false,
     now,
   }: {
     viewport?: BrowserContextOptions["viewport"];
     accessible?: boolean;
+    /** A phone's finger: a touch screen, the phone's width */
+    touch?: boolean;
     /** The day the page believes it is, when a test reads a date */
     now?: string;
   } = {},
 ): Promise<Opened> {
-  const context = await browser.newContext({ viewport, reducedMotion: "reduce" });
+  const context = await browser.newContext({
+    viewport: touch ? PHONE : viewport,
+    reducedMotion: "reduce",
+    ...(touch && { hasTouch: true, isMobile: true }),
+  });
   if (now) await context.clock.setFixedTime(now);
   await context.addInitScript(
     ([key, value, attrs, violation]) => {
@@ -424,6 +431,42 @@ describe("the encyclopedia", () => {
       .poll(() => section.evaluate((el) => Math.round(el.getBoundingClientRect().top)))
       .toBeLessThan(300);
     await expect.poll(() => anchor.getAttribute("aria-current")).toBe("location");
+    expect(problems).toEqual([]);
+    await page.context().close();
+  });
+});
+
+describe("a preview", () => {
+  /** A gesture a step of the laab moo cites: its word links its sheet and opens its card. */
+  const SHEET = "/fr/encyclopedie/gestes/piler-au-mortier";
+  const word = (page: Page) => page.locator(`main li a[href="${SHEET}"]`).first();
+  const card = (page: Page) => page.getByRole("dialog", { name: "Aperçu : Piler au mortier" });
+
+  it("opens on focus, takes Tab into its card, and goes back with Escape", async () => {
+    const { page, problems, violations } = await open("/fr/recettes/laab-moo");
+    await word(page).focus();
+    await expect.poll(() => card(page).isVisible()).toBe(true);
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'))).toBe(
+      true,
+    );
+    await page.keyboard.press("Escape");
+    await expect.poll(() => card(page).isVisible()).toBe(false);
+    expect(await word(page).evaluate((el) => el === document.activeElement)).toBe(true);
+    expect(problems).toEqual([]);
+    expect(violations).toEqual([]);
+    await page.context().close();
+  });
+
+  it("opens on a tap, and leads to its sheet from the card, the focus on its heading", async () => {
+    const { page, problems } = await open("/fr/recettes/laab-moo", { touch: true });
+    await word(page).tap();
+    await expect.poll(() => card(page).isVisible()).toBe(true);
+    expect(page.url()).toBe(`${origin}/fr/recettes/laab-moo`);
+    await card(page).getByRole("link").tap();
+    await page.waitForURL(`${origin}${SHEET}`);
+    await expect.poll(() => focused(page)).toBe("h1:Piler au mortier");
+    expect(await page.title()).toBe("Piler au mortier · L'encyclopédie · Atlas Gourmand");
     expect(problems).toEqual([]);
     await page.context().close();
   });

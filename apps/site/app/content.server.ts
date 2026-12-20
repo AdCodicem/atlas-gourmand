@@ -134,8 +134,7 @@ export function recipePage(lang: Lang, slug: string | undefined): RecipePageData
   const slugs = publishedSlugs();
   const id = publishedAt(lang, slug);
   if (!id) return undefined;
-  // No preview until the encyclopedia's sheets are pages of the site (M04's third slice).
-  const data = recipeData(id, lang, { published: isPublished, previews: false });
+  const data = recipeData(id, lang, { published: isPublished });
   const jsonLd = recipeStructuredData(data, {
     absolute: (path) => `${SITE_URL}${path}`,
     hrefOf: (route, l) => hrefOf(route, l, slugs),
