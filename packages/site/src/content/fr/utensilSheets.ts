@@ -305,7 +305,7 @@ export const utensilSheets = {
     of: "un panier à nouilles",
     categoryLabel: "Blanchiment",
     region: "Viêt Nam",
-    lede: "Le petit panier à long manche du marchand de phở. Une portion de nouilles, une ou deux secondes dans l'eau bouillante, et le bol est prêt.",
+    lede: "Le petit panier à long manche du marchand de phở. Une portion de nouilles, quelques secondes dans l'eau bouillante, et le bol est prêt.",
     peek: {
       fallback: "une petite passoire à manche",
       where: "épiceries asiatiques, rayon ustensiles",
@@ -323,7 +323,7 @@ export const utensilSheets = {
     steps: [
       "Garder une petite casserole d'eau à gros bouillons, à part du bouillon.",
       "Mettre une seule portion de bánh phở dans le panier : l'eau doit circuler.",
-      "Plonger le panier, le secouer, le ressortir : une ou deux secondes suffisent pour des nouilles fraîches.",
+      "Plonger le panier, le secouer, le ressortir : 10 à 30 secondes suffisent pour des nouilles fraîches.",
       "Égoutter d'un coup sec et renverser les nouilles dans un bol chaud.",
       "Poser la viande et verser le bouillon brûlant par-dessus.",
     ],

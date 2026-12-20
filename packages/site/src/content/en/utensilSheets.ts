@@ -309,7 +309,7 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
     of: "a noodle basket",
     categoryLabel: "Blanching",
     region: "Vietnam",
-    lede: "The phở vendor’s little long-handled basket. One portion of noodles, a second or two in boiling water, and the bowl is ready.",
+    lede: "The phở vendor’s little long-handled basket. One portion of noodles, a few seconds in boiling water, and the bowl is ready.",
     peek: {
       fallback: "a small long-handled strainer",
       where: "Asian groceries, kitchenware aisle",
@@ -327,7 +327,7 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
     steps: [
       "Keep a small pan of water at a rolling boil, separate from the broth.",
       "Put a single portion of bánh phở in the basket: the water has to circulate.",
-      "Plunge the basket in, shake it, lift it out: a second or two is enough for fresh noodles.",
+      "Plunge the basket in, shake it, lift it out: 10 to 30 seconds is enough for fresh noodles.",
       "Drain with one sharp shake and tip the noodles into a hot bowl.",
       "Lay the meat on top and pour the scalding broth over it.",
     ],
