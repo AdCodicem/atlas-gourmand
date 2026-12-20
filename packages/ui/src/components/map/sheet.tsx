@@ -213,6 +213,7 @@ export function MapCanvas({
   degrees,
   areas,
   still,
+  framed,
   minRatio,
   outlines,
   borders,
@@ -247,6 +248,11 @@ export function MapCanvas({
    */
   still?: boolean;
   /**
+   * A still frame whose height is the frame's too — a sheet drawn at its own aspect (`RangeMap`):
+   * its countries are culled up and down as well as across
+   */
+  framed?: boolean;
+  /**
    * The narrowest the sheet may be drawn, width / height, when its host lets it grow taller than
    * the camera's `viewBox` — a `Waypoint` stretched beside its reading: the SVG, fitted by its
    * width, then shows more above and below the frame, and the graticule reaches that far. The
@@ -261,7 +267,7 @@ export function MapCanvas({
   const { locale } = useUiTranslation();
   const card = useMemo(() => cardinals(locale), [locale]);
   const world = outlines ?? worldMap();
-  const countries = still ? countriesInView(camera, world) : Object.entries(world);
+  const countries = still ? countriesInView(camera, world, { framed }) : Object.entries(world);
   const grid = useMemo(() => graticule(camera, minRatio), [camera, minRatio]);
   const toVB = (pt: readonly [number, number]) => [pt[0] * scale + tx, pt[1] * scale + ty];
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");

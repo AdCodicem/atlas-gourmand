@@ -450,6 +450,24 @@ describe.each(PUBLISHED.flatMap((id) => LANGS.map((lang) => ({ id, lang }))))(
       expect(lines.filter((d) => bundle().includes(d))).toEqual([]);
     });
 
+    it("opens the previews of what it cites, each leading to a page the site serves", async () => {
+      const peeks = (await dataAt(path))[routeId("recipe", lang)]?.data?.data as {
+        peeks: Record<string, { route: Route }>;
+      };
+      expect(Object.keys(peeks.peeks)).toEqual(Object.keys(recipe.peeks));
+      const leads = Object.values(peeks.peeks).map((p) => hrefOf(p.route, lang, SLUGS));
+      for (const href of leads)
+        expect(existsSync(join(BUILD, href, "index.html")), href).toBe(true);
+      // Every sheet the page links is one of them: a word that opens nothing links nowhere.
+      const sheets = [...doc.querySelectorAll("main a[href]")]
+        .map((a) => a.getAttribute("href")!)
+        .filter((href) =>
+          href.startsWith(`/${lang}/${lang === "fr" ? "encyclopedie" : "encyclopedia"}/`),
+        );
+      expect(sheets.length).toBeGreaterThan(0);
+      for (const href of sheets) expect(leads, href).toContain(href);
+    });
+
     it("leads to its published sisters alone", () => {
       const family = recipe.family.map((r) => r.id);
       for (const other of PUBLISHED.filter((o) => o !== id)) {
@@ -490,6 +508,14 @@ describe.each(PUBLISHED.flatMap((id) => LANGS.map((lang) => ({ id, lang }))))(
       ).toEqual(["noindex"]);
       expect(doc.querySelectorAll('script[type="application/ld+json"]')).toHaveLength(0);
       expect(doc.querySelector('meta[name="description"]')).toBeNull();
+    });
+
+    it("stays plain: no preview on floury hands", () => {
+      const encyclopedia = hrefOf({ screen: "encyclopedia" }, lang);
+      const into = [...doc.querySelectorAll("main a[href]")].filter((a) =>
+        a.getAttribute("href")!.startsWith(encyclopedia),
+      );
+      expect(into).toEqual([]);
     });
 
     it("leads back to the recipe's page, at its slug", () => {
@@ -706,7 +732,7 @@ describe("the other scripts' faces (#62)", () => {
     ({ route, lang, path }) => {
       const written =
         route.screen === "recipe"
-          ? scriptsOf(recipeData(route.id, lang, { published: isPublished, previews: false }))
+          ? scriptsOf(recipeData(route.id, lang, { published: isPublished }))
           : route.screen === "cook"
             ? scriptsOf(cookData(route.id, lang))
             : route.screen === "home"
@@ -726,9 +752,11 @@ describe("the other scripts' faces (#62)", () => {
   );
 
   it("are written by the laab moo, in Lao, on its page and in its cooking mode", () => {
-    expect(
-      scriptsOf(recipeData("laab-moo", "fr", { published: isPublished, previews: false })),
-    ).toEqual(["lao"]);
+    // Its page writes Thai too: the krok's own name, on the card its utensil opens.
+    expect(scriptsOf(recipeData("laab-moo", "fr", { published: isPublished }))).toEqual([
+      "thai",
+      "lao",
+    ]);
     expect(scriptsOf(cookData("laab-moo", "fr"))).toEqual(["lao"]);
   });
 });

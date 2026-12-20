@@ -13,10 +13,11 @@ import { langOfRequest, recipeWords } from "../words.server";
 /*
  * A published recipe's page, at its slug in each language (`/fr/recettes/laab-moo`,
  * `/en/recipes/laab-moo`): `@atlas-gourmand/site`'s recipe screen, drawn from its slice, which the
- * loader builds at build time and the page carries (ADR 0013). Only what the site has: no
- * previews (M04 — the marks read as their plain words), no map behind the waypoint and no country
- * in the trail (M05), no favorite (M06), no basket and no converter (M07), a conventional oven —
- * so no vermilion button. The reader's choice and their stamp are kept on the device
+ * loader builds at build time and the page carries (ADR 0013) — the previews of what it cites
+ * included: a line's foodstuff, a utensil, a gesture, a mark whose key has a sheet or a published
+ * preparation opens its `Peek`, the others read as their plain words. Only what the site has: no
+ * map behind the waypoint and no country in the trail (M05), no favorite (M06), no basket and no
+ * converter (M07), a conventional oven — so no vermilion button. The reader's choice and their stamp are kept on the device
  * (`journal.ts`), and so are the servings, in the recipe's cooking session (`servings.ts`): « Je
  * cuisine » leads to the cooking mode, which cooks both. The waypoint draws the outlines the page
  * carries — the dozen countries its vignette frames —: the page's script imports no map.

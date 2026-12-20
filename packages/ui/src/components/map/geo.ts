@@ -86,31 +86,31 @@ export function hasWorldMap(): boolean {
   return Object.keys(registry).length > 0;
 }
 
-const spans = new WeakMap<WorldCountry, readonly number[]>();
+const boxes = new WeakMap<WorldCountry, readonly number[]>();
 
 /**
- * How far each ring of an outline reaches across world space, `[x0, x1, x0, x1, …]` — read from
- * its path the first time it is asked for, then kept. Each ring counts on its own: a far-flung
- * territory or a ring cut at the antimeridian (Fiji, Chukotka) reaches its own longitudes, not
- * the gap between them, which `b` leaves out and a single extent would span.
+ * How far each ring of an outline reaches in world space, `[x0, x1, y0, y1, x0, x1, y0, y1, …]` —
+ * read from its path the first time it is asked for, then kept. Each ring counts on its own: a
+ * far-flung territory or a ring cut at the antimeridian (Fiji, Chukotka) reaches its own
+ * longitudes, not the gap between them, which `b` leaves out and a single extent would span.
  *
  * The path is relative pairs in the country's grid: `m` opens a ring (its first pair moves the
  * pen, the next ones draw), `z` closes it and brings the pen back to its start, which the next
- * `m` counts from. Only the x of each pair is read.
+ * `m` counts from.
  */
-export function outlineSpans(c: WorldCountry): readonly number[] {
-  const known = spans.get(c);
+export function outlineBoxes(c: WorldCountry): readonly number[] {
+  const known = boxes.get(c);
   if (known) return known;
   const out: number[] = [];
   const d = c.d;
-  let pen = 0;
-  let start = 0;
-  let lo = Infinity;
-  let hi = -Infinity;
+  const pen = [0, 0];
+  const start = [0, 0];
+  const lo = [Infinity, Infinity];
+  const hi = [-Infinity, -Infinity];
   let num = 0;
   let neg = false;
   let digits = false;
-  let isY = false;
+  let axis = 0;
   let opening = false;
   for (let i = 0; i <= d.length; i++) {
     const ch = i < d.length ? d.charCodeAt(i) : 0;
@@ -120,14 +120,12 @@ export function outlineSpans(c: WorldCountry): readonly number[] {
       continue;
     }
     if (digits) {
-      if (!isY) {
-        pen += neg ? -num : num;
-        if (opening) start = pen;
-        opening = false;
-        if (pen < lo) lo = pen;
-        if (pen > hi) hi = pen;
-      }
-      isY = !isY;
+      pen[axis] += neg ? -num : num;
+      if (opening) start[axis] = pen[axis];
+      if (pen[axis] < lo[axis]) lo[axis] = pen[axis];
+      if (pen[axis] > hi[axis]) hi[axis] = pen[axis];
+      if (axis === 1) opening = false;
+      axis = 1 - axis;
       num = 0;
       neg = false;
       digits = false;
@@ -135,14 +133,28 @@ export function outlineSpans(c: WorldCountry): readonly number[] {
     if (ch === 45 /* - */) neg = true;
     else if (ch === 109 /* m */) {
       opening = true;
-      isY = false;
-      lo = Infinity;
-      hi = -Infinity;
+      axis = 0;
+      lo[0] = lo[1] = Infinity;
+      hi[0] = hi[1] = -Infinity;
     } else if (ch === 122 /* z */) {
-      out.push(c.x + lo * c.k, c.x + hi * c.k);
-      pen = start;
+      out.push(c.x + lo[0] * c.k, c.x + hi[0] * c.k, c.y + lo[1] * c.k, c.y + hi[1] * c.k);
+      pen[0] = start[0];
+      pen[1] = start[1];
     }
   }
+  boxes.set(c, out);
+  return out;
+}
+
+const spans = new WeakMap<WorldCountry, readonly number[]>();
+
+/** How far each ring of an outline reaches across world space, `[x0, x1, x0, x1, …]` (`outlineBoxes`). */
+export function outlineSpans(c: WorldCountry): readonly number[] {
+  const known = spans.get(c);
+  if (known) return known;
+  const all = outlineBoxes(c);
+  const out: number[] = [];
+  for (let i = 0; i < all.length; i += 4) out.push(all[i], all[i + 1]);
   spans.set(c, out);
   return out;
 }
