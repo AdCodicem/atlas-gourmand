@@ -2942,6 +2942,15 @@
    ],
    "name": "cream cheese"
   },
+  "creme-fraiche": {
+   "aisle": "dairy",
+   "breaks": [
+    "vegan",
+    "no-milk"
+   ],
+   "density": 1,
+   "name": "crème fraîche épaisse"
+  },
   "cucumber": {
    "aisle": "produce",
    "name": "concombre"
@@ -2997,6 +3006,10 @@
    ],
    "name": "crevette séchée",
    "zone": "southeast-asia"
+  },
+  "dry-yeast": {
+   "aisle": "baking",
+   "name": "levure sèche de boulanger"
   },
   "duck": {
    "aisle": "meat",
@@ -3096,6 +3109,10 @@
    ],
    "name": "nuoc-mâm",
    "zone": "southeast-asia"
+  },
+  "fresh-yeast": {
+   "aisle": "dairy",
+   "name": "levure de boulanger fraîche"
   },
   "galangal": {
    "aisle": "world",
@@ -3250,6 +3267,14 @@
   "mango": {
    "aisle": "produce",
    "name": "mangue"
+  },
+  "maroilles": {
+   "aisle": "dairy",
+   "breaks": [
+    "vegan",
+    "no-milk"
+   ],
+   "name": "maroilles"
   },
   "marrow-bone": {
    "aisle": "meat",
@@ -4047,6 +4072,21 @@
    "regionId": "minas-gerais"
   },
   {
+   "country": "France",
+   "countryCode": "FR",
+   "id": "flamiche-au-maroilles",
+   "ink": "rust",
+   "label": "Flamiche au maroilles",
+   "lat": 50.1358,
+   "lon": 3.7617,
+   "native": {
+    "lang": "fr",
+    "name": "Flamiche au maroilles"
+   },
+   "region": "Avesnois",
+   "regionId": "avesnois"
+  },
+  {
    "country": "Laos",
    "countryCode": "LA",
    "id": "laab-moo",
@@ -4300,6 +4340,198 @@
   }
  ],
  "recipePages": {
+  "flamiche-au-maroilles": {
+   "baseServings": 4,
+   "difficulty": "difficulté : facile, mais la pâte lève deux fois",
+   "equipment": [
+    {
+     "name": "Une grande terrine"
+    },
+    {
+     "fallback": "À défaut, un moule à manquer de 26 cm.",
+     "name": "Une tourtière de 28 cm"
+    }
+   ],
+   "id": "flamiche-au-maroilles",
+   "ingredients": [
+    {
+     "id": "dough",
+     "items": [
+      {
+       "qty": 250,
+       "ref": "wheat-flour",
+       "unit": "g"
+      },
+      {
+       "prep": "tiède",
+       "qty": 10,
+       "ref": "milk",
+       "unit": "cl"
+      },
+      {
+       "alternatives": [
+        {
+         "note": "en sachet",
+         "qty": 5,
+         "ref": "dry-yeast",
+         "rewrites": {
+          "la levure": "la levure sèche"
+         },
+         "sense": "fallback",
+         "unit": "g"
+        }
+       ],
+       "note": "au rayon frais",
+       "qty": 10,
+       "ref": "fresh-yeast",
+       "unit": "g"
+      },
+      {
+       "qty": 1,
+       "ref": "caster-sugar",
+       "unit": "tsp"
+      },
+      {
+       "qty": 0.5,
+       "ref": "fine-salt",
+       "unit": "tsp"
+      },
+      {
+       "prep": "battu",
+       "qty": 1,
+       "ref": "egg"
+      },
+      {
+       "prep": "fondu",
+       "qty": 40,
+       "ref": "butter",
+       "unit": "g"
+      }
+     ],
+     "title": "La pâte"
+    },
+    {
+     "id": "topping",
+     "items": [
+      {
+       "note": "un mignon",
+       "prep": "en tranches, la croûte des côtés retirée",
+       "qty": 360,
+       "ref": "maroilles",
+       "unit": "g"
+      },
+      {
+       "qty": 6,
+       "ref": "creme-fraiche",
+       "unit": "tbsp"
+      },
+      {
+       "prep": "du moulin",
+       "qty": 0.5,
+       "ref": "black-pepper",
+       "unit": "tsp"
+      }
+     ],
+     "title": "La garniture"
+    }
+   ],
+   "lead": "Une pâte levée au beurre où s'enfoncent de larges tranches de maroilles : elle sort du four dorée, le fromage fondu dans la crème.",
+   "place": {
+    "label": "Maroilles, Avesnois",
+    "lat": 50.1358,
+    "lon": 3.7617,
+    "note": "le bourg qui a donné son nom au fromage ; de son abbaye, fondée vers 650 et détruite à la Révolution, restent le moulin et la grange dîmière, devenue la Maison du Parc naturel régional de l'Avesnois"
+   },
+   "postcard": null,
+   "prepCuts": {},
+   "short": "tarte levée au maroilles",
+   "sketch": {
+    "caption": "flamiche, chicons et bière",
+    "imageNote": "flamiche dorée dans sa tourtière, une part servie, chicons et bière"
+   },
+   "steps": [
+    {
+     "body": "Délayer [[fresh-yeast|la levure]] dans le lait tiède avec le sucre.\nMettre la farine et le sel dans une terrine, et creuser un puits.\nY verser l'œuf battu et le beurre fondu, puis le lait à la levure.\nPétrir 10 min, ((jusqu'à une pâte lisse et souple, qui se détache des doigts)).",
+     "cook": {
+      "uses": [
+       "fresh-yeast",
+       "milk",
+       "caster-sugar",
+       "wheat-flour",
+       "fine-salt",
+       "egg",
+       "butter"
+      ]
+     },
+     "id": "dough",
+     "title": "La pâte"
+    },
+    {
+     "body": "Couvrir d'un linge et laisser lever 1 h dans un endroit tiède, ((jusqu'à ce que la pâte ait doublé de volume)).",
+     "cook": {
+      "timer": {
+       "label": "1 h",
+       "seconds": 3600
+      },
+      "uses": []
+     },
+     "id": "rise",
+     "title": "La levée"
+    },
+    {
+     "body": "Retirer la croûte des côtés du [[maroilles|maroilles]], et garder celle du dessus et du dessous.\nLe couper en tranches d'un demi-centimètre.",
+     "cook": {
+      "uses": [
+       "maroilles"
+      ]
+     },
+     "id": "cheese",
+     "title": "Le maroilles"
+    },
+    {
+     "body": "Chemiser la tourtière de papier cuisson.\nÉcraser la pâte, puis l'étaler du bout des doigts dans la tourtière, en remontant un petit bord.\nY étaler la crème fraîche, et poivrer généreusement.\nEnfoncer les tranches de maroilles dans la pâte, bien serrées.",
+     "cook": {
+      "uses": [
+       "creme-fraiche",
+       "black-pepper",
+       "maroilles"
+      ]
+     },
+     "id": "shape",
+     "title": "Dans la tourtière"
+    },
+    {
+     "body": "Laisser lever encore 30 min, ((jusqu'à ce que la pâte gonfle autour du fromage)).\nPréchauffer le four à [[oven:200]] pendant ce temps.",
+     "cook": {
+      "timer": {
+       "label": "30 min",
+       "seconds": 1800
+      },
+      "uses": []
+     },
+     "id": "proof",
+     "title": "La seconde levée"
+    },
+    {
+     "body": "Enfourner 25 min, ((jusqu'à ce que la pâte soit dorée et le fromage fondu, bouillonnant)).\nServir brûlant, coupé en parts.",
+     "cook": {
+      "timer": {
+       "label": "25 min",
+       "seconds": 1500
+      },
+      "uses": []
+     },
+     "id": "bake",
+     "title": "Au four"
+    }
+   ],
+   "story": {
+    "place": "Maroilles",
+    "text": "Spécialité de l'Avesnois et de la Thiérache, le bocage à cheval sur le Nord et l'Aisne, la flamiche se fait avec le fromage du pays. Le maroilles doit son nom au bourg de Maroilles et à son abbaye, dont les moines, selon la tradition, l'affinaient déjà au Xe siècle. Reconnu en appellation d'origine depuis 1976, il garde la forme carrée des anciens moules taillés dans le bois de Thiérache. La flamiche n'est pas la tarte au maroilles : elle se fait sur une pâte levée où l'on enfonce les tranches de fromage, quand la tarte se monte sur une pâte brisée. Elle se mange brûlante, en parts, avec une salade de chicons et une bière du pays."
+   },
+   "techniques": [],
+   "tip": "Si le fromage reste pâle en fin de cuisson, passer la flamiche 2 min sous le gril : il doit bouillonner et roussir par endroits."
+  },
   "laab-kai": {
    "baseServings": 4,
    "changes": [
@@ -10822,6 +11054,85 @@
    ],
    "time": "20 min",
    "title": "Som tam"
+  },
+  {
+   "country": "France",
+   "countryCode": "FR",
+   "facets": {
+    "ahead": [],
+    "allergens": [
+     "gluten",
+     "milk",
+     "egg"
+    ],
+    "cooking": [
+     "baked"
+    ],
+    "cost": 2,
+    "courses": [
+     "main",
+     "starter"
+    ],
+    "diet": "vegetarian",
+    "ease": 2,
+    "ingredients": [
+     "maroilles",
+     "creme-fraiche",
+     "wheat-flour",
+     "butter",
+     "egg"
+    ],
+    "minutes": {
+     "active": 25,
+     "total": 135
+    },
+    "occasions": [
+     "comfort",
+     "sharing"
+    ],
+    "pork": false,
+    "protein": "cheese",
+    "seasons": [],
+    "spice": 0,
+    "spirit": [
+     "traditional"
+    ]
+   },
+   "id": "flamiche-au-maroilles",
+   "ink": "rust",
+   "lang": "fr",
+   "native": {
+    "lang": "fr",
+    "name": "Flamiche au maroilles"
+   },
+   "region": "Avesnois",
+   "regionId": "avesnois",
+   "sketch": "flamiche fumante et chicons",
+   "slugs": {
+    "en": "flamiche-au-maroilles",
+    "fr": "flamiche-au-maroilles"
+   },
+   "stamp": {
+    "country": "France",
+    "countryLang": "fr",
+    "region": "Avesnois",
+    "regionLang": "fr"
+   },
+   "stampShape": "postage",
+   "subtitle": "Pâte levée au beurre, maroilles fondu et crème",
+   "tags": [
+    {
+     "ink": "green",
+     "label": "Végétarien",
+     "sign": "diet:vegetarian"
+    },
+    {
+     "label": "Réconfort",
+     "sign": "occasion:comfort"
+    }
+   ],
+   "time": "2 h 15",
+   "title": "Flamiche au maroilles"
   },
   {
    "country": "Viêt Nam",

@@ -18,6 +18,7 @@ export const places = {
     ZA: "Afrique du Sud",
     GE: "Géorgie",
     NZ: "Nouvelle-Zélande",
+    FR: "France",
   },
   regions: {
     "VN|hanoi": "Hanoï",
@@ -44,6 +45,7 @@ export const places = {
     "ZA|cape-town": "Le Cap",
     "GE|tbilisi": "Tbilissi",
     "NZ|rotorua": "Rotorua",
+    "FR|avesnois": "Avesnois",
   },
   labels: {
     "pho-bo": "Phở bò",
@@ -63,6 +65,7 @@ export const places = {
     "som-tam": "Som tam",
     "pao-de-queijo": "Pão de queijo",
     "pao-de-queijo-recheado": "Pão de queijo recheado",
+    "flamiche-au-maroilles": "Flamiche au maroilles",
     "laab-moo": "Laab moo",
     "laab-kai": "Laab kai",
     "laab-ped": "Laab ped",

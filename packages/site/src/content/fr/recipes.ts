@@ -168,6 +168,15 @@ export const recipes = {
     sketch: "mortier de terre et papaye râpée",
     tags: ["Épicé", "Cru"],
   },
+  "flamiche-au-maroilles": {
+    title: "Flamiche au maroilles",
+    subtitle: "Pâte levée au beurre, maroilles fondu et crème",
+    country: "France",
+    region: "Avesnois",
+    time: "2 h 15",
+    sketch: "flamiche fumante et chicons",
+    tags: ["Végétarien", "Réconfort"],
+  },
   "dam-toi": {
     title: "Dấm tỏi",
     subtitle: "Vinaigre de riz à l'ail et au piment, celui des tables de phở à Hanoï",

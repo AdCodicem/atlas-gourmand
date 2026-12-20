@@ -22,6 +22,7 @@ export const places: Words<typeof fr> = {
     ZA: "South Africa",
     GE: "Georgia",
     NZ: "New Zealand",
+    FR: "France",
   },
   regions: {
     "VN|hanoi": "Hanoi",
@@ -48,6 +49,7 @@ export const places: Words<typeof fr> = {
     "ZA|cape-town": "Cape Town",
     "GE|tbilisi": "Tbilisi",
     "NZ|rotorua": "Rotorua",
+    "FR|avesnois": "Avesnois",
   },
   labels: {
     "pho-bo": "Phở bò",
@@ -67,6 +69,7 @@ export const places: Words<typeof fr> = {
     "som-tam": "Som tam",
     "pao-de-queijo": "Pão de queijo",
     "pao-de-queijo-recheado": "Pão de queijo recheado",
+    "flamiche-au-maroilles": "Flamiche au maroilles",
     "laab-moo": "Laab moo",
     "laab-kai": "Laab kai",
     "laab-ped": "Laab ped",

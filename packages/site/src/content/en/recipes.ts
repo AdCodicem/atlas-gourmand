@@ -168,6 +168,15 @@ export const recipes: Record<keyof typeof fr, RecipeCardText> = {
     sketch: "clay mortar and shredded papaya",
     tags: ["Spicy", "Raw"],
   },
+  "flamiche-au-maroilles": {
+    title: "Flamiche au maroilles",
+    subtitle: "Buttery yeast dough, melted Maroilles and crème fraîche",
+    country: "France",
+    region: "Avesnois",
+    time: "2 hr 15 min",
+    sketch: "steaming flamiche and endives",
+    tags: ["Vegetarian", "Comfort food"],
+  },
   "dam-toi": {
     title: "Dấm tỏi",
     subtitle: "Rice vinegar with garlic and chile, the one on every phở table in Hanoi",

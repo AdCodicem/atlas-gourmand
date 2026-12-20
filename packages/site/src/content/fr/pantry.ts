@@ -195,4 +195,8 @@ export const pantry = {
   "vietnamese-coriander": { name: "coriandre vietnamienne" },
   "beef-tripe": { name: "tripes de bœuf" },
   "beef-liver": { name: "foie de bœuf" },
+  maroilles: { name: "maroilles" },
+  "creme-fraiche": { name: "crème fraîche épaisse" },
+  "fresh-yeast": { name: "levure de boulanger fraîche" },
+  "dry-yeast": { name: "levure sèche de boulanger" },
 } satisfies PantryTexts;

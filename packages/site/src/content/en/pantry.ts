@@ -201,4 +201,8 @@ export const pantry: Words<typeof fr> = {
   "vietnamese-coriander": { name: "Vietnamese coriander" },
   "beef-tripe": { name: "beef tripe" },
   "beef-liver": { name: "beef liver" },
+  maroilles: { name: "Maroilles" },
+  "creme-fraiche": { name: "crème fraîche" },
+  "fresh-yeast": { name: "fresh yeast" },
+  "dry-yeast": { name: "active dry yeast" },
 };
