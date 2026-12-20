@@ -27,12 +27,9 @@ import {
   type Ingredient,
   type IngredientGroup,
   prefersReducedMotion,
-  PSEUDO,
-  pseudoWords,
   type Grammar,
   type IngredientChoice,
   type KitchenTimer,
-  type Locale,
   type Pantry,
   NativeNameText,
   shownNativeName,
@@ -66,6 +63,7 @@ import {
 } from "../cookSession";
 import type { CookCut, RecipePage } from "../content/recipePages";
 import type { CookData } from "../slices/recipe";
+import { joinList } from "./lists";
 import { StepText } from "./StepText";
 import { useMedia } from "./useMedia";
 import shared from "./page.module.css";
@@ -139,28 +137,6 @@ function sayLine(ing: Ingredient, servings: number, base: number, grammar: Gramm
   const q = scaleQty(ing.qty, ing.unit, servings, base, ing, grammar);
   const name = q.name ?? ing.name ?? ing.ref;
   return q.unit ? `${q.qty} ${q.unit} ${grammar.of(name)}` : `${q.qty} ${name}`;
-}
-
-/** Where an item stands in a list the grammar writes — characters no text carries. */
-const SLOT = /\uE000(\d+)\uE001/;
-
-/**
- * Elements joined as the reader's language writes a list — « a, b et c », "a, b, and c": the
- * grammar writes the list around a placeholder per item, and each element takes its place back.
- */
-function joinList(items: ReactNode[], grammar: Grammar, locale: Locale): ReactNode[] {
-  const written = grammar.list(items.map((_, i) => `\uE000${i}\uE001`));
-  return written
-    .split(SLOT)
-    .map((part, k) =>
-      k % 2 === 1
-        ? items[Number(part)]
-        : // The pseudo-locale's grammar writes its « et » as French does: mirrored like the page.
-          locale === PSEUDO
-          ? pseudoWords(part)
-          : part,
-    )
-    .filter((part) => part !== "");
 }
 
 /** A soft two-note chime, built on the fly: no sound file to load. */

@@ -88,6 +88,7 @@ export const en: Grammar = {
   // "¾ cup", "1 ½ cups" — and "0 cups": nothing at all is counted in the plural.
   isPluralMeasure: isPlural,
   of: (name) => `of ${name}`,
+  elides: () => false,
   decimal: (value, digits = 1) => String(Math.round(value * 10 ** digits) / 10 ** digits),
   list: (items) =>
     items.length < 2

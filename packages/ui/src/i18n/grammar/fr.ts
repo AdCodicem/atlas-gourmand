@@ -103,6 +103,7 @@ export const fr: Grammar = {
   unitLabel: (unit, count) => UNIT_LABELS[unit][isPlural(count) ? 1 : 0],
   isPluralMeasure: isPlural,
   of: (name) => (ELIDES.test(name) ? `d'${name}` : `de ${name}`),
+  elides: (name) => ELIDES.test(name),
   decimal: (value, digits = 1) => {
     const r = Math.round(value * 10 ** digits) / 10 ** digits;
     return String(r).replace(".", ",");

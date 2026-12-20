@@ -45,6 +45,12 @@ export interface Grammar {
    * noun's gender).
    */
   of(name: string): string;
+  /**
+   * Whether an article or a preposition elides before this name: French « de l'Ossobuco », « d'huile »
+   * — a vowel, or a mute h —, never in English. A catalog that writes both sentences picks by it
+   * (`family.daughter`, `family.daughterElided`); a screen never tests a letter itself.
+   */
+  elides(name: string): boolean;
   /** A decimal number, rounded to `digits` decimals at most: « 1,5 » — "1.5" */
   decimal(value: number, digits?: number): string;
   /** A list read as a sentence: « a, b et c » — "a, b, and c" */

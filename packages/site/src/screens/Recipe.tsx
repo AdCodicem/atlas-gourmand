@@ -26,6 +26,7 @@ import {
   type PeekSheet,
   type CountrySubdivisions,
   type WorldCountry,
+  grammarOf,
 } from "@atlas-gourmand/ui";
 import {
   IconChefHat,
@@ -43,6 +44,7 @@ import { plain, type OvenWords } from "../content/marks";
 import type { CookedStamp } from "../journal";
 import type { RecipeData } from "../slices/recipe";
 import { recipeTrail, type TrailStep } from "../slices/trail";
+import { fillSlots, writtenList } from "./lists";
 import { StepText } from "./StepText";
 import shared from "./page.module.css";
 import s from "./recipe.module.css";
@@ -62,12 +64,6 @@ const UPRIGHT_POSTCARD_WIDTH = 480;
 /** Whether a picture stands upright — known from its size, a bare URL counting as lying down. */
 const upright = (image: ImageSource) =>
   typeof image !== "string" && !!image.width && !!image.height && image.height > image.width;
-
-/**
- * « Une déclinaison de l'… » rather than « du … »: French elides the article before a vowel or a
- * mute h. The catalog says which sentence each language writes (English writes the same one).
- */
-const elides = (title: string) => /^[aeiouyhéèêâîôûœ]/i.test(title);
 
 /** A choice and the servings, as one key: the same lines kept and swapped, the same count. */
 function keyOf(c: IngredientChoice, servings: number) {
@@ -202,6 +198,7 @@ export function Recipe({
     </Link>
   );
   const sisters = family.filter((r) => r.id !== card.id && r.id !== mother?.id);
+  const grammar = grammarOf(data.locale);
 
   return (
     // `contenu`: where the skip link leads, should the page run no script.
@@ -255,25 +252,32 @@ export function Recipe({
             >
               <Icon icon={IconVersions} size={16} className={s.recipeFamilySign} />
               <span>
-                {isDaughter ? (
-                  <>
-                    <Trans
-                      t={t}
-                      i18nKey={elides(mother.title) ? "family.daughterElided" : "family.daughter"}
-                      values={{ mother: mother.title, short: page.short }}
-                      components={{ mother: sisterLink(mother) }}
-                    />
-                    {sisters.length > 0 && <> {t("family.sisters")} </>}
-                  </>
-                ) : (
-                  <>{t("family.alsoAs")} </>
+                {isDaughter && (
+                  <Trans
+                    t={t}
+                    i18nKey={
+                      grammar.elides(mother.title) ? "family.daughterElided" : "family.daughter"
+                    }
+                    values={{ mother: mother.title, short: page.short }}
+                    components={{ mother: sisterLink(mother) }}
+                  />
                 )}
-                {sisters.map((r, i) => (
-                  <span key={r.id}>
-                    {sisterLink(r)}, {r.short}
-                    {i < sisters.length - 1 ? " · " : "."}
-                  </span>
-                ))}
+                {isDaughter && sisters.length > 0 && " "}
+                {sisters.length > 0 &&
+                  fillSlots(
+                    t(isDaughter ? "family.sisters" : "family.alsoAs", {
+                      list: writtenList(sisters.length, grammar, data.locale),
+                    }),
+                    sisters.map((r) => (
+                      <Trans
+                        key={r.id}
+                        t={t}
+                        i18nKey="family.sister"
+                        values={{ title: r.title, short: r.short }}
+                        components={{ sister: sisterLink(r) }}
+                      />
+                    )),
+                  )}
               </span>
             </nav>
           )}
