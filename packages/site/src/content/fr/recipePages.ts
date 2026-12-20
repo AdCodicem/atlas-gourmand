@@ -100,7 +100,7 @@ export const recipePages = {
         note: "Tout arrive cru sur la table, chacun compose son bol.",
         items: {
           "thai-basil": {
-            comment: "anisé, le parfum du Nord",
+            comment: "anisé, à la mode du Sud",
             alternatives: { mint: { comment: "plus fraîche, moins anisée" } },
           },
           lime: { prep: "en quartiers" },

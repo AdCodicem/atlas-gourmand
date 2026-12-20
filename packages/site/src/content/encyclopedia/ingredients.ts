@@ -101,7 +101,7 @@ export const ingredientSheetStructures: IngredientSheetStructure[] = [
     category: "herb",
     nature: "plant",
     botany: {
-      species: "Ocimum basilicum var. thyrsiflora",
+      species: "Ocimum basilicum var. thyrsiflorum",
       authority: "(L.) Benth.",
       family: "Lamiaceae",
     },
@@ -407,7 +407,7 @@ export const ingredientSheetStructures: IngredientSheetStructure[] = [
     },
     names: [
       { name: "thảo quả", lang: "vi" },
-      { name: "tò ho", lang: "vi" },
+      { name: "đò ho", lang: "vi" },
       { name: "cǎoguǒ", lang: "zh" },
       { name: "cardamome noire", lang: "fr" },
     ],

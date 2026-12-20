@@ -103,7 +103,7 @@ export const recipePages: typeof fr = {
         note: "Everything comes to the table raw; everyone builds their own bowl.",
         items: {
           "thai-basil": {
-            comment: "aniseed, the scent of the North",
+            comment: "aniseed, the Southern way",
             alternatives: { mint: { comment: "fresher, less aniseed" } },
           },
           lime: { prep: "in wedges" },

@@ -265,7 +265,7 @@ export const utensilSheets = {
       "Le couscous est inscrit depuis 2020 au patrimoine immatériel de l'Unesco, au nom de l'Algérie, de la Mauritanie, du Maroc et de la Tunisie. Des ustensiles proches du couscoussier ont été retrouvés à Tiaret, en Algérie, datés du IXe siècle. Les premières recettes écrites de couscous figurent dans des livres de cuisine arabes du XIIIe siècle. Le couscoussier, autrefois en terre cuite percée, se fait aujourd'hui en aluminium ou en inox.",
     areas: { grown: { label: "Usage quotidien : Maghreb, Mauritanie" } },
     materials:
-      "Aluminium ou inox aujourd'hui, terre cuite autrefois. Deux pièces : la marmite et le panier percé qui s'y emboîte.",
+      "Terre cuite autrefois ; cuivre étamé pour le modèle traditionnel, martelé par les dinandiers, comme ceux de Fès ; aluminium ou inox aujourd'hui. Deux pièces : la marmite et le panier percé qui s'y emboîte.",
     steps: [
       "Mouiller la semoule d'eau salée, la rouler entre les paumes, puis l'huiler.",
       "Luter la jointure entre marmite et panier avec une bande de tissu enduite de pâte, pour que la vapeur ne fuie pas.",
@@ -305,7 +305,7 @@ export const utensilSheets = {
     of: "un panier à nouilles",
     categoryLabel: "Blanchiment",
     region: "Viêt Nam",
-    lede: "Le petit panier à long manche du marchand de phở. Une portion de nouilles, une ou deux secondes dans l'eau bouillante, et le bol est prêt.",
+    lede: "Le petit panier à long manche du marchand de phở. Une portion de nouilles, quelques secondes dans l'eau bouillante, et le bol est prêt.",
     peek: {
       fallback: "une petite passoire à manche",
       where: "épiceries asiatiques, rayon ustensiles",
@@ -323,7 +323,7 @@ export const utensilSheets = {
     steps: [
       "Garder une petite casserole d'eau à gros bouillons, à part du bouillon.",
       "Mettre une seule portion de bánh phở dans le panier : l'eau doit circuler.",
-      "Plonger le panier, le secouer, le ressortir : une ou deux secondes suffisent pour des nouilles fraîches.",
+      "Plonger le panier, le secouer, le ressortir : 10 à 30 secondes suffisent pour des nouilles fraîches.",
       "Égoutter d'un coup sec et renverser les nouilles dans un bol chaud.",
       "Poser la viande et verser le bouillon brûlant par-dessus.",
     ],
@@ -333,7 +333,7 @@ export const utensilSheets = {
       store: "Le suspendre par son crochet, manche bien sec.",
     },
     fallback:
-      "Une petite passoire à manche ou une large écumoire font l'affaire. Plonger et ressortir aussitôt, sans laisser les nouilles dans l'eau.",
+      "Prendre une petite passoire à manche ou une large écumoire. Plonger et ressortir aussitôt, sans laisser les nouilles dans l'eau.",
     record: {
       materials: "grillage d'inox, manche en bambou",
     },

@@ -23,11 +23,15 @@ Types: `encyclopediaData.ts` (`IngredientSheet`, `EncyclopediaName`, `Encycloped
 
 ## Load-bearing rules
 
+- **Published by the next release.** Unlike a recipe, a sheet has no published list: once complete
+  in both languages, it has its page on the site (`/fr/encyclopedie/…`, `/en/encyclopedia/…`) from
+  the next release on — so it is checked against these rules before it is merged, never after.
+  Its « Dans le carnet » names only the published recipes (`apps/site/app/published.ts`).
 - **An ingredient sheet IS a pantry entry.** Its `ref` exists in `pantryStructures` (`data.ts`) —
   add the foodstuff there first if it doesn't (see /add-recipe's pantry rules). A combined entry
-  can't have a sheet: split it. `category` is `herb`, `spice` or `condiment`; anything else (a
-  vegetable, a cheese) needs a new `IngredientCategory` with its label in both
-  `<lang>/encyclopedia.ts` — ask the user first.
+  can't have a sheet: split it. `category` is one of `IngredientCategory` (`herb`, `spice`,
+  `condiment`, `starch`, `cheese`); anything else (a vegetable, a fruit) needs a new
+  `IngredientCategory` with its label in both `<lang>/encyclopedia.ts` — ask the user first.
 - **The first section follows the nature**: `plant` → `botany` (species, authority, Latin family
   as structure; `habit`, `part` as words, `familyLabel` as eyebrow); `fermented`/`animal` → `making`.
 - **Everything is checked, nothing is invented** (ADR 0014). Botany, history, geography, names,
@@ -95,7 +99,9 @@ Types: `encyclopediaData.ts` (`IngredientSheet`, `EncyclopediaName`, `Encycloped
    `pnpm --filter @atlas-gourmand/site exec vitest run -u` after reading the
    diff, only the new sheet should appear), `pnpm lint`; then `pnpm test:stories` (the
    pseudo-locale fails on any word left untranslated). In Storybook, the sheet's page, its tile in
-   the index, its `Peek` from a recipe line.
+   the index, its `Peek` from a recipe line. On the site, which publishes it: `pnpm build`, then
+   `pnpm test:build` (the built pages as a crawler reads them) — and open the sheet's page in both
+   languages in the build (`apps/site/build/client`).
 6. **Picture**: offer `/generate-images` (kind `plate`, `utensil` or `gesture`, id = the ref or id) —
    once the structure is written: a plate prints the sheet's number.
 

@@ -45,7 +45,7 @@ export const techniqueSheets = {
       },
       note: {
         title: "Sans planche",
-        text: "Au Viêt Nam comme en Thaïlande, la papaye verte se taille souvent dans la main : la chair est entaillée de petits coups serrés, puis rabotée au couteau. Une râpe à julienne fait le même travail, sans risque pour les doigts.",
+        text: "Au Laos comme en Thaïlande, la papaye verte se taille souvent dans la main : la chair est entaillée de petits coups serrés, puis rabotée au couteau. Une râpe à julienne fait le même travail, sans risque pour les doigts.",
       },
       which: "avec une julienne",
       recipes: {
@@ -89,7 +89,7 @@ export const techniqueSheets = {
         "Recouper chaque tranche en bâtonnets de la même largeur.",
         "Recouper les bâtonnets en travers : des dés réguliers, tous de même côté.",
       ],
-      trap: "Garder les chutes avec les dés : les morceaux arrondis cuisent à leur rythme. Les garder pour un bouillon.",
+      trap: "Mêler les chutes aux dés : les morceaux arrondis cuisent à leur rythme. Les réserver pour un bouillon.",
       tools: [{ name: "Couteau de chef ou d'office" }],
       record: {
         measure: "dés de 4 à 5 mm",
@@ -384,7 +384,7 @@ export const techniqueSheets = {
       },
       note: {
         title: "Le comal",
-        text: "Au Mexique, les piments séchés passent sur le comal, la plaque de cuisson, le temps de cloquer, retournés du bout des doigts. Quelques secondes de trop et ils brûlent : toute la sauce devient amère.",
+        text: "Au Mexique, les piments séchés passent sur le comal, la plaque de cuisson, le temps de s'assouplir et d'embaumer, retournés du bout des doigts. Quelques secondes de trop et ils brûlent : toute la sauce devient amère.",
       },
       which: "où l'on grille à sec",
       recipes: {
@@ -546,8 +546,8 @@ export const techniqueSheets = {
         tool: "bol en verre",
       },
       note: {
-        title: "À la minute",
-        text: "Au Pérou, le citron du ceviche se presse à la minute et sans insister : trop pressée, l'écorce rend son amertume au jus. Le poisson n'y reste que quelques minutes, et le ceviche se sert aussitôt.",
+        title: "Patrimoine",
+        text: "Au Pérou, le ceviche est déclaré patrimoine culturel de la nation depuis 2004 ; en 2023, l'Unesco a inscrit les pratiques et les savoirs liés à sa préparation au patrimoine culturel immatériel de l'humanité.",
       },
       which: "« cuites » au citron",
       recipes: {
@@ -712,7 +712,7 @@ export const techniqueSheets = {
       tools: [
         { name: "Krok", note: "terre cuite et pilon de bois, pour meurtrir" },
         { name: "Molcajete", note: "pierre volcanique, pour broyer" },
-        { name: "Mortier en marbre", note: "le plus courant en France, pour les pâtes fines" },
+        { name: "Mortier en marbre", note: "lisse et lourd, pour les pâtes fines" },
       ],
       record: {
         measure: "peu à la fois, le dur d'abord",
@@ -720,7 +720,7 @@ export const techniqueSheets = {
       },
       note: {
         title: "Le bruit du marché",
-        text: "Le surnom thaï du som tam, « pok pok », imite le bruit du pilon de bois sur le mortier de terre cuite. Dans un marché, l'allée des salades pilées se reconnaît à ce toc-toc, de partout à la fois.",
+        text: "Le surnom thaï du som tam, « pok pok », imite le bruit du pilon de bois sur le mortier de terre cuite.",
       },
       which: "pilées au mortier",
       recipes: {

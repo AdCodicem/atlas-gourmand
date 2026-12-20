@@ -270,7 +270,7 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
       "Since 2020, couscous has been on UNESCO’s list of intangible cultural heritage, in the names of Algeria, Mauritania, Morocco and Tunisia. Utensils close to the couscoussier, dated to the 9th century, have been found at Tiaret, in Algeria. The first written couscous recipes appear in Arabic cookbooks of the 13th century. Once made of perforated earthenware, the couscoussier is now made of aluminum or stainless steel.",
     areas: { grown: { label: "Everyday use: the Maghreb, Mauritania" } },
     materials:
-      "Aluminum or stainless steel today, earthenware in the past. Two pieces: the pot, and the perforated basket that fits into it.",
+      "Earthenware in the past; tinned copper for the traditional model, hammered by coppersmiths such as those of Fez; aluminum or stainless steel today. Two pieces: the pot, and the perforated basket that fits into it.",
     steps: [
       "Moisten the semolina with salted water, roll it between the palms, then oil it.",
       "Seal the joint between pot and basket with a strip of cloth coated in dough, so the steam doesn’t escape.",
@@ -309,7 +309,7 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
     of: "a noodle basket",
     categoryLabel: "Blanching",
     region: "Vietnam",
-    lede: "The phở vendor’s little long-handled basket. One portion of noodles, a second or two in boiling water, and the bowl is ready.",
+    lede: "The phở vendor’s little long-handled basket. One portion of noodles, a few seconds in boiling water, and the bowl is ready.",
     peek: {
       fallback: "a small long-handled strainer",
       where: "Asian groceries, kitchenware aisle",
@@ -327,7 +327,7 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
     steps: [
       "Keep a small pan of water at a rolling boil, separate from the broth.",
       "Put a single portion of bánh phở in the basket: the water has to circulate.",
-      "Plunge the basket in, shake it, lift it out: a second or two is enough for fresh noodles.",
+      "Plunge the basket in, shake it, lift it out: 10 to 30 seconds is enough for fresh noodles.",
       "Drain with one sharp shake and tip the noodles into a hot bowl.",
       "Lay the meat on top and pour the scalding broth over it.",
     ],
@@ -337,7 +337,7 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
       store: "Hang it by its hook, the handle completely dry.",
     },
     fallback:
-      "A small long-handled strainer or a wide skimmer will do. Plunge it in and lift it straight out, without leaving the noodles in the water.",
+      "Use a small long-handled strainer or a wide skimmer. Plunge it in and lift it straight out, without leaving the noodles in the water.",
     record: {
       materials: "stainless steel mesh, bamboo handle",
     },

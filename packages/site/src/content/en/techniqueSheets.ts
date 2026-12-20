@@ -47,7 +47,7 @@ export const techniqueSheets: {
       },
       note: {
         title: "No board",
-        text: "In Vietnam as in Thailand, green papaya is often cut in the hand: the flesh is scored with quick, close strokes, then shaved off with the knife. A julienne peeler does the same work, with no risk to the fingers.",
+        text: "In Laos as in Thailand, green papaya is often cut in the hand: the flesh is scored with quick, close strokes, then shaved off with the knife. A julienne peeler does the same work, with no risk to the fingers.",
       },
       which: "with a julienne",
       recipes: {
@@ -91,7 +91,7 @@ export const techniqueSheets: {
         "Cut each slice into sticks of the same width.",
         "Cut the sticks crosswise: even dice, all the same size.",
       ],
-      trap: "Keeping the trimmings with the dice: rounded pieces cook at their own pace. Set them aside for a stock.",
+      trap: "Mixing the trimmings in with the dice: rounded pieces cook at their own pace. Set them aside for a stock.",
       tools: [{ name: "Chef’s or paring knife" }],
       record: {
         measure: "4–5 mm dice",
@@ -383,7 +383,7 @@ export const techniqueSheets: {
       },
       note: {
         title: "The comal",
-        text: "In Mexico, dried chiles go on the comal, the griddle, just long enough to blister, turned with the fingertips. A few seconds too long and they burn: the whole sauce turns bitter.",
+        text: "In Mexico, dried chiles go on the comal, the griddle, just long enough to soften and turn fragrant, turned with the fingertips. A few seconds too long and they burn: the whole sauce turns bitter.",
       },
       which: "that call for dry-toasting",
       recipes: {
@@ -556,8 +556,8 @@ export const techniqueSheets: {
         tool: "glass bowl",
       },
       note: {
-        title: "À la minute",
-        text: "In Peru, the limes for ceviche are squeezed at the last minute and gently: pressed too hard, the peel gives its bitterness to the juice. The fish sits in it for only a few minutes, and the ceviche is served at once.",
+        title: "Heritage",
+        text: "In Peru, ceviche has been declared cultural heritage of the nation since 2004; in 2023, UNESCO inscribed the practices and knowledge tied to its preparation on its list of the intangible cultural heritage of humanity.",
       },
       which: "“cooked” in citrus",
       recipes: {
@@ -726,7 +726,7 @@ export const techniqueSheets: {
       tools: [
         { name: "Krok", note: "earthenware and a wooden pestle, for bruising" },
         { name: "Molcajete", note: "volcanic stone, for grinding" },
-        { name: "Marble mortar", note: "the most common in France, for fine pastes" },
+        { name: "Marble mortar", note: "smooth and heavy, for fine pastes" },
       ],
       record: {
         measure: "a little at a time, hard first",
@@ -734,7 +734,7 @@ export const techniqueSheets: {
       },
       note: {
         title: "The sound of the market",
-        text: "Som tam’s Thai nickname, “pok pok,” mimics the sound of the wooden pestle on the clay mortar. In a market, the pounded-salad aisle is known by that knock-knock, from everywhere at once.",
+        text: "Som tam’s Thai nickname, “pok pok,” mimics the sound of the wooden pestle on the clay mortar.",
       },
       which: "pounded in a mortar",
       recipes: {
