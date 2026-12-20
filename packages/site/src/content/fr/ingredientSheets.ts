@@ -45,9 +45,7 @@ export const ingredientSheets = {
       text: "Ngò gai veut dire « la coriandre à épines », pour les dents qui bordent ses feuilles. À Porto Rico, son nom, recao, a donné le sien au recaíto, la pâte d'herbes qu'elle parfume.",
     },
     drawing: {
-      alt: "Gravure coloriée du panicaut fétide : rosette de larges feuilles dentées, tige ramifiée portant des capitules rosés entourés de bractées épineuses, racine pivotante ; détails du fruit numérotés 1 et 2, légende « Panicaut fétide », pl. 585.",
-      credit:
-        "Théodore Descourtilz, Flore pittoresque et médicale des Antilles, pl. 585 (Biodiversity Heritage Library, CC BY 2.0)",
+      alt: "Gravure coloriée de la coriandre longue : une rosette de longues feuilles lancéolées aux bords dentés d'épines, sur une racine pivotante, et une tige ramifiée portant des capitules verts ovoïdes cerclés de bractées épineuses ; détails numérotés de 1 à 5 (un capitule en fleur, une fleur, le fruit, un fragment de feuille et ses dents épineuses, un capitule dans ses bractées), légende « Eryngium foetidum L. — Coriandre longue », pl. 27.",
     },
     buy: {
       where:
@@ -112,8 +110,7 @@ export const ingredientSheets = {
       text: "Dans le Sud du Viêt Nam, le húng quế arrive en bouquet entier sur l'assiette d'herbes du phở, et chacun l'effeuille dans son bol. Son goût anisé tient surtout à l'estragole, la molécule de l'estragon.",
     },
     drawing: {
-      alt: "Lithographie coloriée d'un basilic à épis pourpres : tige feuillue et trois grappes de fleurs rose violacé, croquis de fleurs au crayon à côté ; légende « Ocimum americanum – Ocimum basilicum var. purpurascens », planche 407.",
-      credit: "Francisco Manuel Blanco, Flora de Filipinas, pl. 407 (domaine public)",
+      alt: "Gravure coloriée du basilic thaï : un pied touffu aux tiges pourpres et aux feuilles lancéolées vert sombre, couronné d'épis serrés de bractées violettes et de fleurs roses, ses racines en bas ; détails numérotés de 1 à 4 (une fleur, un calice, quatre graines, un tronçon de tige carrée), légende « Ocimum basilicum var. thyrsiflorum (L.) Benth. — Basilic thaï », pl. 28.",
     },
     buy: {
       where:
@@ -162,8 +159,7 @@ export const ingredientSheets = {
       text: "À Hanoï, la coriandre, rau mùi, garnit le phở d'office : un bol sans coriandre se commande « không rau mùi ».",
     },
     drawing: {
-      alt: "Chromolithographie de la coriandre : tiges aux feuilles finement découpées, ombelles de fleurs roses et de fruits mûrs, plantule aux feuilles larges ; détails numérotés de 1 à 14 (fleurs, pétales, étamines, fruits coupés), légende « Coriandrum sativum L. ».",
-      credit: "Köhler's Medizinal-Pflanzen, pl. 145 (domaine public)",
+      alt: "Gravure coloriée de la coriandre : un pied aux feuilles basses larges et lobées, aux feuilles hautes finement découpées, portant des ombelles de petites fleurs blanc rosé et quelques fruits ronds, sur une racine pivotante ; détails numérotés de 1 à 5 (une fleur de profil, une fleur vue de dessus, une étamine, le fruit, le fruit coupé en deux), légende « Coriandrum sativum L. — Coriandre », pl. 29.",
     },
     buy: {
       where:
@@ -228,9 +224,7 @@ export const ingredientSheets = {
       text: "Fistulosum, en latin, veut dire « en forme de tuyau » : ses feuilles et ses hampes sont creuses. Dans le Nord du Viêt Nam, on dit plutôt hành hoa que hành lá.",
     },
     drawing: {
-      alt: "Gravure coloriée de la ciboule : grosse ombelle sphérique de fleurs crème au sommet d'une hampe creuse, base renflée avec racines ; fleurs isolées notées a et b, légende manuscrite « Allium fistulosum L. », Tab. XXVI.",
-      credit:
-        "Adolphus Ypey, Vervolg ob de Avbeeldingen der Artseny-Gewassen, tab. XXVI (domaine public)",
+      alt: "Gravure coloriée de la ciboule : une touffe de trois bulbes blancs allongés sur leurs racines, de longues feuilles creuses, l'une coupée net sur son tube, et une hampe portant une ombelle ronde de fleurs crème ; détails numérotés de 1 à 4 (une fleur, une étamine, un tronçon de feuille creuse, des graines noires), légende « Allium fistulosum L. — Ciboule », pl. 30.",
     },
     buy: {
       where:
@@ -629,9 +623,7 @@ export const ingredientSheets = {
       text: "En lao, ປີ (pī) nomme la fleur du bananier, mais aussi la flèche qui coiffe un stupa, et l'année.",
     },
     drawing: {
-      alt: "Chromolithographie du bananier plantain : un régime de bananes jaunes tachetées de brun, en plusieurs mains, sur sa hampe verte coupée net en haut ; autour, des détails numérotés de 1 à 7 (fleurs, étamines, fruit en coupe) ; légende « Musa paradisiaca L. », en pied « Peint d'après nature par Mme Berthe Hoola van Nooten, à Batavia », « Chromolith. par P. Depannemaeker, à Ledeberg-lez-Gand (Belgique) » et « Librairie C. Muquardt, éditeur, Bruxelles ».",
-      credit:
-        "Berthe Hoola van Nooten, Fleurs, fruits et feuillages choisis de l'île de Java, vers 1885 — Wellcome Collection (domaine public)",
+      alt: "Gravure coloriée du bananier : une hampe verte courbée portant des mains de bananes vertes et, en dessous, le gros bourgeon pourpre, deux bractées soulevées sur leurs rangées de fleurs crème ; détails numérotés de 1 à 5 (une bractée ouverte sur sa rangée de fleurs, une fleur, le bourgeon coupé en long sur ses bractées emboîtées, une banane coupée en travers, le bananier entier avec son régime et son bourgeon), et un tronçon de banane verte ; légende « Musa × paradisiaca L. — Bananier », pl. 37.",
     },
     buy: {
       where:

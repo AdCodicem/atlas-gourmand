@@ -44,7 +44,7 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
       materials: "woven bamboo, aluminum",
     },
     sketch: {
-      alt: "Annotated sketch of the huad set in the neck of its pot. Handwritten notes: a damp cloth; huad: tightly woven bamboo; narrow neck: the cone wedges into it; mo nueng: aluminum; water: 5 cm, never touching the rice; height ≈ 28 cm.",
+      alt: "Quick pen sketch with a watercolor wash: the huad, a flared cone of woven bamboo full of steaming rice under a folded cloth, wedged in the narrow neck of the mo nueng, a pot-bellied metal pot. Handwritten notes: Ø ≈ 28 cm; huad: tightly woven bamboo; mo nueng: aluminum pot; 5 cm of water.",
     },
     buy: {
       where: "Asian groceries, in the kitchenware aisle, often sold as a set with the pot.",
@@ -106,7 +106,7 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
       materials: "black basalt carved from a single block",
     },
     sketch: {
-      alt: "Annotated sketch of the molcajete, its pestle resting on the rim. Handwritten notes: tejolote; porous basalt, a single block; three legs; seasoned with rice before the first use; Ø ≈ 20 cm.",
+      alt: "Quick pen sketch with a watercolor wash: the molcajete, a mortar of gray stone riddled with small holes, on three short legs, the tejolote standing in it against the rim. Handwritten notes: Ø ≈ 20 cm; tejolote; vesicular basalt, carved from a single block; grind in circles, without pounding.",
     },
     buy: {
       where:
@@ -165,7 +165,7 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
       materials: "glazed earthenware",
     },
     sketch: {
-      alt: "Annotated sketch of the tagine, dish and conical lid. Handwritten notes: conical earthenware lid; the steam falls back; on a diffuser; never cold water; Ø ≈ 30 cm. Potters’ quarter of Aïn Nokbi, Fez.",
+      alt: "Quick pen sketch with a watercolor wash: the earthenware tagine, a shallow dish with a wide rim topped by its conical lid, which ends in a small hollow knob. Handwritten notes: conical lid; glazed earthenware; never cold water on a hot tagine; Ø ≈ 30 cm.",
     },
     buy: {
       where:
@@ -289,7 +289,7 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
       materials: "tinned copper",
     },
     sketch: {
-      alt: "Annotated sketch of the couscoussier, the keskes set on the pot. Handwritten notes: 3 steamings, semolina not packed down; perforated basket; sealed joint; below: broth, ≈ 6 l. Seffarine Square, Fez.",
+      alt: "Quick pen sketch with a watercolor wash: the copper couscoussier, the keskes full of semolina set on the pot, a wisp of steam above it, the joint between them wrapped in a band of cloth. Handwritten notes: don’t pack it down; seal the joint; tinned copper; ≈ 6 l.",
     },
     buy: {
       where:
@@ -342,7 +342,7 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
       materials: "stainless steel mesh, bamboo handle",
     },
     sketch: {
-      alt: "Annotated sketch of the vợt trụng plunged into the pot of boiling water. Handwritten notes: bamboo handle, hook for hanging; stainless steel mesh, Ø ≈ 14 cm; 1–2 s; 1 portion at a time. Đồng Xuân market, Hanoi.",
+      alt: "Quick pen sketch with a watercolor wash: the noodle basket, a deep basket of fine wire mesh on a long bamboo handle ending in a wire hook, dipped with its noodles into a large two-handled pot of steaming, boiling water. Handwritten notes: stainless steel mesh; bamboo handle; Ø ≈ 14 cm; 10 to 30 seconds.",
     },
     buy: {
       where: "Asian groceries, in the kitchenware aisle, and restaurant supply stores.",

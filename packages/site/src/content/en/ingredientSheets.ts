@@ -41,9 +41,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       text: "Ngò gai means “thorny cilantro,” for the teeth along its leaves. In Puerto Rico its name, recao, gave its own to recaíto, the herb paste it flavors.",
     },
     drawing: {
-      alt: "Hand-colored engraving of culantro: a rosette of broad toothed leaves, a branching stem bearing pinkish flower heads ringed with spiny bracts, a taproot; details of the fruit numbered 1 and 2, captioned “Panicaut fétide,” pl. 585.",
-      credit:
-        "Théodore Descourtilz, Flore pittoresque et médicale des Antilles, pl. 585 (Biodiversity Heritage Library, CC BY 2.0)",
+      alt: "Hand-colored engraving of culantro: a rosette of long lance-shaped leaves edged with spiny teeth, on a taproot, and a branching stem bearing oval green flower heads ringed with spiny bracts; details numbered 1 to 5 (a flower head in bloom, a flower, the fruit, a piece of leaf with its spiny teeth, a flower head in its bracts), captioned “Eryngium foetidum L. — Coriandre longue” (culantro), pl. 27.",
     },
     buy: {
       where:
@@ -112,8 +110,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       text: "In southern Vietnam, húng quế comes to the phở’s herb plate as a whole bunch, and everyone strips it into their own bowl. Its taste of anise comes mostly from estragole, the compound in tarragon.",
     },
     drawing: {
-      alt: "Hand-colored lithograph of a basil with purple spikes: a leafy stem and three clusters of purplish-pink flowers, pencil sketches of flowers beside them; captioned “Ocimum americanum – Ocimum basilicum var. purpurascens,” plate 407.",
-      credit: "Francisco Manuel Blanco, Flora de Filipinas, pl. 407 (public domain)",
+      alt: "Hand-colored engraving of Thai basil: a bushy plant with purple stems and dark green lance-shaped leaves, crowned with dense spikes of violet bracts and pink flowers, its roots below; details numbered 1 to 4 (a flower, a calyx, four seeds, a section of the square stem), captioned “Ocimum basilicum var. thyrsiflorum (L.) Benth. — Basilic thaï” (Thai basil), pl. 28.",
     },
     buy: {
       where:
@@ -171,8 +168,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       text: "In Hanoi, cilantro, rau mùi, tops the phở as a matter of course: a bowl without it is ordered “không rau mùi.”",
     },
     drawing: {
-      alt: "Chromolithograph of the coriander plant: stems with finely cut leaves, umbels of pink flowers and ripe fruit, a seedling with broad leaves; details numbered 1 to 14 (flowers, petals, stamens, fruit in section), captioned “Coriandrum sativum L.”",
-      credit: "Köhler’s Medizinal-Pflanzen, pl. 145 (public domain)",
+      alt: "Hand-colored engraving of cilantro: a plant with broad lobed lower leaves and finely cut upper ones, bearing umbels of small pinkish-white flowers and a few round fruits, on a taproot; details numbered 1 to 5 (a flower in profile, a flower from above, a stamen, the fruit, the fruit cut in half), captioned “Coriandrum sativum L. — Coriandre” (cilantro), pl. 29.",
     },
     buy: {
       where:
@@ -240,9 +236,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       text: "Fistulosum is Latin for “pipe-shaped”: its leaves and flower stalks are hollow. In northern Vietnam it goes by hành hoa rather than hành lá.",
     },
     drawing: {
-      alt: "Hand-colored engraving of the Welsh onion: a large spherical umbel of cream flowers atop a hollow stalk, a swollen base with roots; single flowers marked a and b, handwritten caption “Allium fistulosum L.,” Tab. XXVI.",
-      credit:
-        "Adolphus Ypey, Vervolg ob de Avbeeldingen der Artseny-Gewassen, tab. XXVI (public domain)",
+      alt: "Hand-colored engraving of the scallion: a clump of three long white bulbs on their roots, long hollow leaves, one cut clean across its tube, and a stalk bearing a round umbel of cream flowers; details numbered 1 to 4 (a flower, a stamen, a section of hollow leaf, black seeds), captioned “Allium fistulosum L. — Ciboule” (scallion), pl. 30.",
     },
     buy: {
       where:
@@ -670,9 +664,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       text: "In Lao, ປີ (pī) names the banana blossom, but also the spire that tops a stupa, and the year.",
     },
     drawing: {
-      alt: "A chromolithograph of the plantain banana: a bunch of yellow bananas flecked with brown, in several hands, on its green stalk cut clean at the top; around it, details numbered 1 to 7 (flowers, stamens, a fruit in cross-section); the legend “Musa paradisiaca L.”, and at the foot “Peint d’après nature par Mme Berthe Hoola van Nooten, à Batavia” (painted from life by Mrs. Berthe Hoola van Nooten, in Batavia), “Chromolith. par P. Depannemaeker, à Ledeberg-lez-Gand (Belgique)” (chromolithograph by P. Depannemaeker, in Ledeberg near Ghent, Belgium) and “Librairie C. Muquardt, éditeur, Bruxelles” (published by C. Muquardt, Brussels).",
-      credit:
-        "Berthe Hoola van Nooten, Fleurs, fruits et feuillages choisis de l’île de Java, c. 1885 — Wellcome Collection (public domain)",
+      alt: "Hand-colored engraving of the banana plant: a curved green stalk bearing hands of green bananas and, below them, the large purple bud, two bracts lifted on their rows of cream flowers; details numbered 1 to 5 (a bract opened on its row of flowers, a flower, the bud cut lengthwise through its nested bracts, a banana cut across, the whole banana plant with its bunch and bud), and a piece of green banana; captioned “Musa × paradisiaca L. — Bananier” (banana plant), pl. 37.",
     },
     buy: {
       where:

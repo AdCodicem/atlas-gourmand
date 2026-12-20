@@ -268,7 +268,7 @@ export const techniqueSheets: {
         measure: "1–2 mm, the blade across the fibers",
       },
       sketch: {
-        alt: "Sketch: a piece of beef, the fibers drawn as lines, the blade laid across them",
+        alt: "Quick pen sketch with a watercolor wash: on a wooden board, one hand holds a piece of raw beef while the other slices it with a chef’s knife, the blade across the fibers, an arrow along the blade; thin slices fall over in a fan in front of it. Handwritten notes: the blade across the fibers; 1 to 2 mm.",
       },
       names: [
         { where: "Vietnam", gloss: "slicing across the fiber" },
@@ -408,7 +408,9 @@ export const techniqueSheets: {
       sub: "small bubbles, never a boil",
       lede: "A few bubbles rising without jostling: the meat cooks without toughening and the broth stays clear.",
       peek: { tool: "a heavy-bottomed pot", measure: "85–95 °C, a few bubbles on the surface" },
-      sketch: { alt: "Sketch: a pot seen from the side, a few bubbles rising from the bottom" },
+      sketch: {
+        alt: "Quick pen sketch with a watercolor wash: over a gas flame, a large pot of golden broth with bones in it, a few bubbles at the surface, a little steam; in the foreground, a hand turns the stove’s knob, a curved arrow for the movement. Handwritten notes: a few bubbles rise, one by one; turn the heat down at once.",
+      },
       names: [
         { where: "Vietnam", gloss: "to simmer for a long time, bones above all" },
         { where: "Japan", gloss: "the gentlest flame" },
@@ -447,7 +449,9 @@ export const techniqueSheets: {
         tool: "a skimmer and a bowl of cold water",
         measure: "the first 20 minutes, then now and then",
       },
-      sketch: { alt: "Sketch: a skimmer drawn flat just under the surface of the broth" },
+      sketch: {
+        alt: "Quick pen sketch with a watercolor wash: a hand draws a skimmer flat just under the surface of a large pot of broth with bones in it, the gray foam gathered on one side; a curved arrow runs from the edge toward the center; beside it, a bowl of water with the skimmed foam floating in it. Handwritten notes: flat under the surface; from one edge toward the center.",
+      },
       names: [
         { where: "Vietnam", gloss: "to remove the foam" },
         { where: "Japan", gloss: "removing the bitterness" },
@@ -488,7 +492,7 @@ export const techniqueSheets: {
         measure: "10–30 seconds for fresh noodles",
       },
       sketch: {
-        alt: "Sketch: a long-handled basket plunged into a pan of boiling water",
+        alt: "Quick pen sketch with a watercolor wash, in two steps: 1, a hand lowers a wire-mesh noodle basket on a long wooden handle, filled with noodles, into a saucepan at a rolling boil; 2, it lifts the basket above the pan, a double arrow for the shake, the water dripping off. Handwritten notes: 10 to 30 seconds; drain with one shake.",
       },
       names: [
         { where: "Vietnam", gloss: "to pass through boiling water" },
@@ -529,7 +533,7 @@ export const techniqueSheets: {
         measure: "2–5 minutes for a Lima-style ceviche",
       },
       sketch: {
-        alt: "Sketch: cubes of white fish in a bowl, lime juice poured over them",
+        alt: "Quick pen sketch with a watercolor wash, in two steps: 1, a hand squeezes a lime in a lever press above a glass bowl full of raw fish cubes, the juice running, a whole lime and a half beside it; 2, a spoon turns the cubes, now white and opaque. Handwritten notes: don’t press too hard; 2 to 5 minutes.",
       },
       names: [
         {
@@ -575,7 +579,7 @@ export const techniqueSheets: {
         measure: "oil drop by drop, then in a thin stream",
       },
       sketch: {
-        alt: "Sketch: a bowl wedged on a rolled-up dish towel, the whisk, the stream of oil",
+        alt: "Quick pen sketch with a watercolor wash, in two steps: 1, in a bowl wedged on a rolled-up dish towel, one hand whisks the yolk while the other pours oil from a small jug, a drop at a time, a curved arrow for the whisk; 2, the emulsion pale and thick, the whisk still turning, the oil poured in a thin stream. Handwritten notes: drop by drop; then in a thin stream.",
       },
       names: [
         { where: "Catalonia", gloss: "garlic and oil" },
@@ -761,7 +765,7 @@ export const techniqueSheets: {
         measure: "three days at least, away from the light",
       },
       sketch: {
-        alt: "Sketch: a jar of vinegar, the garlic cloves and the chile rings floating in it",
+        alt: "Quick pen sketch with a watercolor wash, in two steps: 1, a hand pours vinegar from a bottle into an open clamp-top jar over garlic cloves and red chile rings; 2, the jar full and closed on its red seal, the garlic and chile under the vinegar. Handwritten notes: nothing must stick out; three days at least.",
       },
       names: [
         { where: "Vietnam", gloss: "to soak" },

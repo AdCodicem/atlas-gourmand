@@ -1,9 +1,5 @@
 import type { IngredientSheetStructure } from "../encyclopediaData";
 import { responsiveImage } from "../responsiveImage";
-import culantroPlate from "../../assets/drawings/culantro.jpg";
-import thaiBasilPlate from "../../assets/drawings/thai-basil.jpg";
-import cilantroPlate from "../../assets/drawings/cilantro.jpg";
-import scallionPlate from "../../assets/drawings/scallion.jpg";
 import cinnamonStickPlate from "../../assets/drawings/cinnamon-stick.jpg";
 import fishSaucePlate from "../../assets/drawings/fish-sauce.jpg";
 
@@ -72,7 +68,7 @@ export const ingredientSheetStructures: IngredientSheetStructure[] = [
     ],
     frame: "world",
     record: { number: "027" },
-    drawing: { src: culantroPlate },
+    drawing: { src: responsiveImage("drawings/culantro.jpg", 1073, 1599) },
     buy: {
       units: ["bunch", "leaf", "g"],
       defaultQty: 2,
@@ -135,7 +131,7 @@ export const ingredientSheetStructures: IngredientSheetStructure[] = [
     ],
     frame: "fit",
     record: { number: "028" },
-    drawing: { src: thaiBasilPlate },
+    drawing: { src: responsiveImage("drawings/thai-basil.jpg", 1073, 1599) },
     buy: {
       units: ["bunch", "sprig", "g"],
       defaultQty: 1,
@@ -186,7 +182,7 @@ export const ingredientSheetStructures: IngredientSheetStructure[] = [
     ],
     frame: "fit",
     record: { number: "029" },
-    drawing: { src: cilantroPlate },
+    drawing: { src: responsiveImage("drawings/cilantro.jpg", 1073, 1599) },
     buy: {
       units: ["bunch", "sprig", "g"],
       defaultQty: 1,
@@ -265,7 +261,7 @@ export const ingredientSheetStructures: IngredientSheetStructure[] = [
     ],
     frame: "fit",
     record: { number: "030" },
-    drawing: { src: scallionPlate },
+    drawing: { src: responsiveImage("drawings/scallion.jpg", 1073, 1599) },
     buy: {
       units: ["bunch", "stem"],
       defaultQty: 1,
@@ -752,7 +748,7 @@ export const ingredientSheetStructures: IngredientSheetStructure[] = [
     ],
     frame: "fit",
     record: { number: "037" },
-    drawing: { src: responsiveImage("drawings/banana-flower.jpg", 1168, 1600) },
+    drawing: { src: responsiveImage("drawings/banana-flower.jpg", 1073, 1599) },
     buy: {
       units: ["", "g"],
       defaultQty: 1,

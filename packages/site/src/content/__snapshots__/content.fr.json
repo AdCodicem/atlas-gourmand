@@ -295,9 +295,13 @@
    "category": "herb",
    "choose": "Des feuilles d'un vert franc, fermes, sans tige florale au centre de la rosette.",
    "drawing": {
-    "alt": "Gravure coloriée du panicaut fétide : rosette de larges feuilles dentées, tige ramifiée portant des capitules rosés entourés de bractées épineuses, racine pivotante ; détails du fruit numérotés 1 et 2, légende « Panicaut fétide », pl. 585.",
-    "credit": "Théodore Descourtilz, Flore pittoresque et médicale des Antilles, pl. 585 (Biodiversity Heritage Library, CC BY 2.0)",
-    "src": "/src/assets/drawings/culantro.jpg"
+    "alt": "Gravure coloriée de la coriandre longue : une rosette de longues feuilles lancéolées aux bords dentés d'épines, sur une racine pivotante, et une tige ramifiée portant des capitules verts ovoïdes cerclés de bractées épineuses ; détails numérotés de 1 à 5 (un capitule en fleur, une fleur, le fruit, un fragment de feuille et ses dents épineuses, un capitule dans ses bractées), légende « Eryngium foetidum L. — Coriandre longue », pl. 27.",
+    "src": {
+     "height": 1599,
+     "src": "/src/assets/drawings/culantro.jpg",
+     "srcSet": "/src/assets/drawings/culantro-480.jpg 480w, /src/assets/drawings/culantro-800.jpg 800w, /src/assets/drawings/culantro.jpg 1073w",
+     "width": 1073
+    }
    },
    "familyLabel": "Apiacées",
    "frame": "world",
@@ -505,9 +509,13 @@
    "category": "herb",
    "choose": "Des feuilles brillantes, sans taches noires, sur des tiges bien violettes.",
    "drawing": {
-    "alt": "Lithographie coloriée d'un basilic à épis pourpres : tige feuillue et trois grappes de fleurs rose violacé, croquis de fleurs au crayon à côté ; légende « Ocimum americanum – Ocimum basilicum var. purpurascens », planche 407.",
-    "credit": "Francisco Manuel Blanco, Flora de Filipinas, pl. 407 (domaine public)",
-    "src": "/src/assets/drawings/thai-basil.jpg"
+    "alt": "Gravure coloriée du basilic thaï : un pied touffu aux tiges pourpres et aux feuilles lancéolées vert sombre, couronné d'épis serrés de bractées violettes et de fleurs roses, ses racines en bas ; détails numérotés de 1 à 4 (une fleur, un calice, quatre graines, un tronçon de tige carrée), légende « Ocimum basilicum var. thyrsiflorum (L.) Benth. — Basilic thaï », pl. 28.",
+    "src": {
+     "height": 1599,
+     "src": "/src/assets/drawings/thai-basil.jpg",
+     "srcSet": "/src/assets/drawings/thai-basil-480.jpg 480w, /src/assets/drawings/thai-basil-800.jpg 800w, /src/assets/drawings/thai-basil.jpg 1073w",
+     "width": 1073
+    }
    },
    "familyLabel": "Lamiacées",
    "frame": "fit",
@@ -681,9 +689,13 @@
    "category": "herb",
    "choose": "Une botte d'un vert vif, sans feuilles jaunies ni tiges molles.",
    "drawing": {
-    "alt": "Chromolithographie de la coriandre : tiges aux feuilles finement découpées, ombelles de fleurs roses et de fruits mûrs, plantule aux feuilles larges ; détails numérotés de 1 à 14 (fleurs, pétales, étamines, fruits coupés), légende « Coriandrum sativum L. ».",
-    "credit": "Köhler's Medizinal-Pflanzen, pl. 145 (domaine public)",
-    "src": "/src/assets/drawings/cilantro.jpg"
+    "alt": "Gravure coloriée de la coriandre : un pied aux feuilles basses larges et lobées, aux feuilles hautes finement découpées, portant des ombelles de petites fleurs blanc rosé et quelques fruits ronds, sur une racine pivotante ; détails numérotés de 1 à 5 (une fleur de profil, une fleur vue de dessus, une étamine, le fruit, le fruit coupé en deux), légende « Coriandrum sativum L. — Coriandre », pl. 29.",
+    "src": {
+     "height": 1599,
+     "src": "/src/assets/drawings/cilantro.jpg",
+     "srcSet": "/src/assets/drawings/cilantro-480.jpg 480w, /src/assets/drawings/cilantro-800.jpg 800w, /src/assets/drawings/cilantro.jpg 1073w",
+     "width": 1073
+    }
    },
    "familyLabel": "Apiacées",
    "frame": "fit",
@@ -938,9 +950,13 @@
    "category": "herb",
    "choose": "Des feuilles fermes et bien vertes, un blanc net, sans partie visqueuse.",
    "drawing": {
-    "alt": "Gravure coloriée de la ciboule : grosse ombelle sphérique de fleurs crème au sommet d'une hampe creuse, base renflée avec racines ; fleurs isolées notées a et b, légende manuscrite « Allium fistulosum L. », Tab. XXVI.",
-    "credit": "Adolphus Ypey, Vervolg ob de Avbeeldingen der Artseny-Gewassen, tab. XXVI (domaine public)",
-    "src": "/src/assets/drawings/scallion.jpg"
+    "alt": "Gravure coloriée de la ciboule : une touffe de trois bulbes blancs allongés sur leurs racines, de longues feuilles creuses, l'une coupée net sur son tube, et une hampe portant une ombelle ronde de fleurs crème ; détails numérotés de 1 à 4 (une fleur, une étamine, un tronçon de feuille creuse, des graines noires), légende « Allium fistulosum L. — Ciboule », pl. 30.",
+    "src": {
+     "height": 1599,
+     "src": "/src/assets/drawings/scallion.jpg",
+     "srcSet": "/src/assets/drawings/scallion-480.jpg 480w, /src/assets/drawings/scallion-800.jpg 800w, /src/assets/drawings/scallion.jpg 1073w",
+     "width": 1073
+    }
    },
    "familyLabel": "Amaryllidacées",
    "frame": "fit",
@@ -2500,13 +2516,12 @@
    "category": "herb",
    "choose": "Une fleur ferme et lourde, ses bractées pourpres couvertes d'une fine pruine. Au Laos, on préfère la longue fleur verte, qui ne noircit pas à la coupe, à la pourpre, moins chère, qui noircit très vite.",
    "drawing": {
-    "alt": "Chromolithographie du bananier plantain : un régime de bananes jaunes tachetées de brun, en plusieurs mains, sur sa hampe verte coupée net en haut ; autour, des détails numérotés de 1 à 7 (fleurs, étamines, fruit en coupe) ; légende « Musa paradisiaca L. », en pied « Peint d'après nature par Mme Berthe Hoola van Nooten, à Batavia », « Chromolith. par P. Depannemaeker, à Ledeberg-lez-Gand (Belgique) » et « Librairie C. Muquardt, éditeur, Bruxelles ».",
-    "credit": "Berthe Hoola van Nooten, Fleurs, fruits et feuillages choisis de l'île de Java, vers 1885 — Wellcome Collection (domaine public)",
+    "alt": "Gravure coloriée du bananier : une hampe verte courbée portant des mains de bananes vertes et, en dessous, le gros bourgeon pourpre, deux bractées soulevées sur leurs rangées de fleurs crème ; détails numérotés de 1 à 5 (une bractée ouverte sur sa rangée de fleurs, une fleur, le bourgeon coupé en long sur ses bractées emboîtées, une banane coupée en travers, le bananier entier avec son régime et son bourgeon), et un tronçon de banane verte ; légende « Musa × paradisiaca L. — Bananier », pl. 37.",
     "src": {
-     "height": 1600,
+     "height": 1599,
      "src": "/src/assets/drawings/banana-flower.jpg",
-     "srcSet": "/src/assets/drawings/banana-flower-480.jpg 480w, /src/assets/drawings/banana-flower-800.jpg 800w, /src/assets/drawings/banana-flower.jpg 1168w",
-     "width": 1168
+     "srcSet": "/src/assets/drawings/banana-flower-480.jpg 480w, /src/assets/drawings/banana-flower-800.jpg 800w, /src/assets/drawings/banana-flower.jpg 1073w",
+     "width": 1073
     }
    },
    "familyLabel": "Musacées",
@@ -15104,7 +15119,13 @@
     "tool": "couteau à trancher"
    },
    "sketch": {
-    "alt": "Croquis : une pièce de bœuf, les fibres en lignes, la lame posée en travers"
+    "alt": "Croquis rapide à la plume rehaussé de lavis : sur une planche de bois, une main tient une pièce de bœuf cru, l'autre la tranche au couteau de chef, la lame en travers des fibres, une flèche le long de la lame ; des tranches fines retombent en éventail devant elle. Notes manuscrites : la lame en travers des fibres ; 1 à 2 mm.",
+    "src": {
+     "height": 1600,
+     "src": "/src/assets/sketches/gestures/slice-against-grain.jpg",
+     "srcSet": "/src/assets/sketches/gestures/slice-against-grain-480.jpg 480w, /src/assets/sketches/gestures/slice-against-grain-800.jpg 800w, /src/assets/sketches/gestures/slice-against-grain-1200.jpg 1200w, /src/assets/sketches/gestures/slice-against-grain.jpg 1600w",
+     "width": 1600
+    }
    },
    "slugs": {
     "en": "slice-against-the-grain",
@@ -15378,7 +15399,13 @@
     "tool": "marmite à fond épais"
    },
    "sketch": {
-    "alt": "Croquis : une marmite vue de côté, quelques bulles qui montent du fond"
+    "alt": "Croquis rapide à la plume rehaussé de lavis : sur la flamme du gaz, une grande marmite de bouillon doré où baignent des os, quelques bulles à la surface, un peu de vapeur ; au premier plan, une main tourne le bouton de la cuisinière, une flèche courbe pour le geste. Notes manuscrites : quelques bulles montent, une à une ; baisser aussitôt le feu.",
+    "src": {
+     "height": 1600,
+     "src": "/src/assets/sketches/gestures/simmer.jpg",
+     "srcSet": "/src/assets/sketches/gestures/simmer-480.jpg 480w, /src/assets/sketches/gestures/simmer-800.jpg 800w, /src/assets/sketches/gestures/simmer-1200.jpg 1200w, /src/assets/sketches/gestures/simmer.jpg 1600w",
+     "width": 1600
+    }
    },
    "slugs": {
     "en": "simmer",
@@ -15448,7 +15475,13 @@
     "tool": "écumoire, bol d'eau froide"
    },
    "sketch": {
-    "alt": "Croquis : une écumoire passée à plat sous la surface du bouillon"
+    "alt": "Croquis rapide à la plume rehaussé de lavis : une main passe une écumoire à plat sous la surface d'une grande marmite de bouillon où baignent des os, l'écume grise amassée sur un côté ; une flèche courbe va du bord vers le centre ; à côté, un bol d'eau où flotte l'écume retirée. Notes manuscrites : à plat sous la surface ; d'un bord vers le centre.",
+    "src": {
+     "height": 1600,
+     "src": "/src/assets/sketches/gestures/skim.jpg",
+     "srcSet": "/src/assets/sketches/gestures/skim-480.jpg 480w, /src/assets/sketches/gestures/skim-800.jpg 800w, /src/assets/sketches/gestures/skim-1200.jpg 1200w, /src/assets/sketches/gestures/skim.jpg 1600w",
+     "width": 1600
+    }
    },
    "slugs": {
     "en": "skim",
@@ -15516,7 +15549,13 @@
     "tool": "vợt trụng"
    },
    "sketch": {
-    "alt": "Croquis : un panier à long manche plongé dans une casserole d'eau qui bout"
+    "alt": "Croquis rapide à la plume rehaussé de lavis, en deux temps : 1, une main plonge un panier à nouilles en grillage, au long manche de bois, garni de nouilles, dans une casserole d'eau qui bout à gros bouillons ; 2, elle le relève au-dessus de la casserole, une double flèche pour la secousse, l'eau qui s'égoutte. Notes manuscrites : 10 à 30 secondes ; égoutter d'une secousse.",
+    "src": {
+     "height": 1600,
+     "src": "/src/assets/sketches/gestures/blanch.jpg",
+     "srcSet": "/src/assets/sketches/gestures/blanch-480.jpg 480w, /src/assets/sketches/gestures/blanch-800.jpg 800w, /src/assets/sketches/gestures/blanch-1200.jpg 1200w, /src/assets/sketches/gestures/blanch.jpg 1600w",
+     "width": 1600
+    }
    },
    "slugs": {
     "en": "blanch",
@@ -15582,7 +15621,13 @@
     "tool": "bol en verre"
    },
    "sketch": {
-    "alt": "Croquis : des dés de poisson blanc dans un bol, le jus de citron vert versé dessus"
+    "alt": "Croquis rapide à la plume rehaussé de lavis, en deux temps : 1, une main presse un citron vert dans un presse-citron à levier au-dessus d'un saladier en verre plein de dés de poisson cru, le jus qui coule, un citron vert entier et une moitié à côté ; 2, une cuillère retourne les dés, devenus blancs et opaques. Notes manuscrites : sans insister ; 2 à 5 minutes.",
+    "src": {
+     "height": 1600,
+     "src": "/src/assets/sketches/gestures/cure-citrus.jpg",
+     "srcSet": "/src/assets/sketches/gestures/cure-citrus-480.jpg 480w, /src/assets/sketches/gestures/cure-citrus-800.jpg 800w, /src/assets/sketches/gestures/cure-citrus-1200.jpg 1200w, /src/assets/sketches/gestures/cure-citrus.jpg 1600w",
+     "width": 1600
+    }
    },
    "slugs": {
     "en": "cure-in-citrus",
@@ -15643,7 +15688,13 @@
     "tool": "fouet"
    },
    "sketch": {
-    "alt": "Croquis : un bol calé sur un torchon roulé, le fouet, le filet d'huile"
+    "alt": "Croquis rapide à la plume rehaussé de lavis, en deux temps : 1, dans un bol calé sur un torchon roulé, une main fouette le jaune tandis que l'autre verse l'huile d'un petit pichet, une goutte à la fois, une flèche courbe pour le fouet ; 2, l'émulsion pâle et épaisse, le fouet qui tourne toujours, l'huile versée en filet. Notes manuscrites : goutte à goutte ; puis en filet.",
+    "src": {
+     "height": 1600,
+     "src": "/src/assets/sketches/gestures/emulsify.jpg",
+     "srcSet": "/src/assets/sketches/gestures/emulsify-480.jpg 480w, /src/assets/sketches/gestures/emulsify-800.jpg 800w, /src/assets/sketches/gestures/emulsify-1200.jpg 1200w, /src/assets/sketches/gestures/emulsify.jpg 1600w",
+     "width": 1600
+    }
    },
    "slugs": {
     "en": "emulsify",
@@ -15978,7 +16029,13 @@
     "tool": "bocal en verre"
    },
    "sketch": {
-    "alt": "Croquis : un bocal de vinaigre, les gousses d'ail et les rondelles de piment qui flottent"
+    "alt": "Croquis rapide à la plume rehaussé de lavis, en deux temps : 1, une main verse le vinaigre d'une bouteille dans un bocal à couvercle à étrier, ouvert, sur des gousses d'ail et des rondelles de piment rouge ; 2, le bocal plein et fermé sur son joint rouge, l'ail et le piment sous le vinaigre. Notes manuscrites : rien ne doit dépasser ; trois jours au moins.",
+    "src": {
+     "height": 1600,
+     "src": "/src/assets/sketches/gestures/macerate.jpg",
+     "srcSet": "/src/assets/sketches/gestures/macerate-480.jpg 480w, /src/assets/sketches/gestures/macerate-800.jpg 800w, /src/assets/sketches/gestures/macerate-1200.jpg 1200w, /src/assets/sketches/gestures/macerate.jpg 1600w",
+     "width": 1600
+    }
    },
    "slugs": {
     "en": "macerate",
@@ -16162,8 +16219,13 @@
    },
    "region": "Laos, Isan",
    "sketch": {
-    "alt": "Croquis annoté du huad posé dans le col de sa marmite. Notes manuscrites : un linge humide ; huad : bambou tressé serré ; col étroit : le cône s'y cale ; mo nueng : aluminium ; eau : 5 cm, jamais au contact du riz ; hauteur ≈ 28 cm.",
-    "src": "/src/assets/sketches/sticky-rice-steamer.jpg"
+    "alt": "Croquis rapide à la plume rehaussé de lavis : le huad, cône évasé de bambou tressé, plein de riz qui fume sous un linge replié, calé dans le col étroit du mo nueng, une marmite ventrue en métal. Notes manuscrites : Ø ≈ 28 cm ; huad : bambou tressé serré ; mo nueng : marmite en aluminium ; 5 cm d'eau.",
+    "src": {
+     "height": 1600,
+     "src": "/src/assets/sketches/sticky-rice-steamer.jpg",
+     "srcSet": "/src/assets/sketches/sticky-rice-steamer-480.jpg 480w, /src/assets/sketches/sticky-rice-steamer-800.jpg 800w, /src/assets/sketches/sticky-rice-steamer-1200.jpg 1200w, /src/assets/sketches/sticky-rice-steamer.jpg 1600w",
+     "width": 1600
+    }
    },
    "slugs": {
     "en": "sticky-rice-steamer",
@@ -16312,8 +16374,13 @@
    },
    "region": "Mexique",
    "sketch": {
-    "alt": "Croquis annoté du molcajete et de son pilon posé sur le bord. Notes manuscrites : tejolote ; basalte poreux, d'un seul bloc ; trois pieds ; culotté au riz, avant le premier usage ; Ø ≈ 20 cm.",
-    "src": "/src/assets/sketches/molcajete.jpg"
+    "alt": "Croquis rapide à la plume rehaussé de lavis : le molcajete, mortier de pierre grise criblée de petits trous, sur trois pieds courts, le tejolote dressé dedans contre le bord. Notes manuscrites : Ø ≈ 20 cm ; tejolote ; basalte vésiculé, taillé d'un seul bloc ; broyer en cercles, sans taper.",
+    "src": {
+     "height": 1600,
+     "src": "/src/assets/sketches/molcajete.jpg",
+     "srcSet": "/src/assets/sketches/molcajete-480.jpg 480w, /src/assets/sketches/molcajete-800.jpg 800w, /src/assets/sketches/molcajete-1200.jpg 1200w, /src/assets/sketches/molcajete.jpg 1600w",
+     "width": 1600
+    }
    },
    "slugs": {
     "en": "molcajete",
@@ -16454,8 +16521,13 @@
    },
    "region": "Maroc",
    "sketch": {
-    "alt": "Croquis annoté du tajine, plat et couvercle conique. Notes manuscrites : couvercle conique en terre cuite ; la vapeur retombe ; sur diffuseur ; jamais d'eau froide ; Ø ≈ 30 cm. Quartier des potiers d'Aïn Nokbi, Fès.",
-    "src": "/src/assets/sketches/tagine.jpg"
+    "alt": "Croquis rapide à la plume rehaussé de lavis : le tajine de terre cuite, un plat creux à large bord coiffé de son couvercle conique, terminé par un petit bouton creux. Notes manuscrites : couvercle conique ; terre cuite vernissée ; jamais d'eau froide sur un tajine chaud ; Ø ≈ 30 cm.",
+    "src": {
+     "height": 1600,
+     "src": "/src/assets/sketches/tagine.jpg",
+     "srcSet": "/src/assets/sketches/tagine-480.jpg 480w, /src/assets/sketches/tagine-800.jpg 800w, /src/assets/sketches/tagine-1200.jpg 1200w, /src/assets/sketches/tagine.jpg 1600w",
+     "width": 1600
+    }
    },
    "slugs": {
     "en": "tagine",
@@ -16768,8 +16840,13 @@
    },
    "region": "Maghreb",
    "sketch": {
-    "alt": "Croquis annoté du couscoussier, le keskes posé sur la marmite. Notes manuscrites : 3 passages vapeur, semoule non tassée ; panier percé ; jointure lutée ; en bas : bouillon, ≈ 6 l. Place Seffarine, Fès.",
-    "src": "/src/assets/sketches/couscoussier.jpg"
+    "alt": "Croquis rapide à la plume rehaussé de lavis : le couscoussier en cuivre, le keskes plein de semoule posé sur la marmite, un filet de vapeur au-dessus, leur jointure serrée dans une bande de tissu. Notes manuscrites : sans tasser ; luter la jointure ; cuivre étamé ; ≈ 6 l.",
+    "src": {
+     "height": 1600,
+     "src": "/src/assets/sketches/couscoussier.jpg",
+     "srcSet": "/src/assets/sketches/couscoussier-480.jpg 480w, /src/assets/sketches/couscoussier-800.jpg 800w, /src/assets/sketches/couscoussier-1200.jpg 1200w, /src/assets/sketches/couscoussier.jpg 1600w",
+     "width": 1600
+    }
    },
    "slugs": {
     "en": "couscoussier",
@@ -16926,8 +17003,13 @@
    },
    "region": "Viêt Nam",
    "sketch": {
-    "alt": "Croquis annoté du vợt trụng plongé dans la marmite d'eau bouillante. Notes manuscrites : manche bambou, crochet pour pendre ; grillage inox, Ø ≈ 14 cm ; 1 à 2 s ; 1 portion à la fois. Chợ Đồng Xuân, Hanoï.",
-    "src": "/src/assets/sketches/noodle-basket.jpg"
+    "alt": "Croquis rapide à la plume rehaussé de lavis : le panier à nouilles, un panier profond de grillage fin au long manche de bambou terminé par un crochet de fil, plongé avec ses nouilles dans une grande marmite à deux anses où l'eau bout et fume. Notes manuscrites : grillage d'inox ; manche en bambou ; Ø ≈ 14 cm ; 10 à 30 secondes.",
+    "src": {
+     "height": 1600,
+     "src": "/src/assets/sketches/noodle-basket.jpg",
+     "srcSet": "/src/assets/sketches/noodle-basket-480.jpg 480w, /src/assets/sketches/noodle-basket-800.jpg 800w, /src/assets/sketches/noodle-basket-1200.jpg 1200w, /src/assets/sketches/noodle-basket.jpg 1600w",
+     "width": 1600
+    }
    },
    "slugs": {
     "en": "noodle-basket",
