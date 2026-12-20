@@ -672,6 +672,61 @@ const somTam: RecipePageStructure = {
   prepCuts: { "green-papaya": "papaya" },
 };
 
+/* ===== Flamiche au maroilles — a yeast dough, the slices pressed in ========== */
+
+const flamicheAuMaroilles: RecipePageStructure = {
+  id: "flamiche-au-maroilles",
+  place: { lat: 50.1358, lon: 3.7617 },
+  postcard: {
+    image: responsiveImage("photos/places/flamiche-au-maroilles.jpg", 1600, 893),
+    kind: "photo",
+  },
+  baseServings: 4,
+  ingredients: [
+    {
+      id: "dough",
+      items: [
+        { ref: "wheat-flour", qty: 250, unit: "g" },
+        { ref: "milk", qty: 10, unit: "cl" },
+        {
+          ref: "fresh-yeast",
+          qty: 10,
+          unit: "g",
+          alternatives: [{ ref: "dry-yeast", qty: 5, unit: "g", sense: "fallback" }],
+        },
+        { ref: "caster-sugar", qty: 1, unit: "tsp" },
+        { ref: "fine-salt", qty: 0.5, unit: "tsp" },
+        { ref: "egg", qty: 1 },
+        { ref: "butter", qty: 40, unit: "g" },
+      ],
+    },
+    {
+      id: "topping",
+      items: [
+        { ref: "maroilles", qty: 360, unit: "g" },
+        { ref: "creme-fraiche", qty: 6, unit: "tbsp" },
+        { ref: "black-pepper", qty: 0.5, unit: "tsp" },
+      ],
+    },
+  ],
+  steps: [
+    {
+      id: "dough",
+      cook: {
+        uses: ["fresh-yeast", "milk", "caster-sugar", "wheat-flour", "fine-salt", "egg", "butter"],
+      },
+    },
+    { id: "rise", cook: { timer: { seconds: 3600 }, uses: [] } },
+    { id: "cheese", cook: { uses: ["maroilles"] } },
+    { id: "shape", cook: { uses: ["creme-fraiche", "black-pepper", "maroilles"] } },
+    { id: "proof", cook: { timer: { seconds: 1800 }, uses: [] } },
+    { id: "bake", cook: { timer: { seconds: 1500 }, uses: [] } },
+  ],
+  equipment: [{ id: "mixing-bowl" }, { id: "tart-tin" }],
+  techniques: [{ id: "knead" }],
+  prepCuts: {},
+};
+
 /* ===== Pão de queijo — Bernard's method, the Minas dough ==================== */
 
 const paoDeQueijo: RecipePageStructure = {
@@ -727,7 +782,7 @@ const paoDeQueijo: RecipePageStructure = {
     { id: "grater" },
     { id: "baking-sheet" },
   ],
-  techniques: [{ id: "scald-starch" }],
+  techniques: [{ id: "scald-starch" }, { id: "knead" }],
   prepCuts: {},
 };
 
@@ -764,7 +819,7 @@ const paoDeQueijoRecheado: DeclinationStructure = {
     { patch: "bake", set: { cook: { timer: { seconds: 1500 }, uses: [] } } },
   ],
   // Restated: the labels read the raw structure, not the inherited one.
-  techniques: [{ id: "scald-starch" }],
+  techniques: [{ id: "scald-starch" }, { id: "knead" }],
 };
 
 /* ===== Laab moo — the mother: pork, padaek and toasted rice ================== */
@@ -1431,6 +1486,7 @@ export const recipePageStructures: RecipePageStructures = {
   "pho-chay": phoChay,
   "pho-cuon": phoCuon,
   "som-tam": somTam,
+  "flamiche-au-maroilles": flamicheAuMaroilles,
   "pao-de-queijo": paoDeQueijo,
   "pao-de-queijo-recheado": paoDeQueijoRecheado,
   "laab-moo": laabMoo,

@@ -649,6 +649,53 @@ export const techniqueSheets: {
         },
       },
     },
+    knead: {
+      name: "Kneading",
+      sub: "a dough, by hand",
+      lede: "Pressing, stretching and folding a dough, over and over. With wheat flour, gluten forms and lines up into a stretchy network that will hold the gas from the yeast.",
+      peek: {
+        tool: "the hands, on a lightly floured surface",
+        measure: "about ten minutes, until the dough is smooth",
+      },
+      sketch: {
+        alt: "Quick pen sketch with a watercolor wash: two hands on a large ball of dough on a floured wooden board; the palm of one presses it flat and pushes it away, a straight arrow; the other holds its edge. A curved arrow for the fold brought back, two arcing arrows at the foot of the ball for the quarter turn. Handwritten note: until it no longer sticks.",
+      },
+      names: [
+        { where: "Italy", gloss: "to knead, from pasta, dough" },
+        { where: "India", gloss: "to knead; also to braid" },
+        { where: "Arab world", gloss: "to knead; the dough is ʿajīn" },
+      ],
+      steps: [
+        "Gather the dough into a ball on a lightly floured work surface.",
+        "Press it down and push it away with the heel of the hand.",
+        "Fold it back over itself.",
+        "Give it a quarter turn, and start again.",
+        "Keep going for about ten minutes, until the dough is smooth, stretchy and no longer sticks to the fingers.",
+        "To check, stretch a small piece between the fingers: it should thin out enough to let light through without tearing. If it tears, knead for 2 more minutes.",
+      ],
+      trap: "Adding flour as soon as the dough sticks. It always sticks at first; kneading is what makes it smooth. Too much flour makes it dry and dense. Flour the surface only lightly, and keep going.",
+      tools: [
+        { name: "The hands", note: "the heel of the hand above all" },
+        { name: "A stand mixer", note: "dough hook, on low speed" },
+      ],
+      record: {
+        measure: "about ten minutes, until the dough is smooth",
+        tool: "the hands",
+      },
+      note: {
+        title: "Pistrix",
+        text: "The French verb pétrir comes from Late Latin pistrire, from pistrix, “she who kneads.” Chrétien de Troyes already writes pestrir, around 1180.",
+      },
+      which: "that call for kneading the dough",
+      recipes: {
+        "flamiche-au-maroilles": {
+          role: "Ten minutes of kneading make the supple dough that will rise in an hour.",
+        },
+        "pao-de-queijo": {
+          role: "The eggs go in by hand, one at a time: a gluten-free dough that only needs to come together.",
+        },
+      },
+    },
 
     /* ----- pound ----- */
     pound: {

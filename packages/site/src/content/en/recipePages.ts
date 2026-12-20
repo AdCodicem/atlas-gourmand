@@ -581,6 +581,111 @@ export const recipePages: typeof fr = {
       },
     },
   },
+  /* ===== Flamiche au maroilles ============================================= */
+  "flamiche-au-maroilles": {
+    short: "Maroilles yeast tart",
+    lead: "A buttery yeast dough with wide slices of Maroilles pressed into it: it comes out of the oven golden, the cheese melted into the cream.",
+    difficulty: "difficulty: easy, but the dough rises twice",
+    place: {
+      label: "Maroilles, Avesnois",
+      note: "the village that gave the cheese its name; of its abbey, founded around 650 and destroyed in the Revolution, the mill and the tithe barn remain, now the house of the Avesnois regional nature park",
+    },
+    story: {
+      text: "A specialty of the Avesnois and the Thiérache, the hedged farmland straddling the Nord and the Aisne, flamiche is made with the local cheese. Maroilles takes its name from the village of Maroilles and its abbey, whose monks, tradition says, were already ripening it in the 10th century. Protected as an appellation of origin since 1976, it keeps the square shape of the old molds cut from Thiérache wood. Flamiche is not Maroilles tart: it is made on a yeast dough with the slices of cheese pressed in, while the tart is built on shortcrust pastry. It is eaten piping hot, in wedges, with an endive salad and a local beer.",
+      place: "Maroilles",
+    },
+    sketch: {
+      caption: "flamiche, endives, and beer",
+      imageNote: "golden flamiche in its tin, a wedge served, endives and beer",
+    },
+    postcard: {
+      alt: "View of Maroilles from the riverbank: the large brick mill with stone window frames and a tall slate roof, its wheel at the edge of a willow-lined river; on the right, the long tithe barn; on the left, hedged meadows where cows graze, and in the distance the village and its church spire.",
+      caption: "the abbey mill, in Maroilles",
+      printed: "MAROILLES — The abbey mill",
+    },
+    ingredients: {
+      dough: {
+        title: "The dough",
+        items: {
+          milk: { prep: "lukewarm" },
+          "fresh-yeast": {
+            note: "from the chilled aisle",
+            alternatives: {
+              "dry-yeast": {
+                note: "in a packet",
+                rewrites: [{ from: "the yeast", to: "the dry yeast" }],
+              },
+            },
+          },
+          egg: { prep: "beaten" },
+          butter: { prep: "melted" },
+        },
+      },
+      topping: {
+        title: "The topping",
+        items: {
+          maroilles: { note: "a mignon", prep: "sliced, the rind trimmed from the sides" },
+          "black-pepper": { prep: "freshly ground" },
+        },
+      },
+    },
+    steps: {
+      dough: {
+        title: "The dough",
+        body: [
+          "Dissolve [[fresh-yeast|the yeast]] in the lukewarm milk with the sugar.",
+          "Put the flour and salt in a large bowl, and make a well.",
+          "Pour in the beaten egg and the melted butter, then the yeasted milk.",
+          "[[knead|Knead]] for 10 minutes, ((until the dough is smooth and supple, and comes away from the fingers)).",
+        ],
+      },
+      rise: {
+        title: "The rise",
+        body: "Cover with a towel and let rise for 1 hour in a warm place, ((until the dough has doubled in size)).",
+        cook: { timer: { label: "1 hr" } },
+      },
+      cheese: {
+        title: "The Maroilles",
+        body: [
+          "Trim the rind from the sides of [[maroilles|the Maroilles]], keeping the top and bottom.",
+          "Cut it into slices half a centimeter thick.",
+        ],
+      },
+      shape: {
+        title: "Into the tin",
+        body: [
+          "Line the tart tin with parchment.",
+          "Punch down the dough, then spread it into the tin with the fingertips, pushing up a small rim.",
+          "Spread the crème fraîche over it, and pepper generously.",
+          "Press the slices of Maroilles into the dough, packed close together.",
+        ],
+      },
+      proof: {
+        title: "The second rise",
+        body: [
+          "Let rise for another 30 minutes, ((until the dough puffs up around the cheese)).",
+          "Meanwhile, preheat the oven to [[oven:200]].",
+        ],
+        cook: { timer: { label: "30 min" } },
+      },
+      bake: {
+        title: "Into the oven",
+        body: [
+          "Bake for 25 minutes, ((until the dough is golden and the cheese melted and bubbling)).",
+          "Serve piping hot, cut into wedges.",
+        ],
+        cook: { timer: { label: "25 min" } },
+      },
+    },
+    tip: "If the cheese is still pale at the end of baking, slide the flamiche under the broiler for 2 minutes: it should bubble and brown in spots.",
+    equipment: {
+      "mixing-bowl": { name: "A large bowl" },
+      "tart-tin": {
+        name: "A 28 cm tart tin",
+        fallback: "Failing that, a 26 cm cake pan.",
+      },
+    },
+  },
   /* ===== Pão de queijo ====================================================== */
   "pao-de-queijo": {
     short: "little cheese breads",
@@ -663,7 +768,7 @@ export const recipePages: typeof fr = {
       eggs: {
         title: "The eggs, one at a time",
         body: [
-          "Add the eggs one at a time, kneading by hand after each: easier than with a spoon.",
+          "Add the eggs one at a time, [[knead|kneading]] by hand after each: easier than with a spoon.",
           "Or work them in with a stand mixer, paddle on low: easier still.",
           "The dough sticks — that’s normal; if it cracks instead of sticking, add one more egg.",
         ],

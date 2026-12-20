@@ -636,6 +636,53 @@ export const techniqueSheets = {
         },
       },
     },
+    knead: {
+      name: "Pétrir",
+      sub: "une pâte, à la main",
+      lede: "Écraser, étirer, replier une pâte, encore et encore. Avec une farine de blé, le gluten se forme et s'organise en un réseau élastique, qui retiendra le gaz de la levure.",
+      peek: {
+        tool: "les mains, sur un plan à peine fariné",
+        measure: "une dizaine de minutes, jusqu'à une pâte lisse",
+      },
+      sketch: {
+        alt: "Croquis rapide à la plume rehaussé de lavis : deux mains sur une grosse boule de pâte, sur une planche de bois farinée ; la paume de l'une l'écrase et la pousse devant soi, une flèche droite ; l'autre en tient le bord. Une flèche courbe pour le pli ramené, deux flèches en arc au pied de la boule pour le quart de tour. Note manuscrite : jusqu'à ce qu'elle ne colle plus.",
+      },
+      names: [
+        { where: "Italie", gloss: "pétrir, de pasta, la pâte" },
+        { where: "Inde", gloss: "pétrir ; aussi tresser" },
+        { where: "Monde arabe", gloss: "pétrir ; la pâte se dit ʿajīn" },
+      ],
+      steps: [
+        "Rassembler la pâte en boule sur le plan de travail à peine fariné.",
+        "L'écraser et la pousser devant soi avec la paume de la main.",
+        "La replier sur elle-même, vers soi.",
+        "Lui faire faire un quart de tour, et recommencer.",
+        "Continuer une dizaine de minutes, jusqu'à une pâte lisse, élastique, qui ne colle plus aux doigts.",
+        "Pour vérifier, étirer un petit morceau entre les doigts : il doit s'amincir jusqu'à laisser passer le jour sans se déchirer. S'il se déchire, pétrir encore 2 min.",
+      ],
+      trap: "Rajouter de la farine dès que la pâte colle. Au début elle colle toujours ; c'est le pétrissage qui la rend lisse. Trop de farine la rend sèche et dense. Fariner à peine le plan de travail, et continuer.",
+      tools: [
+        { name: "Les mains", note: "la paume surtout" },
+        { name: "Un robot", note: "crochet pétrisseur, à vitesse lente" },
+      ],
+      record: {
+        measure: "une dizaine de minutes, jusqu'à une pâte lisse",
+        tool: "les mains",
+      },
+      note: {
+        title: "Pistrix",
+        text: "Le verbe vient du bas latin pistrire, tiré de pistrix, « celle qui pétrit ». Chrétien de Troyes écrit déjà pestrir, vers 1180.",
+      },
+      which: "où l'on pétrit la pâte",
+      recipes: {
+        "flamiche-au-maroilles": {
+          role: "Dix minutes de pétrissage font la pâte souple qui lèvera en une heure.",
+        },
+        "pao-de-queijo": {
+          role: "Les œufs s'y incorporent à la main, un à un : une pâte sans gluten, qu'il suffit de rendre homogène.",
+        },
+      },
+    },
     /* ----- pound ----- */
     pound: {
       name: "Piler au mortier",

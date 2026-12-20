@@ -771,4 +771,50 @@ export const ingredientSheetStructures: IngredientSheetStructure[] = [
       { id: "laab-ngua" },
     ],
   },
+  {
+    ref: "maroilles",
+    slugs: { fr: "maroilles", en: "maroilles" },
+    category: "cheese",
+    nature: "fermented",
+    names: [{ name: "Marolles", lang: "fr" }],
+    areas: [
+      // The appellation's area, traced from the communes its specification lists (INAO, 2016):
+      // Bazuel and Landrecies to the west, Cousolre to the north, Moustier-en-Fagne to the east,
+      // Guise, Vervins and Brunehamel to the south.
+      {
+        id: "origin",
+        ink: "green",
+        points: [
+          [3.62, 50.16],
+          [3.8, 50.22],
+          [3.88, 50.22],
+          [4.15, 50.27],
+          [4.27, 50.13],
+          [4.2, 50.03],
+          [4.17, 49.93],
+          [4.24, 49.8],
+          [4.18, 49.72],
+          [3.95, 49.78],
+          [3.75, 49.84],
+          [3.6, 49.88],
+          [3.62, 50],
+          [3.57, 50.09],
+        ],
+      },
+    ],
+    frame: "fit",
+    record: { number: "038" },
+    drawing: { src: responsiveImage("drawings/maroilles.jpg", 1047, 1600) },
+    buy: {
+      units: ["", "g"],
+      defaultQty: 1,
+      defaultUnit: "",
+      offers: [
+        { partner: "cremerie", kind: "whole", price: 5.4 },
+        { partner: "cremerie", kind: "whole", price: 9.9 },
+        { partner: "cremerie", kind: "whole", price: 3.2 },
+      ],
+    },
+    recipes: [{ id: "flamiche-au-maroilles" }],
+  },
 ];

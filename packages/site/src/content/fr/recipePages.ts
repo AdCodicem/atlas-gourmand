@@ -579,6 +579,111 @@ export const recipePages = {
       },
     },
   },
+  /* ===== Flamiche au maroilles ============================================= */
+  "flamiche-au-maroilles": {
+    short: "tarte levée au maroilles",
+    lead: "Une pâte levée au beurre où s'enfoncent de larges tranches de maroilles : elle sort du four dorée, le fromage fondu dans la crème.",
+    difficulty: "difficulté : facile, mais la pâte lève deux fois",
+    place: {
+      label: "Maroilles, Avesnois",
+      note: "le bourg qui a donné son nom au fromage ; de son abbaye, fondée vers 650 et détruite à la Révolution, restent le moulin et la grange dîmière, devenue la Maison du Parc naturel régional de l'Avesnois",
+    },
+    story: {
+      text: "Spécialité de l'Avesnois et de la Thiérache, le bocage à cheval sur le Nord et l'Aisne, la flamiche se fait avec le fromage du pays. Le maroilles doit son nom au bourg de Maroilles et à son abbaye, dont les moines, selon la tradition, l'affinaient déjà au Xe siècle. Reconnu en appellation d'origine depuis 1976, il garde la forme carrée des anciens moules taillés dans le bois de Thiérache. La flamiche n'est pas la tarte au maroilles : elle se fait sur une pâte levée où l'on enfonce les tranches de fromage, quand la tarte se monte sur une pâte brisée. Elle se mange brûlante, en parts, avec une salade de chicons et une bière du pays.",
+      place: "Maroilles",
+    },
+    sketch: {
+      caption: "flamiche, chicons et bière",
+      imageNote: "flamiche dorée dans sa tourtière, une part servie, chicons et bière",
+    },
+    postcard: {
+      alt: "Vue de Maroilles depuis la rive : le grand moulin de brique aux encadrements de pierre et au haut toit d'ardoise, sa roue au bord de la rivière bordée de saules ; à droite, la longue grange dîmière ; à gauche, des prés bordés de haies où paissent des vaches, et au fond le village et son clocher.",
+      caption: "le moulin de l'abbaye, à Maroilles",
+      printed: "MAROILLES — Le moulin de l'abbaye",
+    },
+    ingredients: {
+      dough: {
+        title: "La pâte",
+        items: {
+          milk: { prep: "tiède" },
+          "fresh-yeast": {
+            note: "au rayon frais",
+            alternatives: {
+              "dry-yeast": {
+                note: "en sachet",
+                rewrites: [{ from: "la levure", to: "la levure sèche" }],
+              },
+            },
+          },
+          egg: { prep: "battu" },
+          butter: { prep: "fondu" },
+        },
+      },
+      topping: {
+        title: "La garniture",
+        items: {
+          maroilles: { note: "un mignon", prep: "en tranches, la croûte des côtés retirée" },
+          "black-pepper": { prep: "du moulin" },
+        },
+      },
+    },
+    steps: {
+      dough: {
+        title: "La pâte",
+        body: [
+          "Délayer [[fresh-yeast|la levure]] dans le lait tiède avec le sucre.",
+          "Mettre la farine et le sel dans une terrine, et creuser un puits.",
+          "Y verser l'œuf battu et le beurre fondu, puis le lait à la levure.",
+          "[[knead|Pétrir]] 10 min, ((jusqu'à une pâte lisse et souple, qui se détache des doigts)).",
+        ],
+      },
+      rise: {
+        title: "La levée",
+        body: "Couvrir d'un linge et laisser lever 1 h dans un endroit tiède, ((jusqu'à ce que la pâte ait doublé de volume)).",
+        cook: { timer: { label: "1 h" } },
+      },
+      cheese: {
+        title: "Le maroilles",
+        body: [
+          "Retirer la croûte des côtés du [[maroilles|maroilles]], et garder celle du dessus et du dessous.",
+          "Le couper en tranches d'un demi-centimètre.",
+        ],
+      },
+      shape: {
+        title: "Dans la tourtière",
+        body: [
+          "Chemiser la tourtière de papier cuisson.",
+          "Écraser la pâte, puis l'étaler du bout des doigts dans la tourtière, en remontant un petit bord.",
+          "Y étaler la crème fraîche, et poivrer généreusement.",
+          "Enfoncer les tranches de maroilles dans la pâte, bien serrées.",
+        ],
+      },
+      proof: {
+        title: "La seconde levée",
+        body: [
+          "Laisser lever encore 30 min, ((jusqu'à ce que la pâte gonfle autour du fromage)).",
+          "Préchauffer le four à [[oven:200]] pendant ce temps.",
+        ],
+        cook: { timer: { label: "30 min" } },
+      },
+      bake: {
+        title: "Au four",
+        body: [
+          "Enfourner 25 min, ((jusqu'à ce que la pâte soit dorée et le fromage fondu, bouillonnant)).",
+          "Servir brûlant, coupé en parts.",
+        ],
+        cook: { timer: { label: "25 min" } },
+      },
+    },
+    tip: "Si le fromage reste pâle en fin de cuisson, passer la flamiche 2 min sous le gril : il doit bouillonner et roussir par endroits.",
+    equipment: {
+      "mixing-bowl": { name: "Une grande terrine" },
+      "tart-tin": {
+        name: "Une tourtière de 28 cm",
+        fallback: "À défaut, un moule à manquer de 26 cm.",
+      },
+    },
+  },
   /* ===== Pão de queijo ====================================================== */
   "pao-de-queijo": {
     short: "petits pains au fromage",
@@ -661,7 +766,7 @@ export const recipePages = {
       eggs: {
         title: "Les œufs, un à un",
         body: [
-          "Ajouter les œufs un à un, en pétrissant à la main entre chaque : plus facile qu'à la cuillère.",
+          "Ajouter les œufs un à un, en [[knead|pétrissant]] à la main entre chaque : plus facile qu'à la cuillère.",
           "Ou les incorporer au robot, feuille à vitesse lente : plus facile encore.",
           "La pâte colle, c'est normal ; si elle casse au lieu de coller, ajouter un œuf de plus.",
         ],

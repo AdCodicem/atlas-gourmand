@@ -655,4 +655,56 @@ export const ingredientSheets = {
       "laab-ngua": "Crue, émincée fine, mêlée au bœuf avec les herbes.",
     },
   },
+  maroilles: {
+    name: "Maroilles",
+    of: "du maroilles",
+    lede: "Le fromage carré de la Thiérache, à pâte molle et croûte lavée rouge-orangé : une odeur de cave qui porte loin, une pâte douce et à peine salée.",
+    peek: {
+      substitute: "un rollot ou un munster, croûte lavée aussi",
+      where: "rayon fromages, en boîte ou à la coupe",
+    },
+    making:
+      "Un fromage au seul lait de vache — cru, thermisé ou pasteurisé —, fait et affiné dans l'aire de l'appellation. On emprésure le lait entre 32 et 38 °C, on découpe le caillé en cubes et on le moule dans des moules carrés, en le retournant au moins trois fois pendant qu'il s'égoutte. Salé au sel sec ou en saumure, il ressuie deux jours au moins, puis descend en cave, humide et fraîche (9 à 16 °C). On l'y brosse ou on le lave à l'eau salée, souvent ensemencée du ferment du rouge, Brevibacterium linens : c'est lui qui colore la croûte. Quatre formats : le maroilles (12,5 à 13 cm de côté, 5 semaines d'affinage au moins), le sorbais (12 à 12,5 cm, 4 semaines), le mignon (11 à 11,5 cm, 4 semaines) et le quart (8 à 8,5 cm, 3 semaines).",
+    names: [
+      {
+        where: "Nord et Aisne",
+        gloss: "l'autre nom de l'appellation, déjà chez Savary des Brûlons en 1723",
+      },
+    ],
+    areas: {
+      origin: "Aire de l'AOP : la Thiérache, entre Nord et Aisne",
+    },
+    taste:
+      "Une odeur soutenue de cave, de brique humide et de sous-bois, un peu ammoniaquée. En bouche, une pâte lactée, à peine salée, avec une pointe d'acidité et d'amertume, de la noisette et une note d'ail. Jeune, il garde un cœur crayeux ; plus affiné, il devient souple jusqu'au centre, et plus fort.",
+    uses: "Fondu, il fait la flamiche, la tarte au maroilles et la goyère ; en sauce, il nappe un filet mignon ou un lapin rôti. Cru, il finit le repas, avec une bière. Son caillé frais, mêlé d'herbes et d'épices, donne la boulette d'Avesnes ; lavé des mois à l'eau salée, le vieux-lille.",
+    substitute:
+      "Un autre fromage de vache à croûte lavée : le rollot, de la même famille, ou un munster, affiné au même ferment du rouge. La flamiche garde son fondant, un peu moins son goût de cave.",
+    season: "Toute l'année.",
+    choose:
+      "Une croûte rouge-orangé, homogène, plus ou moins humide, et une pâte souple sous le doigt. Le format est écrit après le nom : sorbais, mignon ou quart. Un cœur encore crayeux dit un fromage jeune ; souple jusqu'au centre, il est plus affiné, et plus fort.",
+    keep: "Au réfrigérateur, entre 2 et 6 °C, dans sa boîte, elle-même enfermée dans une boîte hermétique : son odeur gagne tout. Le sortir une demi-heure avant de le servir.",
+    note: {
+      title: "Le jugement de 1955",
+      text: "Vingt et un ans avant le décret de 1976, un jugement du tribunal de Château-Thierry, le 17 juillet 1955, posait déjà que ce fromage tire sa valeur « du cru du lait, de la flore bactérienne particulière à la région, des caves d'affinage spéciales à son sous-sol ». Le cahier des charges de l'appellation le cite toujours.",
+    },
+    drawing: {
+      alt: "Planche d'encyclopédie ancienne, gravure coloriée : un maroilles entier, carré, sa croûte rouge-orangé luisante marquée des claies, une part taillée dans un côté et posée à côté, sur sa pâte crème piquée de quelques trous ; dessous, quatre carrés de tailles décroissantes, leurs côtés notés à la main : 13 cm, 12,5 cm, 11,5 cm, 8,5 cm ; légende « Maroilles — Thiérache », pl. 38.",
+    },
+    buy: {
+      where:
+        "Au rayon fromages de tout supermarché, en boîte, du quart au maroilles entier ; à la coupe chez un fromager. Le format est écrit après le nom.",
+      offers: [
+        { product: "Maroilles AOP, mignon de 360 g", details: "Expédition sous 48 h, au frais" },
+        {
+          product: "Maroilles AOP, grand format de 750 g",
+          details: "Expédition sous 48 h, au frais",
+        },
+        { product: "Maroilles AOP, quart de 180 g", details: "Expédition sous 48 h, au frais" },
+      ],
+    },
+    recipes: {
+      "flamiche-au-maroilles":
+        "Le fromage de la flamiche : un mignon, en tranches, enfoncé dans la pâte levée.",
+    },
+  },
 } satisfies IngredientSheetTexts;

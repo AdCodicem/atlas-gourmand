@@ -783,6 +783,33 @@ export const recipeStructures: RecipeStructure[] = [
       ahead: [],
     },
   },
+  {
+    id: "flamiche-au-maroilles",
+    lang: "fr",
+    slugs: { fr: "flamiche-au-maroilles", en: "flamiche-au-maroilles" },
+    countryCode: "FR",
+    regionId: "avesnois",
+    ink: "rust",
+    stampShape: "postage",
+    tags: [{ ink: "green", sign: "diet:vegetarian" }, { sign: "occasion:comfort" }],
+    facets: {
+      courses: ["main", "starter"],
+      spirit: ["traditional"],
+      minutes: { total: 135, active: 25 },
+      ease: 2,
+      cost: 2,
+      protein: "cheese",
+      ingredients: ["maroilles", "creme-fraiche", "wheat-flour", "butter", "egg"],
+      diet: "vegetarian",
+      pork: false,
+      allergens: ["gluten", "milk", "egg"],
+      spice: 0,
+      cooking: ["baked"],
+      seasons: [],
+      occasions: ["comfort", "sharing"],
+      ahead: [],
+    },
+  },
   // A base recipe: other recipes call for it as an ingredient (`preparations`).
   {
     id: "dam-toi",
@@ -1783,6 +1810,12 @@ export const pantryStructures: Record<string, FoodstuffStructure> = {
   "vietnamese-coriander": { aisle: "produce", zone: "southeast-asia" },
   "beef-tripe": { aisle: "meat" },
   "beef-liver": { aisle: "meat" },
+  // Maroilles: the washed-rind square of the Thiérache, an AOP — any French supermarket has it.
+  maroilles: { aisle: "dairy" },
+  "creme-fraiche": { aisle: "dairy", density: 1 },
+  // Fresh yeast sits in the chilled aisle, beside the pastry doughs.
+  "fresh-yeast": { aisle: "dairy" },
+  "dry-yeast": { aisle: "baking" },
 };
 
 /*
@@ -1867,6 +1900,8 @@ const BREAKERS: Record<string, string[]> = {
     "minas-cheese",
     "cream-cheese",
     "requeijao",
+    "maroilles",
+    "creme-fraiche",
     "honey",
   ],
   "no-pork": PORK,
@@ -1920,6 +1955,8 @@ const BREAKERS: Record<string, string[]> = {
     "minas-cheese",
     "cream-cheese",
     "requeijao",
+    "maroilles",
+    "creme-fraiche",
   ],
   // soy sauce, hoisin, gochujang and doubanjiang are brewed with wheat
   "no-gluten": [
@@ -2184,6 +2221,14 @@ export const placeStructures: PlaceStructure[] = [
     ink: "rust",
   },
   {
+    id: "flamiche-au-maroilles",
+    lat: 50.1358,
+    lon: 3.7617,
+    countryCode: "FR",
+    regionId: "avesnois",
+    ink: "rust",
+  },
+  {
     id: "laab-moo",
     lat: 19.8887,
     lon: 102.1359,
@@ -2319,6 +2364,7 @@ export const countryZone: Record<string, WorldZone> = {
   GR: "europe",
   IT: "europe",
   ES: "europe",
+  FR: "europe",
   PT: "europe",
   PL: "europe",
   UA: "europe",
@@ -2388,6 +2434,7 @@ export const regionCoords: Record<string, { lat: number; lon: number }> = {
   "AR|salta": { lat: -24.78, lon: -65.41 },
   "BR|rio-de-janeiro": { lat: -22.9, lon: -43.2 },
   "BR|minas-gerais": { lat: -19.92, lon: -43.94 },
+  "FR|avesnois": { lat: 50.14, lon: 3.76 },
   "PT|lisbon": { lat: 38.72, lon: -9.14 },
   "IT|rome": { lat: 41.9, lon: 12.5 },
   "ES|andalusia": { lat: 37.39, lon: -5.98 },
