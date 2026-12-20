@@ -265,7 +265,7 @@ export const utensilSheets = {
       "Le couscous est inscrit depuis 2020 au patrimoine immatériel de l'Unesco, au nom de l'Algérie, de la Mauritanie, du Maroc et de la Tunisie. Des ustensiles proches du couscoussier ont été retrouvés à Tiaret, en Algérie, datés du IXe siècle. Les premières recettes écrites de couscous figurent dans des livres de cuisine arabes du XIIIe siècle. Le couscoussier, autrefois en terre cuite percée, se fait aujourd'hui en aluminium ou en inox.",
     areas: { grown: { label: "Usage quotidien : Maghreb, Mauritanie" } },
     materials:
-      "Aluminium ou inox aujourd'hui, terre cuite autrefois. Deux pièces : la marmite et le panier percé qui s'y emboîte.",
+      "Terre cuite autrefois ; cuivre étamé pour le modèle traditionnel, martelé par les dinandiers, comme ceux de Fès ; aluminium ou inox aujourd'hui. Deux pièces : la marmite et le panier percé qui s'y emboîte.",
     steps: [
       "Mouiller la semoule d'eau salée, la rouler entre les paumes, puis l'huiler.",
       "Luter la jointure entre marmite et panier avec une bande de tissu enduite de pâte, pour que la vapeur ne fuie pas.",

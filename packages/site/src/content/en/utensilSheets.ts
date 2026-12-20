@@ -270,7 +270,7 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
       "Since 2020, couscous has been on UNESCO’s list of intangible cultural heritage, in the names of Algeria, Mauritania, Morocco and Tunisia. Utensils close to the couscoussier, dated to the 9th century, have been found at Tiaret, in Algeria. The first written couscous recipes appear in Arabic cookbooks of the 13th century. Once made of perforated earthenware, the couscoussier is now made of aluminum or stainless steel.",
     areas: { grown: { label: "Everyday use: the Maghreb, Mauritania" } },
     materials:
-      "Aluminum or stainless steel today, earthenware in the past. Two pieces: the pot, and the perforated basket that fits into it.",
+      "Earthenware in the past; tinned copper for the traditional model, hammered by coppersmiths such as those of Fez; aluminum or stainless steel today. Two pieces: the pot, and the perforated basket that fits into it.",
     steps: [
       "Moisten the semolina with salted water, roll it between the palms, then oil it.",
       "Seal the joint between pot and basket with a strip of cloth coated in dough, so the steam doesn’t escape.",
