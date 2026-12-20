@@ -43,7 +43,7 @@ export const utensilSheets = {
       materials: "bambou tressé, aluminium",
     },
     sketch: {
-      alt: "Croquis annoté du huad posé dans le col de sa marmite. Notes manuscrites : un linge humide ; huad : bambou tressé serré ; col étroit : le cône s'y cale ; mo nueng : aluminium ; eau : 5 cm, jamais au contact du riz ; hauteur ≈ 28 cm.",
+      alt: "Croquis rapide à la plume rehaussé de lavis : le huad, cône évasé de bambou tressé, plein de riz qui fume sous un linge replié, calé dans le col étroit du mo nueng, une marmite ventrue en métal. Notes manuscrites : Ø ≈ 28 cm ; huad : bambou tressé serré ; mo nueng : marmite en aluminium ; 5 cm d'eau.",
     },
     buy: {
       where: "Épiceries asiatiques, au rayon ustensiles, souvent en kit avec la marmite.",
@@ -105,7 +105,7 @@ export const utensilSheets = {
       materials: "basalte noir taillé d'un bloc",
     },
     sketch: {
-      alt: "Croquis annoté du molcajete et de son pilon posé sur le bord. Notes manuscrites : tejolote ; basalte poreux, d'un seul bloc ; trois pieds ; culotté au riz, avant le premier usage ; Ø ≈ 20 cm.",
+      alt: "Croquis rapide à la plume rehaussé de lavis : le molcajete, mortier de pierre grise criblée de petits trous, sur trois pieds courts, le tejolote dressé dedans contre le bord. Notes manuscrites : Ø ≈ 20 cm ; tejolote ; basalte vésiculé, taillé d'un seul bloc ; broyer en cercles, sans taper.",
     },
     buy: {
       where:
@@ -164,7 +164,7 @@ export const utensilSheets = {
       materials: "terre cuite vernissée",
     },
     sketch: {
-      alt: "Croquis annoté du tajine, plat et couvercle conique. Notes manuscrites : couvercle conique en terre cuite ; la vapeur retombe ; sur diffuseur ; jamais d'eau froide ; Ø ≈ 30 cm. Quartier des potiers d'Aïn Nokbi, Fès.",
+      alt: "Croquis rapide à la plume rehaussé de lavis : le tajine de terre cuite, un plat creux à large bord coiffé de son couvercle conique, terminé par un petit bouton creux. Notes manuscrites : couvercle conique ; terre cuite vernissée ; jamais d'eau froide sur un tajine chaud ; Ø ≈ 30 cm.",
     },
     buy: {
       where:
@@ -285,7 +285,7 @@ export const utensilSheets = {
       materials: "cuivre étamé",
     },
     sketch: {
-      alt: "Croquis annoté du couscoussier, le keskes posé sur la marmite. Notes manuscrites : 3 passages vapeur, semoule non tassée ; panier percé ; jointure lutée ; en bas : bouillon, ≈ 6 l. Place Seffarine, Fès.",
+      alt: "Croquis rapide à la plume rehaussé de lavis : le couscoussier en cuivre, le keskes plein de semoule posé sur la marmite, un filet de vapeur au-dessus, leur jointure serrée dans une bande de tissu. Notes manuscrites : sans tasser ; luter la jointure ; cuivre étamé ; ≈ 6 l.",
     },
     buy: {
       where:
@@ -338,7 +338,7 @@ export const utensilSheets = {
       materials: "grillage d'inox, manche en bambou",
     },
     sketch: {
-      alt: "Croquis annoté du vợt trụng plongé dans la marmite d'eau bouillante. Notes manuscrites : manche bambou, crochet pour pendre ; grillage inox, Ø ≈ 14 cm ; 1 à 2 s ; 1 portion à la fois. Chợ Đồng Xuân, Hanoï.",
+      alt: "Croquis rapide à la plume rehaussé de lavis : le panier à nouilles, un panier profond de grillage fin au long manche de bambou terminé par un crochet de fil, plongé avec ses nouilles dans une grande marmite à deux anses où l'eau bout et fume. Notes manuscrites : grillage d'inox ; manche en bambou ; Ø ≈ 14 cm ; 10 à 30 secondes.",
     },
     buy: {
       where:

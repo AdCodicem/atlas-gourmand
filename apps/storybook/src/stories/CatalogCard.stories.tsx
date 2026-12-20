@@ -68,7 +68,7 @@ export const UnderADrawing: Story = {
       <Photo
         image={plate}
         width={400}
-        alt="Gravure coloriée du panicaut fétide : rosette de larges feuilles dentées et têtes florales épineuses."
+        alt="Gravure coloriée de la coriandre longue : une rosette de longues feuilles dentées d'épines et des capitules cerclés de bractées épineuses ; légende « Eryngium foetidum L. — Coriandre longue », pl. 27."
       />
       <CatalogCard {...args} />
     </div>
@@ -115,7 +115,7 @@ export const UnderASketch: Story = {
         attachAt="corners"
         attachFinish="kraft"
         tilt={1}
-        alt="Croquis annoté du huad posé sur sa marmite."
+        alt="Croquis rapide à la plume rehaussé de lavis : le huad calé dans le col de sa marmite."
       />
       <CatalogCard
         variant="bristol"

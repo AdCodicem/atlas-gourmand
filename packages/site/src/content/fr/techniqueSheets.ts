@@ -272,7 +272,7 @@ export const techniqueSheets = {
         measure: "1 à 2 mm, la lame en travers des fibres",
       },
       sketch: {
-        alt: "Croquis : une pièce de bœuf, les fibres en lignes, la lame posée en travers",
+        alt: "Croquis rapide à la plume rehaussé de lavis : sur une planche de bois, une main tient une pièce de bœuf cru, l'autre la tranche au couteau de chef, la lame en travers des fibres, une flèche le long de la lame ; des tranches fines retombent en éventail devant elle. Notes manuscrites : la lame en travers des fibres ; 1 à 2 mm.",
       },
       names: [
         { where: "Viêt Nam", gloss: "trancher en travers de la fibre" },
@@ -407,7 +407,9 @@ export const techniqueSheets = {
       sub: "de petites bulles, jamais l'ébullition",
       lede: "Quelques bulles qui montent sans se bousculer : la viande cuit sans durcir et le bouillon reste clair.",
       peek: { tool: "une marmite à fond épais", measure: "85 à 95 °C, quelques bulles en surface" },
-      sketch: { alt: "Croquis : une marmite vue de côté, quelques bulles qui montent du fond" },
+      sketch: {
+        alt: "Croquis rapide à la plume rehaussé de lavis : sur la flamme du gaz, une grande marmite de bouillon doré où baignent des os, quelques bulles à la surface, un peu de vapeur ; au premier plan, une main tourne le bouton de la cuisinière, une flèche courbe pour le geste. Notes manuscrites : quelques bulles montent, une à une ; baisser aussitôt le feu.",
+      },
       names: [
         { where: "Viêt Nam", gloss: "mijoter longtemps, les os surtout" },
         { where: "Japon", gloss: "le feu le plus doux" },
@@ -448,7 +450,9 @@ export const techniqueSheets = {
         tool: "une écumoire et un bol d'eau froide",
         measure: "les 20 premières minutes, puis de temps en temps",
       },
-      sketch: { alt: "Croquis : une écumoire passée à plat sous la surface du bouillon" },
+      sketch: {
+        alt: "Croquis rapide à la plume rehaussé de lavis : une main passe une écumoire à plat sous la surface d'une grande marmite de bouillon où baignent des os, l'écume grise amassée sur un côté ; une flèche courbe va du bord vers le centre ; à côté, un bol d'eau où flotte l'écume retirée. Notes manuscrites : à plat sous la surface ; d'un bord vers le centre.",
+      },
       names: [
         { where: "Viêt Nam", gloss: "enlever la mousse" },
         { where: "Japon", gloss: "retirer l'amertume" },
@@ -488,7 +492,9 @@ export const techniqueSheets = {
         tool: "un panier à nouilles, une casserole d'eau bouillante",
         measure: "10 à 30 secondes pour des nouilles fraîches",
       },
-      sketch: { alt: "Croquis : un panier à long manche plongé dans une casserole d'eau qui bout" },
+      sketch: {
+        alt: "Croquis rapide à la plume rehaussé de lavis, en deux temps : 1, une main plonge un panier à nouilles en grillage, au long manche de bois, garni de nouilles, dans une casserole d'eau qui bout à gros bouillons ; 2, elle le relève au-dessus de la casserole, une double flèche pour la secousse, l'eau qui s'égoutte. Notes manuscrites : 10 à 30 secondes ; égoutter d'une secousse.",
+      },
       names: [
         { where: "Viêt Nam", gloss: "passer à l'eau bouillante" },
         { where: "Chine", gloss: "blanchir" },
@@ -522,7 +528,7 @@ export const techniqueSheets = {
         measure: "2 à 5 minutes pour un ceviche à la liménienne",
       },
       sketch: {
-        alt: "Croquis : des dés de poisson blanc dans un bol, le jus de citron vert versé dessus",
+        alt: "Croquis rapide à la plume rehaussé de lavis, en deux temps : 1, une main presse un citron vert dans un presse-citron à levier au-dessus d'un saladier en verre plein de dés de poisson cru, le jus qui coule, un citron vert entier et une moitié à côté ; 2, une cuillère retourne les dés, devenus blancs et opaques. Notes manuscrites : sans insister ; 2 à 5 minutes.",
       },
       names: [
         { where: "Philippines", gloss: "le poisson cru au vinaigre ou au citron" },
@@ -563,7 +569,9 @@ export const techniqueSheets = {
         tool: "un fouet et un bol stable",
         measure: "l'huile goutte à goutte, puis en filet",
       },
-      sketch: { alt: "Croquis : un bol calé sur un torchon roulé, le fouet, le filet d'huile" },
+      sketch: {
+        alt: "Croquis rapide à la plume rehaussé de lavis, en deux temps : 1, dans un bol calé sur un torchon roulé, une main fouette le jaune tandis que l'autre verse l'huile d'un petit pichet, une goutte à la fois, une flèche courbe pour le fouet ; 2, l'émulsion pâle et épaisse, le fouet qui tourne toujours, l'huile versée en filet. Notes manuscrites : goutte à goutte ; puis en filet.",
+      },
       names: [
         { where: "Catalogne", gloss: "ail et huile" },
         { where: "Liban", gloss: "l'ail monté à l'huile, sans œuf" },
@@ -746,7 +754,7 @@ export const techniqueSheets = {
         measure: "trois jours au moins, à l'abri de la lumière",
       },
       sketch: {
-        alt: "Croquis : un bocal de vinaigre, les gousses d'ail et les rondelles de piment qui flottent",
+        alt: "Croquis rapide à la plume rehaussé de lavis, en deux temps : 1, une main verse le vinaigre d'une bouteille dans un bocal à couvercle à étrier, ouvert, sur des gousses d'ail et des rondelles de piment rouge ; 2, le bocal plein et fermé sur son joint rouge, l'ail et le piment sous le vinaigre. Notes manuscrites : rien ne doit dépasser ; trois jours au moins.",
       },
       names: [
         { where: "Viêt Nam", gloss: "faire tremper" },

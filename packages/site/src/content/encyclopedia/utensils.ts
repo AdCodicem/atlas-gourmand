@@ -6,11 +6,6 @@ import type {
   EncyclopediaNote,
   EncyclopediaOffer,
 } from "../encyclopediaData";
-import stickyRiceSteamerSketch from "../../assets/sketches/sticky-rice-steamer.jpg";
-import molcajeteSketch from "../../assets/sketches/molcajete.jpg";
-import tagineSketch from "../../assets/sketches/tagine.jpg";
-import couscoussierSketch from "../../assets/sketches/couscoussier.jpg";
-import noodleBasketSketch from "../../assets/sketches/noodle-basket.jpg";
 import { responsiveImage } from "../responsiveImage";
 
 /** One sheet of the encyclopedia's utensil side, as a screen reads it: its structure dressed in one language's words. */
@@ -112,7 +107,7 @@ export const utensilSheetStructures: UtensilSheetStructure[] = [
     ],
     frame: "fit",
     record: { number: "012" },
-    sketch: { src: stickyRiceSteamerSketch },
+    sketch: { src: responsiveImage("sketches/sticky-rice-steamer.jpg", 1600, 1600) },
     buy: {
       offers: [
         { partner: "ustensiles", kind: "kit", price: 34 },
@@ -163,7 +158,7 @@ export const utensilSheetStructures: UtensilSheetStructure[] = [
     ],
     frame: "fit",
     record: { number: "013" },
-    sketch: { src: molcajeteSketch },
+    sketch: { src: responsiveImage("sketches/molcajete.jpg", 1600, 1600) },
     buy: {
       offers: [
         { partner: "ustensiles", kind: "stone", price: 59 },
@@ -203,7 +198,7 @@ export const utensilSheetStructures: UtensilSheetStructure[] = [
     ],
     frame: "fit",
     record: { number: "014" },
-    sketch: { src: tagineSketch },
+    sketch: { src: responsiveImage("sketches/tagine.jpg", 1600, 1600) },
     buy: {
       offers: [
         { partner: "ustensiles", kind: "clay", price: 29 },
@@ -294,7 +289,7 @@ export const utensilSheetStructures: UtensilSheetStructure[] = [
     ],
     frame: "fit",
     record: { number: "016" },
-    sketch: { src: couscoussierSketch },
+    sketch: { src: responsiveImage("sketches/couscoussier.jpg", 1600, 1600) },
     buy: {
       offers: [
         { partner: "ustensiles", kind: "kit", price: 32 },
@@ -338,7 +333,7 @@ export const utensilSheetStructures: UtensilSheetStructure[] = [
     ],
     frame: "fit",
     record: { number: "017" },
-    sketch: { src: noodleBasketSketch },
+    sketch: { src: responsiveImage("sketches/noodle-basket.jpg", 1600, 1600) },
     buy: {
       offers: [
         { partner: "mekong", kind: "single", price: 8.9 },

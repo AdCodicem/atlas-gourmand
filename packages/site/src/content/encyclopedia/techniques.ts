@@ -217,6 +217,7 @@ export const techniqueSheetStructures: TechniqueSheetStructure[] = [
     id: "slice-against-grain",
     slugs: { fr: "trancher-contre-le-fil", en: "slice-against-the-grain" },
     family: "cut",
+    sketch: { src: responsiveImage("sketches/gestures/slice-against-grain.jpg", 1600, 1600) },
     names: [
       { name: "thái ngang thớ", lang: "vi" },
       { name: "contra la fibra", lang: "es" },
@@ -274,6 +275,7 @@ export const techniqueSheetStructures: TechniqueSheetStructure[] = [
     id: "simmer",
     slugs: { fr: "fremir", en: "simmer" },
     family: "cook",
+    sketch: { src: responsiveImage("sketches/gestures/simmer.jpg", 1600, 1600) },
     names: [
       { name: "ninh", lang: "vi" },
       { name: "torobi", lang: "ja" },
@@ -292,6 +294,7 @@ export const techniqueSheetStructures: TechniqueSheetStructure[] = [
     id: "skim",
     slugs: { fr: "ecumer", en: "skim" },
     family: "cook",
+    sketch: { src: responsiveImage("sketches/gestures/skim.jpg", 1600, 1600) },
     names: [
       { name: "hớt bọt", lang: "vi" },
       { name: "aku-tori", lang: "ja" },
@@ -304,6 +307,7 @@ export const techniqueSheetStructures: TechniqueSheetStructure[] = [
     id: "blanch",
     slugs: { fr: "blanchir", en: "blanch" },
     family: "cook",
+    sketch: { src: responsiveImage("sketches/gestures/blanch.jpg", 1600, 1600) },
     names: [
       { name: "trụng", lang: "vi" },
       { name: "chāo", lang: "zh" },
@@ -317,6 +321,7 @@ export const techniqueSheetStructures: TechniqueSheetStructure[] = [
     id: "cure-citrus",
     slugs: { fr: "cuire-au-citron", en: "cure-in-citrus" },
     family: "cook",
+    sketch: { src: responsiveImage("sketches/gestures/cure-citrus.jpg", 1600, 1600) },
     names: [
       { name: "kinilaw", lang: "tl" },
       { name: "i'a ota", lang: "ty" },
@@ -330,6 +335,7 @@ export const techniqueSheetStructures: TechniqueSheetStructure[] = [
     id: "emulsify",
     slugs: { fr: "monter-une-emulsion", en: "emulsify" },
     family: "bind",
+    sketch: { src: responsiveImage("sketches/gestures/emulsify.jpg", 1600, 1600) },
     names: [
       { name: "allioli", lang: "ca" },
       { name: "toum", lang: "ar" },
@@ -395,6 +401,7 @@ export const techniqueSheetStructures: TechniqueSheetStructure[] = [
     id: "macerate",
     slugs: { fr: "faire-macerer", en: "macerate" },
     family: "keep",
+    sketch: { src: responsiveImage("sketches/gestures/macerate.jpg", 1600, 1600) },
     names: [
       { name: "ngâm", lang: "vi" },
       { name: "tsukeru", lang: "ja" },
