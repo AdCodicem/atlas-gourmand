@@ -21,7 +21,9 @@ a decision changes.
 - S: `id` (canonical English, the dish's English name, kebab-case), `slugs: { fr, en }` (lowercase
   ASCII, **unique per language** — nothing checks it, `routeOf` takes the first), `lang?` (BCP 47
   of the title when it isn't French: `vi`, `es`, `ko-Latn`), `countryCode`, `regionId?` (exactly
-  when the text has `region`), `ink` (visa ink), `stampShape` (`round rect oval hex triangle diamond
+  when the text has `region`), `subdivision?` (a detailed country's — France's — department, ISO
+  3166-2, `FR-59`: required there, its region follows from `DETAILED_COUNTRIES`, a test checks the
+  pin lies inside; it keys the search's tree, the map's rungs and the explore pages), `ink` (visa ink), `stampShape` (`round rect oval hex triangle diamond
 octagon trapezoid postage banner` — a declination keeps the family's shape, takes its own ink),
   `mother?` (declinations only, one level), `tags: [{ ink?, sign: key }]` (plain data: the key of
   its sign, from `FACET_SIGNS`, `z:<zone>`, `k:<CC>` or `SIGNS`, drawn by the screen with
@@ -57,6 +59,10 @@ boiled`), `seasons` (empty = all year), `occasions` (`weeknight comfort aperitif
   continents, Explore), `regionCoords["CC|regionId"] = { lat, lon }` (the search map's pin),
   `placeStructures` (the map pin: `{ id, lat, lon, countryCode, regionId, ink?, photo? }`, real
   coordinates of the page's place — a real place tied to the dish, or its region —, 4 decimals).
+- `subdivisions.ts`: `TERROIRS["CC|regionId"]` — only when the place is an area, not a town (ADR
+  0016): 8 to 16 points `[lon, lat]` around it, researched and justified in the record's « Terroir »,
+  with a comment naming what it follows; a test checks the pin lies inside. Washed in the recipe's
+  ink on the map and the waypoint (the site's loader frames the vignette on it: nothing to wire).
 - T `<lang>/places.ts`: `countries[CC]`, `regions["CC|regionId"]` (the reader's spelling:
   « Viêt Nam », “Vietnam”, « Fès », “Fez”), `labels[placeId]` (the pin's label: the dish's title).
   Missing names throw.

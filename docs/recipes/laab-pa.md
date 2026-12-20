@@ -304,6 +304,23 @@ Les citations sur lesquelles une décision repose :
 
 Celles de la famille, et leur sort ici : dans le dossier de la mère ([`laab-moo.md`](laab-moo.md), « Consignes »). Les siennes propres sont dans « Tranché par toi », écrit avant que cette section existe.
 
+## Terroir
+
+Le lieu de la recette est une zone, la province de Luang Namtha (validé par le mainteneur : une
+province, pas la ville) : son terroir est lavé à l'encre de la recette sur la carte et dans la
+vignette (ADR 0016). Le Laos n'est pas détaillé : l'épingle reste la ville de Luang Namtha.
+
+Contour retenu (`TERROIRS["LA|luang-namtha"]`, 11 points) : les limites de la province, environ
+9 300 km² — le Yunnan au nord, le Mékong et l'État Shan (Myanmar) au nord-ouest, Bokeo au
+sud-ouest, Oudomxay à l'est et au sud-est ; ses cinq districts (Namtha, Muang Sing, Muang Long,
+Viengphoukha, Nalae).
+
+- KPL (agence de presse lao), « Luang Namtha province overview » :
+  https://kpl.gov.la/En/Page/Footer/Luangnamtha.aspx
+- Tourism Laos, « Luang Namtha province » : https://www.tourismlaos.org/northern-provinces/luang-namtha-province/
+- Wikipédia (en), « Luang Namtha province » (voisins, superficie) :
+  https://en.wikipedia.org/wiki/Luang_Namtha_province
+
 ## Faits du récit
 
 | Fait                                                                                                                                                                                                              | Sources                                                                                                                                                              | Statut                                                                                                                    |

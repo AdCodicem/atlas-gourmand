@@ -1,5 +1,6 @@
-import type { JsonLd, WorldCountry } from "@atlas-gourmand/ui";
+import type { CountrySubdivisions, JsonLd, WorldCountry } from "@atlas-gourmand/ui";
 import { waypointOutlines } from "@atlas-gourmand/ui/world-map";
+import { waypointBorders } from "@atlas-gourmand/ui/subdivisions";
 import {
   CONTENT_SLUGS,
   cookData,
@@ -83,6 +84,11 @@ export interface RecipePageData {
   scripts: Script[];
   /** The outlines its waypoint draws: the countries its vignette frames, not the world's */
   outlines: Record<string, WorldCountry>;
+  /**
+   * The inner boundaries its waypoint draws in a detailed country — the regions' and the
+   * departments' across its frame (ADR 0016); none elsewhere
+   */
+  borders: Record<string, CountrySubdivisions>;
 }
 
 /** The published recipe at a slug in a language — none for a slug the site doesn't serve. */
@@ -103,12 +109,15 @@ export function recipePage(lang: Lang, slug: string | undefined): RecipePageData
     hrefOf: (route, l) => hrefOf(route, l, slugs),
   });
   // As the recipe screen frames its waypoint: the region around the place, at its usual aspect.
-  const outlines = waypointOutlines({
+  const framing = {
     countryCode: data.card.countryCode,
     lat: data.page.place.lat,
     lon: data.page.place.lon,
-  });
-  return { id, data, jsonLd, scripts: scriptsOf(data), outlines };
+    terroir: data.terroir,
+  };
+  const outlines = waypointOutlines(framing);
+  const borders = waypointBorders(framing);
+  return { id, data, jsonLd, scripts: scriptsOf(data), outlines, borders };
 }
 
 /** A recipe's cooking mode, as its loader hands it: the recipe, and what the mode reads of it. */

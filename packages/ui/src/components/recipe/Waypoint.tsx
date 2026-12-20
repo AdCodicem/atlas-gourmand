@@ -9,9 +9,11 @@ import {
   PinMark,
   sheetStyles,
   Wear,
+  type MapArea,
   type MapInk,
   type MapWear,
 } from "../map/sheet";
+import { subdivisionsOf, type CountrySubdivisions } from "../map/subdivisions";
 import { countryLabel, worldMap, type WorldCountry } from "../map/geo";
 import { formatCoords } from "../map/projection";
 import { WAYPOINT_MIN_RATIO, WAYPOINT_RATIO, waypointCamera } from "./waypointFrame";
@@ -32,7 +34,10 @@ export type WaypointFrame = "region" | "country";
  * It shares its sheet, its fold and its pin with `AtlasMap`: it's the same
  * paper, seen up close. It draws the countries its frame shows, each one whole
  * — those `@atlas-gourmand/ui/world-map` registers, or the few a page carries
- * (`outlines`, from that entry's `waypointOutlines`).
+ * (`outlines`, from that entry's `waypointOutlines`). In a detailed country it
+ * draws the boundaries of its regions and departments too
+ * (`@atlas-gourmand/ui/subdivisions`, or `borders`), and a place that is an
+ * area rather than a town has its terroir washed in its ink (`terroir`).
  * @startingPoint section="Recipe" subtitle="A recipe's place: map vignette, pin and coordinates" viewport="420x420"
  */
 export interface WaypointProps {
@@ -80,6 +85,20 @@ export interface WaypointProps {
    */
   outlines?: Readonly<Record<string, WorldCountry>>;
   /**
+   * The inner boundaries it draws, by ISO2 code — what `waypointBorders` (from
+   * `@atlas-gourmand/ui/subdivisions`) returns for the same framing: plain data a page's loader
+   * carries, so its script imports no map. Absent, it draws its country's from the registry, if
+   * that entry is imported and details it.
+   */
+  borders?: Readonly<Record<string, CountrySubdivisions>>;
+  /**
+   * The place's terroir, when it is an area rather than a town (the Avesnois, the Isan): 8 to 16
+   * points in degrees, `[lon, lat]`, washed in the pin's ink over the map, and framed whole by the
+   * vignette (`frame="region"`) — pass it to `waypointOutlines` and `waypointBorders` too. A town
+   * stays a pin alone.
+   */
+  terroir?: MapArea["points"];
+  /**
    * A stable id the waypoint's randomness grows from — the recipe's id. Given, it is the only input
    * of the folds, the crumple and the pin's lean, so the vignette is the same in every language
    * (and the pin leans as the recipe's own does on `AtlasMap`); without it they derive from the
@@ -110,6 +129,8 @@ export function Waypoint({
   wear = true,
   ratio = WAYPOINT_RATIO,
   outlines,
+  borders,
+  terroir,
   seed,
   className,
   style,
@@ -118,7 +139,7 @@ export function Waypoint({
   const eyebrow = eyebrowProp ?? t("waypoint.eyebrow");
   // The country frames the place: from the outlines the page carries, or the registry's.
   const { cc, geo, at, camera } = waypointCamera(
-    { countryCode, lat, lon, frame, ratio },
+    { countryCode, lat, lon, frame, ratio, terroir },
     outlines ?? worldMap(),
   );
   // The journal's spelling wins over the dataset's.
@@ -132,6 +153,12 @@ export function Waypoint({
   // the width over the ratio — from the sheet's middle, not that share of the sheet's own height.
   const below = Number(((y - 50) / ratio).toFixed(3));
   const top = below ? `calc(50% ${below < 0 ? "-" : "+"} ${Math.abs(below)}cqi)` : "50%";
+
+  const registered = borders ? undefined : subdivisionsOf(cc);
+  const inner = borders ?? (registered ? { [cc]: registered } : undefined);
+  const areas: MapArea[] | undefined = terroir
+    ? [{ id: "terroir", label: place, ink: ink ?? "red", points: terroir, deep: true }]
+    : undefined;
 
   const Root: ElementType = href ? Link : onClick ? "button" : "div";
 
@@ -160,6 +187,8 @@ export function Waypoint({
             visited={geo ? new Set([cc]) : undefined}
             focus={geo ? cc : undefined}
             tint={ink ?? "red"}
+            borders={inner}
+            areas={areas}
             still
             minRatio={WAYPOINT_MIN_RATIO}
           />

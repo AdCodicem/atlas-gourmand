@@ -26,7 +26,7 @@
 // Examples:
 //   node scripts/trace-outline.mjs ht,do --preview hispaniola.html
 //   node scripts/trace-outline.mjs ht,do --detail 48 --write caribbean
-//   node scripts/trace-outline.mjs ar,bo,br,cl,co,ec,gy,pe,py,sr,uy,ve,+fr --write south-america
+//   node scripts/trace-outline.mjs ar,bo,br,cl,co,ec,gy,pe,py,sr,uy,ve,gf --write south-america
 //
 // How: the countries' rings are taken back to longitude/latitude and reprojected around the place
 // (Lambert azimuthal equal-area — the world map's Natural Earth I would shear Japan or Alaska),

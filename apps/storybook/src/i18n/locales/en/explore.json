@@ -13,5 +13,20 @@
   "next": {
     "note": "next recommended stop: Peru — ceviche won’t wait!",
     "find": "Find a Peruvian recipe"
+  },
+  "detailed": {
+    "title": "Region by region",
+    "country": "{{country}}, region by region"
+  },
+  "place": {
+    "explore": "Explore",
+    "lead_one": "{{count}} recipe in the journal comes from here.",
+    "lead_other": "{{count}} recipes in the journal come from here.",
+    "empty": "No recipe in the journal comes from here yet.",
+    "regions": "Its regions",
+    "departments": "Its departments",
+    "recipes": "Its recipes",
+    "count_one": "{{count}} recipe",
+    "count_other": "{{count}} recipes"
   }
 }

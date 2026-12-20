@@ -173,6 +173,25 @@ The same sources give the rest of the page: the dish's own name and script with 
 romanization, the place — a real place tied to the dish (a market, a street, a town known for it),
 otherwise its region; coordinates to 4 decimals —, the season, how it is served.
 
+## The place: a town or an area
+
+Decide, from the same sources, whether the recipe's place (its `region`) is **a town** — Hanoi, Fez:
+a pin alone — or **an area**, a terroir — the Avesnois, the Isan, Minas Gerais: a pin and its
+terroir washed in the recipe's ink on the map and the waypoint (ADR 0016). Ask the user when it is
+not clear-cut (a province named after its town: Luang Namtha is the province). A terroir is a
+place, never a filter: the search knows nothing of it.
+
+- **An area's outline is researched, never guessed**: 8 to 16 points `[lon, lat]`, loosely drawn
+  around it, from a source that draws it — a regional natural park's perimeter, a PDO's area, a
+  province's or a state's limits, a plateau bounded by named rivers and ranges. Prefer the area the
+  dish is tied to (the park that names the terroir) over a wider one that names another country
+  (an AOP spilling into a neighboring region); say which and why. The pin must lie inside it (a
+  test checks).
+- **In a detailed country** (France), the place also names its department, by ISO 3166-2 code
+  (`FR-59`) — its region follows; the pin must fall inside it (a test checks). The terroir stays the
+  recipe's place: the stamp still prints it.
+- The record's « Terroir » holds the decision, the outline's sources and what was weighed.
+
 ## The story's facts
 
 The story reports facts, never an anecdote (voice.md, ADR 0014). Research them like the lines:

@@ -17,6 +17,11 @@ export interface FacetTreeItem extends TreeNode {
   icon?: ReactNode;
   /** The label's language, when it isn't the page's */
   lang?: string;
+  /**
+   * A few words written beside the label, muted — the country an overseas region belongs to
+   * (« Guadeloupe » France)
+   */
+  note?: string;
   children?: FacetTreeItem[];
 }
 
@@ -130,6 +135,7 @@ export function FacetTree({
               )}
               <span className={styles.label} lang={it.lang}>
                 {it.label}
+                {it.note && <span className={tree.note}> {it.note}</span>}
               </span>
               <Count n={it.count} say={sayCount} />
             </label>

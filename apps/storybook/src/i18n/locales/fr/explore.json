@@ -13,5 +13,20 @@
   "next": {
     "note": "prochaine escale conseillée : le Pérou — le ceviche n'attend pas !",
     "find": "Trouver une recette péruvienne"
+  },
+  "detailed": {
+    "title": "Région par région",
+    "country": "{{country}}, région par région"
+  },
+  "place": {
+    "explore": "Explorer",
+    "lead_one": "{{count}} recette du carnet en vient.",
+    "lead_other": "{{count}} recettes du carnet en viennent.",
+    "empty": "Aucune recette du carnet n'en vient encore.",
+    "regions": "Ses régions",
+    "departments": "Ses départements",
+    "recipes": "Ses recettes",
+    "count_one": "{{count}} recette",
+    "count_other": "{{count}} recettes"
   }
 }

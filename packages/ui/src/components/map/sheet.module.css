@@ -69,6 +69,11 @@
   fill: color-mix(in oklch, var(--pin-ink) 50%, var(--surface-card));
 }
 
+/* A terroir: washed deeper, over a country often tinted in its own ink. */
+.area.deep {
+  fill: color-mix(in oklch, var(--pin-ink) 75%, var(--surface-card));
+}
+
 /* Degree graduations, along the edges of the sheet. */
 .degrees {
   fill: var(--text-muted);
@@ -109,6 +114,26 @@
   fill: color-mix(in oklch, var(--pin-soft) 70%, var(--pin-ink));
   stroke: var(--pin-ink);
   stroke-width: 1.4;
+}
+
+/* Inner boundaries of a detailed country — its regions, then its departments,
+   each finer than the rung above, and all of them finer than a border between
+   countries (0.7, 1.4 around the country in view). The same printed ink as the
+   borders: an atlas draws its administrative limits, it doesn't color them. */
+.border1,
+.border2 {
+  fill: none;
+  stroke: var(--ink-500);
+  stroke-linejoin: round;
+}
+
+.border1 {
+  stroke-width: 0.6;
+}
+
+.border2 {
+  stroke: color-mix(in oklch, var(--ink-500) 60%, var(--ink-300));
+  stroke-width: 0.35;
 }
 
 /* ===== The drawn pin =====

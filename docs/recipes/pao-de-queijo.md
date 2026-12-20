@@ -208,6 +208,22 @@ recette.
   `published.ts`.
   - `pao-de-queijo-recheado` : héritée — publiée avec elle
 
+## Terroir
+
+Le lieu de la recette est une zone, le Minas Gerais : son terroir est lavé à l'encre de la recette
+sur la carte et dans la vignette (ADR 0016). Le Brésil n'est pas détaillé (pas de subdivisions sur
+la carte) : l'épingle reste Belo Horizonte.
+
+Contour retenu (`TERROIRS["BR|minas-gerais"]`, 16 points) : les limites de l'État, dont le pão de
+queijo est l'emblème (« mineiro ») — entre 14°14′ et 22°54′ S, 39°52′ et 51°03′ O ; Bahia au nord,
+Espírito Santo et Rio de Janeiro à l'est, São Paulo au sud, le Triângulo Mineiro à l'ouest jusqu'au
+Paranaíba.
+
+- Gouvernement du Minas Gerais, « Geografia » (points extrêmes, voisins) :
+  https://www.mg.gov.br/conheca-minas/geografia
+- IBGE, « Cidades e Estados — Minas Gerais » (superficie, 586 514 km²) :
+  https://www.ibge.gov.br/cidades-e-estados/mg/
+
 ## Faits du récit
 
 Recherche du 2026-12-15 (ADR 0014). Sources propres au récit, numérotées R :

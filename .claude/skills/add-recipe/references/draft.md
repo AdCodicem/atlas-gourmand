@@ -106,6 +106,9 @@ devient ici. Pour une mère, les déclinaisons qu'une consigne nouvelle touche. 
   sans date
   - chaque fait du récit, ses sources (L1, F2…) ; ce qui est resté incertain et a été écarté
 - Lieu (réel, lié au plat, sinon la région) : <libellé>, <lat>, <lon> — note : « … »
+- Ville ou zone : <ville : épingle seule | zone : terroir lavé> — pour une zone, le contour (8 à 16
+  points `[lon, lat]`) et sa source (périmètre d'un PNR, aire d'une AOP, limites d'une province) ;
+  en France, le département (`FR-NN`) et sa région
 - Croquis du plat : ce qu'il montre « … », légende « … »
 - Carte postale : <carte ancienne réelle | photo historique | à générer> — <fichier, auteur, date,
   source, licence> — légende « <lieu, date de l'image> », imprimé « … » (photo seulement), crédit

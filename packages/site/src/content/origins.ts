@@ -18,7 +18,7 @@ import type { NativeName, StampPrint } from "@atlas-gourmand/ui";
 interface StampCountry {
   name: string;
   lang: string;
-  /** The second line: English under a script that isn't Latin, or a co-official language */
+  /** The second line: English under a script that isn't Latin, a co-official language, or the country an overseas region belongs to */
   alt?: string;
   altLang?: string;
 }
@@ -31,6 +31,13 @@ export const STAMP_COUNTRIES: Record<string, StampCountry> = {
   ES: { name: "España", lang: "es" },
   ET: { name: "ኢትዮጵያ", lang: "am", alt: "Ethiopia", altLang: "en" },
   FR: { name: "France", lang: "fr" },
+  // France's overseas regions are countries' rungs of their own (ADR 0016): their stamp prints
+  // their name, and France's under it.
+  GP: { name: "Guadeloupe", lang: "fr", alt: "France", altLang: "fr" },
+  MQ: { name: "Martinique", lang: "fr", alt: "France", altLang: "fr" },
+  GF: { name: "Guyane", lang: "fr", alt: "France", altLang: "fr" },
+  RE: { name: "La Réunion", lang: "fr", alt: "France", altLang: "fr" },
+  YT: { name: "Mayotte", lang: "fr", alt: "France", altLang: "fr" },
   GE: { name: "საქართველო", lang: "ka", alt: "Georgia", altLang: "en" },
   GR: { name: "Ελλάδα", lang: "el", alt: "Greece", altLang: "en" },
   IN: { name: "भारत", lang: "hi", alt: "India", altLang: "en" },

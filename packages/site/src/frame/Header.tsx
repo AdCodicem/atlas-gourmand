@@ -39,7 +39,7 @@ import {
 import s from "./frame.module.css";
 
 /** A screen the menu leads to — a recipe, the cooking mode and a label are reached from their pages. */
-type MenuScreen = Exclude<ScreenId, "recipe" | "cook" | "label">;
+type MenuScreen = Exclude<ScreenId, "recipe" | "cook" | "label" | "place">;
 
 const ITEMS = [
   "home",

@@ -17,6 +17,7 @@ export * from "./encyclopediaData";
 export * from "./searchModel";
 export { interpolate, type SearchContent, type SearchWords } from "./searchTexts";
 export * from "./origins";
+export * from "./subdivisions";
 export * from "./dishSketches";
 export * from "./responsiveImage";
 

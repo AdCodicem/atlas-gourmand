@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Waypoint } from "@atlas-gourmand/ui";
+import { TERROIRS } from "@atlas-gourmand/site/content";
 
 const meta: Meta<typeof Waypoint> = {
   title: "Recipe/Waypoint",
@@ -17,7 +18,7 @@ const meta: Meta<typeof Waypoint> = {
           "(`map/sheet.module.css`), the way Input and Select share `field.module.css`. The geography therefore also comes from " +
           "`@atlas-gourmand/ui/world-map`; without that import, the vignette shows the grid and the pin stays accurate. " +
           "It draws only the countries across its frame's width, each one whole and from top to bottom — its reading can stretch it taller —: " +
-          "a recipe page carries a dozen outlines, not the world's 229. A page can carry those alone and import no map: " +
+          "a recipe page carries a dozen outlines, not the world's 234. A page can carry those alone and import no map: " +
           "`waypointOutlines` (from `@atlas-gourmand/ui/world-map`, where the page is built) picks the ones a waypoint with the same " +
           "`countryCode`, `lat`, `lon`, `frame` and `ratio` draws — plain data — and `outlines` hands them over; the vignette then draws " +
           "exactly what it draws from the registry (the site's recipe pages; these stories read the registry). The country takes the pin's ink (`ink`) there, not its own: the vignette shows only one place, it doesn't need to situate it in a colored atlas. " +
@@ -36,7 +37,10 @@ const meta: Meta<typeof Waypoint> = {
           "— « rue Bát Đàn, dans le vieux quartier : une adresse de phở connue pour sa file d'attente du matin ».\n\n" +
           "**Responsive**: like every component, it follows its *container*. In a narrow column the vignette sits above " +
           "the reading; from 420px wide, it moves to the left and the reading lines up beside it — as tall as the reading, " +
-          "the map showing more above and below, never past twice as tall as wide; the graticule runs over all of it.",
+          "the map showing more above and below, never past twice as tall as wide; the graticule runs over all of it.\n\n" +
+          "**Subdivisions and terroirs** (ADR 0016): in a detailed country the vignette draws its regions' and departments' " +
+          "boundaries (`borders`, or the `@atlas-gourmand/ui/subdivisions` registry), and `terroir` washes the place's " +
+          "area in the pin's ink.",
       },
     },
   },
@@ -90,6 +94,35 @@ export const CountryFrame: Story = {
         lat={37.1}
         lon={25.53}
         ink="blue"
+      />
+    </div>
+  ),
+};
+
+export const Terroir: Story = {
+  name: "A terroir in a detailed country",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "In a detailed country the vignette draws the boundaries of its regions and, finer, of its departments " +
+          "(`@atlas-gourmand/ui/subdivisions`; a page carries the lines across its frame alone, `waypointBorders` → " +
+          "`borders`). A place that is an area rather than a town has its terroir washed in the pin's ink (`terroir`, " +
+          "8 to 16 points researched for the recipe); no department is tinted. A town — Hanoi — stays a pin alone.",
+      },
+    },
+  },
+  render: (args) => (
+    <div style={{ maxWidth: 520 }}>
+      <Waypoint
+        {...args}
+        place="Avesnois"
+        countryCode="FR"
+        country="France"
+        lat={50.1358}
+        lon={3.7617}
+        ink="rust"
+        terroir={TERROIRS["FR|avesnois"]}
       />
     </div>
   ),

@@ -54,7 +54,7 @@ export const meta: Route.MetaFunction = ({ matches, loaderData }) => {
 };
 
 export default function RecipeRoute({ loaderData }: Route.ComponentProps) {
-  const { id, data: recipe, outlines } = loaderData;
+  const { id, data: recipe, outlines, borders } = loaderData;
   const [journal, update] = useDeviceJournal();
   const [servings, setServings] = useServings(id, recipe.page.baseServings);
   return (
@@ -63,6 +63,7 @@ export default function RecipeRoute({ loaderData }: Route.ComponentProps) {
       key={id}
       data={recipe}
       outlines={outlines}
+      borders={borders}
       stamped={journal.cooked.find((c) => c.id === id)}
       onStamp={() => update((j) => stampJournal(j, id))}
       choice={journal.choices[id]}

@@ -51,6 +51,7 @@ import {
   PANEL_FACETS,
   panelTitle,
   placeLabel,
+  placeNote,
   placeTag,
   queryHit,
   regionCoords,
@@ -191,6 +192,7 @@ export function Search({
     const item = (node: TreeNode): FacetTreeItem => ({
       value: node.value,
       label: placeLabel(node.value, content),
+      note: placeNote(node.value, content),
       lang: node.value === "k:VN" ? "vi" : undefined,
       count: c[node.value],
       icon:
@@ -319,9 +321,17 @@ export function Search({
         const countries = [...new Set(recipes.map((r) => r.countryCode))].filter(
           (cc) => on(`k:${cc}`) && counts[`k:${cc}`] > 0,
         );
+        // A region is pinned where its recipes are eaten; a detailed country's subdivision where
+        // its first recipe lies — a department has no single town to stand for it.
         const pins = sel.place
-          .filter((k) => k[0] === "r" && regionCoords[k.slice(2)] && counts[k] > 0)
-          .map((k) => ({ id: k, ...regionCoords[k.slice(2)] }));
+          .filter((k) => counts[k] > 0)
+          .flatMap((k) => {
+            if (k[0] === "r" && regionCoords[k.slice(2)])
+              return [{ id: k, ...regionCoords[k.slice(2)] }];
+            if (k[0] !== "s") return [];
+            const at = content.places.find((p) => p.subdivisions?.some((s) => s.id === k.slice(2)));
+            return at ? [{ id: k, lat: at.lat, lon: at.lon }] : [];
+          });
         return (
           <>
             <FacetTree

@@ -99,6 +99,11 @@ goiabada, un sandwich), Wikipédia « Romeu e Julieta » (l'association fromage 
 
 Celles de la famille, et leur sort ici : dans le dossier de la mère ([`pao-de-queijo.md`](pao-de-queijo.md), « Consignes »). Les siennes propres sont dans « Tranché par toi », écrit avant que cette section existe.
 
+## Terroir
+
+Celui de sa mère, le Minas Gerais (`TERROIRS["BR|minas-gerais"]`) : voir `pao-de-queijo.md`,
+« Terroir ».
+
 ## Faits du récit
 
 Recherche du 2026-12-15 (ADR 0014). Sources propres au récit :
