@@ -13,6 +13,7 @@ import { WORLD_COUNTRIES } from "./components/map/world-map.generated";
 import { registerWorldMap, type WorldCountry } from "./components/map/geo";
 import type { WaypointProps } from "./components/recipe/Waypoint";
 import { waypointOutlinesIn } from "./components/recipe/waypointFrame";
+import { rangeOutlinesIn, type RangeFraming } from "./components/map/rangeFrame";
 
 registerWorldMap(WORLD_COUNTRIES);
 
@@ -29,4 +30,14 @@ export function waypointOutlines(
   place: Pick<WaypointProps, "countryCode" | "lat" | "lon" | "frame" | "ratio" | "terroir">,
 ): Record<string, WorldCountry> {
   return waypointOutlinesIn(place, WORLD_COUNTRIES);
+}
+
+/**
+ * The outlines a `RangeMap` with these props draws — the countries its still frame shows
+ * (`countriesInView`) —, out of the world's 234, in their order: plain data a page's loader
+ * computes where the page is built and carries for the map's `outlines`, as `waypointOutlines`
+ * does for a waypoint.
+ */
+export function rangeMapOutlines(framing: RangeFraming): Record<string, WorldCountry> {
+  return rangeOutlinesIn(framing, WORLD_COUNTRIES);
 }

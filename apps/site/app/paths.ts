@@ -2,6 +2,7 @@ import {
   hrefOf,
   LANGS,
   PATHS,
+  type EncyclopediaTab,
   type Lang,
   type Route,
   type ScreenId,
@@ -29,11 +30,48 @@ export const PAGES = [
   // Waiting pages: the menu's entries, until their milestones replace them.
   { route: { screen: "map" }, file: "routes/map.tsx" },
   { route: { screen: "explore" }, file: "routes/explore.tsx" },
-  { route: { screen: "encyclopedia" }, file: "routes/encyclopedia.tsx" },
   { route: { screen: "convert" }, file: "routes/conversions.tsx" },
   // Linked from the footer.
   { route: { screen: "legal" }, file: "routes/legal.tsx" },
 ] as const satisfies readonly Page[];
+
+/** The encyclopedia's tabs, in their order: each a page, the encyclopedia itself none. */
+export const TABS: readonly EncyclopediaTab[] = ["ingredients", "utensils", "gestures"];
+
+/** The route module of the encyclopedia's tabs, in every language. */
+export const ENCYCLOPEDIA_FILE = "routes/encyclopedia.tsx";
+
+/** A tab's route in a language: `fr/encyclopedie/ustensiles`. */
+export const tabPath = (tab: EncyclopediaTab, lang: Lang) =>
+  `${lang}/${PATHS[lang].encyclopedia}/${PATHS[lang].tabs[tab]}`;
+
+/** The route module of every sheet of the encyclopedia, in every language. */
+export const SHEET_FILE = "routes/sheet.tsx";
+
+/** A sheet's route in a language, under its tab, its slug a parameter: `fr/encyclopedie/gestes/:slug`. */
+export const sheetPath = (tab: EncyclopediaTab, lang: Lang) => `${tabPath(tab, lang)}/:slug`;
+
+/** The tab a request is for, read from its address in its language — none outside the tabs. */
+export function tabOfPath(pathname: string, lang: Lang): EncyclopediaTab | undefined {
+  const [, , section, tab] = pathname.replace(/\.data$/, "").split("/");
+  if (section !== PATHS[lang].encyclopedia) return undefined;
+  return TABS.find((t) => PATHS[lang].tabs[t] === tab);
+}
+
+/**
+ * Every sheet's address in every language, under its tab — every sheet is published —, written
+ * with its slugs: a sheet without its slug in a language fails the build rather than take its id.
+ */
+export function sheetHrefs(slugs: SlugTable): string[] {
+  return TABS.flatMap((tab) =>
+    (slugs[tab] ?? []).flatMap(({ id, slugs: own }) =>
+      LANGS.map((lang) => {
+        if (!own[lang]) throw new Error(`The sheet « ${tab}/${id} » has no slug in ${lang}.`);
+        return hrefOf({ screen: "encyclopedia", view: { tab, item: id } }, lang, slugs);
+      }),
+    ),
+  );
+}
 
 /** The route module of every published recipe's page, in every language. */
 export const RECIPE_FILE = "routes/recipe.tsx";
@@ -53,8 +91,14 @@ export const cookPath = (lang: Lang) => `${recipePath(lang)}/${PATHS[lang].cook}
  */
 export const NOT_FOUND_PATH = "/404";
 
-/** A route's id: the page and its language (`map-fr`, `recipe-en`), the 404 page's alone. */
-export const routeId = (screen: ScreenId, lang: Lang) => `${screen}-${lang}`;
+/**
+ * A route's id: the page and its language (`map-fr`, `recipe-en`), the 404 page's alone; the
+ * encyclopedia's a tab's (`encyclopedia-gestures-fr`) and a tab's sheets' (`sheet-gestures-fr`).
+ */
+export const routeId = (
+  screen: ScreenId | `${"encyclopedia" | "sheet"}-${EncyclopediaTab}`,
+  lang: Lang,
+) => `${screen}-${lang}`;
 
 /**
  * Every published recipe's address in every language — its page's, or its cooking mode's —,
@@ -72,12 +116,16 @@ export function recipeHrefs(slugs: SlugTable, screen: "recipe" | "cook" = "recip
 }
 
 /**
- * Every address rendered at build time: the pages, the published recipes, their cooking modes, the
- * 404 page.
+ * Every address rendered at build time: the pages, the encyclopedia's tabs and sheets, the
+ * published recipes, their cooking modes, the 404 page.
  */
 export function prerenderPaths(slugs: SlugTable): string[] {
   return [
     ...PAGES.flatMap(({ route }) => LANGS.map((lang) => hrefOf(route, lang))),
+    ...TABS.flatMap((tab) =>
+      LANGS.map((lang) => hrefOf({ screen: "encyclopedia", view: { tab } }, lang)),
+    ),
+    ...sheetHrefs(slugs),
     ...recipeHrefs(slugs),
     ...recipeHrefs(slugs, "cook"),
     NOT_FOUND_PATH,

@@ -1,15 +1,26 @@
 import { describe, expect, it } from "vitest";
 import type { SlugTable } from "@atlas-gourmand/site/paths";
-import { cookPath, prerenderPaths, recipeHrefs, recipePath } from "./paths";
+import {
+  cookPath,
+  prerenderPaths,
+  recipeHrefs,
+  recipePath,
+  sheetHrefs,
+  sheetPath,
+  tabOfPath,
+  tabPath,
+} from "./paths";
 import { PUBLISHED } from "./published";
 
 /** Every published recipe at a slug of its own in each language, unlike its id. */
 const SLUGS: SlugTable = {
   recipe: PUBLISHED.map((id) => ({ id, slugs: { fr: `${id}-fr`, en: `${id}-en` } })),
+  ingredients: [{ id: "culantro", slugs: { fr: "coriandre-longue", en: "culantro" } }],
+  gestures: [{ id: "skim", slugs: { fr: "ecumer", en: "skimming" } }],
 };
 
 describe("paths", () => {
-  it("prerenders every page in both languages, the published recipes, their cooking modes, and the 404 page", () => {
+  it("prerenders every page in both languages, the encyclopedia's tabs and sheets, the published recipes, their cooking modes, and the 404 page", () => {
     expect(prerenderPaths(SLUGS)).toEqual([
       "/fr",
       "/en",
@@ -17,12 +28,20 @@ describe("paths", () => {
       "/en/map",
       "/fr/explorer",
       "/en/explore",
-      "/fr/encyclopedie",
-      "/en/encyclopedia",
       "/fr/conversions",
       "/en/conversions",
       "/fr/mentions-legales",
       "/en/legal-notice",
+      "/fr/encyclopedie/ingredients",
+      "/en/encyclopedia/ingredients",
+      "/fr/encyclopedie/ustensiles",
+      "/en/encyclopedia/utensils",
+      "/fr/encyclopedie/gestes",
+      "/en/encyclopedia/techniques",
+      "/fr/encyclopedie/ingredients/coriandre-longue",
+      "/en/encyclopedia/ingredients/culantro",
+      "/fr/encyclopedie/gestes/ecumer",
+      "/en/encyclopedia/techniques/skimming",
       ...PUBLISHED.flatMap((id) => [`/fr/recettes/${id}-fr`, `/en/recipes/${id}-en`]),
       ...PUBLISHED.flatMap((id) => [
         `/fr/recettes/${id}-fr/en-cuisine`,
@@ -40,6 +59,25 @@ describe("paths", () => {
   it("writes a recipe's cooking mode's route under its page's, in each language's words", () => {
     expect(cookPath("fr")).toBe("fr/recettes/:slug/en-cuisine");
     expect(cookPath("en")).toBe("en/recipes/:slug/cook");
+  });
+
+  it("writes the encyclopedia's routes, a tab's and its sheets', in each language's words", () => {
+    expect(tabPath("utensils", "fr")).toBe("fr/encyclopedie/ustensiles");
+    expect(sheetPath("gestures", "en")).toBe("en/encyclopedia/techniques/:slug");
+  });
+
+  it("reads the tab a request is for from its address, its data's included", () => {
+    expect(tabOfPath("/fr/encyclopedie/gestes", "fr")).toBe("gestures");
+    expect(tabOfPath("/en/encyclopedia/techniques/skimming.data", "en")).toBe("gestures");
+    expect(tabOfPath("/en/encyclopedia/utensils.data", "en")).toBe("utensils");
+    expect(tabOfPath("/fr/encyclopedie", "fr")).toBeUndefined();
+    expect(tabOfPath("/fr/carte", "fr")).toBeUndefined();
+  });
+
+  it("refuses a sheet without its slug in a language, rather than take its id", () => {
+    expect(() => sheetHrefs({ utensils: [{ id: "krok", slugs: { fr: "krok", en: "" } }] })).toThrow(
+      /utensils\/krok.*no slug in en/,
+    );
   });
 
   it("refuses a published recipe without its slug in a language, rather than take its id", () => {

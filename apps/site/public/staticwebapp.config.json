@@ -5,6 +5,16 @@
     { "route": "/", "redirect": "/fr", "statusCode": 301 },
     { "route": "/index.html", "redirect": "/fr", "statusCode": 301 },
     {
+      "route": "/fr/encyclopedie",
+      "redirect": "/fr/encyclopedie/ingredients",
+      "statusCode": 301
+    },
+    {
+      "route": "/en/encyclopedia",
+      "redirect": "/en/encyclopedia/ingredients",
+      "statusCode": 301
+    },
+    {
       "route": "/assets/*",
       "headers": { "Cache-Control": "public, max-age=31536000, immutable" }
     }

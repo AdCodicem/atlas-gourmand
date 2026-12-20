@@ -31,6 +31,7 @@ import {
   hrefOf,
   LANGS,
   NO_SLUGS,
+  type EncyclopediaTab,
   type Lang,
   type Route,
   type ScreenId,
@@ -101,6 +102,11 @@ export interface HeaderProps {
   /** The basket, after the magnifier. `onOpen`: its drawer opens, the burger's menu folds away. */
   basket?: (slot: HeaderToolSlot) => ReactNode;
   /**
+   * The tab the menu's encyclopedia entry leads to — the ingredients' when absent: the
+   * encyclopedia itself is no page. The mockup passes the tab last read.
+   */
+  encyclopediaTab?: EncyclopediaTab;
+  /**
    * The journal's icon and its menu, beside the basket — at every width, never in the burger.
    * `onOpen`: its menu opens, the burger's and the search field fold away.
    */
@@ -121,6 +127,7 @@ export function Header({
   search,
   basket,
   journal,
+  encyclopediaTab = "ingredients",
 }: HeaderProps) {
   const { t, lang } = useSiteTranslation();
   const hrefIn = useHrefOf();
@@ -178,9 +185,14 @@ export function Header({
   };
   /** A menu link was followed: the menu and the field fold away, the link navigates. */
   const leave = foldForTool;
-  /** The menu's address for a screen — the encyclopedia's lands on the tab last read. */
+  /** The menu's address for a screen — the encyclopedia's, one of its tabs. */
   const hrefFor = (id: MenuScreen) =>
-    hrefIn(id === "encyclopedia" ? { screen: "encyclopedia" } : { screen: id }, lang);
+    hrefIn(
+      id === "encyclopedia"
+        ? { screen: "encyclopedia", view: { tab: encyclopediaTab } }
+        : { screen: id },
+      lang,
+    );
 
   return (
     <header ref={header} className={s.header}>

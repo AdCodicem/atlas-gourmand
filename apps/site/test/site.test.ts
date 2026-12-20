@@ -8,7 +8,7 @@ import { hrefOf, LANGS } from "@atlas-gourmand/site/paths";
 import { publishedSlugs } from "../app/content.server";
 import { DISPLAY_KEY } from "../app/display";
 import { JOURNAL_KEY } from "../app/journal";
-import { NOT_FOUND_PATH, PAGES, recipeHrefs } from "../app/paths";
+import { NOT_FOUND_PATH, PAGES, recipeHrefs, sheetHrefs, TABS } from "../app/paths";
 import { serveBuild } from "./serve";
 
 /*
@@ -40,11 +40,15 @@ const ACCESSIBLE = JSON.stringify({
 const DISPLAY_ATTRS = ["data-contrast", "data-textures", "data-motion", "data-hand"];
 
 /**
- * Every page the site serves: the frame's, then the published recipes' and their cooking modes',
- * in every language.
+ * Every page the site serves: the frame's, the encyclopedia's tabs and sheets, then the published
+ * recipes' and their cooking modes', in every language.
  */
 const PATHS = [
   ...PAGES.flatMap(({ route }) => LANGS.map((lang) => hrefOf(route, lang))),
+  ...TABS.flatMap((tab) =>
+    LANGS.map((lang) => hrefOf({ screen: "encyclopedia", view: { tab } }, lang)),
+  ),
+  ...sheetHrefs(publishedSlugs()),
   ...recipeHrefs(publishedSlugs()),
   ...recipeHrefs(publishedSlugs(), "cook"),
 ];
@@ -367,6 +371,60 @@ describe("a client navigation", () => {
     await page.waitForURL(`${origin}/fr/mentions-legales`);
     await expect.poll(() => focused(page)).toBe("h1:Mentions légales");
     expect(data).toEqual(["/fr/mentions-legales.data"]);
+    await page.context().close();
+  });
+});
+
+describe("the encyclopedia", () => {
+  it("is answered with its ingredients' tab, which the menu leads to", async () => {
+    const { page, problems } = await open("/fr/encyclopedie");
+    expect(page.url()).toBe(`${origin}/fr/encyclopedie/ingredients`);
+    await page.goto(`${origin}/fr`, { waitUntil: "networkidle" });
+    await settled(page);
+    await page
+      .getByRole("navigation", { name: "Menu principal" })
+      .getByRole("link", { name: "L'encyclopédie" })
+      .click();
+    await page.waitForURL(`${origin}/fr/encyclopedie/ingredients`);
+    await expect.poll(() => focused(page)).toBe("h1:L'encyclopédie");
+    expect(await page.title()).toBe("Ingrédients · L'encyclopédie · Atlas Gourmand");
+    expect(problems).toEqual([]);
+    await page.context().close();
+  });
+
+  it("leads from a tab to a sheet, the focus on its heading, and to it in the other language", async () => {
+    const { page, problems, violations } = await open("/fr/encyclopedie/ustensiles");
+    await page
+      .locator("main")
+      .getByRole("link", { name: /\bKrok\b/ })
+      .click();
+    await page.waitForURL(`${origin}/fr/encyclopedie/ustensiles/krok`);
+    await expect.poll(() => focused(page)).toBe("h1:Krok");
+    expect(await page.title()).toBe("Krok · L'encyclopédie · Atlas Gourmand");
+    // The geography drew its countries from the outlines the page carried.
+    expect(await page.locator("main figure svg path[transform]").count()).toBeGreaterThan(1);
+    await page.getByRole("button", { name: /^FR, langue/ }).click();
+    await page.getByRole("link", { name: "English" }).click();
+    await page.waitForURL(`${origin}/en/encyclopedia/utensils/krok`);
+    await expect.poll(() => focused(page)).toBe("h1:Krok");
+    expect(problems).toEqual([]);
+    expect(violations).toEqual([]);
+    await page.context().close();
+  });
+
+  it("scrolls the gestures' tab to the section an anchor names, the anchor in ink", async () => {
+    const { page, problems } = await open("/fr/encyclopedie/gestes");
+    const anchors = page.getByRole("navigation", { name: "Aller à une action" });
+    // The second action's: the page runs on long enough under it for its section to reach the top.
+    const anchor = anchors.getByRole("link").nth(1);
+    const name = (await anchor.innerText()).trim();
+    await anchor.click();
+    const section = page.getByRole("region", { name: new RegExp(`^${name}`) });
+    await expect
+      .poll(() => section.evaluate((el) => Math.round(el.getBoundingClientRect().top)))
+      .toBeLessThan(300);
+    await expect.poll(() => anchor.getAttribute("aria-current")).toBe("location");
+    expect(problems).toEqual([]);
     await page.context().close();
   });
 });

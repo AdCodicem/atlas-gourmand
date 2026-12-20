@@ -3,11 +3,16 @@ import { hrefOf, LANGS } from "@atlas-gourmand/site/paths";
 import {
   COOK_FILE,
   cookPath,
+  ENCYCLOPEDIA_FILE,
   NOT_FOUND_PATH,
   PAGES,
   RECIPE_FILE,
   recipePath,
   routeId,
+  SHEET_FILE,
+  sheetPath,
+  TABS,
+  tabPath,
 } from "./paths";
 import { PUBLISHED } from "./published";
 
@@ -17,13 +22,22 @@ import { PUBLISHED } from "./published";
  * serves its page in every language and names it in its `handle`. The recipes' pages are one
  * route per language (`fr/recettes/:slug`, `recipe-fr`), prerendered for every published recipe,
  * and so are their cooking modes (`fr/recettes/:slug/en-cuisine`, `cook-fr`) — none while nothing
- * is published: a route with a loader must prerender something.
+ * is published: a route with a loader must prerender something. The encyclopedia is a route per
+ * tab and language (`fr/encyclopedie/gestes`, `encyclopedia-gestures-fr`) and one per tab's sheets
+ * (`fr/encyclopedie/gestes/:slug`, `sheet-gestures-fr`), prerendered for every sheet; the
+ * encyclopedia itself is no page — the host answers it with its first tab (`staticwebapp.config.json`).
  */
 export default [
   ...PAGES.flatMap(({ route: page, file }) =>
     LANGS.map((lang) =>
       route(hrefOf(page, lang).slice(1), file, { id: routeId(page.screen, lang) }),
     ),
+  ),
+  ...TABS.flatMap((tab) =>
+    LANGS.flatMap((lang) => [
+      route(tabPath(tab, lang), ENCYCLOPEDIA_FILE, { id: routeId(`encyclopedia-${tab}`, lang) }),
+      route(sheetPath(tab, lang), SHEET_FILE, { id: routeId(`sheet-${tab}`, lang) }),
+    ]),
   ),
   ...(PUBLISHED.length > 0
     ? LANGS.flatMap((lang) => [

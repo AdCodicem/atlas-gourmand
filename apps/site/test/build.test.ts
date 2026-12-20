@@ -6,26 +6,37 @@ import { UNSAFE_decodeViaTurboStream as decodeTurboStream } from "react-router";
 import { describe, expect, it } from "vitest";
 import {
   cookCatalogs,
+  encyclopediaCatalogs,
   homeCatalogs,
   recipeCatalogs,
   siteCatalogs,
 } from "@atlas-gourmand/site/catalogs";
 import {
   cookData,
+  encyclopediaIndexData,
   homeData,
   recipeData,
   SCRIPTS,
   scriptsOf,
+  sheetData,
+  sheetIds,
   type Script,
 } from "@atlas-gourmand/site/content";
-import { DEFAULT_LANG, hrefOf, LANGS, type Lang, type Route } from "@atlas-gourmand/site/paths";
+import {
+  DEFAULT_LANG,
+  hrefOf,
+  LANGS,
+  type EncyclopediaTab,
+  type Lang,
+  type Route,
+} from "@atlas-gourmand/site/paths";
 import { uiResources } from "@atlas-gourmand/ui/catalogs";
-import { WORLD_COUNTRIES } from "@atlas-gourmand/ui/world-map";
+import { rangeMapOutlines, WORLD_COUNTRIES } from "@atlas-gourmand/ui/world-map";
 import { SUBDIVISIONS, waypointBorders } from "@atlas-gourmand/ui/subdivisions";
 import { publishedSlugs } from "../app/content.server";
 import { DIRECTIVES } from "../app/csp.server";
 import { INDEXABLE, SITE_URL } from "../app/head";
-import { NOT_FOUND_PATH, PAGES, routeId } from "../app/paths";
+import { NOT_FOUND_PATH, PAGES, routeId, TABS } from "../app/paths";
 import { PICTURE } from "../app/pictures.server";
 import { isPublished, PUBLISHED } from "../app/published";
 import { legalCatalogs } from "../app/words.server";
@@ -52,7 +63,7 @@ const parse = (html: string) => new DOMParser().parseFromString(html, "text/html
 const htmlAt = (path: string) => parse(read(`${path.replace(/^\//, "")}/index.html`));
 
 /** The pages a milestone hasn't brought yet. */
-const WAITING = new Set(["map", "explore", "encyclopedia", "convert"]);
+const WAITING = new Set(["map", "explore", "convert"]);
 
 /** What never asks to be indexed: the waiting pages, and the cooking modes. */
 const NEVER_INDEXED = new Set([...WAITING, "cook"]);
@@ -63,12 +74,17 @@ const SLUGS = publishedSlugs();
 /** What the home lists: the published recipes that aren't declinations, newest first. */
 const LATEST = PUBLISHED.filter((id) => !recipeData(id, DEFAULT_LANG).mother).slice(0, 6);
 
+/** Every sheet of the encyclopedia, by its tab: all of them are published. */
+const SHEETS = TABS.flatMap((tab) => sheetIds(tab).map((item) => ({ tab, item })));
+
 /**
- * Every page the site serves — the frame's, then the published recipes' and their cooking
- * modes' —, in every language.
+ * Every page the site serves — the frame's, the encyclopedia's tabs and sheets, then the
+ * published recipes' and their cooking modes' —, in every language.
  */
 const SERVED = [
   ...PAGES.map(({ route }): Route => route),
+  ...TABS.map((tab): Route => ({ screen: "encyclopedia", view: { tab } })),
+  ...SHEETS.map((view): Route => ({ screen: "encyclopedia", view })),
   ...PUBLISHED.map((id): Route => ({ screen: "recipe", id })),
   ...PUBLISHED.map((id): Route => ({ screen: "cook", id })),
 ].flatMap((route) => LANGS.map((lang) => ({ route, lang, path: hrefOf(route, lang, SLUGS) })));
@@ -159,7 +175,11 @@ describe.each(SERVED)("$path", ({ route, lang, path }) => {
           ? legalCatalogs[lang].lede
           : route.screen === "recipe"
             ? recipeData(route.id, lang).page.lead
-            : undefined;
+            : route.screen === "encyclopedia" && route.view?.item
+              ? sheetData(route.view.tab, route.view.item, lang)?.sheet.lede
+              : route.screen === "encyclopedia"
+                ? encyclopediaCatalogs[lang].index.lead
+                : undefined;
     expect(descriptions).toEqual(lead ? [lead] : []);
   });
 
@@ -211,6 +231,13 @@ describe.each(SERVED)("$path", ({ route, lang, path }) => {
       ]);
     else if (route.screen === "recipe")
       expect(data.map((d) => d["@type"])).toEqual(["Recipe", "BreadcrumbList"]);
+    else if (route.screen === "encyclopedia" && route.view?.item) {
+      const sheet = sheetData(route.view.tab, route.view.item, lang, { published: isPublished });
+      expect(data.map((d) => d["@type"])).toEqual(
+        sheet?.mentions.length ? ["BreadcrumbList", "ItemList"] : ["BreadcrumbList"],
+      );
+    } else if (route.screen === "encyclopedia")
+      expect(data.map((d) => d["@type"])).toEqual(["BreadcrumbList"]);
     else expect(data).toEqual([]);
   });
 
@@ -490,6 +517,155 @@ describe.each(PUBLISHED.flatMap((id) => LANGS.map((lang) => ({ id, lang }))))(
   },
 );
 
+describe.each(LANGS.flatMap((lang) => TABS.map((tab) => ({ tab, lang }))))(
+  "the encyclopedia's $tab tab in $lang",
+  ({ tab, lang }: { tab: EncyclopediaTab; lang: Lang }) => {
+    const doc = htmlAt(hrefOf({ screen: "encyclopedia", view: { tab } }, lang));
+    const words = encyclopediaCatalogs[lang];
+
+    it("is titled with the tab and the encyclopedia, in the page's language", () => {
+      expect(doc.title).toBe(`${words.tabs[tab]} · ${words.index.title} · Atlas Gourmand`);
+      expect(doc.querySelector("h1")?.textContent).toBe(words.index.title);
+    });
+
+    it("links each of its sheets, and every tab at its address", () => {
+      const hrefs = new Set(
+        [...doc.querySelectorAll("main a[href]")].map((a) => a.getAttribute("href")),
+      );
+      for (const item of sheetIds(tab))
+        expect(hrefs, item).toContain(
+          hrefOf({ screen: "encyclopedia", view: { tab, item } }, lang, SLUGS),
+        );
+      for (const other of TABS)
+        expect(hrefs).toContain(hrefOf({ screen: "encyclopedia", view: { tab: other } }, lang));
+      // The menu's entry too: the encyclopedia itself is no page.
+      expect(
+        doc.querySelector(`header a[href="${hrefOf({ screen: "encyclopedia" }, lang)}"]`),
+      ).toBeNull();
+    });
+
+    it("tells a crawler its trail: home, the encyclopedia, the tab", () => {
+      const [trail] = [...doc.querySelectorAll('script[type="application/ld+json"]')].map(
+        (s) => JSON.parse(s.textContent ?? "") as { itemListElement: object[] },
+      );
+      expect(trail.itemListElement).toEqual([
+        expect.objectContaining({ position: 1, item: `${SITE_URL}/${lang}` }),
+        expect.objectContaining({
+          position: 2,
+          name: words.index.title,
+          item: `${SITE_URL}${hrefOf({ screen: "encyclopedia", view: { tab: "ingredients" } }, lang)}`,
+        }),
+        expect.objectContaining({ position: 3, name: words.tabs[tab] }),
+      ]);
+    });
+  },
+);
+
+describe.each(LANGS.flatMap((lang) => SHEETS.map((view) => ({ ...view, lang }))))(
+  "the sheet $tab/$item in $lang",
+  ({ tab, item, lang }: { tab: EncyclopediaTab; item: string; lang: Lang }) => {
+    const route: Route = { screen: "encyclopedia", view: { tab, item } };
+    const path = hrefOf(route, lang, SLUGS);
+    const doc = htmlAt(path);
+    const sheet = sheetData(tab, item, lang, { published: isPublished })!;
+    const structured = [...doc.querySelectorAll('script[type="application/ld+json"]')].map(
+      (s) => JSON.parse(s.textContent ?? "") as Record<string, unknown>,
+    );
+
+    it("is titled with its name and the encyclopedia, in the page's language", () => {
+      expect(doc.title).toBe(`${sheet.sheet.name} · ${sheet.encyclopedia} · Atlas Gourmand`);
+      expect(doc.querySelector("h1")?.textContent).toBe(sheet.sheet.name);
+    });
+
+    it("tells a crawler the trail shown: home, the encyclopedia, the tab, the sheet", () => {
+      const steps = [...doc.querySelectorAll("main nav ol li")].map((li) => li.textContent);
+      expect(steps).toEqual([sheet.home, sheet.encyclopedia, sheet.tabName, sheet.sheet.name]);
+      expect((structured[0] as { itemListElement: unknown[] }).itemListElement).toEqual([
+        expect.objectContaining({ position: 1, name: sheet.home }),
+        expect.objectContaining({ position: 2, name: sheet.encyclopedia }),
+        expect.objectContaining({ position: 3, name: sheet.tabName }),
+        expect.objectContaining({
+          position: 4,
+          name: sheet.sheet.name,
+          item: `${SITE_URL}${path}`,
+        }),
+      ]);
+    });
+
+    it("names the published recipes alone in « Dans le carnet », and lists them for a crawler", () => {
+      const recipes = sheet.mentions.map((m) =>
+        hrefOf({ screen: "recipe", id: m.id }, lang, SLUGS),
+      );
+      for (const id of sheet.mentions.map((m) => m.id)) expect(PUBLISHED).toContain(id);
+      const linked = [...doc.querySelectorAll("main a[href]")]
+        .map((a) => a.getAttribute("href")!)
+        .filter((href) => href.includes(`/${lang === "fr" ? "recettes" : "recipes"}/`));
+      expect([...new Set(linked)]).toEqual(recipes);
+      if (recipes.length > 0)
+        expect(
+          (structured[1] as { itemListElement: { url: string }[] }).itemListElement.map(
+            (e) => e.url,
+          ),
+        ).toEqual(recipes.map((r) => `${SITE_URL}${r}`));
+    });
+
+    it("draws no partner, no list's form, no search link", () => {
+      const main = doc.querySelector("main")!;
+      expect(main.innerHTML).not.toContain("example.com");
+      expect(main.querySelector("form")).toBeNull();
+      // A button: the carousel's arrows alone — « Voir les N recettes » leads to the search (M05).
+      const { previous, next } = encyclopediaCatalogs[lang].usedIn;
+      const buttons = [...main.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"));
+      expect(buttons.filter((label) => label !== previous && label !== next)).toEqual([]);
+    });
+
+    it("shows its pictures from /assets/, its own the page's one priority picture", () => {
+      const sources = [...doc.querySelectorAll("img")].flatMap((img) => [
+        img.getAttribute("src") ?? "",
+        ...(img.getAttribute("srcset") ?? "")
+          .split(",")
+          .map((c) => c.trim().split(/\s+/)[0])
+          .filter(Boolean),
+      ]);
+      for (const src of sources) {
+        expect(src).toMatch(/^\/assets\/[^/]+$/);
+        expect(existsSync(join(BUILD, src)), src).toBe(true);
+      }
+      const own =
+        "drawing" in sheet.sheet
+          ? sheet.sheet.drawing
+          : "sketch" in sheet.sheet
+            ? sheet.sheet.sketch
+            : undefined;
+      const priority = [...doc.querySelectorAll('img[fetchpriority="high"]')];
+      expect(priority.map((img) => img.getAttribute("alt"))).toEqual(own?.src ? [own.alt] : []);
+    });
+
+    it("draws its geography from the outlines it carries alone", async () => {
+      if (sheet.tab === "gestures") return;
+      const outlines = (await dataAt(path))[routeId(`sheet-${tab}`, lang)]?.data
+        ?.outlines as object;
+      const expected = rangeMapOutlines(sheet.sheet);
+      expect(outlines).toEqual(expected);
+      expect(Object.keys(outlines).length).toBeGreaterThan(0);
+      const [html, data] = [read(`${path.slice(1)}/index.html`), read(`${path.slice(1)}.data`)];
+      const others = Object.entries(WORLD_COUNTRIES).filter(([cc]) => !(cc in expected));
+      expect(others.filter(([, c]) => html.includes(c.d) || data.includes(c.d))).toEqual([]);
+    });
+
+    it("carries its words in its HTML and its data, in its language only", () => {
+      expect(doc.querySelector("main")?.textContent).toContain(sheet.sheet.lede);
+      const data = read(`${path.slice(1)}.data`);
+      expect(data).toContain(inData(sheet.sheet.lede));
+      for (const other of LANGS.filter((l) => l !== lang)) {
+        const there = sheetData(tab, item, other)!;
+        if (there.sheet.lede !== sheet.sheet.lede)
+          expect(data).not.toContain(inData(there.sheet.lede));
+      }
+    });
+  },
+);
+
 describe("the other scripts' faces (#62)", () => {
   /** The faces a script's stylesheet declares — the Noto of the script. */
   const FACE: Record<Script, string> = {
@@ -535,7 +711,13 @@ describe("the other scripts' faces (#62)", () => {
             ? scriptsOf(cookData(route.id, lang))
             : route.screen === "home"
               ? scriptsOf(homeData(lang, { published: isPublished, newest: PUBLISHED, latest: 6 }))
-              : [];
+              : route.screen === "encyclopedia" && route.view?.item
+                ? scriptsOf(
+                    sheetData(route.view.tab, route.view.item, lang, { published: isPublished }),
+                  )
+                : route.screen === "encyclopedia" && route.view
+                  ? scriptsOf(encyclopediaIndexData(route.view.tab, lang))
+                  : [];
       const linked = stylesheets(htmlAt(path))
         .map((href) => SCRIPTS.find((script) => facesOf(href).has(FACE[script])))
         .filter(Boolean);
@@ -552,7 +734,14 @@ describe("the other scripts' faces (#62)", () => {
 });
 
 describe("the content", () => {
-  it("has a page for each published recipe in each language, and for nothing else", () => {
+  it("has no page for the encyclopedia itself: the host answers it with its first tab", () => {
+    for (const lang of LANGS)
+      expect(existsSync(join(BUILD, hrefOf({ screen: "encyclopedia" }, lang), "index.html"))).toBe(
+        false,
+      );
+  });
+
+  it("has a page for each published recipe and each sheet in each language, and for nothing else", () => {
     const pages = readdirSync(BUILD, { recursive: true, encoding: "utf8" })
       .filter((f) => f.endsWith("index.html"))
       .map(
@@ -705,6 +894,18 @@ describe("the host's rules", () => {
     );
   });
 
+  it("answers the encyclopedia with a 301 to its ingredients' tab, in each language", () => {
+    expect(config.routes).toEqual(
+      expect.arrayContaining(
+        LANGS.map((lang) => ({
+          route: hrefOf({ screen: "encyclopedia" }, lang),
+          redirect: hrefOf({ screen: "encyclopedia", view: { tab: "ingredients" } }, lang),
+          statusCode: 301,
+        })),
+      ),
+    );
+  });
+
   it("answers an unknown address with the 404 page, and serves the pages' data as a script", () => {
     expect(config.responseOverrides["404"].rewrite).toBe(`${NOT_FOUND_PATH}/index.html`);
     expect(existsSync(join(BUILD, NOT_FOUND_PATH, "index.html"))).toBe(true);
@@ -789,6 +990,7 @@ describe("the browser's bundle", () => {
       ...sentences(recipeCatalogs[l]),
       ...sentences(cookCatalogs[l]),
       ...sentences(homeCatalogs[l]),
+      ...sentences(encyclopediaCatalogs[l]),
     ]);
     expect(all.length).toBeGreaterThan(100);
     const leaked = all.filter((s) => scripts.includes(s) || scripts.includes(inData(s)));
@@ -818,6 +1020,19 @@ describe("the browser's bundle", () => {
       }),
     ).filter((text) => text.length >= 24);
     expect(all.length).toBeGreaterThan(PUBLISHED.length * LANGS.length * 3);
+    const leaked = all.filter((s) => scripts.includes(s) || scripts.includes(inData(s)));
+    expect(leaked).toEqual([]);
+  });
+
+  it("carries no sheet: a sheet's page brings its slice in its HTML", () => {
+    const scripts = bundle();
+    const all = SHEETS.flatMap(({ tab, item }) =>
+      LANGS.flatMap((l) => {
+        const { sheet } = sheetData(tab, item, l)!;
+        return [sheet.lede, ...("steps" in sheet ? sheet.steps : [])];
+      }),
+    ).filter((text) => text.length >= 24);
+    expect(all.length).toBeGreaterThan(SHEETS.length);
     const leaked = all.filter((s) => scripts.includes(s) || scripts.includes(inData(s)));
     expect(leaked).toEqual([]);
   });

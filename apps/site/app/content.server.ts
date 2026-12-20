@@ -1,26 +1,40 @@
 import type { CountrySubdivisions, JsonLd, WorldCountry } from "@atlas-gourmand/ui";
-import { waypointOutlines } from "@atlas-gourmand/ui/world-map";
+import { rangeMapOutlines, waypointOutlines } from "@atlas-gourmand/ui/world-map";
 import { waypointBorders } from "@atlas-gourmand/ui/subdivisions";
 import {
   CONTENT_SLUGS,
   cookData,
+  encyclopediaIndexData,
+  encyclopediaIndexStructuredData,
   homeData,
   homeStructuredData,
   recipeData,
   recipeStructuredData,
   scriptsOf,
+  sheetData,
+  sheetStructuredData,
   type CookData,
+  type EncyclopediaIndexData,
   type HomeData,
   type Script,
   type RecipeData,
+  type SheetData,
+  type SiteAddresses,
 } from "@atlas-gourmand/site/content";
-import { hrefOf, type Lang, type Slugged, type SlugTable } from "@atlas-gourmand/site/paths";
+import {
+  hrefOf,
+  type EncyclopediaTab,
+  type Lang,
+  type Slugged,
+  type SlugTable,
+} from "@atlas-gourmand/site/paths";
 import { SITE_URL } from "./head";
 import { isPublished, PUBLISHED } from "./published";
 
 /*
- * The content, as the site's loaders read it at build time (ADR 0013): the published recipes'
- * slugs, the home, a recipe's page and its cooking mode in one language. A `.server` module: React Router
+ * The content, as the site's loaders read it at build time (ADR 0013): the slugs of what has a page,
+ * the home, a recipe's page and its cooking mode, the encyclopedia's tabs and sheets in one
+ * language. A `.server` module: React Router
  * refuses to let it reach the browser's bundle, so the content never does — a page carries its
  * slice in its HTML and in its `.data`; nor does the world map, whose outlines a recipe's
  * waypoint draws a dozen of. The prerender reads its slugs too, through Vite
@@ -30,10 +44,11 @@ import { isPublished, PUBLISHED } from "./published";
 let published: SlugTable | undefined;
 
 /**
- * The site's slug table: the published recipes alone, in the list's order, each with its slug in
- * every language — nothing else of the content, which has no page yet. Every page carries it (the
- * root's loader), so a link, the language menus and a page's alternates write a recipe's address
- * in either language. A listed recipe the content doesn't have fails the build.
+ * The site's slug table: the published recipes alone, in the list's order, and every sheet of the
+ * encyclopedia — all published —, each with its slug in every language; nothing else of the
+ * content, which has no page yet. Every page carries it (the root's loader), so a link, the
+ * language menus and a page's alternates write a recipe's or a sheet's address in either language.
+ * A listed recipe the content doesn't have fails the build.
  */
 export function publishedSlugs(): SlugTable {
   if (published) return published;
@@ -43,7 +58,23 @@ export function publishedSlugs(): SlugTable {
     if (!found) throw new Error(`published.ts lists « ${id} », which the content doesn't have.`);
     return { id, slugs: { ...found.slugs } };
   });
-  return (published = { recipe });
+  const sheets = (list: readonly Slugged[] | undefined) =>
+    (list ?? []).map(({ id, slugs }) => ({ id, slugs: { ...slugs } }));
+  return (published = {
+    recipe,
+    ingredients: sheets(CONTENT_SLUGS.ingredients),
+    utensils: sheets(CONTENT_SLUGS.utensils),
+    gestures: sheets(CONTENT_SLUGS.gestures),
+  });
+}
+
+/** Where the pages are, for their structured data: the site's origin, its published slugs. */
+function addresses(): SiteAddresses {
+  const slugs = publishedSlugs();
+  return {
+    absolute: (path) => `${SITE_URL}${path}`,
+    hrefOf: (route, l) => hrefOf(route, l, slugs),
+  };
 }
 
 /** How many recipes the home's « Dernières escales » shows at most. */
@@ -139,4 +170,58 @@ export function cookPage(lang: Lang, slug: string | undefined): CookPageData | u
   if (!id) return undefined;
   const data = cookData(id, lang);
   return { id, data, scripts: scriptsOf(data) };
+}
+
+/** A tab of the encyclopedia, as its loader hands it: its slice and its structured data. */
+export interface EncyclopediaTabData {
+  data: EncyclopediaIndexData;
+  /** Its trail's `BreadcrumbList` */
+  jsonLd: JsonLd[];
+  /** The other scripts it writes — a sheet's own name —, whose faces it links (#62) */
+  scripts: Script[];
+}
+
+/** A tab of the encyclopedia, read in a language. */
+export function encyclopediaTab(tab: EncyclopediaTab, lang: Lang): EncyclopediaTabData {
+  const data = encyclopediaIndexData(tab, lang);
+  return {
+    data,
+    jsonLd: encyclopediaIndexStructuredData(data, addresses()),
+    scripts: scriptsOf(data),
+  };
+}
+
+/** A sheet of the encyclopedia, as its loader hands it: the sheet, its slice, its structured data. */
+export interface SheetPageData {
+  tab: EncyclopediaTab;
+  id: string;
+  /** What the page shows, in its language — « Dans le carnet » the published recipes alone */
+  data: SheetData;
+  /** Its trail's `BreadcrumbList`, and the `ItemList` of « Dans le carnet » */
+  jsonLd: JsonLd[];
+  /** The other scripts it writes — its own name, a recipe's —, whose faces it links (#62) */
+  scripts: Script[];
+  /** The outlines its geography draws: the countries its map's frame shows, not the world's */
+  outlines: Record<string, WorldCountry>;
+}
+
+/** The sheet of a tab at a slug in a language — none for a slug the site doesn't serve. */
+export function sheetPage(
+  tab: EncyclopediaTab,
+  lang: Lang,
+  slug: string | undefined,
+): SheetPageData | undefined {
+  const id = publishedSlugs()[tab]?.find((s) => s.slugs[lang] === slug)?.id;
+  const data = id ? sheetData(tab, id, lang, { published: isPublished }) : undefined;
+  if (!id || !data) return undefined;
+  // As the sheet frames its geography: a gesture has none.
+  const outlines = data.tab === "gestures" ? {} : rangeMapOutlines(data.sheet);
+  return {
+    tab,
+    id,
+    data,
+    jsonLd: sheetStructuredData(data, addresses()),
+    scripts: scriptsOf(data),
+    outlines,
+  };
 }
