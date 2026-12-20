@@ -7,10 +7,13 @@
  *
  * More entries:
  * - `@atlas-gourmand/site/paths` — the address table, read in Node by the router's configuration;
- * - `@atlas-gourmand/site/catalogs` — the site's words (`site`, `home`, `recipe`, `cook`), which the
- *   components never import;
+ * - `@atlas-gourmand/site/catalogs` — the site's words (`site`, `home`, `recipe`, `cook`,
+ *   `encyclopedia`), which the components never import;
  * - `@atlas-gourmand/site/content` — the content and a page's slice, without a component (ADR 0013);
- * - one per screen, its stylesheet with it: `@atlas-gourmand/site/home`, `…/recipe`, `…/cook`;
+ * - one per screen, its stylesheet with it: `@atlas-gourmand/site/home`, `…/recipe`, `…/cook`,
+ *   `…/encyclopedia` (its index and its sheets);
+ * - `@atlas-gourmand/site/encyclopedia.module.css` — the encyclopedia's tiles and their grid, which
+ *   the mockup's search draws its sheets with;
  * - `@atlas-gourmand/site/page.module.css` — the layout every screen shares (the container, a
  *   section's head, the card grid…), which the mockup's own screens draw with too;
  * - `@atlas-gourmand/site/assets/*` — the content's pictures.
@@ -36,6 +39,7 @@ export { DRAWN_SIGNS, type DrawnSignName } from "./signs/facetSigns";
 
 // ---- What the screens share --------------------------------------------------------------------
 export { useMedia } from "./screens/useMedia";
+export { linkedWords, peekSheet, usePeekOf, type PeekOf, type PeekWarning } from "./screens/peeks";
 
 // ---- The journal: what the reader keeps of the recipes -----------------------------------------
 export { isoDate, stampJournal, type CookedStamp, type RecipeJournal } from "./journal";

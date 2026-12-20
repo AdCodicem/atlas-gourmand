@@ -16,6 +16,7 @@ import { createInstance, type i18n as I18n } from "i18next";
 import { useTranslation } from "react-i18next";
 import {
   cookCatalogs,
+  encyclopediaCatalogs,
   homeCatalogs,
   recipeCatalogs,
   siteCatalogs,
@@ -24,7 +25,6 @@ import {
 import "@atlas-gourmand/ui/catalogs";
 import frMap from "./locales/fr/map.json";
 import frExplore from "./locales/fr/explore.json";
-import frEncyclopedia from "./locales/fr/encyclopedia.json";
 import frSearch from "./locales/fr/search.json";
 import frConversions from "./locales/fr/conversions.json";
 import frProfile from "./locales/fr/profile.json";
@@ -33,7 +33,6 @@ import frAccount from "./locales/fr/account.json";
 import frLabels from "./locales/fr/labels.json";
 import enMap from "./locales/en/map.json";
 import enExplore from "./locales/en/explore.json";
-import enEncyclopedia from "./locales/en/encyclopedia.json";
 import enSearch from "./locales/en/search.json";
 import enConversions from "./locales/en/conversions.json";
 import enProfile from "./locales/en/profile.json";
@@ -44,7 +43,7 @@ import enLabels from "./locales/en/labels.json";
 /*
  * The site's words: one namespace per screen (`recipe`, `search`…) and `site` for what every page
  * shares (the header, the footer, the titles). `site` and the namespaces of the screens
- * `@atlas-gourmand/site` draws (`home`, `recipe`, `cook`) are its catalogs; the others are the
+ * `@atlas-gourmand/site` draws (`home`, `recipe`, `cook`, `encyclopedia`) are its catalogs; the others are the
  * mockup's own. French is the reference — its files type every key — and `en` must say all of it
  * (`catalogs.test.ts`); the pseudo-locale is French, mirrored.
  * The design system's own words come in as the `ui` namespace.
@@ -57,7 +56,7 @@ const fr = {
   cook: cookCatalogs.fr,
   map: frMap,
   explore: frExplore,
-  encyclopedia: frEncyclopedia,
+  encyclopedia: encyclopediaCatalogs.fr,
   search: frSearch,
   conversions: frConversions,
   profile: frProfile,
@@ -75,7 +74,7 @@ const en: SiteCatalogs = {
   cook: cookCatalogs.en,
   map: enMap,
   explore: enExplore,
-  encyclopedia: enEncyclopedia,
+  encyclopedia: encyclopediaCatalogs.en,
   search: enSearch,
   conversions: enConversions,
   profile: enProfile,

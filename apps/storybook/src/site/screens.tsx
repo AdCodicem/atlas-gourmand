@@ -41,7 +41,7 @@ import { useLocale } from "../i18n";
 import { useContent, useDishSketch } from "./content";
 import { ALLERGENS, AVOIDS, dietsOf, REGIMES } from "./journal";
 import { useFavoriteProps, useJournal } from "./journalContext";
-import { useOvenWords, usePeeks } from "./peeks";
+import { useAllergyWarning, useOvenWords } from "./peeks";
 import { useHref, type ScreenId } from "./routes";
 import { ADDRESSES, recipeBetween, StructuredData } from "./seo";
 import s from "./site.module.css";
@@ -186,7 +186,8 @@ export function RecipeScreen({
   const locale = useLocale();
   const content = useContent();
   const href = useHref();
-  const peeks = usePeeks();
+  const peekWarning = useAllergyWarning();
+  const ovenWords = useOvenWords();
   const { prefs, isFavorite, toggleFavorite } = useJournal();
   const data = useMemo(() => recipeData(id, locale), [id, locale]);
   const diets = dietsOf(prefs);
@@ -201,7 +202,8 @@ export function RecipeScreen({
       onChoice={onChoice}
       servings={servings ?? prefs.servings ?? data.page.baseServings}
       onServings={onServings}
-      peeks={peeks}
+      peekWarning={peekWarning}
+      ovenWords={ovenWords}
       mapHref={href({ screen: "map" })}
       converterHref={href({ screen: "convert" })}
       favorite={{ pressed: isFavorite(id), onToggle: () => toggleFavorite(id) }}

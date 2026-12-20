@@ -17,6 +17,11 @@ export interface CatalogRow {
   latin?: boolean;
   /** BCP 47 language of the value when it isn't French (« vi » for ngò gai) */
   lang?: string;
+  /**
+   * A name, never translated (`translate="no"`): a family's Latin name, an object's own names — a
+   * scientific name or a value in its own language is one too
+   */
+  name?: boolean;
 }
 
 /**
@@ -93,7 +98,11 @@ export function CatalogCard({
           {rows.map((r) => (
             <div key={r.label} className={styles.row}>
               <dt>{r.label}</dt>
-              <dd className={r.latin ? styles.latin : undefined} lang={r.lang}>
+              <dd
+                className={r.latin ? styles.latin : undefined}
+                lang={r.lang}
+                translate={r.name || r.latin || r.lang ? "no" : undefined}
+              >
                 {r.value}
               </dd>
             </div>

@@ -113,6 +113,59 @@ export const RegionPage: Story = {
   args: { storage: demoStorage(), start: { screen: "place", id: "FR-HDF" } },
 };
 
+export const EncyclopediaIngredients: Story = {
+  name: "Encyclopedia, the ingredients",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The encyclopedia's index, drawn by `@atlas-gourmand/site/encyclopedia` from its slice " +
+          "(`encyclopediaIndexData`): the tabs, the filter by family, the tiles.",
+      },
+    },
+  },
+  args: { storage: demoStorage(), start: { screen: "encyclopedia", view: { tab: "ingredients" } } },
+};
+
+export const EncyclopediaGestures: Story = {
+  name: "Encyclopedia, the gestures",
+  args: { storage: demoStorage(), start: { screen: "encyclopedia", view: { tab: "gestures" } } },
+};
+
+export const IngredientSheet: Story = {
+  name: "An ingredient's sheet",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A sheet, drawn from its slice (`sheetData`): « Dans le carnet » names the recipes that call for it, " +
+          "its texts open the previews they cite; the address book, the add-to-list form, the search link and " +
+          "the allergy warning are the mockup's, handed through the screen's slots.",
+      },
+    },
+  },
+  args: {
+    storage: demoStorage(),
+    start: { screen: "encyclopedia", view: { tab: "ingredients", item: "culantro" } },
+  },
+};
+
+export const UtensilSheet: Story = {
+  name: "A utensil's sheet",
+  args: {
+    storage: demoStorage(),
+    start: { screen: "encyclopedia", view: { tab: "utensils", item: "krok" } },
+  },
+};
+
+export const GestureSheet: Story = {
+  name: "A gesture's sheet",
+  args: {
+    storage: demoStorage(),
+    start: { screen: "encyclopedia", view: { tab: "gestures", item: "julienne" } },
+  },
+};
+
 export const Preferences: Story = {
   name: "Preferences, without an account",
   args: { storage: demoStorage(), start: { screen: "preferences" } },

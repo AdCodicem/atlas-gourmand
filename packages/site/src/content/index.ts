@@ -29,6 +29,8 @@ export * from "./slugs";
 // ---- A page's slice, and its structured data --------------------------------------------------
 export * from "../slices/recipe";
 export * from "../slices/home";
+export * from "../slices/peeks";
+export * from "../slices/encyclopedia";
 export * from "../slices/trail";
 export * from "../slices/structuredData";
 export * from "../slices/scripts";

@@ -11,12 +11,16 @@ import {
   type Lang,
   type SchemaDiet,
 } from "@atlas-gourmand/ui";
+import { encyclopediaCatalogs } from "../catalogs";
 import { adaptRecipe } from "../content/adapt";
 import { plain, stepLines } from "../content/marks";
+import { interpolate } from "../content/searchTexts";
 import type { Route } from "../paths";
+import type { EncyclopediaIndexData, SheetData } from "./encyclopedia";
 import type { HomeData } from "./home";
 import type { RecipeData } from "./recipe";
-import { recipeTrail, type TrailStep } from "./trail";
+import { indexTrail, recipeTrail, sheetTrail, type TrailStep } from "./trail";
+import { catalogIn } from "./words";
 
 /*
  * What a page tells a search engine, written from its slice — the app writes it into the page
@@ -119,4 +123,41 @@ export function homeStructuredData(data: HomeData, at: SiteAddresses): JsonLd[] 
       })),
     ),
   ];
+}
+
+/**
+ * A sheet's structured data, in the page's language: its trail, and the recipes « Dans le carnet »
+ * shows — each at its own page, named as the block names its list.
+ */
+export function sheetStructuredData(data: SheetData, at: SiteAddresses): JsonLd[] {
+  const { lang } = data;
+  const view = { tab: data.tab, item: "ref" in data.sheet ? data.sheet.ref : data.sheet.id };
+  const url = at.absolute(at.hrefOf({ screen: "encyclopedia", view }, lang));
+  const trail = trailJsonLd(sheetTrail(data), url, at, lang);
+  if (data.mentions.length === 0) return [trail];
+  const w = catalogIn(encyclopediaCatalogs, data.locale).usedIn;
+  const name =
+    "of" in data.sheet
+      ? interpolate(w.listWith, { of: data.sheet.of })
+      : interpolate(w.list, { which: data.sheet.which });
+  return [
+    trail,
+    itemListJsonLd(
+      data.mentions.map((m) => ({
+        url: at.absolute(at.hrefOf({ screen: "recipe", id: m.id }, lang)),
+      })),
+      name,
+    ),
+  ];
+}
+
+/** A tab's structured data: its trail. */
+export function encyclopediaIndexStructuredData(
+  data: EncyclopediaIndexData,
+  at: SiteAddresses,
+): JsonLd[] {
+  const url = at.absolute(
+    at.hrefOf({ screen: "encyclopedia", view: { tab: data.tab } }, data.lang),
+  );
+  return [trailJsonLd(indexTrail(data), url, at, data.lang)];
 }

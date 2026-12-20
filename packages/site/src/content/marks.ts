@@ -2,7 +2,7 @@
  * The marks a text of the content carries, read as words. A recipe's step, a sheet's `uses` cite
  * what has a page as « [[ref|texte]] » and an oven temperature as « [[oven:180]] »; where nothing
  * opens a preview (the cooking mode, the structured data, a page without previews), the marks read
- * as their plain words. The mockup turns them into previews (`linked`, its `peeks.tsx`).
+ * as their plain words. A page that carries previews turns them into `Peek`s (`linkedWords`).
  */
 
 /** « [[ref|texte]] » — how a text of the data cites something that has a page. */

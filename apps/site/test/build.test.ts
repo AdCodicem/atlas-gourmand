@@ -530,7 +530,7 @@ describe("the other scripts' faces (#62)", () => {
     ({ route, lang, path }) => {
       const written =
         route.screen === "recipe"
-          ? scriptsOf(recipeData(route.id, lang, { published: isPublished }))
+          ? scriptsOf(recipeData(route.id, lang, { published: isPublished, previews: false }))
           : route.screen === "cook"
             ? scriptsOf(cookData(route.id, lang))
             : route.screen === "home"
@@ -544,7 +544,9 @@ describe("the other scripts' faces (#62)", () => {
   );
 
   it("are written by the laab moo, in Lao, on its page and in its cooking mode", () => {
-    expect(scriptsOf(recipeData("laab-moo", "fr", { published: isPublished }))).toEqual(["lao"]);
+    expect(
+      scriptsOf(recipeData("laab-moo", "fr", { published: isPublished, previews: false })),
+    ).toEqual(["lao"]);
     expect(scriptsOf(cookData("laab-moo", "fr"))).toEqual(["lao"]);
   });
 });
