@@ -24,7 +24,7 @@ program of work to split into smaller milestones.
 | M01 | Site skeleton | M | M00 | done |
 | M02 | Hosting and releases | M | M01 | done |
 | M03 | Recipes | L | M01 | done |
-| M04 | Encyclopedia | M | M01 | to do |
+| M04 | Encyclopedia | M | M01 | in progress |
 | M05 | Map, explore and search | L | M03 | to do |
 | M06 | Accounts and journal sync | L | M01, M02 | to do |
 | M07 | Shopping and conversions | M | M03, M06 | to do |
@@ -69,9 +69,11 @@ release, the sitemap), as release `1.0.0`.
 
 ## M04 — Encyclopedia
 
-**Goal**: « L'encyclopédie » — the index with its three tabs and every ingredient, utensil and
-gesture sheet, with « Où le trouver », the address book and the previews (`Peek`) that recipes
-open on them.
+**Goal**: « L'encyclopédie » on the site: the index with its three tabs and every ingredient,
+utensil and gesture sheet as static pages in both languages — its first section, its geography,
+« En cuisine », « Où le trouver », « Dans le carnet » —, each sheet checked against `/add-sheet`
+and drawn with its picture, and the previews (`Peek`) that recipes and sheets open on them.
+**Specification**: [M04](milestones/M04.md).
 
 ## M05 — Map, explore and search
 
