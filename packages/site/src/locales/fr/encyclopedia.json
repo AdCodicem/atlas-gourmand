@@ -8,6 +8,11 @@
   "index": {
     "title": "L'encyclopédie",
     "lead": "Ce que les recettes du carnet demandent, vu de près : d'où ça vient, comment on s'en sert, où le trouver.",
+    "descriptions": {
+      "ingredients": "Les ingrédients que demandent les recettes du carnet, vus de près : d'où ils viennent, leur goût, comment s'en servir, où les trouver.",
+      "utensils": "Les ustensiles que demandent les recettes du carnet : leur histoire, leur geste, leur entretien, et quoi prendre à défaut.",
+      "gestures": "Les gestes que demandent les recettes du carnet, de la coupe à la fermentation : comment les faire, avec quel outil, et le piège à éviter."
+    },
     "filter": {
       "ingredients": "Famille",
       "utensils": "Usage"

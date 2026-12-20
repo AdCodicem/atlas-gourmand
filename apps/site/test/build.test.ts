@@ -177,8 +177,8 @@ describe.each(SERVED)("$path", ({ route, lang, path }) => {
             ? recipeData(route.id, lang).page.lead
             : route.screen === "encyclopedia" && route.view?.item
               ? sheetData(route.view.tab, route.view.item, lang)?.sheet.lede
-              : route.screen === "encyclopedia"
-                ? encyclopediaCatalogs[lang].index.lead
+              : route.screen === "encyclopedia" && route.view
+                ? encyclopediaCatalogs[lang].index.descriptions[route.view.tab]
                 : undefined;
     expect(descriptions).toEqual(lead ? [lead] : []);
   });
@@ -570,7 +570,7 @@ describe.each(LANGS.flatMap((lang) => TABS.map((tab) => ({ tab, lang }))))(
       ).toBeNull();
     });
 
-    it("tells a crawler its trail: home, the encyclopedia, the tab", () => {
+    it("tells a crawler its trail: home, the tab — the encyclopedia itself is no page", () => {
       const [trail] = [...doc.querySelectorAll('script[type="application/ld+json"]')].map(
         (s) => JSON.parse(s.textContent ?? "") as { itemListElement: object[] },
       );
@@ -578,11 +578,16 @@ describe.each(LANGS.flatMap((lang) => TABS.map((tab) => ({ tab, lang }))))(
         expect.objectContaining({ position: 1, item: `${SITE_URL}/${lang}` }),
         expect.objectContaining({
           position: 2,
-          name: words.index.title,
-          item: `${SITE_URL}${hrefOf({ screen: "encyclopedia", view: { tab: "ingredients" } }, lang)}`,
+          name: words.tabs[tab],
+          item: `${SITE_URL}${hrefOf({ screen: "encyclopedia", view: { tab } }, lang)}`,
         }),
-        expect.objectContaining({ position: 3, name: words.tabs[tab] }),
       ]);
+    });
+
+    it("says what it holds in a description of its own, unlike its sister tabs", () => {
+      const description = doc.querySelector('meta[name="description"]')?.getAttribute("content");
+      expect(description).toBe(words.index.descriptions[tab]);
+      expect(new Set(TABS.map((t) => words.index.descriptions[t])).size).toBe(TABS.length);
     });
   },
 );
@@ -603,15 +608,18 @@ describe.each(LANGS.flatMap((lang) => SHEETS.map((view) => ({ ...view, lang })))
       expect(doc.querySelector("h1")?.textContent).toBe(sheet.sheet.name);
     });
 
-    it("tells a crawler the trail shown: home, the encyclopedia, the tab, the sheet", () => {
+    it("tells a crawler the trail shown: home, the tab, the sheet", () => {
       const steps = [...doc.querySelectorAll("main nav ol li")].map((li) => li.textContent);
-      expect(steps).toEqual([sheet.home, sheet.encyclopedia, sheet.tabName, sheet.sheet.name]);
+      expect(steps).toEqual([sheet.home, sheet.tabName, sheet.sheet.name]);
       expect((structured[0] as { itemListElement: unknown[] }).itemListElement).toEqual([
         expect.objectContaining({ position: 1, name: sheet.home }),
-        expect.objectContaining({ position: 2, name: sheet.encyclopedia }),
-        expect.objectContaining({ position: 3, name: sheet.tabName }),
         expect.objectContaining({
-          position: 4,
+          position: 2,
+          name: sheet.tabName,
+          item: `${SITE_URL}${hrefOf({ screen: "encyclopedia", view: { tab } }, lang)}`,
+        }),
+        expect.objectContaining({
+          position: 3,
           name: sheet.sheet.name,
           item: `${SITE_URL}${path}`,
         }),

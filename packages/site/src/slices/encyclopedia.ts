@@ -81,7 +81,7 @@ export interface GesturesIndexData {
 export interface EncyclopediaWords {
   /** The trail's first step, « Accueil » */
   home: string;
-  /** « L'encyclopédie » */
+  /** « L'encyclopédie », which every page's title names after its own */
   encyclopedia: string;
   /** The tab's name: « Ingrédients » */
   tabName: string;

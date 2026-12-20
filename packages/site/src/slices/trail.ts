@@ -23,29 +23,18 @@ export function recipeTrail(data: RecipeData, between: readonly TrailStep[] = []
 }
 
 /**
- * A sheet's trail: home, the encyclopedia — at its first tab's address, the encyclopedia itself
- * being no page —, the sheet's tab, the sheet.
+ * A sheet's trail: home, the sheet's tab, the sheet — the encyclopedia itself is no page, so the
+ * tab stands for it.
  */
 export function sheetTrail(data: SheetData): TrailStep[] {
   return [
     { label: data.home, route: { screen: "home" } },
-    {
-      label: data.encyclopedia,
-      route: { screen: "encyclopedia", view: { tab: "ingredients" } },
-    },
     { label: data.tabName, route: { screen: "encyclopedia", view: { tab: data.tab } } },
     { label: data.sheet.name, lang: "lang" in data.sheet ? data.sheet.lang : undefined },
   ];
 }
 
-/** A tab's trail, as its structured data say it: home, the encyclopedia, the tab. */
+/** A tab's trail, as its structured data say it: home, the tab. */
 export function indexTrail(data: EncyclopediaIndexData): TrailStep[] {
-  return [
-    { label: data.home, route: { screen: "home" } },
-    {
-      label: data.encyclopedia,
-      route: { screen: "encyclopedia", view: { tab: "ingredients" } },
-    },
-    { label: data.tabName },
-  ];
+  return [{ label: data.home, route: { screen: "home" } }, { label: data.tabName }];
 }
