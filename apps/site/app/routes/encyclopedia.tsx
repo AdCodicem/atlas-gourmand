@@ -40,7 +40,7 @@ export const meta: Route.MetaFunction = ({ matches, loaderData }) => {
       route: { screen: "encyclopedia", view: { tab: index.tab } },
       lang,
       title: titled(`${index.tabName} · ${index.encyclopedia}`),
-      description: words.encyclopedia.index.lead,
+      description: words.encyclopedia.index.descriptions[index.tab],
       jsonLd,
     }),
   ];

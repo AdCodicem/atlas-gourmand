@@ -81,7 +81,7 @@ export interface GesturesIndexData {
 export interface EncyclopediaWords {
   /** The trail's first step, « Accueil » */
   home: string;
-  /** « L'encyclopédie » */
+  /** « L'encyclopédie », which every page's title names after its own */
   encyclopedia: string;
   /** The tab's name: « Ingrédients » */
   tabName: string;
@@ -117,7 +117,7 @@ interface SheetSlice extends EncyclopediaWords {
   mentions: SheetMention[];
   /** How many published recipes call for it, families counted recipe by recipe */
   mentionCount: number;
-  /** The previews its texts open (`uses`, `substitute`, a gesture's steps and tools), by key */
+  /** The previews its texts open (`uses`, `substitute`, the steps, a gesture's tools), by key */
   peeks: Record<string, PeekData>;
 }
 
@@ -319,7 +319,7 @@ export function sheetData(
       ...base,
       sheet: { ...omit(found, "buy", "recipes", "peek"), buy: { where: found.buy.where } },
       ...mentionsOf(found.recipes, locale, published),
-      peeks: {},
+      peeks: previews(citedIn(found.steps)),
     };
   }
   const found = content.techniqueSheets.find((t) => t.id === id);

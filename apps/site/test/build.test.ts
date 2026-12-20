@@ -177,8 +177,8 @@ describe.each(SERVED)("$path", ({ route, lang, path }) => {
             ? recipeData(route.id, lang).page.lead
             : route.screen === "encyclopedia" && route.view?.item
               ? sheetData(route.view.tab, route.view.item, lang)?.sheet.lede
-              : route.screen === "encyclopedia"
-                ? encyclopediaCatalogs[lang].index.lead
+              : route.screen === "encyclopedia" && route.view
+                ? encyclopediaCatalogs[lang].index.descriptions[route.view.tab]
                 : undefined;
     expect(descriptions).toEqual(lead ? [lead] : []);
   });
@@ -570,7 +570,7 @@ describe.each(LANGS.flatMap((lang) => TABS.map((tab) => ({ tab, lang }))))(
       ).toBeNull();
     });
 
-    it("tells a crawler its trail: home, the encyclopedia, the tab", () => {
+    it("tells a crawler its trail: home, the tab — the encyclopedia itself is no page", () => {
       const [trail] = [...doc.querySelectorAll('script[type="application/ld+json"]')].map(
         (s) => JSON.parse(s.textContent ?? "") as { itemListElement: object[] },
       );
@@ -578,11 +578,16 @@ describe.each(LANGS.flatMap((lang) => TABS.map((tab) => ({ tab, lang }))))(
         expect.objectContaining({ position: 1, item: `${SITE_URL}/${lang}` }),
         expect.objectContaining({
           position: 2,
-          name: words.index.title,
-          item: `${SITE_URL}${hrefOf({ screen: "encyclopedia", view: { tab: "ingredients" } }, lang)}`,
+          name: words.tabs[tab],
+          item: `${SITE_URL}${hrefOf({ screen: "encyclopedia", view: { tab } }, lang)}`,
         }),
-        expect.objectContaining({ position: 3, name: words.tabs[tab] }),
       ]);
+    });
+
+    it("says what it holds in a description of its own, unlike its sister tabs", () => {
+      const description = doc.querySelector('meta[name="description"]')?.getAttribute("content");
+      expect(description).toBe(words.index.descriptions[tab]);
+      expect(new Set(TABS.map((t) => words.index.descriptions[t])).size).toBe(TABS.length);
     });
   },
 );
@@ -603,15 +608,18 @@ describe.each(LANGS.flatMap((lang) => SHEETS.map((view) => ({ ...view, lang })))
       expect(doc.querySelector("h1")?.textContent).toBe(sheet.sheet.name);
     });
 
-    it("tells a crawler the trail shown: home, the encyclopedia, the tab, the sheet", () => {
+    it("tells a crawler the trail shown: home, the tab, the sheet", () => {
       const steps = [...doc.querySelectorAll("main nav ol li")].map((li) => li.textContent);
-      expect(steps).toEqual([sheet.home, sheet.encyclopedia, sheet.tabName, sheet.sheet.name]);
+      expect(steps).toEqual([sheet.home, sheet.tabName, sheet.sheet.name]);
       expect((structured[0] as { itemListElement: unknown[] }).itemListElement).toEqual([
         expect.objectContaining({ position: 1, name: sheet.home }),
-        expect.objectContaining({ position: 2, name: sheet.encyclopedia }),
-        expect.objectContaining({ position: 3, name: sheet.tabName }),
         expect.objectContaining({
-          position: 4,
+          position: 2,
+          name: sheet.tabName,
+          item: `${SITE_URL}${hrefOf({ screen: "encyclopedia", view: { tab } }, lang)}`,
+        }),
+        expect.objectContaining({
+          position: 3,
           name: sheet.sheet.name,
           item: `${SITE_URL}${path}`,
         }),
@@ -781,6 +789,15 @@ describe("the content", () => {
       )
       .sort();
     expect(pages).toEqual(["/", ...SERVED.map((p) => p.path), NOT_FOUND_PATH].sort());
+  });
+
+  it("shows no mark's brackets: every « [[ref|words]] » a page draws is read", () => {
+    for (const { path } of SERVED) {
+      const doc = htmlAt(path);
+      for (const script of doc.querySelectorAll("script")) script.remove();
+      const text = doc.body.textContent ?? "";
+      expect(text.match(/.{0,40}(\[\[|\]\]).{0,40}/)?.[0], path).toBeUndefined();
+    }
   });
 
   it("brings the pictures its pages show, and no other", () => {
@@ -1009,6 +1026,14 @@ describe("the browser's bundle", () => {
           : [],
     );
 
+  /** Every string a slice holds, however deep. */
+  const strings = (data: unknown): string[] =>
+    typeof data === "string"
+      ? [data]
+      : data && typeof data === "object"
+        ? Object.values(data).flatMap(strings)
+        : [];
+
   it("carries no catalog: a page brings its words in its HTML", () => {
     const scripts = bundle();
     const all = LANGS.flatMap((l) => [
@@ -1052,15 +1077,15 @@ describe("the browser's bundle", () => {
     expect(leaked).toEqual([]);
   });
 
-  it("carries no sheet: a sheet's page brings its slice in its HTML", () => {
+  it("carries no sheet: a sheet's page brings its slice and its previews in its HTML", () => {
     const scripts = bundle();
     const all = SHEETS.flatMap(({ tab, item }) =>
       LANGS.flatMap((l) => {
-        const { sheet } = sheetData(tab, item, l)!;
-        return [sheet.lede, ...("steps" in sheet ? sheet.steps : [])];
+        const { sheet, peeks } = sheetData(tab, item, l)!;
+        return strings({ sheet, peeks });
       }),
-    ).filter((text) => text.length >= 24);
-    expect(all.length).toBeGreaterThan(SHEETS.length);
+    ).filter((text) => text.length >= 24 && !/^(\/|data:)/.test(text));
+    expect(all.length).toBeGreaterThan(SHEETS.length * LANGS.length * 10);
     const leaked = all.filter((s) => scripts.includes(s) || scripts.includes(inData(s)));
     expect(leaked).toEqual([]);
   });

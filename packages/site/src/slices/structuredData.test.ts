@@ -3,10 +3,17 @@ import { PSEUDO, isPseudo, type JsonLd } from "@atlas-gourmand/ui";
 import { CONTENT_SLUGS } from "../content/slugs";
 import { dishSketch, dishSketchIds } from "../content/dishSketches";
 import { hrefOf } from "../paths";
+import { encyclopediaIndexData, sheetData } from "./encyclopedia";
 import { homeData } from "./home";
 import { recipeData } from "./recipe";
-import { homeStructuredData, recipeStructuredData, type SiteAddresses } from "./structuredData";
-import { recipeTrail, type TrailStep } from "./trail";
+import {
+  encyclopediaIndexStructuredData,
+  homeStructuredData,
+  recipeStructuredData,
+  sheetStructuredData,
+  type SiteAddresses,
+} from "./structuredData";
+import { indexTrail, recipeTrail, sheetTrail, type TrailStep } from "./trail";
 
 /*
  * What a page tells a search engine is written from its slice, in the page's language — names,
@@ -128,5 +135,27 @@ describe("dish sketches", () => {
 
   it("are absent where the demo has none", () => {
     expect(dishSketch("moussaka", "en")).toBeUndefined();
+  });
+});
+
+describe("the encyclopedia's trail", () => {
+  it("goes from home to the tab, then the sheet — the encyclopedia itself is no page", () => {
+    const sheet = sheetData("ingredients", "culantro", "fr")!;
+    expect(sheetTrail(sheet)).toEqual([
+      { label: "Accueil", route: { screen: "home" } },
+      { label: "Ingrédients", route: { screen: "encyclopedia", view: { tab: "ingredients" } } },
+      { label: "Coriandre longue", lang: undefined },
+    ]);
+    expect(crumbs(sheetStructuredData(sheet, at))).toEqual([
+      "Accueil",
+      "Ingrédients",
+      "Coriandre longue",
+    ]);
+    const index = encyclopediaIndexData("utensils", "en");
+    expect(indexTrail(index)).toEqual([
+      { label: "Home", route: { screen: "home" } },
+      { label: "Utensils" },
+    ]);
+    expect(crumbs(encyclopediaIndexStructuredData(index, at))).toEqual(["Home", "Utensils"]);
   });
 });

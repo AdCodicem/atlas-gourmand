@@ -8,6 +8,11 @@
   "index": {
     "title": "The encyclopedia",
     "lead": "What the journal’s recipes call for, seen up close: where it comes from, how to use it, where to find it.",
+    "descriptions": {
+      "ingredients": "The ingredients the journal’s recipes call for, seen up close: where they come from, how they taste, how to use them, where to find them.",
+      "utensils": "The utensils the journal’s recipes call for: their history, how to handle them, how to care for them, and what to use instead.",
+      "gestures": "The techniques the journal’s recipes call for, from cutting to fermenting: how to do them, with which tool, and the pitfall to avoid."
+    },
     "filter": {
       "ingredients": "Type",
       "utensils": "Use"

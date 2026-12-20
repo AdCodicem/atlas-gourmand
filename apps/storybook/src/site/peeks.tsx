@@ -5,6 +5,7 @@ import { linkedWords, peekSheet } from "@atlas-gourmand/site";
 import { asWritten, peekData, type OvenWords } from "@atlas-gourmand/site/content";
 import { useJournal } from "./journalContext";
 import { useContent } from "./content";
+import { useGrammar } from "../i18n";
 import { hrefOf } from "./routes";
 
 /*
@@ -54,6 +55,7 @@ export function useAllergyWarning(): (ref: string) => string | undefined {
   const { t: tp } = useTranslation("profile");
   const content = useContent();
   const { allergies } = useJournal().prefs;
+  const grammar = useGrammar();
   const key = allergies.join("|");
   return useMemo(() => {
     const mine = key ? key.split("|") : [];
@@ -68,9 +70,9 @@ export function useAllergyWarning(): (ref: string) => string | undefined {
       const names = found.map((a) =>
         tp(`prefs.allergens.${a as "no-sesame"}`).toLocaleLowerCase(content.lang),
       );
-      return t("peek.allergy", { count: found.length, allergens: names.join(", ") });
+      return t("peek.allergy", { count: found.length, allergens: grammar.list(names) });
     };
-  }, [key, content, t, tp]);
+  }, [key, content, t, tp, grammar]);
 }
 
 /**

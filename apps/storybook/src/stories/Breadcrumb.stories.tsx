@@ -9,7 +9,7 @@ const meta: Meta<typeof Breadcrumb> = {
       description: {
         component:
           "Where the page stands: from the widest to the page itself — home › country › dish, or " +
-          "L'encyclopédie › Ingrédients › the sheet. Small capitals in faded ink, a pen-line chevron " +
+          "home › Ingrédients › the sheet. Small capitals in faded ink, a pen-line chevron " +
           "between steps. Every step but the last is a link (drawn by the app's router through " +
           '`LinkProvider`); the last is the page itself, `aria-current="page"`, in the body\'s ink.\n\n' +
           "**The same steps feed `breadcrumbJsonLd`**, so what a search engine reads is what the reader " +
@@ -35,7 +35,7 @@ export const Recipe: Story = {};
 export const Sheet: Story = {
   args: {
     items: [
-      { label: "L'encyclopédie", href: "#encyclopedie" },
+      { label: "Accueil", href: "#accueil" },
       { label: "Ingrédients", href: "#ingredients" },
       { label: "Ngò gai", lang: "vi" },
     ],

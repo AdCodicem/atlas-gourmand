@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import "@atlas-gourmand/ui/catalogs";
 import { addUiResources, BASE_OPTIONS, type Lang } from "@atlas-gourmand/ui";
 import { recipeCatalogs, siteCatalogs } from "../catalogs";
-import { recipeData } from "../slices/recipe";
+import { recipeData, type RecipeData } from "../slices/recipe";
 import { Recipe } from "./Recipe";
 
 /*
@@ -15,8 +15,8 @@ import { Recipe } from "./Recipe";
  * from `Grammar`.
  */
 
-/** The text of a recipe page's family line, rendered in a language. */
-function familyLine(id: string, lang: Lang): string {
+/** A recipe page rendered in a language, from its slice. */
+function render(data: RecipeData, lang: Lang): string {
   const i18n = createInstance({
     ...BASE_OPTIONS,
     lng: lang,
@@ -27,12 +27,14 @@ function familyLine(id: string, lang: Lang): string {
   i18n.init();
   addUiResources(i18n);
   const html = renderToStaticMarkup(
-    createElement(
-      I18nextProvider,
-      { i18n },
-      createElement(Recipe, { data: recipeData(id, lang), onStamp: () => {} }),
-    ),
+    createElement(I18nextProvider, { i18n }, createElement(Recipe, { data, onStamp: () => {} })),
   );
+  return html.replace(/&#x27;/g, "'");
+}
+
+/** The text of a recipe page's family line, rendered in a language. */
+function familyLine(id: string, lang: Lang): string {
+  const html = render(recipeData(id, lang), lang);
   const nav = /<nav[^>]*aria-label="[^"]*"[^>]*>([\s\S]*?)<\/nav>/.exec(html.split("</h1>")[1]);
   return (nav?.[1] ?? "")
     .replace(/<[^>]+>/g, "")
@@ -64,5 +66,21 @@ describe("the family line", () => {
     expect(familyLine("pho-ga", "en")).toBe(
       "A variation on Phở bò — with chicken. Its sisters: Phở chay (vegetarian) and Phở cuốn (in rolls).",
     );
+  });
+
+  it("elides every sentence before a family's or a mother's name that starts with a vowel", () => {
+    // The phở gà's page, its family renamed: « ossobuco » takes « de l' » and « à l' ».
+    const data = JSON.parse(
+      JSON.stringify(recipeData("pho-ga", "fr"))
+        .replace(/Phở bò/g, "Ossobuco")
+        .replace(/phở/g, "ossobuco"),
+    ) as RecipeData;
+    const html = render(data, "fr");
+    expect(html).toContain('aria-label="La famille de l\'ossobuco"');
+    expect(html).toContain('aria-label="La famille de l\'ossobuco, en vignettes"');
+    expect(html).toContain("Une déclinaison de l'");
+    expect(html).toMatch(/Ce qui change par rapport à l'<span[^>]*>ossobuco</);
+    expect(html).toMatch(/La famille de l'<span[^>]*>ossobuco</);
+    expect(html).not.toMatch(/ du <span[^>]*>ossobuco|au <span[^>]*>ossobuco/);
   });
 });
