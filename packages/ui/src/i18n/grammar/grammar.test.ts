@@ -43,6 +43,27 @@ describe("of — a foodstuff after a quantity", () => {
   });
 });
 
+describe("elides — an article or a preposition before a name", () => {
+  it("elides in French before a vowel or a mute h, never before an aspirated h", () => {
+    expect(fr.elides("Ossobuco")).toBe(true);
+    expect(fr.elides("Émincé zurichois")).toBe(true);
+    expect(fr.elides("huile d'olive")).toBe(true);
+    expect(fr.elides("Phở bò")).toBe(false);
+    expect(fr.elides("Hamburger")).toBe(false);
+    expect(fr.elides("Yakitori")).toBe(false);
+  });
+
+  it("never elides in English", () => {
+    expect(en.elides("Ossobuco")).toBe(false);
+    expect(en.elides("Phở bò")).toBe(false);
+  });
+
+  it("elides as French in the pseudo-locale", () => {
+    expect(pseudo.elides("Ossobuco")).toBe(true);
+    expect(pseudo.elides("Phở bò")).toBe(false);
+  });
+});
+
 describe("isPluralMeasure — a unit after an amount", () => {
   it("starts the plural at two in French, like any count", () => {
     expect(fr.isPluralMeasure(0)).toBe(false);

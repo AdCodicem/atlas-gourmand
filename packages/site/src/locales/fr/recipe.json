@@ -1,10 +1,11 @@
 {
   "family": {
     "label": "La famille du {{name}}",
-    "alsoAs": "Se décline aussi en",
+    "alsoAs": "Se décline aussi en {{list}}.",
     "daughter": "Une déclinaison du <mother>{{mother}}</mother> — {{short}}.",
     "daughterElided": "Une déclinaison de l'<mother>{{mother}}</mother> — {{short}}.",
-    "sisters": "Ses sœurs :",
+    "sisters": "Ses sœurs : {{list}}.",
+    "sister": "<sister>{{title}}</sister> ({{short}})",
     "changes": "Ce qui change par rapport au <dish>{{dish}}</dish>",
     "stripLabel": "La famille du {{name}}, en vignettes",
     "title": "La famille du <dish>{{name}}</dish>",
