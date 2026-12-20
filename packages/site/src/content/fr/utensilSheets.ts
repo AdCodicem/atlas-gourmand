@@ -333,7 +333,7 @@ export const utensilSheets = {
       store: "Le suspendre par son crochet, manche bien sec.",
     },
     fallback:
-      "Une petite passoire à manche ou une large écumoire font l'affaire. Plonger et ressortir aussitôt, sans laisser les nouilles dans l'eau.",
+      "Prendre une petite passoire à manche ou une large écumoire. Plonger et ressortir aussitôt, sans laisser les nouilles dans l'eau.",
     record: {
       materials: "grillage d'inox, manche en bambou",
     },

@@ -337,7 +337,7 @@ export const utensilSheets: Record<keyof typeof fr, UtensilSheetText> = {
       store: "Hang it by its hook, the handle completely dry.",
     },
     fallback:
-      "A small long-handled strainer or a wide skimmer will do. Plunge it in and lift it straight out, without leaving the noodles in the water.",
+      "Use a small long-handled strainer or a wide skimmer. Plunge it in and lift it straight out, without leaving the noodles in the water.",
     record: {
       materials: "stainless steel mesh, bamboo handle",
     },
