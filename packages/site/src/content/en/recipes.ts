@@ -439,4 +439,7 @@ export const dishSketches: Record<keyof typeof frSketches, DishSketchText> = {
   "laab-ngua": {
     alt: "Ink sketch with a watercolor wash: a plate of dark red minced raw beef scattered with toasted rice and bristling with mint, cilantro, scallions, and shallot, half a lime and a few small chiles beside it; behind, an open sticky-rice basket and a plate of cabbage, cucumber, and yardlong beans, on a large round rattan tray table.",
   },
+  "flamiche-au-maroilles": {
+    alt: "Ink sketch with a watercolor wash: a round tart tin, a wedge cut out, holding a thick golden steaming tart covered in melted Maroilles, browned in places and peppered; beside it, a wedge served on a plate, a bowl of Belgian endives and a stemmed glass of amber beer; a knife on the wooden table.",
+  },
 };

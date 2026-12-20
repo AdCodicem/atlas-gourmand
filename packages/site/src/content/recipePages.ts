@@ -677,7 +677,10 @@ const somTam: RecipePageStructure = {
 const flamicheAuMaroilles: RecipePageStructure = {
   id: "flamiche-au-maroilles",
   place: { lat: 50.1358, lon: 3.7617 },
-  postcard: null,
+  postcard: {
+    image: responsiveImage("photos/places/flamiche-au-maroilles.jpg", 1600, 893),
+    kind: "photo",
+  },
   baseServings: 4,
   ingredients: [
     {
@@ -720,7 +723,7 @@ const flamicheAuMaroilles: RecipePageStructure = {
     { id: "bake", cook: { timer: { seconds: 1500 }, uses: [] } },
   ],
   equipment: [{ id: "mixing-bowl" }, { id: "tart-tin" }],
-  techniques: [],
+  techniques: [{ id: "knead" }],
   prepCuts: {},
 };
 
@@ -779,7 +782,7 @@ const paoDeQueijo: RecipePageStructure = {
     { id: "grater" },
     { id: "baking-sheet" },
   ],
-  techniques: [{ id: "scald-starch" }],
+  techniques: [{ id: "scald-starch" }, { id: "knead" }],
   prepCuts: {},
 };
 
@@ -816,7 +819,7 @@ const paoDeQueijoRecheado: DeclinationStructure = {
     { patch: "bake", set: { cook: { timer: { seconds: 1500 }, uses: [] } } },
   ],
   // Restated: the labels read the raw structure, not the inherited one.
-  techniques: [{ id: "scald-starch" }],
+  techniques: [{ id: "scald-starch" }, { id: "knead" }],
 };
 
 /* ===== Laab moo — the mother: pork, padaek and toasted rice ================== */

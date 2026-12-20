@@ -217,11 +217,13 @@ Wikipédia). Il a donné son nom au fromage (R1, R5) ; son abbaye, fondée vers 
 28 juillet 1789 ; il en reste le moulin et la grange dîmière (R6), devenue la Maison du Parc
 naturel régional de l'Avesnois (R10 : « 4, cour de l'abbaye 59550 Maroilles » ; R11).
 
-**La carte postale** : pas encore cherchée jusqu'au bout — l'API de Wikimedia Commons a limité les
-requêtes. Candidats dans les catégories « Maroilles (Nord) » et « Maroilles Abbey » : « Maroilles
-01.jpg », « Maroilles 02.jpg », « Moulin de Maroilles.jpg », « Abbaye de Maroilles-1598.jpg » (une
-gravure) ; dates et licences non vérifiées. `postcard: null` d'ici là ; à reprendre avec
-/generate-images.
+**La carte postale** : cherchée sur Wikimedia Commons (catégories « Maroilles (Nord) », « Maroilles
+Abbey », « Moulin de l'Abbaye de Maroilles », fichiers « Maroilles… »), Europeana et la Library of
+Congress : aucune carte postale ni photographie ancienne dans le domaine public ou sous CC0 ; les
+photos du bourg et du moulin sont récentes, sous CC BY-SA. Seule image ancienne libre : la gouache
+« Abbaÿ de Maroille 1598 » d'Adrien de Montigny (Albums de Croÿ, PD-old) — proposée, puis écartée
+au profit d'une vue générée (le moulin de l'abbaye sur l'Helpe Mineure, la grange dîmière, le
+bocage), sans crédit.
 
 ## Ta recette
 

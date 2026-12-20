@@ -438,4 +438,7 @@ export const dishSketches = {
   "laab-ngua": {
     alt: "Croquis à l'encre rehaussé de lavis : une assiette de bœuf cru haché, rouge sombre, semé de riz grillé et piqué de menthe, de coriandre, de ciboule et d'échalote, un demi-citron vert et quelques petits piments à côté ; derrière, un panier de riz gluant ouvert et une assiette de chou, de concombre et de haricots kilomètre, sur un grand plateau rond en rotin.",
   },
+  "flamiche-au-maroilles": {
+    alt: "Croquis à l'encre rehaussé de lavis : une tourtière ronde, entamée, où fume une tarte épaisse dorée, couverte de maroilles fondu roussi par endroits et poivré ; à côté, une part servie sur une assiette, un bol de chicons et un verre à pied de bière ambrée ; un couteau sur la table de bois.",
+  },
 } satisfies DishSketchTexts;

@@ -699,4 +699,53 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       "laab-ngua": "Raw, thinly sliced, mixed into the beef with the herbs.",
     },
   },
+  maroilles: {
+    name: "Maroilles",
+    of: "Maroilles",
+    lede: "The square cheese of the Thiérache, soft, with a washed red-orange rind: a cellar smell that carries far, a mild, barely salty paste.",
+    peek: {
+      substitute: "a Rollot or a Munster, also washed-rind",
+      where: "the cheese aisle, boxed or cut to order",
+    },
+    making:
+      "A cheese of cow’s milk alone — raw, thermized, or pasteurized — made and ripened within the appellation’s area. The milk is renneted at 32 to 38 °C, the curd cut into cubes and ladled into square molds, then turned at least three times as it drains. Salted dry or in brine, it dries for at least two days, then goes down to a damp, cool cellar (9 to 16 °C). There it is brushed or washed with salted water, often seeded with the red ferment, Brevibacterium linens: that is what colors the rind. Four sizes: the Maroilles (12.5 to 13 cm a side, at least 5 weeks of ripening), the Sorbais (12 to 12.5 cm, 4 weeks), the Mignon (11 to 11.5 cm, 4 weeks), and the Quart (8 to 8.5 cm, 3 weeks).",
+    names: [
+      {
+        where: "Nord and Aisne",
+        gloss: "the appellation’s other name, already in Savary des Brûlons’s dictionary in 1723",
+      },
+    ],
+    areas: {
+      origin: "The PDO’s area: the Thiérache, across the Nord and the Aisne",
+    },
+    taste:
+      "A strong smell of cellar, damp brick, and forest floor, faintly of ammonia. On the tongue, a milky, barely salty paste, with a touch of acidity and bitterness, some hazelnut, and a hint of garlic. Young, it keeps a chalky heart; riper, it turns supple to the center, and stronger.",
+    uses: "Melted, it makes flamiche, Maroilles tart, and goyère; in a sauce, it coats a pork tenderloin or a roast rabbit. Raw, it ends the meal, with a beer. Its fresh curd, mixed with herbs and spices, becomes boulette d’Avesnes; washed for months in salted water, vieux-lille.",
+    substitute:
+      "Another washed-rind cow’s-milk cheese: Rollot, from the same family, or a Munster, ripened with the same red ferment. The flamiche keeps its melt, a little less of its cellar taste.",
+    season: "All year round.",
+    choose:
+      "A red-orange rind, even, more or less moist, and a paste that gives under the finger. The size is written after the name: Sorbais, Mignon, or Quart. A heart still chalky means a young cheese; supple to the center, it is riper, and stronger.",
+    keep: "In the refrigerator, at 2 to 6 °C, in its box, itself shut in an airtight container: its smell gets into everything. Take it out half an hour before serving.",
+    note: {
+      title: "The 1955 ruling",
+      text: "Twenty-one years before the 1976 decree, a ruling of the court of Château-Thierry, on July 17, 1955, already held that this cheese owes its worth “to the milk of the land, to the bacterial flora peculiar to the region, to the ripening cellars particular to its subsoil.” The appellation’s specification still quotes it.",
+    },
+    drawing: {
+      alt: "Antique encyclopedia plate, hand-colored engraving: a whole Maroilles, square, its glossy red-orange rind marked by the ripening racks, a wedge cut from one side and set beside it, showing its cream paste dotted with a few holes; below, four squares of decreasing size, their sides noted by hand: 13 cm, 12.5 cm, 11.5 cm, 8.5 cm; captioned “Maroilles — Thiérache,” pl. 38.",
+    },
+    buy: {
+      where:
+        "In the cheese aisle of any French supermarket, boxed, from the Quart to the whole Maroilles; cut to order at a cheese shop. The size is written after the name.",
+      offers: [
+        { product: "Maroilles PDO, 360 g Mignon", details: "Ships chilled within 48 hours" },
+        { product: "Maroilles PDO, 750 g large size", details: "Ships chilled within 48 hours" },
+        { product: "Maroilles PDO, 180 g Quart", details: "Ships chilled within 48 hours" },
+      ],
+    },
+    recipes: {
+      "flamiche-au-maroilles":
+        "The flamiche’s cheese: a Mignon, sliced, pressed into the yeast dough.",
+    },
+  },
 };

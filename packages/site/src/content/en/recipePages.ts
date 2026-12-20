@@ -598,6 +598,11 @@ export const recipePages: typeof fr = {
       caption: "flamiche, endives, and beer",
       imageNote: "golden flamiche in its tin, a wedge served, endives and beer",
     },
+    postcard: {
+      alt: "View of Maroilles from the riverbank: the large brick mill with stone window frames and a tall slate roof, its wheel at the edge of a willow-lined river; on the right, the long tithe barn; on the left, hedged meadows where cows graze, and in the distance the village and its church spire.",
+      caption: "the abbey mill, in Maroilles",
+      printed: "MAROILLES — The abbey mill",
+    },
     ingredients: {
       dough: {
         title: "The dough",
@@ -631,7 +636,7 @@ export const recipePages: typeof fr = {
           "Dissolve [[fresh-yeast|the yeast]] in the lukewarm milk with the sugar.",
           "Put the flour and salt in a large bowl, and make a well.",
           "Pour in the beaten egg and the melted butter, then the yeasted milk.",
-          "Knead for 10 minutes, ((until the dough is smooth and supple, and comes away from the fingers)).",
+          "[[knead|Knead]] for 10 minutes, ((until the dough is smooth and supple, and comes away from the fingers)).",
         ],
       },
       rise: {
@@ -763,7 +768,7 @@ export const recipePages: typeof fr = {
       eggs: {
         title: "The eggs, one at a time",
         body: [
-          "Add the eggs one at a time, kneading by hand after each: easier than with a spoon.",
+          "Add the eggs one at a time, [[knead|kneading]] by hand after each: easier than with a spoon.",
           "Or work them in with a stand mixer, paddle on low: easier still.",
           "The dough sticks — that’s normal; if it cracks instead of sticking, add one more egg.",
         ],
