@@ -1,3 +1,4 @@
+using AtlasGourmand.Api.Security;
 using System.Security.Claims;
 using System.Text.RegularExpressions;
 using AtlasGourmand.Infrastructure.Identity;
@@ -18,7 +19,8 @@ internal sealed partial class GoogleSignIn(
     IAuthenticationSchemeProvider schemes,
     IOptions<AccountOptions> options,
     TimeProvider clock,
-    ILogger<GoogleSignIn> logger)
+    ILogger<GoogleSignIn> logger,
+    SecurityLog log)
 {
     /// <summary>The scheme's name, which is also the login provider's.</summary>
     public const string Scheme = "Google";
@@ -89,6 +91,7 @@ internal sealed partial class GoogleSignIn(
         }
 
         await signIn.SignInAsync(user, isPersistent: true, authenticationMethod: Scheme);
+        log.SignedIn(user.Id, Scheme);
         return TypedResults.Redirect(Site(back));
     }
 

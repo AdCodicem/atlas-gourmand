@@ -1,3 +1,4 @@
+using AtlasGourmand.Api.Security;
 using System.Security.Claims;
 using AtlasGourmand.Infrastructure.Identity;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -23,7 +24,8 @@ internal sealed class PasswordsHandler(
     UserManager<AtlasUser> users,
     SignInManager<AtlasUser> signIn,
     AccountMail mail,
-    TimeProvider clock)
+    TimeProvider clock,
+    SecurityLog log)
 {
     public async Task<Accepted> ForgotAsync(ForgotPasswordRequest request, CancellationToken cancellationToken)
     {
@@ -60,6 +62,7 @@ internal sealed class PasswordsHandler(
         await users.ResetAccessFailedCountAsync(user);
         await users.SetLockoutEndDateAsync(user, null);
         await signIn.SignInAsync(user, isPersistent: true, authenticationMethod: "pwd");
+        log.PasswordReset(user.Id);
         return TypedResults.Ok(await AccountResponse.OfAsync(user, users));
     }
 
@@ -83,6 +86,7 @@ internal sealed class PasswordsHandler(
         // The stamp changed with the password: the other sessions end, this one is issued anew.
         await users.UpdateSecurityStampAsync(user);
         await signIn.RefreshSignInAsync(user);
+        log.PasswordChanged(user.Id);
         return TypedResults.Ok(await AccountResponse.OfAsync(user, users));
     }
 }

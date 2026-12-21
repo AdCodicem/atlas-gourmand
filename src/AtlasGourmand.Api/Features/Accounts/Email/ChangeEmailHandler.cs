@@ -1,3 +1,4 @@
+using AtlasGourmand.Api.Security;
 using System.Security.Claims;
 using AtlasGourmand.Infrastructure.Identity;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -16,7 +17,7 @@ public sealed record ConfirmEmailChangeRequest(string? User, string? Email, stri
 /// meanwhile and is told once the change is made. An address another account holds gets the
 /// « someone tried » notice instead, and the answer is the same.
 /// </summary>
-internal sealed class ChangeEmailHandler(UserManager<AtlasUser> users, SignInManager<AtlasUser> signIn, AccountMail mail)
+internal sealed class ChangeEmailHandler(UserManager<AtlasUser> users, SignInManager<AtlasUser> signIn, AccountMail mail, SecurityLog log)
 {
     public async Task<Results<Accepted, ProblemHttpResult, UnauthorizedHttpResult>> RequestAsync(
         ChangeEmailRequest request,
@@ -32,6 +33,8 @@ internal sealed class ChangeEmailHandler(UserManager<AtlasUser> users, SignInMan
         {
             return AccountProblems.Of(AccountProblems.EmailInvalid);
         }
+
+        log.EmailChangeAsked(user.Id);
 
         if (string.Equals(email, user.Email, StringComparison.OrdinalIgnoreCase))
         {
@@ -78,6 +81,7 @@ internal sealed class ChangeEmailHandler(UserManager<AtlasUser> users, SignInMan
         await users.UpdateAsync(user);
         await mail.SendAddressChangedAsync(old, user.Language, cancellationToken);
         await signIn.SignInAsync(user, isPersistent: true, authenticationMethod: "email");
+        log.EmailChanged(user.Id);
         return TypedResults.Ok(await AccountResponse.OfAsync(user, users));
     }
 }

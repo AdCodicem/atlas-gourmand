@@ -17,6 +17,7 @@ namespace AtlasGourmand.Api.Features.Accounts;
 internal static class AccountEndpoints
 {
     public static IServiceCollection AddAccounts(this IServiceCollection services) => services
+        .AddSingleton<SecurityLog>()
         .AddScoped<AccountMail>()
         .AddSingleton<AddressThrottle>()
         .AddScoped<SignUpHandler>()

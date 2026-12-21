@@ -1,3 +1,4 @@
+using AtlasGourmand.Api.Security;
 using AtlasGourmand.Infrastructure.Identity;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
@@ -16,7 +17,8 @@ public sealed record SignInRequest(string? Email, string? Password);
 internal sealed class SignInHandler(
     UserManager<AtlasUser> users,
     SignInManager<AtlasUser> signIn,
-    AccountMail mail)
+    AccountMail mail,
+    SecurityLog log)
 {
     public async Task<Results<Ok<AccountResponse>, ProblemHttpResult>> HandleAsync(SignInRequest request, CancellationToken cancellationToken)
     {
@@ -26,6 +28,7 @@ internal sealed class SignInHandler(
         {
             // Spend the time a hash takes, so the answer's delay says nothing of the address either.
             users.PasswordHasher.HashPassword(new AtlasUser(), request.Password ?? "");
+            log.SignInFailed(null);
             return AccountProblems.Of(AccountProblems.Credentials, StatusCodes.Status401Unauthorized);
         }
 
@@ -37,9 +40,14 @@ internal sealed class SignInHandler(
         if (!await users.CheckPasswordAsync(user, request.Password ?? ""))
         {
             await users.AccessFailedAsync(user);
-            return await users.IsLockedOutAsync(user)
-                ? Locked(user)
-                : AccountProblems.Of(AccountProblems.Credentials, StatusCodes.Status401Unauthorized);
+            log.SignInFailed(user.Id);
+            if (await users.IsLockedOutAsync(user))
+            {
+                log.LockedOut(user.Id);
+                return Locked(user);
+            }
+
+            return AccountProblems.Of(AccountProblems.Credentials, StatusCodes.Status401Unauthorized);
         }
 
         if (!user.EmailConfirmed)
@@ -50,6 +58,7 @@ internal sealed class SignInHandler(
 
         await users.ResetAccessFailedCountAsync(user);
         await signIn.SignInAsync(user, isPersistent: true, authenticationMethod: "pwd");
+        log.SignedIn(user.Id, "pwd");
         return TypedResults.Ok(await AccountResponse.OfAsync(user, users));
     }
 
