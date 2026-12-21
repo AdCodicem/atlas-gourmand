@@ -7,7 +7,9 @@ import {
   langOf,
   measureGroupOf,
   readDisplayPrefs,
-  relabelBasket,
+  dressBasket,
+  storeArrangement,
+  storeLayout,
   type DisplayPrefs,
   BasketButton,
   BasketDrawer,
@@ -18,6 +20,7 @@ import {
   type IngredientChoice,
   type Lang,
   type Locale,
+  type StoreArrangement,
   type StoreLayout,
 } from "@atlas-gourmand/ui";
 import { ShoppingBasket } from "lucide-react";
@@ -62,7 +65,7 @@ import {
 } from "./screens";
 import { readSearchQuery, SEARCH_START, type SearchState } from "@atlas-gourmand/site/search";
 import {
-  contentOf,
+  basketNotes,
   hasPage,
   isoDate,
   journalPageData,
@@ -71,7 +74,7 @@ import {
   recipeStructures,
   searchData,
   searchStructures,
-  type SiteContent,
+  withNoteKeys,
 } from "@atlas-gourmand/site/content";
 import { useContent } from "./content";
 import { Conversions } from "./Conversions";
@@ -131,39 +134,6 @@ function legacyJournal(base: JournalData): JournalData | undefined {
       prefs.allergies = [...prefs.allergies, d as Prefs["allergies"][number]];
   }
   return { ...base, prefs, display: { ...base.display, ...display }, choices };
-}
-
-/**
- * Every buying criterion the content writes, by where it writes it — a recipe line or one of its
- * alternatives (page, group, ref), a line of the starting basket: the same places in every language.
- */
-function notesByPlace(content: SiteContent): Map<string, string> {
-  const notes = new Map<string, string>();
-  for (const [id, page] of Object.entries(content.recipePages))
-    for (const group of page.ingredients)
-      for (const line of group.items) {
-        const at = `${id}|${group.id}|${line.ref}`;
-        if (line.note) notes.set(at, line.note);
-        for (const alt of line.alternatives ?? [])
-          if (alt.note) notes.set(`${at}|${alt.ref}`, alt.note);
-      }
-  for (const line of content.startingBasket)
-    line.notes.forEach((note, k) => notes.set(`basket|${line.ref}|${k}`, note));
-  return notes;
-}
-
-/**
- * A buying criterion written in one locale, as another locale writes it: the note found at the same
- * place of the content. One the content doesn't know stays as it was written.
- */
-function noteTranslator(from: Locale, to: Locale): (note: string) => string {
-  const there = notesByPlace(contentOf(to));
-  const said = new Map<string, string>();
-  for (const [place, note] of notesByPlace(contentOf(from))) {
-    const other = there.get(place);
-    if (other !== undefined && !said.has(note)) said.set(note, other);
-  }
-  return (note) => said.get(note) ?? note;
 }
 
 /** The screens whose document title is their own (`site:titles.*`) — a recipe and a sheet say their h1. */
@@ -263,8 +233,8 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
   const root = useRef<HTMLDivElement>(null);
 
   // ===== The journal: the device's, or the account's once signed in ==========================
-  const storesAsArranged = (): Record<string, StoreLayout> =>
-    Object.fromEntries(content.stores.map((st) => [st.layout.id, st.layout]));
+  const storesAsArranged = (): Record<string, StoreArrangement> =>
+    Object.fromEntries(content.stores.map((st) => [st.layout.id, storeArrangement(st.layout)]));
   const blank = () => emptyJournal(content.startingBasket, storesAsArranged());
   // What each store is — a world grocery's checks count for a label.
   const storeKinds = useMemo(
@@ -337,28 +307,33 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
   const record = (change: (h: History) => History) =>
     update((j) => ({ ...j, history: change(j.history) }));
 
-  // What is held here in words follows a change of language — the header's switcher, or
-  // Storybook's toolbar: the basket is written again from the catalog of the language now read,
-  // its buying criteria translated where the content knows them, and each store takes back the
-  // name the visitor calls it by in that language, its arrangement kept. Done during the render
-  // that sees the new language, so no frame shows the old words.
-  const [wordsIn, setWordsIn] = useState(content.locale);
-  if (wordsIn !== content.locale) {
-    const note = noteTranslator(wordsIn, content.locale);
-    setWordsIn(content.locale);
-    setJournal((j) => ({
-      ...j,
-      basket: relabelBasket(j.basket, content.pantry, note),
-      layouts: Object.fromEntries(
-        Object.entries(j.layouts).map(([id, l]) => {
-          const name = content.stores.find((st) => st.layout.id === id)?.layout.name;
-          return [id, name ? { ...l, name } : l];
-        }),
+  const { cooked, checked, display, prefs, choices } = journal;
+  // The basket and the stores hold no word in the journal (M07, #196): dressed here, in the
+  // language being read — a change of language dresses the same entries again.
+  const basket = useMemo(
+    () =>
+      dressBasket(
+        journal.basket,
+        content.pantry,
+        basketNotes(content.recipePages, content.startingNotes),
       ),
-    }));
-  }
-
-  const { cooked, basket, checked, layouts, display, prefs, choices } = journal;
+    [journal.basket, content],
+  );
+  const layouts = useMemo(
+    (): Record<string, StoreLayout> =>
+      Object.fromEntries(
+        content.stores.map(({ layout }) => [
+          layout.id,
+          storeLayout({
+            ...layout,
+            ...journal.layouts[layout.id],
+            name: layout.name,
+            kind: layout.kind,
+          }),
+        ]),
+      ),
+    [journal.layouts, content.stores],
+  );
   const storeId = prefs.store;
 
   // ===== The labels: computed from the journal, never stored ===================================
@@ -505,12 +480,18 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
       const preparation = items.some((it) => content.batches[it.ref]);
       return {
         ...j,
-        basket: addToBasket(j.basket, items, {
-          pantry: content.pantry,
-          servings,
-          baseServings,
-          preparations: content.batches,
-        }),
+        basket: addToBasket(
+          j.basket,
+          recipe
+            ? withNoteKeys(recipe, content.recipePages[recipe]?.ingredients ?? [], items)
+            : items,
+          {
+            pantry: content.pantry,
+            servings,
+            baseServings,
+            preparations: content.batches,
+          },
+        ),
         history: recipe
           ? {
               ...j.history,
@@ -904,7 +885,7 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
                   onLayout={(l) =>
                     update((j) => ({
                       ...j,
-                      layouts: { ...j.layouts, [l.id]: l },
+                      layouts: { ...j.layouts, [l.id]: storeArrangement(l) },
                       history: j.history.arranged
                         ? j.history
                         : { ...j.history, arranged: isoDate() },

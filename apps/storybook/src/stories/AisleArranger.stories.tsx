@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import {
-  addToBasket,
+  demoBasket,
   AisleArranger,
   AISLES,
   DEMO_PANTRY,
@@ -28,7 +28,7 @@ const LIST: Ingredient[] = [
   { ref: "hoisin-sauce", qty: 2, unit: "tbsp" },
   { ref: "sriracha", qty: 1, unit: "tbsp" },
 ];
-const BASKET = addToBasket([], LIST, opts);
+const BASKET = demoBasket(LIST, opts);
 
 const SUPERMARKET = storeLayout({ id: "supermarket", name: "Mon supermarché", kind: "classic" });
 const ASIAN = storeLayout({

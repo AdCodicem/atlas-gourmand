@@ -331,8 +331,11 @@ export {
   mergeBaskets,
   removeFromBasket,
   formatLine,
-  relabelBasket,
+  dressBasket,
+  basketEntry,
+  demoBasket,
   type BasketAmount,
+  type BasketEntry,
   type BasketLine,
   type BasketOptions,
   type Batch,
@@ -370,6 +373,8 @@ export {
   type Stand,
   type StoreKind,
   type StoreLayout,
+  type StoreArrangement,
+  storeArrangement,
   type WorldZone,
 } from "./components/explore/aisles";
 export {

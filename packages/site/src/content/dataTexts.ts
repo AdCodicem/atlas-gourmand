@@ -1,7 +1,7 @@
 import { addToBasket, storeLayout } from "@atlas-gourmand/ui";
 import { DISH_NAMES } from "./origins";
 import type {
-  BasketLine,
+  BasketEntry,
   Batch,
   FoodMeasure,
   Foodstuff,
@@ -165,20 +165,31 @@ export function dressStores(
   });
 }
 
+/** The key of a starting basket line's buying criterion: the mockup's own, never a recipe's. */
+export const startingNoteKey = (ref: string) => `demo:start:${ref}`;
+
 /**
- * What the basket holds on arrival, in a language: its lines written with their comments and
- * poured through that language's pantry — the basket names a foodstuff by the catalog's name.
+ * What the mockup's basket holds on arrival: its lines poured as the journal keeps them — refs,
+ * amounts, the keys of their criteria (`startingNoteKey`) —, the same in every language.
  */
-export function dressStartingBasket(
-  items: Ingredient[],
-  texts: Record<string, BasketItemText>,
-  pantry: Pantry,
-): BasketLine[] {
-  noStray(Object.keys(texts), (ref) => items.some((i) => i.ref === ref), "basket line");
+export function startingBasketOf(items: Ingredient[], pantry: Pantry): BasketEntry[] {
   return addToBasket(
     [],
-    items.map((i) => ({ ...i, ...texts[i.ref] })),
+    items.map((i) => ({ ...i, noteKey: startingNoteKey(i.ref) })),
     { pantry },
+  );
+}
+
+/** The starting basket's criteria in a language, by their key. */
+export function startingNotes(
+  items: Ingredient[],
+  texts: Record<string, BasketItemText>,
+): Record<string, string> {
+  noStray(Object.keys(texts), (ref) => items.some((i) => i.ref === ref), "basket line");
+  return Object.fromEntries(
+    Object.entries(texts)
+      .filter(([, t]) => t.note)
+      .map(([ref, t]) => [startingNoteKey(ref), t.note!]),
   );
 }
 
@@ -267,7 +278,10 @@ export interface DataContent {
   preparations: Preparation[];
   /** The same in every language: a batch holds no word */
   batches: Record<string, Batch>;
-  startingBasket: BasketLine[];
+  /** The mockup's basket on arrival, as the journal keeps it — the same in every language */
+  startingBasket: BasketEntry[];
+  /** Its buying criteria in this language, by key (`startingNoteKey`) */
+  startingNotes: Record<string, string>;
   stores: DemoStore[];
   countries: DemoCountry[];
   places: DemoPlace[];
@@ -280,11 +294,11 @@ export function dressData(structures: DataStructures, texts: DataTexts): DataCon
     pantry,
     preparations: dressPreparations(structures.preparations, texts.preparations),
     batches: batchesOf(structures.preparations),
-    startingBasket: dressStartingBasket(
-      structures.startingBasket,
-      texts.stores.startingBasket,
+    startingBasket: startingBasketOf(
+      structures.startingBasket.map((i) => ({ ...i, ...texts.stores.startingBasket[i.ref] })),
       pantry,
     ),
+    startingNotes: startingNotes(structures.startingBasket, texts.stores.startingBasket),
     stores: dressStores(structures.stores, texts.stores.stores),
     countries: dressCountries(structures.countries, texts.places),
     places: dressPlaces(structures.places, texts.places),

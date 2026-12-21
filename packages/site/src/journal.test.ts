@@ -63,6 +63,60 @@ describe("reviveJournal", () => {
     expect(reviveJournal("nonsense")).toEqual(emptyJournal());
     expect(reviveJournal({ prefs: null, history: [] }).prefs.regime).toBe("omnivore");
   });
+
+  it("drops the words an earlier version kept in the basket and the stores (#196)", () => {
+    const j = reviveJournal({
+      basket: [
+        {
+          ref: "lime",
+          name: "citron vert",
+          aisle: "produce",
+          amounts: [
+            { qty: 2, unit: "" },
+            { qty: 1, unit: "" },
+            { qty: 0, unit: "g" },
+            { qty: 50, unit: "cup" },
+          ],
+          notes: [
+            "bien mûr",
+            "pho-bo:garnish:lime",
+            "pho-bo:garnish:lime",
+            "Pho:x",
+            `pho-bo:${"a".repeat(65)}:lime`,
+          ],
+        },
+        { ref: "lime", amounts: [{ qty: 9, unit: "" }], notes: [] },
+        { ref: "Citron Vert", amounts: [], notes: [] },
+        { name: "sans ref" },
+      ],
+      checked: ["lime", "lime", "Citron vert", "a".repeat(65)],
+      layouts: {
+        supermarket: {
+          id: "supermarket",
+          name: "Supermarché",
+          kind: "classic",
+          order: ["produce", "produce", "meat"],
+          hidden: [],
+          moves: { lime: "world", "Pas une clé": "meat" },
+          lineOrder: { produce: ["lime", "lime"] },
+        },
+      },
+    });
+    expect(j.basket).toEqual([
+      { ref: "lime", amounts: [{ qty: 3, unit: "" }], notes: ["pho-bo:garnish:lime"] },
+    ]);
+    expect(j.checked).toEqual(["lime"]);
+    expect(j.layouts).toEqual({
+      supermarket: {
+        id: "supermarket",
+        order: ["produce", "meat"],
+        hidden: [],
+        moves: { lime: "world" },
+        lineOrder: { produce: ["lime"] },
+        zoneOrder: [],
+      },
+    });
+  });
 });
 
 describe("stampJournal", () => {

@@ -2,7 +2,8 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import {
-  addToBasket,
+  demoBasket,
+  basketEntry,
   BasketDrawer,
   Button,
   BasketButton,
@@ -61,10 +62,16 @@ function Demo({ start }: { start: BasketLine[] }) {
         />
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 12, padding: 16 }}>
-        <Button variant="secondary" onClick={() => setBasket((b) => addToBasket(b, PHO, opts))}>
+        <Button
+          variant="secondary"
+          onClick={() => setBasket((b) => demoBasket(PHO, opts, b.map(basketEntry)))}
+        >
           Ajouter le phở
         </Button>
-        <Button variant="secondary" onClick={() => setBasket((b) => addToBasket(b, CEVICHE, opts))}>
+        <Button
+          variant="secondary"
+          onClick={() => setBasket((b) => demoBasket(CEVICHE, opts, b.map(basketEntry)))}
+        >
           Ajouter le ceviche
         </Button>
       </div>
@@ -117,7 +124,7 @@ type Story = StoryObj<typeof BasketDrawer>;
 
 export const FromTheBasket: Story = {
   name: "From the basket button",
-  render: () => <Demo start={addToBasket([], PHO, opts)} />,
+  render: () => <Demo start={demoBasket(PHO, opts)} />,
   // Keyboard: the drawer takes the focus and, closed, gives it back to the basket. (Escape is
   // the browser's own on a modal dialog: a scripted key can't press it, the cross stands in.)
   play: async ({ canvasElement }) => {

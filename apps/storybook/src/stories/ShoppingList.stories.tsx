@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { addToBasket, DEMO_PANTRY, ShoppingList, type Ingredient } from "@atlas-gourmand/ui";
+import { demoBasket, DEMO_PANTRY, ShoppingList, type Ingredient } from "@atlas-gourmand/ui";
 
 const opts = { pantry: DEMO_PANTRY };
 
@@ -56,9 +56,10 @@ const meta: Meta<typeof ShoppingList> = {
           "is a sheet on this ». Never on the name: it checks the line.\n\n" +
           "**In another language.** The quantities are written by the page's grammar (`formatLine(line, grammar)`: " +
           "« 1,5 kg », “1.5 kg”), the list's own words come from the `explore` catalog (« Tout effacer », “Clear " +
-          "all”). A line holds the catalog's name in the language it was added in: when the reader changes " +
-          "language, the app rewrites the basket from that language's pantry with `relabelBasket` — names, " +
-          "agreements and, given a translator, the buying criteria; never a quantity.",
+          "all”). The journal keeps no word of a line (M07): its ref, its amounts and the keys of the recipe " +
+          "lines that brought a buying criterion (`BasketEntry`). The app dresses them in the page's language " +
+          "with `dressBasket` — the pantry's name and agreements, each key's criterion, two that read the same " +
+          "written once —, so a change of language rewrites nothing.",
       },
     },
   },
@@ -70,7 +71,7 @@ const meta: Meta<typeof ShoppingList> = {
     ),
   ],
   args: {
-    items: addToBasket([], PHO, opts),
+    items: demoBasket(PHO, opts),
     onRemove: () => {},
     onClear: () => {},
   },
@@ -92,7 +93,7 @@ export const TwoRecipes: Story = {
       },
     },
   },
-  args: { items: addToBasket(addToBasket([], PHO, opts), CEVICHE, opts) },
+  args: { items: demoBasket(CEVICHE, opts, demoBasket(PHO, opts)) },
 };
 
 export const Doubled: Story = {
@@ -104,7 +105,7 @@ export const Doubled: Story = {
       },
     },
   },
-  args: { items: addToBasket(addToBasket([], PHO, opts), PHO, opts) },
+  args: { items: demoBasket(PHO, opts, demoBasket(PHO, opts)) },
 };
 
 export const WithAPreparation: Story = {
@@ -119,8 +120,7 @@ export const WithAPreparation: Story = {
     },
   },
   args: {
-    items: addToBasket(
-      [],
+    items: demoBasket(
       [...PHO, { ref: "birds-eye-chili", qty: 2 }, { ref: "garlic-vinegar", qty: 2, unit: "tbsp" }],
       {
         ...opts,

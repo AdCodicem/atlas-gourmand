@@ -5,7 +5,6 @@
 import { grammarOf, type Grammar } from "../../i18n/grammar";
 import { convert } from "../recipe/conversion";
 import {
-  hydrateIngredient,
   scaleQty,
   type Ingredient,
   type Pantry,
@@ -21,7 +20,23 @@ export interface BasketAmount {
   unit: Unit | "";
 }
 
-/** A foodstuff in the basket: what several recipes have summed under the same `ref`. */
+/**
+ * A foodstuff in the basket as the journal keeps it: what several recipes have summed under the
+ * same `ref` — its amounts, and the keys of the recipe lines that brought a buying criterion —, and
+ * never a word (M07, #196). `dressBasket` writes it in the reader's language.
+ */
+export interface BasketEntry {
+  ref: string;
+  /** One entry per irreducible unit: « 300 g » and « 2 tranches » sit side by side */
+  amounts: BasketAmount[];
+  /**
+   * Where its buying criteria come from: the keys of the recipe lines that brought one
+   * (`<recipe>:<group>:<ref>`, an ingredient's `noteKey`), without duplicates
+   */
+  notes: string[];
+}
+
+/** A foodstuff in the basket as a page shows it: its entry dressed in the reader's language. */
 export interface BasketLine extends ScaleOptions {
   ref: string;
   /** Catalog name — at the market you look for the foodstuff, not for a recipe's wording */
@@ -56,9 +71,9 @@ function toBase(qty: number, unit: Unit | ""): BasketAmount {
 }
 
 /** Deep copy of the lines being touched — the basket stays a value, never mutated in place. */
-function clone(basket: BasketLine[]): BasketLine[] {
+function clone(basket: BasketEntry[]): BasketEntry[] {
   return basket.map((l) => ({
-    ...l,
+    ref: l.ref,
     amounts: l.amounts.map((a) => ({ ...a })),
     notes: [...l.notes],
   }));
@@ -80,7 +95,7 @@ export interface Batch {
 
 /** What decides the scale and the name of the foodstuffs being added. */
 export interface BasketOptions {
-  /** Catalog: it provides the basket name, the aisle and the foodstuff's agreements */
+  /** Catalog: what isn't bought (`bought: false`) leaves no line */
   pantry?: Pantry;
   /** Number of servings displayed — quantities enter the basket at this scale */
   servings?: number;
@@ -118,10 +133,10 @@ function batchesFor(qty: number, unit: Unit | "", batch: Batch): number {
  * water) leaves no line at all.
  */
 export function addToBasket(
-  basket: BasketLine[],
+  basket: BasketEntry[],
   items: Ingredient[],
   opts: BasketOptions = {},
-): BasketLine[] {
+): BasketEntry[] {
   const { pantry, servings = 1, baseServings = 1, preparations } = opts;
   const next = clone(basket);
   const byRef = new Map(next.map((l) => [l.ref, l]));
@@ -135,34 +150,22 @@ export function addToBasket(
         pour(batch.items, count, [...making, raw.ref]);
         continue;
       }
-      const ing = hydrateIngredient(raw, pantry);
-      const food = pantry?.[ing.ref];
       // Tap water is in the recipe, never on the list.
-      if (food?.bought === false) continue;
-      let line = byRef.get(ing.ref);
+      if (pantry?.[raw.ref]?.bought === false) continue;
+      let line = byRef.get(raw.ref);
       if (!line) {
-        line = {
-          ref: ing.ref,
-          name: food?.name ?? ing.name,
-          amounts: [],
-          notes: [],
-          aisle: food?.aisle,
-          zone: food?.zone,
-        };
+        line = { ref: raw.ref, amounts: [], notes: [] };
         next.push(line);
-        byRef.set(ing.ref, line);
+        byRef.set(raw.ref, line);
       }
-      // The foodstuff's agreements are used to write the total quantity — the first recipe
-      // that brings them sets them, the following ones don't contradict them.
-      line.plural = line.plural ?? ing.plural;
-      line.whole = line.whole ?? ing.whole;
-      line.caliber = line.caliber ?? ing.caliber;
-      const add = toBase(ing.qty * factor, ing.unit || "");
+      const add = toBase(raw.qty * factor, raw.unit || "");
       const slot = line.amounts.find((a) => a.unit === add.unit);
       if (slot) slot.qty += add.qty;
       else line.amounts.push(add);
-      // The gesture (`prep`) stays on the recipe page: you don't buy beef sliced thin.
-      if (ing.note && !line.notes.includes(ing.note)) line.notes.push(ing.note);
+      // The buying criterion follows by where it was written, never by its words; the gesture
+      // (`prep`) stays on the recipe page: you don't buy beef sliced thin.
+      if (raw.note && raw.noteKey && !line.notes.includes(raw.noteKey))
+        line.notes.push(raw.noteKey);
     }
   };
   pour(items, servings / baseServings, []);
@@ -170,7 +173,7 @@ export function addToBasket(
 }
 
 /** Removes a foodstuff from the basket — the whole line, across all recipes. */
-export function removeFromBasket(basket: BasketLine[], ref: string): BasketLine[] {
+export function removeFromBasket<L extends { ref: string }>(basket: L[], ref: string): L[] {
   return basket.filter((l) => l.ref !== ref);
 }
 
@@ -181,9 +184,9 @@ export function removeFromBasket(basket: BasketLine[], ref: string): BasketLine[
  * like every add. `added` counts the lines the device brought that the account didn't have.
  */
 export function mergeBaskets(
-  account: BasketLine[],
-  device: BasketLine[],
-): { basket: BasketLine[]; added: number } {
+  account: BasketEntry[],
+  device: BasketEntry[],
+): { basket: BasketEntry[]; added: number } {
   const out = clone(account);
   let added = 0;
   for (const line of device) {
@@ -209,7 +212,7 @@ export function mergeBaskets(
  * if there is one — it's the one counting pieces —, otherwise the unit already carries the
  * plural mark. Written by the reader's grammar (French by default): the decimal comma or
  * point, the units' spelling, the agreement — the line's name is already in that language
- * (`relabelBasket`).
+ * (`dressBasket`).
  */
 export function formatLine(
   line: BasketLine,
@@ -221,35 +224,56 @@ export function formatLine(
 }
 
 /**
- * The basket written in another language: each line takes its foodstuff's name and agreements
- * from `pantry` — the catalog in the language the reader has just switched to — and, with `note`,
- * its buying criteria translated one by one. Quantities, aisles and zones don't move: they are
- * the same foodstuff, bought in the same amounts. A line whose `ref` the pantry doesn't know keeps
- * its words.
- *
- * The agreements follow the catalog: `plural` is the language's own spelling (none in English
- * where French needed one), so it is replaced, never kept; `whole` and `caliber` are the
- * foodstuff's, kept when the catalog says nothing of them.
+ * The basket as a page shows it, in the reader's language: each entry takes its foodstuff's name,
+ * agreements, aisle and zone from `pantry` — the catalog in that language —, and its buying
+ * criteria from `note`, which reads a recipe line's key in that language. Two keys that read the
+ * same words are written once (« notes accumulate without duplicates »); a key `note` doesn't know
+ * — its recipe or its line gone — writes nothing. An entry the pantry doesn't know is written by
+ * its ref. Nothing is stored in words: a change of language dresses the same entries again.
  */
-export function relabelBasket(
-  basket: BasketLine[],
+export function dressBasket(
+  basket: readonly BasketEntry[],
   pantry: Pantry,
-  note?: (note: string) => string,
+  note: (key: string) => string | undefined = () => undefined,
 ): BasketLine[] {
-  return basket.map((line) => {
-    const food = pantry[line.ref];
-    // Two criteria one language tells apart may read the same in another: still one note.
-    const notes = note ? [...new Set(line.notes.map(note))] : [...line.notes];
-    const amounts = line.amounts.map((a) => ({ ...a }));
-    if (!food) return { ...line, amounts, notes };
+  return basket.map((entry) => {
+    const food = pantry[entry.ref];
+    const notes = [
+      ...new Set(entry.notes.map(note).filter((n): n is string => !!n && n.length > 0)),
+    ];
     return {
-      ...line,
-      name: food.name,
-      plural: food.plural,
-      whole: food.whole ?? line.whole,
-      caliber: food.caliber ?? line.caliber,
-      amounts,
+      ref: entry.ref,
+      name: food?.name ?? entry.ref,
+      plural: food?.plural,
+      whole: food?.whole,
+      caliber: food?.caliber,
+      amounts: entry.amounts.map((a) => ({ ...a })),
       notes,
+      aisle: food?.aisle,
+      zone: food?.zone,
     };
   });
+}
+
+/** What the journal keeps of a basket line, whatever else it carried: its ref, amounts and keys. */
+export function basketEntry(line: BasketEntry): BasketEntry {
+  return {
+    ref: line.ref,
+    amounts: line.amounts.map((a) => ({ qty: a.qty, unit: a.unit })),
+    notes: [...line.notes],
+  };
+}
+
+/**
+ * A basket poured and dressed at once, for the stories and the tests: each line's buying criterion
+ * keyed by its own words, so it reads back as written. An app keys a note by the recipe line that
+ * wrote it (`noteKey`) and dresses with its content.
+ */
+export function demoBasket(
+  items: Ingredient[],
+  opts: BasketOptions & { pantry: Pantry },
+  start: BasketEntry[] = [],
+): BasketLine[] {
+  const keyed = items.map((i) => ({ ...i, noteKey: i.noteKey ?? i.note }));
+  return dressBasket(addToBasket(start, keyed, opts), opts.pantry, (key) => key);
 }

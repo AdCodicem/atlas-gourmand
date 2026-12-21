@@ -3,9 +3,22 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
 import { ShoppingList } from "./ShoppingList";
-import { addToBasket } from "./basket";
-import { DEMO_PANTRY, type Pantry } from "../recipe/scaling";
+import {
+  basketEntry,
+  demoBasket,
+  type BasketEntry,
+  type BasketLine,
+  type BasketOptions,
+} from "./basket";
+import { DEMO_PANTRY, type Ingredient, type Pantry } from "../recipe/scaling";
 import { createUiI18n } from "../../i18n/i18n";
+
+/** Pours and dresses at once: the lines the components draw. */
+const addToBasket = (
+  start: readonly BasketEntry[],
+  items: Ingredient[],
+  options: BasketOptions & { pantry: Pantry },
+): BasketLine[] => demoBasket(items, options, start.map(basketEntry));
 
 const opts = { pantry: DEMO_PANTRY };
 const BASKET = addToBasket(
