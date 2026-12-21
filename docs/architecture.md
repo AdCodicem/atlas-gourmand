@@ -107,6 +107,15 @@ Enforced by `tests/AtlasGourmand.ArchitectureTests`:
 - **Links carry their codes to the site** (`AccountMail`): every email links a page of `www` in the
   reader's language, which posts the code back; a confirmation serves once, for a day (its own token
   provider, the security stamp renewed), a reset once, for an hour.
+- **The journal** (`Features/Journal`): the stamps and the favorites are tables, the rest of
+  `JournalData` one row per reader (`ReaderJournal`) whose parts are native `json` columns,
+  written whole, with a row version. Every write carries an operation id (`Idempotency-Key`):
+  `JournalWriter` keeps it thirty days with what the write answered, answers a repeat the same,
+  and applies a write again on what a concurrent one left (a row version, a key taken meanwhile),
+  never refusing it. A part that breaks `JournalRules` (keys, never words — the basket and the
+  stores aside, M07's — and bounded lists) is refused whole (`journal-invalid`). A sign-in's
+  merge runs here (`POST /journal/merge`, `ReaderJournal.Merge`, `JournalMerge`): a device's
+  stamp adds its count, which holds only what it cooked since its last merge (#107).
 - **Rate limits** (`Security/RateLimits.cs`): by client address on the anonymous endpoints, by
   reader on the rest, 429 with `Retry-After`; a few emails an hour to one address
   (`AddressThrottle`), whoever asks. The forwarded headers are trusted only where
@@ -130,7 +139,5 @@ through the managed identity `AZURE_CLIENT_ID` names.
 
 ## Not done yet
 
-- The rest of the journal (favorites, history, preferences, basket, store layouts) and the merge
-  of a device's journal on sign-in: M06 slice 3.
 - The production container images and their deployment (Azure, Bicep): M06 slice 4; the
   `/security:harden` pass: slice 8.

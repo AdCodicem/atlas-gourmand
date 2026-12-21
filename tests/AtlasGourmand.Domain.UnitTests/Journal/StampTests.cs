@@ -43,3 +43,29 @@ public sealed class StampTests
         stamp.FirstStampedAt.Should().Be(s_march.AddDays(-3));
     }
 }
+
+public sealed class StampMergeTests
+{
+    private static readonly UserId s_lou = UserId.Create("lou");
+    private static readonly RecipeId s_phoBo = RecipeId.Create("pho-bo");
+    private static readonly DateTimeOffset s_march = new(2026, 3, 14, 12, 0, 0, TimeSpan.Zero);
+
+    [Fact]
+    public void Merge_should_add_the_devices_count_and_keep_the_earlier_date()
+    {
+        var stamp = Stamp.First(s_lou, s_phoBo, s_march);
+        stamp.StampAgain(s_march.AddDays(1));
+
+        stamp.Merge(s_march.AddDays(-4), 2);
+
+        stamp.Times.Should().Be(4);
+        stamp.FirstStampedAt.Should().Be(s_march.AddDays(-4));
+    }
+
+    [Fact]
+    public void FromDevice_should_count_at_least_once()
+    {
+        Stamp.FromDevice(s_lou, s_phoBo, s_march, 0).Times.Should().Be(1);
+        Stamp.FromDevice(s_lou, s_phoBo, s_march, 3).Times.Should().Be(3);
+    }
+}

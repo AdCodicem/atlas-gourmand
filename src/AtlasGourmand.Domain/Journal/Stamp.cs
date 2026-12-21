@@ -47,12 +47,31 @@ public sealed class Stamp : IAuditable
         new(owner, recipe, stampedAt.ToUniversalTime());
 
     /// <summary>
+    /// A stamp a device brought at sign-in, cooked <paramref name="times"/> times since its last
+    /// merge: the device's count, at least one.
+    /// </summary>
+    public static Stamp FromDevice(UserId owner, RecipeId recipe, DateTimeOffset firstStampedAt, int times)
+    {
+        var stamp = new Stamp(owner, recipe, firstStampedAt.ToUniversalTime());
+        stamp.Times = Math.Max(1, times);
+        return stamp;
+    }
+
+    /// <summary>
     /// The reader cooked it again: one more time, and an earlier date wins (a device that was
     /// offline may report a cooking that happened before the one already recorded).
     /// </summary>
-    public void StampAgain(DateTimeOffset stampedAt)
+    public void StampAgain(DateTimeOffset stampedAt) => Join(stampedAt, 1);
+
+    /// <summary>
+    /// A device's stamp of the same recipe joined at sign-in: its count added — the device keeps
+    /// only what was cooked since its last merge, so nothing counts twice — and the earlier date kept.
+    /// </summary>
+    public void Merge(DateTimeOffset firstStampedAt, int times) => Join(firstStampedAt, Math.Max(1, times));
+
+    private void Join(DateTimeOffset stampedAt, int times)
     {
-        Times++;
+        Times += times;
         var utc = stampedAt.ToUniversalTime();
         if (utc < FirstStampedAt)
         {
