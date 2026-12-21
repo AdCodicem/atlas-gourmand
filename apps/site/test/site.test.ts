@@ -1731,6 +1731,8 @@ describe("the requests", () => {
       "/fr/connexion",
       "/fr/connexion/confirmation",
       "/fr/carnet",
+      // Signed in, the shopping page writes its checks and its stores to the account (M07).
+      "/fr/courses",
     ];
     for (const path of api)
       expect(
