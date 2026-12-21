@@ -1,0 +1,39 @@
+{
+  "title": "Confidentialité",
+  "lede": "Ce que le carnet garde, où il le garde, combien de temps, et comment le reprendre.",
+  "none": {
+    "title": "Ce que le site ne fait pas",
+    "text": "Le site ne mesure pas son audience, ne dépose aucun cookie publicitaire et ne montre aucune publicité. Il n'appelle aucun service tiers pour s'afficher : même ses polices de caractères sont servies avec lui."
+  },
+  "device": {
+    "title": "Sur ton appareil, sans compte",
+    "text": "Sans compte, tout reste sur ton appareil, dans le stockage local de ton navigateur, et ne le quitte jamais :",
+    "items": {
+      "display": "tes réglages d'affichage accessible ;",
+      "journal": "ton carnet : les plats que tu as tamponnés, avec leur date et le nombre de fois où tu les as cuisinés, tes favoris, les choix faits parmi leurs ingrédients, tes préférences (régime, ce que tu évites, tes allergies, tes portions, ton four, ton hémisphère), les fiches que tu as ouvertes et la carte parcourue jusqu'à une région — ce dont tes étiquettes sont faites — et les étiquettes déjà vues ;",
+      "cooking": "pour chaque recette que tu cuisines, où tu en es : les portions, ce qui est prêt, les étapes faites, les minuteurs, la taille du texte."
+    },
+    "erase": "Pour les effacer, efface les données de ce site dans ton navigateur."
+  },
+  "account": {
+    "title": "Avec un compte",
+    "text": "Un compte garde ton carnet pour le retrouver sur tous tes appareils. Il garde ton adresse e-mail, le prénom ou le pseudo que tu choisis, ta photo d'identité si tu en ajoutes une, ton mot de passe sous une forme qui ne permet pas de le retrouver, le lien vers ton compte Google si tu l'as lié, et ton carnet, tel que décrit ci-dessus. Où tu en es d'une recette reste sur ton appareil.",
+    "session": "Une fois connecté, un seul cookie te garde connecté pendant trente jours : il ne sert à rien d'autre."
+  },
+  "where": {
+    "title": "Où",
+    "items": {
+      "azure": "Le compte et ton carnet sont gardés chez Microsoft Azure, dans l'Union européenne (France).",
+      "brevo": "Les quatre e-mails du site — confirmer ton adresse, choisir un nouveau mot de passe, prévenir qu'on a voulu ouvrir un carnet avec ton adresse, prévenir ton ancienne adresse qu'elle a changé — partent par Brevo, un service établi en France, sans image ni suivi.",
+      "google": "Google n'intervient que si tu choisis « Continuer avec Google » : il confirme alors ton adresse au site."
+    }
+  },
+  "duration": {
+    "title": "Combien de temps",
+    "text": "Tant que ton compte existe. Un compte jamais confirmé est effacé au bout de sept jours. Quand tu supprimes ton compte, il est effacé tout de suite et pour de bon."
+  },
+  "rights": {
+    "title": "Tes droits",
+    "text": "Tu peux à tout moment consulter et emporter ce que ton compte garde — « Ton compte », « Exporter ton carnet », un fichier JSON —, corriger ton nom, ta photo ou ton adresse au même endroit, et supprimer ton compte. Si tu estimes que tes données ne sont pas respectées, tu peux saisir la CNIL."
+  }
+}

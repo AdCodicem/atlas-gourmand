@@ -4,6 +4,8 @@ import {
   COOK_FILE,
   cookPath,
   ENCYCLOPEDIA_FILE,
+  LABEL_FILE,
+  labelPath,
   NOT_FOUND_PATH,
   PAGES,
   PLACE_FILE,
@@ -43,6 +45,8 @@ export default [
       route(sheetPath(tab, lang), SHEET_FILE, { id: routeId(`sheet-${tab}`, lang) }),
     ]),
   ),
+  // Every luggage label's public page.
+  ...LANGS.map((lang) => route(labelPath(lang), LABEL_FILE, { id: routeId("label", lang) })),
   ...(PUBLISHED.length > 0
     ? LANGS.flatMap((lang) => [
         route(recipePath(lang), RECIPE_FILE, { id: routeId("recipe", lang) }),

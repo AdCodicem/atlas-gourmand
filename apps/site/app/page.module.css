@@ -40,6 +40,15 @@
   margin: 0;
   font: 600 var(--text-h3) var(--font-display);
 }
+/* The privacy page's lists: running text, each item a line. */
+.list {
+  margin: 8px 0 0;
+  padding-left: 1.25em;
+  font: 16px/1.6 var(--font-body);
+}
+.list li + li {
+  margin-top: 6px;
+}
 .text,
 .address {
   margin: 8px 0 0;

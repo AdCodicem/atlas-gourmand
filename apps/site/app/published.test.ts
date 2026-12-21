@@ -49,9 +49,20 @@ describe("the published recipes", () => {
     expect(new Set(hrefs).size).toBe(hrefs.length);
   });
 
-  it("are the site's recipes in its slug table, in the list's order, beside every sheet and their places", () => {
+  it("are the site's recipes in its slug table, in the list's order, beside every label, every sheet and their places", () => {
     const slugs = publishedSlugs();
-    expect(Object.keys(slugs)).toEqual(["recipe", "ingredients", "utensils", "gestures", "place"]);
+    expect(Object.keys(slugs)).toEqual([
+      "recipe",
+      "label",
+      "ingredients",
+      "utensils",
+      "gestures",
+      "place",
+    ]);
+    // Every luggage label has its public page.
+    expect(slugs.label).toEqual(
+      CONTENT_SLUGS.label?.map(({ id, slugs: own }) => ({ id, slugs: own })),
+    );
     // The places holding a published recipe, each under its parent, with the content's slugs.
     expect(slugs.place).toEqual(
       placeIds({ published: isPublished }).map((id) =>

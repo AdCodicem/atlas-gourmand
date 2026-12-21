@@ -7,7 +7,7 @@ import type { Route } from "./+types/home";
 import { homePage } from "../content.server";
 import { head } from "../head";
 import { scriptLinks } from "../scripts";
-import { useDeviceJournal } from "../journal";
+import { useDeviceJournal, useFavoriteOf } from "../journal";
 import { rootData, titled, type PageHandle } from "../page";
 import s from "../page.module.css";
 import { homeWords, langOfRequest } from "../words.server";
@@ -50,6 +50,7 @@ export const meta: Route.MetaFunction = ({ matches, loaderData }) => {
 
 export default function HomeRoute({ loaderData }: Route.ComponentProps) {
   const [journal] = useDeviceJournal();
+  const favoriteOf = useFavoriteOf();
   const { t } = useTranslation("home");
   const hrefOf = useHrefOf();
   const { lang } = loaderData.data;
@@ -57,6 +58,7 @@ export default function HomeRoute({ loaderData }: Route.ComponentProps) {
     <Home
       data={loaderData.data}
       isCooked={(id) => journal.cooked.some((c) => c.id === id)}
+      favoriteOf={favoriteOf}
       search={
         // A GET form to the search: the words typed in its address (`q`), with or without a script.
         <Form

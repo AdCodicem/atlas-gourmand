@@ -6,6 +6,7 @@ using AtlasGourmand.Api.Features.Accounts.Sweep;
 using AtlasGourmand.Api.Mail;
 using AtlasGourmand.Infrastructure.Identity;
 using AwesomeAssertions;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -203,8 +204,8 @@ public sealed class AccountTests(ApiFactory api) : IClassFixture<ApiFactory>
         var client = await api.SignedInAsync("old@example.test", cancellationToken: Ct);
         await api.SignedInAsync("held@example.test", cancellationToken: Ct);
 
-        var held = await client.PostAsJsonAsync("/account/email", new { email = "held@example.test" }, Ct);
-        var asked = await client.PostAsJsonAsync("/account/email", new { email = "new@example.test" }, Ct);
+        var held = await client.PostAsJsonAsync("/account/email", new { email = "held@example.test", current = ApiFactory.Password }, Ct);
+        var asked = await client.PostAsJsonAsync("/account/email", new { email = "new@example.test", current = ApiFactory.Password }, Ct);
         var pending = await client.GetFromJsonAsync<AccountResponse>("/account", Ct);
 
         held.StatusCode.Should().Be(HttpStatusCode.Accepted);
@@ -246,7 +247,7 @@ public sealed class AccountTests(ApiFactory api) : IClassFixture<ApiFactory>
 
         var export = await client.GetAsync("/account/export", Ct);
         var json = await export.Content.ReadFromJsonAsync<JsonElement>(Ct);
-        var deleted = await client.DeleteAsync("/account", Ct);
+        var deleted = await ApiFactory.DeleteAccountAsync(client, ApiFactory.Password, Ct);
 
         export.Content.Headers.ContentDisposition!.FileName.Should().Contain("atlas-gourmand-journal.json");
         json.GetProperty("account").GetProperty("email").GetString().Should().Be("leaving@example.test");
@@ -255,6 +256,65 @@ public sealed class AccountTests(ApiFactory api) : IClassFixture<ApiFactory>
         (await client.GetAsync("/account", Ct)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         (await api.NewClient().PostAsJsonAsync("/auth/sign-in", new { email = "leaving@example.test", password = ApiFactory.Password }, Ct))
             .StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Changing_the_address_or_deleting_should_ask_for_the_current_password()
+    {
+        var client = await api.SignedInAsync("reauth@example.test", cancellationToken: Ct);
+
+        var noPassword = await client.PostAsJsonAsync("/account/email", new { email = "elsewhere@example.test" }, Ct);
+        var wrong = await client.PostAsJsonAsync("/account/email", new { email = "elsewhere@example.test", current = "not-the-password" }, Ct);
+        var keptAlive = await ApiFactory.DeleteAccountAsync(client, "not-the-password", Ct);
+
+        (await CodeOf(noPassword)).Should().Be("password-wrong");
+        (await CodeOf(wrong)).Should().Be("password-wrong");
+        (await CodeOf(keptAlive)).Should().Be("password-wrong");
+        var account = await client.GetFromJsonAsync<AccountResponse>("/account", Ct);
+        account!.PendingEmail.Should().BeNull();
+        api.Outbox.Should().NotContain(mail => mail.To == "elsewhere@example.test");
+    }
+
+    [Fact]
+    public async Task Wrong_current_passwords_should_count_toward_the_lockout()
+    {
+        var client = await api.SignedInAsync("reauth-lock@example.test", cancellationToken: Ct);
+
+        for (var attempt = 0; attempt < 4; attempt++)
+        {
+            await ApiFactory.DeleteAccountAsync(client, "not-the-password", Ct);
+        }
+
+        var fifth = await ApiFactory.DeleteAccountAsync(client, "not-the-password", Ct);
+        var right = await ApiFactory.DeleteAccountAsync(client, ApiFactory.Password, Ct);
+
+        (await CodeOf(fifth)).Should().Be("locked");
+        fifth.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (await CodeOf(right)).Should().Be("locked");
+    }
+
+    [Fact]
+    public async Task An_account_without_a_password_should_need_a_recent_sign_in()
+    {
+        await using var scope = api.Services.CreateAsyncScope();
+        var google = scope.ServiceProvider.GetRequiredService<GoogleSignIn>();
+        var user = await google.ResolveAsync(new GoogleSignIn.GoogleIdentity("g-reauth", "google-reauth@example.test", true, "Lou"), "fr", null);
+        var signIn = scope.ServiceProvider.GetRequiredService<SignInManager<AtlasUser>>();
+        var reauthentication = scope.ServiceProvider.GetRequiredService<Reauthentication>();
+        var opened = await signIn.CreateUserPrincipalAsync(user!);
+        ((System.Security.Claims.ClaimsIdentity)opened.Identity!).AddClaim(new System.Security.Claims.Claim(
+            ReaderSession.AuthTime, api.Clock.GetUtcNow().ToUnixTimeSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        var undated = await signIn.CreateUserPrincipalAsync(user!);
+
+        var fresh = await reauthentication.CheckAsync(user!, opened, null);
+        api.Clock.Advance(Reauthentication.Window + TimeSpan.FromSeconds(1));
+        var stale = await reauthentication.CheckAsync(user!, opened, null);
+        var none = await reauthentication.CheckAsync(user!, undated, null);
+
+        fresh.Should().BeNull();
+        stale!.StatusCode.Should().Be(StatusCodes.Status403Forbidden);
+        stale.ProblemDetails.Extensions["code"].Should().Be("reauthenticate");
+        none!.ProblemDetails.Extensions["code"].Should().Be("reauthenticate");
     }
 
     [Fact]

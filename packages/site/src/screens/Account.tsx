@@ -278,7 +278,7 @@ function usePasswordHint(password: string) {
 /** A sign-in page's frame: its card, and the note of what the journal keeps beside it. */
 function AuthPage({ children }: { children: ReactNode }) {
   return (
-    <main className={`${shared.container} ${a.authPage}`}>
+    <main id="contenu" className={`${shared.container} ${a.authPage}`}>
       {children}
       <Keeps />
     </main>
@@ -875,7 +875,7 @@ export function AccountPage({
   const hrefIn = useHrefOf();
   if (!account || !service)
     return (
-      <main className={shared.container}>
+      <main id="contenu" className={shared.container}>
         <header className={j.prefsHead}>
           <h1 className={shared.h1Page}>{t("page.title")}</h1>
         </header>
@@ -896,7 +896,7 @@ export function AccountPage({
       </main>
     );
   return (
-    <main className={shared.container}>
+    <main id="contenu" className={shared.container}>
       <header className={j.prefsHead}>
         <h1 className={shared.h1Page}>{t("page.title")}</h1>
       </header>

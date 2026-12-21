@@ -54,6 +54,7 @@ export { DRAWN_SIGNS, type DrawnSignName } from "./signs/facetSigns";
 // ---- What the screens share --------------------------------------------------------------------
 export { useMedia } from "./screens/useMedia";
 export { linkedWords, peekSheet, usePeekOf, type PeekOf, type PeekWarning } from "./screens/peeks";
+export { AllergyNote, useAllergyWarning, useOvenWords } from "./screens/prefs";
 
 // ---- The journal: what the reader keeps, and the labels it earns -------------------------------
 export * from "./journal";

@@ -8,6 +8,11 @@ import {
   encyclopediaIndexStructuredData,
   homeData,
   homeStructuredData,
+  journalPageData,
+  labelData,
+  labelEntries,
+  labelFacts,
+  labelStructures,
   exploreData,
   mapData,
   placeData,
@@ -24,6 +29,9 @@ import {
   type EncyclopediaIndexData,
   type ExploreData,
   type HomeData,
+  type JournalPageData,
+  type LabelEntry,
+  type LabelPageData,
   type MapData,
   type PlaceData,
   type Script,
@@ -42,6 +50,7 @@ import {
   type SlugTable,
 } from "@atlas-gourmand/site/paths";
 import { searchQuery } from "@atlas-gourmand/site/search";
+import type { LabelFacts } from "@atlas-gourmand/site";
 import { SITE_URL } from "./head";
 import { isPublished, PUBLISHED } from "./published";
 
@@ -77,6 +86,8 @@ export function publishedSlugs(): SlugTable {
     (list ?? []).map(({ id, slugs }) => ({ id, slugs: { ...slugs } }));
   return (published = {
     recipe,
+    // Every luggage label has its public page.
+    label: labelStructures.map(({ id, slugs }) => ({ id, slugs: { ...slugs } })),
     ingredients: sheets(CONTENT_SLUGS.ingredients),
     utensils: sheets(CONTENT_SLUGS.utensils),
     gestures: sheets(CONTENT_SLUGS.gestures),
@@ -337,4 +348,49 @@ export function placePage(pathname: string): PlacePageData | undefined {
   const data = placeData(id, lang, { published: isPublished });
   if (!data || data.recipes.length === 0) return undefined;
   return { id, data, jsonLd: placeStructuredData(data, addresses()), scripts: data.scripts };
+}
+
+/**
+ * The labels every page needs once hydrated — the header's dot for a label not seen yet, the toast
+ * for one earned during the visit: each label's words and cut in the page's language, and what
+ * their rules read of the published recipes. The root's loader hands them every page.
+ */
+export interface JournalLabels {
+  labels: LabelEntry[];
+  facts: LabelFacts;
+}
+
+export function journalLabels(lang: Lang): JournalLabels {
+  return { labels: labelEntries(lang), facts: labelFacts(isPublished) };
+}
+
+/** « Ton carnet » and « Tes étiquettes », as their loaders hand them: their slice and its scripts. */
+export interface JournalPagePayload {
+  data: JournalPageData;
+  /** The other scripts the published recipes' names write — a stamp's, a card's (#62) */
+  scripts: Script[];
+}
+
+/**
+ * The journal's pages in a language — prerendered as shells, filled once hydrated from the
+ * device: the published recipes a stamp or a favorite may name, the labels and their facts.
+ */
+export function journalPage(lang: Lang): JournalPagePayload {
+  const data = journalPageData(lang, { published: isPublished });
+  return { data, scripts: scriptsOf(data) };
+}
+
+/** A label's public page, as its loader hands it. */
+export interface LabelPagePayload {
+  id: string;
+  data: LabelPageData;
+  scripts: Script[];
+}
+
+/** The label at this slug, in a language — the same page for every reader. */
+export function labelPage(lang: Lang, slug: string | undefined): LabelPagePayload | undefined {
+  const found = labelStructures.find((l) => l.slugs[lang] === slug);
+  if (!found) return undefined;
+  const data = labelData(found.id, lang, { published: isPublished });
+  return { id: found.id, data, scripts: scriptsOf(data) };
 }

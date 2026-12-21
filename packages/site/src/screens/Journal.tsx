@@ -332,7 +332,8 @@ export function Profile({
   const name = account?.name;
 
   return (
-    <main className={shared.container}>
+    // `contenu`: where the skip link leads, should the page run no script.
+    <main id="contenu" className={shared.container}>
       {!account && signIn && (
         <div className={shared.accountBanner} data-kind="info" role="note">
           <Icon icon={IconCloud} size={20} />
@@ -627,7 +628,8 @@ export function Preferences({
   );
 
   return (
-    <main className={shared.container}>
+    // `contenu`: where the skip link leads, should the page run no script.
+    <main id="contenu" className={shared.container}>
       <header className={s.prefsHead}>
         <div>
           <h1 className={shared.h1Page}>{t("prefs.title")}</h1>
@@ -986,7 +988,8 @@ export function Labels({ data, states, origin, storeName }: LabelsProps) {
   const said = sel.earned && via(sel.earned.via);
 
   return (
-    <main className={shared.container}>
+    // `contenu`: where the skip link leads, should the page run no script.
+    <main id="contenu" className={shared.container}>
       <Breadcrumb
         className={shared.crumbs}
         items={[
@@ -1183,7 +1186,8 @@ export function LabelPage({ data, signUp = true }: LabelPageProps) {
   const hrefIn = useHrefOf();
   const { label, lang } = data;
   return (
-    <main className={`${shared.container} ${s.labelPublic}`}>
+    // `contenu`: where the skip link leads, should the page run no script.
+    <main id="contenu" className={`${shared.container} ${s.labelPublic}`}>
       <span className={shared.eyebrow}>
         {t("public.eyebrow", { family: t(`families.${label.family}`) })}
       </span>

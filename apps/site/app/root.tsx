@@ -27,7 +27,7 @@ import { RouterLink } from "./link";
 import { DISPLAY_SCRIPT } from "./display";
 import { BareFrame, Frame, Frameless } from "./frame";
 import { ErrorPage, titled, usePageHandle } from "./page";
-import { publishedSlugs } from "./content.server";
+import { journalLabels, publishedSlugs } from "./content.server";
 import { langOfRequest, wordsOf } from "./words.server";
 
 /**
@@ -55,11 +55,13 @@ export const links: Route.LinksFunction = () => [
  * Every page's words, in its language: the site's shared words and the design system's. Run at
  * build time only — the page carries them in its HTML, a client navigation fetches them with the
  * page's data, and the other language is never downloaded. With them, the published recipes'
- * slugs in every language, which every link to a recipe and the language menus are written with.
+ * slugs in every language, which every link to a recipe and the language menus are written with,
+ * and the luggage labels — their words and what their rules read —, which the header's dot and the
+ * toast compute against the device's journal once hydrated.
  */
 export function loader({ request }: Route.LoaderArgs) {
   const lang = langOfRequest(request);
-  return { lang, words: wordsOf(lang), slugs: publishedSlugs() };
+  return { lang, words: wordsOf(lang), slugs: publishedSlugs(), labels: journalLabels(lang) };
 }
 
 /**
