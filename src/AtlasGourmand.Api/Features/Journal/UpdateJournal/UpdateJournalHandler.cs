@@ -1,4 +1,3 @@
-using System.Text.Json;
 using AtlasGourmand.Domain.Auditing;
 using AtlasGourmand.Domain.Journal;
 using AtlasGourmand.Domain.Recipes;
@@ -90,9 +89,9 @@ internal sealed class UpdateJournalHandler(AtlasDbContext db, ICurrentActor acto
             ? Journal(operation, journal => journal.SetBasket(request.Basket, request.Checked), cancellationToken)
             : Refused();
 
-    public Task<Done?> SetLayoutAsync(string store, JsonElement layout, Guid operation, CancellationToken cancellationToken) =>
-        JournalRules.IsKey(store) && JournalRules.ValidLayout(layout)
-            ? Journal(operation, journal => journal.SetLayout(store, layout), cancellationToken)
+    public Task<Done?> SetLayoutAsync(string store, StoreLayout layout, Guid operation, CancellationToken cancellationToken) =>
+        JournalRules.ValidLayout(store, layout)
+            ? Journal(operation, journal => journal.SetLayout(layout), cancellationToken)
             : Refused();
 
     private static Task<Done?> Refused() => Task.FromResult<Done?>(null);

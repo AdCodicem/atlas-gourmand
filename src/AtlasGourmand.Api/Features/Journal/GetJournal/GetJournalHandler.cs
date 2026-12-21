@@ -1,4 +1,3 @@
-using System.Text.Json;
 using AtlasGourmand.Domain.Auditing;
 using AtlasGourmand.Domain.Journal;
 using AtlasGourmand.Infrastructure.Persistence;
@@ -27,7 +26,7 @@ public sealed record JournalResponse(
     IReadOnlyList<string> SeenLabels,
     IReadOnlyList<BasketLine> Basket,
     IReadOnlyList<string> Checked,
-    IReadOnlyDictionary<string, JsonElement> Layouts);
+    IReadOnlyDictionary<string, StoreLayout> Layouts);
 
 /// <summary>A stamp of the journal.</summary>
 /// <param name="RecipeId">The recipe cooked.</param>
