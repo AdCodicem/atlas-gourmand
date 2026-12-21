@@ -1,7 +1,9 @@
 import {
   cookCatalogs,
   encyclopediaCatalogs,
+  exploreCatalogs,
   homeCatalogs,
+  mapCatalogs,
   recipeCatalogs,
   searchCatalogs,
   siteCatalogs,
@@ -64,3 +66,9 @@ export const searchWords = (lang: Lang) => ({
   search: searchCatalogs[lang],
   encyclopedia: encyclopediaCatalogs[lang],
 });
+
+/** The map's own words, in a language. */
+export const mapWords = (lang: Lang) => ({ map: mapCatalogs[lang] });
+
+/** The explore page's and the places' own words, in a language. */
+export const exploreWords = (lang: Lang) => ({ explore: exploreCatalogs[lang] });

@@ -23,6 +23,8 @@
     "departments": "Its departments",
     "recipes": "Its recipes",
     "count_one": "{{count}} recipe",
-    "count_other": "{{count}} recipes"
+    "count_other": "{{count}} recipes",
+    "description_one": "{{place}} in the journal: {{count}} recipe — {{dishes}}.",
+    "description_other": "{{place}} in the journal: {{count}} recipes — {{dishes}}."
   }
 }

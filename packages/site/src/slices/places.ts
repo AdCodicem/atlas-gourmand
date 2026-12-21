@@ -1,4 +1,5 @@
 import {
+  grammarOf,
   WORLD_ZONES,
   type Lang,
   type Locale,
@@ -13,6 +14,7 @@ import { contentOf } from "../content/contentOf";
 import { countryZone, type DemoRecipe } from "../content/data";
 import { sketchProps } from "../content/dishSketches";
 import { stampPrint } from "../content/origins";
+import { interpolate } from "../content/searchTexts";
 import { DETAILED_COUNTRIES } from "../content/subdivisions";
 import { sliceCard, type SliceCard, type SliceOptions } from "./recipe";
 import { scriptsOf, type Script } from "./scripts";
@@ -183,6 +185,11 @@ export interface PlaceData {
   below?: { rung: "regions" | "departments"; places: PlaceBelow[] };
   /** Its published recipes */
   recipes: PlaceCard[];
+  /**
+   * One sentence that counts its recipes and names them — its page's description (« Nord dans le
+   * carnet : 1 recette — Flamiche au maroilles. »)
+   */
+  description: string;
   scripts: Script[];
 }
 
@@ -239,6 +246,8 @@ export function placeData(
     .sort((a, b) => a.name.localeCompare(b.name, content.lang));
   const rung: "regions" | "departments" | undefined =
     id === cc ? "regions" : under.length > 0 ? "departments" : undefined;
+  const words = catalogIn(exploreCatalogs, content.locale).place;
+  const count = inside.length;
   const data = {
     locale: content.locale,
     lang: content.lang,
@@ -249,6 +258,15 @@ export function placeData(
     explore: catalogIn(exploreCatalogs, content.locale).place.explore,
     ...(rung && held.length > 0 && { below: { rung, places: held } }),
     recipes: inside.map((r) => ({ ...sliceCard(r), ...sketchProps(r.id, content.locale) })),
+    // Whole sentences: the language's own, its count agreed, the dishes listed as it lists them.
+    description: interpolate(
+      grammarOf(content.locale).isPlural(count) ? words.description_other : words.description_one,
+      {
+        place: nameOf(id),
+        count: String(count),
+        dishes: grammarOf(content.locale).list(inside.map((r) => r.title)),
+      },
+    ),
   };
   return { ...data, scripts: scriptsOf(data) };
 }

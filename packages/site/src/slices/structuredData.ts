@@ -18,8 +18,9 @@ import { interpolate } from "../content/searchTexts";
 import type { Route } from "../paths";
 import type { EncyclopediaIndexData, SheetData } from "./encyclopedia";
 import type { HomeData } from "./home";
+import type { PlaceData } from "./places";
 import type { RecipeData } from "./recipe";
-import { indexTrail, recipeTrail, sheetTrail, type TrailStep } from "./trail";
+import { indexTrail, placeTrail, recipeTrail, sheetTrail, type TrailStep } from "./trail";
 import { catalogIn } from "./words";
 
 /*
@@ -160,4 +161,23 @@ export function encyclopediaIndexStructuredData(
     at.hrefOf({ screen: "encyclopedia", view: { tab: data.tab } }, data.lang),
   );
   return [trailJsonLd(indexTrail(data), url, at, data.lang)];
+}
+
+/**
+ * A place's structured data, in the page's language: the trail it shows — home, the explore page,
+ * its country, its region, itself — and its recipes, each at its own page, named after the place.
+ */
+export function placeStructuredData(data: PlaceData, at: SiteAddresses): JsonLd[] {
+  const url = at.absolute(at.hrefOf({ screen: "place", id: data.id }, data.lang));
+  const trail = trailJsonLd(placeTrail(data), url, at, data.lang);
+  if (data.recipes.length === 0) return [trail];
+  return [
+    trail,
+    itemListJsonLd(
+      data.recipes.map((r) => ({
+        url: at.absolute(at.hrefOf({ screen: "recipe", id: r.id }, data.lang)),
+      })),
+      data.name,
+    ),
+  ];
 }

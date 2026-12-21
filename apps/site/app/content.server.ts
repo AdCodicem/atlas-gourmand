@@ -8,6 +8,11 @@ import {
   encyclopediaIndexStructuredData,
   homeData,
   homeStructuredData,
+  exploreData,
+  mapData,
+  placeData,
+  placeIds,
+  placeStructuredData,
   recipeData,
   recipeStructuredData,
   scriptsOf,
@@ -16,7 +21,10 @@ import {
   sheetStructuredData,
   type CookData,
   type EncyclopediaIndexData,
+  type ExploreData,
   type HomeData,
+  type MapData,
+  type PlaceData,
   type Script,
   type RecipeData,
   type SearchData,
@@ -25,6 +33,7 @@ import {
 } from "@atlas-gourmand/site/content";
 import {
   hrefOf,
+  routeOf,
   type EncyclopediaTab,
   type Lang,
   type Slugged,
@@ -47,9 +56,10 @@ import { isPublished, PUBLISHED } from "./published";
 let published: SlugTable | undefined;
 
 /**
- * The site's slug table: the published recipes alone, in the list's order, and every sheet of the
- * encyclopedia — all published —, each with its slug in every language; nothing else of the
- * content, which has no page yet. Every page carries it (the root's loader), so a link, the
+ * The site's slug table: the published recipes alone, in the list's order, every sheet of the
+ * encyclopedia — all published —, and the places holding a published recipe, each under its parent
+ * (ADR 0016), each with its slug in every language; nothing else of the content, which has no page
+ * yet. Every page carries it (the root's loader), so a link, the
  * language menus and a page's alternates write a recipe's or a sheet's address in either language.
  * A listed recipe the content doesn't have fails the build.
  */
@@ -68,6 +78,11 @@ export function publishedSlugs(): SlugTable {
     ingredients: sheets(CONTENT_SLUGS.ingredients),
     utensils: sheets(CONTENT_SLUGS.utensils),
     gestures: sheets(CONTENT_SLUGS.gestures),
+    place: placeIds({ published: isPublished }).map((id): Slugged => {
+      const found = CONTENT_SLUGS.place?.find((p) => p.id === id);
+      if (!found) throw new Error(`The place « ${id} » has no slugs in the content.`);
+      return { id, slugs: { ...found.slugs }, ...(found.parent && { parent: found.parent }) };
+    }),
   });
 }
 
@@ -258,4 +273,61 @@ export interface SearchPageData {
 export function searchPage(lang: Lang): SearchPageData {
   const data = searchData(lang, { published: isPublished });
   return { data, scripts: data.scripts };
+}
+
+/** The map's page, as its loader hands it: the published recipes' places. */
+export interface MapPageData {
+  /** What the page shows, in its language: every published recipe's pin and row */
+  data: MapData;
+  /** The other scripts it writes — a dish's own name —, whose faces it links (#62) */
+  scripts: Script[];
+}
+
+/**
+ * The map's page in a language: the published recipes' places. Its outlines aren't carried — the
+ * map draws the world's from the file every page shares, once hydrated (ADR 0017).
+ */
+export function mapPage(lang: Lang): MapPageData {
+  const data = mapData(lang, { published: isPublished });
+  return { data, scripts: data.scripts };
+}
+
+/** The explore page, as its loader hands it: the passport and the detailed countries. */
+export interface ExplorePageData {
+  /** What the page shows: one badge per country holding a published recipe, its places' links */
+  data: ExploreData;
+  /** The other scripts its stamps write, whose faces it links (#62) */
+  scripts: Script[];
+}
+
+/** The explore page in a language: the passport of the published recipes, newest first. */
+export function explorePage(lang: Lang): ExplorePageData {
+  const data = exploreData(lang, { published: isPublished, newest: PUBLISHED });
+  return { data, scripts: data.scripts };
+}
+
+/** A place's page, as its loader hands it: the place, its slice, its structured data. */
+export interface PlacePageData {
+  /** Its ISO code: « FR », « FR-HDF », « FR-59 » */
+  id: string;
+  /** What the page shows, in its language — its rungs below and its recipes the published alone */
+  data: PlaceData;
+  /** Its trail's `BreadcrumbList`, and the `ItemList` of its recipes */
+  jsonLd: JsonLd[];
+  /** The other scripts it writes, whose faces it links (#62) */
+  scripts: Script[];
+}
+
+/**
+ * The place at an address under the explore page, in its language — none for a place the site
+ * doesn't serve (one holding no published recipe, or no place at all).
+ */
+export function placePage(pathname: string): PlacePageData | undefined {
+  const found = routeOf(pathname.replace(/\.data$/, ""), publishedSlugs());
+  if (found?.route.screen !== "place") return undefined;
+  const { lang } = found;
+  const { id } = found.route;
+  const data = placeData(id, lang, { published: isPublished });
+  if (!data || data.recipes.length === 0) return undefined;
+  return { id, data, jsonLd: placeStructuredData(data, addresses()), scripts: data.scripts };
 }
