@@ -59,6 +59,9 @@ builder.Services.AddIdentityCore<AtlasUser>(options =>
     .AddTokenProvider<ConfirmationTokenProvider>(ConfirmationTokenProvider.ProviderName)
     .AddPasswordValidator<CommonPasswordValidator>();
 builder.Services.Configure<DataProtectionTokenProviderOptions>(options => options.TokenLifespan = TimeSpan.FromHours(1));
+// PBKDF2-HMAC-SHA512 at OWASP's count (Password Storage Cheat Sheet: 210,000); a hash made with
+// fewer is redone at the next sign-in (SuccessRehashNeeded).
+builder.Services.Configure<PasswordHasherOptions>(options => options.IterationCount = 210_000);
 builder.Services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.FromMinutes(5));
 
 var authentication = builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme);
@@ -139,6 +142,13 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 });
 
 builder.Services.AddAtlasRateLimits(limits);
+
+// A year, its subdomains included: the API is HTTPS alone (ASVS V3.4.1).
+builder.Services.AddHsts(options =>
+{
+    options.MaxAge = TimeSpan.FromDays(365);
+    options.IncludeSubDomains = true;
+});
 
 // The emails (ADR 0021): Brevo where its key is configured, the outbox otherwise — never in production.
 if (!string.IsNullOrEmpty(builder.Configuration[$"{BrevoOptions.Section}:ApiKey"]))
