@@ -10,7 +10,8 @@ never cold-toned, never pure white or black, no emoji, no logo.
 **Words drawn in an image** (a sketch's notes, a gesture's cue) are content: French, the infinitive
 or a few words with no verb, never « tu » nor a first person (ADR 0014, ADR 0015) — copied from the
 sheet, which already speaks that way (« meurtrir, pas broyer », « le dur d'abord »). A plate's
-legend is its Latin name and its French name, nothing else.
+legend is its Latin name and its French name (a product's: its name and its place of origin),
+nothing else.
 
 The site does the framing itself: the recipe page draws the dish's sketch on its own paper, `Photo postcard` ages a
 print (sepia, deckled margin, foxing, printed caption), the encyclopedia tapes a sketch at its
@@ -51,24 +52,81 @@ recognizable view of it as a postcard would print it.
 
 > Never: a postcard's border, margin, stamp or printed caption (the site adds them), any legible modern sign or brand, cars and people in close-up, sepia or vintage filters, tilt, text.
 
-## `plate` — a botanical plate (2:3, JPEG 1600)
+## `plate` — an encyclopedia plate (2:3, JPEG 1600)
 
 Feeds an ingredient sheet's `drawing`: shown flat with its printed legend, the `CatalogCard` label
-under it. For a plant; for a fermented or animal product, the plate of its source (the anchovy for
-the nuoc-mâm) in the same manner.
+under it. One manner for the whole series — a 19th-century hand-colored copper engraving on cream
+laid paper, its legend and « Pl. N » printed — and one style block per **subject**, picked from what
+the sheet is about (its `nature` and its first section, CLAUDE.md « Encyclopedia »):
+
+- **a plant** — the sheet opens on « Botanique » (`nature: "plant"`), or on « Origine et
+  fabrication » for a product made of a plant that still shows in it (the sour cassava starch: the
+  manioc). The plant itself.
+- **an animal** — a product of an animal that the animal still tells (« Origine et fabrication »:
+  the nuoc-mâm and its anchovy, the padaek and its Mekong mud carp; a crustacean for a shrimp paste).
+  A zoological plate of the source.
+- **a product** — a product made by hand whose source says nothing of it: a cheese (the maroilles),
+  and by extension a charcuterie or a fermented paste when the plant or the animal would show
+  something else (« Origine et fabrication »: a cow tells nothing of a maroilles). An old
+  encyclopedia's plate of the product itself — whole, cut, its formats, maybe the tools that make it.
+
+When the sheet doesn't settle it (a fermented paste of several plants, a product whose source would
+read either way), ask the user before drawing.
+
+The anchor (`anchors/plate.jpg`, star anise) sets the style of all three: it shows a plant. **For an
+animal or a product, the prompt says the subject differs**, in the subject paragraph — whether or
+not an object reference is attached (the script's roles sentence only comes with one): « Image 1
+sets the series' style: match its manner, line, paper and palette, never its subject — it shows a
+plant, this plate shows a fish. » (Image 2 when a version is retouched with `--from`: the version
+comes first.)
+
+Common to the three: the exact legend text — copy it character for character, and say the
+quotation marks are not printed (Gemini prints them otherwise), nor a final period; check every
+numeral appears once. **The plate number** is the sheet's catalog number (`record.number`, « 036 »
+→ « Pl. 36 »): the script adds it, so no two plates share one and the plate agrees with its card —
+never the anchor's « Pl. 31 », which Gemini copies when nothing says otherwise.
+
+### A plant
 
 > A 19th-century botanical plate, hand-colored copper engraving in the manner of Köhler's Medizinal-Pflanzen and Descourtilz's Flore des Antilles: the whole plant drawn true to nature at the center — habit, leaves, flowers, the part that is eaten — with small numbered dissection details arranged around it (flower, fruit, seed, in section where it helps). Fine engraved hatching, delicate watercolor in soft natural hues, generous margins of cream laid paper with light foxing. The full sheet seen flat and evenly lit, like a museum scan. Printed in small serif type: the plate number Pl. N in the top right corner (no quotation marks around it), and centered at the bottom the Latin name with its authority in italics, then the French common name.
 
 Subject paragraph: the species and authority (`botany`), what the plant looks like and which part
-the recipes use (the sheet's « Botanique »), the numbers and details to show, and the exact legend
-text — copy it character for character, and say the quotation marks are not printed (Gemini prints
-them otherwise), nor a final period. Check every numeral appears once. **The plate number** is the
-sheet's catalog number (`record.number`, « 036 » → « Pl. 36 »): the script adds it, so no two plates
-share one and the plate agrees with its card — never the anchor's « Pl. 31 », which Gemini copies
-when nothing says otherwise. The object reference: photographs of the species, or an old plate of
-it.
+the recipes use (the sheet's « Botanique », or its « Origine et fabrication » for a product made of
+it), the numbers and details to show, and the legend: the Latin name with its authority, then the
+French name (« Manihot esculenta Crantz – Manioc »). The object reference: photographs of the
+species, or an old plate of it.
 
 > Never: a photograph, a modern illustration style, a table, hands, shadows or the edge of a book around the sheet, any text other than the legend and the plate number, misspelled Latin.
+
+### An animal
+
+> A 19th-century natural history plate of an animal, hand-colored copper engraving in the manner of Bloch's Ichthyologie and the illustrated edition of Cuvier's Le Règne animal: the animal drawn true to nature at the center, in profile, with small numbered details arranged around it. Fine engraved hatching, delicate watercolor in soft natural hues, generous margins of cream laid paper with light foxing. The full sheet seen flat and evenly lit, like a museum scan. Printed in small serif type: the plate number Pl. N in the top right corner (no quotation marks around it), and centered at the bottom the Latin name in italics, then the French common name. No plant anywhere on the sheet: no seaweed, no leaf, no flower.
+
+Subject paragraph: the anchor sentence (« it shows a plant, this plate shows a fish »), the species
+and what makes it recognizable (from the sheet's « Origine et fabrication »: the source it names),
+how its matter is rendered (a fish's silver in fine engraved lines and a pale gray wash, a shrimp's
+translucent shell), the numbered details (the head from below, a scale enlarged, a second view from
+above — two or three, never a dissection the sheet doesn't need), and the legend: the Latin name,
+with its authority when the sheet gives one, then the French name (« Henicorhynchus siamensis
+(Sauvage, 1881) — Carpe de vase du Mékong »). A fish may name Cuvier and Valenciennes' Histoire
+naturelle des poissons beside Bloch. The object reference: photographs of the animal in profile, or
+an old plate of it.
+
+> Never: a photograph, a modern illustration style, a plant, a table, hands, shadows or the edge of a book around the sheet, any text other than the legend and the plate number, misspelled Latin.
+
+### A product
+
+> An encyclopedia plate of a food product, hand-colored copper engraving in the manner of a 19th-century natural history plate, the product and its tools set out like the lower register of the plates of Diderot and d'Alembert's Encyclopédie on making the cheeses of Gruyère, Gérardmer and Auvergne, never their workshop scene: the product drawn true to nature at the center — whole, with a part cut from it laid beside to show its inside — and below it, smaller, its formats or the stages of its making, each with its numeral or its measure. Fine engraved hatching, delicate watercolor in soft natural hues, generous margins of cream laid paper with light foxing. The full sheet seen flat and evenly lit, like a museum scan. Printed in small serif type: the plate number Pl. N in the top right corner (no quotation marks around it), and centered at the bottom the product's name, then its place of origin. No plant and no animal anywhere on the sheet.
+
+Subject paragraph: the anchor sentence (« it shows a plant, this plate shows a cheese »), the
+product as the sheet's « Origine et fabrication » describes it (shape, rind, paste, color, what the
+cut shows), its formats (the maroilles' four squares with their sides) or the tools of its making
+when the sheet names them (a mold, a draining rack), each measure written as the sheet gives it, and
+the legend: the name, then its place of origin — its terroir, its protected designation's area —
+after a dash (« Maroilles — Thiérache »). No Latin name: a product is no species. The object
+reference: photographs of the product whole and cut, its formats side by side.
+
+> Never: a photograph, a modern illustration style, a plant, an animal, a person, a table, a plate or a cloth under the product, hands, shadows or the edge of a book around the sheet, any text other than the legend, the measures and the plate number, a misspelled name.
 
 ## `utensil` — a utensil's sketch (1:1, JPEG 1600)
 

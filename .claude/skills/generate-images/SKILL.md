@@ -1,6 +1,6 @@
 ---
 name: generate-images
-description: Generate Atlas Gourmand's images with Gemini — dish sketches (ink and wash), postcards of a place, botanical plates, utensil and gesture sketches, luggage labels — and wire the one the user keeps into the site. Use when the user asks for an image, a dish sketch, a postcard, a plate, a sketch or a label picture, after /add-recipe, /add-sheet or /add-label offers one, or to fill every missing image at once (« les images manquantes »).
+description: Generate Atlas Gourmand's images with Gemini — dish sketches (ink and wash), postcards of a place, encyclopedia plates (a plant, an animal source or a product), utensil and gesture sketches, luggage labels — and wire the one the user keeps into the site. Use when the user asks for an image, a dish sketch, a postcard, a plate, a sketch or a label picture, after /add-recipe, /add-sheet or /add-label offers one, or to fill every missing image at once (« les images manquantes »).
 user-invocable: true
 ---
 
@@ -100,7 +100,7 @@ A series is held together by its anchor: one validated image per kind, kept in
 of that kind. Before the first image of a kind, if its anchor is missing:
 
 1. Pick the most typical subject of the series (the phở bò for `dish`, Hoàn Kiếm for `postcard`,
-   star anise for `plate`, the krok for `utensil`, the scallion being sliced (`slice-thin`) for `gesture`,
+   star anise for `plate` — the style of its three subjects, plant, animal and product —, the krok for `utensil`, the scallion being sliced (`slice-thin`) for `gesture`,
    « Premier départ » for `label`).
 2. Generate it as `--kind anchor-<kind> --id <subject>` from the series' style block alone, no
    reference: four variants, the only time the bench draws more than one. Show the sheet; once the
@@ -130,8 +130,9 @@ can be found. Not for a `gesture` (the hand is the series' own, its tool has its
    real plate, a previous version), else **search the web** — any image, whatever its license: it
    is only shown to Gemini, never published nor committed, and Gemini redraws it in the series'
    style. What to look for:
-   - `plate` — the species as it grows, the part the recipes use visible (photographs: the habit, the
-     flower, the fruit; for an animal source, the animal in profile); an old plate of the species is
+   - `plate` — for a plant, the species as it grows, the part the recipes use visible (photographs:
+     the habit, the flower, the fruit); for an animal source, the animal in profile; for a product
+     (a cheese), the product whole and cut, its formats side by side; an old plate of the subject is
      a good reference too — even a public-domain one stays a reference: the plate is generated,
      with its sheet's number, so the series holds;
    - `utensil` — the utensil as it is made where the recipe comes from (the local model, its
