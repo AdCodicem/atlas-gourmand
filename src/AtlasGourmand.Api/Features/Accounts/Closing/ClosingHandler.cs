@@ -11,6 +11,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AtlasGourmand.Api.Features.Accounts.Closing;
 
+/// <summary>The current password, which deleting an account that has one asks for.</summary>
+public sealed record DeleteAccountRequest(string? Current);
+
 /// <summary>Everything the account keeps, to take away: « Ton compte › Tes données ».</summary>
 public sealed record AccountExport(AccountExportAccount Account, JournalResponse Journal);
 
@@ -18,7 +21,7 @@ public sealed record AccountExport(AccountExportAccount Account, JournalResponse
 public sealed record AccountExportAccount(string Name, string Email, string Language, DateTimeOffset Since, bool HasPassword, bool Google, bool HasPhoto);
 
 /// <summary>Unlinking Google, the export, and deleting the account for good.</summary>
-internal sealed class ClosingHandler(UserManager<AtlasUser> users, SignInManager<AtlasUser> signIn, AtlasDbContext db, SecurityLog log)
+internal sealed class ClosingHandler(UserManager<AtlasUser> users, SignInManager<AtlasUser> signIn, AtlasDbContext db, SecurityLog log, Reauthentication reauthentication)
 {
     public async Task<Results<Ok<AccountResponse>, ProblemHttpResult, UnauthorizedHttpResult>> UnlinkGoogleAsync(ClaimsPrincipal principal)
     {
@@ -63,11 +66,17 @@ internal sealed class ClosingHandler(UserManager<AtlasUser> users, SignInManager
     }
 
     /// <summary>The account and everything it keeps leave the database, at once and for good.</summary>
-    public async Task<Results<NoContent, UnauthorizedHttpResult>> DeleteAsync(ClaimsPrincipal principal, CancellationToken cancellationToken)
+    public async Task<Results<NoContent, ProblemHttpResult, UnauthorizedHttpResult>> DeleteAsync(DeleteAccountRequest? request, ClaimsPrincipal principal, CancellationToken cancellationToken)
     {
         if (await users.GetUserAsync(principal) is not { } user)
         {
             return TypedResults.Unauthorized();
+        }
+
+        // For good: deleting asks who is asking.
+        if (await reauthentication.CheckAsync(user, principal, request?.Current) is { } refused)
+        {
+            return refused;
         }
 
         // One transaction: a failure halfway leaves the account whole, never a journal without its

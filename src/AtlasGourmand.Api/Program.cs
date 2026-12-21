@@ -62,7 +62,16 @@ builder.Services.Configure<DataProtectionTokenProviderOptions>(options => option
 // PBKDF2-HMAC-SHA512 at OWASP's count (Password Storage Cheat Sheet: 210,000); a hash made with
 // fewer is redone at the next sign-in (SuccessRehashNeeded).
 builder.Services.Configure<PasswordHasherOptions>(options => options.IterationCount = 210_000);
-builder.Services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.FromMinutes(5));
+builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+{
+    options.ValidationInterval = TimeSpan.FromMinutes(5);
+    // A renewed cookie keeps the moment its session was opened (re-authentication).
+    options.OnRefreshingPrincipal = context =>
+    {
+        ReaderSession.KeepAuthTime(context);
+        return Task.CompletedTask;
+    };
+});
 
 var authentication = builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme);
 authentication.AddIdentityCookies();

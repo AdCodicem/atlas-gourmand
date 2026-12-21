@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Identity;
 namespace AtlasGourmand.Api.Features.Accounts.Email;
 
 /// <summary>A new address for the account.</summary>
-public sealed record ChangeEmailRequest(string? Email);
+public sealed record ChangeEmailRequest(string? Email, string? Current = null);
 
 /// <summary>The code a new address's link carried, the account and the address it names.</summary>
 public sealed record ConfirmEmailChangeRequest(string? User, string? Email, string? Code);
@@ -17,7 +17,7 @@ public sealed record ConfirmEmailChangeRequest(string? User, string? Email, stri
 /// meanwhile and is told once the change is made. An address another account holds gets the
 /// « someone tried » notice instead, and the answer is the same.
 /// </summary>
-internal sealed class ChangeEmailHandler(UserManager<AtlasUser> users, SignInManager<AtlasUser> signIn, AccountMail mail, SecurityLog log)
+internal sealed class ChangeEmailHandler(UserManager<AtlasUser> users, SignInManager<AtlasUser> signIn, AccountMail mail, SecurityLog log, Reauthentication reauthentication, TimeProvider clock)
 {
     public async Task<Results<Accepted, ProblemHttpResult, UnauthorizedHttpResult>> RequestAsync(
         ChangeEmailRequest request,
@@ -32,6 +32,12 @@ internal sealed class ChangeEmailHandler(UserManager<AtlasUser> users, SignInMan
         if (AccountRules.Email(request.Email) is not { } email)
         {
             return AccountProblems.Of(AccountProblems.EmailInvalid);
+        }
+
+        // The address is the way back into the account: changing it asks who is asking.
+        if (await reauthentication.CheckAsync(user, principal, request.Current) is { } refused)
+        {
+            return refused;
         }
 
         log.EmailChangeAsked(user.Id);
@@ -80,7 +86,7 @@ internal sealed class ChangeEmailHandler(UserManager<AtlasUser> users, SignInMan
         user.PendingEmail = null;
         await users.UpdateAsync(user);
         await mail.SendAddressChangedAsync(old, user.Language, cancellationToken);
-        await signIn.SignInAsync(user, isPersistent: true, authenticationMethod: "email");
+        await signIn.SignInReaderAsync(user, "email", clock);
         log.EmailChanged(user.Id);
         return TypedResults.Ok(await AccountResponse.OfAsync(user, users));
     }

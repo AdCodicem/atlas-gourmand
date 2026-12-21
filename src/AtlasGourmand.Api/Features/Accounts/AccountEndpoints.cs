@@ -10,6 +10,8 @@ using AtlasGourmand.Api.Features.Accounts.Sweep;
 using AtlasGourmand.Api.Security;
 using AtlasGourmand.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace AtlasGourmand.Api.Features.Accounts;
 
@@ -18,6 +20,7 @@ internal static class AccountEndpoints
 {
     public static IServiceCollection AddAccounts(this IServiceCollection services) => services
         .AddSingleton<SecurityLog>()
+        .AddScoped<Reauthentication>()
         .AddScoped<AccountMail>()
         .AddSingleton<AddressThrottle>()
         .AddScoped<SignUpHandler>()
@@ -81,15 +84,16 @@ internal static class AccountEndpoints
             .WithSummary("Removes the passport photo.");
         account.MapPost("/email", (ChangeEmailRequest request, ChangeEmailHandler handler, ClaimsPrincipal user, CancellationToken ct) => handler.RequestAsync(request, user, ct))
             .RequireRateLimiting(RateLimits.Mail)
-            .WithSummary("Asks for a new address, which a link sent to it confirms.");
+            .WithSummary("Asks for a new address, which a link sent to it confirms, once the reader re-authenticated.");
         account.MapPost("/password", (ChangePasswordRequest request, PasswordsHandler handler, ClaimsPrincipal user) => handler.ChangeAsync(request, user))
             .WithSummary("Changes the password, or chooses one, and ends the other sessions.");
         account.MapDelete("/logins/google", (ClosingHandler handler, ClaimsPrincipal user) => handler.UnlinkGoogleAsync(user))
             .WithSummary("Unlinks Google, never down to no way in.");
         account.MapGet("/export", (ClosingHandler handler, ClaimsPrincipal user, CancellationToken ct) => handler.ExportAsync(user, ct))
             .WithSummary("Everything the account keeps, as a JSON file.");
-        account.MapDelete("/", (ClosingHandler handler, ClaimsPrincipal user, CancellationToken ct) => handler.DeleteAsync(user, ct))
-            .WithSummary("Deletes the account and everything it keeps, for good.");
+        account.MapDelete("/", ([FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] DeleteAccountRequest? request, ClosingHandler handler, ClaimsPrincipal user, CancellationToken ct) =>
+                handler.DeleteAsync(request, user, ct))
+            .WithSummary("Deletes the account and everything it keeps, for good, once the reader re-authenticated.");
 
         return endpoints;
     }

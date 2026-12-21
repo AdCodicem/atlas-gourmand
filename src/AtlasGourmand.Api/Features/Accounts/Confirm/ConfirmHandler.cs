@@ -15,7 +15,7 @@ public sealed record ResendConfirmationRequest(string? Email, string? Language);
 /// Confirms an address from its link and signs the reader in: the link serves once, for a day —
 /// confirming renews the security stamp the link carries.
 /// </summary>
-internal sealed class ConfirmHandler(UserManager<AtlasUser> users, SignInManager<AtlasUser> signIn, AccountMail mail, SecurityLog log)
+internal sealed class ConfirmHandler(UserManager<AtlasUser> users, SignInManager<AtlasUser> signIn, AccountMail mail, SecurityLog log, TimeProvider clock)
 {
     public async Task<Results<Ok<AccountResponse>, ProblemHttpResult>> ConfirmAsync(ConfirmRequest request)
     {
@@ -33,7 +33,7 @@ internal sealed class ConfirmHandler(UserManager<AtlasUser> users, SignInManager
         }
 
         await users.UpdateSecurityStampAsync(user);
-        await signIn.SignInAsync(user, isPersistent: true, authenticationMethod: "email");
+        await signIn.SignInReaderAsync(user, "email", clock);
         log.SignedIn(user.Id, "confirmation");
         return TypedResults.Ok(await AccountResponse.OfAsync(user, users));
     }

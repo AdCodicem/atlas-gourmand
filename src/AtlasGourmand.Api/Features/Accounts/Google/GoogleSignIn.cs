@@ -90,7 +90,7 @@ internal sealed partial class GoogleSignIn(
             return TypedResults.Redirect(SignInPage(back, "google"));
         }
 
-        await signIn.SignInAsync(user, isPersistent: true, authenticationMethod: Scheme);
+        await signIn.SignInReaderAsync(user, Scheme, clock);
         log.SignedIn(user.Id, Scheme);
         return TypedResults.Redirect(Site(back));
     }

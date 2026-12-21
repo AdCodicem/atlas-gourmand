@@ -61,7 +61,7 @@ internal sealed class PasswordsHandler(
         await users.UpdateAsync(user);
         await users.ResetAccessFailedCountAsync(user);
         await users.SetLockoutEndDateAsync(user, null);
-        await signIn.SignInAsync(user, isPersistent: true, authenticationMethod: "pwd");
+        await signIn.SignInReaderAsync(user, "pwd", clock);
         log.PasswordReset(user.Id);
         return TypedResults.Ok(await AccountResponse.OfAsync(user, users));
     }
@@ -85,7 +85,8 @@ internal sealed class PasswordsHandler(
         await users.UpdateAsync(user);
         // The stamp changed with the password: the other sessions end, this one is issued anew.
         await users.UpdateSecurityStampAsync(user);
-        await signIn.RefreshSignInAsync(user);
+        // The password was just given (or chosen): a new session, dated now.
+        await signIn.SignInReaderAsync(user, "pwd", clock);
         log.PasswordChanged(user.Id);
         return TypedResults.Ok(await AccountResponse.OfAsync(user, users));
     }

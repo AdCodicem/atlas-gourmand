@@ -18,7 +18,8 @@ internal sealed class SignInHandler(
     UserManager<AtlasUser> users,
     SignInManager<AtlasUser> signIn,
     AccountMail mail,
-    SecurityLog log)
+    SecurityLog log,
+    TimeProvider clock)
 {
     public async Task<Results<Ok<AccountResponse>, ProblemHttpResult>> HandleAsync(SignInRequest request, CancellationToken cancellationToken)
     {
@@ -34,7 +35,7 @@ internal sealed class SignInHandler(
 
         if (await users.IsLockedOutAsync(user))
         {
-            return Locked(user);
+            return AccountProblems.LockedOut(user);
         }
 
         if (!await users.CheckPasswordAsync(user, request.Password ?? ""))
@@ -44,7 +45,7 @@ internal sealed class SignInHandler(
             if (await users.IsLockedOutAsync(user))
             {
                 log.LockedOut(user.Id);
-                return Locked(user);
+                return AccountProblems.LockedOut(user);
             }
 
             return AccountProblems.Of(AccountProblems.Credentials, StatusCodes.Status401Unauthorized);
@@ -57,17 +58,8 @@ internal sealed class SignInHandler(
         }
 
         await users.ResetAccessFailedCountAsync(user);
-        await signIn.SignInAsync(user, isPersistent: true, authenticationMethod: "pwd");
+        await signIn.SignInReaderAsync(user, "pwd", clock);
         log.SignedIn(user.Id, "pwd");
         return TypedResults.Ok(await AccountResponse.OfAsync(user, users));
-    }
-
-    private static ProblemHttpResult Locked(AtlasUser user)
-    {
-        // Identity sets and reads the lockout on the system clock, so the minutes are counted on it.
-        var now = TimeProvider.System.GetUtcNow();
-        var left = (user.LockoutEnd ?? now) - now;
-        var minutes = Math.Max(1, (int)Math.Ceiling(left.TotalMinutes));
-        return AccountProblems.Of(AccountProblems.Locked, StatusCodes.Status401Unauthorized, new Dictionary<string, object?> { ["minutes"] = minutes });
     }
 }
