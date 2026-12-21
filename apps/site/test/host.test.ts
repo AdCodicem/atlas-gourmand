@@ -180,10 +180,10 @@ describe(`the host at ${ORIGIN}`, () => {
         /\/assets\/(?:world-map|subdivisions)-[\w-]+\.json/g,
       ) ?? [])
         named.add(file);
-    expect([...named].map((f) => f.replace(/-[\w-]+\.json$/, "")).sort()).toEqual([
-      "/assets/subdivisions",
-      "/assets/world-map",
-    ]);
+    // The file's name before its hash (which may hold a hyphen too).
+    expect(
+      [...named].map((f) => /^\/assets\/(world-map|subdivisions)-/.exec(f)?.[1]).sort(),
+    ).toEqual(["subdivisions", "world-map"]);
     for (const file of named) {
       const response = await get(file);
       expect(response.status, file).toBe(200);
