@@ -1,20 +1,19 @@
 name: ci
 
-# Every job runs on every pull request, and again when release.yml calls this
-# workflow before a release. Not on a push to main: a merge is the squash of a
-# pull request that ran them; nor before a deployment, which deploys a release
-# that ran them (ADR 0012). `gate` fails unless every other job
-# succeeded: it is the one check of this workflow a merge needs (plus `lint`
-# and `pr-title`), so adding a job never means changing what a merge waits for.
+# Every job runs on every pull request and every push to main, and again when
+# release.yml calls this workflow before a release; not before a deployment,
+# which deploys a release that ran them (ADR 0012). `gate` fails unless every
+# other job succeeded: it is the one check of this workflow the rulesets
+# require (with `workflows`, `pre-commit`, `pr-title` and `CodeQL`), so adding
+# a job never means changing what a merge waits for. No `paths` filter: a
+# skipped job that should have run is a silent hole.
 #
-# Actions minutes are counted on this private repository, and every job is
-# billed by the started minute (ADR 0003 of AdCodicem/infra): checks that share
-# a toolchain share a job, each step running even when the one before it
-# failed, and the light jobs run on `ubuntu-slim` (one vCPU, a third of the
-# price, 15 minutes at most). The Storybook browser suite (`pnpm test:stories`)
-# is not here either: it runs locally before a component or screen change.
+# The repository is public: its Actions minutes cost nothing (ADR 0017), so the
+# browser suites run here too, each in a job of its own.
 on:
   pull_request:
+    branches: [main]
+  push:
     branches: [main]
   workflow_dispatch:
   workflow_call:
@@ -101,6 +100,59 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: pnpm run test:build
 
+  # Every story rendered in headless Chromium and checked by axe, in both
+  # displays, then rendered to static HTML and hydrated once per locale
+  # (`pnpm test:stories`, apps/storybook).
+  stories:
+    name: stories
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      # The Chromium of the Playwright version the lockfile holds, with the
+      # system libraries it needs.
+      - name: Install Chromium
+        run: pnpm --filter atlas-gourmand-storybook exec playwright install --with-deps chromium
+      - name: Test the stories
+        run: pnpm run test:stories
+
+  # The built site served as the host serves it and driven in Chromium: every
+  # page hydrates without an error, no content security policy violation, axe
+  # in both displays, the keyboard routes, the cooking mode (`pnpm test:site`,
+  # which builds the site first).
+  site:
+    name: site
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Install Chromium
+        run: pnpm --filter atlas-gourmand-site exec playwright install --with-deps chromium
+      - name: Test the site
+        run: pnpm run test:site
+
   # Integration tests start PostgreSQL with Testcontainers: Docker, so
   # ubuntu-latest.
   dotnet:
@@ -149,37 +201,6 @@ jobs:
           dotnet test --configuration Release --no-build
           --results-directory TestResults
           --coverage --coverage-output-format cobertura
-
-  # Private repository without GitHub Code Security: Semgrep Community Edition
-  # instead of CodeQL, whose license forbids running it on this code.
-  semgrep:
-    name: semgrep
-    runs-on: ubuntu-slim
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    env:
-      # renovate: datasource=pypi depName=semgrep
-      SEMGREP_VERSION: 1.189.0
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0 # --baseline-commit needs the base commit
-          persist-credentials: false
-
-      # Fails on findings of ERROR or WARNING severity (ERROR alone keeps almost
-      # no rule); on a pull request, only on the findings it adds. The rules come from the Semgrep Registry at run time:
-      # their license allows running them on your own code, never copying
-      # them into the repository.
-      - name: Scan
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          args=(--config p/default --severity ERROR --severity WARNING --error --metrics off --disable-version-check)
-          if [ -n "$BASE_SHA" ]; then
-            args+=(--baseline-commit "$BASE_SHA")
-          fi
-          pipx run --spec "semgrep==${SEMGREP_VERSION}" semgrep scan "${args[@]}"
 
   # Lint, build and format, then what-if. Only a pull request from a branch of
   # this repository gets an OIDC token (the plan identity trusts `pull_request`
@@ -256,10 +277,30 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+  # A pull request that adds a dependency with a known vulnerability (moderate
+  # and up), a malware advisory or a license outside the allow list of
+  # .github/dependency-review-config.yml fails. On a push there is nothing to
+  # compare: the job succeeds, so the gate passes.
+  dependency-review:
+    name: dependency review
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'pull_request'
+        with:
+          persist-credentials: false # the action reads the config file locally
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        if: github.event_name == 'pull_request'
+        with:
+          config-file: ./.github/dependency-review-config.yml
+
   gate:
     name: gate
     if: always()
-    needs: [node, dotnet, semgrep, bicep]
+    needs: [node, stories, site, dotnet, bicep, dependency-review]
     runs-on: ubuntu-slim
     timeout-minutes: 5
     permissions: {}
