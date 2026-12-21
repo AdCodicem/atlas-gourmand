@@ -35,21 +35,32 @@ platform's outputs: `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_CLIENT_ID
 Each step waits for the one before; until the first, the stack holds the site
 alone, and every deployment works as before.
 
-1. **The platform's identities** (`AdCodicem/infra`, its own pull request,
-   applied by the maintainer): `id-atlas-gourmand-api` and
-   `id-atlas-gourmand-migrations`, outside `rg-atlas-gourmand`; the deploy
-   identity's Managed Identity Operator on both (to assign them, nothing more)
-   and what its diagnostic setting needs on the Log Analytics workspace; the
-   action group. Set the four `AZURE_*_ID` variables from its outputs (resource
-   ids), and `GOOGLE_CLIENT_ID`.
+1. **The platform's identities** (`AdCodicem/infra#12`, applied by the
+   maintainer): `id-atlas-gourmand-api` and `id-atlas-gourmand-migrations` in
+   `rg-platform`; the deploy identity's Managed Identity Operator on both (to
+   assign them, nothing more) and its custom role on the Log Analytics
+   workspace (read and `sharedKeys`), which the environment's diagnostic
+   setting needs; the action group. Set the variables from the platform
+   stack's outputs (`az stack sub show --name platform --query outputs`):
+   `AZURE_API_IDENTITY_ID` and `AZURE_MIGRATIONS_IDENTITY_ID` from
+   `workloadIdentities[].resourceId`, `AZURE_LOG_ANALYTICS_WORKSPACE_ID` from
+   `logAnalyticsWorkspaceId`, `AZURE_ACTION_GROUP_ID` from `actionGroupId`;
+   and `GOOGLE_CLIENT_ID`. The identities' client ids are read from their
+   resources by the template (the app's `AZURE_CLIENT_ID`, the database
+   administrator's and the API's user's SIDs: a service principal is named by
+   its client id in Azure SQL, never its object id).
 2. **Deploy** (a release since M06 slice 4, whose tag carries the images): the stack creates the environment, the migrations'
    job, the database server and its free database, the vault
    `kv-atlas-gourmand` and its key `data-protection`, the logs' link, the alert
    and `asuid.api`. The container app waits: its secrets aren't in the vault
    yet.
-3. **The platform's role assignments** on the vault (the output `apiVaultId`):
-   the API's identity Key Vault Secrets User and Key Vault Crypto User there.
-4. **The secrets**, set by the maintainer, never in Bicep nor in GitHub:
+3. **The platform's role assignments** on the vault: a one-line pull request
+   in `AdCodicem/infra` sets `keyVaultName: 'kv-atlas-gourmand'` in the site's
+   entry, which grants the API's identity Key Vault Secrets User and Key Vault
+   Crypto User on that vault alone (the output `apiVaultId` is its id). It can
+   only follow the deployment that created the vault.
+4. **The secrets**, set by the maintainer, never in Bicep nor in GitHub (the
+   vault is RBAC: the maintainer needs Key Vault Secrets Officer on it first):
 
    ```bash
    az keyvault secret set --vault-name kv-atlas-gourmand --name brevo-api-key --value '<Brevo key>'
