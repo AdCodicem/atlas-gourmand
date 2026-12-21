@@ -14,7 +14,16 @@
     "advancedSearch": "Recherche avancée"
   },
   "search": {
-    "open": "Rechercher"
+    "open": "Rechercher",
+    "label": "Rechercher une recette",
+    "placeholder": "Un plat, un pays, un ingrédient…",
+    "close": "Fermer la recherche",
+    "suggest": {
+      "ingredient": "Ingrédient",
+      "recipe": "Recette",
+      "without": "sans",
+      "withoutLabel": "sans {{label}}"
+    }
   },
   "display": {
     "label": "Affichage accessible",

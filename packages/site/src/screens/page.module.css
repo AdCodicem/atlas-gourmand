@@ -116,3 +116,26 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* ===== A page's head: its title and its lead ===== */
+.pageHead {
+  padding-block: 32px 20px;
+  max-width: 60ch;
+}
+@media (min-width: 768px) {
+  .pageHead {
+    padding-block: 48px 24px;
+  }
+}
+.h1Page {
+  font: 600 clamp(28px, 4.4vw, 38px) var(--font-display);
+}
+.lead {
+  font: 16px/1.6 var(--font-body);
+  color: var(--text-secondary);
+  margin: 10px 0 0;
+}
+.handLg {
+  font: 19px var(--font-hand);
+  color: var(--text-muted);
+}

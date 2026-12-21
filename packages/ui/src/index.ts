@@ -288,6 +288,7 @@ export {
 export { SortMenu, type SortMenuProps, type SortOption } from "./components/explore/SortMenu";
 export {
   SearchSuggestions,
+  SUGGESTION_LINES,
   summarizeSuggestions,
   type SearchSuggestionsProps,
   type Suggestion,

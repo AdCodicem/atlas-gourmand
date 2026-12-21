@@ -9,51 +9,9 @@
    Components, for their part, react to their container (container queries in
    packages/ui): this stylesheet only lays out the columns.
    =========================================================================== */
-
 /* The cooking mode's wrapper: only there to scope the focus, it draws nothing. */
 .appRoot {
   display: contents;
-}
-
-/* Links drawn as rows: no underline, and the box a button had. */
-.familyFoldRow {
-  text-decoration: none;
-  box-sizing: border-box;
-}
-
-/* The header's search field (`HeaderSearch`), laid by the frame over the links or at the head of
-   the burger menu. */
-.headerSearchField {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  width: 100%;
-  max-width: 560px;
-}
-.headerSearchClose {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--hit-target);
-  height: var(--hit-target);
-  border: none;
-  background: transparent;
-  border-radius: var(--radius-md);
-  color: var(--text-body);
-  cursor: pointer;
-}
-.headerSuggest {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  right: 0;
-  z-index: 25;
-}
-.headerSearchClose:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring);
-  outline-offset: 2px;
 }
 
 /* ===== Shared heading blocks ====================================== */
@@ -132,405 +90,6 @@
   .badgeRow {
     flex: 0 1 552px;
   }
-}
-
-/* ===== Explore ==================================================== */
-.chipRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 24px;
-}
-.passport {
-  padding: clamp(20px, 3vw, 36px) clamp(14px, 2.5vw, 28px);
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-  background: var(--surface-card);
-  background-image: var(--texture-paper);
-}
-.badgeGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px 8px;
-  justify-items: center;
-}
-@media (min-width: 480px) {
-  .badgeGrid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-@media (min-width: 768px) {
-  .badgeGrid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 28px 12px;
-  }
-}
-.nextStop {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 16px;
-  margin-top: 24px;
-}
-
-/* ===== Search ===================================================== */
-.searchHead {
-  padding-block: 32px 18px;
-}
-@media (min-width: 768px) {
-  .searchHead {
-    padding-block: 44px 20px;
-  }
-}
-.h1Search {
-  font: 600 clamp(26px, 3.8vw, 34px) var(--font-display);
-  margin-bottom: 18px;
-}
-/* The field, and what the words typed could mean laid right under it. */
-.searchField {
-  position: relative;
-  max-width: 560px;
-}
-.searchField input {
-  height: 48px;
-}
-.suggestPop {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  right: 0;
-  z-index: 6;
-}
-
-/* Column of facets beside the results from 1024; below, a drawer opened from the toolbar. */
-.searchBody {
-  display: block;
-}
-@media (min-width: 1024px) {
-  .searchBody {
-    display: flex;
-    align-items: flex-start;
-    gap: 40px;
-  }
-}
-.searchAside {
-  flex: none;
-  width: 296px;
-}
-/* The row keeps its height whether « Tout effacer » is there or not: baseline-aligned, the link
-   would make it taller as it appears, and the whole page would shift by as much. */
-.asideHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  min-height: 32px;
-  margin-bottom: 8px;
-}
-.asideTitle {
-  font: 600 22px/1.2 var(--font-display);
-}
-.searchResults {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-.textLink {
-  padding: 4px 2px;
-  border: 0;
-  background: none;
-  font: var(--weight-medium) 13.5px var(--font-body);
-  color: var(--text-secondary);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-.textLink:focus-visible,
-.filterButton:focus-visible,
-.drawerClose:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-/* On a phone the toolbar is one steady bar held under the header as the results scroll: the
-   filters button and the sort, two equal halves of the same height — nothing drifts or wraps. */
-.searchToolbar {
-  position: sticky;
-  top: 0;
-  z-index: 3;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin: 0 calc(-1 * var(--container-pad)) 12px;
-  padding: 8px var(--container-pad);
-  background: var(--surface-page);
-  border-bottom: 1px solid var(--border-soft);
-}
-@media (min-width: 1024px) {
-  .searchToolbar {
-    position: static;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px 16px;
-    margin: 0 0 12px;
-    padding: 0;
-    border: 0;
-    background: none;
-  }
-}
-.sortRight {
-  margin-left: auto;
-}
-.filterButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  height: var(--hit-target);
-  padding: 0 14px;
-  border: 1.5px solid var(--border-ink);
-  border-radius: var(--radius-md);
-  background: var(--surface-card);
-  font: var(--weight-semibold) 14.5px var(--font-body);
-  color: var(--text-body);
-  cursor: pointer;
-}
-.searchCount {
-  margin: 0;
-  font: 13.5px var(--font-body);
-  color: var(--text-secondary);
-  white-space: nowrap;
-}
-.countAlone {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 12px;
-}
-/* « Regrouper les déclinaisons »: a reading preference, under the toolbar, out of the way. */
-.searchGroup {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 12px;
-  font: var(--text-body-sm) var(--font-body);
-}
-
-/* ===== A family in the results: its card, its sisters folded beneath ===== */
-.familyResult {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.familyFold {
-  margin-top: -6px;
-  padding-top: 6px;
-  border: 1px solid var(--border-soft);
-  border-top: 0;
-  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-  background: var(--surface-card);
-}
-.familyFoldToggle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: var(--hit-target);
-  padding: 0 16px;
-  border: 0;
-  background: none;
-  font: 500 var(--text-body-sm) var(--font-body);
-  color: var(--text-secondary);
-  text-align: left;
-  cursor: pointer;
-}
-.familyFoldToggle span {
-  flex: 1 1 auto;
-}
-.familyFoldToggle:focus-visible,
-.familyFoldRow:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring);
-  outline-offset: -2px;
-}
-.familyFoldChevron {
-  flex: none;
-  transition: transform var(--duration-base) var(--ease-out);
-}
-.familyFoldChevron[data-open] {
-  transform: rotate(180deg);
-}
-@media (prefers-reduced-motion: reduce) {
-  .familyFoldChevron {
-    transition: none;
-  }
-}
-.familyFoldList {
-  list-style: none;
-  margin: 0;
-  padding: 0 0 8px;
-}
-.familyFoldRow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 6px 16px;
-  border: 0;
-  background: none;
-  color: var(--text-body);
-  text-align: left;
-  cursor: pointer;
-}
-.familyFoldRow:hover .familyFoldName {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.familyFoldThumb {
-  flex: none;
-  display: block;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-sm);
-  background: repeating-linear-gradient(45deg, var(--paper-2) 0 5px, var(--paper-1) 5px 10px);
-  object-fit: cover;
-}
-.familyFoldName {
-  font: 600 15.5px/1.3 var(--font-display);
-}
-.activeFilters {
-  margin-bottom: 20px;
-}
-
-/* Nothing passes: a filter less, and the road opens again. */
-.zero {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-  margin-bottom: 24px;
-  padding: 28px;
-  border: var(--border-dashed);
-  border-radius: var(--radius-lg);
-  background: var(--surface-card);
-}
-.zeroLead {
-  font: 24px/1.25 var(--font-hand);
-  color: var(--text-body);
-}
-.zeroText {
-  font: 15px var(--font-body);
-  color: var(--text-secondary);
-}
-.zeroActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-/* A card's meta line, written by the search: times, cost, heat, ease. */
-.cardMeta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  font: 12.5px var(--font-body);
-  color: var(--text-secondary);
-}
-.metaItem {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.metaMuted {
-  color: var(--text-muted);
-}
-.metaSigns {
-  display: inline-flex;
-  gap: 1px;
-}
-.metaHot {
-  color: var(--accent);
-}
-.metaHot svg + svg,
-.flames svg + svg {
-  margin-left: -3px;
-}
-.metaEasy {
-  color: var(--positive);
-}
-.flames {
-  display: inline-flex;
-}
-.sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* The phone's filters: a full-screen sheet of page paper — paper is opaque, no scrim. */
-.filterDrawer {
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: var(--surface-page);
-  color: var(--text-body);
-}
-.filterDrawer[open] {
-  display: flex;
-  flex-direction: column;
-}
-.filterDrawer::backdrop {
-  background: none;
-}
-.drawerHead {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 60px;
-  padding: 0 8px 0 16px;
-  border-bottom: 1px solid var(--border-soft);
-}
-.drawerTitle {
-  font: 600 22px var(--font-display);
-}
-.drawerCount {
-  font: 13.5px var(--font-body);
-  color: var(--text-muted);
-}
-.drawerClose {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--hit-target);
-  height: var(--hit-target);
-  margin-left: auto;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-md);
-  background: none;
-  color: var(--text-body);
-  cursor: pointer;
-}
-.drawerBody {
-  flex: 1 1 auto;
-  overflow-y: auto;
-  overflow-anchor: none;
-  padding: 0 16px;
-}
-.drawerFoot {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  border-top: 1px solid var(--border-soft);
 }
 
 /* ===== The diet note, at the head of the ingredients ===== */
@@ -712,84 +271,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-
-/* ===== Map screen ================================================= */
-.mapCatch {
-  padding-block: 32px;
-}
-/* The catch, under the map: the recipes of the level you are at. A first
-   click points out the matching pin, the second opens the recipe. */
-.mapList {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-@media (min-width: 480px) {
-  .mapList {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (min-width: 1024px) {
-  .mapList {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-.mapRow {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  width: 100%;
-  padding: 10px 14px;
-  text-align: left;
-  background: var(--surface-card);
-  border: 1px solid var(--border-soft);
-  border-left: 3px solid var(--border-soft);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition:
-    border-color var(--duration-fast) var(--ease-out),
-    box-shadow var(--duration-fast) var(--ease-out);
-}
-.mapRow:hover {
-  border-left-color: var(--accent);
-  box-shadow: var(--shadow-card);
-}
-.mapRow[data-on] {
-  border-left-color: var(--accent);
-  box-shadow: var(--shadow-card);
-}
-.mapRowName {
-  font: 600 var(--text-body-md) var(--font-body);
-  color: var(--text-body);
-}
-/* The dish's own name, after the reader's: its script upright, the romanization in italics. */
-.mapRowNative {
-  margin-left: 8px;
-  font-weight: 400;
-  color: var(--text-secondary);
-}
-.mapRowWhere {
-  font: var(--text-body-sm) / 1.4 var(--font-body);
-  color: var(--text-muted);
-}
-
 /* Home map block: the map is read-only there, the slightest gesture leads to
    the Map screen. */
-.homeMap {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.homeMapFoot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 16px;
-}
-
 /* ===== Conversions screen ========================================= */
 /* The converter, and the journal's tip beside it once there is room. */
 .convertLayout {
@@ -871,12 +354,6 @@
   font: italic var(--text-body-sm) / 1.45 var(--font-display);
   color: var(--text-muted);
 }
-
-/* ===== Encyclopedia: what the mockup alone draws on a sheet ========== */
-.searchEncyclopedia {
-  margin-bottom: 40px;
-}
-
 /* The add-to-list form, under « Où le trouver ». */
 .addForm {
   display: grid;
@@ -962,7 +439,6 @@
   max-width: 60ch;
   color: var(--text-secondary);
 }
-
 /* The visitor's stores: one chip each, the one shopped in inked. */
 .storePick {
   display: flex;
@@ -1025,7 +501,6 @@
   text-transform: uppercase;
   color: var(--text-muted);
 }
-
 /* The journal's icon, beside the basket at every width. */
 .journalMenuWrap {
   position: relative;
@@ -1184,7 +659,6 @@
   font: italic 15px/1.45 var(--font-display);
   color: var(--text-secondary);
 }
-
 /* Links dressed as buttons: a page never goes somewhere through a <button>. */
 .linkButton,
 .linkButtonGhost,
@@ -1251,7 +725,6 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
-
 /* The banners under the header, and inside the pages. */
 .accountBanners {
   display: grid;
@@ -1323,7 +796,6 @@
 .bannerClose:hover {
   background: var(--surface-inset);
 }
-
 /* The journal's head: the passport photo stapled to the page, the title, the day it began. */
 .journalHead {
   display: flex;
@@ -1398,7 +870,6 @@
   font-size: 0.6em;
   color: var(--text-muted);
 }
-
 /* Carnet · Préférences · Compte */
 .journalTabs {
   display: flex;
@@ -1464,7 +935,6 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-
 /* A label and its handwritten date, as the journal shows them. */
 .labelShelf {
   display: flex;
@@ -1502,7 +972,6 @@
   font: 20px/1.2 var(--font-hand);
   color: var(--ink-700);
 }
-
 /* « Tes étiquettes »: the trunk, and the label up close beside it. */
 .labelsHead {
   display: flex;
@@ -1662,7 +1131,6 @@
 .labelToastTitle {
   font: 600 17px var(--font-display);
 }
-
 /* « Tes préférences » and « Ton compte »: a section is its title and why, then its settings. */
 .prefsHead {
   display: flex;
@@ -2018,7 +1486,6 @@
     max-width: 760px;
   }
 }
-
 /* The sign-in pages: the form, and the note pasted beside it. */
 .authPage {
   display: grid;
@@ -2185,7 +1652,6 @@
   font-size: var(--text-body-sm);
   color: var(--text-muted);
 }
-
 /* « Ton compte » */
 .accountPitch {
   display: grid;
@@ -2319,24 +1785,8 @@
   color: var(--text-secondary);
   cursor: pointer;
 }
-
 /* An encyclopedia sheet that holds one of the reader's allergens. */
 .sheetAllergy {
   max-width: 760px;
   margin: 0 0 24px;
-}
-
-/* An explore page's places one rung below: names that lead to their page, and their count. */
-.placeList {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-5);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.placeCount {
-  color: var(--text-muted);
-  font-size: var(--text-body-sm);
 }

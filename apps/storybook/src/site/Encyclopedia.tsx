@@ -24,24 +24,23 @@ import { Icon } from "../icons";
 import { useGrammar, useLang, useLocale } from "../i18n";
 import { useContent } from "./content";
 import { useAllergyWarning, useOvenWords } from "./peeks";
-import { buyAnchor, type EncyclopediaView } from "./routes";
+import { buyAnchor, hrefOf, type EncyclopediaView } from "./routes";
+import { searchQuery } from "@atlas-gourmand/site/search";
 import { ADDRESSES, StructuredData } from "./seo";
 import s from "./site.module.css";
 
 /*
  * « L'encyclopédie » is `@atlas-gourmand/site`'s screens, which the real site draws too: each
  * reads its slice, built here from the content the mockup bundles. What the site doesn't have
- * yet — the partners' address book, the add-to-list form, the search for every recipe that calls
- * for a thing, the reader's allergy warning — the mockup hands them through their props and slots.
+ * yet — the partners' address book, the add-to-list form, the link to the search for a thing's
+ * name, the reader's allergy warning — the mockup hands them through their props and slots.
  */
 
 export function Encyclopedia({
   view,
-  openSearch,
   onAddToBasket,
 }: {
   view: EncyclopediaView;
-  openSearch: (query: string) => void;
   onAddToBasket: (items: Ingredient[], servings: number, baseServings: number) => void;
 }) {
   const locale = useLocale();
@@ -86,7 +85,7 @@ export function Encyclopedia({
       data={sheet}
       peekWarning={warn}
       ovenWords={ovenWords}
-      onSeeAll={() => openSearch(sheet.sheet.name)}
+      seeAllHref={hrefOf({ screen: "search" }, lang) + searchQuery({ q: sheet.seeAll })}
       warning={
         warning && (
           <div className={`${s.dietNote} ${s.sheetAllergy}`} data-kind="allergy" role="note">

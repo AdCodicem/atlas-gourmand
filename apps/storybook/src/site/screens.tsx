@@ -1,7 +1,6 @@
-import { useMemo } from "react";
+import { useMemo, type ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  AtlasMap,
   Button,
   countryLabel,
   defaultChoice,
@@ -18,10 +17,18 @@ import shared from "@atlas-gourmand/site/page.module.css";
 import { Home } from "@atlas-gourmand/site/home";
 import { Recipe } from "@atlas-gourmand/site/recipe";
 import { CookingMode } from "@atlas-gourmand/site/cook";
+import { MapScreen } from "@atlas-gourmand/site/map";
+import { Explore, PlacePage } from "@atlas-gourmand/site/explore";
+import { currentSeason, Search, type SearchState } from "@atlas-gourmand/site/search";
+import { HeaderSearch } from "@atlas-gourmand/site";
 import {
   adaptRecipe,
   cookData,
   dietLabel,
+  exploreData,
+  mapData,
+  placeData,
+  searchData,
   familyOf,
   hasPage,
   homeData,
@@ -80,7 +87,8 @@ export function HomeScreen({
 }) {
   const { t } = useTranslation("home");
   const locale = useLocale();
-  const { countries, places } = useContent();
+  const { countries } = useContent();
+  const href = useHref();
   const data = useMemo(() => homeData(locale), [locale]);
   const favoriteOf = useFavoriteProps();
   /** A country of the passport, by its code — its name and its region in the reader's words. */
@@ -108,35 +116,7 @@ export function HomeScreen({
           <Button onClick={() => go("search")}>{t("hero.explore")}</Button>
         </>
       }
-      map={
-        <section className={shared.section}>
-          <div className={shared.sectionHead}>
-            <h2 className={shared.h2}>{t("map.title")}</h2>
-            <span className={shared.hand}>{t("map.note")}</span>
-          </div>
-          <div className={s.homeMap}>
-            {/* Read-only map: it is driven from the screen, which holds it on
-                the whole world — the slightest gesture leads to the Map screen
-                rather than zooming here. */}
-            <AtlasMap
-              places={places}
-              view={{ level: "world" }}
-              onViewChange={() => go("map")}
-              onSelectPlace={() => go("map")}
-              crumbs={false}
-              maxPins={9}
-              seed="home"
-              label={t("map.label")}
-            />
-            <div className={s.homeMapFoot}>
-              <span className={s.handLg}>{t("map.foot")}</span>
-              <Button variant="secondary" size="sm" onClick={() => go("map")}>
-                {t("map.open")}
-              </Button>
-            </div>
-          </div>
-        </section>
-      }
+      mapHref={href({ screen: "map" })}
       journal={
         <section className={shared.section}>
           <div className={s.resume}>
@@ -436,4 +416,69 @@ function DietNotes({
       )}
     </>
   );
+}
+
+/*
+ * The map, explore, a place and the search are `@atlas-gourmand/site`'s screens too: each reads
+ * its slice, built here from the content the mockup bundles, and the mockup hands what the site
+ * doesn't have yet — the journal's history (« Cartographe »), the stamps, the favorites, the season
+ * of the reader's hemisphere.
+ */
+
+/** The map's page; going down to a region counts once in the journal (« Cartographe »). */
+export function MapPage({ onRegion }: { onRegion: () => void }) {
+  const locale = useLocale();
+  const data = useMemo(() => mapData(locale), [locale]);
+  return <MapScreen data={data} onRegion={onRegion} />;
+}
+
+/** The explore page: the passport counted from the journal's stamps. */
+export function ExplorePage({ isCooked }: { isCooked: (id: string) => boolean }) {
+  const locale = useLocale();
+  const data = useMemo(() => exploreData(locale), [locale]);
+  return <Explore data={data} isCooked={isCooked} />;
+}
+
+/** A place's page — a detailed country, one of its regions or departments. */
+export function PlaceScreen({ id, isCooked }: { id: string; isCooked: (id: string) => boolean }) {
+  const locale = useLocale();
+  const data = useMemo(() => placeData(id, locale), [id, locale]);
+  return data ? <PlacePage data={data} isCooked={isCooked} /> : null;
+}
+
+/** The search's slice in the language being read — every recipe of the mockup. */
+export function useSearchData() {
+  const locale = useLocale();
+  return useMemo(() => searchData(locale), [locale]);
+}
+
+/** The search page: its state held by `App`, the season the reader's hemisphere's. */
+export function SearchScreen({
+  state,
+  onState,
+  isCooked,
+}: {
+  state: SearchState;
+  onState: (change: (cur: SearchState) => SearchState) => void;
+  isCooked: (id: string) => boolean;
+}) {
+  const data = useSearchData();
+  const { hemisphere } = useJournal().prefs;
+  const favoriteOf = useFavoriteProps();
+  return (
+    <Search
+      data={data}
+      state={state}
+      onState={onState}
+      isCooked={isCooked}
+      season={currentSeason(new Date(), hemisphere)}
+      favoriteOf={favoriteOf}
+    />
+  );
+}
+
+/** The header's field, its suggestions read from the search's slice the mockup bundles. */
+export function HeaderSearchField(props: Omit<ComponentProps<typeof HeaderSearch>, "data">) {
+  const data = useSearchData();
+  return <HeaderSearch data={data} {...props} />;
 }

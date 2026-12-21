@@ -527,3 +527,47 @@
     outline-offset: -1px;
   }
 }
+
+/* The header's search field (`HeaderSearch`), laid by the frame over the links or at the head of
+   the burger menu. */
+.headerSearchField {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  max-width: 560px;
+}
+.headerSearchClose {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--hit-target);
+  height: var(--hit-target);
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-md);
+  color: var(--text-body);
+  cursor: pointer;
+}
+.headerSuggest {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 25;
+}
+.headerSearchClose:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+/* Read, not seen: what the suggestions' live region says. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -1,6 +1,6 @@
 import type { ImageSource, Lang, Locale, NativeName } from "@atlas-gourmand/ui";
 import { encyclopediaCatalogs, recipeCatalogs } from "../catalogs";
-import { contentOf } from "../content/contentOf";
+import { contentOf, type SiteContent } from "../content/contentOf";
 import { sketchProps } from "../content/dishSketches";
 import type {
   EncyclopediaMention,
@@ -16,6 +16,8 @@ import { citedIn, peeksOf, type PeekData } from "./peeks";
 import type { SliceOptions } from "./recipe";
 import { omit } from "./omit";
 import { catalogIn } from "./words";
+import { searchData } from "./search";
+import { searchContext, searchResults, SEARCH_START } from "../search/engine";
 
 /*
  * The encyclopedia's slices: what one of its pages shows, in one language, as plain data — a tab
@@ -115,8 +117,14 @@ interface SheetSlice extends EncyclopediaWords {
    * and one per family — none, and the block isn't drawn
    */
   mentions: SheetMention[];
-  /** How many published recipes call for it, families counted recipe by recipe */
+  /**
+   * How many recipes « Voir les N recettes » leads to: what the search lists for the sheet's name
+   * (`seeAll`), by the search's own rule — the recipes the sheet cites among them —, families
+   * counted recipe by recipe
+   */
   mentionCount: number;
+  /** The words « Voir les N recettes » searches: the sheet's name (`?q=`) */
+  seeAll: string;
   /** The previews its texts open (`uses`, `substitute`, the steps, a gesture's tools), by key */
   peeks: Record<string, PeekData>;
 }
@@ -170,16 +178,7 @@ export function encyclopediaIndexData(tab: EncyclopediaTab, locale: Locale): Enc
       families: techniqueFamilyStructures.map((family) => ({
         id: family,
         label: content.techniqueFamilies[family],
-        sheets: content.techniqueSheets
-          .filter((sheet) => sheet.family === family)
-          .map((sheet) => ({
-            id: sheet.id,
-            name: sheet.name,
-            sub: sheet.sub,
-            ...(sheet.subLang && { subLang: sheet.subLang }),
-            ...(sheet.gauge && { gauge: sheet.gauge }),
-            measure: sheet.record.measure,
-          })),
+        sheets: content.techniqueSheets.filter((sheet) => sheet.family === family).map(gestureTile),
       })),
     };
   if (tab === "ingredients")
@@ -192,21 +191,7 @@ export function encyclopediaIndexData(tab: EncyclopediaTab, locale: Locale): Enc
         id,
         label,
       })),
-      tiles: content.ingredientSheets.map((i) => {
-        const sub = i.botany?.species ?? content.pantry[i.ref]?.name;
-        return {
-          id: i.ref,
-          name: i.name,
-          ...(i.lang && { lang: i.lang }),
-          ...(SHEET_NAMES[i.ref] && { native: SHEET_NAMES[i.ref] }),
-          eyebrow: i.familyLabel ?? content.ingredientCategories[i.category],
-          ...(sub && { sub }),
-          ...(i.botany && { latin: true }),
-          ...(i.drawing.src && { image: i.drawing.src }),
-          imageAlt: i.drawing.alt,
-          category: i.category,
-        };
-      }),
+      tiles: content.ingredientSheets.map((i) => ingredientTile(i, content)),
     };
   return {
     ...words,
@@ -216,17 +201,54 @@ export function encyclopediaIndexData(tab: EncyclopediaTab, locale: Locale): Enc
     categories: [...new Map(content.utensilSheets.map((u) => [u.category, u.categoryLabel]))].map(
       ([id, label]) => ({ id, label }),
     ),
-    tiles: content.utensilSheets.map((u) => ({
-      id: u.id,
-      name: u.name,
-      ...(u.lang && { lang: u.lang }),
-      ...(SHEET_NAMES[u.id] && { native: SHEET_NAMES[u.id] }),
-      eyebrow: u.categoryLabel,
-      sub: u.region,
-      ...(u.sketch.src && { image: u.sketch.src }),
-      imageAlt: u.sketch.alt,
-      category: u.category,
-    })),
+    tiles: content.utensilSheets.map(utensilTile),
+  };
+}
+
+/** An ingredient's tile, as its tab draws it — the search's too. */
+export function ingredientTile(
+  i: IngredientSheet,
+  content: Pick<SiteContent, "pantry" | "ingredientCategories">,
+): EncyclopediaTile {
+  const sub = i.botany?.species ?? content.pantry[i.ref]?.name;
+  return {
+    id: i.ref,
+    name: i.name,
+    ...(i.lang && { lang: i.lang }),
+    ...(SHEET_NAMES[i.ref] && { native: SHEET_NAMES[i.ref] }),
+    eyebrow: i.familyLabel ?? content.ingredientCategories[i.category],
+    ...(sub && { sub }),
+    ...(i.botany && { latin: true }),
+    ...(i.drawing.src && { image: i.drawing.src }),
+    imageAlt: i.drawing.alt,
+    category: i.category,
+  };
+}
+
+/** A utensil's tile, as its tab draws it — the search's too. */
+export function utensilTile(u: UtensilSheet): EncyclopediaTile {
+  return {
+    id: u.id,
+    name: u.name,
+    ...(u.lang && { lang: u.lang }),
+    ...(SHEET_NAMES[u.id] && { native: SHEET_NAMES[u.id] }),
+    eyebrow: u.categoryLabel,
+    sub: u.region,
+    ...(u.sketch.src && { image: u.sketch.src }),
+    imageAlt: u.sketch.alt,
+    category: u.category,
+  };
+}
+
+/** A gesture's tile, as its tab draws it — the search's too. */
+export function gestureTile(sheet: TechniqueSheet): GestureTile {
+  return {
+    id: sheet.id,
+    name: sheet.name,
+    sub: sheet.sub,
+    ...(sheet.subLang && { subLang: sheet.subLang }),
+    ...(sheet.gauge && { gauge: sheet.gauge }),
+    measure: sheet.record.measure,
   };
 }
 
@@ -247,10 +269,13 @@ export function sheetIds(tab: EncyclopediaTab): string[] {
  */
 function mentionsOf(
   mentions: EncyclopediaMention[],
+  name: string,
   locale: Locale,
-  published: (id: string) => boolean,
-): Pick<SheetSlice, "mentions" | "mentionCount"> {
+  options: SliceOptions,
+): Pick<SheetSlice, "mentions" | "mentionCount" | "seeAll"> {
   const content = contentOf(locale);
+  const published = options.published ?? (() => true);
+  const search = searchData(locale, options);
   const found = mentions.flatMap((m) => {
     const r = content.recipes.find((recipe) => recipe.id === m.id);
     return r && published(r.id) ? [{ m, r }] : [];
@@ -264,8 +289,14 @@ function mentionsOf(
       return true;
     })
     .slice(0, MENTIONS_SHOWN);
+  const listed = searchResults(
+    search,
+    { ...SEARCH_START, q: name },
+    searchContext(search.recipes, () => false, "winter"),
+  );
   return {
-    mentionCount: found.length,
+    mentionCount: listed.found.length,
+    seeAll: name,
     mentions: shown.map(({ m, r }) => ({
       id: r.id,
       title: r.title,
@@ -307,7 +338,7 @@ export function sheetData(
       ...base,
       sheet: { ...omit(found, "buy", "recipes", "peek"), buy: { where: found.buy.where } },
       category: content.ingredientCategorySingular[found.category],
-      ...mentionsOf(found.recipes, locale, published),
+      ...mentionsOf(found.recipes, found.name, locale, options),
       peeks: previews(citedIn([found.uses, found.substitute])),
     };
   }
@@ -318,7 +349,7 @@ export function sheetData(
       tab,
       ...base,
       sheet: { ...omit(found, "buy", "recipes", "peek"), buy: { where: found.buy.where } },
-      ...mentionsOf(found.recipes, locale, published),
+      ...mentionsOf(found.recipes, found.name, locale, options),
       peeks: previews(citedIn(found.steps)),
     };
   }
@@ -329,7 +360,7 @@ export function sheetData(
     ...base,
     sheet: omit(found, "recipes", "peek"),
     family: content.techniqueFamilies[found.family],
-    ...mentionsOf(found.recipes, locale, published),
+    ...mentionsOf(found.recipes, found.name, locale, options),
     peeks: previews([
       ...citedIn(found.steps),
       ...found.tools.flatMap((tool) => (tool.ref ? [tool.ref] : [])),

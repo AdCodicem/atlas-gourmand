@@ -4,10 +4,6 @@
     "label": "Search",
     "placeholder": "A dish, a country, an ingredient…"
   },
-  "header": {
-    "label": "Search for a recipe",
-    "close": "Close the search"
-  },
   "aside": {
     "label": "Refine the search",
     "title": "Refine"
@@ -69,11 +65,5 @@
     "label": "{{label}}: ",
     "cost": "Cost: {{cost}}",
     "spice": "Heat: {{spice}}"
-  },
-  "suggest": {
-    "ingredient": "Ingredient",
-    "recipe": "Recipe",
-    "without": "without",
-    "withoutLabel": "without {{label}}"
   }
 }

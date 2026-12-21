@@ -4,10 +4,6 @@
     "label": "Rechercher",
     "placeholder": "Un plat, un pays, un ingrédient…"
   },
-  "header": {
-    "label": "Rechercher une recette",
-    "close": "Fermer la recherche"
-  },
   "aside": {
     "label": "Affiner la recherche",
     "title": "Affiner"
@@ -69,11 +65,5 @@
     "label": "{{label}} : ",
     "cost": "Coût : {{cost}}",
     "spice": "Piquant : {{spice}}"
-  },
-  "suggest": {
-    "ingredient": "Ingrédient",
-    "recipe": "Recette",
-    "without": "sans",
-    "withoutLabel": "sans {{label}}"
   }
 }
