@@ -1,6 +1,17 @@
 import type { Unit } from "../../components/recipe/scaling";
 import type { Lang, Locale } from "../i18n";
 
+/** A name's grammatical gender, where its language has one: masculine or feminine. */
+export type Gender = "m" | "f";
+
+/**
+ * Which form of the definite article (and the preposition fused with it) a catalog writes before
+ * a name: French « du phở », « de la flamiche », « de l'ossobuco » — `plain`, `feminine`,
+ * `elided`. A catalog that writes them keys each sentence `<key>`, `<key>Feminine`,
+ * `<key>Elided`; a language with one form (English) always answers `plain`.
+ */
+export type ArticleForm = "plain" | "feminine" | "elided";
+
 /**
  * What a language decides when the journal writes a quantity: the number, whether the count takes
  * the plural, how a name and a unit agree with it, the size word of what is sold by caliber, a
@@ -51,6 +62,13 @@ export interface Grammar {
    * (`family.daughter`, `family.daughterElided`); a screen never tests a letter itself.
    */
   elides(name: string): boolean;
+  /**
+   * The article's form before a name of that gender (`ArticleForm`): in French, elided before a
+   * vowel or a mute h whatever the gender (`elides`), otherwise by the gender — « du », « de la »;
+   * always `plain` in English. The gender is the content's (a recipe card's `gender`), never
+   * guessed from the name.
+   */
+  article(name: string, gender: Gender): ArticleForm;
   /** A decimal number, rounded to `digits` decimals at most: « 1,5 » — "1.5" */
   decimal(value: number, digits?: number): string;
   /** A list read as a sentence: « a, b et c » — "a, b, and c" */

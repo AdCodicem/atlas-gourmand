@@ -1,4 +1,4 @@
-import type { Lang, Locale, NativeName, Pantry } from "@atlas-gourmand/ui";
+import type { Gender, Lang, Locale, NativeName, Pantry } from "@atlas-gourmand/ui";
 import { recipeCatalogs } from "../catalogs";
 import { SHOWN_DIETS } from "../content/adapt";
 import { contentOf } from "../content/contentOf";
@@ -51,6 +51,12 @@ export type SliceCard = Pick<
   | "tags"
   | "sketch"
 >;
+
+/** A dish's French gender, which every card with a page carries: never guessed from its name. */
+function genderOf(card: DemoRecipe): Gender {
+  if (!card.gender) throw new Error(`The recipe "${card.id}" has a page but no gender`);
+  return card.gender;
+}
 
 /** A card, as a slice holds it: only what a page shows of it. */
 export function sliceCard(r: DemoRecipe): SliceCard {
@@ -138,10 +144,16 @@ export interface RecipeData extends CookData {
    * ones, and none at all when the mother isn't: a family is read from its mother
    */
   family: FamilyMember[];
-  /** How the family is named on its line and its vignettes: « phở », in its own language */
-  familyName?: { name: string; lang?: string };
-  /** The recipe a declination declines — named in « Ce qui change », published or not */
-  mother?: { id: string; title: string; lang?: string };
+  /**
+   * How the family is named on its line and its vignettes: « phở », in its own language, with its
+   * mother's French gender (« La famille du phở », « de la flamiche »)
+   */
+  familyName?: { name: string; lang?: string; gender: Gender };
+  /**
+   * The recipe a declination declines — named in « Une déclinaison du … » and « Ce qui change »,
+   * published or not —, with its French gender
+   */
+  mother?: { id: string; title: string; lang?: string; gender: Gender };
   /** The preparations its lines name: made at home, a batch poured into the basket in their place */
   preparations: Array<Pick<Preparation, "ref" | "the" | "vessel">>;
   /** The diets the page may say the reader's choice now meets, named */
@@ -299,11 +311,17 @@ export function recipeData(
         ? {
             name: motherPage.family?.name ?? lower(motherCard.title),
             lang: motherPage.family?.lang,
+            gender: genderOf(motherCard),
           }
         : undefined,
     mother:
       card.mother && motherCard
-        ? { id: motherCard.id, title: motherCard.title, lang: motherCard.lang }
+        ? {
+            id: motherCard.id,
+            title: motherCard.title,
+            lang: motherCard.lang,
+            gender: genderOf(motherCard),
+          }
         : undefined,
     preparations: content.preparations
       .filter((p) => refs.has(p.ref))

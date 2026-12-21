@@ -20,6 +20,7 @@ import {
   StoryCard,
   Tag,
   Waypoint,
+  type Gender,
   type Ingredient,
   type ImageSource,
   type IngredientChoice,
@@ -193,11 +194,21 @@ export function Recipe({
   );
   const sisters = family.filter((r) => r.id !== card.id && r.id !== mother?.id);
   const grammar = grammarOf(data.locale);
-  /** The sentence before a name: « du phở », « de l'ossobuco » — the grammar says which. */
-  const elided = <K extends "label" | "daughter" | "changes" | "stripLabel" | "title">(
+  /**
+   * The sentence before a name: « du phở », « de la flamiche », « de l'ossobuco » — the grammar
+   * says which, from the name and its gender.
+   */
+  const article = <K extends "label" | "daughter" | "changes" | "stripLabel" | "title">(
     key: `family.${K}`,
-    name: string,
-  ) => (grammar.elides(name) ? (`${key}Elided` as const) : key);
+    { name, gender }: { name: string; gender: Gender },
+  ) => {
+    const form = grammar.article(name, gender);
+    return form === "elided"
+      ? (`${key}Elided` as const)
+      : form === "feminine"
+        ? (`${key}Feminine` as const)
+        : key;
+  };
 
   return (
     // `contenu`: where the skip link leads, should the page run no script.
@@ -247,14 +258,17 @@ export function Recipe({
           {family.length > 1 && familyName && (
             <nav
               className={s.recipeFamily}
-              aria-label={t(elided("family.label", familyName.name), { name: familyName.name })}
+              aria-label={t(article("family.label", familyName), { name: familyName.name })}
             >
               <Icon icon={IconVersions} size={16} className={s.recipeFamilySign} />
               <span>
-                {isDaughter && (
+                {isDaughter && data.mother && (
                   <Trans
                     t={t}
-                    i18nKey={elided("family.daughter", mother.title)}
+                    i18nKey={article("family.daughter", {
+                      name: mother.title,
+                      gender: data.mother.gender,
+                    })}
                     values={{ mother: mother.title, short: page.short }}
                     components={{ mother: sisterLink(mother) }}
                   />
@@ -283,7 +297,10 @@ export function Recipe({
               <p className={s.recipeChangesTitle}>
                 <Trans
                   t={t}
-                  i18nKey={elided("family.changes", data.mother.title)}
+                  i18nKey={article("family.changes", {
+                    name: data.mother.title,
+                    gender: data.mother.gender,
+                  })}
                   values={{ dish: lower(data.mother.title) }}
                   components={{ dish: <span lang={data.mother.lang} /> }}
                 />
@@ -529,12 +546,12 @@ export function Recipe({
       {family.length > 1 && familyName && (
         <nav
           className={s.familyStrip}
-          aria-label={t(elided("family.stripLabel", familyName.name), { name: familyName.name })}
+          aria-label={t(article("family.stripLabel", familyName), { name: familyName.name })}
         >
           <h2 className={s.familyTitle}>
             <Trans
               t={t}
-              i18nKey={elided("family.title", familyName.name)}
+              i18nKey={article("family.title", familyName)}
               values={{ name: familyName.name }}
               components={{ dish: <span lang={familyName.lang} /> }}
             />

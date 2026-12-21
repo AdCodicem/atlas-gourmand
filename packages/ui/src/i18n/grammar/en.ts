@@ -89,6 +89,7 @@ export const en: Grammar = {
   isPluralMeasure: isPlural,
   of: (name) => `of ${name}`,
   elides: () => false,
+  article: () => "plain",
   decimal: (value, digits = 1) => String(Math.round(value * 10 ** digits) / 10 ** digits),
   list: (items) =>
     items.length < 2

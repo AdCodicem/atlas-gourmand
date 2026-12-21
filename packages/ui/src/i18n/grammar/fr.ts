@@ -104,6 +104,7 @@ export const fr: Grammar = {
   isPluralMeasure: isPlural,
   of: (name) => (ELIDES.test(name) ? `d'${name}` : `de ${name}`),
   elides: (name) => ELIDES.test(name),
+  article: (name, gender) => (ELIDES.test(name) ? "elided" : gender === "f" ? "feminine" : "plain"),
   decimal: (value, digits = 1) => {
     const r = Math.round(value * 10 ** digits) / 10 ** digits;
     return String(r).replace(".", ",");

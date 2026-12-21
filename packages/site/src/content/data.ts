@@ -10,6 +10,7 @@ import type {
   Batch,
   FoodMeasure,
   Foodstuff,
+  Gender,
   Ingredient,
   Lang,
   Locale,
@@ -57,6 +58,13 @@ export interface DemoRecipe {
    * the two differ: « 비빔밥 · bibimbap », « Gazpacho » under « Gaspacho »
    */
   native?: NativeName;
+  /**
+   * The dish's gender in French — « le phở », « la flamiche » —, which a French sentence before its
+   * name agrees with (« La famille du phở », « de la flamiche »: `Grammar.article`): set on every
+   * card that has a page, never guessed from the name. French's, whatever language the title is
+   * written in.
+   */
+  gender?: Gender;
   /**
    * What its stamp prints — the country and the region in their own language and script
    * (`stampPrint`, origins.ts); `country` and `region` are the reader's names for them
@@ -220,6 +228,7 @@ export function formatStampDate(date: string, locale: Locale = "fr"): string {
 export const recipeStructures: RecipeStructure[] = [
   {
     id: "pho-bo",
+    gender: "m",
     lang: "vi",
     slugs: { fr: "pho-bo", en: "pho-bo" },
     countryCode: "VN",
@@ -257,6 +266,7 @@ export const recipeStructures: RecipeStructure[] = [
   },
   {
     id: "pho-ga",
+    gender: "m",
     mother: "pho-bo",
     lang: "vi",
     slugs: { fr: "pho-ga", en: "pho-ga" },
@@ -295,6 +305,7 @@ export const recipeStructures: RecipeStructure[] = [
   },
   {
     id: "pho-chay",
+    gender: "m",
     mother: "pho-bo",
     lang: "vi",
     slugs: { fr: "pho-chay", en: "pho-chay" },
@@ -335,6 +346,7 @@ export const recipeStructures: RecipeStructure[] = [
   },
   {
     id: "pho-cuon",
+    gender: "m",
     mother: "pho-bo",
     lang: "vi",
     slugs: { fr: "pho-cuon", en: "pho-cuon" },
@@ -585,6 +597,7 @@ export const recipeStructures: RecipeStructure[] = [
   },
   {
     id: "laab-moo",
+    gender: "m",
     lang: "lo-Latn",
     slugs: { fr: "laab-moo", en: "laab-moo" },
     countryCode: "LA",
@@ -611,6 +624,7 @@ export const recipeStructures: RecipeStructure[] = [
   },
   {
     id: "laab-kai",
+    gender: "m",
     lang: "lo-Latn",
     slugs: { fr: "laab-kai", en: "laab-kai" },
     countryCode: "LA",
@@ -638,6 +652,7 @@ export const recipeStructures: RecipeStructure[] = [
   },
   {
     id: "laab-ped",
+    gender: "m",
     lang: "lo-Latn",
     slugs: { fr: "laab-ped", en: "laab-ped" },
     countryCode: "LA",
@@ -665,6 +680,7 @@ export const recipeStructures: RecipeStructure[] = [
   },
   {
     id: "laab-pa",
+    gender: "m",
     lang: "lo-Latn",
     slugs: { fr: "laab-pa", en: "laab-pa" },
     countryCode: "LA",
@@ -700,6 +716,7 @@ export const recipeStructures: RecipeStructure[] = [
   },
   {
     id: "laab-tao-hu",
+    gender: "m",
     lang: "lo-Latn",
     slugs: { fr: "laab-tao-hu", en: "laab-tao-hu" },
     countryCode: "LA",
@@ -736,6 +753,7 @@ export const recipeStructures: RecipeStructure[] = [
   },
   {
     id: "laab-ngua",
+    gender: "m",
     lang: "lo-Latn",
     slugs: { fr: "laab-ngua", en: "laab-ngua" },
     countryCode: "LA",
@@ -763,6 +781,7 @@ export const recipeStructures: RecipeStructure[] = [
   },
   {
     id: "som-tam",
+    gender: "m",
     lang: "th-Latn",
     slugs: { fr: "som-tam", en: "som-tam" },
     countryCode: "TH",
@@ -800,6 +819,7 @@ export const recipeStructures: RecipeStructure[] = [
   },
   {
     id: "flamiche-au-maroilles",
+    gender: "f",
     lang: "fr",
     slugs: { fr: "flamiche-au-maroilles", en: "flamiche-au-maroilles" },
     countryCode: "FR",
@@ -1235,6 +1255,7 @@ export const recipeStructures: RecipeStructure[] = [
   },
   {
     id: "pao-de-queijo",
+    gender: "m",
     lang: "pt",
     slugs: { fr: "pao-de-queijo", en: "pao-de-queijo" },
     countryCode: "BR",
@@ -1262,6 +1283,7 @@ export const recipeStructures: RecipeStructure[] = [
   },
   {
     id: "pao-de-queijo-recheado",
+    gender: "m",
     mother: "pao-de-queijo",
     lang: "pt",
     slugs: { fr: "pao-de-queijo-recheado", en: "pao-de-queijo-recheado" },

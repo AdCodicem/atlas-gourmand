@@ -402,6 +402,6 @@ export {
   type UiKey,
   type UiT,
 } from "./i18n/i18n";
-export { grammarOf, type Grammar } from "./i18n/grammar";
+export { grammarOf, type ArticleForm, type Gender, type Grammar } from "./i18n/grammar";
 export { isPseudo, PSEUDO, pseudoDeep, pseudoLocalize, pseudoWords } from "./i18n/pseudo";
 export { NativeNameText, shownNativeName, type NativeName } from "./components/core/nativeName";
