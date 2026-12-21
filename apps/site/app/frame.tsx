@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { useLocation } from "react-router";
 import {
   BareHeader,
@@ -34,14 +34,37 @@ export function Frame({
 }) {
   const [display, setDisplay] = useDisplay();
   useFocusOnNavigation();
+  const query = useSearchQuery(route);
   return (
     <div className={s.frame}>
       <SkipLink main={mainOf} />
-      <Header active={active} route={route} display={display} onDisplay={setDisplay} />
+      <Header
+        active={active}
+        route={route}
+        query={query}
+        display={display}
+        onDisplay={setDisplay}
+      />
       <div className={s.page}>{children}</div>
       <Footer legal />
     </div>
   );
+}
+
+const noop = () => () => {};
+
+/**
+ * The search's query, which the language menus keep — read once hydrated, since the prerendered
+ * page is the unfiltered search; none on any other page.
+ */
+function useSearchQuery(route: Route): string | undefined {
+  const { search } = useLocation();
+  const hydrated = useSyncExternalStore(
+    noop,
+    () => true,
+    () => false,
+  );
+  return route.screen === "search" && hydrated ? search : undefined;
 }
 
 /**

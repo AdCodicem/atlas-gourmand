@@ -12,11 +12,12 @@ import { encyclopediaWords, langOfRequest } from "../words.server";
  * A sheet of the encyclopedia, under its tab at its slug in each language
  * (`/fr/encyclopedie/ingredients/coriandre-longue`): `@atlas-gourmand/site`'s sheet, drawn from
  * its slice, which the loader builds at build time and the page carries (ADR 0013). Only what the
- * site has: « Dans le carnet » names the published recipes alone, « Où le trouver » its words
- * alone — no partners' address book (they are fictional), no add-to-list form (M07), no search
- * link (M05), no allergy warning (M06). Its geography draws the outlines the page carries — the
- * countries its map's frame shows —, or, framed on the world, the outlines the root's
- * `MapDataProvider` fetches once hydrated (ADR 0017): the page's script imports no map.
+ * site has: « Dans le carnet » names the published recipes alone, then « Voir les N recettes », a
+ * link to the search for its name; « Où le trouver » its words alone — no partners' address book
+ * (they are fictional), no add-to-list form (M07), no allergy warning (M06). Its geography draws
+ * the outlines the page carries — the countries its map's frame shows —, or, framed on the world,
+ * the outlines the root's `MapDataProvider` fetches once hydrated (ADR 0017): the page's script
+ * imports no map.
  */
 
 /** The page is the sheet the loader found: the language menus lead to it in the other language. */
@@ -53,6 +54,11 @@ export const meta: Route.MetaFunction = ({ matches, loaderData }) => {
 
 export default function SheetRoute({ loaderData }: Route.ComponentProps) {
   return (
-    <EncyclopediaSheet key={loaderData.id} data={loaderData.data} outlines={loaderData.outlines} />
+    <EncyclopediaSheet
+      key={loaderData.id}
+      data={loaderData.data}
+      outlines={loaderData.outlines}
+      seeAllHref={loaderData.seeAll}
+    />
   );
 }

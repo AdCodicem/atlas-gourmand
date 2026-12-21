@@ -18,6 +18,7 @@ import {
   recipeData,
   SCRIPTS,
   scriptsOf,
+  searchData,
   sheetData,
   sheetIds,
   type Script,
@@ -65,8 +66,8 @@ const htmlAt = (path: string) => parse(read(`${path.replace(/^\//, "")}/index.ht
 /** The pages a milestone hasn't brought yet. */
 const WAITING = new Set(["map", "explore", "convert"]);
 
-/** What never asks to be indexed: the waiting pages, and the cooking modes. */
-const NEVER_INDEXED = new Set([...WAITING, "cook"]);
+/** What never asks to be indexed: the waiting pages, the cooking modes and the search. */
+const NEVER_INDEXED = new Set([...WAITING, "cook", "search"]);
 
 /** The published recipes' slugs, as the build read them. */
 const SLUGS = publishedSlugs();
@@ -643,14 +644,24 @@ describe.each(LANGS.flatMap((lang) => SHEETS.map((view) => ({ ...view, lang })))
         ).toEqual(recipes.map((r) => `${SITE_URL}${r}`));
     });
 
-    it("draws no partner, no list's form, no search link", () => {
+    it("draws no partner and no list's form", () => {
       const main = doc.querySelector("main")!;
       expect(main.innerHTML).not.toContain("example.com");
       expect(main.querySelector("form")).toBeNull();
-      // A button: the carousel's arrows alone — « Voir les N recettes » leads to the search (M05).
+      // A button: the carousel's arrows alone — « Voir les N recettes » is a link.
       const { previous, next } = encyclopediaCatalogs[lang].usedIn;
       const buttons = [...main.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"));
       expect(buttons.filter((label) => label !== previous && label !== next)).toEqual([]);
+    });
+
+    it("leads « Voir les N recettes » to the search for its name, once « Dans le carnet » names a recipe", () => {
+      const search = `${hrefOf({ screen: "search" }, lang)}?${new URLSearchParams({ q: sheet.seeAll })}`;
+      const links = [...doc.querySelectorAll("main a[href]")].filter((a) =>
+        a.getAttribute("href")!.startsWith(hrefOf({ screen: "search" }, lang)),
+      );
+      expect(links.map((a) => a.getAttribute("href"))).toEqual(
+        sheet.mentions.length > 0 ? [search] : [],
+      );
     });
 
     it("shows its pictures from /assets/, its own the page's one priority picture", () => {
@@ -710,6 +721,44 @@ describe.each(LANGS.flatMap((lang) => SHEETS.map((view) => ({ ...view, lang })))
   },
 );
 
+describe.each(LANGS)("the search, in %s", (lang) => {
+  const path = hrefOf({ screen: "search" }, lang);
+  const doc = htmlAt(path);
+  const search = searchData(lang, { published: isPublished });
+
+  it("is titled, never indexed, its canonical its address, with no description and no JSON-LD", () => {
+    expect(doc.title).toBe(`${siteCatalogs[lang].titles.search} · Atlas Gourmand`);
+    expect(doc.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe("noindex");
+    expect(doc.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(
+      `${SITE_URL}${path}`,
+    );
+    expect(doc.querySelector('meta[name="description"]')).toBeNull();
+    expect(doc.querySelector('script[type="application/ld+json"]')).toBeNull();
+  });
+
+  it("is the unfiltered search: every published recipe, its families folded", () => {
+    expect(search.recipes.map((r) => r.id).sort()).toEqual([...PUBLISHED].sort());
+    const families = new Set(search.recipes.map((r) => r.mother ?? r.id));
+    const cards = [...doc.querySelectorAll("main a[href]")]
+      .map((a) => a.getAttribute("href")!)
+      .filter((href) => href.includes(`/${lang === "fr" ? "recettes" : "recipes"}/`));
+    for (const id of families)
+      expect(cards).toContain(hrefOf({ screen: "recipe", id }, lang, SLUGS));
+    // No sheet before words are typed.
+    expect(doc.querySelector("#search-encyclopedia")).toBeNull();
+  });
+
+  it("carries its slice in its data, in its language: the published recipes and every sheet", async () => {
+    const data = (await dataAt(path))[routeId("search", lang)]?.data as {
+      data: typeof search;
+    };
+    expect(data.data.recipes.map((r) => r.id)).toEqual(search.recipes.map((r) => r.id));
+    expect(data.data.sheets.map((s) => s.tile.id)).toEqual(search.sheets.map((s) => s.tile.id));
+    for (const sheet of data.data.sheets)
+      for (const id of sheet.recipes) expect(PUBLISHED).toContain(id);
+  });
+});
+
 describe("the other scripts' faces (#62)", () => {
   /** The faces a script's stylesheet declares — the Noto of the script. */
   const FACE: Record<Script, string> = {
@@ -761,7 +810,9 @@ describe("the other scripts' faces (#62)", () => {
                   )
                 : route.screen === "encyclopedia" && route.view
                   ? scriptsOf(encyclopediaIndexData(route.view.tab, lang))
-                  : [];
+                  : route.screen === "search"
+                    ? searchData(lang, { published: isPublished }).scripts
+                    : [];
       const linked = stylesheets(htmlAt(path))
         .map((href) => SCRIPTS.find((script) => facesOf(href).has(FACE[script])))
         .filter(Boolean);

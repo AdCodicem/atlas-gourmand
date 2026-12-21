@@ -20,7 +20,7 @@ const SLUGS: SlugTable = {
 };
 
 describe("paths", () => {
-  it("prerenders every page in both languages, the encyclopedia's tabs and sheets, the published recipes, their cooking modes, and the 404 page", () => {
+  it("prerenders every page in both languages — the search included —, the encyclopedia's tabs and sheets, the published recipes, their cooking modes, and the 404 page", () => {
     expect(prerenderPaths(SLUGS)).toEqual([
       "/fr",
       "/en",
@@ -30,6 +30,8 @@ describe("paths", () => {
       "/en/explore",
       "/fr/conversions",
       "/en/conversions",
+      "/fr/recherche",
+      "/en/search",
       "/fr/mentions-legales",
       "/en/legal-notice",
       "/fr/encyclopedie/ingredients",

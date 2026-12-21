@@ -5,10 +5,11 @@ import { chromium, type Browser, type BrowserContextOptions, type Page } from "p
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { cookSessionKey } from "@atlas-gourmand/site";
 import { hrefOf, LANGS } from "@atlas-gourmand/site/paths";
-import { publishedSlugs } from "../app/content.server";
+import { publishedSlugs, searchPage, sheetPage } from "../app/content.server";
 import { DISPLAY_KEY } from "../app/display";
 import { JOURNAL_KEY } from "../app/journal";
 import { NOT_FOUND_PATH, PAGES, recipeHrefs, sheetHrefs, TABS } from "../app/paths";
+import { PUBLISHED } from "../app/published";
 import { serveBuild } from "./serve";
 
 /*
@@ -499,6 +500,91 @@ describe("the encyclopedia", () => {
   });
 });
 
+describe("the search", () => {
+  /** The cards' links: one per family shown. */
+  const cards = (page: Page) =>
+    page.locator('main a[href^="/fr/recettes/"], main a[href^="/en/recipes/"]').count();
+
+  it("writes a filter in its address in place, keeps it through a reload and into English", async () => {
+    const { page, problems, violations } = await open("/fr/recherche");
+    const before = await cards(page);
+    const entries = await page.evaluate(() => window.history.length);
+    await page.getByRole("checkbox", { name: /^Plat\b/ }).check();
+    await page.waitForURL(`${origin}/fr/recherche?course=main`);
+    expect(await page.evaluate(() => window.history.length)).toBe(entries);
+    expect(await cards(page)).toBeLessThanOrEqual(before);
+    await page.reload({ waitUntil: "networkidle" });
+    await settled(page);
+    await expect.poll(() => page.getByRole("checkbox", { name: /^Plat\b/ }).isChecked()).toBe(true);
+    await page.getByRole("button", { name: /^FR, langue/ }).click();
+    await page.getByRole("link", { name: "English" }).click();
+    await page.waitForURL(`${origin}/en/search?course=main`);
+    await expect
+      .poll(() => page.getByRole("checkbox", { name: /^Main course\b/ }).isChecked())
+      .toBe(true);
+    expect(problems).toEqual([]);
+    expect(violations).toEqual([]);
+    await page.context().close();
+  });
+
+  it("opens an address filtered: the words bring up a sheet and the recipes it cites", async () => {
+    const culantro = searchPage("fr").data.sheets.find((s) => s.tile.id === "culantro")!;
+    const { page, problems } = await open(
+      `/fr/recherche?q=${encodeURIComponent(culantro.tile.name)}`,
+    );
+    const sheet = publishedSlugs().ingredients!.find((s) => s.id === "culantro")!;
+    await expect
+      .poll(() =>
+        page.locator(`main a[href="/fr/encyclopedie/ingredients/${sheet.slugs.fr}"]`).count(),
+      )
+      .toBe(1);
+    expect(await cards(page)).toBeGreaterThan(0);
+    expect(await page.getByRole("searchbox", { name: "Rechercher" }).inputValue()).toBe(
+      culantro.tile.name,
+    );
+    expect(problems).toEqual([]);
+    await page.context().close();
+  });
+
+  it("is led to by a sheet's « Voir les N recettes », and lists them", async () => {
+    const sheet = publishedSlugs().ingredients!.find((s) => s.id === "culantro")!;
+    const data = sheetPage("ingredients", "fr", sheet.slugs.fr)!;
+    const { page, problems } = await open(`/fr/encyclopedie/ingredients/${sheet.slugs.fr}`);
+    await page.locator(`main a[href="${data.seeAll}"]`).click();
+    await page.waitForURL(`${origin}${data.seeAll}`);
+    await expect
+      .poll(() => main(page))
+      .toMatch(
+        new RegExp(
+          `(^|\\n)(${data.data.mentionCount} recettes? trouvées?|\\d+ plats? · ${data.data.mentionCount} recettes?)(\\n|$)`,
+        ),
+      );
+    expect(problems).toEqual([]);
+    await page.context().close();
+  });
+
+  it("reads « Ton carnet » from the device once hydrated: a stamped recipe's card says so", async () => {
+    const { page, problems } = await open("/fr/recherche");
+    expect(await main(page)).not.toContain("fait !");
+    await page.evaluate(
+      ([key, ids]) =>
+        localStorage.setItem(
+          key,
+          JSON.stringify({
+            cooked: ids.map((id) => ({ id, date: "2026-03-08" })),
+            cookedTimes: {},
+          }),
+        ),
+      [JOURNAL_KEY, PUBLISHED] as const,
+    );
+    await page.reload({ waitUntil: "networkidle" });
+    await settled(page);
+    await expect.poll(() => main(page)).toContain("fait !");
+    expect(problems).toEqual([]);
+    await page.context().close();
+  });
+});
+
 describe("a preview", () => {
   /** A gesture a step of the laab moo cites: its word links its sheet and opens its card. */
   const SHEET = "/fr/encyclopedie/gestes/piler-au-mortier";
@@ -860,9 +946,12 @@ describe("the requests", () => {
     expect(away).toEqual([]);
   });
 
-  it("ask for the maps' shared files only where a map draws from them: a sheet framed on the world", () => {
+  it("ask for the maps' shared files only where a map draws from them: a sheet framed on the world, the search", () => {
     expect(mapFiles.length).toBeGreaterThan(0);
+    // The search's « Pays et région » draws its vignette from them too, once hydrated.
+    const search = LANGS.map((lang) => hrefOf({ screen: "search" }, lang));
     for (const [path, file] of mapFiles) {
+      if (search.includes(path)) continue;
       expect(path).toMatch(new RegExp(`^${CULANTRO.fr}$|^${CULANTRO.en}$`));
       expect(file).toMatch(/^world-map-/);
     }

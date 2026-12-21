@@ -3,6 +3,7 @@ import {
   encyclopediaCatalogs,
   homeCatalogs,
   recipeCatalogs,
+  searchCatalogs,
   siteCatalogs,
 } from "@atlas-gourmand/site/catalogs";
 import { LANGS, langOfPath, type Lang } from "@atlas-gourmand/site/paths";
@@ -54,3 +55,12 @@ export const cookWords = (lang: Lang) => ({ cook: cookCatalogs[lang] });
 
 /** The encyclopedia's own words (the `encyclopedia` namespace), which only its tabs and sheets carry. */
 export const encyclopediaWords = (lang: Lang) => ({ encyclopedia: encyclopediaCatalogs[lang] });
+
+/**
+ * The search's own words (the `search` namespace), and the encyclopedia's, whose tiles it draws for
+ * the sheets its words bring up — which only the search page carries.
+ */
+export const searchWords = (lang: Lang) => ({
+  search: searchCatalogs[lang],
+  encyclopedia: encyclopediaCatalogs[lang],
+});

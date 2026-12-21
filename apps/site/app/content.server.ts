@@ -11,6 +11,7 @@ import {
   recipeData,
   recipeStructuredData,
   scriptsOf,
+  searchData,
   sheetData,
   sheetStructuredData,
   type CookData,
@@ -18,6 +19,7 @@ import {
   type HomeData,
   type Script,
   type RecipeData,
+  type SearchData,
   type SheetData,
   type SiteAddresses,
 } from "@atlas-gourmand/site/content";
@@ -28,6 +30,7 @@ import {
   type Slugged,
   type SlugTable,
 } from "@atlas-gourmand/site/paths";
+import { searchQuery } from "@atlas-gourmand/site/search";
 import { SITE_URL } from "./head";
 import { isPublished, PUBLISHED } from "./published";
 
@@ -205,6 +208,11 @@ export interface SheetPageData {
    * for a map framed on the world, which draws the shared outlines once hydrated (ADR 0017, #126)
    */
   outlines?: Record<string, WorldCountry>;
+  /**
+   * Where « Voir les N recettes » leads: the search for the sheet's name (`?q=`), which lists the N
+   * recipes the slice counts (`mentionCount`)
+   */
+  seeAll: string;
 }
 
 /** The sheet of a tab at a slug in a language — none for a slug the site doesn't serve. */
@@ -231,5 +239,23 @@ export function sheetPage(
     jsonLd: sheetStructuredData(data, addresses()),
     scripts: scriptsOf(data),
     outlines,
+    seeAll: hrefOf({ screen: "search" }, lang) + searchQuery({ q: data.seeAll }),
   };
+}
+
+/** The search page, as its loader hands it: its slice and the scripts it writes. */
+export interface SearchPageData {
+  /**
+   * What the search reads, in its language: the published recipes, the sheets of the three tabs
+   * citing them alone, the « Pays et région » tree, the facets' words
+   */
+  data: SearchData;
+  /** The other scripts it writes — a card's native name —, whose faces it links (#62) */
+  scripts: Script[];
+}
+
+/** The search in a language, over the published recipes. Its page is the unfiltered search. */
+export function searchPage(lang: Lang): SearchPageData {
+  const data = searchData(lang, { published: isPublished });
+  return { data, scripts: data.scripts };
 }
