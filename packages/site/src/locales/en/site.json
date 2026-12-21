@@ -125,6 +125,8 @@
     "lines_one": "{{count}} line added to your list",
     "lines_other": "{{count}} lines added to your list",
     "signedOut": "Session closed. Your journal is waiting on your account.",
+    "refused": "Your journal didn’t take that last change: it’s back to what your account keeps.",
+    "outboxLost": "A few changes haven’t reached your account yet: signing out now would lose them. Sign out anyway?",
     "deleted": "Your account has been deleted.",
     "close": "Close"
   },

@@ -6,6 +6,8 @@ import { head } from "../head";
 import { scriptLinks } from "../scripts";
 import { rootData, titled, type PageHandle } from "../page";
 import { labelWords, langOfRequest } from "../words.server";
+import { useSession } from "../journal";
+import { accounts } from "../session";
 
 /*
  * A luggage label's public page (`/fr/etiquettes/pilon-d-or`, `/en/labels/golden-pestle`): the same
@@ -43,5 +45,6 @@ export const meta: Route.MetaFunction = ({ matches, loaderData }) => {
 };
 
 export default function LabelRoute({ loaderData }: Route.ComponentProps) {
-  return <LabelPage key={loaderData.id} data={loaderData.data} signUp={false} />;
+  const { account } = useSession();
+  return <LabelPage key={loaderData.id} data={loaderData.data} signUp={!!accounts && !account} />;
 }

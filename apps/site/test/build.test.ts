@@ -5,6 +5,7 @@ import { join, sep } from "node:path";
 import { UNSAFE_decodeViaTurboStream as decodeTurboStream } from "react-router";
 import { describe, expect, it } from "vitest";
 import {
+  accountCatalogs,
   cookCatalogs,
   encyclopediaCatalogs,
   homeCatalogs,
@@ -43,7 +44,7 @@ import { uiResources } from "@atlas-gourmand/ui/catalogs";
 import { rangeMapOutlines, WORLD_COUNTRIES } from "@atlas-gourmand/ui/world-map";
 import { SUBDIVISIONS, waypointBorders } from "@atlas-gourmand/ui/subdivisions";
 import { publishedSlugs } from "../app/content.server";
-import { DIRECTIVES } from "../app/csp.server";
+import { apiOriginOf, DIRECTIVES } from "../app/csp.server";
 import { INDEXABLE, SITE_URL } from "../app/head";
 import { NOT_FOUND_PATH, PAGES, routeId, TABS } from "../app/paths";
 import { PICTURE } from "../app/pictures.server";
@@ -80,8 +81,21 @@ const htmlAt = (path: string) => parse(read(`${path.replace(/^\//, "")}/index.ht
 /** The pages a milestone hasn't brought yet. */
 const WAITING = new Set(["convert"]);
 
-/** The journal's pages: the reader's, filled from the device once hydrated. */
-const JOURNAL = new Set(["profile", "preferences", "labels"]);
+/** The journal's and the account's pages: the reader's, filled once hydrated. */
+const JOURNAL = new Set([
+  "profile",
+  "preferences",
+  "labels",
+  "account",
+  "signin",
+  "signup",
+  "forgot",
+  "reset",
+  "confirm",
+]);
+
+/** The API's origin as the build read it (`VITE_API_ORIGIN`): none for a preview. */
+const API = apiOriginOf(import.meta.env.VITE_API_ORIGIN as string | undefined);
 
 /** What never asks to be indexed: the waiting pages, the journal's, the cooking modes and the search. */
 const NEVER_INDEXED = new Set([...WAITING, ...JOURNAL, "cook", "search"]);
@@ -173,7 +187,11 @@ function expectPolicy(doc: Document) {
   );
   expect(others).toEqual(
     Object.fromEntries(
-      DIRECTIVES.filter(([name]) => name !== "script-src").map(([n, v]) => [n, v.split(" ")]),
+      DIRECTIVES.filter(([name]) => name !== "script-src").map(([n, v]) => [
+        n,
+        // The API's origin, where the build has one: the site calls nothing else.
+        n === "connect-src" && API ? [...v.split(" "), API] : v.split(" "),
+      ]),
     ),
   );
   const hashes = inlineScriptHashes(doc);
@@ -350,8 +368,12 @@ describe.each(SERVED)("$path", ({ route, lang, path }) => {
       `header button[aria-label="${siteCatalogs[lang].journalMenu.button}"]`,
     );
     expect(menu).toHaveLength(route.screen === "cook" ? 0 : 1);
-    // No account to open yet: the menu offers no sign-in.
-    expect(doc.querySelector(`a[href="${hrefOf({ screen: "signin" }, lang)}"]`)).toBeNull();
+    // The menu offers to sign in exactly where the build has an account to open.
+    const card = menu[0] && doc.getElementById(menu[0].getAttribute("aria-controls") ?? "");
+    if (card)
+      expect(card.querySelector(`a[href="${hrefOf({ screen: "signin" }, lang)}"]`) !== null).toBe(
+        !!API,
+      );
   });
 });
 
@@ -390,11 +412,13 @@ describe.each(LANGS)("the journal in %s (M06)", (lang) => {
     );
     expect(doc.querySelector("main h1")?.textContent).toBe(page.label.title);
     expect(doc.querySelectorAll('script[type="application/ld+json"]')).toHaveLength(0);
-    // Its recipes lead to their pages, all published.
-    const recipes = [...doc.querySelectorAll("main a[href]")].map((a) => a.getAttribute("href"));
-    expect(recipes).toEqual(
-      page.recipes.map((r) => hrefOf({ screen: "recipe", id: r.id }, lang, SLUGS)),
-    );
+    // Its recipes lead to their pages, all published; where the build has an account to open, it
+    // offers to start a journal.
+    const links = [...doc.querySelectorAll("main a[href]")].map((a) => a.getAttribute("href"));
+    expect(links).toEqual([
+      ...page.recipes.map((r) => hrefOf({ screen: "recipe", id: r.id }, lang, SLUGS)),
+      ...(API ? [hrefOf({ screen: "signup" }, lang)] : []),
+    ]);
   });
 
   it("says on its privacy page what the device keeps and what an account keeps", () => {
@@ -414,6 +438,18 @@ describe.each(LANGS)("the journal in %s (M06)", (lang) => {
     expect(
       legal.querySelector(`main a[href="${hrefOf({ screen: "privacy" }, lang)}"]`),
     ).not.toBeNull();
+  });
+
+  it(`draws the account's pages ${API ? "over the API" : "without an API: signing in is unavailable here"}`, () => {
+    const words = accountCatalogs[lang];
+    const signIn = htmlAt(hrefOf({ screen: "signin" }, lang));
+    const main = signIn.querySelector("main")!;
+    expect(main.querySelector("h1")?.textContent).toBe(words.signIn.title);
+    expect(main.textContent?.includes(words.signIn.unavailable)).toBe(!API);
+    expect(main.querySelector('input[type="email"]') !== null).toBe(!!API);
+    // The confirmation and the new password open waiting for their link's code, read once hydrated.
+    for (const screen of ["confirm", "reset", "signup", "forgot", "account"] as const)
+      expect(htmlAt(hrefOf({ screen }, lang)).querySelector("main h1")).not.toBeNull();
   });
 });
 

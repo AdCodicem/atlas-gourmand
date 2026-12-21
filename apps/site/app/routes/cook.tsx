@@ -1,14 +1,14 @@
 import { useMemo } from "react";
 import { data } from "react-router";
 import { defaultChoice } from "@atlas-gourmand/ui";
-import { dietsOf, stampJournal, useOvenWords } from "@atlas-gourmand/site";
+import { dietsOf, isoDate, useOvenWords } from "@atlas-gourmand/site";
 import { CookingMode } from "@atlas-gourmand/site/cook";
 import { openingChoice } from "@atlas-gourmand/site/recipe";
 import type { Route } from "./+types/cook";
 import { cookPage } from "../content.server";
 import { head } from "../head";
 import { scriptLinks } from "../scripts";
-import { useDeviceJournal, useReaderPrefs } from "../journal";
+import { useJournal, useReaderPrefs } from "../journal";
 import { rootData, titled, type PageHandle } from "../page";
 import { useServings } from "../servings";
 import { cookWords, langOfRequest } from "../words.server";
@@ -67,7 +67,7 @@ export const meta: Route.MetaFunction = ({ matches, loaderData }) => {
 
 export default function CookRoute({ loaderData }: Route.ComponentProps) {
   const { id, data: recipe } = loaderData;
-  const [journal, update] = useDeviceJournal();
+  const [journal, write] = useJournal();
   const prefs = useReaderPrefs();
   const [servings] = useServings(id, prefs?.servings ?? recipe.page.baseServings);
   const kept = journal.choices[id];
@@ -89,9 +89,9 @@ export default function CookRoute({ loaderData }: Route.ComponentProps) {
       choice={choice}
       servings={servings}
       stamped={journal.cooked.find((c) => c.id === id)}
-      onStamp={() => update((j) => stampJournal(j, id))}
+      onStamp={() => write({ kind: "stamp", recipe: id, date: isoDate() })}
       // Every step of a recipe already stamped done: cooked once more (#107).
-      onCookedAgain={() => update((j) => stampJournal(j, id, { again: true }))}
+      onCookedAgain={() => write({ kind: "stamp", recipe: id, date: isoDate(), again: true })}
       ovenWords={prefs ? ovenWords : undefined}
     />
   );

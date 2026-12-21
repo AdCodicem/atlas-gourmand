@@ -18,7 +18,8 @@
   "account": {
     "title": "Avec un compte",
     "text": "Un compte garde ton carnet pour le retrouver sur tous tes appareils. Il garde ton adresse e-mail, le prénom ou le pseudo que tu choisis, ta photo d'identité si tu en ajoutes une, ton mot de passe sous une forme qui ne permet pas de le retrouver, le lien vers ton compte Google si tu l'as lié, et ton carnet, tel que décrit ci-dessus. Où tu en es d'une recette reste sur ton appareil.",
-    "session": "Une fois connecté, un seul cookie te garde connecté pendant trente jours : il ne sert à rien d'autre."
+    "session": "Une fois connecté, un seul cookie te garde connecté pendant trente jours : il ne sert à rien d'autre.",
+    "copy": "Connecté, ton appareil garde aussi une copie de ton carnet, pour l'afficher tout de suite, et les changements qui n'ont pas encore rejoint ton compte ; tout cela s'efface quand tu te déconnectes."
   },
   "where": {
     "title": "Où",

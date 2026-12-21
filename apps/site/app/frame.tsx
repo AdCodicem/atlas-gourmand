@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useLocation, useNavigate, useRouteLoaderData } from "react-router";
 import {
+  AccountBanners,
   BareHeader,
   focusHeading,
   Footer,
@@ -10,6 +11,7 @@ import {
   LabelToast,
   SkipLink,
   useHrefOf,
+  useSiteTranslation,
   type HeaderSearchSlot,
   type Route,
   type ScreenId,
@@ -22,8 +24,16 @@ import {
 } from "@atlas-gourmand/site/search";
 import { langOfPath } from "@atlas-gourmand/site/paths";
 import { useDisplay } from "./display";
-import { useDeviceJournal } from "./journal";
-import { useLabelStates, useLabelToast } from "./labels";
+import { useJournal, useSession } from "./journal";
+import {
+  accounts,
+  clearExpired,
+  countLabelsWith,
+  dismissNotice,
+  outboxLeft,
+  signOut,
+} from "./session";
+import { useLabelsOf, useLabelStates, useLabelToast } from "./labels";
 import { routeId } from "./paths";
 import { scriptLinks } from "./scripts";
 import { readSearch, searchRead, type SearchRead } from "./searchData";
@@ -67,6 +77,7 @@ export function Frame({
           <SiteJournalMenu current={JOURNAL_SCREENS.has(route.screen)} onOpen={onOpen} />
         )}
       />
+      <SiteAccountBanners />
       <div className={s.page}>{children}</div>
       <Footer legal privacy />
       <SiteLabelToast />
@@ -77,10 +88,55 @@ export function Frame({
 /** The journal's pages: the header's icon stands filled on them. */
 const JOURNAL_SCREENS = new Set<ScreenId>(["profile", "preferences", "account", "labels"]);
 
-/** The journal's menu, signed out: a dot for a label not seen yet, no sign-in before the account. */
+/**
+ * The journal's menu: a dot for a label not seen yet; signed out, the sign-in — none without an API
+ * (a preview) —; signed in, the account and the sign-out. Signing out with writes still waiting for
+ * the API asks first: they would be lost.
+ */
 function SiteJournalMenu({ current, onOpen }: { current: boolean; onOpen: () => void }) {
   const { unseen } = useLabelStates();
-  return <JournalMenu unseen={unseen} current={current} signIn={false} onOpen={onOpen} />;
+  const { account } = useSession();
+  const { t } = useSiteTranslation();
+  const out = useCallback(async () => {
+    if ((await outboxLeft()) && !window.confirm(t("banners.outboxLost"))) return;
+    await signOut();
+  }, [t]);
+  return (
+    <JournalMenu
+      account={account}
+      unseen={unseen}
+      current={current}
+      signIn={!!accounts}
+      onOpen={onOpen}
+      onSignOut={out}
+    />
+  );
+}
+
+/**
+ * The account's banners under the header — a new address to confirm, what a merge brought, a
+ * sign-out, a write the API refused — and what the session needs from the page: the labels' rules,
+ * so a merge counts the ones it brought, and a session that ran out sending the reader to sign
+ * in, then back where they were.
+ */
+function SiteAccountBanners() {
+  const session = useSession();
+  const labelsOf = useLabelsOf();
+  const navigate = useNavigate();
+  const hrefOf = useHrefOf();
+  const { pathname, search } = useLocation();
+  const lang = langOfPath(pathname);
+  useEffect(() => countLabelsWith(labelsOf), [labelsOf]);
+  useEffect(() => {
+    if (!session.expired) return;
+    const back = encodeURIComponent(pathname + search);
+    navigate(`${hrefOf({ screen: "signin" }, lang)}?expired=1&return=${back}`);
+    clearExpired();
+  }, [session.expired, pathname, search, navigate, hrefOf, lang]);
+  // No « Renvoyer le lien » here: a new address asks the current password again, on « Ton compte ».
+  return (
+    <AccountBanners account={session.account} notice={session.notice} onDismiss={dismissNotice} />
+  );
 }
 
 /** A label earned during the visit, at the foot of the page; « La voir » opens « Tes étiquettes ». */
@@ -131,7 +187,7 @@ function SiteSearch({ onDone, onClose, autoFocus }: HeaderSearchSlot) {
   );
   // On the search page, what the address asks — read once hydrated, as the page reads it.
   const current = own && hydrated ? readSearchQuery(search, own.data) : SEARCH_START;
-  const [journal] = useDeviceJournal();
+  const [journal] = useJournal();
   const isCooked = useCallback((id: string) => journal.cooked.some((c) => c.id === id), [journal]);
   return (
     <>

@@ -4,7 +4,7 @@ import type { Route } from "./+types/place";
 import { placePage } from "../content.server";
 import { head } from "../head";
 import { scriptLinks } from "../scripts";
-import { useDeviceJournal } from "../journal";
+import { useJournal } from "../journal";
 import { rootData, titled, type PageHandle } from "../page";
 import { exploreWords, langOfRequest } from "../words.server";
 
@@ -48,7 +48,7 @@ export const meta: Route.MetaFunction = ({ matches, loaderData }) => {
 };
 
 export default function PlaceRoute({ loaderData }: Route.ComponentProps) {
-  const [journal] = useDeviceJournal();
+  const [journal] = useJournal();
   return (
     <PlacePage
       key={loaderData.id}

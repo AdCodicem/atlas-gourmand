@@ -1,9 +1,15 @@
-import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import { useRouteLoaderData } from "react-router";
-import { earnedLabels, labelStates, type EarnedLabel, type LabelState } from "@atlas-gourmand/site";
+import {
+  earnedLabels,
+  labelStates,
+  type EarnedLabel,
+  type JournalData,
+  type LabelState,
+} from "@atlas-gourmand/site";
 import type { LabelEntry } from "@atlas-gourmand/site/content";
 import type { JournalLabels } from "./content.server";
-import { updateJournal, useDeviceJournal } from "./journal";
+import { useJournal, useSession, writeJournal } from "./journal";
 
 /*
  * The luggage labels on the site: computed from the device's journal once hydrated (`labelStates`,
@@ -19,10 +25,20 @@ export function useLabelData(): JournalLabels | undefined {
   return (useRouteLoaderData("root") as { labels?: JournalLabels } | undefined)?.labels;
 }
 
+/** The labels a journal has earned, by their rules: what a merge counts. */
+export function useLabelsOf(): (journal: JournalData) => string[] {
+  const data = useLabelData();
+  return useCallback(
+    (journal: JournalData) =>
+      data ? earnedLabels(labelStates(journal, data.facts)).map((l) => l.id) : [],
+    [data],
+  );
+}
+
 /** The labels' states over the device's journal: none earned until the page has hydrated. */
 export function useLabelStates(): { states: LabelState[]; earned: EarnedLabel[]; unseen: number } {
   const data = useLabelData();
-  const [journal] = useDeviceJournal();
+  const [journal] = useJournal();
   return useMemo(() => {
     const states = data ? labelStates(journal, data.facts) : [];
     const earned = earnedLabels(states);
@@ -31,8 +47,10 @@ export function useLabelStates(): { states: LabelState[]; earned: EarnedLabel[];
   }, [data, journal]);
 }
 
-/** The labels the device's journal held when the page arrived, then each one shown since. */
+/** The labels the journal held when the page arrived, then each one shown since. */
 let known: Set<string> | undefined;
+/** The journal `known` was read from: the session's count of journals handed whole. */
+let knownAt = 0;
 
 /** The label sticking at the foot of the page, if any — kept outside React, like `known`. */
 let toast: string | undefined;
@@ -64,17 +82,21 @@ export function useLabelToast(): [LabelEntry | undefined, () => void] {
     () => toast,
     () => undefined,
   );
+  // A journal the API hands whole (a sign-in, a refresh, a sign-out) brings what it brings: no
+  // label sticks for it.
+  const { replaced } = useSession();
   useEffect(() => {
     if (!hydrated) return;
     const ids = earned.map((l) => l.id);
-    if (!known) {
+    if (!known || knownAt !== replaced) {
       known = new Set(ids);
+      knownAt = replaced;
       return;
     }
     const fresh = ids.find((id) => !known!.has(id));
     ids.forEach((id) => known!.add(id));
     if (fresh) setToast(fresh);
-  }, [hydrated, earned]);
+  }, [hydrated, earned, replaced]);
   const label = shown ? data?.labels.find((l) => l.id === shown) : undefined;
   return [label, () => setToast(undefined)];
 }
@@ -85,6 +107,6 @@ export function useMarkLabelsSeen() {
   useEffect(() => {
     if (unseen === 0) return;
     const ids = earned.map((l) => l.id);
-    updateJournal((j) => ({ ...j, seenLabels: [...new Set([...j.seenLabels, ...ids])] }));
+    writeJournal({ kind: "seenLabels", labels: ids });
   }, [earned, unseen]);
 }

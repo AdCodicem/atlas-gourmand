@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Config } from "@react-router/dev/config";
 import type { SlugTable } from "@atlas-gourmand/site/paths";
-import { writePolicies } from "./app/csp.server";
+import { apiOriginOf, writePolicies } from "./app/csp.server";
 import { indexableOf, originOf } from "./app/head";
 import { prerenderPaths } from "./app/paths";
 import { prunePictures } from "./app/pictures.server";
@@ -27,7 +27,7 @@ export default {
     const client = join(reactRouterConfig.buildDirectory, "client");
     // Once every page is rendered: each one's content security policy, listing its own inline
     // scripts (ADR 0010).
-    const pages = await writePolicies(client);
+    const pages = await writePolicies(client, apiOriginOf(viteConfig.env.VITE_API_ORIGIN));
     console.info(`Content security policy written into ${pages} pages.`);
     // The content's pictures no page shows: the content finds them all, the site serves its own.
     const unshown = await prunePictures(client);

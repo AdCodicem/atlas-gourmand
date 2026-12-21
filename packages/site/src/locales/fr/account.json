@@ -31,7 +31,8 @@
     "unconfirmed": "Ton adresse n'est pas encore confirmée : un nouveau lien vient d'y partir. Il sert une fois, pendant 24 heures.",
     "password-common": "Ce mot de passe est l'un des plus courants : choisis-en un autre, une phrase par exemple.",
     "password-wrong": "Ce n'est pas ton mot de passe actuel.",
-    "unavailable": "Le carnet ne répond pas. Réessaie dans un moment."
+    "unavailable": "Le carnet ne répond pas. Réessaie dans un moment.",
+    "reauthenticate": "Pour cela, ton carnet a besoin que tu te reconnectes : passe par Google, tu reviendras ici."
   },
   "or": "ou avec ton adresse",
   "continueWith": "Continuer avec {{provider}}",
@@ -117,7 +118,8 @@
       "unlink": "Délier",
       "note": "Il reste toujours au moins un moyen d'ouvrir ton carnet : un compte entré par Google seul choisit d'abord un mot de passe avant de délier Google.",
       "pendingEmail": "En attente : <0>{{email}}</0>. L'adresse actuelle reste valable jusqu'à sa confirmation.",
-      "currentPassword": "Mot de passe actuel"
+      "currentPassword": "Mot de passe actuel",
+      "reauthenticate": "Se reconnecter avec Google"
     },
     "data": {
       "title": "Tes données",

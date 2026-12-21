@@ -50,7 +50,9 @@ jobs:
       # Whether the site asks to be indexed is the code's call, carried by the tag
       # (apps/site/.env.production, #75): production's build leaves it alone, so
       # a rollback to a 0.x tag hides the site again. A preview is never indexed,
-      # whatever its commit says: an environment variable outranks the file.
+      # whatever its commit says: an environment variable outranks the file. Nor
+      # has a preview an API (ADR 0019): its account's pages say signing in is
+      # unavailable there, its journal stays on the device.
       - name: Build
         env:
           VITE_SITE_URL: ${{ vars.SITE_URL }}
@@ -58,6 +60,7 @@ jobs:
         run: |
           if [ "$TARGET" != production ]; then
             export VITE_INDEXABLE=false
+            export VITE_API_ORIGIN=
           fi
           pnpm run build
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

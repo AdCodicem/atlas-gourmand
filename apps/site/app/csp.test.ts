@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { hashOf, inlineScripts, policyOf, withPolicy } from "./csp.server";
+import { apiOriginOf, hashOf, inlineScripts, policyOf, withPolicy } from "./csp.server";
 
 const sha = (text: string) =>
   `'sha256-${createHash("sha256").update(text, "utf8").digest("base64")}'`;
@@ -39,6 +39,17 @@ describe("the content security policy of a page", () => {
     expect(policy).toContain(`script-src 'self' ${sha("a")} ${sha("b")};`);
     // A style attribute alone may be written inline: it runs nothing.
     expect(policy.match(/[\w-]+ 'unsafe-[\w-]+'/g)).toEqual(["style-src-attr 'unsafe-inline'"]);
+  });
+
+  it("lets the page call the API's origin when the build has one, and no other", () => {
+    expect(policyOf([])).toContain("connect-src 'self';");
+    expect(policyOf([], "https://api.atlas-gourmand.fr")).toContain(
+      "connect-src 'self' https://api.atlas-gourmand.fr;",
+    );
+    expect(apiOriginOf("")).toBeUndefined();
+    expect(apiOriginOf(" https://api.atlas-gourmand.fr/ ")).toBe("https://api.atlas-gourmand.fr");
+    expect(apiOriginOf("http://localhost:5180")).toBe("http://localhost:5180");
+    expect(() => apiOriginOf("https://api.atlas-gourmand.fr/v1")).toThrow(/origin alone/);
   });
 
   it("is written right after the charset, before the page's first script", () => {

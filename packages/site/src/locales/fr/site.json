@@ -126,6 +126,8 @@
     "lines_other": "{{count}} lignes ajoutées à ta liste",
     "signedOut": "Session fermée. Ton carnet t'attend sur ton compte.",
     "deleted": "Ton compte est supprimé.",
+    "refused": "Ton carnet n'a pas pris ce dernier changement : il est revenu à ce que garde ton compte.",
+    "outboxLost": "Quelques changements n'ont pas encore rejoint ton compte : te déconnecter maintenant les perdrait. Te déconnecter quand même ?",
     "close": "Fermer"
   },
   "labelToast": {

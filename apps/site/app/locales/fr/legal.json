@@ -13,7 +13,7 @@
   },
   "device": {
     "title": "Ce que le site garde",
-    "text": "Le site ne te demande aucune donnée personnelle, ne mesure pas son audience, ne dépose aucun cookie et n'appelle aucun service tiers : même ses polices de caractères sont servies avec lui.",
+    "text": "Le site ne te demande aucune donnée personnelle sans compte, ne mesure pas son audience, ne dépose aucun cookie — sauf, une fois connecté, celui qui te garde connecté — et n'appelle aucun service tiers : même ses polices de caractères sont servies avec lui.",
     "kept": "Ce qu'il garde sur ton appareil, et ce qu'un compte garde, est dit sur la page <0>Confidentialité</0>."
   }
 }

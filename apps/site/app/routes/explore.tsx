@@ -3,7 +3,7 @@ import type { Route } from "./+types/explore";
 import { explorePage } from "../content.server";
 import { head } from "../head";
 import { scriptLinks } from "../scripts";
-import { useDeviceJournal } from "../journal";
+import { useJournal } from "../journal";
 import { rootData, titled, type PageHandle } from "../page";
 import { exploreWords, langOfRequest } from "../words.server";
 
@@ -40,7 +40,7 @@ export const meta: Route.MetaFunction = ({ matches, loaderData }) => {
 };
 
 export default function ExploreRoute({ loaderData }: Route.ComponentProps) {
-  const [journal] = useDeviceJournal();
+  const [journal] = useJournal();
   return (
     <Explore data={loaderData.data} isCooked={(id) => journal.cooked.some((c) => c.id === id)} />
   );

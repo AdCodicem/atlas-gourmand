@@ -54,6 +54,7 @@ export default function Privacy() {
         <h2 className={s.heading}>{t("account.title")}</h2>
         <p className={s.text}>{t("account.text")}</p>
         <p className={s.text}>{t("account.session")}</p>
+        <p className={s.text}>{t("account.copy")}</p>
       </section>
       <section className={s.section}>
         <h2 className={s.heading}>{t("where.title")}</h2>

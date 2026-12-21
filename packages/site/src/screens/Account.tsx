@@ -1090,7 +1090,7 @@ function Connect({
   const submit = async () => {
     const r = await run(() =>
       editing === "email"
-        ? service.changeEmail(value, lang)
+        ? service.changeEmail(value, account.hasPassword ? current : undefined, lang)
         : service.changePassword(account.hasPassword ? current : undefined, value),
     );
     if (!r.ok) {
@@ -1110,7 +1110,7 @@ function Connect({
           submit();
         }}
       >
-        {what === "password" && account.hasPassword && (
+        {account.hasPassword && (
           <PasswordField
             id="account-current-password"
             label={t("page.connect.currentPassword")}
@@ -1120,6 +1120,7 @@ function Connect({
             invalid={failure?.error === "password-wrong"}
           />
         )}
+        {failure?.error === "reauthenticate" && <Reauthenticate service={service} />}
         <div className={a.authField}>
           <label htmlFor={`account-${what}`} className={a.authLabel}>
             {what === "email" ? t("page.connect.newEmail") : t("page.connect.newPassword")}
@@ -1152,7 +1153,7 @@ function Connect({
     );
   const emailEditor = editor("email");
   const passwordEditor = editor("password");
-  const google = service.google(hrefIn({ screen: "account" }, lang));
+  const google = service.google(hrefIn({ screen: "account" }, lang), true);
   const linkIcon = <Icon icon={IconLink} />;
   return (
     <PrefsSection id="connect" title={t("page.connect.title")} why={t("page.connect.why")}>
@@ -1248,6 +1249,27 @@ function Connect({
   );
 }
 
+/**
+ * Signing in again with Google, asked by a change of address or a deletion on an account without
+ * a password whose session opened too long ago: back on « Ton compte » afterwards.
+ */
+function Reauthenticate({ service }: { service: AccountService }) {
+  const { t } = useTranslation("account");
+  const { lang } = useSiteTranslation();
+  const hrefIn = useHrefOf();
+  const way = service.google(hrefIn({ screen: "account" }, lang));
+  const icon = <Icon icon={IconBrandGoogle} />;
+  return "href" in way ? (
+    <ButtonLink variant="secondary" size="sm" icon={icon} href={way.href}>
+      {t("page.connect.reauthenticate")}
+    </ButtonLink>
+  ) : (
+    <Button variant="secondary" size="sm" icon={icon} onClick={() => void way.run()}>
+      {t("page.connect.reauthenticate")}
+    </Button>
+  );
+}
+
 /** Deleting the account: a modal dialog, the word typed, a copy kept on the device or not. */
 function Delete({
   account,
@@ -1269,6 +1291,9 @@ function Delete({
   const [open, setOpen] = useState(false);
   const [keep, setKeep] = useState(true);
   const [typed, setTyped] = useState("");
+  const [current, setCurrent] = useState("");
+  const [failure, setFailure] = useState<Failure>();
+  const say = useErrorWords();
   const { pending, run } = useRequest();
   const word = t("page.delete.word");
   useEffect(() => {
@@ -1291,6 +1316,8 @@ function Delete({
         className={a.dangerButton}
         onClick={() => {
           setTyped("");
+          setCurrent("");
+          setFailure(undefined);
           setOpen(true);
         }}
       >
@@ -1351,6 +1378,22 @@ function Delete({
             onChange={(e) => setTyped(e.target.value)}
           />
         </div>
+        {account.hasPassword && (
+          <PasswordField
+            id="delete-current-password"
+            label={t("page.connect.currentPassword")}
+            value={current}
+            onChange={setCurrent}
+            autoComplete="current-password"
+            invalid={failure?.error === "password-wrong"}
+          />
+        )}
+        {failure && (
+          <p className={a.authError} role="alert">
+            {say(failure)}
+          </p>
+        )}
+        {failure?.error === "reauthenticate" && <Reauthenticate service={service} />}
         <div className={a.accountEditorActions}>
           <Button variant="ghost" onClick={() => setOpen(false)}>
             {t("page.delete.cancel")}
@@ -1360,8 +1403,11 @@ function Delete({
             className={a.dangerButton}
             disabled={pending || typed.trim().toLocaleLowerCase() !== word.toLocaleLowerCase()}
             onClick={async () => {
-              const r = await run(() => service.remove());
-              if (!r.ok) return;
+              const r = await run(() => service.remove(account.hasPassword ? current : undefined));
+              if (!r.ok) {
+                setFailure(r);
+                return;
+              }
               setOpen(false);
               onDeleted(keep);
             }}
