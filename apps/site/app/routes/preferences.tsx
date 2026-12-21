@@ -5,6 +5,7 @@ import { useDisplay } from "../display";
 import { useJournal, useSession, writeJournal } from "../journal";
 import { accounts } from "../session";
 import { rootData, titled, type PageHandle } from "../page";
+import { storesOf } from "../content.server";
 import { journalWords, langOfRequest } from "../words.server";
 
 /*
@@ -14,8 +15,8 @@ import { journalWords, langOfRequest } from "../words.server";
  * hydrated from the journal in force; every setting saved as it is touched — on the account signed
  * in, on the device otherwise. The
  * display's four settings are the frame's own key (`display.ts`), which the head's script reads
- * before the first paint. The measures the reader reads are the converter's first systems (M07);
- * no store before the shopping list. Never indexed.
+ * before the first paint. The measures the reader reads are the converter's first systems, and
+ * « Tes courses » the store the shopping list opens in (M07). Never indexed.
  */
 
 const route = { screen: "preferences" } as const;
@@ -23,7 +24,8 @@ const route = { screen: "preferences" } as const;
 export const handle: PageHandle = { route };
 
 export function loader({ request }: Route.LoaderArgs) {
-  return { words: journalWords(langOfRequest(request)) };
+  const lang = langOfRequest(request);
+  return { stores: storesOf(lang), words: journalWords(lang) };
 }
 
 export const meta: Route.MetaFunction = ({ matches }) => {
@@ -31,7 +33,7 @@ export const meta: Route.MetaFunction = ({ matches }) => {
   return head({ route, lang, title: titled(words.site.titles.preferences), indexable: false });
 };
 
-export default function PreferencesRoute() {
+export default function PreferencesRoute({ loaderData }: Route.ComponentProps) {
   const [journal] = useJournal();
   const { account } = useSession();
   const [display, setDisplay] = useDisplay();
@@ -44,6 +46,7 @@ export default function PreferencesRoute() {
       display={display}
       onDisplay={setDisplay}
       measures
+      stores={loaderData.stores}
     />
   );
 }

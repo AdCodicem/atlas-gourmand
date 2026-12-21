@@ -1,4 +1,4 @@
-import type { JournalData } from "./journal";
+import { STORE_KINDS, type JournalData } from "./journal";
 
 /*
  * « Tes étiquettes » — the luggage labels a journal earns, like the ones pasted on a trunk at every
@@ -124,7 +124,7 @@ function familiesOf(facts: LabelFacts): Map<string, string[]> {
 export function labelStates(
   journal: Pick<JournalData, "cooked" | "history">,
   facts: LabelFacts,
-  kinds: Record<string, StoreKind> = {},
+  kinds: Readonly<Record<string, StoreKind>> = STORE_KINDS,
 ): LabelState[] {
   const struck: Struck[] = [...journal.cooked]
     .sort((a, b) => a.date.localeCompare(b.date))

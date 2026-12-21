@@ -12,6 +12,7 @@ import {
   type IngredientChoice,
   type Locale,
   type StoreArrangement,
+  type StoreKind,
   type Unit,
 } from "@atlas-gourmand/ui";
 
@@ -411,6 +412,13 @@ function keyed<T>(
 
 /** The stores the content walks the list through — the only ones the API keeps an arrangement for. */
 export const STORE_IDS = ["supermarket", "market", "asian-grocery"] as const;
+
+/** Each of those stores' kind — what the labels read of a store (« Épicerie du monde »). */
+export const STORE_KINDS: Readonly<Record<(typeof STORE_IDS)[number], StoreKind>> = {
+  supermarket: "classic",
+  market: "classic",
+  "asian-grocery": "world",
+};
 
 /** A shelf a store may arrange: one of the site's aisles, or a world zone. */
 const SHELVES: ReadonlySet<string> = new Set<string>([...AISLES, ...WORLD_ZONES]);

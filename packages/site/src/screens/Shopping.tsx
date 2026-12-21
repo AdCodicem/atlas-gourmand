@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { IconCheck, IconRoute } from "@tabler/icons-react";
+import { IconCheck, IconRoute, IconShare } from "@tabler/icons-react";
 import {
   AisleArranger,
   AisleRoute,
@@ -12,7 +12,12 @@ import {
 } from "@atlas-gourmand/ui";
 import { Icon } from "../icons";
 import { shelfIcon } from "../signs/shelfIcons";
-import { arrangedStore, dressedBasket, type ShoppingData } from "../slices/shoppingModel";
+import {
+  arrangedStore,
+  dressedBasket,
+  shareText,
+  type ShoppingData,
+} from "../slices/shoppingModel";
 import { usePeekOf, type PeekWarning } from "./peeks";
 import shared from "./page.module.css";
 import s from "./shopping.module.css";
@@ -70,6 +75,28 @@ export function Shopping({
   const peek = usePeekOf(data.peeks, data.lang, peekWarning);
   const left = items.filter((l) => !checked.includes(l.ref)).length;
   const arrange = (l: StoreLayout) => onLayout(storeArrangement(l));
+  // « Partager la liste »: what is left, through the system's share sheet, or copied.
+  const [shareSaid, setShared] = useState<string>();
+  const share = async () => {
+    const title = t("share.title", { store: layout.name });
+    const text = shareText(items, layout, checked, data.locale, title);
+    setShared(undefined);
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title, text });
+        return;
+      } catch (e) {
+        // The reader closed the sheet: nothing to say.
+        if (e instanceof DOMException && e.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      setShared(t("share.copied"));
+    } catch {
+      setShared(t("share.failed"));
+    }
+  };
   return (
     <main id="contenu" className={shared.container}>
       <div className={s.shopLayout}>
@@ -101,7 +128,7 @@ export function Shopping({
             ))}
           </fieldset>
           <p className={s.storeNote}>{store.note}</p>
-          <div>
+          <div className={s.shopTools}>
             <Button
               variant="secondary"
               icon={<Icon icon={mode === "shop" ? IconRoute : IconCheck} size={18} />}
@@ -110,7 +137,18 @@ export function Shopping({
             >
               {mode === "shop" ? t("arrange.label") : t("arrange.done")}
             </Button>
+            <Button
+              variant="secondary"
+              icon={<Icon icon={IconShare} size={18} />}
+              disabled={left === 0}
+              onClick={share}
+            >
+              {t("share.label")}
+            </Button>
           </div>
+          <p className={s.shareStatus} role="status">
+            {shareSaid}
+          </p>
         </aside>
         <section
           className={s.shopMain}

@@ -5,7 +5,7 @@ import { shoppingPage } from "../content.server";
 import { head } from "../head";
 import { scriptLinks } from "../scripts";
 import { useJournal, useReaderPrefs } from "../journal";
-import { checkLines } from "../basket";
+import { arrangeStore, checkLines } from "../basket";
 import { rootData, titled, type PageHandle } from "../page";
 import { langOfRequest, shoppingWords } from "../words.server";
 
@@ -37,19 +37,20 @@ export const meta: Route.MetaFunction = ({ matches, loaderData }) => {
 };
 
 export default function ShoppingRoute({ loaderData }: Route.ComponentProps) {
-  const [journal, write] = useJournal();
+  const [journal] = useJournal();
   const prefs = useReaderPrefs();
-  // The store picked here holds for the visit; the list opens in the preferences' (#209).
+  // The list opens in the preferences' store; one picked here holds for the visit.
   const [picked, setPicked] = useState<string>();
+  const store = picked ?? prefs?.store ?? loaderData.data.stores[0]!.layout.id;
   return (
     <Shopping
       data={loaderData.data}
       basket={journal.basket}
       checked={journal.checked}
-      onChecked={checkLines}
+      onChecked={(refs) => checkLines(refs, store)}
       layouts={journal.layouts}
-      onLayout={(layout) => write({ kind: "layout", store: layout.id, layout })}
-      storeId={picked ?? prefs?.store ?? loaderData.data.stores[0]!.layout.id}
+      onLayout={arrangeStore}
+      storeId={store}
       onStore={setPicked}
     />
   );

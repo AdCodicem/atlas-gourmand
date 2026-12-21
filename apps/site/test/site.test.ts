@@ -1281,6 +1281,67 @@ describe("the basket (M07)", () => {
   });
 });
 
+describe("the shopping page (M07)", () => {
+  const BASKET = [
+    { ref: "lime", amounts: [{ qty: 8, unit: "" }], notes: [] },
+    { ref: "cilantro", amounts: [{ qty: 1, unit: "bunch" }], notes: [] },
+  ];
+
+  it("opens in the preferences' store, arranges a store through a reload, and checks the list to its end", async () => {
+    const { page, problems, violations } = await open("/fr/courses", {
+      stored: { basket: BASKET, prefs: { store: "market" } },
+    });
+    expect(await page.getByRole("radio", { name: "Le marché du samedi" }).isChecked()).toBe(true);
+    // Arranging the supermarket: produce sent down once, kept through a reload.
+    await page.getByRole("radio", { name: "Mon supermarché" }).check({ force: true });
+    await page.getByRole("button", { name: "Ranger mes rayons" }).click();
+    await page.getByRole("button", { name: "Descendre Fruits et légumes" }).click();
+    await expect
+      .poll(async () => (await journal(page))?.layouts?.supermarket?.order?.slice(0, 2))
+      .toEqual(["bakery", "produce"]);
+    expect((await journal(page)).history.arranged).toEqual(expect.any(String));
+    await page.reload({ waitUntil: "networkidle" });
+    await settled(page);
+    // The picked store held for the visit only: the list opens in the preferences' again.
+    expect(await page.getByRole("radio", { name: "Le marché du samedi" }).isChecked()).toBe(true);
+    expect((await journal(page)).layouts.supermarket.order.slice(0, 2)).toEqual([
+      "bakery",
+      "produce",
+    ]);
+    // Every line checked: the list is done, and « Liste bouclée » comes.
+    // A fully checked aisle folds away: each box left is checked in turn.
+    const left = page.locator('main input[type="checkbox"]:not(:checked)');
+    while ((await left.count()) > 0) await left.first().evaluate((el: HTMLElement) => el.click());
+    await expect.poll(async () => (await journal(page)).history.listsDone.length).toBe(1);
+    expect((await journal(page)).history.listsDone[0].store).toBe("market");
+    await expect.poll(() => page.getByText("Liste bouclée").count()).toBeGreaterThan(0);
+    expect(problems).toEqual([]);
+    expect(violations).toEqual([]);
+    await page.context().close();
+  });
+
+  it("copies what is left where the page has no Web Share, in the store's words", async () => {
+    const { page, problems } = await open("/fr/courses", {
+      stored: { basket: BASKET, checked: ["cilantro"] },
+    });
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin });
+    await page.evaluate(() => {
+      delete (Navigator.prototype as { share?: unknown }).share;
+    });
+    await page.getByRole("button", { name: "Partager la liste" }).click();
+    await expect
+      .poll(() => page.getByRole("status").filter({ hasText: "Liste copiée" }).count())
+      .toBe(1);
+    const text = await page.evaluate(() => navigator.clipboard.readText());
+    expect(text.split("\n")[0]).toBe("Liste de courses · Mon supermarché");
+    expect(text).toContain("8 citrons verts");
+    // A checked line isn't left to buy.
+    expect(text).not.toMatch(/coriandre/i);
+    expect(problems).toEqual([]);
+    await page.context().close();
+  });
+});
+
 describe("the content security policy", () => {
   it("refuses a script the build didn't hash, and says so", async () => {
     const { page, violations } = await open("/fr");
@@ -1619,7 +1680,42 @@ describe("accounts, against the local API (M06)", () => {
     await signIn(page, email);
     await page.waitForURL(`${origin}/fr/carnet`);
     await expect.poll(async () => (await copy(page))?.journal.basket).toEqual(poured);
-    expect(problems).toEqual([]);
+    // A store arranged and a line checked offline reach the account once back online.
+    await page.goto(`${origin}/fr/courses`, { waitUntil: "networkidle" });
+    await settled(page);
+    await page.getByRole("button", { name: "Ranger mes rayons" }).click();
+    await page.getByRole("button", { name: "Descendre Fruits et légumes" }).click();
+    await page.getByRole("button", { name: "Terminé" }).click();
+    await page.context().setOffline(true);
+    await page
+      .locator('main input[type="checkbox"]')
+      .first()
+      .evaluate((el: HTMLElement) => el.click());
+    await expect
+      .poll(() => page.evaluate(() => localStorage.getItem("atlas-gourmand:outbox")))
+      .toBeTruthy();
+    await page.context().setOffline(false);
+    await page.goto(`${origin}/fr/carnet`, { waitUntil: "networkidle" });
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => JSON.parse(localStorage.getItem("atlas-gourmand:outbox") ?? "[]").length,
+        ),
+      )
+      .toBe(0);
+    const checked = (await copy(page)).journal.checked;
+    expect(checked).toHaveLength(1);
+    await page.evaluate(() => localStorage.removeItem("atlas-gourmand:account"));
+    await page.goto(`${origin}/fr/connexion`, { waitUntil: "networkidle" });
+    await settled(page);
+    await signIn(page, email);
+    await page.waitForURL(`${origin}/fr/carnet`);
+    await expect.poll(async () => (await copy(page))?.journal.checked).toEqual(checked);
+    expect((await copy(page)).journal.layouts.supermarket.order.slice(0, 2)).toEqual([
+      "bakery",
+      "produce",
+    ]);
+    expect(problems.filter((p) => !p.includes("net::ERR_INTERNET_DISCONNECTED"))).toEqual([]);
     await page.context().close();
   });
 });
@@ -1635,6 +1731,8 @@ describe("the requests", () => {
       "/fr/connexion",
       "/fr/connexion/confirmation",
       "/fr/carnet",
+      // Signed in, the shopping page writes its checks and its stores to the account (M07).
+      "/fr/courses",
     ];
     for (const path of api)
       expect(

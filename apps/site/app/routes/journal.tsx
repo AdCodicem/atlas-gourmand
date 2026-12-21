@@ -14,7 +14,7 @@ import { journalWords, langOfRequest } from "../words.server";
  * as a shell — the page as an empty journal draws it — and filled once hydrated from the device's
  * journal: the stamps and how many times, the labels, the favorites, the recipes to make again.
  * Never indexed: it is the reader's. Signed in, the account's journal; signed out, the device's and
- * the offer to sign in (none without an API). No shopping lists among the figures (M07). Opened,
+ * the offer to sign in (none without an API). Its figures count the shopping lists checked to their end (M07). Opened,
  * the labels earned are seen.
  */
 
@@ -51,6 +51,8 @@ export default function JournalRoute({ loaderData }: Route.ComponentProps) {
       account={account}
       signIn={!!accounts}
       favoriteOf={favoriteOf}
+      shopping
+      storeName={(id) => loaderData.stores.find((st) => st.id === id)?.name ?? id}
     />
   );
 }

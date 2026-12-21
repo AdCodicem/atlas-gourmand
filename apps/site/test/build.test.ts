@@ -984,6 +984,18 @@ describe.each(LANGS)("the shopping page, in %s (M07)", (lang) => {
       expect(PUBLISHED).toContain(key.split(":")[0]);
   });
 
+  it("has « Tes préférences » offer the stores the list opens in", () => {
+    const prefs = htmlAt(hrefOf({ screen: "preferences" }, lang));
+    const legends = [...prefs.querySelectorAll("main legend")].map((l) => l.textContent);
+    expect(legends).toContain(profileCatalogs[lang].prefs.shop.legend);
+    const labels = [...prefs.querySelectorAll("main label")].map((l) => l.textContent ?? "");
+    for (const st of shoppingData(lang).stores)
+      expect(
+        labels.some((l) => l.includes(st.layout.name)),
+        st.layout.id,
+      ).toBe(true);
+  });
+
   it("is drawn with no basket: the reader's is read once hydrated", () => {
     expect(doc.querySelector("main h1")?.textContent).toBe(shoppingCatalogs[lang].head.title);
   });

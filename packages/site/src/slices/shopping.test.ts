@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import { addToBasket, LANGS } from "@atlas-gourmand/ui";
 import { withNoteKeys } from "../content/basketNotes";
 import { storeStructures } from "../content/data";
-import { STORE_IDS } from "../journal";
+import { STORE_IDS, STORE_KINDS } from "../journal";
 import { recipePageStructures } from "../content/recipePages";
 import { conversionsData, MEMO_TABLES } from "./conversions";
 import { sheetData } from "./encyclopedia";
 import { recipeData } from "./recipe";
-import { arrangedStore, dressedBasket, shoppingData } from "./shopping";
+import { arrangedStore, dressedBasket, shareText, shoppingData } from "./shopping";
 
 /** The slice as the page carries it, read back. */
 const carried = <T>(slice: T): T => JSON.parse(JSON.stringify(slice)) as T;
@@ -124,5 +124,63 @@ describe("what pouring needs", () => {
 describe("the stores", () => {
   it("are the ones the journal keeps an arrangement for", () => {
     expect(storeStructures.map((s) => s.id)).toEqual([...STORE_IDS]);
+    for (const st of storeStructures)
+      expect(st.kind, st.id).toBe(STORE_KINDS[st.id as keyof typeof STORE_KINDS]);
+  });
+});
+
+describe("the shared list", () => {
+  const basket = [
+    { ref: "lime", amounts: [{ qty: 8, unit: "" as const }], notes: ["demo"] },
+    { ref: "cilantro", amounts: [{ qty: 1, unit: "bunch" as const }], notes: [] },
+    { ref: "sea-bass-fillet", amounts: [{ qty: 600, unit: "g" as const }], notes: [] },
+  ];
+
+  for (const [lang, title, words] of [
+    [
+      "fr",
+      "Liste de courses · Supermarché",
+      { lime: "8 citrons verts – bien mûrs", cilantro: "1 botte" },
+    ],
+    ["en", "Shopping list · Supermarket", { lime: "8 limes – nice and ripe", cilantro: "1 bunch" }],
+  ] as const)
+    it(`writes what is left, aisle by aisle in the store's order, in ${lang}`, () => {
+      const data = shoppingData(lang);
+      const items = dressedBasket(basket, {
+        ...data,
+        notes: { demo: lang === "fr" ? "bien mûrs" : "nice and ripe" },
+      });
+      const store = arrangedStore(data.stores[0]!, undefined);
+      const text = shareText(items, store, ["sea-bass-fillet"], lang, title);
+      const [head, ...sections] = text.split("\n\n");
+      expect(head).toBe(title);
+      // Produce by the door: one section, its lines in the shelf's order; the checked fish left out.
+      expect(sections).toHaveLength(1);
+      const [aisle, ...lines] = sections[0]!.split("\n");
+      expect(aisle).toBe(lang === "fr" ? "Fruits et légumes" : "Produce");
+      expect(lines.some((l) => l.startsWith(`- ${words.lime}`))).toBe(true);
+      expect(lines.some((l) => l.startsWith(`- ${words.cilantro}`))).toBe(true);
+      expect(text).not.toMatch(/bar|bass/i);
+    });
+
+  it("follows the store's order and moves, and writes what it hasn't under « Autres »", () => {
+    const data = shoppingData("fr");
+    const items = dressedBasket(basket, data);
+    const market = arrangedStore(data.stores[1]!, undefined);
+    const text = shareText(items, market, [], "fr", "Liste");
+    expect(text.split("\n\n").map((s) => s.split("\n")[0])).toEqual([
+      "Liste",
+      "Fruits et légumes",
+      "Poissonnerie",
+    ]);
+    const nothing = arrangedStore(data.stores[0]!, {
+      id: "supermarket",
+      order: [],
+      hidden: ["produce"],
+      moves: {},
+      lineOrder: {},
+      zoneOrder: [],
+    });
+    expect(shareText(items, nothing, ["sea-bass-fillet"], "fr", "Liste")).toContain("Autres\n- ");
   });
 });
