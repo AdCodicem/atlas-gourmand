@@ -32,7 +32,7 @@ jobs:
   # tag. The ruleset on main refuses direct pushes, and its bypass list takes
   # Apps but never the workflow's own token: semantic-release pushes as the
   # release App, whose key is a secret of the `release` environment (main
-  # only, ADR 0017). It never holds `id-token`, and its checkout keeps no
+  # only, ADR 0018). It never holds `id-token`, and its checkout keeps no
   # credential. If main moved since the dispatch, nothing is released and the
   # job fails: dispatch the release again.
   release:

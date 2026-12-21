@@ -84,13 +84,13 @@ A release is cut by hand: `release.yml` runs CI, then semantic-release, which re
 commits since the last `v*` tag. When one of them releases something (`feat`, `fix`, `perf`, a
 breaking change; never the `storybook` or `api` scopes), it commits the notes to `CHANGELOG.md`
 on `main`, tags that commit and writes the GitHub Release — the only job that pushes to `main`,
-as the release App (its key a secret of the `release` environment, ADR 0017), with no Azure
+as the release App (its key a secret of the `release` environment, ADR 0018), with no Azure
 identity — then deploys the tag through `deploy.yml`. With nothing
 to release, it stops there. `deploy.yml` deploys a given tag, the latest release when dispatched
 without one, and runs no CI (ADR 0012): a rollback is a dispatch with an older tag. It always runs from `main` and only its
 build job checks the tag out; every job that holds the deploy identity runs in the `production`
 environment and waits for the maintainer's approval, so the identity's OIDC subject is
-`environment:production` (ADR 0017); the infrastructure follows `main`.
+`environment:production` (ADR 0018); the infrastructure follows `main`.
 
 `site.yml` builds, deploys and tests in three jobs (ADR 0009): `build` installs and builds the
 site — the pull request's commit, or a release's tag — with no Azure identity and passes the

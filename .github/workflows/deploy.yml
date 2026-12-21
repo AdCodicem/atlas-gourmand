@@ -9,7 +9,7 @@
 # run doesn't deploy, and could hold a rollback back (ADR 0012).
 #
 # Every job that holds the deploy identity runs in the `production` environment
-# (ADR 0017): it accepts deployments from `main` only and waits for the
+# (ADR 0018): it accepts deployments from `main` only and waits for the
 # maintainer's approval, and the identity trusts that environment
 # (repo:AdCodicem@15627943/atlas-gourmand@1354492590:environment:production).
 # The workflow always runs from main, and only the build job checks the tag

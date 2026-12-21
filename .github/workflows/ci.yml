@@ -8,7 +8,7 @@ name: ci
 # a job never means changing what a merge waits for. No `paths` filter: a
 # skipped job that should have run is a silent hole.
 #
-# The repository is public: its Actions minutes cost nothing (ADR 0017), so the
+# The repository is public: its Actions minutes cost nothing (ADR 0018), so the
 # browser suites run here too, each in a job of its own.
 on:
   pull_request:
