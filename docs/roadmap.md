@@ -25,7 +25,7 @@ program of work to split into smaller milestones.
 | M02 | Hosting and releases | M | M01 | done |
 | M03 | Recipes | L | M01 | done |
 | M04 | Encyclopedia | M | M01 | in progress |
-| M05 | Map, explore and search | L | M03 | to do |
+| M05 | Map, explore and search | L | M03 | in progress |
 | M06 | Accounts and journal sync | L | M01, M02 | to do |
 | M07 | Shopping and conversions | M | M03, M06 | to do |
 
@@ -77,8 +77,12 @@ and drawn with its picture, and the previews (`Peek`) that recipes and sheets op
 
 ## M05 — Map, explore and search
 
-**Goal**: the folded world map down to the region, the explore pages by place, and the faceted
-search with its suggestions, reachable from the header's field on every page.
+**Goal**: the folded world map down to the region (the department in France), the explore page
+with its passport and a page for each place that holds a published recipe, and the faceted search
+over the published recipes and the encyclopedia's sheets, its filters in its address and its
+suggestions in the header of every page — static pages in both languages, what several of them
+share (the map's outlines, the suggestions) loaded once a page is hydrated (ADR 0017).
+**Specification**: [M05](milestones/M05.md).
 
 ## M06 — Accounts and journal sync
 
