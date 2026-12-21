@@ -281,8 +281,9 @@ function SiteSearch({ onDone, onClose, autoFocus }: HeaderSearchSlot) {
 }
 
 /**
- * The search's query, which the language menus keep — read once hydrated, since the prerendered
- * page is the unfiltered search; none on any other page.
+ * The query the language menus keep — the search's filters, the map's view (#187), whose keys are
+ * the same in both languages —, read once hydrated, since the prerendered page is the unfiltered
+ * search or the world; none on any other page.
  */
 function useSearchQuery(route: Route): string | undefined {
   const { search } = useLocation();
@@ -291,7 +292,7 @@ function useSearchQuery(route: Route): string | undefined {
     () => true,
     () => false,
   );
-  return route.screen === "search" && hydrated ? search : undefined;
+  return (route.screen === "search" || route.screen === "map") && hydrated ? search : undefined;
 }
 
 /**

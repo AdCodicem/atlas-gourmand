@@ -43,7 +43,7 @@
   "basket": {
     "add_one": "Mettre cet ingrédient dans la liste",
     "add_other": "Mettre ces {{count}} ingrédients dans la liste",
-    "added": "Dans ta liste de courses ✓",
+    "added": "Dans ta liste de courses",
     "homemade": "{{preparation}} se fait maison : ta liste reçoit de quoi en faire {{vessel}}."
   },
   "steps": {

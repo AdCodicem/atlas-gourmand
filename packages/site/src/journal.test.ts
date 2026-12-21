@@ -133,6 +133,13 @@ describe("reviveJournal", () => {
       },
     });
   });
+  it("keeps no more of a store's shelf than the API takes, so a merge is never refused", () => {
+    const refs = Array.from({ length: 320 }, (_, i) => `food-${i}`);
+    const j = reviveJournal({
+      layouts: { market: { id: "market", lineOrder: { produce: refs } } },
+    });
+    expect(j.layouts.market?.lineOrder.produce).toEqual(refs.slice(0, 300));
+  });
 });
 
 describe("stampJournal", () => {
