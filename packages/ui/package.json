@@ -7,7 +7,9 @@
     ".": "./src/index.ts",
     "./country-maps": "./src/country-maps.ts",
     "./world-map": "./src/world-map.ts",
+    "./world-map.json": "./src/components/map/world-map.json",
     "./subdivisions": "./src/subdivisions.ts",
+    "./subdivisions.json": "./src/components/map/subdivisions.json",
     "./catalogs": "./src/catalogs.ts"
   },
   "sideEffects": [

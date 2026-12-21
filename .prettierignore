@@ -12,3 +12,6 @@ CHANGELOG.md
 .github/workflows/actions.lock
 # Read by .github/scripts/sync_tracking.py, whose table rows are single-spaced.
 docs/roadmap.md
+# Generated data, one entry a line (packages/ui/scripts/generate-*.mjs).
+packages/ui/src/components/map/world-map.json
+packages/ui/src/components/map/subdivisions.json

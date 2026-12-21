@@ -1055,6 +1055,29 @@ describe("the browser's bundle", () => {
     // No outline is a part of another, and the shortest is 45 characters: none is there by chance.
     const leaked = Object.entries(WORLD_COUNTRIES).filter(([, c]) => scripts.includes(c.d));
     expect(leaked.map(([cc]) => cc)).toEqual([]);
+    // Nor a boundary between two subdivisions — the long ones, which can't be there by chance.
+    const lines = Object.values(SUBDIVISIONS)
+      .flatMap((c) => c.l.flat())
+      .filter((d) => d.length >= 40);
+    expect(lines.length).toBeGreaterThan(100);
+    expect(lines.filter((d) => scripts.includes(d))).toEqual([]);
+  });
+
+  it("serves the maps' shared data as files under /assets/, by hash, which the script names", () => {
+    const assets = readdirSync(join(BUILD, "assets"));
+    const scripts = bundle();
+    for (const [name, data] of [
+      ["world-map", WORLD_COUNTRIES],
+      ["subdivisions", SUBDIVISIONS],
+    ] as const) {
+      const files = assets.filter(
+        (f) => f.startsWith(`${name}-`) && /^[\w-]{8}\.json$/.test(f.slice(name.length + 1)),
+      );
+      expect(files, name).toHaveLength(1);
+      // The very data the entries register, which a map fetches by the address the root hands it.
+      expect(JSON.parse(read(`assets/${files[0]}`))).toEqual(data);
+      expect(scripts).toContain(`/assets/${files[0]}`);
+    }
   });
 
   it("carries no content: a page brings its slice in its HTML", () => {

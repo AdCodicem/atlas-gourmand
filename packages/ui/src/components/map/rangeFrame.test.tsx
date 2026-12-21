@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { clientMarkup } from "./clientMarkup.test-utils";
 import { RangeMap } from "./RangeMap";
 import { countriesInView } from "./camera";
 import { rangeCamera, rangeOutlinesIn } from "./rangeFrame";
@@ -7,7 +8,9 @@ import { hasWorldMap, registerWorldMap, type WorldCountry } from "./geo";
 import type { MapArea } from "./sheet";
 // The outlines, not the entry: importing `@atlas-gourmand/ui/world-map` would register them, and
 // this file starts with no world map, as the site's sheets do.
-import { WORLD_COUNTRIES } from "./world-map.generated";
+import outlines from "./world-map.json";
+
+const WORLD_COUNTRIES = outlines as unknown as Record<string, WorldCountry>;
 
 /** The Mekong's lowlands: a fitted frame. */
 const mekong: MapArea[] = [
@@ -131,13 +134,13 @@ describe("a range map given its outlines", () => {
 
   it("draws from them exactly what it draws from the registry", () => {
     const carried = FRAMINGS.map((framing) =>
-      renderToStaticMarkup(
+      clientMarkup(
         <RangeMap {...framing} seed="x" outlines={rangeOutlinesIn(framing, WORLD_COUNTRIES)} />,
       ),
     );
     registerWorldMap(WORLD_COUNTRIES);
     FRAMINGS.forEach((framing, i) =>
-      expect(carried[i]).toBe(renderToStaticMarkup(<RangeMap {...framing} seed="x" />)),
+      expect(carried[i]).toBe(clientMarkup(<RangeMap {...framing} seed="x" />)),
     );
   });
 });

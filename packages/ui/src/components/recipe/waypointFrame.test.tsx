@@ -1,11 +1,14 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { clientMarkup } from "../map/clientMarkup.test-utils";
 import { Waypoint } from "./Waypoint";
 import { waypointOutlinesIn } from "./waypointFrame";
-import { hasWorldMap, registerWorldMap } from "../map/geo";
+import { hasWorldMap, registerWorldMap, type WorldCountry } from "../map/geo";
 // The outlines, not the entry: importing `@atlas-gourmand/ui/world-map` would register them, and
 // this file starts with no world map, as the site's recipe pages do.
-import { WORLD_COUNTRIES } from "../map/world-map.generated";
+import outlines from "../map/world-map.json";
+
+const WORLD_COUNTRIES = outlines as unknown as Record<string, WorldCountry>;
 
 const hanoi = { place: "Hanoï", countryCode: "VN", country: "Việt Nam", lat: 21.03, lon: 105.85 };
 const puebla = { place: "Puebla", countryCode: "MX", country: "Mexique", lat: 19.04, lon: -98.2 };
@@ -67,14 +70,14 @@ describe("a waypoint given its outlines", () => {
   it("draws exactly what it draws from the whole world's", () => {
     const withOutlines = PLACES.flatMap((place) =>
       VARIANTS.map((v) =>
-        renderToStaticMarkup(
+        clientMarkup(
           <Waypoint {...place} {...v} outlines={carried({ ...place, ...v })} seed={place.place} />,
         ),
       ),
     );
     registerWorldMap(WORLD_COUNTRIES);
     const fromRegistry = PLACES.flatMap((place) =>
-      VARIANTS.map((v) => renderToStaticMarkup(<Waypoint {...place} {...v} seed={place.place} />)),
+      VARIANTS.map((v) => clientMarkup(<Waypoint {...place} {...v} seed={place.place} />)),
     );
     expect(withOutlines).toEqual(fromRegistry);
     // And the drawing is the vignette's, not the grid alone.
