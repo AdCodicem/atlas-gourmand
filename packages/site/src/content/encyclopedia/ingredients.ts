@@ -1,6 +1,5 @@
 import type { IngredientSheetStructure } from "../encyclopediaData";
 import { responsiveImage } from "../responsiveImage";
-import cinnamonStickPlate from "../../assets/drawings/cinnamon-stick.jpg";
 
 /*
  * The encyclopedia's ingredient side: one sheet per foodstuff, keyed by its pantry ref. Here the
@@ -377,7 +376,7 @@ export const ingredientSheetStructures: IngredientSheetStructure[] = [
     ],
     frame: "fit",
     record: { number: "032" },
-    drawing: { src: cinnamonStickPlate },
+    drawing: { src: responsiveImage("drawings/cinnamon-stick.jpg", 1200, 1600) },
     buy: {
       units: ["stick", "g"],
       defaultQty: 100,

@@ -334,8 +334,7 @@ export const ingredientSheets = {
       text: "Le district de Văn Yên, dans la province de Yên Bái, est l'un des grands bassins de la cannelle du Viêt Nam : les fagots d'écorce y sèchent au bord des routes. Depuis 2010, le quế Văn Yên est une indication géographique.",
     },
     drawing: {
-      alt: "Chromolithographie de la casse de Chine : rameau aux longues feuilles luisantes à trois nervures, panicule de petites fleurs jaune-vert ; détails numérotés de 1 à 7 (fleur, coupe, étamines, pistil, fruit), légende « Cinnamomum Cassia Blume ».",
-      credit: "Köhler's Medizinal-Pflanzen, pl. 77 (domaine public)",
+      alt: "Gravure coloriée de la casse de Chine : à gauche, un rameau aux longues feuilles luisantes à trois nervures et une panicule de petites fleurs jaune-vert ; à droite, un tronçon de jeune tronc coupé net, son écorce gris-brun piquée de lenticelles incisée de deux entailles circulaires et d'une entaille en long, une bande d'écorce soulevée qui se recourbe sur sa face intérieure brun-roux au-dessus du bois clair mis à nu ; en bas à droite, trois bâtons d'écorce séchée roulée des deux bords ; détails numérotés de 1 à 4 (une fleur, une fleur coupée en long, le fruit noir dans sa cupule, un bâton coupé en travers), légende « Cinnamomum cassia (L.) J.Presl — Cannelle de Chine », pl. 32.",
     },
     buy: {
       where:

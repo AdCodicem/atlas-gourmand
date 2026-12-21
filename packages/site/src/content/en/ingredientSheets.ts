@@ -360,8 +360,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       text: "Văn Yên district, in Yên Bái province, is one of Vietnam’s great cassia regions: bundles of bark dry along its roadsides. Since 2010, quế Văn Yên has been a geographical indication.",
     },
     drawing: {
-      alt: "Chromolithograph of Chinese cassia: a sprig with long, glossy, three-veined leaves, a panicle of small yellow-green flowers; details numbered 1 to 7 (flower, section, stamens, pistil, fruit), captioned “Cinnamomum Cassia Blume.”",
-      credit: "Köhler’s Medizinal-Pflanzen, pl. 77 (public domain)",
+      alt: "Hand-colored engraving of Chinese cassia: on the left, a sprig with long, glossy, three-veined leaves and a panicle of small yellow-green flowers; on the right, a section of young trunk cut clean across, its gray-brown bark dotted with lenticels and scored with two cuts around it and one lengthwise, a strip of bark lifted and curling back on its reddish-brown inner face above the pale bared wood; at the bottom right, three sticks of dried bark curled in from both edges; details numbered 1 to 4 (a flower, a flower cut lengthwise, the black fruit in its cup, a stick cut across), captioned “Cinnamomum cassia (L.) J.Presl — Cannelle de Chine” (Chinese cinnamon), pl. 32.",
     },
     buy: {
       where: "Asian grocery stores and spice shops, often labeled “Chinese cinnamon” or “cassia.”",
