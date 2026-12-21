@@ -39,7 +39,7 @@ an e-mail to the maintainer when a monitor goes down and when it comes back. Not
 this repository, and it costs nothing: Azure's standard availability test was priced at 0.0005 USD
 an execution (about 1.50 to 4.40 USD a month every fifteen minutes from one to three regions, out
 of a 15 €/month budget), its free URL ping test retires on 2028-09-30, and a scheduled workflow
-would spend the Actions minutes CI lives on. The maintainer keeps the account, and sets it up
+would alert only through GitHub's notifications. The maintainer keeps the account, and sets it up
 before the release that opens the site to search engines (`v1.0.0`):
 
 1. An HTTP(S) monitor on `https://www.atlas-gourmand.fr/fr`, one on `/en`, and one on a published
@@ -57,7 +57,7 @@ the site is brought back by dispatching `deploy` with the previous tag.
 ```mermaid
 flowchart TB
   subgraph pr["Pull request (same repository)"]
-    ci["ci.yml<br/>lint, tests, build, Semgrep,<br/>bicep lint, what-if → gate"]
+    ci["ci.yml<br/>lint, tests, build, browser suites,<br/>bicep lint, what-if → gate<br/>codeql.yml → CodeQL"]
     preview["preview.yml → site.yml<br/>preview environment, test:host<br/>(closed with the PR)"]
   end
   merge["Squash-merge into main<br/>deploys nothing"]
@@ -77,18 +77,20 @@ flowchart TB
   infra --> site
   ci -. "plan identity<br/>OIDC subject pull_request" .-> azplan(["Azure: read, what-if, previews"])
   preview -.-> azplan
-  dispatch -. "deploy identity<br/>OIDC subject main" .-> azdeploy(["Azure: Contributor on rg-atlas-gourmand"])
+  dispatch -. "deploy identity, after approval<br/>OIDC subject environment:production" .-> azdeploy(["Azure: Contributor on rg-atlas-gourmand"])
 ```
 
 A release is cut by hand: `release.yml` runs CI, then semantic-release, which reads the squash
 commits since the last `v*` tag. When one of them releases something (`feat`, `fix`, `perf`, a
 breaking change; never the `storybook` or `api` scopes), it commits the notes to `CHANGELOG.md`
 on `main`, tags that commit and writes the GitHub Release — the only job that pushes to `main`,
-with `contents: write` and no identity — then deploys the tag through `deploy.yml`. With nothing
+as the release App (its key a secret of the `release` environment, ADR 0017), with no Azure
+identity — then deploys the tag through `deploy.yml`. With nothing
 to release, it stops there. `deploy.yml` deploys a given tag, the latest release when dispatched
 without one, and runs no CI (ADR 0012): a rollback is a dispatch with an older tag. It always runs from `main` and only its
-build job checks the tag out, so the deploy identity's OIDC subject stays `main`; the
-infrastructure follows `main`.
+build job checks the tag out; every job that holds the deploy identity runs in the `production`
+environment and waits for the maintainer's approval, so the identity's OIDC subject is
+`environment:production` (ADR 0017); the infrastructure follows `main`.
 
 `site.yml` builds, deploys and tests in three jobs (ADR 0009): `build` installs and builds the
 site — the pull request's commit, or a release's tag — with no Azure identity and passes the

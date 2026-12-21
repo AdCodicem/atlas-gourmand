@@ -7,12 +7,11 @@ from it, and no older line receives fixes.
 
 ## Reporting a vulnerability
 
-Please **do not** open an issue for a vulnerability, even in this private
-repository.
+Please **do not** open an issue for a vulnerability.
 
-Write to the maintainer, [@AdCodicem](https://github.com/AdCodicem), privately,
-and say what you found, how to reproduce it and what it exposes. Private
-vulnerability reporting is not available on a private repository.
+Report it privately through GitHub's
+[private vulnerability reporting](https://github.com/AdCodicem/atlas-gourmand/security/advisories/new),
+and say what you found, how to reproduce it and what it exposes.
 
 ## Coordinated disclosure
 
@@ -32,7 +31,9 @@ moderate and low. pnpm refuses a package that lost the trust evidence its
 earlier versions had (`trustPolicy: no-downgrade`), and NuGet's audit fails the
 .NET build on a vulnerable package.
 
-**Code.** Semgrep Community Edition runs on every pull request and before
-every deployment, inside the `gate` check that every change needs: a finding of
-warning or error severity that the change adds blocks it. A finding is
-dismissed only with a written reason next to the code (`nosemgrep` with why).
+**Code.** CodeQL runs on every pull request, on `main` and weekly, and its
+`CodeQL` check is required by the rulesets on `main`: a new alert of error
+severity, or of critical or high security severity, blocks the change. An
+alert is dismissed only with a written reason, in the Security tab. Dependency
+review refuses a pull request that adds a dependency with a known
+vulnerability of moderate severity or higher.

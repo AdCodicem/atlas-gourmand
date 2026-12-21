@@ -6,7 +6,8 @@ Date: 2026-12-11
 
 Accepted. Supersedes [ADR 0004](0004-azure-hosting-deferred-on-the-free-plan.md). Amended by
 [ADR 0009](0009-keep-the-build-out-of-the-jobs-that-can-deploy.md) and
-[ADR 0011](0011-cut-releases-by-hand-with-semantic-release.md).
+[ADR 0011](0011-cut-releases-by-hand-with-semantic-release.md) and
+[ADR 0017](0017-the-repository-is-public.md).
 
 ## Context
 
