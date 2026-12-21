@@ -381,7 +381,9 @@ export function Peek({
     place(trigger, pop, pointer.current);
   }, [open, topLayer]);
 
-  useEffect(() => {
+  // Taken as the card is laid, before the browser paints it: a scroll the moment the card appears
+  // already finds the listener there, and puts the card back (a passive effect would come later).
+  useBrowserLayoutEffect(() => {
     if (!open) return;
     const onPress = (e: Event) => {
       if (!within(e.target)) hide();
