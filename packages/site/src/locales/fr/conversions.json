@@ -1,7 +1,8 @@
 {
   "head": {
     "title": "Les mesures du monde",
-    "lead": "Une recette de Chicago en cups, un gâteau de grand-mère au verre à moutarde, un four anglais au gas mark : ramène tout à ta balance et à ton thermostat."
+    "lead": "Une recette de Chicago en cups, un gâteau de grand-mère au verre à moutarde, un four anglais au gas mark : ramène tout à ta balance et à ton thermostat.",
+    "description": "Convertir en grammes, en millilitres et en thermostat les cups, les pints, les cuillères et les verres d'une recette d'ailleurs, avec le mémento des équivalences."
   },
   "tip": "Astuce du carnet : pèse plutôt que de mesurer. Selon la main qui la remplit, une cup de farine varie d'un bon quart.",
   "memo": {

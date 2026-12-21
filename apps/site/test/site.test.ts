@@ -1251,6 +1251,48 @@ describe("a page opened before a release", () => {
   });
 });
 
+describe("the conversions page (M07)", () => {
+  it("converts, recording the system a conversion went through, and follows the reader's oven", async () => {
+    const { page, problems, violations } = await open("/fr/conversions");
+    // Its tables were prerendered: they are there before anything is typed.
+    expect(await page.locator("main table").count()).toBe(6);
+    expect((await journal(page))?.history?.conversions?.us).toBeUndefined();
+    // Toward a US cup: the result shows, and the journal records the US, once, dated.
+    await page.getByLabel("Vers", { exact: true }).selectOption("us-cup");
+    await expect
+      .poll(async () => (await journal(page))?.history?.conversions?.us)
+      .toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect((await journal(page))?.history?.conversions?.uk).toBeUndefined();
+    // A temperature: the reader's oven decides « chaleur tournante » — a fan oven by default,
+    // a conventional one once the preferences say so.
+    const fan = page.getByRole("checkbox", { name: /chaleur tournante/ });
+    await page.getByLabel("De", { exact: true }).selectOption("celsius");
+    await expect.poll(() => fan.isChecked()).toBe(true);
+    await page.evaluate((key) => {
+      const j = JSON.parse(localStorage.getItem(key) ?? "{}");
+      localStorage.setItem(
+        key,
+        JSON.stringify({ ...j, prefs: { ...j.prefs, oven: "conventional" } }),
+      );
+    }, JOURNAL_KEY);
+    await page.reload({ waitUntil: "networkidle" });
+    await page.getByLabel("De", { exact: true }).selectOption("celsius");
+    await expect.poll(() => fan.isChecked()).toBe(false);
+    expect(problems).toEqual([]);
+    expect(violations).toEqual([]);
+    await page.context().close();
+  });
+
+  it("is where a recipe's kit leads", async () => {
+    const { page, problems } = await open("/fr/recettes/laab-moo");
+    await page.locator('main a[href="/fr/conversions"]').click();
+    await page.waitForURL(`${origin}/fr/conversions`);
+    await expect.poll(() => focused(page)).toMatch(/^h1:/);
+    expect(problems).toEqual([]);
+    await page.context().close();
+  });
+});
+
 describe("the map and explore (M05)", () => {
   it("draws its outlines once hydrated, zooms on a pin, picks a recipe's row, and its row leads there", async () => {
     const { page, problems, violations, files } = await open("/fr/carte");

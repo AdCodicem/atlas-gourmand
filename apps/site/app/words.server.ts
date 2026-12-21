@@ -1,5 +1,6 @@
 import {
   accountCatalogs,
+  conversionsCatalogs,
   cookCatalogs,
   encyclopediaCatalogs,
   exploreCatalogs,
@@ -96,6 +97,9 @@ export const searchWords = (lang: Lang) => ({
 
 /** The map's own words, in a language. */
 export const mapWords = (lang: Lang) => ({ map: mapCatalogs[lang] });
+
+/** The conversions page's own words, in a language. */
+export const conversionsWords = (lang: Lang) => ({ conversions: conversionsCatalogs[lang] });
 
 /** The explore page's and the places' own words, in a language. */
 export const exploreWords = (lang: Lang) => ({ explore: exploreCatalogs[lang] });
