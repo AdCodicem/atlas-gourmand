@@ -16,6 +16,7 @@ import { createInstance, type i18n as I18n } from "i18next";
 import { useTranslation } from "react-i18next";
 import {
   accountCatalogs,
+  conversionsCatalogs,
   cookCatalogs,
   encyclopediaCatalogs,
   exploreCatalogs,
@@ -25,23 +26,20 @@ import {
   profileCatalogs,
   recipeCatalogs,
   searchCatalogs,
+  shoppingCatalogs,
   siteCatalogs,
 } from "@atlas-gourmand/site/catalogs";
 // The design system's words in every locale: the mockup bundles them all.
 import "@atlas-gourmand/ui/catalogs";
-import frConversions from "./locales/fr/conversions.json";
-import frShopping from "./locales/fr/shopping.json";
 import frDemo from "./locales/fr/demo.json";
-import enConversions from "./locales/en/conversions.json";
-import enShopping from "./locales/en/shopping.json";
 import enDemo from "./locales/en/demo.json";
 
 /*
  * The site's words: one namespace per screen (`recipe`, `search`…) and `site` for what every page
  * shares (the header, the footer, the titles). `site` and the namespaces of the screens
  * `@atlas-gourmand/site` draws (`home`, `recipe`, `cook`, `encyclopedia`, `map`, `explore`,
- * `search`, `profile`, `account`, `labels`) are its catalogs; the others are the mockup's own
- * (`conversions`, `shopping`, and `demo` — the words of what only the mockup shows: its demo
+ * `search`, `profile`, `account`, `labels`, `shopping`, `conversions`) are its catalogs; the
+ * mockup's own is `demo` — the words of what only the mockup shows: its demo
  * account, the links it shows instead of mailing them). French is the reference — its files type every key — and `en` must say all of it
  * (`catalogs.test.ts`); the pseudo-locale is French, mirrored.
  * The design system's own words come in as the `ui` namespace.
@@ -59,8 +57,8 @@ const fr = {
   profile: profileCatalogs.fr,
   account: accountCatalogs.fr,
   labels: labelsCatalogs.fr,
-  conversions: frConversions,
-  shopping: frShopping,
+  conversions: conversionsCatalogs.fr,
+  shopping: shoppingCatalogs.fr,
   demo: frDemo,
 };
 export type SiteCatalogs = typeof fr;
@@ -78,8 +76,8 @@ const en: SiteCatalogs = {
   profile: profileCatalogs.en,
   account: accountCatalogs.en,
   labels: labelsCatalogs.en,
-  conversions: enConversions,
-  shopping: enShopping,
+  conversions: conversionsCatalogs.en,
+  shopping: shoppingCatalogs.en,
   demo: enDemo,
 };
 

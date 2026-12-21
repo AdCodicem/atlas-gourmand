@@ -18,6 +18,8 @@
     "./search": "./src/screens/Search.tsx",
     "./journal": "./src/screens/Journal.tsx",
     "./account": "./src/screens/Account.tsx",
+    "./shopping": "./src/screens/Shopping.tsx",
+    "./conversions": "./src/screens/Conversions.tsx",
     "./page.module.css": "./src/screens/page.module.css",
     "./assets/*": "./src/assets/*"
   },

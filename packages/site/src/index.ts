@@ -35,6 +35,7 @@ export {
   type HeaderToolSlot,
 } from "./frame/Header";
 export { Footer, type FooterProps } from "./frame/Footer";
+export { HeaderBasket, type HeaderBasketProps } from "./frame/HeaderBasket";
 export { HeaderSearch, type HeaderSearchProps } from "./frame/HeaderSearch";
 export { JournalMenu, type JournalMenuProps } from "./frame/JournalMenu";
 export {
@@ -49,6 +50,7 @@ export { Icon, type IconComponent, type IconProps } from "./icons";
 
 // ---- Signs: what a tag, a facet, an alternative carries -----------------------------------------
 export * from "./signs/facetIcons";
+export { AISLE_ICONS, shelfIcon } from "./signs/shelfIcons";
 export { DRAWN_SIGNS, type DrawnSignName } from "./signs/facetSigns";
 
 // ---- What the screens share --------------------------------------------------------------------

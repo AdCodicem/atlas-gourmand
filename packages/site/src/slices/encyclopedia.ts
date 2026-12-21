@@ -1,4 +1,4 @@
-import type { ImageSource, Lang, Locale, NativeName } from "@atlas-gourmand/ui";
+import type { Foodstuff, ImageSource, Lang, Locale, NativeName } from "@atlas-gourmand/ui";
 import { encyclopediaCatalogs, recipeCatalogs } from "../catalogs";
 import { contentOf, type SiteContent } from "../content/contentOf";
 import { sketchProps } from "../content/dishSketches";
@@ -16,6 +16,16 @@ import { breaksOf, citedIn, peeksOf, type PeekData } from "./peeks";
 import type { SliceOptions } from "./recipe";
 import { omit } from "./omit";
 import { catalogIn } from "./words";
+
+/** What the add-to-list form agrees with: a foodstuff's name and agreements, nothing more. */
+const shoppingFoodWords = (
+  f: Foodstuff,
+): Pick<Foodstuff, "name" | "plural" | "whole" | "caliber"> => ({
+  name: f.name,
+  ...(f.plural !== undefined && { plural: f.plural }),
+  ...(f.whole !== undefined && { whole: f.whole }),
+  ...(f.caliber !== undefined && { caliber: f.caliber }),
+});
 import { searchData } from "./search";
 import { searchContext, searchResults, SEARCH_START } from "../search/engine";
 
@@ -137,7 +147,11 @@ interface SheetSlice extends EncyclopediaWords {
 /** An ingredient's sheet: everything but what the mockup alone draws (offers, the list's form). */
 export interface IngredientSheetData extends SheetSlice {
   tab: "ingredients";
-  sheet: Omit<IngredientSheet, "buy" | "recipes" | "peek"> & { buy: { where: string } };
+  sheet: Omit<IngredientSheet, "buy" | "recipes" | "peek"> & {
+    buy: Pick<IngredientSheet["buy"], "where" | "units" | "defaultQty" | "defaultUnit">;
+  };
+  /** What adding it to the list by hand agrees its units and its name with: the foodstuff's words */
+  food?: Pick<Foodstuff, "name" | "plural" | "whole" | "caliber">;
   /** Its category, in the singular: the eyebrow's first word */
   category: string;
 }
@@ -341,10 +355,20 @@ export function sheetData(
   if (tab === "ingredients") {
     const found = content.ingredientSheets.find((i) => i.ref === id);
     if (!found) return undefined;
+    const food = content.pantry[found.ref];
     return {
       tab,
       ...base,
-      sheet: { ...omit(found, "buy", "recipes", "peek"), buy: { where: found.buy.where } },
+      sheet: {
+        ...omit(found, "buy", "recipes", "peek"),
+        buy: {
+          where: found.buy.where,
+          units: found.buy.units,
+          defaultQty: found.buy.defaultQty,
+          defaultUnit: found.buy.defaultUnit,
+        },
+      },
+      ...(food && { food: shoppingFoodWords(food) }),
       category: content.ingredientCategorySingular[found.category],
       ...mentionsOf(found.recipes, found.name, locale, options),
       ...previews(citedIn([found.uses, found.substitute])),

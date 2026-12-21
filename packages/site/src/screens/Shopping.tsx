@@ -5,14 +5,44 @@ import {
   AisleArranger,
   AisleRoute,
   Button,
-  type BasketLine,
-  type PeekSheet,
+  storeArrangement,
+  type BasketEntry,
+  type StoreArrangement,
   type StoreLayout,
 } from "@atlas-gourmand/ui";
-import { Icon, shelfIcon } from "../icons";
-import { useContent } from "./content";
-import shared from "@atlas-gourmand/site/page.module.css";
-import s from "./site.module.css";
+import { Icon } from "../icons";
+import { shelfIcon } from "../signs/shelfIcons";
+import { arrangedStore, dressedBasket, type ShoppingData } from "../slices/shoppingModel";
+import { usePeekOf, type PeekWarning } from "./peeks";
+import shared from "./page.module.css";
+import s from "./shopping.module.css";
+
+export {
+  arrangedStore,
+  dressedBasket,
+  type ShoppingData,
+  type ShoppingFood,
+  type ShoppingStore,
+} from "../slices/shoppingModel";
+
+export interface ShoppingProps {
+  /** The page's slice: the words the basket is dressed with, the stores */
+  data: ShoppingData;
+  /** The basket as the journal keeps it — refs, amounts, the keys of its criteria */
+  basket: readonly BasketEntry[];
+  /** Checked refs — the same as the drawer's */
+  checked: string[];
+  onChecked: (refs: string[]) => void;
+  /** Each store's arrangement as the reader left it, by store id — a store never arranged is the content's */
+  layouts: Readonly<Record<string, StoreArrangement>>;
+  /** A store arranged: what the journal keeps of it, its codes alone */
+  onLayout: (arrangement: StoreArrangement) => void;
+  /** The store the list is walked through — the first one when it names none of the slice's */
+  storeId: string;
+  onStore: (id: string) => void;
+  /** One of the reader's allergens in a foodstuff, said first on its preview */
+  peekWarning?: PeekWarning;
+}
 
 /**
  * « Faire les courses »: the basket walked through the visitor's store, aisle by aisle, from
@@ -20,36 +50,26 @@ import s from "./site.module.css";
  * top; « Ranger mes rayons » switches to arranging that store's aisles.
  */
 export function Shopping({
-  items,
+  data,
+  basket,
   checked,
   onChecked,
   layouts,
   onLayout,
   storeId,
   onStore,
-  peek,
-}: {
-  items: BasketLine[];
-  /** Checked refs — the same as the drawer's */
-  checked: string[];
-  onChecked: (refs: string[]) => void;
-  /** Every store's layout, as the visitor left it, by store id */
-  layouts: Record<string, StoreLayout>;
-  onLayout: (layout: StoreLayout) => void;
-  storeId: string;
-  onStore: (id: string) => void;
-  peek?: (ref: string) => PeekSheet | undefined;
-}) {
+  peekWarning,
+}: ShoppingProps) {
   const { t } = useTranslation("shopping");
-  const { stores } = useContent();
   const [mode, setMode] = useState<"shop" | "arrange">("shop");
-  const store = stores.find((x) => x.layout.id === storeId) ?? stores[0];
-  // The visitor's arrangement, under the name the reader's language gives the store — the same
-  // object from one render to the next: the route measures itself again when its layout changes.
-  const kept = layouts[store.layout.id] ?? store.layout;
-  const name = store.layout.name;
-  const layout = useMemo(() => (kept.name === name ? kept : { ...kept, name }), [kept, name]);
+  const store = data.stores.find((x) => x.layout.id === storeId) ?? data.stores[0]!;
+  const items = useMemo(() => dressedBasket(basket, data), [basket, data]);
+  const arrangement = layouts[store.layout.id];
+  // The same object from one render to the next: the route measures itself again when its layout changes.
+  const layout = useMemo(() => arrangedStore(store, arrangement), [store, arrangement]);
+  const peek = usePeekOf(data.peeks, data.lang, peekWarning);
   const left = items.filter((l) => !checked.includes(l.ref)).length;
+  const arrange = (l: StoreLayout) => onLayout(storeArrangement(l));
   return (
     <main className={shared.container}>
       <div className={s.shopLayout}>
@@ -68,7 +88,7 @@ export function Shopping({
           </p>
           <fieldset className={s.storePick}>
             <legend className={shared.srOnly}>{t("store.legend")}</legend>
-            {stores.map(({ layout: l }) => (
+            {data.stores.map(({ layout: l }) => (
               <label key={l.id} className={s.storeChip}>
                 <input
                   type="radio"
@@ -113,9 +133,9 @@ export function Shopping({
               <AisleArranger
                 items={items}
                 layout={layout}
-                onLayoutChange={onLayout}
+                onLayoutChange={arrange}
                 icon={shelfIcon}
-                onReset={() => onLayout(store.layout)}
+                onReset={() => arrange(store.layout)}
               />
             </>
           )}

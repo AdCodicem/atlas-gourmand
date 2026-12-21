@@ -111,9 +111,11 @@ const meta: Meta<typeof BasketDrawer> = {
           "closing. Escape, the cross (« Fermer la liste ») or a press anywhere outside close it; Escape first " +
           "puts back a card a line has out. The page stops scrolling while it is open. In the mockup, changing " +
           "page puts it away — a sheet opened from one of its lines is read without the list over it.\n\n" +
-          "**To the shopping page.** With `onShop`, « Faire les courses » sits under the title: the parent puts " +
-          "the drawer away and opens the page that walks the same basket through the visitor's store, aisle by " +
-          "aisle (`AisleRoute`). The drawer itself stays a flat list.",
+          "**To the shopping page.** With `shopHref` (or `onShop` alone), « Faire les courses » sits under the " +
+          "title: a link to the page that walks the same basket through the visitor's store, aisle by aisle " +
+          "(`AisleRoute`), `onShop` putting the drawer away first. The drawer itself stays a flat list.\n\n" +
+          "**While the list can't show.** `status` is drawn in its place — the site's drawer says the list is " +
+          "on its way while its words come, or that they couldn't, with a retry (the frame's `HeaderBasket`).",
       },
     },
   },
