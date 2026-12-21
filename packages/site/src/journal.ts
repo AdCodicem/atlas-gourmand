@@ -314,6 +314,7 @@ export function reviveJournal(raw: unknown, base: JournalData = emptyJournal()):
     prefs: { ...DEFAULT_PREFS, ...(isObject(j.prefs) ? j.prefs : {}) },
     display: { ...DEFAULT_DISPLAY, ...(isObject(j.display) ? j.display : {}) },
     basket: Array.isArray(j.basket) ? reviveBasket(j.basket) : base.basket,
+    checked: keys(j.checked).slice(0, MAX_LINES),
     layouts: isObject(j.layouts) ? reviveLayouts(j.layouts) : base.layouts,
   };
 }
@@ -327,7 +328,7 @@ const isKey = (v: unknown): v is string => typeof v === "string" && v.length <= 
 export const isNoteKey = (note: unknown): note is string => {
   if (typeof note !== "string" || note.length > 200) return false;
   const parts = note.split(":");
-  return parts.length >= 1 && parts.length <= 4 && parts.every((p) => KEY.test(p));
+  return parts.length >= 1 && parts.length <= 4 && parts.every(isKey);
 };
 
 /** The units a basket's amount may carry — the recipes' `Unit`, or none. */

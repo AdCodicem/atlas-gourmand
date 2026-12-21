@@ -77,12 +77,19 @@ describe("reviveJournal", () => {
             { qty: 0, unit: "g" },
             { qty: 50, unit: "cup" },
           ],
-          notes: ["bien mûr", "pho-bo:garnish:lime", "pho-bo:garnish:lime", "Pho:x"],
+          notes: [
+            "bien mûr",
+            "pho-bo:garnish:lime",
+            "pho-bo:garnish:lime",
+            "Pho:x",
+            `pho-bo:${"a".repeat(65)}:lime`,
+          ],
         },
         { ref: "lime", amounts: [{ qty: 9, unit: "" }], notes: [] },
         { ref: "Citron Vert", amounts: [], notes: [] },
         { name: "sans ref" },
       ],
+      checked: ["lime", "lime", "Citron vert", "a".repeat(65)],
       layouts: {
         supermarket: {
           id: "supermarket",
@@ -98,6 +105,7 @@ describe("reviveJournal", () => {
     expect(j.basket).toEqual([
       { ref: "lime", amounts: [{ qty: 3, unit: "" }], notes: ["pho-bo:garnish:lime"] },
     ]);
+    expect(j.checked).toEqual(["lime"]);
     expect(j.layouts).toEqual({
       supermarket: {
         id: "supermarket",
