@@ -16,7 +16,7 @@ on:
         type: string
         required: true
       client-id:
-        description: The identity that reads the deployment token (deploy for production, plan for a preview, ADR 0006 and ADR 0017)
+        description: The identity that reads the deployment token (deploy for production, plan for a preview, ADR 0006 and ADR 0018)
         type: string
         required: true
       ref:
@@ -68,7 +68,7 @@ jobs:
           retention-days: 1
 
   # Production deploys in the `production` environment, after the maintainer's
-  # approval: the deploy identity trusts that environment (ADR 0017). A preview
+  # approval: the deploy identity trusts that environment (ADR 0018). A preview
   # runs in none, so its token keeps the `pull_request` subject the plan
   # identity trusts (an empty environment name means no environment).
   deploy:
