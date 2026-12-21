@@ -27,7 +27,10 @@ export interface TagProps {
    * drawn sign), sized to the tag's text. Typed optional, but a tag without one is a slip
    */
   icon?: ReactNode;
-  /** Selected state (ink background) — for filters */
+  /**
+   * Selected state (ink background) — for filters. On a button (`onClick` alone), it is also said:
+   * `aria-pressed`, left out when `selected` isn't given
+   */
   selected?: boolean;
   /** The page of what the tag names (« /fr/pays/viet-nam ») — the tag becomes a link */
   href?: string;
@@ -54,7 +57,8 @@ export function Tag({ ink = "neutral", icon, selected, href, onClick, children, 
     );
   if (onClick)
     return (
-      <button type="button" className={cls} style={style} onClick={onClick}>
+      // A filter's selection is said, not only drawn: `aria-pressed` follows `selected` when given.
+      <button type="button" className={cls} style={style} aria-pressed={selected} onClick={onClick}>
         {content}
       </button>
     );

@@ -9,7 +9,8 @@ const meta: Meta<typeof Tag> = {
     docs: {
       description: {
         component:
-          "Pill label: metadata (country, diet, difficulty), a clickable filter (when `onClick` is set), " +
+          "Pill label: metadata (country, diet, difficulty), a clickable filter (when `onClick` is set — " +
+          "its `selected` state is said as well as drawn, `aria-pressed`), " +
           "or a link to the page of what it names (`href` — a country, a diet that has a page of its own; " +
           "drawn by the app's router through `LinkProvider`, so a crawler follows it).\n\n" +
           "**Every tag carries an icon** (`icon`), before its words: the sign of the notion it names. " +
