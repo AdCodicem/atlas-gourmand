@@ -6,7 +6,7 @@
  * The content is one structure per area (`data.ts`, `recipePages.ts`, `encyclopediaData.ts` and
  * `encyclopedia/`, `searchModel.ts`) and one text module per language (`fr/`, `en/`), dressed
  * together by `contentOf(locale)`. A page's slice (`homeData`, `recipeData`, `cookData`, `sheetData`,
- * `mapData`, `exploreData`, `placeData`, `searchData`…) is what
+ * `mapData`, `exploreData`, `placeData`, `searchData`, `journalPageData`, `labelData`…) is what
  * one page shows of it, in one language, as plain data; its structured data are written from it.
  */
 
@@ -21,6 +21,8 @@ export * from "./origins";
 export * from "./subdivisions";
 export * from "./dishSketches";
 export * from "./responsiveImage";
+export * from "./labels";
+export type { Label, LabelText, LabelTexts } from "./labelTexts";
 
 // ---- What is read from it --------------------------------------------------------------------
 export * from "./adapt";
@@ -34,6 +36,7 @@ export * from "../slices/peeks";
 export * from "../slices/encyclopedia";
 export * from "../slices/places";
 export * from "../slices/search";
+export * from "../slices/journal";
 export type { SearchData, SearchPlaces, SearchRecipe, SearchSheet } from "../search/engine";
 export * from "../slices/trail";
 export * from "../slices/structuredData";

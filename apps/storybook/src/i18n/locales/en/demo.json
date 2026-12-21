@@ -1,0 +1,17 @@
+{
+  "signIn": {
+    "demo": "Mockup: the service is simulated.",
+    "demoFill": "Fill in the demo account"
+  },
+  "forgot": {
+    "demo": "Mockup: the link isn’t sent, it’s right here.",
+    "demoOpen": "Follow the link you got"
+  },
+  "signUp": {
+    "demo": "Mockup: the link isn’t sent, it’s right here.",
+    "demoOpen": "Follow the confirmation link"
+  },
+  "banners": {
+    "verifyDemo": "Confirm the address (mockup)"
+  }
+}

@@ -24,13 +24,31 @@ import { ShoppingBasket } from "lucide-react";
 import { createSiteI18n } from "../i18n";
 import { Icon } from "../icons";
 import {
+  AccountBanners,
+  ALLERGENS,
+  AVOIDS,
+  earnedLabels,
+  emptyJournal,
   Footer,
+  focusHeading,
+  hasContent,
   Header,
+  JournalMenu,
+  LabelToast,
+  labelStates,
+  newOperationId,
+  reviveJournal,
   SkipLink,
   SlugsProvider,
-  focusHeading,
   stampJournal,
+  type Account,
+  type History,
+  type JournalData,
+  type Notice,
+  type Prefs,
 } from "@atlas-gourmand/site";
+import { LabelPage, Labels, Preferences, Profile } from "@atlas-gourmand/site/journal";
+import { AccountPage, Confirm, Forgot, Reset, SignIn, SignUp } from "@atlas-gourmand/site/account";
 import {
   CookScreen,
   EXAMPLE_RECIPE,
@@ -46,54 +64,33 @@ import { readSearchQuery, SEARCH_START, type SearchState } from "@atlas-gourmand
 import {
   contentOf,
   hasPage,
-  searchData,
   isoDate,
+  journalPageData,
+  labelData,
+  labelFacts,
   recipeStructures,
+  searchData,
   searchStructures,
   type SiteContent,
 } from "@atlas-gourmand/site/content";
 import { useContent } from "./content";
-import { Profile } from "./Profile";
-import { Preferences } from "./Preferences";
-import { AccountPage } from "./AccountPage";
-import { SignIn, SignUp, type AuthActions } from "./SignIn";
-import { Labels, LabelPage } from "./LabelsPage";
-import { AccountBanners, LabelToast, type Notice } from "./AccountBanners";
-import { JournalMenu } from "./JournalMenu";
 import { Conversions } from "./Conversions";
 import { Encyclopedia } from "./Encyclopedia";
 import { Shopping } from "./Shopping";
 import { usePeeks } from "./peeks";
 import {
   NavigateContext,
+  ORIGIN,
   SiteLink,
   SLUGS,
   type EncyclopediaView,
   type Route,
   type ScreenId,
 } from "./routes";
-import {
-  ALLERGENS,
-  AVOIDS,
-  emptyJournal,
-  hasContent,
-  mergeJournals,
-  reviveJournal,
-  type History,
-  type JournalData,
-  type Prefs,
-} from "./journal";
-import { earnedLabels, labelStates } from "./labels";
-import {
-  FakeAuth,
-  localAuthStore,
-  memoryAuthStore,
-  type Account,
-  type AuthState,
-  type Provider,
-} from "./auth";
-import { DEMO_EMAIL, demoAuthState } from "./demoAccount";
+import { FakeAuth, localAuthStore, memoryAuthStore, type AuthState } from "./auth";
+import { DEMO_EMAIL, DEMO_PASSWORD, demoAuthState } from "./demoAccount";
 import { JournalContext, type JournalContextValue } from "./journalContext";
+import shared from "@atlas-gourmand/site/page.module.css";
 import s from "./site.module.css";
 
 /* What older versions kept apart in `localStorage`, read once into the device's journal. */
@@ -183,6 +180,7 @@ const TITLED = [
   "signin",
   "forgot",
   "reset",
+  "confirm",
   "signup",
   "shopping",
 ] as const;
@@ -205,6 +203,11 @@ function withForcedDisplay(j: JournalData): JournalData {
   ) as Partial<DisplayPrefs>;
   return { ...j, display: { ...j.display, ...forced } };
 }
+
+/** What the labels' rules read of the content — the mockup's every recipe and sheet. */
+const LABEL_FACTS = labelFacts();
+/** The labels a journal has earned, as a merge counts them. */
+const labelsOf = (j: JournalData) => earnedLabels(labelStates(j, LABEL_FACTS)).map((l) => l.id);
 
 /** The allergies the search knows as filters — ticked by default, the reader can untick them. */
 const SEARCH_ALLERGIES = new Set<string>([
@@ -269,6 +272,7 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
     [content.stores],
   );
   // The fake account service, over the browser's storage — or a story's, in memory.
+  // Its simulated Google knows the demo account's address.
   const [auth] = useState(
     () =>
       new FakeAuth(
@@ -278,6 +282,7 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
               ...demoAuthState(content.startingBasket, storesAsArranged()),
               device: legacyJournal(blank()),
             })),
+        { labelsOf, google: { email: DEMO_EMAIL, name: "Lou" } },
       ),
   );
   const [account, setAccount] = useState<Account>();
@@ -289,9 +294,10 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
   const [expired, setExpired] = useState(false);
   // Where a sign-in goes back to — the page the reader was on.
   const [returnTo, setReturnTo] = useState<Route>();
-  const [resetToken, setResetToken] = useState<string>();
+  // The code of the link « mailed » last — the mockup follows it in place.
+  const [linkCode, setLinkCode] = useState<string>();
   useBrowserLayoutEffect(() => {
-    const now = auth.current();
+    const now = auth.currentNow();
     const base = blank();
     // A page that opens with the accessible display already set (the toolbar) keeps it: the
     // display adds, it never takes away.
@@ -299,13 +305,16 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
     const keep = (j: JournalData) => {
       const shown =
         startScreen === "profile" || startScreen === "labels"
-          ? { ...j, seenLabels: earnedLabels(labelStates(j, storeKinds)).map((l) => l.id) }
+          ? {
+              ...j,
+              seenLabels: earnedLabels(labelStates(j, LABEL_FACTS, storeKinds)).map((l) => l.id),
+            }
           : j;
       return withForcedDisplay(shown);
     };
     if (now.account) {
       setAccount(now.account);
-      setJournal(keep(reviveJournal(now.account.journal, base)));
+      setJournal(keep(reviveJournal(auth.journalNow(), base)));
     } else {
       setJournal(keep(reviveJournal(auth.device(), base)));
       if (now.expired) {
@@ -320,7 +329,7 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
   // Every change is written where the journal lives: on the account, or on the device.
   useEffect(() => {
     if (!loaded) return;
-    if (account) auth.save({ ...account, journal });
+    if (account) auth.saveJournal(journal);
     else auth.saveDevice(journal);
   }, [auth, account, journal, loaded]);
   const update = (change: (j: JournalData) => JournalData) => setJournal(change);
@@ -354,7 +363,7 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
 
   // ===== The labels: computed from the journal, never stored ===================================
   const states = useMemo(
-    () => labelStates(journal, storeKinds),
+    () => labelStates(journal, LABEL_FACTS, storeKinds),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the stamps and the history are all the rules read
     [journal.cooked, journal.history, storeKinds],
   );
@@ -516,6 +525,9 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
   // date, written in the reader's language only where it shows.
   const stamp = (id: string) => update((j) => stampJournal(j, id));
   const isCooked = (id: string) => cooked.some((e) => e.id === id);
+  const storeName = (id: string) => layouts[id]?.name ?? id;
+  // « Ton carnet » and « Tes étiquettes » read the mockup's every recipe and label.
+  const journalPage = useMemo(() => journalPageData(content.locale), [content.locale]);
   const setChecked = (next: string[]) =>
     update((j) => {
       const today = isoDate();
@@ -568,77 +580,49 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
       })),
   };
 
+  const favoriteOf = (id: string) => ({
+    favorite: journal.favorites.includes(id),
+    onFavorite: () => journalValue.toggleFavorite(id),
+  });
+
   // ===== Signing in and out ====================================================================
   /**
-   * An account opened: the device's journal joins it without a question, the banner says what
-   * came, and the reader goes back where they were. A journal the account was just made from
-   * isn't merged into itself.
+   * A session opened — a sign-in, a confirmation, a new password, Google: the device's journal joins
+   * the account's without a question (the service merges it, once), the banner says what came, the
+   * device keeps nothing of its own any more, and the reader goes back where they were. A device
+   * that kept nothing of its own — the demo's starting basket untouched — brings nothing.
    */
-  const opened = (opening: Account, fresh = false) => {
-    const accountJournal = reviveJournal(opening.journal, blank());
-    let merged = accountJournal;
-    let next: Notice = { kind: "welcome", name: opening.name };
-    // A device that kept nothing of its own — the demo's starting basket untouched — brings nothing.
+  const opened = async (opening: Account) => {
     const untouched =
       !hasContent(journal) && JSON.stringify(journal.basket) === JSON.stringify(blank().basket);
-    if (!fresh && !untouched) {
-      const result = mergeJournals(accountJournal, journal);
+    let merged: JournalData;
+    let next: Notice = { kind: "welcome", name: opening.name };
+    if (untouched) merged = await auth.journal();
+    else {
+      const result = await auth.merge(journal, newOperationId());
       merged = result.journal;
-      const before = new Set(
-        earnedLabels(labelStates(accountJournal, storeKinds)).map((l) => l.id),
-      );
-      const labels = earnedLabels(labelStates(merged, storeKinds)).filter(
-        (l) => !before.has(l.id),
-      ).length;
-      const { stamps, lines } = result.report;
+      const { stamps, labels, lines } = result.report;
       if (stamps || lines || labels)
-        next = { kind: "merged", name: opening.name, stamps, lines, labels };
+        next = { kind: "merged", name: opening.name, ...result.report };
     }
+    merged = withForcedDisplay(reviveJournal(merged, blank()));
     // What the journal brings is known: no label sticks for it.
-    known.current = new Set(earnedLabels(labelStates(merged, storeKinds)).map((l) => l.id));
-    merged = withForcedDisplay(merged);
-    const withJournal = { ...opening, journal: merged };
-    auth.save(withJournal);
+    known.current = new Set(labelsOf(merged));
     auth.saveDevice(undefined);
-    setAccount(withJournal);
+    setAccount(opening);
     setJournal(merged);
     setExpired(false);
     navigate(returnTo ?? { screen: "profile" });
     setReturnTo(undefined);
     setNotice(next);
   };
-  const actions: AuthActions = {
-    signIn: (email, password) => {
-      const result = auth.signIn(email, password);
-      if (result.ok) opened(result.account);
-      return result.ok ? undefined : result.error;
-    },
-    withProvider: (provider: Provider) => {
-      // Simulated: Google knows the demo account's address, Apple hides the reader's behind a relay.
-      const email = provider === "google" ? DEMO_EMAIL : "explorer@privaterelay.example";
-      const name = provider === "google" ? "Lou" : i18n.t("account:providerName");
-      const { account: a, created } = auth.withProvider(provider, email, name, journal);
-      opened(a, created);
-    },
-    signUp: (fields) => {
-      const result = auth.signUp(fields, journal);
-      if (result.ok) opened(result.account, true);
-      return result.ok ? undefined : result.error;
-    },
-    requestReset: (email) => {
-      const token = auth.requestReset(email);
-      setResetToken(token);
-      return token;
-    },
-    resetValid: () => !!resetToken && auth.resetValid(resetToken),
-    resetPassword: (password) => {
-      const result = auth.resetPassword(resetToken ?? "", password);
-      if (result.ok) opened(result.account);
-      return result.ok ? undefined : result.error;
-    },
+  /** The link « mailed » last, followed in place — the mockup's mail. */
+  const follow = (kind: "confirm" | "reset", screen: "confirm" | "reset") => {
+    setLinkCode(auth.lastLink(kind));
+    go(screen);
   };
-  const signOut = () => {
-    auth.signOut();
+  const signOut = async () => {
+    await auth.signOut();
     setAccount(undefined);
     // The device starts afresh, its display kept: an accessibility setting doesn't leave with the account.
     const next = { ...blank(), display: journal.display };
@@ -647,7 +631,6 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
     if (screen === "account") nav("home");
     setNotice({ kind: "signedOut" });
   };
-  const changeAccount = (next: Account) => setAccount({ ...next, journal });
 
   // A new screen says its name in the tab and takes the focus on its heading: without it, the
   // focus stays on the menu entry and nothing tells a screen reader the page changed.
@@ -673,6 +656,7 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
                   servings={servingsBy[recipeId]}
                   stamped={cooked.find((c) => c.id === recipeId)}
                   onStamp={() => stamp(recipeId)}
+                  onCookedAgain={() => update((j) => stampJournal(j, recipeId, { again: true }))}
                 />
               </div>
             </JournalContext.Provider>
@@ -740,11 +724,21 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
                 account={account}
                 notice={notice}
                 onDismiss={() => setNotice(undefined)}
-                onVerify={() => {
-                  if (!account) return;
-                  auth.verify(account.id);
-                  setAccount({ ...account, verified: true, journal });
-                }}
+                onResend={() =>
+                  account?.pendingEmail && auth.resendConfirmation(account.pendingEmail)
+                }
+                demo={
+                  <button
+                    type="button"
+                    className={shared.smallLink}
+                    onClick={async () => {
+                      const r = await auth.confirm(auth.lastLink("email") ?? "");
+                      if (r.ok) setAccount(r.account);
+                    }}
+                  >
+                    {i18n.t("demo:banners.verifyDemo")}
+                  </button>
+                }
               />
               {screen === "home" && <HomeScreen go={go} isCooked={isCooked} />}
               {screen === "recipe" && (
@@ -797,16 +791,21 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
               )}
               {screen === "profile" && (
                 <Profile
-                  account={account}
+                  data={journalPage}
                   journal={journal}
                   states={states}
-                  storeName={(id) => layouts[id]?.name ?? id}
+                  account={account}
+                  favoriteOf={favoriteOf}
+                  shopping
+                  storeName={storeName}
                 />
               )}
               {screen === "labels" && (
-                <Labels states={states} storeName={(id) => layouts[id]?.name ?? id} />
+                <Labels data={journalPage} states={states} origin={ORIGIN} storeName={storeName} />
               )}
-              {screen === "label" && <LabelPage id={labelId} signedIn={!!account} />}
+              {screen === "label" && (
+                <LabelPage data={labelData(labelId, content.locale)} signUp={!account} />
+              )}
               {screen === "preferences" && (
                 <Preferences
                   signedIn={!!account}
@@ -814,33 +813,88 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
                   onPrefs={setPrefs}
                   display={display}
                   onDisplay={setDisplay}
+                  stores={content.stores.map((st) => ({
+                    id: st.layout.id,
+                    name: st.layout.name,
+                    note: st.note,
+                  }))}
+                  measures
                 />
               )}
               {screen === "account" && (
                 <AccountPage
+                  service={auth}
                   account={account}
                   journal={journal}
                   earned={earned.length}
-                  auth={auth}
-                  onChange={changeAccount}
+                  onChange={setAccount}
                   onDeleted={(keepCopy) => {
-                    if (!account) return;
-                    auth.remove(account.id);
                     setAccount(undefined);
                     const next = keepCopy ? journal : { ...blank(), display: DEFAULT_DISPLAY };
-                    known.current = new Set(
-                      earnedLabels(labelStates(next, storeKinds)).map((l) => l.id),
-                    );
+                    known.current = new Set(labelsOf(next));
                     setJournal(next);
                     nav("home");
                     setNotice({ kind: "deleted" });
                   }}
                 />
               )}
-              {(screen === "signin" || screen === "forgot" || screen === "reset") && (
-                <SignIn view={screen} expired={expired} actions={actions} onView={(v) => go(v)} />
+              {screen === "signin" && (
+                <SignIn
+                  service={auth}
+                  onOpened={opened}
+                  expired={expired}
+                  returnTo={returnTo}
+                  demo={(fill) => (
+                    <div className={s.authDemo}>
+                      <span>{i18n.t("demo:signIn.demo")}</span>
+                      <button
+                        type="button"
+                        className={shared.smallLink}
+                        onClick={() => fill(DEMO_EMAIL, DEMO_PASSWORD)}
+                      >
+                        {i18n.t("demo:signIn.demoFill")}
+                      </button>
+                    </div>
+                  )}
+                />
               )}
-              {screen === "signup" && <SignUp actions={actions} />}
+              {screen === "forgot" && (
+                <Forgot
+                  service={auth}
+                  demo={
+                    <div className={s.authDemo}>
+                      <span>{i18n.t("demo:forgot.demo")}</span>
+                      <button
+                        type="button"
+                        className={shared.smallLink}
+                        onClick={() => follow("reset", "reset")}
+                      >
+                        {i18n.t("demo:forgot.demoOpen")}
+                      </button>
+                    </div>
+                  }
+                />
+              )}
+              {screen === "reset" && <Reset service={auth} onOpened={opened} code={linkCode} />}
+              {screen === "confirm" && <Confirm service={auth} onOpened={opened} code={linkCode} />}
+              {screen === "signup" && (
+                <SignUp
+                  service={auth}
+                  onOpened={opened}
+                  demo={
+                    <div className={s.authDemo}>
+                      <span>{i18n.t("demo:signUp.demo")}</span>
+                      <button
+                        type="button"
+                        className={shared.smallLink}
+                        onClick={() => follow("confirm", "confirm")}
+                      >
+                        {i18n.t("demo:signUp.demoOpen")}
+                      </button>
+                    </div>
+                  }
+                />
+              )}
               {screen === "shopping" && (
                 <Shopping
                   items={basket}
@@ -871,7 +925,7 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
               />
               {toast && (
                 <LabelToast
-                  id={toast}
+                  label={journalPage.labels.find((l) => l.id === toast)!}
                   onSee={() => {
                     setToast(undefined);
                     goTo({ screen: "labels" });
@@ -889,4 +943,4 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
 
 /** The sign-in pages — going from one to another keeps the page a sign-in returns to. */
 const isAuthScreen = (id: ScreenId) =>
-  id === "signin" || id === "signup" || id === "forgot" || id === "reset";
+  id === "signin" || id === "signup" || id === "forgot" || id === "reset" || id === "confirm";

@@ -54,7 +54,8 @@
     "signin": "Connexion",
     "forgot": "Mot de passe oublié",
     "reset": "Nouveau mot de passe",
-    "signup": "Créer ton carnet"
+    "signup": "Créer ton carnet",
+    "confirm": "Confirmation"
   },
   "peek": {
     "ingredientHeading": "Encyclopédie · {{category}}",
@@ -89,5 +90,46 @@
   "error": {
     "title": "Page déchirée",
     "text": "Cette page s'est déchirée en route : recharge-la pour réessayer."
+  },
+  "journalMenu": {
+    "label": "Ton carnet",
+    "button": "Ton carnet",
+    "buttonNamed": "Ton carnet, {{name}}",
+    "buttonNew_one": "Ton carnet, {{count}} nouvelle étiquette",
+    "buttonNew_other": "Ton carnet, {{count}} nouvelles étiquettes",
+    "buttonNamedNew_one": "Ton carnet, {{name}}, {{count}} nouvelle étiquette",
+    "buttonNamedNew_other": "Ton carnet, {{name}}, {{count}} nouvelles étiquettes",
+    "journal": "Ton carnet",
+    "prefs": "Tes préférences",
+    "account": "Ton compte",
+    "signOut": "Se déconnecter",
+    "new_one": "{{count}} nouvelle",
+    "new_other": "{{count}} nouvelles",
+    "pitch": "Ton carnet vit sur cet appareil. Garde-le sur tous tes appareils, et ne perds plus un tampon.",
+    "signIn": "Se connecter",
+    "signUp": "Créer ton carnet",
+    "close": "Fermer le menu du carnet"
+  },
+  "banners": {
+    "verify": "Confirme ta nouvelle adresse : un lien est parti vers <0>{{email}}</0>. D'ici là, ton carnet s'ouvre avec l'ancienne.",
+    "verifyResend": "Renvoyer le lien",
+    "verifyChange": "Changer d'adresse",
+    "welcome": "Bienvenue, {{name}}.",
+    "merged": "Bienvenue, {{name}}. Ce que tu avais sur cet appareil a rejoint ton carnet : {{what}}. Tes préférences sont celles de ton compte.",
+    "stamps_one": "{{count}} tampon",
+    "stamps_other": "{{count}} tampons",
+    "labels_one": "{{count}} étiquette",
+    "labels_other": "{{count}} étiquettes",
+    "lines_one": "{{count}} ligne ajoutée à ta liste",
+    "lines_other": "{{count}} lignes ajoutées à ta liste",
+    "signedOut": "Session fermée. Ton carnet t'attend sur ton compte.",
+    "deleted": "Ton compte est supprimé.",
+    "close": "Fermer"
+  },
+  "labelToast": {
+    "kicker": "Nouvelle étiquette",
+    "see": "La voir",
+    "close": "Fermer",
+    "announce": "Nouvelle étiquette : {{title}}. {{done}}"
   }
 }

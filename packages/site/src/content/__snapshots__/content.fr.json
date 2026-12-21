@@ -2775,6 +2775,337 @@
    "uses": "Fondu, il fait la flamiche, la tarte au maroilles et la goyère ; en sauce, il nappe un filet mignon ou un lapin rôti. Cru, il finit le repas, avec une bière. Son caillé frais, mêlé d'herbes et d'épices, donne la boulette d'Avesnes ; lavé des mois à l'eau salée, le vieux-lille."
   }
  ],
+ "labels": [
+  {
+   "brief": "A liner leaving port at dawn, a plume of smoke, two gulls; a low sun behind.",
+   "cond": "Tamponne ta première recette.",
+   "done": "Tu as tamponné ta première recette.",
+   "family": "cook",
+   "id": "first-departure",
+   "ink": "red",
+   "lede": "Elle se colle sur la malle de qui a tamponné sa première recette du carnet.",
+   "picture": {
+    "height": 1200,
+    "src": "/src/assets/labels/first-departure.png",
+    "srcSet": "/src/assets/labels/first-departure-480.png 480w, /src/assets/labels/first-departure-800.png 800w, /src/assets/labels/first-departure.png 1200w",
+    "width": 1200
+   },
+   "shape": "round",
+   "slugs": {
+    "en": "first-departure",
+    "fr": "premier-depart"
+   },
+   "title": "Premier départ"
+  },
+  {
+   "brief": "A propeller plane over five islands linked by a dotted route.",
+   "cond": "Cuisine dans cinq pays.",
+   "done": "Tu as cuisiné dans cinq pays.",
+   "family": "cook",
+   "id": "five-ports",
+   "ink": "teal",
+   "lede": "Elle se colle sur la malle de qui a cuisiné les recettes de cinq pays.",
+   "shape": "oval",
+   "slugs": {
+    "en": "five-ports",
+    "fr": "cinq-escales"
+   },
+   "title": "Cinq escales"
+  },
+  {
+   "brief": "A long table seen from above, ten plates, a hanging lamp.",
+   "cond": "Tamponne dix recettes.",
+   "done": "Tu as tamponné dix recettes.",
+   "family": "cook",
+   "id": "ten-covers",
+   "ink": "bordeaux",
+   "lede": "Elle se colle sur la malle de qui a tamponné dix recettes du carnet.",
+   "shape": "rect",
+   "slugs": {
+    "en": "ten-covers",
+    "fr": "dix-couverts"
+   },
+   "title": "Dix couverts"
+  },
+  {
+   "brief": "A junk with ribbed sails between karst peaks, terraced rice fields behind.",
+   "cond": "Cuisine trois pays d'Asie du Sud-Est.",
+   "done": "Tu as cuisiné trois pays d'Asie du Sud-Est.",
+   "family": "cook",
+   "id": "southeast-asia",
+   "ink": "green",
+   "lede": "Elle se colle sur la malle de qui a cuisiné trois pays d'Asie du Sud-Est.",
+   "shape": "tall",
+   "slugs": {
+    "en": "southeast-asia-tour",
+    "fr": "tour-d-asie-du-sud-est"
+   },
+   "title": "Tour d'Asie du Sud-Est"
+  },
+  {
+   "brief": "Four steaming bowls in a row from the largest to the smallest, chopsticks across.",
+   "cond": "Cuisine une recette et toutes ses déclinaisons.",
+   "done": "Tu as cuisiné une recette et toutes ses déclinaisons.",
+   "family": "cook",
+   "id": "whole-family",
+   "ink": "sepia",
+   "lede": "Elle se colle sur la malle de qui a cuisiné une recette et toutes ses déclinaisons.",
+   "shape": "oval",
+   "slugs": {
+    "en": "the-whole-family",
+    "fr": "toute-la-famille"
+   },
+   "title": "Toute la famille"
+  },
+  {
+   "brief": "A globe girdled by a ribbon of road; a small ship sails round it.",
+   "cond": "Cuisine une recette de chacun des cinq continents habités.",
+   "done": "Tu as cuisiné sur les cinq continents habités.",
+   "family": "cook",
+   "hint": "Il faudra faire le tour de quelque chose…",
+   "id": "grand-tour",
+   "ink": "black",
+   "lede": "Elle se colle sur la malle de qui a cuisiné sur les cinq continents habités.",
+   "secret": true,
+   "shape": "round",
+   "slugs": {
+    "en": "the-grand-tour",
+    "fr": "le-grand-tour"
+   },
+   "title": "Le grand tour"
+  },
+  {
+   "brief": "A chef's knife and a cleaver crossed on a board, a whetstone throwing three sparks.",
+   "cond": "Cuisine trois recettes qui demandent une coupe.",
+   "done": "Tu as cuisiné trois recettes qui demandent une coupe.",
+   "family": "gesture",
+   "id": "sharp-blade",
+   "ink": "blue",
+   "lede": "Elle se colle sur la malle de qui a cuisiné trois recettes qui demandent une coupe.",
+   "shape": "rect",
+   "slugs": {
+    "en": "sharp-blade",
+    "fr": "lame-affutee"
+   },
+   "title": "Lame affûtée"
+  },
+  {
+   "brief": "A stone mortar and its pestle, chiles and garlic around, sun rays behind.",
+   "cond": "Pile au mortier dans deux recettes.",
+   "done": "Tu as pilé au mortier dans deux recettes.",
+   "family": "gesture",
+   "id": "golden-pestle",
+   "ink": "rust",
+   "lede": "Elle se colle sur la malle de qui a pilé au mortier dans deux recettes du carnet.",
+   "shape": "round",
+   "slugs": {
+    "en": "golden-pestle",
+    "fr": "pilon-d-or"
+   },
+   "title": "Pilon d'or"
+  },
+  {
+   "brief": "A shelf of jars, a crock weighed down by a stone, a crescent moon at the window.",
+   "cond": "Cuisine une recette qui fermente ou se conserve.",
+   "done": "Tu as cuisiné une recette qui fermente ou se conserve.",
+   "family": "gesture",
+   "id": "patience",
+   "ink": "purple",
+   "lede": "Elle se colle sur la malle de qui a cuisiné une recette qui fermente ou se conserve.",
+   "shape": "tall",
+   "slugs": {
+    "en": "patience",
+    "fr": "patience"
+   },
+   "title": "Patience"
+  },
+  {
+   "brief": "A whisk in a copper bowl, a ribbon of sauce drawing a figure eight.",
+   "cond": "Réussis trois liaisons ou émulsions.",
+   "done": "Tu as réussi trois liaisons ou émulsions.",
+   "family": "gesture",
+   "id": "light-hand",
+   "ink": "teal",
+   "lede": "Elle se colle sur la malle de qui a réussi trois liaisons ou émulsions.",
+   "shape": "oval",
+   "slugs": {
+    "en": "light-hand",
+    "fr": "main-legere"
+   },
+   "title": "Main légère"
+  },
+  {
+   "brief": "Five hands in a star, each holding a tool: knife, ladle, whisk, pestle, jar.",
+   "cond": "Pratique un geste de chacune des cinq familles.",
+   "done": "Tu as pratiqué un geste de chacune des cinq familles.",
+   "family": "gesture",
+   "hint": "Une main dans chaque famille…",
+   "id": "five-gestures",
+   "ink": "black",
+   "lede": "Elle se colle sur la malle de qui a pratiqué un geste de chacune des cinq familles.",
+   "secret": true,
+   "shape": "rect",
+   "slugs": {
+    "en": "five-techniques",
+    "fr": "cinq-gestes"
+   },
+   "title": "Cinq gestes"
+  },
+  {
+   "brief": "An open herbarium of pressed leaves, a magnifying glass on it.",
+   "cond": "Ouvre dix fiches de l'encyclopédie.",
+   "done": "Tu as ouvert dix fiches de l'encyclopédie.",
+   "family": "explore",
+   "id": "bookworm",
+   "ink": "blue",
+   "lede": "Elle se colle sur la malle de qui a ouvert dix fiches de l'encyclopédie.",
+   "shape": "rect",
+   "slugs": {
+    "en": "bookworm",
+    "fr": "rat-de-bibliotheque"
+   },
+   "title": "Rat de bibliothèque"
+  },
+  {
+   "brief": "A bunch of herbs tied with string, in the manner of a botanical plate.",
+   "cond": "Ouvre les fiches de cinq plantes.",
+   "done": "Tu as ouvert les fiches de cinq plantes.",
+   "family": "explore",
+   "id": "herbalist",
+   "ink": "green",
+   "lede": "Elle se colle sur la malle de qui a ouvert les fiches de cinq plantes.",
+   "shape": "round",
+   "slugs": {
+    "en": "herbalist",
+    "fr": "herboriste"
+   },
+   "title": "Herboriste"
+  },
+  {
+   "brief": "A compass rose on a map folded in eight, a pushpin planted in it.",
+   "cond": "Descends la carte jusqu'à une région.",
+   "done": "Tu as descendu la carte jusqu'à une région.",
+   "family": "explore",
+   "id": "cartographer",
+   "ink": "sepia",
+   "lede": "Elle se colle sur la malle de qui a descendu la carte jusqu'à une région.",
+   "shape": "oval",
+   "slugs": {
+    "en": "cartographer",
+    "fr": "cartographe"
+   },
+   "title": "Cartographe"
+  },
+  {
+   "brief": "A pair of scales, a cup on one pan and weights on the other; an oven thermometer.",
+   "cond": "Convertis une mesure américaine, britannique et australienne.",
+   "done": "Tu as converti des mesures américaines, britanniques et australiennes.",
+   "family": "explore",
+   "id": "measure-changer",
+   "ink": "rust",
+   "lede": "Elle se colle sur la malle de qui a converti des mesures américaines, britanniques et australiennes.",
+   "shape": "rect",
+   "slugs": {
+    "en": "measure-changer",
+    "fr": "changeur-de-mesures"
+   },
+   "title": "Changeur de mesures"
+  },
+  {
+   "brief": "A cabinet of curiosities' card cabinet, three drawers ajar.",
+   "cond": "Ouvre une fiche d'ingrédient, d'ustensile et de geste le même jour.",
+   "done": "Tu as ouvert un ingrédient, un ustensile et un geste le même jour.",
+   "family": "explore",
+   "hint": "Un ingrédient, un ustensile, un geste…",
+   "id": "three-tabs",
+   "ink": "black",
+   "lede": "Elle se colle sur la malle de qui a ouvert un ingrédient, un ustensile et un geste le même jour.",
+   "secret": true,
+   "shape": "tall",
+   "slugs": {
+    "en": "the-three-tabs",
+    "fr": "les-trois-onglets"
+   },
+   "title": "Les trois onglets"
+  },
+  {
+   "brief": "A wicker market basket overflowing with vegetables and herbs.",
+   "cond": "Mets trois recettes dans ta liste.",
+   "done": "Tu as mis trois recettes dans ta liste.",
+   "family": "shop",
+   "id": "full-basket",
+   "ink": "red",
+   "lede": "Elle se colle sur la malle de qui a mis trois recettes dans sa liste de courses.",
+   "shape": "round",
+   "slugs": {
+    "en": "full-basket",
+    "fr": "panier-plein"
+   },
+   "title": "Panier plein"
+  },
+  {
+   "brief": "A pinned sheet, every line ticked, a sharpened pencil across it.",
+   "cond": "Coche toute une liste.",
+   "done": "Tu as coché toute une liste.",
+   "family": "shop",
+   "id": "list-done",
+   "ink": "green",
+   "lede": "Elle se colle sur la malle de qui a coché toute une liste de courses.",
+   "shape": "tall",
+   "slugs": {
+    "en": "list-done",
+    "fr": "liste-bouclee"
+   },
+   "title": "Liste bouclée"
+  },
+  {
+   "brief": "Store aisles in perspective, hanging signs with no text.",
+   "cond": "Range les rayons d'un magasin.",
+   "done": "Tu as rangé les rayons d'un magasin.",
+   "family": "shop",
+   "id": "your-way",
+   "ink": "purple",
+   "lede": "Elle se colle sur la malle de qui a rangé les rayons d'un magasin à sa main.",
+   "shape": "rect",
+   "slugs": {
+    "en": "your-way",
+    "fr": "a-ta-main"
+   },
+   "title": "À ta main"
+  },
+  {
+   "brief": "A shopfront with lanterns, open sacks of spices, jars in the window.",
+   "cond": "Fais tes courses dans une épicerie du monde.",
+   "done": "Tu as fait tes courses dans une épicerie du monde.",
+   "family": "shop",
+   "id": "world-grocery",
+   "ink": "teal",
+   "lede": "Elle se colle sur la malle de qui a fait ses courses dans une épicerie du monde.",
+   "shape": "oval",
+   "slugs": {
+    "en": "world-grocery",
+    "fr": "epicerie-du-monde"
+   },
+   "title": "Épicerie du monde"
+  },
+  {
+   "brief": "A jar of garlic and chile vinegar, its label left blank.",
+   "cond": "Verse une préparation dans ta liste.",
+   "done": "Tu as versé une préparation dans ta liste.",
+   "family": "shop",
+   "hint": "Ce qu'on ne trouve pas en rayon…",
+   "id": "made-ahead",
+   "ink": "black",
+   "lede": "Elle se colle sur la malle de qui a versé une préparation du carnet dans sa liste.",
+   "secret": true,
+   "shape": "round",
+   "slugs": {
+    "en": "made-ahead",
+    "fr": "prepare-d-avance"
+   },
+   "title": "Préparé d'avance"
+  }
+ ],
  "lang": "fr",
  "locale": "fr",
  "offerKinds": {

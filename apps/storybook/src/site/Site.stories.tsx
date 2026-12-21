@@ -205,6 +205,46 @@ export const SignIn: Story = {
   },
 };
 
+export const SignUp: Story = {
+  name: "Sign up, then confirm",
+  args: { storage: demoStorage(), start: { screen: "signup" } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The answer is the same whatever the address: a confirmation link is waiting in the reader's box " +
+          "(the mockup shows it instead of mailing it), and no journal opens before it is followed. Following it " +
+          "confirms the address and opens the journal.",
+      },
+    },
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    await step("A short password is said under its field, which takes the focus", async () => {
+      await userEvent.type(canvas.getByLabelText("Ton prénom ou ton pseudo"), "Sam");
+      await userEvent.type(canvas.getByLabelText("Adresse e-mail"), "sam@example.com");
+      const password = canvas.getByLabelText("Mot de passe");
+      await userEvent.type(password, "court");
+      await userEvent.keyboard("{Enter}");
+      await waitFor(() => expect(password).toHaveFocus());
+      await expect(password).toHaveAttribute("aria-invalid", "true");
+    });
+    await step("A sign-up waits for its confirmation", async () => {
+      await userEvent.type(canvas.getByLabelText("Mot de passe"), "-trois-graines");
+      await userEvent.click(canvas.getByRole("button", { name: "Créer ton carnet" }));
+      await expect(
+        await canvas.findByRole("heading", { level: 1, name: "Regarde ta boîte" }),
+      ).toBeInTheDocument();
+    });
+    await step("The link confirms the address and opens the journal", async () => {
+      await userEvent.click(canvas.getByRole("button", { name: "Suivre le lien de confirmation" }));
+      await expect(
+        await canvas.findByRole("heading", { level: 1, name: "Le carnet de Sam" }),
+      ).toBeInTheDocument();
+    });
+  },
+};
+
 export const SessionExpired: Story = {
   name: "Session expired",
   args: { storage: demoStorage(RAN_OUT), start: { screen: "recipe", id: "pho-bo" } },

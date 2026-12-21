@@ -10,7 +10,7 @@ import {
   type MeasureGroup,
   type MeasureUnit,
 } from "@atlas-gourmand/ui";
-import type { MeasureSystem } from "./journal";
+import type { MeasureSystem } from "@atlas-gourmand/site";
 import { useGrammar } from "../i18n";
 import { useContent } from "./content";
 import shared from "@atlas-gourmand/site/page.module.css";

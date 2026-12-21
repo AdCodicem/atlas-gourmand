@@ -1,0 +1,135 @@
+import type { LabelTexts } from "../labelTexts";
+
+/** The luggage labels' words, in English: each label's name, what it takes, what was done, its public page's lede and — a secret one's — its hint. */
+export const labels = {
+  "first-departure": {
+    title: "First departure",
+    cond: "Stamp your first recipe.",
+    done: "You stamped your first recipe.",
+    lede: "It goes on the trunk of whoever stamps their first recipe from the journal.",
+  },
+  "five-ports": {
+    title: "Five ports of call",
+    cond: "Cook in five countries.",
+    done: "You cooked in five countries.",
+    lede: "It goes on the trunk of whoever cooks the recipes of five countries.",
+  },
+  "ten-covers": {
+    title: "Ten place settings",
+    cond: "Stamp ten recipes.",
+    done: "You stamped ten recipes.",
+    lede: "It goes on the trunk of whoever stamps ten recipes from the journal.",
+  },
+  "southeast-asia": {
+    title: "Southeast Asia tour",
+    cond: "Cook three countries of Southeast Asia.",
+    done: "You cooked three countries of Southeast Asia.",
+    lede: "It goes on the trunk of whoever cooks three countries of Southeast Asia.",
+  },
+  "whole-family": {
+    title: "The whole family",
+    cond: "Cook a recipe and all its variations.",
+    done: "You cooked a recipe and all its variations.",
+    lede: "It goes on the trunk of whoever cooks a recipe and all its variations.",
+  },
+  "grand-tour": {
+    title: "The grand tour",
+    cond: "Cook a recipe from each of the five inhabited continents.",
+    hint: "You’ll have to go around something…",
+    done: "You cooked on all five inhabited continents.",
+    lede: "It goes on the trunk of whoever cooks on all five inhabited continents.",
+  },
+  "sharp-blade": {
+    title: "Sharp blade",
+    cond: "Cook three recipes that call for a cut.",
+    done: "You cooked three recipes that call for a cut.",
+    lede: "It goes on the trunk of whoever cooks three recipes that call for a cut.",
+  },
+  "golden-pestle": {
+    title: "Golden pestle",
+    cond: "Pound in a mortar in two recipes.",
+    done: "You pounded in a mortar in two recipes.",
+    lede: "It goes on the trunk of whoever pounds in a mortar in two recipes from the journal.",
+  },
+  patience: {
+    title: "Patience",
+    cond: "Cook a recipe that ferments or keeps.",
+    done: "You cooked a recipe that ferments or keeps.",
+    lede: "It goes on the trunk of whoever cooks a recipe that ferments or keeps.",
+  },
+  "light-hand": {
+    title: "Light hand",
+    cond: "Pull off three bindings or emulsions.",
+    done: "You pulled off three bindings or emulsions.",
+    lede: "It goes on the trunk of whoever pulls off three bindings or emulsions.",
+  },
+  "five-gestures": {
+    title: "Five techniques",
+    cond: "Practice a technique from each of the five families.",
+    hint: "A hand in every family…",
+    done: "You practiced a technique from each of the five families.",
+    lede: "It goes on the trunk of whoever practices a technique from each of the five families.",
+  },
+  bookworm: {
+    title: "Bookworm",
+    cond: "Open ten entries of the encyclopedia.",
+    done: "You opened ten entries of the encyclopedia.",
+    lede: "It goes on the trunk of whoever opens ten entries of the encyclopedia.",
+  },
+  herbalist: {
+    title: "Herbalist",
+    cond: "Open the entries of five plants.",
+    done: "You opened the entries of five plants.",
+    lede: "It goes on the trunk of whoever opens the entries of five plants.",
+  },
+  cartographer: {
+    title: "Cartographer",
+    cond: "Take the map down to a region.",
+    done: "You took the map down to a region.",
+    lede: "It goes on the trunk of whoever takes the map down to a region.",
+  },
+  "measure-changer": {
+    title: "Measure changer",
+    cond: "Convert an American, a British and an Australian measure.",
+    done: "You converted American, British and Australian measures.",
+    lede: "It goes on the trunk of whoever converts American, British and Australian measures.",
+  },
+  "three-tabs": {
+    title: "The three tabs",
+    cond: "Open an ingredient, a utensil and a technique entry on the same day.",
+    hint: "An ingredient, a utensil, a technique…",
+    done: "You opened an ingredient, a utensil and a technique on the same day.",
+    lede: "It goes on the trunk of whoever opens an ingredient, a utensil and a technique on the same day.",
+  },
+  "full-basket": {
+    title: "Full basket",
+    cond: "Put three recipes in your list.",
+    done: "You put three recipes in your list.",
+    lede: "It goes on the trunk of whoever puts three recipes in their shopping list.",
+  },
+  "list-done": {
+    title: "List wrapped up",
+    cond: "Check off a whole list.",
+    done: "You checked off a whole list.",
+    lede: "It goes on the trunk of whoever checks off a whole shopping list.",
+  },
+  "your-way": {
+    title: "Your way",
+    cond: "Arrange a store’s aisles.",
+    done: "You arranged a store’s aisles.",
+    lede: "It goes on the trunk of whoever arranges a store’s aisles their own way.",
+  },
+  "world-grocery": {
+    title: "World grocery",
+    cond: "Shop at a world grocery.",
+    done: "You shopped at a world grocery.",
+    lede: "It goes on the trunk of whoever shops at a world grocery.",
+  },
+  "made-ahead": {
+    title: "Made ahead",
+    cond: "Pour a preparation into your list.",
+    hint: "What you won’t find on a shelf…",
+    done: "You poured a preparation into your list.",
+    lede: "It goes on the trunk of whoever pours one of the journal’s preparations into their list.",
+  },
+} satisfies LabelTexts;

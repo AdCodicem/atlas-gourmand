@@ -104,6 +104,12 @@ export interface CookingModeProps {
   servings: number;
   stamped?: CookedStamp;
   onStamp: () => void;
+  /**
+   * Every step of an already-stamped recipe done: it counts once more in the journal (#107) — once
+   * per completion: a reload of a finished session doesn't, « Recommencer la recette » makes the
+   * next one count
+   */
+  onCookedAgain?: () => void;
   /** How the oven temperatures read, for the cook's oven — the journal's own when absent */
   ovenWords?: OvenWords;
 }
@@ -161,6 +167,7 @@ export function CookingMode({
   servings: initialServings,
   stamped,
   onStamp,
+  onCookedAgain,
   ovenWords: ovenSay,
 }: CookingModeProps) {
   const { t } = useTranslation("cook");
@@ -354,7 +361,10 @@ export function CookingMode({
   const foldTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const finish = (i: number) => {
     const doneNow = [...done, i];
-    patch({ done: doneNow, started: true });
+    // The step that completes a recipe already stamped counts it once more.
+    const again = !!stamped && !session.counted && doneNow.length === steps.length;
+    patch({ done: doneNow, started: true, ...(again && { counted: true }) });
+    if (again) onCookedAgain?.();
     setOpened((o) => [...o, i]);
     requestAnimationFrame(() => scrollTo(nextEl(doneNow), true));
     clearTimeout(foldTimer.current);
@@ -384,7 +394,7 @@ export function CookingMode({
     requestAnimationFrame(() => scrollTo(stepRefs.current[0], true));
   };
   const restart = () => {
-    patch({ ready: [], done: [], timers: {}, started: false });
+    patch({ ready: [], done: [], timers: {}, started: false, counted: false });
     setOpened([]);
     setMenuOpen(false);
     setSheetOpen(false);
@@ -659,7 +669,10 @@ export function CookingMode({
             stamped={!!stamped}
             // The ISO day: the stamp writes « goûtée le … » in the reader's language itself.
             note={stamped?.date}
-            onStamp={onStamp}
+            onStamp={() => {
+              patch({ counted: true });
+              onStamp();
+            }}
           />
           {stamped && (
             <ButtonLink variant="secondary" full href={back} style={{ marginTop: 16 }}>

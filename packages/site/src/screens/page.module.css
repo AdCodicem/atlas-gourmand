@@ -139,3 +139,159 @@
   font: 19px var(--font-hand);
   color: var(--text-muted);
 }
+
+/* ===== What the journal's and the account's pages share with the frame: a small capitals line,
+   links dressed as buttons, the banners ===== */
+.eyebrow {
+  font: 600 var(--text-caption) var(--font-body);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.smallLink:focus-visible,
+.moreLink:focus-visible,
+.linkButton:focus-visible,
+.linkButtonGhost:focus-visible,
+.linkButtonPrimary:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Links dressed as buttons: a page never goes somewhere through a <button>. */
+.linkButton,
+.linkButtonGhost,
+.linkButtonPrimary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-md);
+  font: 600 var(--text-body-md) var(--font-body);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.linkButton {
+  background: var(--surface-card);
+  color: var(--text-body);
+  border: 1.5px solid var(--border-ink);
+}
+
+.linkButton:hover {
+  background: var(--surface-inset);
+}
+
+.linkButtonGhost {
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.linkButtonGhost:hover {
+  background: var(--surface-inset);
+  color: var(--text-body);
+}
+
+.linkButtonPrimary {
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+
+.linkButtonPrimary:hover {
+  background: var(--accent-hover);
+}
+
+.moreLink {
+  padding: 4px 0;
+  border: none;
+  background: none;
+  font: 600 var(--text-body-md) var(--font-body);
+  color: var(--visa-blue-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.accountBanner {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-soft);
+  background: var(--surface-card);
+  font: var(--text-body-sm) / 1.5 var(--font-body);
+}
+
+.accountBanner > svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.accountBanner p {
+  margin: 0;
+}
+
+.accountBanner[data-kind="info"] {
+  background: var(--visa-blue-soft);
+  border-color: color-mix(in oklch, var(--visa-blue) 35%, var(--visa-blue-soft));
+}
+
+.accountBanner[data-kind="info"] > svg {
+  color: var(--visa-blue-text);
+}
+
+.accountBanner[data-kind="done"] {
+  background: var(--visa-green-soft);
+  border-color: color-mix(in oklch, var(--visa-green) 35%, var(--visa-green-soft));
+}
+
+.accountBanner[data-kind="done"] > svg {
+  color: var(--visa-green-text);
+}
+
+.accountBanner[data-kind="error"] {
+  background: var(--visa-red-soft);
+  border-color: color-mix(in oklch, var(--visa-red) 40%, var(--visa-red-soft));
+}
+
+.accountBanner[data-kind="error"] > svg {
+  color: var(--visa-red-text);
+}
+
+.accountBannerBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.accountBannerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.hint {
+  font-size: var(--text-body-sm);
+  color: var(--text-muted);
+}
+
+.smallLink {
+  align-self: flex-start;
+  padding: 2px 0;
+  border: none;
+  background: none;
+  font: 500 var(--text-body-sm) var(--font-body);
+  color: var(--visa-blue-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.smallLink:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}

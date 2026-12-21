@@ -72,7 +72,7 @@ describe("the device's journal", () => {
       const { updateJournal } = await fresh();
       updateJournal((j) => stampJournal(j, "pho-bo"));
       const once = device.items.get(JOURNAL_KEY);
-      updateJournal((j) => stampJournal(j, "pho-bo", "2026-12-15"));
+      updateJournal((j) => stampJournal(j, "pho-bo", { date: "2026-12-15" }));
       expect(device.items.get(JOURNAL_KEY)).toBe(once);
     });
 

@@ -1,11 +1,4 @@
-import {
-  AISLES,
-  grammarOf,
-  PSEUDO,
-  pseudoWords,
-  storeLayout,
-  WORLD_ZONES,
-} from "@atlas-gourmand/ui";
+import { AISLES, storeLayout, WORLD_ZONES } from "@atlas-gourmand/ui";
 import type {
   Batch,
   FoodMeasure,
@@ -13,7 +6,6 @@ import type {
   Gender,
   Ingredient,
   Lang,
-  Locale,
   MapInk,
   NativeName,
   StampPrint,
@@ -196,34 +188,7 @@ export interface RecipeFacets {
 
 // The journal's stamps live with its shape (`../journal.ts`), which the site's client bundle reads
 // without the content: here for whoever reads them with the content.
-export { isoDate, type CookedStamp } from "../journal";
-
-/** One date format per `Intl` locale, made the first time it is asked for. */
-const STAMP_DATES = new Map<string, Intl.DateTimeFormat>();
-
-/**
- * An ISO date as you'd write it by hand in the journal, in the reader's language: « 4 septembre
- * 2026 », "September 4, 2026" — the pseudo-locale's mirrored like its other words. Anything that
- * isn't an ISO date (a date stored by an earlier visit, already written out) is returned as it is.
- */
-export function formatStampDate(date: string, locale: Locale = "fr"): string {
-  const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
-  if (!day) return date;
-  const { intl } = grammarOf(locale);
-  let format = STAMP_DATES.get(intl);
-  if (!format) {
-    // The day is read in UTC and written in UTC: no time zone can move it to the day before.
-    format = new Intl.DateTimeFormat(intl, {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-      timeZone: "UTC",
-    });
-    STAMP_DATES.set(intl, format);
-  }
-  const text = format.format(new Date(Date.UTC(+day[1], +day[2] - 1, +day[3])));
-  return locale === PSEUDO ? pseudoWords(text) : text;
-}
+export { formatStampDate, isoDate, type CookedStamp } from "../journal";
 
 export const recipeStructures: RecipeStructure[] = [
   {

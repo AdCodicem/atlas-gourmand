@@ -1,0 +1,337 @@
+/* The account's pages — « Ton compte » and the sign-in pages: their forms, their cards, their
+   dialog. Their sections are the journal's (journal.module.css). */
+
+.authEye:focus-visible,
+.dangerButton:focus-visible,
+.accountDialogClose:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.dangerButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1.5px solid var(--visa-red);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  font: 600 var(--text-body-md) var(--font-body);
+  color: var(--visa-red-text);
+  cursor: pointer;
+}
+
+.dangerButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* The sign-in pages: the form, and the note pasted beside it. */
+.authPage {
+  display: grid;
+  gap: 32px;
+  padding-block: 28px 56px;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .authPage {
+    grid-template-columns: minmax(0, 460px) minmax(0, 420px);
+    gap: 72px;
+    padding-block: 56px 64px;
+  }
+}
+
+.authCard {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: clamp(20px, 5vw, 36px);
+}
+
+.authCard p {
+  margin: 0;
+}
+
+.authProviders,
+.authForm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.authForm {
+  gap: 16px;
+}
+
+.authOr {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--text-body-sm);
+  color: var(--text-muted);
+}
+
+.authOr::before,
+.authOr::after {
+  content: "";
+  flex: 1;
+  border-top: var(--border-dashed);
+}
+
+.authField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.authLabel {
+  font: 600 var(--text-body-sm) var(--font-body);
+  color: var(--text-body);
+}
+
+.authInput {
+  width: 100%;
+  height: 46px;
+  padding: 0 12px;
+  border: var(--border-frame);
+  border-radius: var(--radius-sm);
+  background: var(--surface-card);
+  font: var(--text-body-md) var(--font-body);
+  color: var(--text-body);
+  box-sizing: border-box;
+}
+
+.authInput:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.authInput[aria-invalid="true"] {
+  border: 2px solid var(--visa-red);
+}
+
+.authPassword {
+  position: relative;
+}
+
+.authPassword .authInput {
+  padding-right: 48px;
+}
+
+.authEye {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.authOk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-body-sm);
+  color: var(--visa-green-text);
+}
+
+.authError {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  font: 500 var(--text-body-sm) var(--font-body);
+  color: var(--visa-red-text);
+}
+
+.authError svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.authFoot {
+  text-align: center;
+  font-size: var(--text-body-sm);
+  color: var(--text-secondary);
+}
+
+.authKeeps {
+  max-width: 420px;
+  padding: 28px 30px 30px;
+}
+
+.authKeepsList {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  font: 20px/1.3 var(--font-hand);
+  color: var(--text-body);
+}
+
+.authKeepsList li::before {
+  content: "\2014\00a0";
+}
+
+.authKeepsNote {
+  margin: 14px 0 0;
+  font-size: var(--text-body-sm);
+  color: var(--text-muted);
+}
+
+/* « Ton compte » */
+.accountPitch {
+  display: grid;
+  gap: 4px;
+  max-width: 640px;
+}
+
+.accountPitch p {
+  margin: 0;
+}
+
+.accountWho {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 32px;
+  align-items: flex-start;
+}
+
+.accountPhotoCol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.accountPhotoCol .passportPhoto {
+  padding-bottom: 7px;
+}
+
+.accountPhotoActions {
+  display: flex;
+  gap: 4px;
+}
+
+.accountWhoFields {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 220px;
+  max-width: 420px;
+}
+
+.accountWhoFields p {
+  margin: 0;
+}
+
+.handInline {
+  font: 18px var(--font-hand);
+  color: var(--text-body);
+}
+
+.accountLineWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 640px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+}
+
+.accountLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.accountLine > svg {
+  flex: none;
+  color: var(--text-secondary);
+}
+
+.accountLineText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 160px;
+  overflow-wrap: anywhere;
+}
+
+.accountBadge {
+  margin-left: 4px;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--visa-green-soft);
+  color: var(--visa-green-text);
+  font: 600 12px var(--font-body);
+}
+
+.accountEditor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: var(--border-dashed);
+}
+
+.accountEditorActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.accountDialog {
+  width: min(560px, calc(100vw - 32px));
+  padding: 26px 26px 22px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  color: var(--text-body);
+  box-shadow: var(--shadow-lift);
+}
+
+.accountDialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.accountDialog p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.accountDialog::backdrop {
+  background: transparent;
+}
+
+.accountDialogClose {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}

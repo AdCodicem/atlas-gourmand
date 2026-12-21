@@ -15,11 +15,14 @@ import {
 import { createInstance, type i18n as I18n } from "i18next";
 import { useTranslation } from "react-i18next";
 import {
+  accountCatalogs,
   cookCatalogs,
   encyclopediaCatalogs,
   exploreCatalogs,
   homeCatalogs,
+  labelsCatalogs,
   mapCatalogs,
+  profileCatalogs,
   recipeCatalogs,
   searchCatalogs,
   siteCatalogs,
@@ -27,22 +30,19 @@ import {
 // The design system's words in every locale: the mockup bundles them all.
 import "@atlas-gourmand/ui/catalogs";
 import frConversions from "./locales/fr/conversions.json";
-import frProfile from "./locales/fr/profile.json";
 import frShopping from "./locales/fr/shopping.json";
-import frAccount from "./locales/fr/account.json";
-import frLabels from "./locales/fr/labels.json";
+import frDemo from "./locales/fr/demo.json";
 import enConversions from "./locales/en/conversions.json";
-import enProfile from "./locales/en/profile.json";
 import enShopping from "./locales/en/shopping.json";
-import enAccount from "./locales/en/account.json";
-import enLabels from "./locales/en/labels.json";
+import enDemo from "./locales/en/demo.json";
 
 /*
  * The site's words: one namespace per screen (`recipe`, `search`…) and `site` for what every page
  * shares (the header, the footer, the titles). `site` and the namespaces of the screens
  * `@atlas-gourmand/site` draws (`home`, `recipe`, `cook`, `encyclopedia`, `map`, `explore`,
- * `search`) are its catalogs; the others are the
- * mockup's own. French is the reference — its files type every key — and `en` must say all of it
+ * `search`, `profile`, `account`, `labels`) are its catalogs; the others are the mockup's own
+ * (`conversions`, `shopping`, and `demo` — the words of what only the mockup shows: its demo
+ * account, the links it shows instead of mailing them). French is the reference — its files type every key — and `en` must say all of it
  * (`catalogs.test.ts`); the pseudo-locale is French, mirrored.
  * The design system's own words come in as the `ui` namespace.
  */
@@ -56,11 +56,12 @@ const fr = {
   explore: exploreCatalogs.fr,
   encyclopedia: encyclopediaCatalogs.fr,
   search: searchCatalogs.fr,
+  profile: profileCatalogs.fr,
+  account: accountCatalogs.fr,
+  labels: labelsCatalogs.fr,
   conversions: frConversions,
-  profile: frProfile,
   shopping: frShopping,
-  account: frAccount,
-  labels: frLabels,
+  demo: frDemo,
 };
 export type SiteCatalogs = typeof fr;
 export type SiteNamespace = keyof SiteCatalogs;
@@ -74,11 +75,12 @@ const en: SiteCatalogs = {
   explore: exploreCatalogs.en,
   encyclopedia: encyclopediaCatalogs.en,
   search: searchCatalogs.en,
+  profile: profileCatalogs.en,
+  account: accountCatalogs.en,
+  labels: labelsCatalogs.en,
   conversions: enConversions,
-  profile: enProfile,
   shopping: enShopping,
-  account: enAccount,
-  labels: enLabels,
+  demo: enDemo,
 };
 
 /** Every catalog of the site, by locale. */

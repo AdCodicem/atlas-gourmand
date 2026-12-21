@@ -8,7 +8,6 @@ import {
 } from "@atlas-gourmand/site/paths";
 import { useLang } from "../i18n";
 import { CONTENT_SLUGS } from "@atlas-gourmand/site/content";
-import { labelStructures } from "./labels";
 
 /*
  * The mockup's addresses — the site's address table (`@atlas-gourmand/site/paths`) bound to the
@@ -29,10 +28,10 @@ export {
 export const ORIGIN = "https://atlas-gourmand.example";
 
 /**
- * The mockup's slugs, by kind — the content's, and the labels' it adds: what the frame's
- * `SlugsProvider` is handed.
+ * The mockup's slugs, by kind — the content's (its recipes, its labels, its sheets, its places):
+ * what the frame's `SlugsProvider` is handed.
  */
-export const SLUGS: SlugTable = { ...CONTENT_SLUGS, label: labelStructures };
+export const SLUGS: SlugTable = CONTENT_SLUGS;
 
 /** The page's path in a language, the language first. */
 export const hrefOf = (route: Route, lang: Lang): string => hrefIn(route, lang, SLUGS);

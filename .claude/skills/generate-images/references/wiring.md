@@ -3,8 +3,7 @@
 `finalize` writes the file at the kind's path; then the image is imported where its structure lives
 (Vite import — `packages/ui` ships no image) and its words go into **both** `content/fr` and
 `content/en` (the pseudo-locale mirrors the French by itself). Paths below are under
-`packages/site/src/` — the content's, which both the site and the mockup draw — except a luggage
-label's, under `apps/storybook/src/` (the labels stay the mockup's).
+`packages/site/src/` — the content's, which both the site and the mockup draw.
 
 | Kind       | File                                          | Structure (import + field)                                                                             | Words (fr + en)                                                                   |
 | ---------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
@@ -13,9 +12,9 @@ label's, under `apps/storybook/src/` (the labels stay the mockup's).
 | `plate`    | `assets/drawings/<ref>.jpg`                   | `content/encyclopedia/ingredients.ts` — `drawing: { src }`                                             | `content/<lang>/ingredientSheets.ts` — `drawing: { alt }` (no `credit`)           |
 | `utensil`  | `assets/sketches/<utensil-id>.jpg`            | `content/encyclopedia/utensils.ts` — `sketch: { src }`                                                 | `content/<lang>/utensilSheets.ts` — `sketch: { alt }`                             |
 | `gesture`  | `assets/sketches/gestures/<technique-id>.jpg` | `content/encyclopedia/techniques.ts` — `sketch: { src }`                                               | `content/<lang>/techniqueSheets.ts` — `sketch: { alt }`                           |
-| `label`    | `assets/labels/<label-id>.png` (mockup)       | `site/labels.ts` (mockup) — the label's `picture`                                                      | none: `labelPicture()` gives it `alt=""`, its name is always written beside it    |
+| `label`    | `assets/labels/<label-id>.png`                | `content/labels.ts` — the label's `picture: responsiveImage("labels/<id>.png", w, h)`                  | none: the screens give it `alt=""`, its name is always written beside it          |
 
-`width` and `height` come from `finalize`'s output, which also writes the smaller widths (`<name>-480|800|1200.<ext>`) beside the file — never delete them: a thumbnail drawn from the full file breaks its thin lines into dashes. Wire a picture through `responsiveImage(path, width, height)` (`content/responsiveImage.ts`; the mockup's `site/responsiveImage.ts` for a label), which finds those widths and builds the `srcSet`, rather than a bare import — the dish row does. Import names are camelCase of the id plus the
+`width` and `height` come from `finalize`'s output, which also writes the smaller widths (`<name>-480|800|1200.<ext>`) beside the file — never delete them: a thumbnail drawn from the full file breaks its thin lines into dashes. Wire a picture through `responsiveImage(path, width, height)` (`content/responsiveImage.ts`), which finds those widths and builds the `srcSet`, rather than a bare import — the dish row does. Import names are camelCase of the id plus the
 kind (`phoBoSketch`, `starAnisePlate`, `krokSketch`, `firstDeparturePicture`), with the other
 imports at the top of the file, in the order of the entries.
 

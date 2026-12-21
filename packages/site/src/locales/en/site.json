@@ -54,7 +54,8 @@
     "signin": "Sign in",
     "forgot": "Forgot your password",
     "reset": "New password",
-    "signup": "Create your journal"
+    "signup": "Create your journal",
+    "confirm": "Confirm your address"
   },
   "peek": {
     "ingredientHeading": "Encyclopedia · {{category}}",
@@ -89,5 +90,46 @@
   "error": {
     "title": "Torn page",
     "text": "This page got torn on the way: reload it to try again."
+  },
+  "journalMenu": {
+    "label": "Your journal",
+    "button": "Your journal",
+    "buttonNamed": "Your journal, {{name}}",
+    "buttonNew_one": "Your journal, {{count}} new label",
+    "buttonNew_other": "Your journal, {{count}} new labels",
+    "buttonNamedNew_one": "Your journal, {{name}}, {{count}} new label",
+    "buttonNamedNew_other": "Your journal, {{name}}, {{count}} new labels",
+    "journal": "Your journal",
+    "prefs": "Your preferences",
+    "account": "Your account",
+    "signOut": "Sign out",
+    "new_one": "{{count}} new",
+    "new_other": "{{count}} new",
+    "pitch": "Your journal lives on this device. Keep it on all your devices, and never lose a stamp again.",
+    "signIn": "Sign in",
+    "signUp": "Create your journal",
+    "close": "Close the journal menu"
+  },
+  "banners": {
+    "verify": "Confirm your new address: a link is on its way to <0>{{email}}</0>. Until then, your journal opens with the old one.",
+    "verifyResend": "Send the link again",
+    "verifyChange": "Change the address",
+    "welcome": "Welcome, {{name}}.",
+    "merged": "Welcome, {{name}}. What you had on this device has joined your journal: {{what}}. Your preferences are your account’s.",
+    "stamps_one": "{{count}} stamp",
+    "stamps_other": "{{count}} stamps",
+    "labels_one": "{{count}} label",
+    "labels_other": "{{count}} labels",
+    "lines_one": "{{count}} line added to your list",
+    "lines_other": "{{count}} lines added to your list",
+    "signedOut": "Session closed. Your journal is waiting on your account.",
+    "deleted": "Your account has been deleted.",
+    "close": "Close"
+  },
+  "labelToast": {
+    "kicker": "New label",
+    "see": "See it",
+    "close": "Close",
+    "announce": "New label: {{title}}. {{done}}"
   }
 }

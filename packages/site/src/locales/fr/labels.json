@@ -1,0 +1,35 @@
+{
+  "page": {
+    "title": "Tes étiquettes",
+    "lede": "Collées sur ta malle à chaque étape — {{n}} sur {{of}}, et quelques-unes que tu ne connais pas encore.",
+    "families": "Familles",
+    "all": "Toutes"
+  },
+  "families": {
+    "cook": "Cuisiner",
+    "gesture": "Gestes",
+    "explore": "Explorer",
+    "shop": "Courses"
+  },
+  "placeholder": "étiquette : {{name}}",
+  "secret": "Étiquette secrète",
+  "earnedOn": "collée le {{date}}",
+  "progress": "{{n}} sur {{of}}",
+  "via": {
+    "sheets_one": "{{count}} fiche ouverte",
+    "sheets_other": "{{count}} fiches ouvertes",
+    "region": "la carte jusqu'à une région"
+  },
+  "share": "Partager",
+  "copyLink": "Copier le lien",
+  "copied": "Lien copié",
+  "saveImage": "Enregistrer l'image",
+  "shareText": "Nouvelle étiquette sur ma malle : {{title}}",
+  "imageLine": "nouvelle étiquette sur ma malle",
+  "leadsTo": "Les recettes qui y mènent",
+  "public": {
+    "eyebrow": "Une étiquette du carnet · {{family}}",
+    "cta": "Commence ton carnet"
+  },
+  "linkLabel": "Lien de l'étiquette"
+}

@@ -1,26 +1,6 @@
 {
   "providers": {
-    "google": "Google",
-    "apple": "Apple"
-  },
-  "menu": {
-    "label": "Your journal",
-    "button": "Your journal",
-    "buttonNamed": "Your journal, {{name}}",
-    "buttonNew_one": "Your journal, {{count}} new label",
-    "buttonNew_other": "Your journal, {{count}} new labels",
-    "buttonNamedNew_one": "Your journal, {{name}}, {{count}} new label",
-    "buttonNamedNew_other": "Your journal, {{name}}, {{count}} new labels",
-    "journal": "Your journal",
-    "prefs": "Your preferences",
-    "account": "Your account",
-    "signOut": "Sign out",
-    "new_one": "{{count}} new",
-    "new_other": "{{count}} new",
-    "pitch": "Your journal lives on this device. Keep it on all your devices, and never lose a stamp again.",
-    "signIn": "Sign in",
-    "signUp": "Create your journal",
-    "close": "Close the journal menu"
+    "google": "Google"
   },
   "tabs": {
     "label": "Your journal",
@@ -42,15 +22,19 @@
   "errors": {
     "credentials": "This address and this password don’t go together. Check them, or get a link to choose another password.",
     "email-invalid": "This doesn’t look like an email address.",
-    "email-taken": "There’s already a journal at this address. <0>Sign in?</0>",
     "name-missing": "Write your first name or a nickname.",
     "password-short": "At least {{min}} characters.",
     "link-expired": "This link has already been used or is no longer valid.",
-    "last-method": "You need at least one way into your journal: choose a password first."
+    "last-method": "You need at least one way into your journal: choose a password first.",
+    "locked_one": "Too many tries: your journal waits {{count}} minute before the next one.",
+    "locked_other": "Too many tries: your journal waits {{count}} minutes before the next one.",
+    "unconfirmed": "Your address isn’t confirmed yet: a new link has just been sent to it. It works once, for 24 hours.",
+    "password-common": "This password is one of the most common: choose another, a sentence for instance.",
+    "password-wrong": "That isn’t your current password.",
+    "unavailable": "The journal isn’t answering. Try again in a moment."
   },
   "or": "or with your address",
   "continueWith": "Continue with {{provider}}",
-  "providerName": "Explorer",
   "signIn": {
     "title": "Back to your journal",
     "lede": "Your stamps, your labels and your list are waiting for you.",
@@ -58,8 +42,6 @@
     "forgot": "Forgot your password?",
     "submit": "Sign in",
     "noAccount": "No journal yet? <0>Create yours</0>",
-    "demo": "Mockup: the service is simulated.",
-    "demoFill": "Fill in the demo account",
     "keepsTitle": "What your journal keeps",
     "keeps": {
       "stamps": "your stamps, dated",
@@ -68,14 +50,21 @@
       "list": "your list and your aisles, store by store",
       "diet": "what you don’t eat, and what makes you ill"
     },
-    "keepsNote": "Without an account everything works too — but only on this device."
+    "keepsNote": "Without an account everything works too — but only on this device.",
+    "unavailable": "Signing in isn’t possible here. Your journal still works, on this device.",
+    "waking": "The journal is waking up…"
   },
   "signUp": {
     "title": "Create your journal",
     "lede": "Whatever you’ve already stamped on this device goes straight in.",
     "submit": "Create your journal",
-    "terms": "By creating your journal, you accept the site’s terms and its privacy policy.",
-    "haveAccount": "Already have a journal? <0>Sign in</0>"
+    "haveAccount": "Already have a journal? <0>Sign in</0>",
+    "privacy": "What your journal keeps, and where: <0>privacy</0>.",
+    "privacyPlain": "What your journal keeps, and where, is told on the privacy page.",
+    "sentTitle": "Check your inbox",
+    "sent": "A confirmation link is waiting for you at <0>{{email}}</0>. It works once, for 24 hours: your journal opens as soon as you follow it.",
+    "resend": "Nothing came? Check your spam folder, or send the link again.",
+    "resendButton": "Send the link again"
   },
   "forgot": {
     "title": "Forgot your password",
@@ -85,9 +74,7 @@
     "sentTitle": "Check your inbox",
     "sent": "If there’s a journal at <0>{{email}}</0>, the link is there. It works once, for an hour.",
     "resend": "Nothing came? Check your spam folder, or send the link again.",
-    "resendButton": "Send the link again",
-    "demo": "Mockup: the link isn’t sent, it’s right here.",
-    "demoOpen": "Follow the link you got"
+    "resendButton": "Send the link again"
   },
   "reset": {
     "title": "A new password",
@@ -96,23 +83,6 @@
     "expiredTitle": "Link expired or already used",
     "expired": "This link has already been used or is no longer valid. Ask for another: it arrives within a minute.",
     "again": "Get a new link"
-  },
-  "banners": {
-    "verify": "Confirm your address: a link is on its way to <0>{{email}}</0>. Meanwhile, your journal already works.",
-    "verifyResend": "Send the link again",
-    "verifyDemo": "Confirm the address (mockup)",
-    "verifyChange": "Change the address",
-    "welcome": "Welcome, {{name}}.",
-    "merged": "Welcome, {{name}}. What you had on this device has joined your journal: {{what}}. Your preferences are your account’s.",
-    "stamps_one": "{{count}} stamp",
-    "stamps_other": "{{count}} stamps",
-    "labels_one": "{{count}} label",
-    "labels_other": "{{count}} labels",
-    "lines_one": "{{count}} line added to your list",
-    "lines_other": "{{count}} lines added to your list",
-    "signedOut": "Session closed. Your journal is waiting on your account.",
-    "deleted": "Your account has been deleted.",
-    "close": "Close"
   },
   "page": {
     "title": "Your account",
@@ -145,7 +115,9 @@
       "unlinked": "Not linked",
       "link": "Link",
       "unlink": "Unlink",
-      "note": "There’s always at least one way into your journal left: an account opened through Google alone chooses a password before unlinking Google."
+      "note": "There’s always at least one way into your journal left: an account opened through Google alone chooses a password before unlinking Google.",
+      "pendingEmail": "Pending: <0>{{email}}</0>. The current address stays valid until it’s confirmed.",
+      "currentPassword": "Current password"
     },
     "data": {
       "title": "Your data",
@@ -178,5 +150,12 @@
       "confirm": "Delete for good",
       "close": "Close"
     }
+  },
+  "confirm": {
+    "working": "Confirming your address…",
+    "expiredTitle": "Link expired or already used",
+    "expired": "This confirmation link has already been used or is no longer valid: it works once, for 24 hours. Ask for another.",
+    "submit": "Get a new link",
+    "resent": "If a journal is waiting at <0>{{email}}</0>, a new link is there."
   }
 }
