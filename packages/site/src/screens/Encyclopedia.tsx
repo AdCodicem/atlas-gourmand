@@ -43,7 +43,6 @@ import type {
 } from "../slices/encyclopedia";
 import { sheetTrail } from "../slices/trail";
 import { linkedWords, usePeekOf, type PeekOf, type PeekWarning } from "./peeks";
-import { useMedia } from "./useMedia";
 import shared from "./page.module.css";
 import s from "./encyclopedia.module.css";
 
@@ -504,7 +503,12 @@ function Geography({
  */
 type UsedInSubject = { of: string } | { which: string };
 
-/** « Dans le carnet »: the recipes that call for it — stacked in a column, a carousel on a phone. */
+/**
+ * « Dans le carnet »: the recipes that call for it — stacked in a column, a carousel on a phone.
+ * Both are drawn and the stylesheet shows the one its width calls for (#130): a prerendered page
+ * has no viewport, so its HTML is right at every width and nothing moves once hydrated. A width
+ * query on the carousel couldn't choose: the column sits in a narrower box than the phone's strip.
+ */
 function UsedIn({
   data,
   subject,
@@ -516,7 +520,6 @@ function UsedIn({
 }) {
   const { t } = useTranslation("encyclopedia");
   const href = useHref(data.lang);
-  const wide = useMedia("(min-width: 768px)");
   const { mentions, mentionCount } = data;
   if (mentions.length === 0) return null;
   // Whole sentences: the thing's words are content, slotted into the language's own sentence.
@@ -528,33 +531,38 @@ function UsedIn({
     "of" in subject
       ? t("usedIn.seeAllWith", { count: mentionCount, of: subject.of })
       : t("usedIn.seeAll", { count: mentionCount, which: subject.which });
+  const cards = mentions.map((m: SheetMention) => (
+    <RecipeMention
+      key={m.id}
+      title={m.title}
+      lang={m.lang}
+      native={m.native}
+      country={m.country}
+      note={m.role}
+      image={m.image}
+      imageAlt={m.imageAlt}
+      imageNote={m.imageNote}
+      href={href({ screen: "recipe", id: m.id })}
+    />
+  ));
   return (
     <section className={s.usedIn} aria-labelledby="used-in">
       <p className={s.usedInLabel} id="used-in">
         {t("usedIn.label")}
       </p>
-      <Carousel
-        label={list}
-        stacked={wide}
-        prevLabel={t("usedIn.previous")}
-        nextLabel={t("usedIn.next")}
-        position={(current, total) => t("usedIn.position", { current, total })}
-      >
-        {mentions.map((m: SheetMention) => (
-          <RecipeMention
-            key={m.id}
-            title={m.title}
-            lang={m.lang}
-            native={m.native}
-            country={m.country}
-            note={m.role}
-            image={m.image}
-            imageAlt={m.imageAlt}
-            imageNote={m.imageNote}
-            href={href({ screen: "recipe", id: m.id })}
-          />
-        ))}
-      </Carousel>
+      {[false, true].map((stacked) => (
+        <div key={String(stacked)} className={stacked ? s.usedInColumn : s.usedInStrip}>
+          <Carousel
+            label={list}
+            stacked={stacked}
+            prevLabel={t("usedIn.previous")}
+            nextLabel={t("usedIn.next")}
+            position={(current, total) => t("usedIn.position", { current, total })}
+          >
+            {cards}
+          </Carousel>
+        </div>
+      ))}
       {seeAllHref && (
         <Link className={s.seeAll} href={seeAllHref}>
           {seeAll}

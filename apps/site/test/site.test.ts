@@ -58,8 +58,8 @@ let server: Server;
 let browser: Browser;
 /** Every request that left the site, whatever the test. */
 const away: string[] = [];
-/** Every request for the maps' shared files (ADR 0017), whatever the test. */
-const mapFiles: string[] = [];
+/** Every request for the maps' shared files (ADR 0017), whatever the test: the page, the file. */
+const mapFiles: Array<[string, string]> = [];
 
 beforeAll(async () => {
   ({ origin, server } = await serveBuild(BUILD));
@@ -140,7 +140,8 @@ async function open(
   page.on("pageerror", (e) => problems.push(e.message));
   page.on("request", (r) => {
     if (!r.url().startsWith(origin) && !r.url().startsWith("data:")) away.push(r.url());
-    if (/\/assets\/(world-map|subdivisions)-[\w-]+\.json$/.test(r.url())) mapFiles.push(r.url());
+    const file = /\/assets\/((world-map|subdivisions)-[\w-]+\.json)$/.exec(r.url())?.[1];
+    if (file) mapFiles.push([new URL(page.url()).pathname, file]);
   });
   const response = await page.goto(origin + path, { waitUntil: "networkidle" });
   await settled(page);
@@ -385,7 +386,66 @@ describe("a client navigation", () => {
   });
 });
 
+/** The sheet framed on the world (#126), whose « Dans le carnet » names a published recipe. */
+const CULANTRO = {
+  fr: "/fr/encyclopedie/ingredients/coriandre-longue",
+  en: "/en/encyclopedia/ingredients/culantro",
+};
+
 describe("the encyclopedia", () => {
+  it("draws a sheet framed on the world from the shared outlines, fetched once hydrated", async () => {
+    const { page, problems, violations } = await open(CULANTRO.fr);
+    const asked: string[] = [];
+    page.on("request", (r) => {
+      if (r.url().includes("/assets/world-map-")) asked.push(r.url());
+    });
+    // The page carried none (`pnpm test:build`): the countries come with the file.
+    await expect
+      .poll(() => page.locator("main figure svg path[transform]").count())
+      .toBeGreaterThan(100);
+    // A client navigation to the other language draws them at once, and asks for nothing more.
+    await page.getByRole("button", { name: /^FR, langue/ }).click();
+    await page.getByRole("link", { name: "English" }).click();
+    await page.waitForURL(`${origin}${CULANTRO.en}`);
+    await expect
+      .poll(() => page.locator("main figure svg path[transform]").count())
+      .toBeGreaterThan(100);
+    expect(asked).toEqual([]);
+    expect(problems).toEqual([]);
+    expect(violations).toEqual([]);
+    await page.context().close();
+  });
+
+  it("keeps « Dans le carnet »'s layout through hydration at 1280 px", async () => {
+    const mentions = (page: Page) =>
+      page.locator('section[aria-labelledby="used-in"] a[href]').evaluateAll((links) =>
+        links
+          .map((a) => a.getBoundingClientRect())
+          .filter((box) => box.width > 0)
+          .map((box) => [box.x, box.y, box.width, box.height].map(Math.round)),
+      );
+    // As the prerender wrote it: no script.
+    const bare = await browser.newContext({ viewport: WIDE, javaScriptEnabled: false });
+    const before = await bare.newPage();
+    await before.goto(origin + CULANTRO.fr, { waitUntil: "networkidle" });
+    const drawn = await mentions(before);
+    // The column at this width, not the strip: the region in view is no carousel.
+    expect(drawn.length).toBeGreaterThan(0);
+    const shown = await before
+      .locator('section[aria-labelledby="used-in"] [role="region"]')
+      .evaluateAll((regions) =>
+        regions
+          .filter((el) => el.getBoundingClientRect().width > 0)
+          .map((el) => el.getAttribute("aria-roledescription")),
+      );
+    expect(shown).toEqual([null]);
+    await bare.close();
+    const { page, problems } = await open(CULANTRO.fr);
+    expect(await mentions(page)).toEqual(drawn);
+    expect(problems).toEqual([]);
+    await page.context().close();
+  });
+
   it("is answered with its ingredients' tab, which the menu leads to", async () => {
     const { page, problems } = await open("/fr/encyclopedie");
     expect(page.url()).toBe(`${origin}/fr/encyclopedie/ingredients`);
@@ -800,7 +860,11 @@ describe("the requests", () => {
     expect(away).toEqual([]);
   });
 
-  it("never ask for the maps' shared files on a page whose maps carry their own outlines", () => {
-    expect(mapFiles).toEqual([]);
+  it("ask for the maps' shared files only where a map draws from them: a sheet framed on the world", () => {
+    expect(mapFiles.length).toBeGreaterThan(0);
+    for (const [path, file] of mapFiles) {
+      expect(path).toMatch(new RegExp(`^${CULANTRO.fr}$|^${CULANTRO.en}$`));
+      expect(file).toMatch(/^world-map-/);
+    }
   });
 });

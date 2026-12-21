@@ -315,6 +315,22 @@
   gap: 12px;
   min-width: 0;
 }
+/* The strip on a phone, the column from 768: both drawn, the width shows one (#130). */
+.usedInStrip,
+.usedInColumn {
+  min-width: 0;
+}
+.usedInColumn {
+  display: none;
+}
+@media (min-width: 768px) {
+  .usedInStrip {
+    display: none;
+  }
+  .usedInColumn {
+    display: block;
+  }
+}
 .usedInLabel {
   margin: 0;
   font: 600 12px/1.4 var(--font-body);
