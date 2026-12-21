@@ -67,7 +67,8 @@ Types: `encyclopediaData.ts` (`IngredientSheet`, `EncyclopediaName`, `Encycloped
   `{ tool, measure }`.
 - **Running texts cite another sheet** as « [[ref|texte]] » (`uses`, `substitute`, steps) — only
   what has a sheet, never in a `lede`.
-- **The picture is an image with its notes drawn in**: a botanical plate (ingredient), an annotated
+- **The picture is an image with its notes drawn in**: an old plate (ingredient: the plant, its
+  animal source or the product itself — /generate-images's `plate` series says which), an annotated
   sketch (utensil; a gesture that isn't a cut), never SVG. A gesture that is a cut by measure gets a
   `gauge` (`CutGauge`: `shape`, `section`, `length`, `thickness`, `angle`, in mm) instead.
   Without an image, the striped placeholder — and the alt is still written (it says what the
