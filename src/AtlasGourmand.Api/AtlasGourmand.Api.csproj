@@ -1,6 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
+    <!-- The integration tests drive what no HTTP call reaches: Google's account resolution, the sweep. -->
+    <InternalsVisibleTo Include="AtlasGourmand.Api.IntegrationTests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../AtlasGourmand.Infrastructure/AtlasGourmand.Infrastructure.csproj" />
     <ProjectReference Include="../AtlasGourmand.ServiceDefaults/AtlasGourmand.ServiceDefaults.csproj" />
   </ItemGroup>
@@ -8,7 +13,9 @@
   <ItemGroup>
     <PackageReference Include="AdCodicem.ValueObjects.AspNetCore.Http" />
     <PackageReference Include="AdCodicem.ValueObjects.OpenApi" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Azure.Extensions.AspNetCore.DataProtection.Keys" />
+    <PackageReference Include="Azure.Identity" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="Scalar.AspNetCore" />
   </ItemGroup>

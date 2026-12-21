@@ -1,50 +1,177 @@
-using System.Threading.RateLimiting;
 using AdCodicem.ValueObjects.AspNetCore.Http;
 using AdCodicem.ValueObjects.OpenApi;
+using Azure.Identity;
 using AtlasGourmand.Api.Auth;
+using AtlasGourmand.Api.Features.Accounts;
 using AtlasGourmand.Api.Features.Journal;
+using AtlasGourmand.Api.Mail;
+using AtlasGourmand.Api.Security;
 using AtlasGourmand.Domain.Auditing;
 using AtlasGourmand.Infrastructure;
+using AtlasGourmand.Infrastructure.Identity;
+using AtlasGourmand.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Identity;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.WebHost.ConfigureKestrel(kestrel => kestrel.AddServerHeader = false);
 
 builder.AddServiceDefaults();
 builder.AddPersistence();
 
-// The reader: an access token from an OIDC provider, its authority and audience read from
-// Authentication:Schemes:Bearer. The local stack no longer runs one: the API issues its own
-// session with ASP.NET Core Identity next (ADRs 0005 and 0019, M06 slice 2).
+var accounts = builder.Configuration.GetSection(AccountOptions.Section).Get<AccountOptions>() ?? new AccountOptions();
+var limits = builder.Configuration.GetSection(RateLimitOptions.Section).Get<RateLimitOptions>() ?? new RateLimitOptions();
+builder.Services.AddOptions<AccountOptions>().BindConfiguration(AccountOptions.Section).ValidateDataAnnotations().ValidateOnStart();
+builder.Services.AddOptions<RateLimitOptions>().BindConfiguration(RateLimitOptions.Section);
+
+// The reader (ADR 0019): Identity's account, the session its cookie, issued by this API. The
+// browser never holds a token.
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentActor, HttpCurrentActor>();
-builder.Services.AddAuthentication().AddJwtBearer(options =>
+builder.Services.AddIdentityCore<AtlasUser>(options =>
+    {
+        options.User.RequireUniqueEmail = true;
+        options.SignIn.RequireConfirmedEmail = true;
+        options.Password.RequiredLength = AccountRules.PasswordMinLength;
+        options.Password.RequireDigit = false;
+        options.Password.RequireLowercase = false;
+        options.Password.RequireUppercase = false;
+        options.Password.RequireNonAlphanumeric = false;
+        options.Password.RequiredUniqueChars = 1;
+        options.Lockout.AllowedForNewUsers = true;
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+        options.Tokens.EmailConfirmationTokenProvider = ConfirmationTokenProvider.ProviderName;
+        options.Tokens.ChangeEmailTokenProvider = ConfirmationTokenProvider.ProviderName;
+    })
+    .AddEntityFrameworkStores<AtlasDbContext>()
+    .AddSignInManager()
+    .AddDefaultTokenProviders()
+    .AddTokenProvider<ConfirmationTokenProvider>(ConfirmationTokenProvider.ProviderName)
+    .AddPasswordValidator<CommonPasswordValidator>();
+builder.Services.Configure<DataProtectionTokenProviderOptions>(options => options.TokenLifespan = TimeSpan.FromHours(1));
+builder.Services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.FromMinutes(5));
+
+var authentication = builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme);
+authentication.AddIdentityCookies();
+builder.Services.ConfigureApplicationCookie(cookie =>
 {
-    options.MapInboundClaims = false;
-    options.RequireHttpsMetadata = !builder.Environment.IsDevelopment();
+    cookie.Cookie.Name = "__Host-atlas";
+    cookie.Cookie.HttpOnly = true;
+    cookie.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    cookie.Cookie.SameSite = SameSiteMode.Strict;
+    cookie.Cookie.Path = "/";
+    cookie.ExpireTimeSpan = accounts.SessionLength;
+    cookie.SlidingExpiration = false;
+    // A call without a session answers 401, never a redirect the site's fetch would follow.
+    cookie.Events.OnRedirectToLogin = context =>
+    {
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        return Task.CompletedTask;
+    };
+    cookie.Events.OnRedirectToAccessDenied = context =>
+    {
+        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        return Task.CompletedTask;
+    };
 });
+
+// Google, once its client is configured (Authentication:Google:ClientId and ClientSecret, the
+// secret from Key Vault).
+var google = builder.Configuration.GetSection("Authentication:Google");
+if (!string.IsNullOrEmpty(google["ClientId"]))
+{
+    authentication.AddGoogle(GoogleSignIn.Scheme, options =>
+    {
+        options.ClientId = google["ClientId"]!;
+        options.ClientSecret = google["ClientSecret"] ?? "";
+        options.CallbackPath = GoogleSignIn.CallbackPath;
+        options.SignInScheme = IdentityConstants.ExternalScheme;
+        options.ClaimActions.MapJsonKey(GoogleSignIn.VerifiedClaim, "verified_email");
+        options.ClaimActions.MapJsonKey(GoogleSignIn.VerifiedClaim, "email_verified");
+    });
+}
+
 builder.Services.AddAuthorizationBuilder()
     .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
-builder.Services.AddRateLimiter(options =>
+// The keys that sign the sessions and the links, kept in the database so every revision reads
+// them, wrapped by a Key Vault key where one is configured (DataProtection:KeyVaultKey).
+var dataProtection = builder.Services.AddDataProtection()
+    .SetApplicationName("atlas-gourmand")
+    .PersistKeysToDbContext<AtlasDbContext>();
+if (builder.Configuration["DataProtection:KeyVaultKey"] is { Length: > 0 } keyVaultKey)
 {
-    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    options.AddPolicy(JournalEndpoints.RateLimitPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
-        context.User.FindFirst("sub")?.Value ?? "anonymous",
-        _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1) }));
+    var clientId = builder.Configuration["AZURE_CLIENT_ID"];
+    dataProtection.ProtectKeysWithAzureKeyVault(
+        new Uri(keyVaultKey),
+        string.IsNullOrEmpty(clientId) ? new ManagedIdentityCredential(ManagedIdentityId.SystemAssigned) : new ManagedIdentityCredential(ManagedIdentityId.FromUserAssignedClientId(clientId)));
+}
+
+// The site's origin alone, with credentials (ADR 0019).
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
+    .WithOrigins(accounts.SiteOrigin.TrimEnd('/'))
+    .AllowCredentials()
+    .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE")
+    .WithHeaders("Content-Type", CsrfHeader.Name)
+    .SetPreflightMaxAge(TimeSpan.FromMinutes(10))));
+
+// Behind the Container Apps ingress, its forwarded headers say the client and the scheme; trusted
+// only where the configuration says the API runs behind it (Network:TrustForwardedHeaders).
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.ForwardLimit = 1;
+    if (builder.Configuration.GetValue<bool>("Network:TrustForwardedHeaders"))
+    {
+        options.KnownIPNetworks.Clear();
+        options.KnownProxies.Clear();
+    }
 });
+
+builder.Services.AddAtlasRateLimits(limits);
+
+// The emails (ADR 0021): Brevo where its key is configured, the outbox otherwise — never in production.
+if (!string.IsNullOrEmpty(builder.Configuration[$"{BrevoOptions.Section}:ApiKey"]))
+{
+    builder.Services.AddOptions<BrevoOptions>().BindConfiguration(BrevoOptions.Section).ValidateDataAnnotations().ValidateOnStart();
+    builder.Services.AddHttpClient<IJournalMailer, BrevoMailer>();
+}
+else if (builder.Environment.IsProduction())
+{
+    throw new InvalidOperationException($"Production sends its emails through Brevo: {BrevoOptions.Section}:ApiKey is missing.");
+}
+else
+{
+    builder.Services.AddSingleton<OutboxMailer>();
+    builder.Services.AddSingleton<IJournalMailer>(services => services.GetRequiredService<OutboxMailer>());
+}
 
 builder.Services.AddProblemDetails();
 builder.Services.AddValueObjectHttpProblemDetails();
 builder.Services.AddValidation();
 builder.Services.AddOpenApi(options => options.AddValueObjects());
 
+builder.Services.AddAccounts();
 builder.Services.AddJournal();
 
 var app = builder.Build();
 
+app.UseForwardedHeaders();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+}
+
+app.UseMiddleware<SecurityHeaders>();
+app.UseCors();
+app.UseMiddleware<CsrfHeader>();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
@@ -55,8 +182,14 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference().AllowAnonymous();
 }
 
+if (!app.Environment.IsProduction() && app.Services.GetService<OutboxMailer>() is { } outbox)
+{
+    // The local stack and the tests follow the emails' links from here.
+    app.MapGet("/dev/outbox", () => TypedResults.Ok(outbox.Sent)).AllowAnonymous().ExcludeFromDescription();
+}
+
 app.MapDefaultEndpoints();
-app.MapGroup(string.Empty).WithValueObjectProblemDetails().MapJournal();
+app.MapGroup(string.Empty).WithValueObjectProblemDetails().MapAccounts().MapJournal();
 
 app.Run();
 

@@ -12,7 +12,7 @@ public sealed class JournalTests(ApiFactory api) : IClassFixture<ApiFactory>
     [Fact]
     public async Task GetJournal_should_return_401_when_reader_is_anonymous()
     {
-        var response = await api.ClientFor(null).GetAsync("/journal", Ct);
+        var response = await api.NewClient().GetAsync("/journal", Ct);
 
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
@@ -20,7 +20,7 @@ public sealed class JournalTests(ApiFactory api) : IClassFixture<ApiFactory>
     [Fact]
     public async Task RecordStamp_should_return_created_then_count_again_when_recipe_is_cooked_twice()
     {
-        var client = api.ClientFor("reader-twice");
+        var client = await api.SignedInAsync("reader-twice@example.test", cancellationToken: Ct);
         var march = new DateTimeOffset(2026, 3, 14, 12, 0, 0, TimeSpan.Zero);
 
         var first = await client.PostAsJsonAsync("/journal/stamps", new { recipeId = "pho-bo", stampedAt = march }, Ct);
@@ -35,7 +35,7 @@ public sealed class JournalTests(ApiFactory api) : IClassFixture<ApiFactory>
     [Fact]
     public async Task RecordStamp_should_stamp_now_when_cooking_time_is_absent()
     {
-        var response = await api.ClientFor("reader-now").PostAsJsonAsync("/journal/stamps", new { recipeId = "hummus" }, Ct);
+        var response = await (await api.SignedInAsync("reader-now@example.test", cancellationToken: Ct)).PostAsJsonAsync("/journal/stamps", new { recipeId = "hummus" }, Ct);
 
         var stamp = await response.Content.ReadFromJsonAsync<StampResponse>(Ct);
         stamp!.FirstStampedAt.Should().Be(api.Clock.GetUtcNow());
@@ -44,7 +44,7 @@ public sealed class JournalTests(ApiFactory api) : IClassFixture<ApiFactory>
     [Fact]
     public async Task RecordStamp_should_return_problem_details_when_recipe_id_is_invalid()
     {
-        var response = await api.ClientFor("reader-invalid").PostAsJsonAsync("/journal/stamps", new { recipeId = "Phở Bò" }, Ct);
+        var response = await (await api.SignedInAsync("reader-invalid@example.test", cancellationToken: Ct)).PostAsJsonAsync("/journal/stamps", new { recipeId = "Phở Bò" }, Ct);
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         response.Content.Headers.ContentType?.MediaType.Should().Be("application/problem+json");
@@ -55,7 +55,7 @@ public sealed class JournalTests(ApiFactory api) : IClassFixture<ApiFactory>
     {
         var tomorrow = api.Clock.GetUtcNow().AddDays(1);
 
-        var response = await api.ClientFor("reader-future").PostAsJsonAsync("/journal/stamps", new { recipeId = "pho-bo", stampedAt = tomorrow }, Ct);
+        var response = await (await api.SignedInAsync("reader-future@example.test", cancellationToken: Ct)).PostAsJsonAsync("/journal/stamps", new { recipeId = "pho-bo", stampedAt = tomorrow }, Ct);
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
@@ -63,10 +63,11 @@ public sealed class JournalTests(ApiFactory api) : IClassFixture<ApiFactory>
     [Fact]
     public async Task GetJournal_should_return_only_the_readers_own_stamps()
     {
-        await api.ClientFor("reader-a").PostAsJsonAsync("/journal/stamps", new { recipeId = "shakshuka" }, Ct);
-        await api.ClientFor("reader-b").PostAsJsonAsync("/journal/stamps", new { recipeId = "bibimbap" }, Ct);
+        var readerA = await api.SignedInAsync("reader-a@example.test", cancellationToken: Ct);
+        await readerA.PostAsJsonAsync("/journal/stamps", new { recipeId = "shakshuka" }, Ct);
+        await (await api.SignedInAsync("reader-b@example.test", cancellationToken: Ct)).PostAsJsonAsync("/journal/stamps", new { recipeId = "bibimbap" }, Ct);
 
-        var journal = await api.ClientFor("reader-a").GetFromJsonAsync<JournalResponse>("/journal", Ct);
+        var journal = await readerA.GetFromJsonAsync<JournalResponse>("/journal", Ct);
 
         journal!.Stamps.Select(stamp => stamp.RecipeId).Should().Equal("shakshuka");
     }
