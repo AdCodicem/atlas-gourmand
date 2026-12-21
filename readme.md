@@ -96,7 +96,7 @@ pnpm + TypeScript monorepo, internal to Atlas Gourmand: the packages are never p
 - `packages/site/src/content/` — the journal's content (the recipes, their pages, the encyclopedia's data in `encyclopediaData.ts`), drawn by the site and the mockup alike; `packages/site/src/screens/` — the Home, Recipe and cooking-mode screens
 - `apps/storybook/src/site/` — interactive mockup (Home, Recipe, Map, Explore, L'encyclopédie, Search, Conversions, Profile), laid out in `site.module.css`; viewport presets in the "Site/Mockup" story
 - `apps/storybook/src/assets/photos/` — demo photos (Wikimedia Commons, CC0; see Credits), for the components' stories; `packages/site/src/assets/photos/places/` — the recipes' postcards, `packages/site/src/assets/sketches/dishes/` — the dishes' ink-and-wash sketches (`/generate-images`) — never shipped in `packages/ui`
-- `packages/site/src/assets/drawings/` — the encyclopedia's plates, drawn by `/generate-images` in the manner of 19th-century hand-colored engravings (two are still old engravings in the public domain, see Credits); `packages/site/src/assets/sketches/` — the utensils' and the gestures' quick field sketches (open contours, a wash in patches, two or three notes), drawn by `/generate-images`
+- `packages/site/src/assets/drawings/` — the encyclopedia's plates, drawn by `/generate-images` in the manner of 19th-century hand-colored engravings; `packages/site/src/assets/sketches/` — the utensils' and the gestures' quick field sketches (open contours, a wash in patches, two or three notes), drawn by `/generate-images`
 - `SKILL.md` — usage as an agent skill
 - `.claude/skills/` — the authoring skills: `/add-recipe` (a recipe, a declination, a preparation, from a dish name, a raw recipe or a brief, through a validated draft), `/add-sheet` (an encyclopedia sheet), `/add-label` (a luggage label and its rule), `/generate-images` (the journal's pictures with Gemini: anchors per series, one image retouched until kept, finalized into `assets/`)
 
@@ -104,7 +104,6 @@ pnpm + TypeScript monorepo, internal to Atlas Gourmand: the packages are never p
 
 - Tabler icons = substitution; sketch illustrations = placeholders to be replaced by real drawings.
 - Demo photos = public domain (CC0), for the mockup only: `packages/ui` ships no image, the product supplies its own.
-- Black cardamom has no plate yet: its sheet keeps the striped placeholder.
 - Partner shops are fictional and link to `example.com`; the encyclopedia's facts were checked against the sources listed by the content brief, but a real launch needs an editor's pass.
 
 ## Credits
@@ -122,9 +121,6 @@ pnpm + TypeScript monorepo, internal to Atlas Gourmand: the packages are never p
 - The recipes' historical postcards (`packages/site/src/assets/photos/places/`), credited under the card on the page; the others there are generated and carry no credit:
   - `pao-de-queijo.jpg` — Ouro Preto, rua do Paraná, real-photo postcard, December 1923, author unknown, Museu Paulista (USP) collection: ["Ouro Preto Rua do Paraná (1) - 1-14904-0000-0000, Acervo do Museu Paulista da USP (cropped)"](<https://commons.wikimedia.org/wiki/File:Ouro_Preto_Rua_do_Paran%C3%A1_(1)_-_1-14904-0000-0000,_Acervo_do_Museu_Paulista_da_USP_(cropped).jpg>) (public domain: a photograph published in 1923, its protection in Brazil long expired, and published before 1931 in the US).
   - `laab-moo.jpg` — « Ville de Luang-Prabang », Louis Delaporte (drawing, 1867) and Eugène Cicéri (lithograph), plate XXV of the _Atlas_ of Francis Garnier's _Voyage d'exploration en Indo-Chine_ (Paris, Hachette, 1873), from the Getty Research Institute's copy on [Internet Archive](https://archive.org/details/gri_33125013762170) (leaf n74), the scan behind ["Delaporte, Album pittoresque (1873), pl. XXV - Ville de Luang Prabang"](<https://commons.wikimedia.org/wiki/File:Delaporte,_Album_pittoresque_(1873),_pl._XXV_-_Ville_de_Luang_Prabang.jpg>) on Wikimedia Commons (public domain: its authors died in 1925 and 1890, and it was published in 1873).
-- The encyclopedia's plates (`packages/site/src/assets/drawings/`), from [Wikimedia Commons](https://commons.wikimedia.org/) unless stated otherwise:
-  - `cinnamon-stick.jpg` — _Köhler's Medizinal-Pflanzen_, pl. 77, 1887 (Walther Müller): ["Köhler's Medizinal-Pflanzen (Plate 77)"](<https://commons.wikimedia.org/wiki/File:K%C3%B6hler%27s_Medizinal-Pflanzen_in_naturgetreuen_Abbildungen_mit_kurz_erl%C3%A4uterndem_Texte_(Plate_77)_(6972254926).jpg>) (public domain).
-  - `fish-sauce.jpg` — the anchovy, Iconographia Zoologica sheet, Special Collections of the University of Amsterdam (Cuvier, _Le Règne animal_, Poissons pl. 104): ["Engraulis encrasicholus"](https://commons.wikimedia.org/wiki/File:Engraulis_encrasicholus_-_1700-1880_-_Print_-_Iconographia_Zoologica_-_Special_Collections_University_of_Amsterdam_-_UBA01_IZ15100001.tif) (public domain).
 
 ## License
 

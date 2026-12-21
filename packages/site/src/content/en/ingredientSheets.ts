@@ -360,8 +360,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       text: "Văn Yên district, in Yên Bái province, is one of Vietnam’s great cassia regions: bundles of bark dry along its roadsides. Since 2010, quế Văn Yên has been a geographical indication.",
     },
     drawing: {
-      alt: "Chromolithograph of Chinese cassia: a sprig with long, glossy, three-veined leaves, a panicle of small yellow-green flowers; details numbered 1 to 7 (flower, section, stamens, pistil, fruit), captioned “Cinnamomum Cassia Blume.”",
-      credit: "Köhler’s Medizinal-Pflanzen, pl. 77 (public domain)",
+      alt: "Hand-colored engraving of Chinese cassia: on the left, a sprig with long, glossy, three-veined leaves and a panicle of small yellow-green flowers; on the right, a section of young trunk cut clean across, its gray-brown bark dotted with lenticels and scored with two cuts around it and one lengthwise, a strip of bark lifted and curling back on its reddish-brown inner face above the pale bared wood; at the bottom right, three sticks of dried bark curled in from both edges; details numbered 1 to 4 (a flower, a flower cut lengthwise, the black fruit in its cup, a stick cut across), captioned “Cinnamomum cassia (L.) J.Presl — Cannelle de Chine” (Chinese cinnamon), pl. 32.",
     },
     buy: {
       where: "Asian grocery stores and spice shops, often labeled “Chinese cinnamon” or “cassia.”",
@@ -420,7 +419,9 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       title: "The smell of fire",
       text: "In the mountains of Lào Cai, around Sa Pa, thảo quả grows under the forest and is dried over a wood fire: that is where its smell of smoke comes from.",
     },
-    drawing: { alt: "" },
+    drawing: {
+      alt: "Hand-colored engraving of black cardamom: a clump of leafy stems with long lance-shaped leaves, rising from a thick knotted rhizome and its roots; at its foot, a spike of yellow flowers and a tight cluster of red fruits; details numbered 1 to 5 (an enlarged flower with a broad yellow lip streaked with red, a fresh fruit cut across showing its three chambers packed with brown seeds, an enlarged seed, the dried fruit, dark brown and wrinkled lengthwise, with its short stalk, a dried fruit split open on its seeds), captioned “Lanxangia tsao-ko (Crevost & Lemarié) M.F.Newman & Škorničk. — Cardamome noire” (black cardamom), pl. 33.",
+    },
     buy: {
       where:
         "Asian grocery stores, in the spice aisle, sometimes labeled “Chinese black cardamom” or “tsaoko.”",
@@ -471,9 +472,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       text: "On Phú Quốc island, nước mắm ferments in great wooden vats, housed in the nhà thùng; since 2012 its name has been a protected designation of origin in the European Union, the first granted to a Vietnamese product.",
     },
     drawing: {
-      alt: "A naturalist’s plate showing two anchovies cut out and pasted onto old paper: at the top, a hand-colored engraving with its printed note “L’anchois ordinaire… De la Méditerranée,” at the bottom a second anchovy annotated in pen; at the foot, the handwritten line “Engraulis encrasicholus L. (Europa in littoribus).”",
-      credit:
-        "Cuvier, Le Règne animal, Poissons pl. 104 — Iconographia Zoologica, University of Amsterdam (public domain)",
+      alt: "Hand-colored engraving of the cá cơm anchovy: a small slender fish in profile, its rounded snout overhanging the mouth, the long jaw, the very large eye, an olive-gray back, a silver stripe along the flank, a pinkish belly lined with small spines, the yellowish forked tail; details numbered 1 to 3 (the head enlarged, a scale, the fish seen from above), captioned “Stolephorus sp. — Anchois (cá cơm)” (anchovy), pl. 34.",
     },
     buy: {
       where:

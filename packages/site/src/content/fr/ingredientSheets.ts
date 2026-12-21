@@ -334,8 +334,7 @@ export const ingredientSheets = {
       text: "Le district de Văn Yên, dans la province de Yên Bái, est l'un des grands bassins de la cannelle du Viêt Nam : les fagots d'écorce y sèchent au bord des routes. Depuis 2010, le quế Văn Yên est une indication géographique.",
     },
     drawing: {
-      alt: "Chromolithographie de la casse de Chine : rameau aux longues feuilles luisantes à trois nervures, panicule de petites fleurs jaune-vert ; détails numérotés de 1 à 7 (fleur, coupe, étamines, pistil, fruit), légende « Cinnamomum Cassia Blume ».",
-      credit: "Köhler's Medizinal-Pflanzen, pl. 77 (domaine public)",
+      alt: "Gravure coloriée de la casse de Chine : à gauche, un rameau aux longues feuilles luisantes à trois nervures et une panicule de petites fleurs jaune-vert ; à droite, un tronçon de jeune tronc coupé net, son écorce gris-brun piquée de lenticelles incisée de deux entailles circulaires et d'une entaille en long, une bande d'écorce soulevée qui se recourbe sur sa face intérieure brun-roux au-dessus du bois clair mis à nu ; en bas à droite, trois bâtons d'écorce séchée roulée des deux bords ; détails numérotés de 1 à 4 (une fleur, une fleur coupée en long, le fruit noir dans sa cupule, un bâton coupé en travers), légende « Cinnamomum cassia (L.) J.Presl — Cannelle de Chine », pl. 32.",
     },
     buy: {
       where:
@@ -388,7 +387,9 @@ export const ingredientSheets = {
       title: "L'odeur du feu",
       text: "Dans les montagnes de Lào Cai, autour de Sa Pa, le thảo quả pousse sous la forêt et sèche au-dessus d'un feu de bois : de là vient son odeur de fumée.",
     },
-    drawing: { alt: "" },
+    drawing: {
+      alt: "Gravure coloriée de la cardamome noire : une touffe de tiges feuillées aux longues feuilles lancéolées, dressées sur un gros rhizome noueux et ses racines ; à son pied, un épi de fleurs jaunes et une grappe serrée de fruits rouges ; détails numérotés de 1 à 5 (une fleur grossie au large labelle jaune strié de rouge, un fruit frais coupé en travers montrant ses trois loges pleines de graines brunes, une graine grossie, le fruit séché brun foncé ridé en long avec son court pédoncule, un fruit séché ouvert sur ses graines), légende « Lanxangia tsao-ko (Crevost & Lemarié) M.F.Newman & Škorničk. — Cardamome noire », pl. 33.",
+    },
     buy: {
       where:
         "Épiceries asiatiques, au rayon épices, parfois sous le nom de « cardamome chinoise » ou de « tsaoko ».",
@@ -433,9 +434,7 @@ export const ingredientSheets = {
       text: "Sur l'île de Phú Quốc, le nước mắm fermente dans de grandes cuves de bois, abritées dans les nhà thùng ; depuis 2012, son nom est une appellation d'origine protégée dans l'Union européenne, la première accordée à un produit vietnamien.",
     },
     drawing: {
-      alt: "Planche de naturaliste montrant deux anchois découpés et collés sur papier ancien : en haut une gravure coloriée avec sa notice imprimée « L'anchois ordinaire… De la Méditerranée », en bas un second anchois annoté à la plume ; en pied, la mention manuscrite « Engraulis encrasicholus L. (Europa in littoribus) ».",
-      credit:
-        "Cuvier, Le Règne animal, Poissons pl. 104 — Iconographia Zoologica, Université d'Amsterdam (domaine public)",
+      alt: "Gravure coloriée de l'anchois cá cơm : un petit poisson élancé vu de profil, le museau arrondi avançant au-dessus de la bouche, la longue mâchoire, l'œil très grand, le dos gris olive, une bande argentée le long du flanc, le ventre rosé garni de petites épines, la queue fourchue jaunâtre ; détails numérotés de 1 à 3 (la tête agrandie, une écaille, le poisson vu de dessus), légende « Stolephorus sp. — Anchois (cá cơm) », pl. 34.",
     },
     buy: {
       where:

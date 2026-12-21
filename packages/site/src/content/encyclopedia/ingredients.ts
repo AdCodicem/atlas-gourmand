@@ -1,7 +1,5 @@
 import type { IngredientSheetStructure } from "../encyclopediaData";
 import { responsiveImage } from "../responsiveImage";
-import cinnamonStickPlate from "../../assets/drawings/cinnamon-stick.jpg";
-import fishSaucePlate from "../../assets/drawings/fish-sauce.jpg";
 
 /*
  * The encyclopedia's ingredient side: one sheet per foodstuff, keyed by its pantry ref. Here the
@@ -378,7 +376,7 @@ export const ingredientSheetStructures: IngredientSheetStructure[] = [
     ],
     frame: "fit",
     record: { number: "032" },
-    drawing: { src: cinnamonStickPlate },
+    drawing: { src: responsiveImage("drawings/cinnamon-stick.jpg", 1200, 1600) },
     buy: {
       units: ["stick", "g"],
       defaultQty: 100,
@@ -427,7 +425,7 @@ export const ingredientSheetStructures: IngredientSheetStructure[] = [
     ],
     frame: "fit",
     record: { number: "033" },
-    drawing: {},
+    drawing: { src: responsiveImage("drawings/black-cardamom.jpg", 1200, 1600) },
     buy: {
       units: ["", "g"],
       defaultQty: 50,
@@ -476,7 +474,7 @@ export const ingredientSheetStructures: IngredientSheetStructure[] = [
     ],
     frame: "fit",
     record: { number: "034" },
-    drawing: { src: fishSaucePlate },
+    drawing: { src: responsiveImage("drawings/fish-sauce.jpg", 1200, 1600) },
     buy: {
       units: ["tbsp", "ml", "l"],
       defaultQty: 500,
