@@ -1,4 +1,3 @@
-using System.Text.Json;
 using AtlasGourmand.Domain.Auditing;
 using AtlasGourmand.Domain.Journal;
 using AwesomeAssertions;
@@ -16,10 +15,10 @@ public sealed class JournalMergeTests
         JournalHistory? history = null,
         IReadOnlyList<BasketLine>? basket = null,
         IReadOnlyDictionary<string, IngredientChoice>? choices = null,
-        IReadOnlyDictionary<string, JsonElement>? layouts = null,
+        IReadOnlyDictionary<string, StoreLayout>? layouts = null,
         IReadOnlyList<string>? seen = null) =>
         new(prefs, null, choices ?? new Dictionary<string, IngredientChoice>(), history ?? JournalHistory.Empty,
-            seen ?? [], basket ?? [], [], layouts ?? new Dictionary<string, JsonElement>());
+            seen ?? [], basket ?? [], [], layouts ?? new Dictionary<string, StoreLayout>());
 
     private static IngredientChoice Pick(int index) =>
         new(new Dictionary<string, int> { ["broth:fish-sauce"] = index }, new Dictionary<string, bool>(), new Dictionary<string, bool>());
@@ -93,20 +92,20 @@ public sealed class JournalMergeTests
     {
         var journal = ReaderJournal.Open(UserId.Create("lou"));
         journal.SetChoice("pho-bo", Pick(1));
-        using var layout = JsonDocument.Parse("""{"id":"supermarket","name":"Le mien"}""");
-        using var theirs = JsonDocument.Parse("""{"id":"supermarket","name":"Le leur"}""");
-        using var other = JsonDocument.Parse("""{"id":"asian-grocery"}""");
-        journal.SetLayout("supermarket", layout.RootElement);
+        var layout = new StoreLayout { Id = "supermarket", Hidden = ["wine"] };
+        var theirs = new StoreLayout { Id = "supermarket", Hidden = ["frozen"] };
+        var other = new StoreLayout { Id = "asian-grocery" };
+        journal.SetLayout(layout);
         journal.See(["first-departure"]);
 
         journal.Merge(Device(
             choices: new Dictionary<string, IngredientChoice> { ["pho-bo"] = Pick(2), ["laab-kai"] = Pick(1) },
-            layouts: new Dictionary<string, JsonElement> { ["supermarket"] = theirs.RootElement, ["asian-grocery"] = other.RootElement },
+            layouts: new Dictionary<string, StoreLayout> { ["supermarket"] = theirs, ["asian-grocery"] = other },
             seen: ["first-departure", "bookworm"]));
 
         journal.Choices["pho-bo"].Picks["broth:fish-sauce"].Should().Be(1);
         journal.Choices.Keys.Should().BeEquivalentTo(["pho-bo", "laab-kai"]);
-        journal.Layouts["supermarket"].GetProperty("name").GetString().Should().Be("Le mien");
+        journal.Layouts["supermarket"].Should().BeSameAs(layout);
         journal.Layouts.Keys.Should().BeEquivalentTo(["supermarket", "asian-grocery"]);
         journal.SeenLabels.Should().Equal("first-departure", "bookworm");
     }

@@ -1,12 +1,11 @@
-using System.Text.Json;
 using System.Text.RegularExpressions;
 using AtlasGourmand.Domain.Journal;
 
 namespace AtlasGourmand.Api.Features.Journal;
 
 /// <summary>
-/// What a journal part may hold (the mockup's <c>journal.ts</c>): keys, never words — except the
-/// basket's lines and the stores' names, which M07 writes —, and lists of a bounded length.
+/// What a journal part may hold (the mockup's <c>journal.ts</c>): keys, codes, dates and numbers,
+/// never a word (M07, #196), and lists of a bounded length.
 /// </summary>
 internal static partial class JournalRules
 {
@@ -28,11 +27,37 @@ internal static partial class JournalRules
     public static readonly string[] Tabs = ["ingredients", "utensils", "gestures"];
     public static readonly string[] Conversions = ["us", "uk", "au"];
 
+    /// <summary>The recipes' units (<c>Unit</c>, <c>packages/ui</c>'s <c>scaling.ts</c>); <c>""</c> counts pieces.</summary>
+    public static readonly string[] Units =
+    [
+        "", "g", "kg", "ml", "cl", "dl", "l",
+        "tbsp", "tsp", "bunch", "clove", "leaf", "branch", "stem", "sprig", "stick", "piece", "slice", "packet",
+    ];
+
+    /// <summary>The content's stores (<c>storeStructures</c>): the reader arranges them, never creates one.</summary>
+    public static readonly string[] Stores = ["supermarket", "market", "asian-grocery"];
+
+    /// <summary>A supermarket's aisles (<c>AISLES</c>, <c>packages/ui</c>'s <c>aisles.ts</c>).</summary>
+    public static readonly string[] Aisles =
+    [
+        "produce", "bakery", "meat", "seafood", "deli", "dairy", "starches", "canned", "world", "sauces",
+        "oils", "spices", "baking", "breakfast", "drinks", "wine", "frozen",
+    ];
+
+    /// <summary>The world's culinary zones (<c>WORLD_ZONES</c>).</summary>
+    public static readonly string[] Zones =
+    [
+        "southeast-asia", "east-asia", "south-asia", "central-asia", "middle-east", "maghreb", "africa",
+        "north-america", "central-america", "caribbean", "south-america", "europe", "oceania",
+    ];
+
+    /// <summary>What a store files lines under: an aisle, or a zone.</summary>
+    public static readonly string[] Shelves = [.. Aisles, .. Zones];
+
     public const int MaxRecipes = 2000;
     public const int MaxHistory = 5000;
     public const int MaxLabels = 200;
     public const int MaxBasketLines = 300;
-    public const int MaxStores = 20;
 
     [GeneratedRegex("^[a-z0-9]+(-[a-z0-9]+)*$", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex KeyPattern { get; }
@@ -43,8 +68,15 @@ internal static partial class JournalRules
     /// <summary>A line's key in a choice: <c>group:ref</c> (<c>lineKey</c>).</summary>
     public static bool IsLineKey(string key) => key.Split(':') is [var group, var reference] && IsKey(group) && IsKey(reference);
 
+    /// <summary>A buying note's key: the recipe line that brought it, its parts keys joined by <c>:</c> (<c>pho-bo:broth:beef-shank</c>).</summary>
+    public static bool IsNoteKey(string? key) =>
+        key is { Length: > 0 and <= 200 } && key.Split(':') is { Length: <= 4 } parts && parts.All(IsKey);
+
+    private static bool Distinct(IReadOnlyCollection<string> values) =>
+        values.Distinct(StringComparer.Ordinal).Count() == values.Count;
+
     private static bool AllIn(IReadOnlyCollection<string> values, string[] allowed) =>
-        values.All(allowed.Contains) && values.Distinct(StringComparer.Ordinal).Count() == values.Count;
+        values.All(allowed.Contains) && Distinct(values);
 
     public static bool Valid(JournalPrefs prefs) =>
         Regimes.Contains(prefs.Regime)
@@ -74,19 +106,38 @@ internal static partial class JournalRules
         && (history.Arranged is null || history.Arranged <= latest);
 
     public static bool Valid(IReadOnlyList<BasketLine> basket) =>
-        basket.Count <= MaxBasketLines
-        && basket.Select(line => line.Ref).Distinct(StringComparer.Ordinal).Count() == basket.Count
-        && basket.All(line => IsKey(line.Ref)
-            && line.Amounts.Count <= 10
-            && line.Amounts.All(amount => double.IsFinite(amount.Qty) && amount.Qty >= 0 && amount.Unit.Length <= 10)
-            && line.Notes.Count <= 10
-            && line.Notes.All(note => note.Length <= 120));
+        basket is not null
+        && basket.Count <= MaxBasketLines
+        && basket.All(line => line is { Amounts: not null, Notes: not null }
+            && IsKey(line.Ref)
+            && line.Amounts.Count <= Units.Length
+            && line.Amounts.All(amount => amount is { Unit: not null } && Units.Contains(amount.Unit) && double.IsFinite(amount.Qty) && amount.Qty > 0)
+            && Distinct([.. line.Amounts.Select(amount => amount.Unit)])
+            && line.Notes.Count <= 20
+            && line.Notes.All(IsNoteKey)
+            && Distinct(line.Notes))
+        && Distinct([.. basket.Select(line => line.Ref)]);
 
     public static bool ValidLabels(IReadOnlyCollection<string> labels) => labels.Count <= MaxLabels && labels.All(IsKey);
 
     public static bool ValidRecipes(IReadOnlyCollection<string> recipes) => recipes.Count <= MaxRecipes && recipes.All(IsKey);
 
-    public static bool ValidChecked(IReadOnlyCollection<string> refs) => refs.Count <= MaxBasketLines && refs.All(IsKey);
+    public static bool ValidChecked(IReadOnlyCollection<string> refs) => refs is not null && refs.Count <= MaxBasketLines && refs.All(IsKey);
 
-    public static bool ValidLayout(JsonElement layout) => layout.ValueKind is JsonValueKind.Object;
+    /// <summary>A store's arrangement, said for <paramref name="store"/>: its codes and refs alone.</summary>
+    public static bool ValidLayout(string store, StoreLayout layout) =>
+        layout is { Order: not null, Hidden: not null, Moves: not null, LineOrder: not null, ZoneOrder: not null }
+        && layout.Id == store
+        && Stores.Contains(store)
+        && AllIn(layout.Order, Shelves)
+        && AllIn(layout.Hidden, Shelves)
+        && layout.Moves.Count <= MaxBasketLines
+        && layout.Moves.All(move => IsKey(move.Key) && Shelves.Contains(move.Value))
+        && layout.LineOrder.All(shelf => Shelves.Contains(shelf.Key)
+            && shelf.Value is { Count: <= MaxBasketLines } refs && refs.All(IsKey) && Distinct(refs))
+        && AllIn(layout.ZoneOrder, Zones);
+
+    /// <summary>Every store's arrangement, keyed by its store.</summary>
+    public static bool ValidLayouts(IReadOnlyDictionary<string, StoreLayout> layouts) =>
+        layouts is not null && layouts.Count <= Stores.Length && layouts.All(layout => layout.Value is not null && ValidLayout(layout.Key, layout.Value));
 }
