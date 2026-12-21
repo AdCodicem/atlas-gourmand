@@ -111,8 +111,9 @@ Enforced by `tests/AtlasGourmand.ArchitectureTests`:
   `JournalData` one row per reader (`ReaderJournal`) whose parts are native `json` columns,
   written whole, with a row version. Every write carries an operation id (`Idempotency-Key`):
   `JournalWriter` keeps it thirty days with what the write answered, answers a repeat the same,
-  and applies a write again on what a concurrent one left (a row version, a key taken meanwhile),
-  never refusing it. A part that breaks `JournalRules` (keys, never words — the basket and the
+  and makes a reader's writes take their turn: each holds the reader's application lock
+  (`sp_getapplock`, for its transaction), so a concurrent one waits and reads what the first left,
+  never refused, never lost (the row version stays the last guard). A part that breaks `JournalRules` (keys, never words — the basket and the
   stores aside, M07's — and bounded lists) is refused whole (`journal-invalid`). A sign-in's
   merge runs here (`POST /journal/merge`, `ReaderJournal.Merge`, `JournalMerge`): a device's
   stamp adds its count, which holds only what it cooked since its last merge (#107).
