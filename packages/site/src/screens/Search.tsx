@@ -195,7 +195,6 @@ export function Search({
       value: node.value,
       label: placeLabel(node.value, data),
       note: placeNote(node.value, data),
-      lang: node.value === "k:VN" ? "vi" : undefined,
       count: c[node.value],
       icon:
         node.value[0] === "z" || node.value[0] === "k" ? (

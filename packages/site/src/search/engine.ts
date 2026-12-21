@@ -641,7 +641,6 @@ export function suggestionGroups({
       items: places.map((k) => ({
         id: k,
         label: place(k),
-        lang: k === "k:VN" ? "vi" : undefined,
         sub:
           k[0] === "r"
             ? place(`k:${k.slice(2).split("|")[0]}`)

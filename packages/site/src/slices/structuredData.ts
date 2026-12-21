@@ -176,6 +176,7 @@ export function placeStructuredData(data: PlaceData, at: SiteAddresses): JsonLd[
     itemListJsonLd(
       data.recipes.map((r) => ({
         url: at.absolute(at.hrefOf({ screen: "recipe", id: r.id }, data.lang)),
+        name: r.title,
       })),
       data.name,
     ),

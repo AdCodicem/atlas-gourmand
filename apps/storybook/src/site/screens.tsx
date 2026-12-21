@@ -480,5 +480,6 @@ export function SearchScreen({
 /** The header's field, its suggestions read from the search's slice the mockup bundles. */
 export function HeaderSearchField(props: Omit<ComponentProps<typeof HeaderSearch>, "data">) {
   const data = useSearchData();
-  return <HeaderSearch data={data} {...props} />;
+  const { hemisphere } = useJournal().prefs;
+  return <HeaderSearch data={data} season={currentSeason(new Date(), hemisphere)} {...props} />;
 }

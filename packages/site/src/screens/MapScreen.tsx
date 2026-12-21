@@ -59,6 +59,10 @@ export function MapScreen({ data, onRegion, structuredData }: MapScreenProps) {
   const [view, setView] = useState<AtlasView>({ level: "world" });
   const [picked, setPicked] = useState<string>();
   const list = atLevel(view, places);
+  // A region, or a detailed country's last rung (its department): its pins are recipes.
+  const lastRung = (v: AtlasView) =>
+    v.level === "region" ||
+    (v.level === "subdivision" && places.some((p) => p.subdivisions?.at(-1)?.id === v.subdivision));
 
   return (
     <main id="contenu" className={shared.container}>
@@ -74,12 +78,7 @@ export function MapScreen({ data, onRegion, structuredData }: MapScreenProps) {
         onViewChange={(next) => {
           setView(next);
           // A detailed country's last rung, its department, is the map down to a region.
-          if (
-            next.level === "region" ||
-            (next.level === "subdivision" &&
-              places.some((p) => p.subdivisions?.at(-1)?.id === next.subdivision))
-          )
-            onRegion?.();
+          if (lastRung(next)) onRegion?.();
           setPicked(undefined);
         }}
         selected={picked}
@@ -104,7 +103,7 @@ export function MapScreen({ data, onRegion, structuredData }: MapScreenProps) {
           <span className={shared.hand}>
             {view.level === "world"
               ? t("list.hintWorld")
-              : view.level === "region"
+              : lastRung(view)
                 ? t("list.hintRegion")
                 : t("list.hintDeeper")}
           </span>

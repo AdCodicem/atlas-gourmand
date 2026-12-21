@@ -828,6 +828,14 @@ describe.each(LANGS)("the search, in %s", (lang) => {
     for (const sheet of data.data.sheets)
       for (const id of sheet.recipes) expect(PUBLISHED).toContain(id);
   });
+
+  it("carries no outline: its « Pays et région » map draws the shared file once hydrated", () => {
+    const [html, data] = [read(`${path.slice(1)}/index.html`), read(`${path.slice(1)}.data`)];
+    const outlined = Object.entries(WORLD_COUNTRIES)
+      .filter(([, c]) => html.includes(c.d) || data.includes(c.d))
+      .map(([cc]) => cc);
+    expect(outlined).toEqual([]);
+  });
 });
 
 describe("the other scripts' faces (#62)", () => {

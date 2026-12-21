@@ -20,6 +20,7 @@ import {
   type SearchState,
 } from "../search/engine";
 import { EMPTY } from "../search/model";
+import type { Season } from "../content/data";
 import { useHrefOf } from "./Header";
 import s from "./frame.module.css";
 
@@ -33,6 +34,11 @@ export interface HeaderSearchProps {
   sel?: FacetSelection;
   /** Whether the reader stamped a recipe — « Ton carnet »'s facet counts with it */
   isCooked?: (id: string) => boolean;
+  /**
+   * The season it is, as the search page counts « De saison maintenant » — absent, winter: the
+   * suggestions then count a selection without that value alike
+   */
+  season?: Season;
   /** The field took the focus — the app reads the search's slice then, once */
   onFocus?: () => void;
   /**
@@ -61,6 +67,7 @@ export function HeaderSearch({
   data,
   sel = EMPTY,
   isCooked = NEVER,
+  season = "winter",
   onFocus,
   onSubmit,
   onDone,
@@ -77,8 +84,8 @@ export function HeaderSearch({
   const [focused, setFocused] = useState(false);
   const [listOff, setListOff] = useState(false);
   const facets = useMemo(
-    () => data && searchFacets(searchContext(data.recipes, isCooked, "winter")),
-    [data, isCooked],
+    () => data && searchFacets(searchContext(data.recipes, isCooked, season)),
+    [data, isCooked, season],
   );
   const searchPath = hrefOf({ screen: "search" }, lang);
   const done = () => {
