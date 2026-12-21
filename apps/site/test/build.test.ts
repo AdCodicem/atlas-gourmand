@@ -675,13 +675,23 @@ describe.each(LANGS.flatMap((lang) => SHEETS.map((view) => ({ ...view, lang })))
       expect(priority.map((img) => img.getAttribute("alt"))).toEqual(own?.src ? [own.alt] : []);
     });
 
-    it("draws its geography from the outlines it carries alone", async () => {
+    it("draws its geography from the outlines it carries alone — none when framed on the world", async () => {
       if (sheet.tab === "gestures") return;
-      const outlines = (await dataAt(path))[routeId(`sheet-${tab}`, lang)]?.data
-        ?.outlines as object;
-      const expected = rangeMapOutlines(sheet.sheet);
-      expect(outlines).toEqual(expected);
-      expect(Object.keys(outlines).length).toBeGreaterThan(0);
+      const outlines = (await dataAt(path))[routeId(`sheet-${tab}`, lang)]?.data?.outlines as
+        object | undefined;
+      // Framed on the world (the culantro), the map draws the shared outlines once hydrated
+      // (ADR 0017): the page carries none, in its HTML or its data (#126) — its paper, its areas
+      // and its legend are drawn all the same.
+      const world = sheet.sheet.frame === "world";
+      const expected = world ? {} : rangeMapOutlines(sheet.sheet);
+      if (world) {
+        expect(outlines).toBeUndefined();
+        const legend = doc.querySelector("main")?.textContent ?? "";
+        for (const area of sheet.sheet.areas) expect(legend).toContain(area.label);
+      } else {
+        expect(outlines).toEqual(expected);
+        expect(Object.keys(expected).length).toBeGreaterThan(0);
+      }
       const [html, data] = [read(`${path.slice(1)}/index.html`), read(`${path.slice(1)}.data`)];
       const others = Object.entries(WORLD_COUNTRIES).filter(([cc]) => !(cc in expected));
       expect(others.filter(([, c]) => html.includes(c.d) || data.includes(c.d))).toEqual([]);

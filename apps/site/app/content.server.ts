@@ -200,8 +200,11 @@ export interface SheetPageData {
   jsonLd: JsonLd[];
   /** The other scripts it writes — its own name, a recipe's —, whose faces it links (#62) */
   scripts: Script[];
-  /** The outlines its geography draws: the countries its map's frame shows, not the world's */
-  outlines: Record<string, WorldCountry>;
+  /**
+   * The outlines its geography draws: the countries its map's frame shows, not the world's — none
+   * for a map framed on the world, which draws the shared outlines once hydrated (ADR 0017, #126)
+   */
+  outlines?: Record<string, WorldCountry>;
 }
 
 /** The sheet of a tab at a slug in a language — none for a slug the site doesn't serve. */
@@ -213,8 +216,14 @@ export function sheetPage(
   const id = publishedSlugs()[tab]?.find((s) => s.slugs[lang] === slug)?.id;
   const data = id ? sheetData(tab, id, lang, { published: isPublished }) : undefined;
   if (!id || !data) return undefined;
-  // As the sheet frames its geography: a gesture has none.
-  const outlines = data.tab === "gestures" ? {} : rangeMapOutlines(data.sheet);
+  // As the sheet frames its geography: a gesture has none, and a map framed on the world draws the
+  // outlines every page shares, fetched once hydrated, rather than carry the world's (#126).
+  const outlines =
+    data.tab === "gestures"
+      ? {}
+      : data.sheet.frame === "world"
+        ? undefined
+        : rangeMapOutlines(data.sheet);
   return {
     tab,
     id,
