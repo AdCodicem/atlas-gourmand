@@ -91,6 +91,11 @@ export interface HeaderProps {
   active?: ScreenId;
   /** The page shown — the language switcher leads to the same page in the other language */
   route: Route;
+  /**
+   * The page's query, which the language switcher keeps (`?with=egg`: the same search in the other
+   * language) — none when absent
+   */
+  query?: string;
   /** The accessible display's four settings — the switch turns them all on, or all off */
   display: DisplayPrefs;
   onDisplay: (prefs: DisplayPrefs) => void;
@@ -122,6 +127,7 @@ export interface HeaderProps {
 export function Header({
   active,
   route,
+  query,
   display,
   onDisplay,
   search,
@@ -222,7 +228,7 @@ export function Header({
             ))}
           </nav>
         )}
-        <LanguageMenu route={route} onPick={leave} />
+        <LanguageMenu route={route} query={query} onPick={leave} />
         <button
           type="button"
           className={`${s.displayToggle}${someOn ? ` ${s.displayToggleOn}` : ""}`}
@@ -305,7 +311,7 @@ export function Header({
                 {allOn ? t("display.on") : someOn ? t("display.partly") : t("display.off")}
               </span>
             </button>
-            <DrawerLanguages route={route} onPick={leave} />
+            <DrawerLanguages route={route} query={query} onPick={leave} />
           </div>
         </div>
       )}
@@ -351,7 +357,15 @@ function Brand({ current, onClick }: { current: boolean; onClick?: () => void })
  * the one being read ticked; each is a link to the same page in that language. Escape or a press
  * outside folds it, Escape putting the focus back on its button.
  */
-function LanguageMenu({ route, onPick }: { route: Route; onPick: () => void }) {
+function LanguageMenu({
+  route,
+  query,
+  onPick,
+}: {
+  route: Route;
+  query?: string;
+  onPick: () => void;
+}) {
   const { t, lang } = useSiteTranslation();
   const [open, setOpen] = useState(false);
   const menuId = useId();
@@ -402,6 +416,7 @@ function LanguageMenu({ route, onPick }: { route: Route; onPick: () => void }) {
               lang={l}
               current={l === lang}
               route={route}
+              query={query}
               className={s.langOption}
               onClick={() => {
                 setOpen(false);
@@ -420,7 +435,15 @@ function LanguageMenu({ route, onPick }: { route: Route; onPick: () => void }) {
 }
 
 /** Below 1024, in the burger menu under « Affichage accessible »: a line that folds the languages out. */
-function DrawerLanguages({ route, onPick }: { route: Route; onPick: () => void }) {
+function DrawerLanguages({
+  route,
+  query,
+  onPick,
+}: {
+  route: Route;
+  query?: string;
+  onPick: () => void;
+}) {
   const { t, lang } = useSiteTranslation();
   const [open, setOpen] = useState(false);
   const listId = useId();
@@ -449,6 +472,7 @@ function DrawerLanguages({ route, onPick }: { route: Route; onPick: () => void }
               lang={l}
               current={l === lang}
               route={route}
+              query={query}
               className={s.drawerLang}
               onClick={onPick}
             />
@@ -464,6 +488,7 @@ function LanguageLink({
   lang,
   current,
   route,
+  query = "",
   className,
   onClick,
   children,
@@ -471,6 +496,7 @@ function LanguageLink({
   lang: Lang;
   current: boolean;
   route: Route;
+  query?: string;
   className: string;
   onClick: () => void;
   children?: ReactNode;
@@ -479,7 +505,7 @@ function LanguageLink({
   return (
     <Link
       className={className}
-      href={hrefIn(route, lang)}
+      href={hrefIn(route, lang) + query}
       hrefLang={lang}
       lang={lang}
       aria-current={current ? "true" : undefined}

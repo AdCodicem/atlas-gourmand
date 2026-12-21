@@ -90,6 +90,14 @@ describe(`the host at ${ORIGIN}`, () => {
     expect(html).toContain('<meta name="robots" content="noindex"/>');
   });
 
+  it("answers the search's page whatever its query", async () => {
+    for (const query of ["", "?with=egg&place=k%3AFR&q=fromage", "?unknown=1"]) {
+      const response = await get(`/fr/recherche${query}`);
+      expect(response.status, query).toBe(200);
+      expect(await response.text()).toContain(siteCatalogs.fr.titles.search);
+    }
+  });
+
   it.runIf(PRODUCTION)("leads the apex to www", async () => {
     const apex = ORIGIN.replace("://www.", "://");
     const response = await get("/", apex);

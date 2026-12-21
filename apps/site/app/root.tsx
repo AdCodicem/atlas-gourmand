@@ -64,13 +64,16 @@ export function loader({ request }: Route.LoaderArgs) {
 
 /**
  * The words follow the language: a client navigation into the other language loads them again,
- * one that stays in its language keeps those it has.
+ * one that stays in its language keeps those it has — and a change of query alone, the search
+ * rewriting its address, fetches nothing.
  */
 export const shouldRevalidate: ShouldRevalidateFunction = ({
   currentUrl,
   nextUrl,
   defaultShouldRevalidate,
-}) => langOfPath(currentUrl.pathname) !== langOfPath(nextUrl.pathname) || defaultShouldRevalidate;
+}) =>
+  langOfPath(currentUrl.pathname) !== langOfPath(nextUrl.pathname) ||
+  (defaultShouldRevalidate && currentUrl.pathname !== nextUrl.pathname);
 
 /** A client navigation gone wrong still names its page in the tab, and asks not to be indexed. */
 export const meta: Route.MetaFunction = ({ error, loaderData }) => {

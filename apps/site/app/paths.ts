@@ -31,6 +31,8 @@ export const PAGES = [
   { route: { screen: "map" }, file: "routes/map.tsx" },
   { route: { screen: "explore" }, file: "routes/explore.tsx" },
   { route: { screen: "convert" }, file: "routes/conversions.tsx" },
+  // The faceted search, never indexed: its filters live in its address's query.
+  { route: { screen: "search" }, file: "routes/search.tsx" },
   // Linked from the footer.
   { route: { screen: "legal" }, file: "routes/legal.tsx" },
 ] as const satisfies readonly Page[];
