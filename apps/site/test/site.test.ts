@@ -1260,6 +1260,31 @@ describe("the basket (M07)", () => {
     await page.context().close();
   });
 
+  it("unchecks a line a recipe pours into again, holding only what that pour adds (#226)", async () => {
+    const { page, problems } = await open("/fr/recettes/laab-moo", {
+      stored: {
+        basket: [
+          { ref: "pork", amounts: [{ qty: 500, unit: "g" }], notes: [] },
+          { ref: "shallot", amounts: [{ qty: 3, unit: "" }], notes: [] },
+        ],
+        checked: ["pork"],
+      },
+    });
+    await page.getByRole("button", { name: /^Mettre ces \d+ ingrédients dans la liste$/ }).click();
+    await expect.poll(async () => (await journal(page)).checked).toEqual([]);
+    const line = async (ref: string) =>
+      (await journal(page)).basket.find((l: { ref: string }) => l.ref === ref);
+    // The pork bought holds this pour alone, its key with it; the shallots, unchecked, sum.
+    expect(await line("pork")).toEqual({
+      ref: "pork",
+      amounts: [{ qty: 500, unit: "g" }],
+      notes: expect.arrayContaining([expect.stringMatching(/^laab-moo:/)]),
+    });
+    expect((await line("shallot")).amounts).toEqual([{ qty: 6, unit: "" }]);
+    expect(problems).toEqual([]);
+    await page.context().close();
+  });
+
   it("adds a foodstuff from a sheet's form, summed with what was there", async () => {
     const { page, problems } = await open(CULANTRO.fr);
     await page.getByRole("button", { name: "Ajouter à ta liste" }).click();
@@ -1317,6 +1342,28 @@ describe("the shopping page (M07)", () => {
     await expect.poll(() => page.getByText("Liste bouclée").count()).toBeGreaterThan(0);
     expect(problems).toEqual([]);
     expect(violations).toEqual([]);
+    await page.context().close();
+  });
+
+  it("keeps the store picked for the visit, through another page, the drawer's checks recorded under it (#225)", async () => {
+    const { page, problems } = await open("/fr/courses", { stored: { basket: BASKET } });
+    await page.getByRole("radio", { name: "Le marché du samedi" }).check({ force: true });
+    // Another page, reached by a client navigation: the drawer checks the list to its end there.
+    await page.locator('header a[href="/fr"]').first().click();
+    await page.waitForURL(`${origin}/fr`);
+    await page.locator('header button[aria-controls="ag-basket-drawer"]').click();
+    const dialog = page.locator("dialog#ag-basket-drawer");
+    await dialog.getByRole("checkbox").first().waitFor({ state: "attached" });
+    const left = dialog.locator('input[type="checkbox"]:not(:checked)');
+    while ((await left.count()) > 0) await left.first().evaluate((el: HTMLElement) => el.click());
+    await expect.poll(async () => (await journal(page)).history.listsDone.length).toBe(1);
+    expect((await journal(page)).history.listsDone[0].store).toBe("market");
+    // Back on the shopping page, the list is still walked through the market.
+    await dialog.getByRole("link", { name: /Faire les courses/ }).click();
+    await page.waitForURL(`${origin}/fr/courses`);
+    expect(await page.getByRole("radio", { name: "Le marché du samedi" }).isChecked()).toBe(true);
+    expect((await journal(page)).prefs.store).not.toBe("market");
+    expect(problems).toEqual([]);
     await page.context().close();
   });
 

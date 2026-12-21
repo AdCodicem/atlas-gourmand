@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { I18nextProvider, useTranslation } from "react-i18next";
 import {
-  addToBasket,
   applyDisplayPrefs,
   DEFAULT_DISPLAY,
   langOf,
   measureGroupOf,
+  pourIntoBasket,
   readDisplayPrefs,
   storeArrangement,
   type DisplayPrefs,
@@ -446,16 +446,18 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
   const goTo = (route: Route) => navigate(route);
 
   // ===== The journal's content, and what it records ============================================
-  // Every add sums: going back over a recipe puts the same amount in again. A preparation
-  // isn't bought: what a batch of it takes goes in instead.
+  // Every add sums: going back over a recipe puts the same amount in again — but onto a line
+  // already bought, which restarts from this pour, unchecked (#226). A preparation isn't
+  // bought: what a batch of it takes goes in instead.
   const fill = (items: Ingredient[], servings: number, baseServings: number, recipe?: string) =>
     update((j) => {
       const today = isoDate();
       const preparation = items.some((it) => content.batches[it.ref]);
       return {
         ...j,
-        basket: addToBasket(
+        ...pourIntoBasket(
           j.basket,
+          j.checked,
           recipe
             ? withNoteKeys(recipe, content.recipePages[recipe]?.ingredients ?? [], items)
             : items,

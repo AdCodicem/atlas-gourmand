@@ -93,6 +93,14 @@ export interface Batch {
   yield?: { qty: number; unit: Unit };
 }
 
+/**
+ * The bounds the API keeps a basket to (#227): what a pour or a merge never writes past, or every
+ * later write of the basket would be refused.
+ */
+export const MAX_BASKET_LINES = 300;
+/** A line's buying criteria — the keys of the recipe lines that wrote them — at most. */
+export const MAX_LINE_NOTES = 20;
+
 /** What decides the scale and the name of the foodstuffs being added. */
 export interface BasketOptions {
   /** Catalog: what isn't bought (`bought: false`) leaves no line */
@@ -154,6 +162,8 @@ export function addToBasket(
       if (pantry?.[raw.ref]?.bought === false) continue;
       let line = byRef.get(raw.ref);
       if (!line) {
+        // A full list takes no new foodstuff: the API keeps a basket to 300 lines.
+        if (next.length >= MAX_BASKET_LINES) continue;
         line = { ref: raw.ref, amounts: [], notes: [] };
         next.push(line);
         byRef.set(raw.ref, line);
@@ -164,12 +174,45 @@ export function addToBasket(
       else line.amounts.push(add);
       // The buying criterion follows by where it was written, never by its words; the gesture
       // (`prep`) stays on the recipe page: you don't buy beef sliced thin.
-      if (raw.note && raw.noteKey && !line.notes.includes(raw.noteKey))
+      if (
+        raw.note &&
+        raw.noteKey &&
+        !line.notes.includes(raw.noteKey) &&
+        line.notes.length < MAX_LINE_NOTES
+      )
         line.notes.push(raw.noteKey);
     }
   };
   pour(items, servings / baseServings, []);
   return next;
+}
+
+/**
+ * Pours ingredients into a basket some of whose lines are already checked — bought, « Déjà pris ».
+ * An unchecked line sums as every add does; a checked line the pour touches restarts from what this
+ * pour brings alone (its amounts and its criteria' keys) and leaves the checks: what was bought is
+ * off the list, what the new recipe asks for is to buy (#226). The checks keep to the basket's refs,
+ * each once, 300 at most.
+ */
+export function pourIntoBasket(
+  basket: BasketEntry[],
+  checked: readonly string[],
+  items: Ingredient[],
+  opts: BasketOptions = {},
+): { basket: BasketEntry[]; checked: string[] } {
+  const brought = new Set(addToBasket([], items, opts).map((l) => l.ref));
+  const restarted = new Set(checked.filter((r) => brought.has(r)));
+  const start = basket.map((l) =>
+    restarted.has(l.ref) ? { ref: l.ref, amounts: [], notes: [] } : l,
+  );
+  const next = addToBasket(start, items, opts);
+  const refs = new Set(next.map((l) => l.ref));
+  return {
+    basket: next,
+    checked: [...new Set(checked)]
+      .filter((r) => refs.has(r) && !restarted.has(r))
+      .slice(0, MAX_BASKET_LINES),
+  };
 }
 
 /** Removes a foodstuff from the basket — the whole line, across all recipes. */
@@ -192,7 +235,11 @@ export function mergeBaskets(
   for (const line of device) {
     const into = out.find((l) => l.ref === line.ref);
     if (!into) {
-      out.push(clone([line])[0]);
+      // A full list takes no new foodstuff: the API keeps a basket to 300 lines.
+      if (out.length >= MAX_BASKET_LINES) continue;
+      const kept = clone([line])[0]!;
+      kept.notes = kept.notes.slice(0, MAX_LINE_NOTES);
+      out.push(kept);
       added += 1;
       continue;
     }
@@ -201,7 +248,8 @@ export function mergeBaskets(
       if (same) same.qty += a.qty;
       else into.amounts.push({ ...a });
     }
-    for (const n of line.notes) if (!into.notes.includes(n)) into.notes.push(n);
+    for (const n of line.notes)
+      if (!into.notes.includes(n) && into.notes.length < MAX_LINE_NOTES) into.notes.push(n);
   }
   return { basket: out, added };
 }
