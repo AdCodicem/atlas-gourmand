@@ -7,40 +7,38 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Mvc.Testing.Handlers;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.AspNetCore.WebUtilities;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
-using Testcontainers.MsSql;
 
 namespace AtlasGourmand.Api.IntegrationTests;
 
 /// <summary>
-/// The API on a real SQL Server 2025 (Testcontainers), the engine Azure SQL runs, migrated once,
-/// with a fixed clock and the emails kept in its outbox. Readers sign up and in as the site does:
+/// The API on a real SQL Server 2025, the engine Azure SQL runs — a database of its own on the
+/// suite's one container (<see cref="SqlServer"/>), migrated once —, with a fixed clock and the
+/// emails kept in its outbox. Readers sign up and in as the site does:
 /// over HTTPS (the session cookie is <c>__Host-</c>), every state-changing call with <c>X-CSRF</c>.
 /// </summary>
-public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
+public class ApiFactory(SqlServer sql) : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public const string SiteOrigin = "https://www.example.test";
     public const string Password = "trois-graines-de-cumin";
 
-    private readonly MsSqlContainer _sql = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2025-latest").Build();
+    /// <summary>This factory's database: its own, so test classes never see each other's readers.</summary>
+    private readonly string _catalog = $"atlas_{Guid.NewGuid():N}";
 
     public FakeTimeProvider Clock { get; } = new(new DateTimeOffset(2026, 11, 30, 12, 0, 0, TimeSpan.Zero));
 
     /// <summary>Every email the API sent, oldest first.</summary>
     public IReadOnlyCollection<JournalMail> Outbox => Services.GetRequiredService<OutboxMailer>().Sent;
 
-    private string ConnectionString => ConnectionStringFor("atlasdb");
+    private string ConnectionString => sql.ConnectionStringFor(_catalog);
 
     /// <summary>Another database on the same server: a test of the migrations themselves.</summary>
-    public string ConnectionStringFor(string catalog) =>
-        new SqlConnectionStringBuilder(_sql.GetConnectionString()) { InitialCatalog = catalog }.ConnectionString;
+    public string ConnectionStringFor(string catalog) => sql.ConnectionStringFor($"{catalog}_{_catalog}");
 
     public async ValueTask InitializeAsync()
     {
-        await _sql.StartAsync();
         // Migrated before the host starts, as the migrations job does before a revision: the host
         // reads its Data Protection keys from the database as it starts.
         var options = new DbContextOptionsBuilder<AtlasDbContext>().UseSqlServer(ConnectionString).Options;
@@ -51,7 +49,6 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();
-        await _sql.DisposeAsync();
         GC.SuppressFinalize(this);
     }
 
@@ -139,7 +136,7 @@ public sealed class OperationIdHandler : DelegatingHandler
 }
 
 /// <summary>The API with its production rate limits.</summary>
-public sealed class LimitedApiFactory : ApiFactory
+public sealed class LimitedApiFactory(SqlServer sql) : ApiFactory(sql)
 {
     protected override void Configure(IWebHostBuilder builder)
     {
