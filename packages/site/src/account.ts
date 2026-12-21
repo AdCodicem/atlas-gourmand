@@ -132,11 +132,22 @@ export interface AccountService {
   write(op: JournalOp, opId: string): Promise<JournalData>;
 }
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 /** What an address says of itself before the service is even asked. */
 export function checkEmail(email: string): AuthError | undefined {
-  return EMAIL.test(email.trim()) ? undefined : "email-invalid";
+  return looksLikeEmail(email.trim()) ? undefined : "email-invalid";
+}
+
+/**
+ * Something, an « @ », a domain with a dot inside it, and no space anywhere — read in one pass, so
+ * no address however long can make it slow (a regular expression with two `+` around the dot can).
+ */
+function looksLikeEmail(email: string): boolean {
+  if (/\s/.test(email)) return false;
+  const at = email.indexOf("@");
+  if (at < 1 || at !== email.lastIndexOf("@")) return false;
+  const domain = email.slice(at + 1);
+  const dot = domain.lastIndexOf(".");
+  return dot > 0 && dot < domain.length - 1;
 }
 
 /** What a password says of itself before the service is even asked. */
