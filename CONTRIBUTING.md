@@ -44,10 +44,14 @@ dotnet build --configuration Release
 dotnet test --configuration Release
 ```
 
-Run before pushing a change to a component or a screen (too long for CI):
+CI also runs the browser suites (each needs Playwright's Chromium once:
+`pnpm --filter atlas-gourmand-storybook exec playwright install chromium`, and
+the same for `atlas-gourmand-site`); run them before pushing a change to a
+component, a screen or the site's frame:
 
 ```bash
 pnpm test:stories        # every story in Chromium, twice with axe, then rendered on a server and hydrated
+pnpm test:site           # the built site served as the host serves it, driven in Chromium
 ```
 
 ## Pull request titles: Conventional Commits
