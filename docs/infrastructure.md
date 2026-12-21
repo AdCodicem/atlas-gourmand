@@ -11,26 +11,53 @@ flowchart LR
   subgraph rg["rg-atlas-gourmand (Azure)"]
     zone["Azure DNS zone<br/>atlas-gourmand.fr"]
     swa["Static web app<br/>stapp-atlas-gourmand · Free plan<br/>prerendered site, one page per address"]
-    api["API<br/>(planned, M06)"]
-    sql[("Azure SQL<br/>(planned, M06, ADR 0007)")]
+    subgraph cae["Container Apps environment · consumption (France Central)"]
+      api["API · ca-atlas-gourmand-api<br/>0 to 1 replica, api.atlas-gourmand.fr"]
+      job["Migrations · caj-atlas-gourmand-migrations<br/>manual job, one run a release"]
+    end
+    sql[("Azure SQL · atlasdb<br/>free offer, paused when spent<br/>Microsoft Entra only")]
+    kv["Key Vault · kv-atlas-gourmand<br/>Brevo's key, Google's secret,<br/>Data Protection key"]
+    alert["Alert<br/>80 % of the free month spent"]
   end
+  subgraph platform["AdCodicem/infra (platform)"]
+    ids["Identities<br/>id API, id migrations<br/>role assignments"]
+    law[("Log Analytics")]
+    ag["Action group"]
+  end
+  ghcr[("ghcr.io<br/>atlas-gourmand-api,<br/>atlas-gourmand-migrations")]
   ovh["OVH MX Plan<br/>mail"]
-  google["Google, Apple<br/>external sign-in"]
+  brevo["Brevo<br/>the journal's emails"]
+  google["Google<br/>external sign-in"]
 
   reader -- "atlas-gourmand.fr / www" --> zone
   zone -- "apex: alias A · www: CNAME" --> swa
-  zone -. "api: record (planned)" .-> api
+  zone -- "api: CNAME, asuid.api" --> api
   zone -- "MX, SPF" --> ovh
+  zone -- "SPF, DKIM, DMARC" --> brevo
   reader -- "HTML, CSS, JS" --> swa
-  reader -. "/api, cookie" .-> api
-  api -. "ASP.NET Core Identity<br/>(ADR 0005)" .-> sql
-  api -. "OIDC" .-> google
+  reader -- "fetch, cookie __Host-atlas" --> api
+  ghcr -- "image by digest" --> api
+  ghcr -- "image by digest" --> job
+  api -- "id API: read, write" --> sql
+  job -- "id migrations: administrator" --> sql
+  api -- "id API: secrets, key" --> kv
+  api --> brevo
+  api -- "OAuth" --> google
+  cae -- "logs" --> law
+  sql --> alert --> ag
+  ids -. "assigned to" .-> api
+  ids -. "assigned to" .-> job
 ```
 
 - The site is static HTML (ADR 0002): the static web app serves it alone, on the Free plan.
-- The API will live on `api.atlas-gourmand.fr`, same site as `www` (ADR 0005), so the static web
-  app needs no linked backend. Dashed parts are not deployed yet.
-- Mail stays at OVH: its MX and SPF records are copied into the Azure zone.
+- The API lives on `api.atlas-gourmand.fr`, same site as `www` (ADR 0005), on Azure Container
+  Apps (ADR 0020): scaled to zero when nobody calls it, so the first call after a quiet spell waits
+  for a replica, and for the database to resume. Its database and its vault are reached through its
+  managed identity, never a password; the migrations run as a job with their own identity, the
+  database's administrator, before each release's revision.
+- Its images are public on `ghcr.io`, built from a release's tag, their provenance attested.
+- Mail stays at OVH: its MX and the SPF's include are kept in the Azure zone; Brevo sends the
+  journal's four emails (ADR 0021), its records beside them once the domain is authenticated there.
 
 ### Watching availability
 
@@ -52,6 +79,10 @@ before the release that opens the site to search engines (`v1.0.0`):
 A monitor that alerts is read against the last deployment's `site / test` run: a release that broke
 the site is brought back by dispatching `deploy` with the previous tag.
 
+The API has no monitor: a check every five minutes would keep its replica awake all month and spend
+the free grant (ADR 0020). `pnpm test:host` checks it after every deployment, and the database's
+free offer alerts the platform's action group when four-fifths of its month are spent.
+
 ## From a pull request to production
 
 ```mermaid
@@ -66,7 +97,10 @@ flowchart TB
     sr["semantic-release<br/>CHANGELOG.md commit, tag vX.Y.Z,<br/>GitHub Release"]
   end
   subgraph dispatch["deploy.yml: a tag, from release.yml or dispatched from main"]
+    images["images<br/>the tag's API and migrations,<br/>pushed to ghcr.io (no identity)"]
+    attest["attest<br/>provenance (no checkout)"]
     infra["infrastructure (optional)<br/>deployment stack atlas-gourmand, from main"]
+    apijob["api<br/>migrations job, then the revision,<br/>by digest"]
     site["site → site.yml<br/>the tag, to production, test:host"]
   end
 
@@ -74,7 +108,8 @@ flowchart TB
   rci --> sr
   sr -- "new tag (nothing releasable: stops)" --> dispatch
   merge -. "rollback: an older tag" .-> dispatch
-  infra --> site
+  images --> attest --> apijob
+  images --> infra --> apijob --> site
   ci -. "plan identity<br/>OIDC subject pull_request" .-> azplan(["Azure: read, what-if, previews"])
   preview -.-> azplan
   dispatch -. "deploy identity, after approval<br/>OIDC subject environment:production" .-> azdeploy(["Azure: Contributor on rg-atlas-gourmand"])
@@ -82,13 +117,13 @@ flowchart TB
 
 A release is cut by hand: `release.yml` runs CI, then semantic-release, which reads the squash
 commits since the last `v*` tag. When one of them releases something (`feat`, `fix`, `perf`, a
-breaking change; never the `storybook` or `api` scopes), it commits the notes to `CHANGELOG.md`
+breaking change; never the `storybook` scope), it commits the notes to `CHANGELOG.md`
 on `main`, tags that commit and writes the GitHub Release — the only job that pushes to `main`,
 as the release App (its key a secret of the `release` environment, ADR 0018), with no Azure
 identity — then deploys the tag through `deploy.yml`. With nothing
 to release, it stops there. `deploy.yml` deploys a given tag, the latest release when dispatched
 without one, and runs no CI (ADR 0012): a rollback is a dispatch with an older tag. It always runs from `main` and only its
-build job checks the tag out; every job that holds the deploy identity runs in the `production`
+build jobs check the tag out; every job that holds the deploy identity runs in the `production`
 environment and waits for the maintainer's approval, so the identity's OIDC subject is
 `environment:production` (ADR 0018); the infrastructure follows `main`.
 
@@ -126,5 +161,37 @@ flowchart LR
   artifact --> test
 ```
 
-The resource group, both identities, the budget (15 €/month) and Log Analytics come from the
-platform repository `AdCodicem/infra`; `infra/` here holds only the site's own resources.
+### The API's deployment (ADR 0020)
+
+`images` checks the tag out and builds the API's and the migrations' images with the .NET SDK's
+container support (`dotnet publish -t:PublishContainer`, no Dockerfile, a chiseled non-root base),
+pushes them to `ghcr.io` tagged with the release, and reads their digests — with `packages: write`
+and no Azure identity; images the registry already holds for the tag are kept. A tag whose API
+declares no image (older than M06's first release) deploys its site alone. `attest`, which checks
+nothing out, attests their provenance. `infrastructure` keeps the images the app and the job run,
+so an update of the infrastructure never moves the API. `api`, after the maintainer's approval,
+starts the migrations' job on its image's digest and waits for it, then moves the container app to
+the API's digest — nothing of the repository's runs there, only Azure Resource Manager's calls.
+A migration is additive for one release, so the revision still running, and an older tag brought
+back, work on the newer schema. A failed migration stops the run before the API moves.
+
+```mermaid
+flowchart LR
+  images["images<br/>contents: read, packages: write<br/>dotnet publish -t:PublishContainer"]
+  ghcr[("ghcr.io<br/>vX.Y.Z → sha256")]
+  attest["attest<br/>id-token, attestations<br/>no checkout"]
+  infra["infrastructure<br/>id-token, production<br/>keeps the images deployed"]
+  api["api<br/>id-token, production<br/>az rest"]
+  job["migrations job<br/>@sha256"]
+  app["container app<br/>@sha256"]
+
+  images --> ghcr --> attest
+  images --> infra --> api
+  attest --> api
+  api -- "1. start, wait" --> job
+  api -- "2. new revision" --> app
+```
+
+The resource group, the identities and their role assignments, the budget (15 €/month), Log
+Analytics and the action group come from the platform repository `AdCodicem/infra`; `infra/` here
+holds only the site's own resources, the API's included.

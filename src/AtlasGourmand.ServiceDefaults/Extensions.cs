@@ -20,7 +20,7 @@ namespace Microsoft.Extensions.Hosting;
 public static class ServiceDefaultsExtensions
 {
     private const string HealthEndpointPath = "/health";
-    private const string AlivenessEndpointPath = "/alive";
+    private const string ReadinessEndpointPath = "/health/ready";
 
     /// <summary>Adds the shared defaults to a service.</summary>
     public static TBuilder AddServiceDefaults<TBuilder>(this TBuilder builder)
@@ -76,8 +76,7 @@ public static class ServiceDefaultsExtensions
                 .AddAspNetCoreInstrumentation(options =>
                     // Health probes would drown every trace.
                     options.Filter = context =>
-                        !context.Request.Path.StartsWithSegments(HealthEndpointPath)
-                        && !context.Request.Path.StartsWithSegments(AlivenessEndpointPath))
+                        !context.Request.Path.StartsWithSegments(HealthEndpointPath))
                 .AddHttpClientInstrumentation());
 
         if (HasOtlpEndpoint(builder))
@@ -97,18 +96,21 @@ public static class ServiceDefaultsExtensions
     }
 
     /// <summary>
-    /// <c>/health</c> (every check) and <c>/alive</c> (the <c>live</c> ones), in Development only:
-    /// health output can leak details. A deployment maps them behind its platform's probes.
+    /// <c>/health</c>, in every environment: the <c>live</c> checks alone, which touch no
+    /// dependency — the platform's probes call it, and a paused database must not fail them or
+    /// be woken by them (ADR 0020). Its answer is the status alone. In Development,
+    /// <c>/health/ready</c> runs every check, the database's included.
     /// </summary>
     public static WebApplication MapDefaultEndpoints(this WebApplication app)
     {
+        app.MapHealthChecks(HealthEndpointPath, new HealthCheckOptions
+        {
+            Predicate = check => check.Tags.Contains("live"),
+        }).AllowAnonymous();
+
         if (app.Environment.IsDevelopment())
         {
-            app.MapHealthChecks(HealthEndpointPath).AllowAnonymous();
-            app.MapHealthChecks(AlivenessEndpointPath, new HealthCheckOptions
-            {
-                Predicate = check => check.Tags.Contains("live"),
-            }).AllowAnonymous();
+            app.MapHealthChecks(ReadinessEndpointPath).AllowAnonymous();
         }
 
         return app;

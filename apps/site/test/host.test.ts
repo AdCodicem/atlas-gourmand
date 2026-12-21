@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { loadEnv } from "vite";
 import { beforeAll, describe, expect, it } from "vitest";
 import { siteCatalogs } from "@atlas-gourmand/site/catalogs";
 import { DEFAULT_LANG, hrefOf, LANGS } from "@atlas-gourmand/site/paths";
@@ -18,10 +19,24 @@ import { SITE_URL } from "../app/head";
  * preview is never indexed, whatever its commit's switch says (`site.yml`): its pages say
  * `noindex` and it has no sitemap; production serves its sitemap and `robots.txt` exactly when
  * its pages ask to be indexed (#75).
+ *
+ * The API (ADR 0020) at `HOST_API_ORIGIN`, or, for production, the origin its build reads
+ * (`VITE_API_ORIGIN`, `apps/site/.env.production`, an environment variable outranking it, as for
+ * the build): `/health` answers, CORS lets the site's origin alone in with credentials, a call
+ * without a session answers 401, a state-changing call without `X-CSRF` is refused, every answer
+ * carries the API's security headers, and the site's pages may reach it (`connect-src`). Skipped
+ * where no API is named: a preview has none (ADR 0019).
  */
 
 const ORIGIN = (process.env.HOST_ORIGIN || SITE_URL).replace(/\/$/, "");
 const PRODUCTION = ORIGIN === SITE_URL;
+const API = (
+  process.env.HOST_API_ORIGIN ||
+  (PRODUCTION
+    ? loadEnv("production", join(import.meta.dirname, ".."), "VITE_").VITE_API_ORIGIN
+    : "") ||
+  ""
+).replace(/\/$/, "");
 
 const config = JSON.parse(
   readFileSync(join(import.meta.dirname, "../public/staticwebapp.config.json"), "utf8"),
@@ -188,6 +203,67 @@ describe(`the host at ${ORIGIN}`, () => {
       const response = await get(file);
       expect(response.status, file).toBe(200);
       expect(response.headers.get("cache-control"), file).toBe(IMMUTABLE);
+    }
+  });
+});
+
+describe.runIf(API)(`the API at ${API}`, () => {
+  /** A preflight for a journal's write, from `origin`. */
+  const preflight = (origin: string) =>
+    fetch(`${API}/journal/prefs`, {
+      method: "OPTIONS",
+      headers: {
+        Origin: origin,
+        "Access-Control-Request-Method": "PUT",
+        "Access-Control-Request-Headers": "content-type,x-csrf,idempotency-key",
+      },
+    });
+
+  it("answers /health, whose answer touches no database", async () => {
+    const response = await fetch(`${API}/health`);
+    expect(response.status).toBe(200);
+  });
+
+  it("lets the site's origin in with credentials", async () => {
+    const response = await preflight(SITE_URL);
+    expect(response.status).toBe(204);
+    expect(response.headers.get("access-control-allow-origin")).toBe(SITE_URL);
+    expect(response.headers.get("access-control-allow-credentials")).toBe("true");
+    expect(response.headers.get("access-control-allow-headers")?.toLowerCase()).toContain("x-csrf");
+  });
+
+  it("lets no other origin in", async () => {
+    const response = await preflight("https://example.com");
+    expect(response.headers.get("access-control-allow-origin")).toBeNull();
+  });
+
+  it("answers a call without a session with 401, never a redirect", async () => {
+    const response = await fetch(`${API}/journal`, { redirect: "manual" });
+    expect(response.status).toBe(401);
+    expect(response.headers.get("location")).toBeNull();
+  });
+
+  it("refuses a state-changing call without X-CSRF", async () => {
+    const response = await fetch(`${API}/auth/sign-out`, { method: "POST", redirect: "manual" });
+    expect(response.status).toBe(400);
+  });
+
+  it.each(["/health", "/journal"])("sends the API's security headers with %s", async (path) => {
+    const headers = (await fetch(API + path, { redirect: "manual" })).headers;
+    expect(headers.get("strict-transport-security")).toMatch(/max-age=\d+/);
+    expect(headers.get("x-content-type-options")).toBe("nosniff");
+    expect(headers.get("content-security-policy")).toBe(
+      "default-src 'none'; frame-ancestors 'none'",
+    );
+    expect(headers.get("referrer-policy")).toBe("no-referrer");
+    expect(headers.get("server")).toBeNull();
+  });
+
+  it("is named by the site's pages, which may reach it", async () => {
+    for (const lang of LANGS) {
+      const html = await (await get(`/${lang}`)).text();
+      const policy = /<meta http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(html)?.[1];
+      expect(policy?.split("; ").find((d) => d.startsWith("connect-src "))).toContain(API);
     }
   });
 });

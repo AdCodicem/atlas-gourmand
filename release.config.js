@@ -20,11 +20,9 @@ export default {
       {
         preset: "conventionalcommits",
         // What production doesn't contain releases nothing, whatever its type: Storybook isn't
-        // deployed, and the API isn't until M06. A rule that matches wins over the default rules.
-        releaseRules: [
-          { scope: "storybook", release: false },
-          { scope: "api", release: false },
-        ],
+        // deployed. The API is, with the site (ADR 0020). A rule that matches wins over the
+        // default rules.
+        releaseRules: [{ scope: "storybook", release: false }],
       },
     ],
     [

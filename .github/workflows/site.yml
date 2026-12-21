@@ -50,7 +50,8 @@ jobs:
       # Whether the site asks to be indexed is the code's call, carried by the tag
       # (apps/site/.env.production, #75): production's build leaves it alone, so
       # a rollback to a 0.x tag hides the site again. A preview is never indexed,
-      # whatever its commit says: an environment variable outranks the file.
+      # whatever its commit says: an environment variable outranks the file. Nor
+      # has it an API (ADR 0019): its origin is forced empty the same way.
       - name: Build
         env:
           VITE_SITE_URL: ${{ vars.SITE_URL }}
@@ -58,6 +59,7 @@ jobs:
         run: |
           if [ "$TARGET" != production ]; then
             export VITE_INDEXABLE=false
+            export VITE_API_ORIGIN=
           fi
           pnpm run build
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -190,7 +192,8 @@ jobs:
       - name: Test the host
         env:
           # Empty for production: the test then reads the site's own origin,
-          # the one the build wrote.
+          # the one the build wrote, and checks the API the build names
+          # (VITE_API_ORIGIN); a preview names none.
           HOST_ORIGIN: ${{ needs.deploy.outputs.url }}
           HOST_BUILD: ${{ runner.temp }}/site
           VITE_SITE_URL: ${{ vars.SITE_URL }}

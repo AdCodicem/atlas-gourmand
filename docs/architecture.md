@@ -28,7 +28,7 @@ Where it runs in production, and how it gets there: `infrastructure.md`.
 | `src/AtlasGourmand.Domain`                 | Entities and value objects (`Stamp`, `UserId`, `RecipeId`), the journal's rules (a stamp keeps its earliest date)                   | nothing but `AdCodicem.ValueObjects` |
 | `src/AtlasGourmand.Infrastructure`         | `AtlasDbContext` (SQL Server provider, `UseAzureSql`), entity configurations, migrations, the audit interceptor, `AddPersistence()` | Domain                               |
 | `src/AtlasGourmand.Api`                    | The HTTP API: one folder per use case under `Features/`, the composition root in `Program.cs`                                       | Infrastructure, ServiceDefaults      |
-| `src/AtlasGourmand.MigrationService`       | Applies the migrations once, then exits                                                                                             | Infrastructure, ServiceDefaults      |
+| `src/AtlasGourmand.MigrationService`       | Applies the migrations once, gives the API its database user, then exits                                                            | Infrastructure, ServiceDefaults      |
 | `src/AtlasGourmand.ServiceDefaults`        | Serilog exporting over OTLP, OpenTelemetry, health checks, service discovery, resilience                                            | ASP.NET Core                         |
 | `src/AtlasGourmand.AppHost`                | Aspire 17, local development only: SQL Server 2025, the migrations, the API                                                         | nothing (services added by path)     |
 | `tests/AtlasGourmand.Domain.UnitTests`     | The domain's rules, the value objects' contracts                                                                                    | Domain                               |
@@ -92,7 +92,14 @@ Enforced by `tests/AtlasGourmand.ArchitectureTests`:
 - **Queries never track** (`AsNoTracking()`, projections to the response); commands load the
   entity tracked, call its methods, save once.
 - **Migrations run once**, from `AtlasGourmand.MigrationService` (locally, the AppHost starts the
-  API after it completes); the API never calls `Database.Migrate()`.
+  API after it completes; in production, a Container Apps job each release starts before the API's
+  revision, ADR 0020); the API never calls `Database.Migrate()`. In Azure SQL the job's identity
+  is the administrator, and it gives the API's identity its database user (`Database:ApiUser`, by
+  client id, reading and writing alone); a failed migration exits 1, so the deployment stops. A
+  migration is additive for one release: what it removes or renames goes in the next.
+- **`/health` touches no dependency**, in every environment: the platform's probes call it, and a
+  paused database must neither fail them nor be woken by them; `/health/ready`, in development,
+  runs every check.
 - **Errors are problem details** (RFC 9457); a rejected value object answers 400 with its rule.
 - **Logs through `ILogger` with `[LoggerMessage]`**, never interpolated, never a token or a secret.
 - **The session** (ADR 0019): Identity's application cookie `__Host-atlas` (HttpOnly, Secure,
@@ -139,5 +146,4 @@ through the managed identity `AZURE_CLIENT_ID` names.
 
 ## Not done yet
 
-- The production container images and their deployment (Azure, Bicep): M06 slice 4; the
-  `/security:harden` pass: slice 8.
+- The `/security:harden` pass: M06 slice 8.

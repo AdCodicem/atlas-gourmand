@@ -30,6 +30,15 @@ public sealed class HttpContractTests(ApiFactory api) : IClassFixture<ApiFactory
     }
 
     [Fact]
+    public async Task Health_should_answer_anonymously_with_its_status_alone()
+    {
+        var response = await api.NewClient().GetAsync("/health", Ct);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await response.Content.ReadAsStringAsync(Ct)).Should().Be("Healthy");
+    }
+
+    [Fact]
     public async Task A_state_changing_call_should_need_the_csrf_header()
     {
         var client = api.CreateClient(new() { BaseAddress = new Uri("https://localhost") });

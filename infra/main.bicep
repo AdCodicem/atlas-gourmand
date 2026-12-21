@@ -1,5 +1,6 @@
 // Atlas Gourmand's own Azure resources, in rg-atlas-gourmand: the static web app
-// that serves the prerendered site, and the DNS zone of its domain. The resource
+// that serves the prerendered site, the DNS zone of its domain, and the API's
+// resources (api.bicep, ADR 0020) once the platform's identities exist. The resource
 // group, the deploy and plan identities, the budget and the shared Log Analytics
 // workspace come from the platform repository (AdCodicem/infra). Deployed as a
 // deployment stack by .github/workflows/deploy.yml; values in main.bicepparam.
@@ -26,14 +27,55 @@ param bindCustomDomain bool
 @description('Mail records to keep from the previous DNS host.')
 param mxRecords mxType[]
 
-@description('TXT records to keep from the previous DNS host (SPF, DMARC, verifications).')
+@description('TXT records to keep from the previous DNS host (verifications); the apex\'s SPF and _dmarc are written below.')
 param txtRecords txtType[]
+
+@description('What the apex\'s SPF includes besides Brevo\'s (the mail host kept from OVH).')
+param spfIncludes string[]
+
+@description('Brevo\'s domain verification code (its brevo-code TXT record, from the maintainer\'s Brevo step); empty until the domain is authenticated there. Its DKIM records go into cnameRecords.')
+param brevoCode string
+
+@description('The _dmarc policy, written once Brevo sends for the domain.')
+param dmarcPolicy string
 
 @description('Other CNAME records to keep from the previous DNS host (DKIM).')
 param cnameRecords cnameType[]
 
+@description('Region of the API, its database and its vault (in the EU).')
+param apiLocation string
+
+@description('Resource id of the API\'s user-assigned identity, from the platform repository; empty deploys none of the API\'s resources.')
+param apiIdentityId string
+
+@description('Resource id of the migrations\' user-assigned identity, from the platform repository.')
+param migrationsIdentityId string
+
+@description('Resource id of the platform\'s Log Analytics workspace.')
+param logAnalyticsWorkspaceId string
+
+@description('Resource id of the platform\'s action group the free offer\'s alert notifies.')
+param actionGroupId string
+
+@description('The API\'s image by digest: the one deployed (deploy.yml reads it), or the release\'s on a first deployment.')
+param apiImage string
+
+@description('The migrations\' image by digest, as for apiImage.')
+param migrationsImage string
+
+@description('Google\'s OAuth client id (repository variable GOOGLE_CLIENT_ID).')
+param googleClientId string
+
+@description('Create the API\'s container app. Leave false until the vault holds its secrets (infra/README.md).')
+param apiSecretsSet bool
+
+@description('Name of api.<domain>\'s managed certificate once bound by hand (infra/README.md); empty declares no binding.')
+param apiCertificateName string
+
 @description('Tags applied to every resource.')
 param tags object
+
+var deployApi = !empty(apiIdentityId)
 
 // The API is served on its own host (api.<domain>), not as a linked backend: the
 // Free plan is enough until the site outgrows its quotas.
@@ -48,6 +90,75 @@ module site 'br/public:avm/res/web/static-site:0.9.6' = {
     tags: tags
   }
 }
+
+// The API's resources wait for the platform's identities (AdCodicem/infra): without them the
+// stack keeps the site alone.
+module api 'api.bicep' = if (deployApi) {
+  params: {
+    location: apiLocation
+    domain: domain
+    apiIdentityId: apiIdentityId
+    migrationsIdentityId: migrationsIdentityId
+    logAnalyticsWorkspaceId: logAnalyticsWorkspaceId
+    actionGroupId: actionGroupId
+    apiImage: apiImage
+    migrationsImage: migrationsImage
+    googleClientId: googleClientId
+    apiSecretsSet: apiSecretsSet
+    apiCertificateName: apiCertificateName
+    siteOrigin: 'https://www.${domain}'
+    tags: tags
+  }
+}
+
+// api.<domain> points at the container app; asuid.api proves the domain is ours, which binding it
+// needs. Both exist before the binding by hand (infra/README.md).
+var apiCnames = deployApi && apiSecretsSet
+  ? [
+      {
+        name: 'api'
+        ttl: 3600
+        cnameRecord: {
+          cname: api!.outputs.appFqdn
+        }
+      }
+    ]
+  : []
+var apiTxts = deployApi
+  ? [
+      {
+        name: 'asuid.api'
+        ttl: 3600
+        txtRecords: [{ value: [api!.outputs.verificationId] }]
+      }
+    ]
+  : []
+
+// The apex's SPF names every host that sends for the domain: the mail host, then Brevo once it
+// does (ADR 0021), which also asks for its verification and a DMARC policy.
+var brevo = !empty(brevoCode)
+var spf = join(
+  concat(['v=spf1'], map(concat(spfIncludes, brevo ? ['spf.brevo.com'] : []), host => 'include:${host}'), ['-all']),
+  ' '
+)
+var mailTxts = concat(
+  [
+    {
+      name: '@'
+      ttl: 3600
+      txtRecords: concat([{ value: [spf] }], brevo ? [{ value: ['brevo-code:${brevoCode}'] }] : [])
+    }
+  ],
+  brevo
+    ? [
+        {
+          name: '_dmarc'
+          ttl: 3600
+          txtRecords: [{ value: [dmarcPolicy] }]
+        }
+      ]
+    : []
+)
 
 module zone 'br/public:avm/res/network/dns-zone:0.6.2' = {
   params: {
@@ -71,10 +182,11 @@ module zone 'br/public:avm/res/network/dns-zone:0.6.2' = {
           }
         }
       ],
+      apiCnames,
       cnameRecords
     )
     mx: mxRecords
-    txt: txtRecords
+    txt: concat(mailTxts, apiTxts, txtRecords)
   }
 }
 
@@ -132,3 +244,12 @@ output defaultHostname string = site.outputs.defaultHostname
 
 @description('Name servers to set at the registrar.')
 output nameServers array = zone.outputs.nameServers
+
+@description('Resource id of the API\'s vault, the scope of the platform\'s role assignments for the API; empty before the API\'s resources exist.')
+output apiVaultId string = deployApi ? api!.outputs.vaultId : ''
+
+@description('Name of the API\'s container app (repository variable AZURE_API_APP).')
+output apiAppName string = deployApi ? api!.outputs.appName : ''
+
+@description('Name of the migrations\' job (repository variable AZURE_MIGRATIONS_JOB).')
+output migrationsJobName string = deployApi ? api!.outputs.jobName : ''

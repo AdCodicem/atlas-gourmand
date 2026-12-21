@@ -22,16 +22,34 @@ param mxRecords = [
     ]
   }
 ]
-param txtRecords = [
-  {
-    name: '@'
-    ttl: 3600
-    txtRecords: [
-      { value: ['v=spf1 include:mx.ovh.com -all'] }
-    ]
-  }
-]
+// The apex's SPF is written by main.bicep from these hosts, plus Brevo's once brevoCode is set.
+param spfIncludes = ['mx.ovh.com']
+param txtRecords = []
+// Brevo's DKIM records join here with its verification code, from the maintainer's Brevo step
+// (#168); until then the domain sends nothing through Brevo.
 param cnameRecords = []
+param brevoCode = ''
+// Reports aren't collected: the policy alone asks receivers to set apart what fails both SPF and
+// DKIM for the domain (OVH's mail passes SPF, Brevo's DKIM).
+param dmarcPolicy = 'v=DMARC1; p=quarantine; adkim=r; aspf=r'
+
+// The API (ADR 0020). France Central, in the EU, offers Container Apps and the free database.
+param apiLocation = 'francecentral'
+// The platform's outputs (AdCodicem/infra), repository variables until its pull request is applied
+// and they are written here: without the API's identity, the stack deploys none of the API.
+param apiIdentityId = readEnvironmentVariable('AZURE_API_IDENTITY_ID', '')
+param migrationsIdentityId = readEnvironmentVariable('AZURE_MIGRATIONS_IDENTITY_ID', '')
+param logAnalyticsWorkspaceId = readEnvironmentVariable('AZURE_LOG_ANALYTICS_WORKSPACE_ID', '')
+param actionGroupId = readEnvironmentVariable('AZURE_ACTION_GROUP_ID', '')
+param googleClientId = readEnvironmentVariable('GOOGLE_CLIENT_ID', '')
+// What runs is deploy.yml's: it hands the images deployed, or the release's on a first deployment,
+// and moves them itself after the migrations (an infrastructure update never changes them).
+param apiImage = readEnvironmentVariable('API_IMAGE', '')
+param migrationsImage = readEnvironmentVariable('MIGRATIONS_IMAGE', '')
+// true once the maintainer has set the vault's two secrets (infra/README.md).
+param apiSecretsSet = false
+// The managed certificate's name once api.atlas-gourmand.fr is bound by hand (infra/README.md).
+param apiCertificateName = ''
 
 param tags = {
   site: 'atlas-gourmand'
