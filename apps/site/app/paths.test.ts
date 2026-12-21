@@ -21,7 +21,7 @@ const SLUGS: SlugTable = {
 };
 
 describe("paths", () => {
-  it("prerenders every page in both languages — the search and the journal's included —, the encyclopedia's tabs and sheets, the labels' public pages, the published recipes, their cooking modes, and the 404 page", () => {
+  it("prerenders every page in both languages — the search, the journal's and the account's included —, the encyclopedia's tabs and sheets, the labels' public pages, the published recipes, their cooking modes, and the 404 page", () => {
     expect(prerenderPaths(SLUGS)).toEqual([
       "/fr",
       "/en",
@@ -43,6 +43,18 @@ describe("paths", () => {
       "/en/journal/preferences",
       "/fr/carnet/etiquettes",
       "/en/journal/labels",
+      "/fr/carnet/compte",
+      "/en/journal/account",
+      "/fr/connexion",
+      "/en/sign-in",
+      "/fr/inscription",
+      "/en/sign-up",
+      "/fr/connexion/mot-de-passe",
+      "/en/sign-in/password",
+      "/fr/connexion/nouveau-mot-de-passe",
+      "/en/sign-in/new-password",
+      "/fr/connexion/confirmation",
+      "/en/sign-in/confirm",
       "/fr/encyclopedie/ingredients",
       "/en/encyclopedia/ingredients",
       "/fr/encyclopedie/ustensiles",

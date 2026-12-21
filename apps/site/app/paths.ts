@@ -41,6 +41,14 @@ export const PAGES = [
   { route: { screen: "profile" }, file: "routes/journal.tsx" },
   { route: { screen: "preferences" }, file: "routes/preferences.tsx" },
   { route: { screen: "labels" }, file: "routes/labels.tsx" },
+  { route: { screen: "account" }, file: "routes/account.tsx" },
+  // The account's pages, over the API (ADR 0019) — each says so where the build has none: never
+  // indexed.
+  { route: { screen: "signin" }, file: "routes/signin.tsx" },
+  { route: { screen: "signup" }, file: "routes/signup.tsx" },
+  { route: { screen: "forgot" }, file: "routes/forgot.tsx" },
+  { route: { screen: "reset" }, file: "routes/reset.tsx" },
+  { route: { screen: "confirm" }, file: "routes/confirm.tsx" },
 ] as const satisfies readonly Page[];
 
 /** The encyclopedia's tabs, in their order: each a page, the encyclopedia itself none. */

@@ -65,11 +65,7 @@ export default function SheetRoute({ loaderData }: Route.ComponentProps) {
   const ovenWords = useOvenWords(prefs?.oven);
   // Opened — never a preview: it counts once in the journal, dated.
   useEffect(() => {
-    recordHistory((h) =>
-      h.sheets.some((x) => x.tab === tab && x.id === id)
-        ? h
-        : { ...h, sheets: [...h.sheets, { tab, id, date: isoDate() }] },
-    );
+    recordHistory({ sheets: [{ tab, id, date: isoDate() }] });
   }, [tab, id]);
   return (
     <EncyclopediaSheet

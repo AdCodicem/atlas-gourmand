@@ -26,6 +26,12 @@ const fresh = async () => {
   return import("./journal");
 };
 
+/** The device's store afresh. */
+const freshDevice = async () => {
+  vi.resetModules();
+  return import("./device");
+};
+
 describe("the device's journal", () => {
   it("reads what it can of a journal kept by hand or by an earlier version", () => {
     expect(reviveJournal(null)).toEqual(EMPTY_JOURNAL);
@@ -82,7 +88,7 @@ describe("the device's journal", () => {
         }),
       });
       vi.stubGlobal("localStorage", device);
-      const { updateJournal } = await fresh();
+      const { updateDevice: updateJournal } = await freshDevice();
       updateJournal((j) => stampJournal(j, "pho-bo"));
       updateJournal((j) => ({ ...j, choices: { ...j.choices, "pho-bo": CHOICE } }));
       const written = JSON.parse(device.items.get(JOURNAL_KEY) ?? "");
@@ -100,7 +106,7 @@ describe("the device's journal", () => {
     it("stamps a recipe once, however many times it is struck", async () => {
       const device = storage();
       vi.stubGlobal("localStorage", device);
-      const { updateJournal } = await fresh();
+      const { updateDevice: updateJournal } = await freshDevice();
       updateJournal((j) => stampJournal(j, "pho-bo"));
       const once = device.items.get(JOURNAL_KEY);
       updateJournal((j) => stampJournal(j, "pho-bo", { date: "2026-12-15" }));
@@ -117,16 +123,16 @@ describe("the device's journal", () => {
       expect(read().favorites).toEqual(["som-tam", "pho-bo"]);
       toggleFavorite("pho-bo");
       expect(read().favorites).toEqual(["som-tam"]);
-      recordHistory((h) => ({ ...h, mapRegion: "2026-12-14" }));
+      recordHistory({ mapRegion: "2026-12-14" });
       const once = device.items.get(JOURNAL_KEY);
       expect(read().history.mapRegion).toBe("2026-12-14");
-      recordHistory((h) => h);
+      recordHistory({ mapRegion: "2026-12-15" });
       expect(device.items.get(JOURNAL_KEY)).toBe(once);
     });
 
     it("holds the journal for the page when the device refuses to keep it", async () => {
       vi.stubGlobal("localStorage", storage({}, true));
-      const { updateJournal } = await fresh();
+      const { updateDevice: updateJournal } = await freshDevice();
       expect(() => updateJournal((j) => stampJournal(j, "pho-bo"))).not.toThrow();
     });
   });

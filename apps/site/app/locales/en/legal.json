@@ -13,7 +13,7 @@
   },
   "device": {
     "title": "What the site keeps",
-    "text": "The site asks you for no personal data, doesn’t measure its audience, sets no cookie and calls no third-party service: even its fonts are served with it.",
+    "text": "Without an account, the site asks you for no personal data; it doesn’t measure its audience, sets no cookie — but, once you’re signed in, the one that keeps you signed in — and calls no third-party service: even its fonts are served with it.",
     "kept": "What it keeps on your device, and what an account keeps, is told on the <0>Privacy</0> page."
   }
 }

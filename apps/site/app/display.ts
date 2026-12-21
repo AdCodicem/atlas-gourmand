@@ -42,8 +42,11 @@ const getSnapshot = () => (shown ??= readDisplayPrefs());
 // settings once hydrated — `<html>` already wears them.
 const getServerSnapshot = () => DEFAULT_DISPLAY;
 
-/** Shows the settings and keeps them on the device; private browsing just doesn't keep them. */
-function setDisplay(prefs: DisplayPrefs): void {
+/**
+ * Shows the settings and keeps them on the device; private browsing just doesn't keep them. The
+ * account's display, once signed in, is put on the page through here too.
+ */
+export function showDisplay(prefs: DisplayPrefs): void {
   shown = prefs;
   applyDisplayPrefs(prefs);
   try {
@@ -52,6 +55,19 @@ function setDisplay(prefs: DisplayPrefs): void {
     // Storage refused: the setting holds for this page only.
   }
   for (const listener of listeners) listener();
+}
+
+/** Where a reader's own change goes besides the device: the account, signed in (`session.ts`). */
+let kept: ((prefs: DisplayPrefs) => void) | undefined;
+
+export function keepDisplayWith(keep: (prefs: DisplayPrefs) => void) {
+  kept = keep;
+}
+
+/** The reader changed the display: shown, kept on the device, and on the account when signed in. */
+function setDisplay(prefs: DisplayPrefs): void {
+  showDisplay(prefs);
+  kept?.(prefs);
 }
 
 /** The display's settings and their setter, shared by every frame the page draws. */

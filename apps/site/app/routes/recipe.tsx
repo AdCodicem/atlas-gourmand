@@ -1,18 +1,12 @@
 import { useCallback, useMemo } from "react";
 import { data } from "react-router";
-import {
-  dietsOf,
-  stampJournal,
-  useAllergyWarning,
-  useHrefOf,
-  useOvenWords,
-} from "@atlas-gourmand/site";
+import { dietsOf, isoDate, useAllergyWarning, useHrefOf, useOvenWords } from "@atlas-gourmand/site";
 import { DietNotes, openingChoice, Recipe } from "@atlas-gourmand/site/recipe";
 import type { Route } from "./+types/recipe";
 import { recipePage } from "../content.server";
 import { head } from "../head";
 import { scriptLinks } from "../scripts";
-import { toggleFavorite, useDeviceJournal, useReaderPrefs } from "../journal";
+import { toggleFavorite, useJournal, useReaderPrefs } from "../journal";
 import { rootData, titled, type PageHandle } from "../page";
 import { useServings } from "../servings";
 import { langOfRequest, recipeWords } from "../words.server";
@@ -68,7 +62,7 @@ export const meta: Route.MetaFunction = ({ matches, loaderData }) => {
 export default function RecipeRoute({ loaderData }: Route.ComponentProps) {
   const { id, data: recipe, between, outlines, borders } = loaderData;
   const hrefOf = useHrefOf();
-  const [journal, update] = useDeviceJournal();
+  const [journal, write] = useJournal();
   const prefs = useReaderPrefs();
   const [servings, setServings] = useServings(id, prefs?.servings ?? recipe.page.baseServings);
   const diets = useMemo(() => (prefs ? dietsOf(prefs) : []), [prefs]);
@@ -83,9 +77,8 @@ export default function RecipeRoute({ loaderData }: Route.ComponentProps) {
     [kept, diets, recipe],
   );
   const onChoice = useCallback(
-    (next: NonNullable<typeof kept>) =>
-      update((j) => ({ ...j, choices: { ...j.choices, [id]: next } })),
-    [id, update],
+    (next: NonNullable<typeof kept>) => write({ kind: "choice", recipe: id, choice: next }),
+    [id, write],
   );
   const ovenWords = useOvenWords(prefs?.oven);
   const breaksOf = useCallback((ref: string) => recipe.breaks[ref] ?? [], [recipe]);
@@ -101,7 +94,7 @@ export default function RecipeRoute({ loaderData }: Route.ComponentProps) {
       // The waypoint leads to the map, which opens on the world.
       mapHref={hrefOf({ screen: "map" }, recipe.lang)}
       stamped={journal.cooked.find((c) => c.id === id)}
-      onStamp={() => update((j) => stampJournal(j, id))}
+      onStamp={() => write({ kind: "stamp", recipe: id, date: isoDate() })}
       choice={choice}
       onChoice={onChoice}
       servings={servings}

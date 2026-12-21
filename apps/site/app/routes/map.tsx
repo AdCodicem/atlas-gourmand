@@ -43,7 +43,7 @@ export const meta: Route.MetaFunction = ({ matches, loaderData }) => {
 };
 
 /** Going down to a region counts once in the journal, dated: « Cartographe ». */
-const onRegion = () => recordHistory((h) => (h.mapRegion ? h : { ...h, mapRegion: isoDate() }));
+const onRegion = () => recordHistory({ mapRegion: isoDate() });
 
 export default function MapRoute({ loaderData }: Route.ComponentProps) {
   return <MapScreen data={loaderData.data} onRegion={onRegion} />;

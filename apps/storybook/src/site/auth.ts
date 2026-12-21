@@ -55,6 +55,8 @@ export interface StoredAccount {
 
 export interface Session {
   accountId: string;
+  /** When it opened (ISO date-time): an account without a password re-authenticates past ten minutes */
+  opened?: string;
   /** When it ends (ISO date-time): past it, the reader signs in again and comes back where they were */
   expires: string;
 }
@@ -90,6 +92,8 @@ export interface AuthStore {
 const SESSION_DAYS = 30;
 /** A confirmation link serves once, for 24 hours; a reset link, for an hour. */
 const LINK_MINUTES = { confirm: 24 * 60, email: 24 * 60, reset: 60 } as const;
+/** How long a session without a password may change the address or delete the account. */
+const REAUTH_MINUTES = 10;
 /** Five failures in a row, and the account waits fifteen minutes. */
 const LOCKOUT = { failures: 5, minutes: 15 } as const;
 /** An account never confirmed goes after seven days. */
@@ -217,7 +221,10 @@ export class FakeAuth implements AccountService {
   }
   private open(account: StoredAccount): Opened {
     const expires = new Date(this.now().getTime() + SESSION_DAYS * 864e5).toISOString();
-    this.set({ ...this.state, session: { accountId: account.id, expires } });
+    this.set({
+      ...this.state,
+      session: { accountId: account.id, expires, opened: this.now().toISOString() },
+    });
     return { ok: true, account: accountView(account) };
   }
   private mail(kind: MailedLink["kind"], accountId: string): string {
@@ -435,11 +442,40 @@ export class FakeAuth implements AccountService {
     }));
   }
 
-  changeEmail(email: string): Promise<Changed> {
+  /**
+   * What a change of address or a deletion asks first, as the API does: the current password when
+   * there is one (a wrong one counts toward the lockout), a session opened less than ten minutes
+   * ago otherwise.
+   */
+  private reauthenticated(
+    account: StoredAccount,
+    current: string | undefined,
+  ): AuthFailure | undefined {
+    if (account.password) {
+      if (account.password === current) return undefined;
+      const failures = (account.failures ?? 0) + 1;
+      const locked = failures >= LOCKOUT.failures;
+      this.save({
+        ...account,
+        failures: locked ? 0 : failures,
+        lockedUntil: locked
+          ? new Date(this.now().getTime() + LOCKOUT.minutes * 6e4).toISOString()
+          : undefined,
+      });
+      return failed("password-wrong");
+    }
+    const opened = this.state.session?.opened;
+    const fresh = !!opened && this.now().getTime() - Date.parse(opened) < REAUTH_MINUTES * 6e4;
+    return fresh ? undefined : failed("reauthenticate");
+  }
+
+  changeEmail(email: string, current: string | undefined): Promise<Changed> {
     const invalid = checkEmail(email);
     if (invalid) return Promise.resolve(failed(invalid));
     const account = this.signedIn();
     if (!account) return Promise.resolve(failed("unavailable"));
+    const refused = this.reauthenticated(account, current);
+    if (refused) return Promise.resolve(refused);
     // The link goes to the new address — whatever account the address may have: no « taken ».
     const next = { ...account, pendingEmail: email.trim() };
     this.save(next);
@@ -471,9 +507,11 @@ export class FakeAuth implements AccountService {
     );
   }
 
-  remove(): Promise<Done> {
+  remove(current: string | undefined): Promise<Done> {
     const account = this.signedIn();
     if (!account) return Promise.resolve(failed("unavailable"));
+    const refused = this.reauthenticated(account, current);
+    if (refused) return Promise.resolve(refused);
     this.set({
       ...this.state,
       accounts: this.state.accounts.filter((a) => a.id !== account.id),

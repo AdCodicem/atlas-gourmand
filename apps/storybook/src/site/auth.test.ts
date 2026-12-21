@@ -103,7 +103,7 @@ describe("the fake account service", () => {
   it("keeps the old address in force until the new one is confirmed", async () => {
     const a = auth();
     await a.signIn(DEMO_EMAIL, DEMO_PASSWORD);
-    const r = await a.changeEmail("lou@example.org");
+    const r = await a.changeEmail("lou@example.org", DEMO_PASSWORD);
     expect(r).toMatchObject({
       ok: true,
       account: { email: DEMO_EMAIL, pendingEmail: "lou@example.org" },
@@ -122,6 +122,38 @@ describe("the fake account service", () => {
     });
     expect(await a.changePassword(DEMO_PASSWORD, "une-phrase-assez-longue")).toMatchObject({
       ok: true,
+    });
+  });
+
+  it("asks the current password to change the address or delete the account, and counts a wrong one", async () => {
+    const a = auth();
+    await a.signIn(DEMO_EMAIL, DEMO_PASSWORD);
+    expect(await a.changeEmail("lou@example.org", "wrong")).toEqual({
+      ok: false,
+      error: "password-wrong",
+    });
+    for (let i = 0; i < 4; i++) await a.remove("wrong");
+    // Five wrong passwords in a row lock the account, as five failed sign-ins do.
+    expect(await a.signIn(DEMO_EMAIL, DEMO_PASSWORD)).toMatchObject({ error: "locked" });
+  });
+
+  it("asks an account without a password, its session too old, to sign in again", async () => {
+    const store = memoryAuthStore({ accounts: [] });
+    const at = (iso: string) =>
+      new FakeAuth(store, {
+        now: () => new Date(iso),
+        google: { email: "new@example.com", name: "New" },
+      });
+    const way = at("2026-11-22T10:00:00Z").google();
+    if ("run" in way) await way.run();
+    expect(
+      await at("2026-11-22T10:05:00Z").changeEmail("new@example.org", undefined),
+    ).toMatchObject({
+      ok: true,
+    });
+    expect(await at("2026-11-22T10:20:00Z").remove(undefined)).toEqual({
+      ok: false,
+      error: "reauthenticate",
     });
   });
 

@@ -3,7 +3,8 @@ import type { Route } from "./+types/journal";
 import { journalPage } from "../content.server";
 import { head } from "../head";
 import { scriptLinks } from "../scripts";
-import { useDeviceJournal, useFavoriteOf } from "../journal";
+import { useFavoriteOf, useJournal, useSession } from "../journal";
+import { accounts } from "../session";
 import { useLabelStates, useMarkLabelsSeen } from "../labels";
 import { rootData, titled, type PageHandle } from "../page";
 import { journalWords, langOfRequest } from "../words.server";
@@ -12,8 +13,9 @@ import { journalWords, langOfRequest } from "../words.server";
  * « Ton carnet » (`/fr/carnet`, `/en/journal`): `@atlas-gourmand/site`'s journal page, prerendered
  * as a shell — the page as an empty journal draws it — and filled once hydrated from the device's
  * journal: the stamps and how many times, the labels, the favorites, the recipes to make again.
- * Never indexed: it is the reader's. No account yet (M06 slice 7): no sign-in offered, no shopping
- * lists among the figures (M07). Opened, the labels earned are seen.
+ * Never indexed: it is the reader's. Signed in, the account's journal; signed out, the device's and
+ * the offer to sign in (none without an API). No shopping lists among the figures (M07). Opened,
+ * the labels earned are seen.
  */
 
 const route = { screen: "profile" } as const;
@@ -36,7 +38,8 @@ export const meta: Route.MetaFunction = ({ matches, loaderData }) => {
 };
 
 export default function JournalRoute({ loaderData }: Route.ComponentProps) {
-  const [journal] = useDeviceJournal();
+  const [journal] = useJournal();
+  const { account } = useSession();
   const { states } = useLabelStates();
   const favoriteOf = useFavoriteOf();
   useMarkLabelsSeen();
@@ -45,7 +48,8 @@ export default function JournalRoute({ loaderData }: Route.ComponentProps) {
       data={loaderData.data}
       journal={journal}
       states={states}
-      signIn={false}
+      account={account}
+      signIn={!!accounts}
       favoriteOf={favoriteOf}
     />
   );
