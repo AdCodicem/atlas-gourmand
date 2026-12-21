@@ -1,6 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
 using AwesomeAssertions;
+using Microsoft.AspNetCore.HttpsPolicy;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace AtlasGourmand.Api.IntegrationTests.Accounts;
 
@@ -27,6 +31,22 @@ public sealed class HttpContractTests(ApiFactory api) : IClassFixture<ApiFactory
         site.Headers.GetValues("Access-Control-Allow-Origin").Should().Equal(ApiFactory.SiteOrigin);
         site.Headers.GetValues("Access-Control-Allow-Credentials").Should().Equal("true");
         other.Headers.Contains("Access-Control-Allow-Origin").Should().BeFalse();
+    }
+
+    [Fact]
+    public void Hsts_should_last_a_year_and_cover_the_subdomains()
+    {
+        // Tested by its options: UseHsts writes nothing for localhost, where the test host answers.
+        var hsts = api.Services.GetRequiredService<IOptions<HstsOptions>>().Value;
+
+        hsts.MaxAge.Should().Be(TimeSpan.FromDays(365));
+        hsts.IncludeSubDomains.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Passwords_should_be_hashed_at_owasps_iteration_count()
+    {
+        api.Services.GetRequiredService<IOptions<PasswordHasherOptions>>().Value.IterationCount.Should().Be(210_000);
     }
 
     [Fact]

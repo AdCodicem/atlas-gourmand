@@ -79,6 +79,10 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         return client;
     }
 
+    /// <summary>Deletes the account signed in on <paramref name="client"/>, giving <paramref name="current"/> as its password.</summary>
+    public static Task<HttpResponseMessage> DeleteAccountAsync(HttpClient client, string? current, CancellationToken cancellationToken = default) =>
+        client.SendAsync(new HttpRequestMessage(HttpMethod.Delete, "/account") { Content = JsonContent.Create(new { current }) }, cancellationToken);
+
     /// <summary>Settings a derived factory changes (the rate limits' test).</summary>
     protected virtual void Configure(IWebHostBuilder builder)
     {

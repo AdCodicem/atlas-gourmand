@@ -1,6 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
+    <!-- The image's environment (ADR 0020): no diagnostic IPC nor debugger endpoint in production
+         (CIS Docker 5, ASVS V13.4). -->
+    <ContainerEnvironmentVariable Include="DOTNET_EnableDiagnostics" Value="0" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- The integration tests drive what no HTTP call reaches: Google's account resolution, the sweep. -->
     <InternalsVisibleTo Include="AtlasGourmand.Api.IntegrationTests" />
   </ItemGroup>
