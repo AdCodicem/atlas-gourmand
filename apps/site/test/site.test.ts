@@ -1402,6 +1402,30 @@ describe("accounts, against the local API (M06)", () => {
     await page.context().close();
   });
 
+  it("says why a sign-in with Google came back without a session, once, and takes it out of the address", async () => {
+    const { page, problems } = await open("/fr/connexion?error=google&return=%2Ffr%2Fcarnet");
+    const said = page.getByRole("main").getByText("Google n'a pas pu ouvrir ton carnet.");
+    await expect.poll(() => said.count()).toBe(1);
+    // The error leaves the address; where the sign-in goes back to stays.
+    expect(new URL(page.url()).search).toBe("?return=%2Ffr%2Fcarnet");
+    await page.reload({ waitUntil: "networkidle" });
+    await settled(page);
+    expect(await said.count()).toBe(0);
+    // In English, Google not offered here; a value the API never writes says nothing.
+    await page.goto(`${origin}/en/sign-in?error=google-unavailable`, { waitUntil: "networkidle" });
+    await expect
+      .poll(() =>
+        page.getByRole("main").getByText("Signing in with Google isn’t possible right now").count(),
+      )
+      .toBe(1);
+    expect(new URL(page.url()).search).toBe("");
+    await page.goto(`${origin}/en/sign-in?error=whatever`, { waitUntil: "networkidle" });
+    await settled(page);
+    expect(await page.getByRole("main").getByRole("alert").count()).toBe(0);
+    expect(problems).toEqual([]);
+    await page.context().close();
+  });
+
   it("writes to the account once signed in, and sends a session that ran out to sign in, then back", async () => {
     const email = `sam.${Date.now()}@example.test`;
     const { page, problems } = await open("/fr/inscription");
