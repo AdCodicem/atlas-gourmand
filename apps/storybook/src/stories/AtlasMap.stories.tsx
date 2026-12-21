@@ -68,7 +68,7 @@ const meta: Meta<typeof AtlasMap> = {
           "\n\n**Read-only** (`readOnly`, `ReadOnly`): a map to look at, not to drive — the home page's, on the world, " +
           "beside a link to the map's own page. Its pins are marks, not buttons (their labels read as the map's text), its " +
           "countries answer no click, and it carries no breadcrumb; `view` still frames it." +
-          "\n\n**Accessibility.** A pin's name begins with the label written on the map (« Việt Nam, 6 recettes »); « +5 » is a counter, not a label, and the name gives the count in words. The drawn pin is 18 × 24, and its hit area reaches 24 px with an `::after` without growing the drawing. Where pins crowd (a region's recipes), the host lists the same recipes beside the map, as the Map screen does. The focus ring goes on the drawing and its label, not on the button's box.",
+          "\n\n**Accessibility.** A pin's name begins with the label written on the map (« Việt Nam, 6 recettes »); « +5 » is a counter, not a label, and the name gives the count in words — on a read-only mark too, whose « +5 » is hidden and whose count is read in words. A recipe's pin, which picks its recipe rather than opening a rung, says whether it is picked (`aria-pressed`); a dish's label carries its place's `lang` where its name isn't the reader's (« Laab ngua », `lo-Latn`). The drawn pin is 18 × 24, and its hit area reaches 24 px with an `::after` without growing the drawing. Where pins crowd (a region's recipes), the host lists the same recipes beside the map, as the Map screen does. The focus ring goes on the drawing and its label, not on the button's box.",
       },
     },
   },
