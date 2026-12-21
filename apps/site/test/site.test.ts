@@ -80,6 +80,8 @@ interface Opened {
   /** What the page's content security policy refused, from the first byte on */
   violations: string[];
   status: number | undefined;
+  /** The maps' shared files this page asked for, from its first byte on (ADR 0017) */
+  files: string[];
 }
 
 /** How a refusal of the policy reaches the console: `securitypolicyviolation`, said by the page. */
@@ -140,14 +142,18 @@ async function open(
     if (m.text().startsWith(VIOLATION)) violations.push(m.text());
   });
   page.on("pageerror", (e) => problems.push(e.message));
+  const files: string[] = [];
   page.on("request", (r) => {
     if (!r.url().startsWith(origin) && !r.url().startsWith("data:")) away.push(r.url());
     const file = /\/assets\/((world-map|subdivisions)-[\w-]+\.json)$/.exec(r.url())?.[1];
-    if (file) mapFiles.push([new URL(page.url()).pathname, file]);
+    if (file) {
+      mapFiles.push([new URL(page.url()).pathname, file]);
+      files.push(file);
+    }
   });
   const response = await page.goto(origin + path, { waitUntil: "networkidle" });
   await settled(page);
-  return { page, problems, violations, status: response?.status() };
+  return { page, problems, violations, status: response?.status(), files };
 }
 
 /** Two frames later: hydration and its effects are done. */
@@ -1087,11 +1093,7 @@ describe("a page opened before a release", () => {
 
 describe("the map and explore (M05)", () => {
   it("draws its outlines once hydrated, zooms on a pin, picks a recipe's row, and its row leads there", async () => {
-    const { page, problems, violations } = await open("/fr/carte");
-    const asked: string[] = [];
-    page.on("request", (r) => {
-      if (r.url().includes("/assets/world-map-")) asked.push(r.url());
-    });
+    const { page, problems, violations, files } = await open("/fr/carte");
     // The page carried none (`pnpm test:build`): the countries come with the shared file.
     await expect.poll(() => page.locator("main svg path[transform]").count()).toBeGreaterThan(100);
     const heading = page.locator("main h2").first();
@@ -1109,9 +1111,50 @@ describe("the map and explore (M05)", () => {
     expect(href).toMatch(/^\/fr\/recettes\//);
     await picked.click();
     await page.waitForURL(origin + href);
-    expect(asked.length).toBeLessThanOrEqual(1);
+    // Each file came once, from the first load on: the outlines, and the subdivisions the map
+    // asks for once it is in a country, whichever.
+    expect(files.filter((f) => f.startsWith("world-map-"))).toHaveLength(1);
+    expect(files.filter((f) => f.startsWith("subdivisions-"))).toHaveLength(1);
     expect(problems).toEqual([]);
     expect(violations).toEqual([]);
+    await page.context().close();
+  });
+
+  it("walks a detailed country down to its department, its boundaries from the shared file", async () => {
+    const { page, problems, violations, files } = await open("/fr/carte");
+    const pin = (label: string) =>
+      page.locator("main button[data-side]", { hasText: label }).first();
+    await expect.poll(() => page.locator("main svg path[transform]").count()).toBeGreaterThan(100);
+    // The world, then Europe: France's pin goes down one rung each time.
+    const boundaries = page.locator("main svg g[clip-path] path");
+    for (let i = 0; i < 3 && (await boundaries.count()) === 0; i++) await pin("France").click();
+    // In the country, its regions' and departments' boundaries, from the subdivisions' file.
+    await expect.poll(() => boundaries.count()).toBeGreaterThan(0);
+    await pin("Hauts-de-France").click();
+    await pin("Nord").click();
+    // The department's pin is the flamiche's: it picks its row.
+    await pin("Flamiche").click();
+    const picked = page.locator("main ul a[data-on]");
+    await expect.poll(() => picked.getAttribute("href")).toBe("/fr/recettes/flamiche-au-maroilles");
+    expect(files.filter((f) => f.startsWith("world-map-"))).toHaveLength(1);
+    expect(files.filter((f) => f.startsWith("subdivisions-"))).toHaveLength(1);
+    expect(problems).toEqual([]);
+    expect(violations).toEqual([]);
+    await page.context().close();
+  });
+
+  it("draws the search's « Pays et région » map at once after the map, asking for nothing more", async () => {
+    const { page, problems, files } = await open("/fr/carte");
+    await expect.poll(() => page.locator("main svg path[transform]").count()).toBeGreaterThan(100);
+    // To the search by a client navigation: the header's field and its « Recherche avancée ».
+    await page.getByRole("button", { name: "Rechercher" }).click();
+    await page.locator('header [role="search"] input').focus();
+    await page.locator('header [role="search"] a[href="/fr/recherche"]').click();
+    await page.waitForURL(`${origin}/fr/recherche`);
+    // Its vignette draws the world from the registry the map filled.
+    await expect.poll(() => page.locator("main svg path[transform]").count()).toBeGreaterThan(100);
+    expect(files.filter((f) => f.startsWith("world-map-"))).toHaveLength(1);
+    expect(problems).toEqual([]);
     await page.context().close();
   });
 
