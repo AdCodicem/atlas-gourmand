@@ -1,0 +1,17 @@
+{
+  "signIn": {
+    "demo": "Maquette : le service est simulé.",
+    "demoFill": "Remplir avec le compte de démo"
+  },
+  "forgot": {
+    "demo": "Maquette : le lien n'est pas envoyé, il est ici.",
+    "demoOpen": "Suivre le lien reçu"
+  },
+  "signUp": {
+    "demo": "Maquette : le lien n'est pas envoyé, il est ici.",
+    "demoOpen": "Suivre le lien de confirmation"
+  },
+  "banners": {
+    "verifyDemo": "Confirmer l'adresse (maquette)"
+  }
+}

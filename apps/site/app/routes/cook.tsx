@@ -78,6 +78,8 @@ export default function CookRoute({ loaderData }: Route.ComponentProps) {
       servings={servings}
       stamped={journal.cooked.find((c) => c.id === id)}
       onStamp={() => update((j) => stampJournal(j, id))}
+      // Every step of a recipe already stamped done: cooked once more (#107).
+      onCookedAgain={() => update((j) => stampJournal(j, id, { again: true }))}
     />
   );
 }

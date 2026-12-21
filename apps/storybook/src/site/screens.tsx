@@ -12,7 +12,7 @@ import {
   type IngredientChoice,
 } from "@atlas-gourmand/ui";
 import { IconAlertTriangle, IconSearch } from "@tabler/icons-react";
-import { tagSign } from "@atlas-gourmand/site";
+import { ALLERGENS, AVOIDS, dietsOf, REGIMES, tagSign } from "@atlas-gourmand/site";
 import shared from "@atlas-gourmand/site/page.module.css";
 import { Home } from "@atlas-gourmand/site/home";
 import { Recipe } from "@atlas-gourmand/site/recipe";
@@ -46,7 +46,6 @@ import {
 import { Icon } from "../icons";
 import { useLocale } from "../i18n";
 import { useContent, useDishSketch } from "./content";
-import { ALLERGENS, AVOIDS, dietsOf, REGIMES } from "./journal";
 import { useFavoriteProps, useJournal } from "./journalContext";
 import { useAllergyWarning, useOvenWords } from "./peeks";
 import { useHref, type ScreenId } from "./routes";
@@ -216,10 +215,19 @@ export interface CookScreenProps {
   servings?: number;
   stamped?: CookedStamp;
   onStamp: () => void;
+  /** Every step of an already-stamped recipe done: it counts once more (#107) */
+  onCookedAgain: () => void;
 }
 
 /** The cooking mode, with what the reader chose on the recipe's page and the servings they set. */
-export function CookScreen({ id, choice: stored, servings, stamped, onStamp }: CookScreenProps) {
+export function CookScreen({
+  id,
+  choice: stored,
+  servings,
+  stamped,
+  onStamp,
+  onCookedAgain,
+}: CookScreenProps) {
   const locale = useLocale();
   const content = useContent();
   const { prefs } = useJournal();
@@ -232,6 +240,7 @@ export function CookScreen({ id, choice: stored, servings, stamped, onStamp }: C
       servings={servings ?? prefs.servings ?? data.page.baseServings}
       stamped={stamped}
       onStamp={onStamp}
+      onCookedAgain={onCookedAgain}
       ovenWords={ovenWords}
     />
   );

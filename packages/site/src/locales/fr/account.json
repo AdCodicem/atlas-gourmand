@@ -1,26 +1,6 @@
 {
   "providers": {
-    "google": "Google",
-    "apple": "Apple"
-  },
-  "menu": {
-    "label": "Ton carnet",
-    "button": "Ton carnet",
-    "buttonNamed": "Ton carnet, {{name}}",
-    "buttonNew_one": "Ton carnet, {{count}} nouvelle étiquette",
-    "buttonNew_other": "Ton carnet, {{count}} nouvelles étiquettes",
-    "buttonNamedNew_one": "Ton carnet, {{name}}, {{count}} nouvelle étiquette",
-    "buttonNamedNew_other": "Ton carnet, {{name}}, {{count}} nouvelles étiquettes",
-    "journal": "Ton carnet",
-    "prefs": "Tes préférences",
-    "account": "Ton compte",
-    "signOut": "Se déconnecter",
-    "new_one": "{{count}} nouvelle",
-    "new_other": "{{count}} nouvelles",
-    "pitch": "Ton carnet vit sur cet appareil. Garde-le sur tous tes appareils, et ne perds plus un tampon.",
-    "signIn": "Se connecter",
-    "signUp": "Créer ton carnet",
-    "close": "Fermer le menu du carnet"
+    "google": "Google"
   },
   "tabs": {
     "label": "Ton carnet",
@@ -42,15 +22,19 @@
   "errors": {
     "credentials": "Cette adresse et ce mot de passe ne vont pas ensemble. Vérifie-les, ou reçois un lien pour en choisir un autre.",
     "email-invalid": "Cette adresse ne ressemble pas à une adresse e-mail.",
-    "email-taken": "Un carnet existe déjà à cette adresse. <0>Te connecter ?</0>",
     "name-missing": "Écris ton prénom ou un pseudo.",
     "password-short": "Au moins {{min}} caractères.",
     "link-expired": "Ce lien a déjà servi ou n'est plus valable.",
-    "last-method": "Il te faut au moins un moyen d'ouvrir ton carnet : choisis d'abord un mot de passe."
+    "last-method": "Il te faut au moins un moyen d'ouvrir ton carnet : choisis d'abord un mot de passe.",
+    "locked_one": "Trop d'essais : ton carnet attend {{count}} minute avant le prochain.",
+    "locked_other": "Trop d'essais : ton carnet attend {{count}} minutes avant le prochain.",
+    "unconfirmed": "Ton adresse n'est pas encore confirmée : un nouveau lien vient d'y partir. Il sert une fois, pendant 24 heures.",
+    "password-common": "Ce mot de passe est l'un des plus courants : choisis-en un autre, une phrase par exemple.",
+    "password-wrong": "Ce n'est pas ton mot de passe actuel.",
+    "unavailable": "Le carnet ne répond pas. Réessaie dans un moment."
   },
   "or": "ou avec ton adresse",
   "continueWith": "Continuer avec {{provider}}",
-  "providerName": "Explorateur",
   "signIn": {
     "title": "Retrouve ton carnet",
     "lede": "Tes tampons, tes étiquettes et ta liste t'attendent.",
@@ -58,8 +42,6 @@
     "forgot": "Mot de passe oublié ?",
     "submit": "Se connecter",
     "noAccount": "Pas encore de carnet ? <0>Crée le tien</0>",
-    "demo": "Maquette : le service est simulé.",
-    "demoFill": "Remplir avec le compte de démo",
     "keepsTitle": "Ce que ton carnet garde",
     "keeps": {
       "stamps": "tes tampons, datés",
@@ -68,14 +50,21 @@
       "list": "ta liste et tes rayons, magasin par magasin",
       "diet": "ce que tu ne manges pas, et ce qui te rend malade"
     },
-    "keepsNote": "Sans compte, tout marche aussi — mais seulement sur cet appareil."
+    "keepsNote": "Sans compte, tout marche aussi — mais seulement sur cet appareil.",
+    "unavailable": "Se connecter n'est pas possible ici. Ton carnet marche quand même, sur cet appareil.",
+    "waking": "Le carnet se réveille…"
   },
   "signUp": {
     "title": "Crée ton carnet",
     "lede": "Ce que tu as déjà tamponné sur cet appareil y entre tout de suite.",
     "submit": "Créer ton carnet",
-    "terms": "En créant ton carnet, tu acceptes les conditions du site et sa politique de confidentialité.",
-    "haveAccount": "Déjà un carnet ? <0>Connecte-toi</0>"
+    "haveAccount": "Déjà un carnet ? <0>Connecte-toi</0>",
+    "privacy": "Ce que ton carnet garde, et où : <0>la confidentialité</0>.",
+    "privacyPlain": "Ce que ton carnet garde, et où, est dit sur la page de confidentialité.",
+    "sentTitle": "Regarde ta boîte",
+    "sent": "Un lien de confirmation t'attend à <0>{{email}}</0>. Il sert une fois, pendant 24 heures : ton carnet s'ouvre dès que tu l'as suivi.",
+    "resend": "Rien reçu ? Regarde les indésirables, ou renvoie le lien.",
+    "resendButton": "Renvoyer le lien"
   },
   "forgot": {
     "title": "Mot de passe oublié",
@@ -85,9 +74,7 @@
     "sentTitle": "Regarde ta boîte",
     "sent": "Si un carnet existe à <0>{{email}}</0>, le lien y est. Il sert une fois, pendant une heure.",
     "resend": "Rien reçu ? Regarde les indésirables, ou renvoie le lien.",
-    "resendButton": "Renvoyer le lien",
-    "demo": "Maquette : le lien n'est pas envoyé, il est ici.",
-    "demoOpen": "Suivre le lien reçu"
+    "resendButton": "Renvoyer le lien"
   },
   "reset": {
     "title": "Un nouveau mot de passe",
@@ -96,23 +83,6 @@
     "expiredTitle": "Lien expiré ou déjà servi",
     "expired": "Ce lien a déjà servi ou n'est plus valable. Demande-en un autre : il arrive en une minute.",
     "again": "Recevoir un nouveau lien"
-  },
-  "banners": {
-    "verify": "Confirme ton adresse : un lien est parti vers <0>{{email}}</0>. En attendant, ton carnet marche déjà.",
-    "verifyResend": "Renvoyer le lien",
-    "verifyDemo": "Confirmer l'adresse (maquette)",
-    "verifyChange": "Changer d'adresse",
-    "welcome": "Bienvenue, {{name}}.",
-    "merged": "Bienvenue, {{name}}. Ce que tu avais sur cet appareil a rejoint ton carnet : {{what}}. Tes préférences sont celles de ton compte.",
-    "stamps_one": "{{count}} tampon",
-    "stamps_other": "{{count}} tampons",
-    "labels_one": "{{count}} étiquette",
-    "labels_other": "{{count}} étiquettes",
-    "lines_one": "{{count}} ligne ajoutée à ta liste",
-    "lines_other": "{{count}} lignes ajoutées à ta liste",
-    "signedOut": "Session fermée. Ton carnet t'attend sur ton compte.",
-    "deleted": "Ton compte est supprimé.",
-    "close": "Fermer"
   },
   "page": {
     "title": "Ton compte",
@@ -145,7 +115,9 @@
       "unlinked": "Pas lié",
       "link": "Lier",
       "unlink": "Délier",
-      "note": "Il reste toujours au moins un moyen d'ouvrir ton carnet : un compte entré par Google seul choisit d'abord un mot de passe avant de délier Google."
+      "note": "Il reste toujours au moins un moyen d'ouvrir ton carnet : un compte entré par Google seul choisit d'abord un mot de passe avant de délier Google.",
+      "pendingEmail": "En attente : <0>{{email}}</0>. L'adresse actuelle reste valable jusqu'à sa confirmation.",
+      "currentPassword": "Mot de passe actuel"
     },
     "data": {
       "title": "Tes données",
@@ -178,5 +150,12 @@
       "confirm": "Supprimer définitivement",
       "close": "Fermer"
     }
+  },
+  "confirm": {
+    "working": "Confirmation de ton adresse…",
+    "expiredTitle": "Lien expiré ou déjà servi",
+    "expired": "Ce lien de confirmation a déjà servi ou n'est plus valable : il sert une fois, pendant 24 heures. Demande-en un autre.",
+    "submit": "Recevoir un nouveau lien",
+    "resent": "Si un carnet attend à <0>{{email}}</0>, un nouveau lien y est."
   }
 }

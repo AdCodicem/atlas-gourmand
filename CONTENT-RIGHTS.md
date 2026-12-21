@@ -17,7 +17,7 @@ to train a model without written permission.
 - **The research records** in `docs/recipes/`.
 - **The images made for Atlas Gourmand**: the dishes' and utensils' sketches,
   the encyclopedia's plates, the generated postcards and the luggage labels
-  (`packages/site/src/assets/`, `apps/storybook/src/assets/labels/`), the
+  (`packages/site/src/assets/`), the
   reference anchors of `.claude/skills/generate-images/anchors/`, and the icons
   of `apps/site/public/`.
 - **The name and the logo**: "Atlas Gourmand", `apps/site/brand/` and the brand

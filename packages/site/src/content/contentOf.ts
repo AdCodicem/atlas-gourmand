@@ -18,10 +18,13 @@ import { dressRecipePages, pseudoRecipePages, type RecipePageTexts } from "./rec
 import { dressSearch, type SearchWords, type SearchTexts } from "./searchTexts";
 import { dressTechniqueSheets, type TechniqueSheetTexts } from "./techniqueSheetTexts";
 import { dressUtensilSheets, type UtensilSheetTexts } from "./utensilSheetTexts";
+import { dressLabels, type Label, type LabelTexts } from "./labelTexts";
+import { labelStructures } from "./labels";
 import type { UtensilSheet } from "./encyclopedia/utensils";
 import type { TechniqueFamily, TechniqueSheet } from "./encyclopedia/techniques";
 import { encyclopedia as enEncyclopedia } from "./en/encyclopedia";
 import { ingredientSheets as enIngredientSheets } from "./en/ingredientSheets";
+import { labels as enLabels } from "./en/labels";
 import { pantry as enPantry } from "./en/pantry";
 import { places as enPlaces } from "./en/places";
 import { preparations as enPreparations } from "./en/preparations";
@@ -33,6 +36,7 @@ import { techniqueSheets as enTechniqueSheets } from "./en/techniqueSheets";
 import { utensilSheets as enUtensilSheets } from "./en/utensilSheets";
 import { encyclopedia as frEncyclopedia } from "./fr/encyclopedia";
 import { ingredientSheets as frIngredientSheets } from "./fr/ingredientSheets";
+import { labels as frLabels } from "./fr/labels";
 import { pantry as frPantry } from "./fr/pantry";
 import { places as frPlaces } from "./fr/places";
 import { preparations as frPreparations } from "./fr/preparations";
@@ -59,6 +63,7 @@ interface LanguageTexts extends DataTexts {
   encyclopedia: EncyclopediaTexts;
   utensilSheets: UtensilSheetTexts;
   techniqueSheets: TechniqueSheetTexts;
+  labels: LabelTexts;
 }
 
 export const TEXTS: Record<Lang, LanguageTexts> = {
@@ -74,6 +79,7 @@ export const TEXTS: Record<Lang, LanguageTexts> = {
     encyclopedia: frEncyclopedia,
     utensilSheets: frUtensilSheets,
     techniqueSheets: frTechniqueSheets,
+    labels: frLabels,
   },
   en: {
     recipes: enRecipes,
@@ -87,6 +93,7 @@ export const TEXTS: Record<Lang, LanguageTexts> = {
     encyclopedia: enEncyclopedia,
     utensilSheets: enUtensilSheets,
     techniqueSheets: enTechniqueSheets,
+    labels: enLabels,
   },
 };
 
@@ -107,6 +114,8 @@ export interface SiteContent extends DataContent, IngredientEncyclopedia {
   subdivisionNames: Record<string, string>;
   /** Every country the journal names, as it writes it — by ISO 3166-1 code */
   countryNames: Record<string, string>;
+  /** The luggage labels, in the catalog's order */
+  labels: Label[];
 }
 
 const cache = new Map<Locale, SiteContent>();
@@ -170,6 +179,7 @@ export function contentOf(locale: Locale): SiteContent {
         techniqueFamilyStructures,
         texts.techniqueSheets,
       ),
+      labels: dressLabels(labelStructures, texts.labels),
     };
     cache.set(locale, content);
   }

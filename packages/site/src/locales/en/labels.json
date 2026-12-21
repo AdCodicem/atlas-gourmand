@@ -1,0 +1,35 @@
+{
+  "page": {
+    "title": "Your labels",
+    "lede": "Pasted on your trunk at every stop — {{n}} of {{of}}, and a few you don’t know yet.",
+    "families": "Families",
+    "all": "All"
+  },
+  "families": {
+    "cook": "Cooking",
+    "gesture": "Techniques",
+    "explore": "Exploring",
+    "shop": "Shopping"
+  },
+  "placeholder": "label: {{name}}",
+  "secret": "Secret label",
+  "earnedOn": "pasted on {{date}}",
+  "progress": "{{n}} of {{of}}",
+  "via": {
+    "sheets_one": "{{count}} entry opened",
+    "sheets_other": "{{count}} entries opened",
+    "region": "the map down to a region"
+  },
+  "share": "Share",
+  "copyLink": "Copy the link",
+  "copied": "Link copied",
+  "saveImage": "Save the image",
+  "shareText": "A new label on my trunk: {{title}}",
+  "imageLine": "a new label on my trunk",
+  "leadsTo": "The recipes that lead there",
+  "public": {
+    "eyebrow": "A label from the journal · {{family}}",
+    "cta": "Start your journal"
+  },
+  "linkLabel": "The label’s link"
+}

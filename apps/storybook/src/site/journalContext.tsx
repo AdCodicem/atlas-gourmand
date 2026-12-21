@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import { DEFAULT_PREFS, type Prefs } from "./journal";
+import { DEFAULT_PREFS, type Prefs } from "@atlas-gourmand/site";
 
 /*
  * What the screens read of the reader's journal without having it handed down: their preferences

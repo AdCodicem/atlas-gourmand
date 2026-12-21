@@ -1,9 +1,10 @@
-import { labelOf } from "./labels";
+import type { LabelEntry } from "../slices/journal";
 
 /*
  * The image a label is shared as — 1080 × 1080, drawn on a canvas in the reader's language: a
  * ruled page of the journal, a handwritten line, the label (its striped placeholder until the
- * picture exists), its name, the journal's name. It is saved as a PNG, never uploaded anywhere.
+ * picture exists), its name, the journal's name — no reader's name, no date. It is saved as a PNG,
+ * never uploaded anywhere.
  */
 
 const SIZE = 1080;
@@ -28,12 +29,10 @@ const INK_TOKEN: Record<string, string> = {
 
 /** Draws the label's share image and hands it to the browser to save. */
 export async function saveLabelImage(
-  id: string,
+  label: Pick<LabelEntry, "shape" | "ink">,
   words: { title: string; line: string; tagline: string },
   slug: string,
 ) {
-  const label = labelOf(id);
-  if (!label) return;
   const canvas = document.createElement("canvas");
   canvas.width = SIZE;
   canvas.height = SIZE;

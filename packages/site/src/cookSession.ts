@@ -29,6 +29,11 @@ export interface CookSession {
   scale: number;
   /** The screen kept awake */
   wake: boolean;
+  /**
+   * This completion has counted in the journal — stamped, or cooked again: a step undone and done
+   * again doesn't count it twice; « Recommencer la recette » clears it
+   */
+  counted?: boolean;
 }
 
 /** Where the device keeps a recipe's session. */

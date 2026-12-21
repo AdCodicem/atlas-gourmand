@@ -1,6 +1,6 @@
 import type { BasketLine, StoreLayout } from "@atlas-gourmand/ui";
-import type { Account, AuthState } from "./auth";
-import { emptyJournal, type JournalData } from "./journal";
+import { emptyJournal, type JournalData } from "@atlas-gourmand/site";
+import type { AuthState, StoredAccount } from "./auth";
 
 /*
  * The mockup's demo account — seed data for the fake auth service (`auth.ts`), never a real person:
@@ -84,15 +84,18 @@ export function demoJournal(
   };
 }
 
-export function demoAccount(basket: BasketLine[], layouts: Record<string, StoreLayout>): Account {
+export function demoAccount(
+  basket: BasketLine[],
+  layouts: Record<string, StoreLayout>,
+): StoredAccount {
   return {
     id: "demo-lou",
     email: DEMO_EMAIL,
     password: DEMO_PASSWORD,
     name: "Lou",
     since: "2026-03-14",
-    providers: { google: DEMO_EMAIL },
-    verified: true,
+    google: DEMO_EMAIL,
+    confirmed: true,
     passwordChanged: "2026-10-02",
     journal: demoJournal(basket, layouts),
   };
@@ -103,5 +106,5 @@ export function demoAuthState(
   basket: BasketLine[],
   layouts: Record<string, StoreLayout>,
 ): AuthState {
-  return { accounts: [demoAccount(basket, layouts)] };
+  return { accounts: [demoAccount(basket, layouts)], links: [] };
 }

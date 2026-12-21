@@ -43,6 +43,7 @@ export type ScreenId =
   | "signin"
   | "forgot"
   | "reset"
+  | "confirm"
   | "signup"
   | "shopping"
   | "legal";
@@ -123,6 +124,7 @@ export const PATHS: Readonly<Record<Lang, PathWords>> = {
       signin: "connexion",
       forgot: "connexion/mot-de-passe",
       reset: "connexion/nouveau-mot-de-passe",
+      confirm: "connexion/confirmation",
       signup: "inscription",
       shopping: "courses",
       legal: "mentions-legales",
@@ -148,6 +150,7 @@ export const PATHS: Readonly<Record<Lang, PathWords>> = {
       signin: "sign-in",
       forgot: "sign-in/password",
       reset: "sign-in/new-password",
+      confirm: "sign-in/confirm",
       signup: "sign-up",
       shopping: "shopping",
       legal: "legal-notice",

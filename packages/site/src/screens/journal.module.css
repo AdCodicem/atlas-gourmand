@@ -1,0 +1,831 @@
+/* The journal's pages — « Ton carnet », « Tes préférences », « Tes étiquettes » and a label's
+   public page. Mobile-first, at the --bp-* breakpoints (480 / 768 / 1024 / 1280), written as
+   numbers: a media query cannot read a custom property. The account's pages draw their sections
+   with these too (account.module.css adds theirs). */
+
+/* ===== Profile ==================================================== */
+/* auto-fit: 2 stat tiles on a phone, 3 as soon as they fit. */
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.profileSince {
+  font: 20px var(--font-hand);
+  color: var(--visa-blue-text);
+}
+
+.statTile {
+  text-align: center;
+}
+
+.statN {
+  font: 600 clamp(28px, 4vw, 34px) var(--font-display);
+  color: var(--visa-red-text);
+}
+
+.statLabel {
+  margin-top: 4px;
+  font: 600 12.5px var(--font-body);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* The stamps earned during the visit — same rhythm as the badge grid, but
+   each cell names a recipe, not a country. */
+.stampLog {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 20px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  justify-items: center;
+}
+
+.stampLogItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+/* The dish's name, handwritten beside its stamp with the date: two stamps of one place,
+   two inks, and the name says which dish earned which. */
+.stampLogTitle {
+  font: 19px/1.2 var(--font-hand);
+  color: var(--text-body);
+}
+
+/* The dish's own name, by hand too, under the one the reader reads. */
+.stampLogNative {
+  font: 16px/1.2 var(--font-hand);
+  color: var(--text-secondary);
+}
+
+.stampLogDate {
+  font: 16px var(--font-hand);
+  color: var(--text-secondary);
+}
+
+.journalTab:focus-visible,
+.prefsAnchor:focus-visible,
+.prefsChip:focus-visible,
+.trunkButton:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* The journal's head: the passport photo stapled to the page, the title, the day it began. */
+.journalHead {
+  display: flex;
+  gap: 20px;
+  align-items: flex-end;
+  padding-block: 28px 8px;
+}
+
+@media (min-width: 768px) {
+  .journalHead {
+    gap: 32px;
+    padding-block: 40px 12px;
+  }
+}
+
+.journalHeadText {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 6px;
+  min-width: 0;
+}
+
+.passportPhoto {
+  position: relative;
+  flex: none;
+  width: clamp(96px, 22vw, 132px);
+  padding: 7px 7px 24px;
+  background: var(--paper-0);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-card);
+  transform: rotate(calc(-2.5deg * var(--tilt-scale, 1)));
+}
+
+.passportPhoto img,
+.passportPhotoPh {
+  display: block;
+  width: 100%;
+  aspect-ratio: 35 / 45;
+  object-fit: cover;
+}
+
+.passportPhotoPh {
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  box-sizing: border-box;
+  background: repeating-linear-gradient(-45deg, var(--paper-2) 0 6px, var(--paper-1) 6px 12px);
+  font: 11px/1.3 var(--font-body);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* The staple through the photo's top edge: steel, a pasted object's material. */
+.staple {
+  position: absolute;
+  top: -4px;
+  left: 24%;
+  width: 32px;
+  height: 8px;
+  border: 2px solid #8a8478;
+  border-bottom: 0;
+  border-radius: 2px 2px 0 0;
+}
+
+.passportPhotoLink {
+  position: absolute;
+  inset: auto 0 2px;
+  text-align: center;
+  font: 15px var(--font-hand);
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.passportPhotoLink:hover {
+  color: var(--text-body);
+  text-decoration: underline;
+}
+
+.statOf {
+  font-size: 0.6em;
+  color: var(--text-muted);
+}
+
+/* Carnet · Préférences · Compte */
+.journalTabs {
+  display: flex;
+  gap: 4px;
+  margin: 12px 0 24px;
+  border-bottom: var(--border-dashed);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.journalTab {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  margin-bottom: -1.5px;
+  border-bottom: 2.5px solid transparent;
+  font: 500 var(--text-body-md) var(--font-body);
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.journalTab:hover {
+  color: var(--text-body);
+}
+
+.journalTabOn {
+  border-bottom-color: var(--ink-900);
+  color: var(--text-body);
+  font-weight: 600;
+}
+
+@media (forced-colors: active) {
+  .journalTabOn {
+    border-bottom-color: CanvasText;
+  }
+}
+
+.journalSection {
+  margin-top: 36px;
+}
+
+.journalSectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.journalEmpty {
+  margin: 0;
+  font: italic 16px/1.5 var(--font-display);
+  color: var(--text-secondary);
+}
+
+.trioGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+@media (min-width: 480px) {
+  .trioGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .trioGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* A label and its handwritten date, as the journal shows them. */
+.labelShelf {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  gap: 24px 32px;
+  padding: 28px 20px;
+}
+
+.labelFigure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.labelCaption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.labelName {
+  font: 600 14px/1.2 var(--font-display);
+  color: var(--text-body);
+  text-align: center;
+}
+
+.labelHand {
+  font: 16px/1.15 var(--font-hand);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.labelHandBig {
+  margin: 0;
+  font: 20px/1.2 var(--font-hand);
+  color: var(--ink-700);
+}
+
+/* « Tes étiquettes »: the trunk, and the label up close beside it. */
+.labelsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding-block: 12px 24px;
+}
+
+.labelsLayout {
+  display: grid;
+  gap: 28px;
+  padding-bottom: 56px;
+}
+
+@media (min-width: 1024px) {
+  .labelsLayout {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
+  }
+}
+
+.trunk {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 28px 16px;
+  margin: 0;
+  padding: 24px 16px;
+  list-style: none;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  background: var(--surface-inset);
+}
+
+.trunkSlot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.trunkButton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 100%;
+  min-height: 130px;
+  padding: 6px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  cursor: pointer;
+}
+
+.trunkButton[aria-pressed="true"] {
+  background: var(--surface-card);
+  box-shadow: inset 0 0 0 1.5px var(--line-ink);
+}
+
+@media (forced-colors: active) {
+  .trunkButton[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+}
+
+.labelDetail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 28px 22px;
+  text-align: center;
+}
+
+.labelDetail p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+@media (min-width: 1024px) {
+  .labelDetail {
+    position: sticky;
+    top: calc(var(--ag-header-h) + 16px);
+  }
+}
+
+.labelDetailTitle {
+  font: 600 var(--text-h3) var(--font-display);
+}
+
+.labelProgress {
+  font-weight: 600;
+}
+
+.labelShare {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.labelCopied {
+  font: 16px var(--font-hand);
+  color: var(--visa-green-text);
+}
+
+/* A label's public page: the same for everyone. */
+.labelPublic {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  max-width: 720px;
+  padding-block: 40px 56px;
+  text-align: center;
+}
+
+.labelPublicRecipes {
+  width: 100%;
+  display: grid;
+  gap: 12px;
+  text-align: left;
+}
+
+/* « Tes préférences » and « Ton compte »: a section is its title and why, then its settings. */
+.prefsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding-block: 28px 4px;
+}
+
+@media (min-width: 768px) {
+  .prefsHead {
+    padding-block: 40px 8px;
+  }
+}
+
+.savedNote {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-body-sm);
+  color: var(--visa-green-text);
+}
+
+/* The page's anchors: they stay under the header as the page scrolls (a phone's long page). */
+.prefsAnchors {
+  position: sticky;
+  top: var(--ag-header-h);
+  z-index: 5;
+  display: flex;
+  gap: 6px;
+  margin: -12px calc(-1 * var(--container-pad)) 0;
+  padding: 10px var(--container-pad);
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--surface-page);
+  border-bottom: var(--border-dashed);
+}
+
+.prefsAnchor {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-soft);
+  background: var(--surface-card);
+  font: 500 var(--text-body-sm) var(--font-body);
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.prefsAnchor:hover {
+  color: var(--text-body);
+  border-color: var(--line-ink);
+}
+
+@media (pointer: coarse) {
+  .prefsAnchor {
+    position: relative;
+  }
+  .prefsAnchor::after {
+    content: "";
+    position: absolute;
+    inset: -6px 0;
+  }
+}
+
+.prefsSection {
+  display: grid;
+  gap: 14px;
+  padding-block: 28px;
+  border-top: var(--border-dashed);
+  scroll-margin-top: calc(var(--ag-header-h) + 60px);
+}
+
+.prefsSection:first-of-type {
+  border-top: 0;
+}
+
+@media (min-width: 1024px) {
+  .prefsSection {
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 40px;
+    padding-block: 32px;
+  }
+}
+
+.prefsTitle {
+  font: 600 21px/1.2 var(--font-display);
+}
+
+.prefsWhy {
+  margin: 8px 0 0;
+  font-size: var(--text-body-sm);
+  color: var(--text-secondary);
+}
+
+/* Each section's reset: a quiet link-like button under its why, there only once a setting left its default. */
+.prefsReset {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  margin-top: 8px;
+  padding: 0 10px 0 6px;
+  margin-left: -6px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  font: 600 var(--text-body-sm) var(--font-body);
+  color: var(--visa-blue-text);
+  cursor: pointer;
+}
+
+.prefsReset:hover {
+  background: var(--surface-inset);
+}
+
+.prefsReset:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.prefsBody {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+
+.prefsSet {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.prefsLegend {
+  margin-bottom: 10px;
+  padding: 0;
+  font: 600 var(--text-body-sm) var(--font-body);
+  color: var(--text-body);
+}
+
+.prefsLegendHint {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.prefsCards {
+  display: grid;
+  gap: 8px;
+}
+
+@media (min-width: 768px) {
+  .prefsCards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 760px;
+  }
+}
+
+.prefsCard,
+.prefsRadio {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border: 1.5px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  font: var(--text-body-md) / 1.4 var(--font-body);
+  color: var(--text-body);
+  cursor: pointer;
+}
+
+.prefsCard[data-on],
+.prefsRadio[data-on] {
+  border-color: var(--line-ink);
+  box-shadow: inset 0 0 0 1px var(--line-ink);
+}
+
+.prefsCard:has(input:focus-visible),
+.prefsRadio:has(input:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.prefsCard input,
+.prefsRadio input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  accent-color: var(--ink-900);
+}
+
+.prefsCard input {
+  position: absolute;
+  opacity: 0;
+}
+
+.prefsCardSign {
+  display: inline-flex;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+}
+
+.prefsCardSign svg {
+  width: 100%;
+  height: 100%;
+}
+
+.prefsCardTitle {
+  display: block;
+  font-weight: 600;
+}
+
+.prefsCardHint {
+  display: block;
+  font-size: var(--text-body-sm);
+  color: var(--text-muted);
+}
+
+@media (forced-colors: active) {
+  .prefsCard[data-on],
+  .prefsRadio[data-on] {
+    outline: 2px solid Highlight;
+  }
+}
+
+.prefsRadios {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 640px;
+}
+
+.prefsRadiosDuo {
+  flex-direction: row;
+  max-width: 520px;
+}
+
+.prefsRadiosDuo > * {
+  flex: 1;
+}
+
+/* The label covers its whole card: a press anywhere picks the choice. */
+.prefsChoiceLabel {
+  flex: 1;
+  cursor: pointer;
+}
+
+.prefsChoiceLabel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.prefsRadio:has(.stepper) {
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  cursor: default;
+}
+
+.stepper {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  border: var(--border-frame);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  overflow: hidden;
+}
+
+.stepper button {
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: none;
+  font: 600 20px var(--font-body);
+  color: var(--text-body);
+  cursor: pointer;
+}
+
+.stepper button:disabled {
+  color: var(--text-faint);
+  cursor: not-allowed;
+}
+
+.stepper button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.stepper output {
+  min-width: 112px;
+  text-align: center;
+  font: 600 16px var(--font-display);
+}
+
+.prefsChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.prefsChip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-soft);
+  background: var(--surface-card);
+  font: 500 14px var(--font-body);
+  color: var(--text-body);
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .prefsChip::after {
+    content: "";
+    position: absolute;
+    inset: -5px 0;
+  }
+}
+
+/* What the reader eats: green, its sign whole; what they avoid: red, struck through — the search's « avec » and « sans ». */
+.prefsChip[data-state="with"] {
+  border-color: color-mix(in oklch, var(--visa-green) 30%, var(--visa-green-soft));
+  background: var(--visa-green-soft);
+  color: var(--visa-green-text);
+}
+
+.prefsChip[data-state="without"] {
+  border-color: color-mix(in oklch, var(--visa-red) 30%, var(--visa-red-soft));
+  background: var(--visa-red-soft);
+  color: var(--visa-red-text);
+}
+
+/* Left out by the regime already: red too, dashed and locked, « compris ». */
+.prefsChip[data-state="implied"] {
+  background: var(--visa-red-soft);
+  border-style: dashed;
+  border-color: color-mix(in oklch, var(--visa-red) 45%, var(--visa-red-soft));
+  color: var(--visa-red-text);
+  cursor: default;
+}
+
+@media (forced-colors: active) {
+  .prefsChip[data-state="without"],
+  .prefsChip[data-state="implied"] {
+    outline: 2px solid Highlight;
+  }
+}
+
+.prefsChipSign {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+}
+
+.prefsChipSign svg {
+  width: 100%;
+  height: 100%;
+}
+
+.prefsIncluded {
+  margin-left: 2px;
+  font: 600 10.5px var(--font-body);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: inherit;
+}
+
+.prefsSummary {
+  margin: 0;
+  font: 19px/1.3 var(--font-hand);
+  color: var(--text-body);
+}
+
+.prefsNote {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  color: var(--text-muted);
+}
+
+.prefsBoxes {
+  display: grid;
+  gap: 14px;
+}
+
+@media (min-width: 768px) {
+  .prefsBoxes {
+    max-width: 760px;
+  }
+}
+
+.prefsBody > .accountLine {
+  max-width: 640px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+}

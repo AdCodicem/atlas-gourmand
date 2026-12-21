@@ -8,14 +8,16 @@ user-invocable: true
 
 « Tes étiquettes » are the labels pasted on the explorer's trunk at every port — the journal's
 achievements. Talk with the user in French; the code, ids and briefs are in English, the words in
-`labels.json` in both languages. Read CLAUDE.md's « Journal and accounts » first; the code is
-`apps/storybook/src/site/labels.ts` (catalog and rules), `journal.ts` (`History`), `journalUi.tsx`
-(words, `luggageProps`), `LabelsPage.tsx` (the page and the public page), `App.tsx` (where history
-is recorded), and the catalogs `apps/storybook/src/i18n/locales/{fr,en}/labels.json`.
+the content's `labels.ts` text modules in both languages. Read CLAUDE.md's « Journal and accounts »
+first; the code is in `packages/site/src/`: `labels.ts` (the ids, `LABEL_IDS`, and the rules,
+`labelStates`, over the content's facts), `content/labels.ts` (the catalog, `labelStructures`, and
+`labelFacts()`), `content/{fr,en}/labels.ts` (each label's words), `slices/journal.ts` (`leadsTo`,
+the public page's recipes), `journal.ts` (`History`), `screens/Journal.tsx` (the pages,
+`luggageProps`), and the mockup's `apps/storybook/src/site/App.tsx` (where history is recorded).
 
 ## What a label is (load-bearing)
 
-- **Computed, never stored.** `labelStates(journal, storeKinds)` reads the stamps (`cooked`) and the
+- **Computed, never stored.** `labelStates(journal, facts, storeKinds)` reads the stamps (`cooked`) and the
   history (`History`) and says, for each label, when it was earned and through what (`via`), or how
   far along it is (`progress`). A rule added today counts the past too. Nothing about a label is
   saved, except that it was seen.
@@ -73,18 +75,21 @@ US spelling. Counts are written in words where a person would (« cinq pays »).
 4. **Branch**: `feat/label-<id>` from `main` (or the recipe's branch when chained). Nothing is
    committed: the user reviews the diff.
 5. **Write it**:
-   - `labels.ts` — the entry in `labelStructures`, in its family's block; the rule in `labelStates`'
-     `states` list, at the same place, through the existing helpers (`counted`, `flag`, `nth`,
-     `firstReaching`, `withGesture`…) — a new helper only when none fits, written beside the others;
-     a case in `LabelsPage.tsx`'s `leadsTo` when recipes earn it.
+   - `content/labels.ts` — the entry in `labelStructures`, in its family's block; `labels.ts` — its
+     id in `LABEL_IDS` at the same place, and the rule in `labelStates`' list, through the existing
+     helpers (`counted`, `flag`, `nth`, `firstReaching`, `withGesture`…) — a new helper only when
+     none fits, written beside the others; what the rule needs to know of the content goes into
+     `LabelFacts` and `labelFacts()`, never read by the rule itself; a case in `slices/journal.ts`'
+     `leadsTo` when recipes earn it.
    - **A new history event**: the field in `History` (`journal.ts`, documented in one line), its
      empty value in `EMPTY_HISTORY` (which `reviveJournal` spreads under a stored journal, so an
      old one reads it empty — nested objects need their own spread there, like `conversions`), its merge in `mergeHistory` (the earlier date wins, lists are joined and sorted),
      `hasContent` if it is something worth keeping, the `record((h) => …)` call in `App.tsx` at the
      moment it happens (first time only: `h.x ? h : { ...h, x: isoDate() }`), and the demo
      account's journal (`demoAccount.ts`) if Lou would plausibly have done it.
-   - `labels.json` (fr and en) — `items.<id>` with its keys, in the same order as `labelStructures`.
-6. **Test** in `journal.test.ts`: the count of labels and of secret ones (`toHaveLength(21)` →
+   - `content/fr/labels.ts` and `content/en/labels.ts` — `<id>` with its keys, in the same order as
+     `labelStructures`; the French content snapshot then changes (`snapshot.test.ts`, update it).
+6. **Test** in `content/labels.test.ts`: the count of labels and of secret ones (`toHaveLength(21)` →
    the new numbers), a test that earns the label at the right event and date, and one for its
    progress; for a new history event, that `mergeHistory` keeps the earlier one.
 7. **Docs**: CLAUDE.md's « Journal and accounts » counts the labels (« Twenty-one in four families,
@@ -96,4 +101,4 @@ US spelling. Counts are written in words where a person would (« cinq pays »).
    earn it (do the thing in the mockup) and see the toast. Share a screenshot.
 9. **Its picture**: offer `/generate-images` for it right away (kind `label`, its shape, its brief;
    `--chroma magenta` for a green or teal ink). Once finalized, the picture goes in the entry's
-   `picture` (import `assets/labels/<id>.png`); `labelPicture()` does the rest.
+   `picture` (`responsiveImage("labels/<id>.png", w, h)`); the screens do the rest.

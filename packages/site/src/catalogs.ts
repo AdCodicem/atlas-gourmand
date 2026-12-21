@@ -14,13 +14,20 @@ import frExplore from "./locales/fr/explore.json";
 import enExplore from "./locales/en/explore.json";
 import frSearch from "./locales/fr/search.json";
 import enSearch from "./locales/en/search.json";
+import frProfile from "./locales/fr/profile.json";
+import enProfile from "./locales/en/profile.json";
+import frAccount from "./locales/fr/account.json";
+import enAccount from "./locales/en/account.json";
+import frLabels from "./locales/fr/labels.json";
+import enLabels from "./locales/en/labels.json";
 import type { Lang } from "./paths";
 import type { SiteCatalog } from "./i18n";
 
 /*
  * The site's words: the `site` namespace — what every page shares: the header, the footer, the
- * titles, the previews, the header's search — and one namespace per screen this package draws
- * (`home`, `recipe`, `cook`, `encyclopedia`, `map`, `explore`, `search`). French is the reference and types every key; English must say all of it.
+ * titles, the previews, the header's search, the journal's menu, the banners and the label toast — and one namespace per screen this package draws
+ * (`home`, `recipe`, `cook`, `encyclopedia`, `map`, `explore`, `search`, `profile`, `account`,
+ * `labels`). French is the reference and types every key; English must say all of it.
  *
  * An entry of its own, apart from the components: whoever renders the pages decides how the words
  * travel. The mockup bundles them; the real site reads them at build time and hands each page
@@ -79,6 +86,27 @@ export type SearchCatalog = typeof frSearch;
 export const searchCatalogs: Readonly<Record<Lang, SearchCatalog>> = {
   fr: frSearch,
   en: enSearch satisfies SearchCatalog,
+};
+
+/** The journal's page's and the preferences' namespace, `profile`. */
+export type ProfileCatalog = typeof frProfile;
+export const profileCatalogs: Readonly<Record<Lang, ProfileCatalog>> = {
+  fr: frProfile,
+  en: enProfile satisfies ProfileCatalog,
+};
+
+/** The account's namespace, `account`: « Ton compte » and the sign-in pages. */
+export type AccountCatalog = typeof frAccount;
+export const accountCatalogs: Readonly<Record<Lang, AccountCatalog>> = {
+  fr: frAccount,
+  en: enAccount satisfies AccountCatalog,
+};
+
+/** The labels' pages' namespace, `labels` — each label's own words are the content's. */
+export type LabelsCatalog = typeof frLabels;
+export const labelsCatalogs: Readonly<Record<Lang, LabelsCatalog>> = {
+  fr: frLabels,
+  en: enLabels satisfies LabelsCatalog,
 };
 
 export type { SiteCatalog };

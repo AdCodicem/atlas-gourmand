@@ -197,7 +197,7 @@ refuses anything else. The file imports nothing: the router's configuration read
 
 - The cooking mode's end note is phở's (`packages/site/src/locales/<lang>/cook.json` › `end.note`: « Le phở est
   servi… »): make it the dish's (interpolate the page's title, both languages) the first time.
-- The whole-family label's brief and `leadsTo` hard-code the phở (the mockup's `apps/storybook/src/site/labels.ts`, `LabelsPage.tsx`):
-  a new family of declinations should be considered there.
+- The whole-family label's brief draws the phở (`packages/site/src/content/labels.ts`); its `leadsTo`
+  (`slices/journal.ts`) names every mother of a published family, a country once.
 - The mockup's `searchSuggest.ts` hard-codes `lang: "vi"` for `k:VN` only: a place suggestion in another script
   needs its language.
