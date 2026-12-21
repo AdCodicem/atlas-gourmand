@@ -5,9 +5,10 @@ import {
   type Ingredient,
   type IngredientGroup,
   type Pantry,
+  type StoreArrangement,
 } from "@atlas-gourmand/ui";
-import { isoDate, withNoteKeys } from "@atlas-gourmand/site";
-import { currentJournal, writeJournal } from "./journal";
+import { isoDate, STORE_KINDS, withNoteKeys, type History } from "@atlas-gourmand/site";
+import { currentJournal, recordHistory, writeJournal } from "./journal";
 
 /*
  * The shopping basket, as the site writes it (M07): every change one `basket` write of the journal
@@ -60,9 +61,29 @@ export function pourItems(items: Ingredient[]): void {
   write(addToBasket(j.basket, items, { servings: 1, baseServings: 1 }), j.checked);
 }
 
-/** The basket's checked lines. */
-export function checkLines(checked: string[]): void {
-  write(currentJournal().basket, checked);
+/**
+ * The basket's checked lines, in `store` — the preferences' unless the shopping page picked another.
+ * The history records a list checked to its last line (`listsDone`, each time) and the first line
+ * checked in a world grocery (`worldShop`), what « Liste bouclée » and « Épicerie du monde » read.
+ */
+export function checkLines(checked: string[], store = currentJournal().prefs.store): void {
+  const j = currentJournal();
+  write(j.basket, checked);
+  const full = (refs: readonly string[]) =>
+    j.basket.length > 0 && j.basket.every((l) => refs.includes(l.ref));
+  const more = checked.some((r) => !j.checked.includes(r));
+  const date = isoDate();
+  const step: Partial<History> = {};
+  if (full(checked) && !full(j.checked)) step.listsDone = [{ store, date }];
+  if (more && STORE_KINDS[store as keyof typeof STORE_KINDS] === "world")
+    step.worldShop = { store, date };
+  if (Object.keys(step).length) recordHistory(step);
+}
+
+/** A store's arrangement written back, the first one recorded (`arranged`, « À ta main »). */
+export function arrangeStore(layout: StoreArrangement): void {
+  writeJournal({ kind: "layout", store: layout.id, layout });
+  recordHistory({ arranged: isoDate() });
 }
 
 /** One line taken out of the basket, and out of the checks. */

@@ -392,6 +392,8 @@ export interface JournalPagePayload {
   data: JournalPageData;
   /** The other scripts the published recipes' names write — a stamp's, a card's (#62) */
   scripts: Script[];
+  /** The stores a label may be earned in */
+  stores: StoreName[];
 }
 
 /**
@@ -400,7 +402,23 @@ export interface JournalPagePayload {
  */
 export function journalPage(lang: Lang): JournalPagePayload {
   const data = journalPageData(lang, { published: isPublished });
-  return { data, scripts: scriptsOf(data) };
+  return { data, scripts: scriptsOf(data), stores: storesOf(lang) };
+}
+
+/** A store as the journal's pages name it: « Tes courses »' choices, a label earned there. */
+export interface StoreName {
+  id: string;
+  name: string;
+  note: string;
+}
+
+/** The stores, in a language — their names and notes, without their layouts. */
+export function storesOf(lang: Lang): StoreName[] {
+  return shoppingData(lang).stores.map(({ layout, note }) => ({
+    id: layout.id,
+    name: layout.name,
+    note,
+  }));
 }
 
 /** A label's public page, as its loader hands it. */

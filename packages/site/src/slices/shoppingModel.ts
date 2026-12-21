@@ -1,6 +1,11 @@
 import {
   dressBasket,
+  formatLine,
+  grammarOf,
+  shelfLabel,
   storeLayout,
+  walk,
+  type BasketLine,
   type BasketEntry,
   type Foodstuff,
   type Lang,
@@ -70,4 +75,35 @@ export function arrangedStore(
     name: layout.name,
     kind: layout.kind,
   });
+}
+
+/** One line as the shared list writes it: « - 8 citrons verts – bien mûrs ». */
+function sharedLine(line: BasketLine, locale: Locale): string {
+  const { amounts, name } = formatLine(line, grammarOf(locale));
+  const qty = amounts.map((a) => (a.unit ? `${a.qty} ${a.unit}` : a.qty)).join(" + ");
+  return `- ${qty ? `${qty} ` : ""}${name}${line.notes.map((n) => ` – ${n}`).join("")}`;
+}
+
+/**
+ * What is left to buy, as « Partager la liste » shares it: `title` (« Liste de courses ·
+ * Supermarché »), then each aisle with something left, in the store's walking order, its name and
+ * its lines — no checked line, nothing of the reader beyond the list, no link.
+ */
+export function shareText(
+  items: readonly BasketLine[],
+  layout: StoreLayout,
+  checked: readonly string[],
+  locale: Locale,
+  title: string,
+): string {
+  const left = items.filter((l) => !checked.includes(l.ref));
+  const { stops, others } = walk(left, layout);
+  const sections = [
+    ...stops.map((s) => ({ name: shelfLabel(s.shelf, locale), lines: s.lines })),
+    ...(others.length ? [{ name: shelfLabel("others", locale), lines: others }] : []),
+  ];
+  return [
+    title,
+    ...sections.map((s) => [s.name, ...s.lines.map((l) => sharedLine(l, locale))].join("\n")),
+  ].join("\n\n");
 }

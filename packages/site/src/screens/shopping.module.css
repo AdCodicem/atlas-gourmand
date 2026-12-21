@@ -123,3 +123,17 @@
   font: var(--text-hand-md) / 1.3 var(--font-hand);
   color: var(--text-secondary);
 }
+
+/* The page's tools: arranging the store, sharing the list. */
+.shopTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.shareStatus {
+  min-height: 1.4em;
+  margin: 0;
+  font: var(--text-hand-md) var(--font-hand);
+  color: var(--positive);
+}

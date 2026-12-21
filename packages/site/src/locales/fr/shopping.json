@@ -15,5 +15,11 @@
     "done": "Terminé",
     "title": "{{store}}, de l'entrée au fond",
     "help": "Glisse un rayon par sa poignée, ou monte-le et descends-le avec les flèches. L'œil le retire de ce magasin. Ouvre un rayon pour ranger ses articles dans l'ordre des étagères, ou pour en glisser un dans un autre rayon."
+  },
+  "share": {
+    "label": "Partager la liste",
+    "title": "Liste de courses · {{store}}",
+    "copied": "Liste copiée : colle-la où tu veux.",
+    "failed": "La liste n'a pas pu être copiée."
   }
 }
