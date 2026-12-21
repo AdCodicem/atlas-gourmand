@@ -1,11 +1,10 @@
-import { useState } from "react";
 import { Shopping } from "@atlas-gourmand/site/shopping";
 import type { Route } from "./+types/shopping";
 import { shoppingPage } from "../content.server";
 import { head } from "../head";
 import { scriptLinks } from "../scripts";
 import { useJournal, useReaderPrefs } from "../journal";
-import { arrangeStore, checkLines } from "../basket";
+import { arrangeStore, checkLines, pickStore, useVisitStore } from "../basket";
 import { rootData, titled, type PageHandle } from "../page";
 import { langOfRequest, shoppingWords } from "../words.server";
 
@@ -40,7 +39,7 @@ export default function ShoppingRoute({ loaderData }: Route.ComponentProps) {
   const [journal] = useJournal();
   const prefs = useReaderPrefs();
   // The list opens in the preferences' store; one picked here holds for the visit.
-  const [picked, setPicked] = useState<string>();
+  const picked = useVisitStore();
   const store = picked ?? prefs?.store ?? loaderData.data.stores[0]!.layout.id;
   return (
     <Shopping
@@ -51,7 +50,7 @@ export default function ShoppingRoute({ loaderData }: Route.ComponentProps) {
       layouts={journal.layouts}
       onLayout={arrangeStore}
       storeId={store}
-      onStore={setPicked}
+      onStore={pickStore}
     />
   );
 }

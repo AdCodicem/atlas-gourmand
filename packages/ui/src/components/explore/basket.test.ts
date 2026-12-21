@@ -5,7 +5,10 @@ import {
   demoBasket,
   dressBasket,
   formatLine,
+  MAX_BASKET_LINES,
+  MAX_LINE_NOTES,
   mergeBaskets,
+  pourIntoBasket,
   removeFromBasket,
   type Batch,
   type BasketEntry,
@@ -442,5 +445,99 @@ describe("mergeBaskets", () => {
     mergeBaskets(a, b);
     expect(written(a, "butter").qty).toBe("50 g");
     expect(a).toHaveLength(2);
+  });
+});
+
+describe("pourIntoBasket — a checked line poured into again (#226)", () => {
+  const limes = (qty: number): Ingredient[] => [{ ref: "lime", qty }];
+
+  it("unchecks a bought line it adds to, holding only what this pour brings", () => {
+    const { basket, checked } = pourIntoBasket(pour([], limes(2), opts), ["lime"], limes(2), opts);
+    expect(written(basket, "lime").qty).toBe("2");
+    expect(checked).toEqual([]);
+  });
+
+  it("restarts every unit of the line, and its criteria' keys, from the pour", () => {
+    const start = pour(
+      [],
+      [{ ref: "beef-shank", qty: 300, unit: "g", note: "x", noteKey: "pho-bo:broth:beef-shank" }],
+      opts,
+    );
+    const items: Ingredient[] = [
+      { ref: "beef-shank", qty: 2, unit: "slice", note: "y", noteKey: "bo-kho:meat:beef-shank" },
+    ];
+    const { basket } = pourIntoBasket(start, ["beef-shank"], items, opts);
+    expect(basket.find((l) => l.ref === "beef-shank")).toEqual({
+      ref: "beef-shank",
+      amounts: [{ qty: 2, unit: "slice" }],
+      notes: ["bo-kho:meat:beef-shank"],
+    });
+  });
+
+  it("restarts a checked line a preparation's batch lands on", () => {
+    const made = {
+      ...opts,
+      preparations: {
+        "garlic-vinegar": { items: [{ ref: "garlic", qty: 10, unit: "clove" as const }] },
+      },
+    };
+    const start = pour([], [{ ref: "garlic", qty: 3, unit: "clove" }], opts);
+    const { basket, checked } = pourIntoBasket(
+      start,
+      ["garlic"],
+      [{ ref: "garlic-vinegar", qty: 2, unit: "tbsp" }],
+      made,
+    );
+    expect(written(basket, "garlic").qty).toBe("10 gousses");
+    expect(checked).toEqual([]);
+  });
+
+  it("sums an unchecked line as every add does, and keeps the other checks", () => {
+    const start = pour([], [...limes(2), { ref: "egg", qty: 1 }], opts);
+    const { basket, checked } = pourIntoBasket(start, ["egg"], limes(2), opts);
+    expect(written(basket, "lime").qty).toBe("4");
+    expect(checked).toEqual(["egg"]);
+  });
+
+  it("keeps the checks to the basket's refs, each once", () => {
+    const { checked } = pourIntoBasket(pour([], limes(1), opts), ["egg", "egg", "gone"], [], opts);
+    expect(checked).toEqual([]);
+  });
+});
+
+describe("the bounds the API keeps a basket to (#227)", () => {
+  const many = (n: number, from = 0): Ingredient[] =>
+    Array.from({ length: n }, (_, i) => ({ ref: `food-${from + i}`, qty: 1 }));
+
+  it("adds no foodstuff past 300 lines, and still sums onto one already there", () => {
+    const full = pour([], many(MAX_BASKET_LINES), {});
+    const next = pour(full, [...many(1, MAX_BASKET_LINES), { ref: "food-0", qty: 1 }], {});
+    expect(next).toHaveLength(MAX_BASKET_LINES);
+    expect(next[0]!.amounts).toEqual([{ qty: 2, unit: "" }]);
+  });
+
+  it("keeps a line's criteria' keys to 20", () => {
+    const items: Ingredient[] = Array.from({ length: 25 }, (_, i) => ({
+      ref: "lime",
+      qty: 1,
+      note: "mûr",
+      noteKey: `r${i}:g:lime`,
+    }));
+    expect(pour([], items, {})[0]!.notes).toHaveLength(MAX_LINE_NOTES);
+  });
+
+  it("merges two baskets within the same bounds", () => {
+    const account = pour([], many(MAX_BASKET_LINES), {});
+    const { basket, added } = mergeBaskets(account, pour([], many(2, MAX_BASKET_LINES), {}));
+    expect(basket).toHaveLength(MAX_BASKET_LINES);
+    expect(added).toBe(0);
+    const keys = (n: number, tag: string): BasketEntry => ({
+      ref: "lime",
+      amounts: [],
+      notes: Array.from({ length: n }, (_, i) => `${tag}${i}:g:lime`),
+    });
+    expect(mergeBaskets([keys(15, "a")], [keys(15, "b")]).basket[0]!.notes).toHaveLength(
+      MAX_LINE_NOTES,
+    );
   });
 });
