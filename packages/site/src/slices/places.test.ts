@@ -50,6 +50,15 @@ describe("the map's, explore's and the places' slices", () => {
     expect(flamiche?.subdivisions?.map((s) => s.id)).toEqual(["FR-HDF", "FR-59"]);
   });
 
+  it("writes a pin's label in its card's language where it isn't the reader's", () => {
+    for (const lang of LANGS)
+      for (const place of mapData(lang, { published }).places) {
+        const card = contentOf(lang).recipes.find((r) => r.id === place.id);
+        expect(place.lang, place.id).toBe(card?.lang);
+      }
+    expect(mapData("en").places.find((p) => p.id === "laab-moo")?.lang).toBe("lo-Latn");
+  });
+
   it("holds the countries of the published recipes in the passport", () => {
     const passport = exploreData("fr", { published });
     expect(passport.badges.map((b) => b.countryCode).sort()).toEqual(["BR", "FR", "LA"]);

@@ -37,9 +37,15 @@ export interface PlaceOptions extends SliceOptions {
 /** The map's places of the published recipes, each with its row's words. */
 export function mapPlaces(locale: Locale, options: SliceOptions = {}): MapPlace[] {
   const published = options.published ?? ALL;
-  return contentOf(locale)
-    .places.filter((p) => published(p.id))
-    .map((p) => ({ ...p }));
+  const content = contentOf(locale);
+  // The label's language where it isn't the reader's (« Laab ngua », lo-Latn), as its card says.
+  const langOf = new Map(content.recipes.map((r) => [r.id, r.lang]));
+  return content.places
+    .filter((p) => published(p.id))
+    .map((p) => {
+      const lang = langOf.get(p.id);
+      return { ...p, ...(lang && { lang }) };
+    });
 }
 
 /* ===== The map ===== */

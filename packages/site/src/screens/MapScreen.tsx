@@ -115,10 +115,12 @@ export function MapScreen({ data, onRegion, structuredData }: MapScreenProps) {
                 id={rowId(p.id)}
                 className={s.mapRow}
                 data-on={p.id === picked || undefined}
+                // The row a pin picked is said, not only drawn.
+                aria-current={p.id === picked || undefined}
                 href={hrefOf({ screen: "recipe", id: p.id }, data.lang)}
               >
                 <span className={s.mapRowName}>
-                  {p.label}
+                  <span lang={p.lang}>{p.label}</span>
                   {shownNativeName(p.label, p.native) && (
                     <span className={s.mapRowNative}>
                       <NativeNameText native={p.native!} />

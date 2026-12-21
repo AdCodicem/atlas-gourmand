@@ -39,6 +39,8 @@ export interface MapPlace {
   id: string;
   /** What the label carries: the dish's name, or the place's */
   label: string;
+  /** BCP 47 language of `label` when it isn't the reader's (« lo-Latn » for Laab ngua) */
+  lang?: string;
   /**
    * The dish's name in its own language — written under the label, by hand too, where the pin
    * stands for that one recipe and the label names it otherwise (« 비빔밥 · bibimbap »)
@@ -200,6 +202,10 @@ interface Cluster {
   at: [number, number];
   /** What the label announces: the country, the region, or the dish */
   label: string;
+  /** The label's language, where it names the dish and the dish's name isn't the reader's */
+  lang?: string;
+  /** A click picks the recipe (the last rung), rather than going down one */
+  picks: boolean;
   /** The dish's own name under the label — only where the pin stands for that one dish */
   native?: NativeName;
   /** Vignette held by the clip, if the pin stands for a single featured recipe */
@@ -446,6 +452,8 @@ export function AtlasMap({
             : current.level === "country"
               ? (first.region ?? first.label)
               : nameOf(first.countryCode),
+        lang: atRecipe ? first.lang : undefined,
+        picks: atRecipe,
         native:
           atRecipe && group.length === 1 ? shownNativeName(first.label, first.native) : undefined,
         // A photo only shows if the pin stands for that very recipe: at world
@@ -676,6 +684,10 @@ export function AtlasMap({
                 data-dir={pin.dy > 0 ? "up" : pin.dy < 0 ? "down" : undefined}
                 data-on={pin.places.some((p) => p.id === selected) || undefined}
                 onClick={readOnly ? undefined : () => onPin(pin)}
+                // A recipe's pin picks its row: the pick is said, not only drawn.
+                aria-pressed={
+                  !readOnly && pin.picks ? pin.places.some((p) => p.id === selected) : undefined
+                }
                 // Begins with the label written on the map, so a reader piloting by voice says
                 // what they see; « +5 » is a counter, the name gives the count in words.
                 data-a11y-counter={(!readOnly && more > 0) || undefined}
@@ -714,8 +726,26 @@ export function AtlasMap({
                 <PinMark className={styles.pinMark} clip={Boolean(pin.photo)} angle={angle} />
                 {pin.showLabel && (
                   <span className={styles.tag}>
-                    {pin.label}
-                    {more > 0 && <span className={styles.count}>+{more}</span>}
+                    {readOnly && more > 0 ? (
+                      // Read as the map's text, a mark says its count in words, not « +5 ».
+                      <>
+                        <span aria-hidden="true">
+                          {pin.label}
+                          <span className={styles.count}>+{more}</span>
+                        </span>
+                        <span className={styles.srOnly}>
+                          {t("atlasMap.pinRecipes", {
+                            label: pin.label,
+                            count: pin.places.length,
+                          })}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <span lang={pin.lang}>{pin.label}</span>
+                        {more > 0 && <span className={styles.count}>+{more}</span>}
+                      </>
+                    )}
                     {pin.native && (
                       <span className={styles.tagNative}>
                         <NativeNameText native={pin.native} />

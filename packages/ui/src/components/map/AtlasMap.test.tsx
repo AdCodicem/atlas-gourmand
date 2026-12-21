@@ -91,6 +91,43 @@ describe("AtlasMap", () => {
     expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: "pho-bo" }));
   });
 
+  it("says which recipe's pin is picked, and writes a dish's name in its language", () => {
+    const hanoi: AtlasView = {
+      level: "region",
+      continent: "asia",
+      countryCode: "VN",
+      region: "Hanoï",
+    };
+    render(
+      <AtlasMap
+        places={places.map((p) => (p.id === "bun-cha" ? { ...p, lang: "vi" } : p))}
+        view={hanoi}
+        selected="pho-bo"
+      />,
+    );
+    expect(screen.getByRole("button", { name: /Phở bò/ })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: /Bún chả/ })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    expect(screen.getByText("Bún chả")).toHaveAttribute("lang", "vi");
+  });
+
+  it("drives no rung with a toggle: a country's pin opens, it isn't pressed", () => {
+    render(<AtlasMap places={places} />);
+    expect(screen.getByRole("button", { name: /Việt Nam, 3 recettes/ })).not.toHaveAttribute(
+      "aria-pressed",
+    );
+  });
+
+  it("reads a read-only mark's count in words, never « +2 »", () => {
+    const { container } = render(<AtlasMap places={places} readOnly />);
+    expect(screen.queryByRole("button", { name: /Việt Nam/ })).toBeNull();
+    expect(screen.getByText("Việt Nam, 3 recettes")).toBeInTheDocument();
+    expect(screen.getByText("+2").closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(container.querySelector("[data-a11y-counter]")).toBeNull();
+  });
+
   it("the breadcrumb climbs back up the rungs passed", async () => {
     const user = userEvent.setup();
     render(
