@@ -80,6 +80,17 @@
   color: var(--visa-red-text);
   cursor: pointer;
 }
+/* A line that leads to a page is a link drawn as the button it was. */
+a.alt {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+}
+a.pick,
+a.alt,
+a.free {
+  text-decoration: none;
+}
 .free {
   display: flex;
   align-items: center;

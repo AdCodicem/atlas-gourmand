@@ -8,10 +8,11 @@
  * More entries:
  * - `@atlas-gourmand/site/paths` — the address table, read in Node by the router's configuration;
  * - `@atlas-gourmand/site/catalogs` — the site's words (`site`, `home`, `recipe`, `cook`,
- *   `encyclopedia`), which the components never import;
+ *   `encyclopedia`, `map`, `explore`, `search`), which the components never import;
  * - `@atlas-gourmand/site/content` — the content and a page's slice, without a component (ADR 0013);
  * - one per screen, its stylesheet with it: `@atlas-gourmand/site/home`, `…/recipe`, `…/cook`,
- *   `…/encyclopedia` (its index and its sheets);
+ *   `…/encyclopedia` (its index and its sheets), `…/map`, `…/explore` (the explore page and a
+ *   place's) and `…/search` (the faceted search, with its engine — what the header's field runs);
  * - `@atlas-gourmand/site/encyclopedia.module.css` — the encyclopedia's tiles and their grid, which
  *   the mockup's search draws its sheets with;
  * - `@atlas-gourmand/site/page.module.css` — the layout every screen shares (the container, a
@@ -30,6 +31,7 @@ export {
   type HeaderToolSlot,
 } from "./frame/Header";
 export { Footer, type FooterProps } from "./frame/Footer";
+export { HeaderSearch, type HeaderSearchProps } from "./frame/HeaderSearch";
 export { focusHeading, SkipLink } from "./frame/SkipLink";
 export { Icon, type IconComponent, type IconProps } from "./icons";
 

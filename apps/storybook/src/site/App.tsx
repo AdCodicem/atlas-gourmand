@@ -9,7 +9,6 @@ import {
   readDisplayPrefs,
   relabelBasket,
   type DisplayPrefs,
-  type FacetSelection,
   BasketButton,
   BasketDrawer,
   LinkProvider,
@@ -32,15 +31,22 @@ import {
   focusHeading,
   stampJournal,
 } from "@atlas-gourmand/site";
-import { CookScreen, EXAMPLE_RECIPE, HomeScreen, RecipeScreen } from "./screens";
-import { MapScreen } from "./MapScreen";
-import { Explore, PlacePage } from "./Explore";
-import { Search } from "./Search";
-import { HeaderSearch } from "./HeaderSearch";
+import {
+  CookScreen,
+  EXAMPLE_RECIPE,
+  ExplorePage,
+  HeaderSearchField,
+  HomeScreen,
+  MapPage,
+  PlaceScreen,
+  RecipeScreen,
+  SearchScreen,
+} from "./screens";
+import { readSearchQuery, SEARCH_START, type SearchState } from "@atlas-gourmand/site/search";
 import {
   contentOf,
-  EMPTY,
   hasPage,
+  searchData,
   isoDate,
   recipeStructures,
   searchStructures,
@@ -425,28 +431,25 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
   // with them, as it opens with the choice the journal keeps — no word in either, so they follow
   // the reader into the page of whatever language is read.
   const [servingsBy, setServingsBy] = useState<Record<string, number>>({});
-  const [query, setQuery] = useState("");
-  // What the search keeps ticked: held here so the header's field can tick a filter and open
-  // the Search screen on it, and so the filters survive a visit to a recipe. The allergies the
-  // search knows are ticked from the start — the reader can untick them.
-  const [searchSel, setSearchSel] = useState<FacetSelection>(EMPTY);
+  // What the search shows — its filters, its words, its order, its families folded: held here so
+  // the header's field can tick a filter and open the Search screen on it, and so the filters
+  // survive a visit to a recipe. The allergies the search knows are ticked from the start — the
+  // reader can untick them.
+  const [search, setSearch] = useState<SearchState>(SEARCH_START);
   // Done during the render that sees the allergies change, like the words of the basket.
   const allergyFilters = prefs.allergies.filter((a) => SEARCH_ALLERGIES.has(a)).join("|");
   const [filtersFor, setFiltersFor] = useState("");
   if (filtersFor !== allergyFilters) {
     setFiltersFor(allergyFilters);
     if (allergyFilters)
-      setSearchSel((sel) => ({
-        ...sel,
-        diet: [...new Set([...(sel.diet ?? []), ...allergyFilters.split("|")])],
+      setSearch((cur) => ({
+        ...cur,
+        sel: {
+          ...cur.sel,
+          diet: [...new Set([...(cur.sel.diet ?? []), ...allergyFilters.split("|")])],
+        },
       }));
   }
-  // Whether the search folds a family's declinations under one card — a reading preference.
-  const [groupVariants, setGroupVariants] = useState(true);
-  const openSearch = (q: string) => {
-    setQuery(q);
-    go("search");
-  };
   // The menu entry always lands on the index, on the tab last read.
   const nav = (id: ScreenId) => {
     if (id === "encyclopedia") setEncyclopedia((c) => ({ tab: c.tab }));
@@ -454,8 +457,12 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
   };
   // Every link of the mockup is a real address (« /fr/recettes/pho-bo »): its click lands here.
   // One in the other language (the switcher's) changes the language, then goes to the page.
-  const navigate = (route: Route, lang?: Lang) => {
+  const navigate = (route: Route, lang?: Lang, query?: string) => {
     if (lang && langOf(i18n.language) !== lang) i18n.changeLanguage(lang);
+    // A search's address opens it on what it asks — a suggestion, « Voir les N recettes »; the
+    // bare address keeps what the reader had ticked.
+    if (route.screen === "search" && query)
+      setSearch(readSearchQuery(query, searchData(lang ?? langOf(i18n.language))));
     if (route.screen === "recipe" || route.screen === "cook") openRecipe(route.id, route.screen);
     else if (route.screen === "encyclopedia" && route.view) openEncyclopedia(route.view);
     else if (route.screen === "label") openLabel(route.id);
@@ -715,29 +722,16 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
                   />
                 )}
                 search={({ onDone, onClose, autoFocus }) => (
-                  <HeaderSearch
-                    sel={searchSel}
+                  <HeaderSearchField
+                    sel={screen === "search" ? search.sel : undefined}
                     isCooked={isCooked}
                     onClose={onClose}
                     // eslint-disable-next-line jsx-a11y/no-autofocus -- the field opens from a click on the magnifier: the focus goes where the reader asked
                     autoFocus={autoFocus}
-                    onPick={(change) => {
-                      onDone();
-                      setSearchSel(change);
-                      setQuery("");
+                    onDone={onDone}
+                    onSubmit={(next) => {
+                      setSearch((cur) => ({ ...cur, q: next.q }));
                       go("search");
-                    }}
-                    onSubmit={(text) => {
-                      onDone();
-                      openSearch(text);
-                    }}
-                    onFilters={() => {
-                      onDone();
-                      go("search");
-                    }}
-                    openRecipe={(id) => {
-                      onDone();
-                      openRecipe(id);
                     }}
                   />
                 )}
@@ -767,27 +761,17 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
                 />
               )}
               {screen === "map" && (
-                <MapScreen
-                  openRecipe={openRecipe}
+                <MapPage
                   onRegion={() => record((h) => (h.mapRegion ? h : { ...h, mapRegion: isoDate() }))}
                 />
               )}
-              {screen === "explore" && <Explore go={go} />}
-              {screen === "place" && <PlacePage id={placeId} />}
+              {screen === "explore" && <ExplorePage isCooked={isCooked} />}
+              {screen === "place" && <PlaceScreen id={placeId} isCooked={isCooked} />}
               {screen === "encyclopedia" && (
-                <Encyclopedia view={encyclopedia} openSearch={openSearch} onAddToBasket={fill} />
+                <Encyclopedia view={encyclopedia} onAddToBasket={fill} />
               )}
               {screen === "search" && (
-                <Search
-                  query={query}
-                  onQuery={setQuery}
-                  sel={searchSel}
-                  setSel={setSearchSel}
-                  openRecipe={openRecipe}
-                  isCooked={isCooked}
-                  grouped={groupVariants}
-                  onGrouped={setGroupVariants}
-                />
+                <SearchScreen state={search} onState={setSearch} isCooked={isCooked} />
               )}
               {screen === "convert" && (
                 <Conversions

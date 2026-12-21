@@ -1,0 +1,47 @@
+/* The explore page (`Explore`) and a place's page (`PlacePage`). */
+
+/* ===== Explore ==================================================== */
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.passport {
+  padding: clamp(20px, 3vw, 36px) clamp(14px, 2.5vw, 28px);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  background: var(--surface-card);
+  background-image: var(--texture-paper);
+}
+.badgeGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px 8px;
+  justify-items: center;
+}
+@media (min-width: 480px) {
+  .badgeGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 768px) {
+  .badgeGrid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 28px 12px;
+  }
+}
+/* An explore page's places one rung below: names that lead to their page, and their count. */
+.placeList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.placeCount {
+  color: var(--text-muted);
+  font-size: var(--text-body-sm);
+}

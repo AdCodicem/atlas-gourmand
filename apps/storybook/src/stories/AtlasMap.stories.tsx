@@ -1,3 +1,4 @@
+import { expect, within } from "storybook/test";
 import { useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { AtlasMap, Tag, type AtlasView } from "@atlas-gourmand/ui";
@@ -64,6 +65,9 @@ const meta: Meta<typeof AtlasMap> = {
           "own rungs — region, then department — their boundaries drawn at every one, and a recipe whose place is an area " +
           "has its terroir washed in its ink from the country's rung (ADR 0016). A region is keyed by its places' `regionId` when they carry one: the views the map emits " +
           "carry it too, and a view kept across a change of language still opens the region, named as the places now write it." +
+          "\n\n**Read-only** (`readOnly`, `ReadOnly`): a map to look at, not to drive — the home page's, on the world, " +
+          "beside a link to the map's own page. Its pins are marks, not buttons (their labels read as the map's text), its " +
+          "countries answer no click, and it carries no breadcrumb; `view` still frames it." +
           "\n\n**Accessibility.** A pin's name begins with the label written on the map (« Việt Nam, 6 recettes »); « +5 » is a counter, not a label, and the name gives the count in words. The drawn pin is 18 × 24, and its hit area reaches 24 px with an `::after` without growing the drawing. Where pins crowd (a region's recipes), the host lists the same recipes beside the map, as the Map screen does. The focus ring goes on the drawing and its label, not on the button's box.",
       },
     },
@@ -144,6 +148,16 @@ export const PhotoPins: Story = {
   args: {
     defaultView: { level: "country", continent: "americas", countryCode: "MX" },
     seed: "mexico",
+  },
+};
+
+export const ReadOnly: Story = {
+  name: "Read-only",
+  args: { readOnly: true, maxPins: 9, seed: "home" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryAllByRole("button")).toHaveLength(0);
+    await expect(canvas.queryByRole("navigation")).toBeNull();
   },
 };
 

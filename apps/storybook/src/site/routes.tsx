@@ -52,8 +52,13 @@ export function useHref(): (route: Route) => string {
 /** The absolute URL of a page — for structured data. */
 export const absolute = (path: string) => new URL(path, ORIGIN).href;
 
-/** How the mockup goes to a page, in memory — in another language when the address says so. */
-export const NavigateContext = createContext<(route: Route, lang?: Lang) => void>(() => {});
+/**
+ * How the mockup goes to a page, in memory — in another language when the address says so, with
+ * its query (a search's filters, `?with=egg`) when it has one.
+ */
+export const NavigateContext = createContext<(route: Route, lang?: Lang, query?: string) => void>(
+  () => {},
+);
 
 /** A click the browser would follow in the same tab: plain left click, no modifier, no target. */
 const followed = (e: MouseEvent<HTMLAnchorElement>) =>
@@ -86,7 +91,7 @@ export const SiteLink: LinkComponent = forwardRef<HTMLAnchorElement, LinkProps>(
         const to = routeOf(props.href);
         if (!to) return;
         e.preventDefault();
-        navigate(to.route, to.lang);
+        navigate(to.route, to.lang, new URL(props.href, ORIGIN).search);
       }}
     />
   );

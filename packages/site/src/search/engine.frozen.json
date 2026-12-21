@@ -1,0 +1,2370 @@
+{
+  "note": "What the search listed over the content before its engine moved onto the slice (M05): every case run with the old searchModel, its sheets those of the ingredients and the utensils.",
+  "cases": [
+    {
+      "expected": {
+        "fr": {
+          "recipes": [
+            "pho-bo",
+            "pho-ga",
+            "pho-chay",
+            "pho-cuon",
+            "bun-cha",
+            "mole-poblano",
+            "mrouzia-tagine",
+            "moussaka",
+            "ceviche",
+            "recaito",
+            "chadon-beni-sauce",
+            "laab-moo",
+            "laab-kai",
+            "laab-ped",
+            "laab-pa",
+            "laab-tao-hu",
+            "laab-ngua",
+            "som-tam",
+            "flamiche-au-maroilles",
+            "dam-toi",
+            "bibimbap",
+            "dal-tadka",
+            "shakshuka",
+            "empanadas",
+            "feijoada",
+            "pastel-de-nata",
+            "cacio-e-pepe",
+            "gazpacho",
+            "shoyu-ramen",
+            "mapo-tofu",
+            "jollof-rice",
+            "doro-wat",
+            "pao-de-queijo",
+            "pao-de-queijo-recheado",
+            "tacos-al-pastor",
+            "hummus",
+            "harira",
+            "tom-kha-kai",
+            "bacalhau-a-bras",
+            "gambas-al-ajillo",
+            "kimchi",
+            "mango-lassi",
+            "ichigo-daifuku",
+            "chili-con-carne",
+            "poisson-cru"
+          ],
+          "sheets": []
+        },
+        "en": {
+          "recipes": [
+            "pho-bo",
+            "pho-ga",
+            "pho-chay",
+            "pho-cuon",
+            "bun-cha",
+            "mole-poblano",
+            "mrouzia-tagine",
+            "moussaka",
+            "ceviche",
+            "recaito",
+            "chadon-beni-sauce",
+            "laab-moo",
+            "laab-kai",
+            "laab-ped",
+            "laab-pa",
+            "laab-tao-hu",
+            "laab-ngua",
+            "som-tam",
+            "flamiche-au-maroilles",
+            "dam-toi",
+            "bibimbap",
+            "dal-tadka",
+            "shakshuka",
+            "empanadas",
+            "feijoada",
+            "pastel-de-nata",
+            "cacio-e-pepe",
+            "gazpacho",
+            "shoyu-ramen",
+            "mapo-tofu",
+            "jollof-rice",
+            "doro-wat",
+            "pao-de-queijo",
+            "pao-de-queijo-recheado",
+            "tacos-al-pastor",
+            "hummus",
+            "harira",
+            "tom-kha-kai",
+            "bacalhau-a-bras",
+            "gambas-al-ajillo",
+            "kimchi",
+            "mango-lassi",
+            "ichigo-daifuku",
+            "chili-con-carne",
+            "poisson-cru"
+          ],
+          "sheets": []
+        }
+      }
+    },
+    {
+      "sort": "quick",
+      "expected": {
+        "fr": {
+          "recipes": [
+            "mango-lassi",
+            "chadon-beni-sauce",
+            "dam-toi",
+            "recaito",
+            "hummus",
+            "gambas-al-ajillo",
+            "som-tam",
+            "cacio-e-pepe",
+            "gazpacho",
+            "ceviche",
+            "mapo-tofu",
+            "poisson-cru",
+            "shakshuka",
+            "tom-kha-kai",
+            "pho-cuon",
+            "bun-cha",
+            "pao-de-queijo",
+            "dal-tadka",
+            "laab-moo",
+            "laab-tao-hu",
+            "laab-ngua",
+            "bibimbap",
+            "pao-de-queijo-recheado",
+            "ichigo-daifuku",
+            "laab-ped",
+            "jollof-rice",
+            "pho-chay",
+            "laab-kai",
+            "laab-pa",
+            "pastel-de-nata",
+            "moussaka",
+            "empanadas",
+            "harira",
+            "pho-ga",
+            "mole-poblano",
+            "flamiche-au-maroilles",
+            "mrouzia-tagine",
+            "doro-wat",
+            "chili-con-carne",
+            "feijoada",
+            "pho-bo",
+            "tacos-al-pastor",
+            "shoyu-ramen",
+            "bacalhau-a-bras",
+            "kimchi"
+          ],
+          "sheets": []
+        },
+        "en": {
+          "recipes": [
+            "mango-lassi",
+            "chadon-beni-sauce",
+            "dam-toi",
+            "recaito",
+            "hummus",
+            "gambas-al-ajillo",
+            "som-tam",
+            "cacio-e-pepe",
+            "gazpacho",
+            "ceviche",
+            "mapo-tofu",
+            "poisson-cru",
+            "shakshuka",
+            "tom-kha-kai",
+            "pho-cuon",
+            "bun-cha",
+            "pao-de-queijo",
+            "dal-tadka",
+            "laab-moo",
+            "laab-tao-hu",
+            "laab-ngua",
+            "bibimbap",
+            "pao-de-queijo-recheado",
+            "ichigo-daifuku",
+            "laab-ped",
+            "jollof-rice",
+            "pho-chay",
+            "laab-kai",
+            "laab-pa",
+            "pastel-de-nata",
+            "moussaka",
+            "empanadas",
+            "harira",
+            "pho-ga",
+            "mole-poblano",
+            "flamiche-au-maroilles",
+            "mrouzia-tagine",
+            "doro-wat",
+            "chili-con-carne",
+            "feijoada",
+            "pho-bo",
+            "tacos-al-pastor",
+            "shoyu-ramen",
+            "bacalhau-a-bras",
+            "kimchi"
+          ],
+          "sheets": []
+        }
+      }
+    },
+    {
+      "sort": "easy",
+      "expected": {
+        "fr": {
+          "recipes": [
+            "mango-lassi",
+            "chadon-beni-sauce",
+            "dam-toi",
+            "recaito",
+            "hummus",
+            "gambas-al-ajillo",
+            "gazpacho",
+            "poisson-cru",
+            "shakshuka",
+            "som-tam",
+            "dal-tadka",
+            "pao-de-queijo",
+            "tom-kha-kai",
+            "pho-ga",
+            "pho-chay",
+            "flamiche-au-maroilles",
+            "pho-cuon",
+            "mrouzia-tagine",
+            "laab-moo",
+            "laab-ngua",
+            "pao-de-queijo-recheado",
+            "harira",
+            "bacalhau-a-bras",
+            "chili-con-carne",
+            "bun-cha",
+            "laab-ped",
+            "laab-tao-hu",
+            "cacio-e-pepe",
+            "pho-bo",
+            "ceviche",
+            "mapo-tofu",
+            "jollof-rice",
+            "tacos-al-pastor",
+            "laab-kai",
+            "laab-pa",
+            "bibimbap",
+            "feijoada",
+            "moussaka",
+            "empanadas",
+            "kimchi",
+            "pastel-de-nata",
+            "ichigo-daifuku",
+            "doro-wat",
+            "mole-poblano",
+            "shoyu-ramen"
+          ],
+          "sheets": []
+        },
+        "en": {
+          "recipes": [
+            "mango-lassi",
+            "chadon-beni-sauce",
+            "dam-toi",
+            "recaito",
+            "hummus",
+            "gambas-al-ajillo",
+            "gazpacho",
+            "poisson-cru",
+            "shakshuka",
+            "som-tam",
+            "dal-tadka",
+            "pao-de-queijo",
+            "tom-kha-kai",
+            "pho-ga",
+            "pho-chay",
+            "flamiche-au-maroilles",
+            "pho-cuon",
+            "mrouzia-tagine",
+            "laab-moo",
+            "laab-ngua",
+            "pao-de-queijo-recheado",
+            "harira",
+            "bacalhau-a-bras",
+            "chili-con-carne",
+            "bun-cha",
+            "laab-ped",
+            "laab-tao-hu",
+            "cacio-e-pepe",
+            "pho-bo",
+            "ceviche",
+            "mapo-tofu",
+            "jollof-rice",
+            "tacos-al-pastor",
+            "laab-kai",
+            "laab-pa",
+            "bibimbap",
+            "feijoada",
+            "moussaka",
+            "empanadas",
+            "kimchi",
+            "pastel-de-nata",
+            "ichigo-daifuku",
+            "doro-wat",
+            "mole-poblano",
+            "shoyu-ramen"
+          ],
+          "sheets": []
+        }
+      }
+    },
+    {
+      "sort": "cheap",
+      "expected": {
+        "fr": {
+          "recipes": [
+            "mango-lassi",
+            "chadon-beni-sauce",
+            "dam-toi",
+            "recaito",
+            "hummus",
+            "som-tam",
+            "cacio-e-pepe",
+            "gazpacho",
+            "mapo-tofu",
+            "shakshuka",
+            "bun-cha",
+            "dal-tadka",
+            "laab-moo",
+            "laab-tao-hu",
+            "jollof-rice",
+            "pho-chay",
+            "laab-kai",
+            "pastel-de-nata",
+            "empanadas",
+            "harira",
+            "chili-con-carne",
+            "tacos-al-pastor",
+            "kimchi",
+            "poisson-cru",
+            "tom-kha-kai",
+            "pho-cuon",
+            "pao-de-queijo",
+            "bibimbap",
+            "pao-de-queijo-recheado",
+            "ichigo-daifuku",
+            "laab-ped",
+            "laab-pa",
+            "moussaka",
+            "pho-ga",
+            "flamiche-au-maroilles",
+            "mrouzia-tagine",
+            "doro-wat",
+            "feijoada",
+            "pho-bo",
+            "shoyu-ramen",
+            "bacalhau-a-bras",
+            "gambas-al-ajillo",
+            "ceviche",
+            "laab-ngua",
+            "mole-poblano"
+          ],
+          "sheets": []
+        },
+        "en": {
+          "recipes": [
+            "mango-lassi",
+            "chadon-beni-sauce",
+            "dam-toi",
+            "recaito",
+            "hummus",
+            "som-tam",
+            "cacio-e-pepe",
+            "gazpacho",
+            "mapo-tofu",
+            "shakshuka",
+            "bun-cha",
+            "dal-tadka",
+            "laab-moo",
+            "laab-tao-hu",
+            "jollof-rice",
+            "pho-chay",
+            "laab-kai",
+            "pastel-de-nata",
+            "empanadas",
+            "harira",
+            "chili-con-carne",
+            "tacos-al-pastor",
+            "kimchi",
+            "poisson-cru",
+            "tom-kha-kai",
+            "pho-cuon",
+            "pao-de-queijo",
+            "bibimbap",
+            "pao-de-queijo-recheado",
+            "ichigo-daifuku",
+            "laab-ped",
+            "laab-pa",
+            "moussaka",
+            "pho-ga",
+            "flamiche-au-maroilles",
+            "mrouzia-tagine",
+            "doro-wat",
+            "feijoada",
+            "pho-bo",
+            "shoyu-ramen",
+            "bacalhau-a-bras",
+            "gambas-al-ajillo",
+            "ceviche",
+            "laab-ngua",
+            "mole-poblano"
+          ],
+          "sheets": []
+        }
+      }
+    },
+    {
+      "sort": "discovery",
+      "cooked": ["pho-bo", "laab-ngua"],
+      "expected": {
+        "fr": {
+          "recipes": [
+            "mole-poblano",
+            "mrouzia-tagine",
+            "moussaka",
+            "ceviche",
+            "recaito",
+            "chadon-beni-sauce",
+            "som-tam",
+            "flamiche-au-maroilles",
+            "bibimbap",
+            "dal-tadka",
+            "shakshuka",
+            "empanadas",
+            "feijoada",
+            "pastel-de-nata",
+            "cacio-e-pepe",
+            "gazpacho",
+            "shoyu-ramen",
+            "mapo-tofu",
+            "jollof-rice",
+            "doro-wat",
+            "pao-de-queijo",
+            "pao-de-queijo-recheado",
+            "tacos-al-pastor",
+            "hummus",
+            "harira",
+            "tom-kha-kai",
+            "bacalhau-a-bras",
+            "gambas-al-ajillo",
+            "kimchi",
+            "mango-lassi",
+            "ichigo-daifuku",
+            "chili-con-carne",
+            "poisson-cru",
+            "pho-ga",
+            "pho-chay",
+            "pho-cuon",
+            "bun-cha",
+            "laab-moo",
+            "laab-kai",
+            "laab-ped",
+            "laab-pa",
+            "laab-tao-hu",
+            "dam-toi",
+            "pho-bo",
+            "laab-ngua"
+          ],
+          "sheets": []
+        },
+        "en": {
+          "recipes": [
+            "mole-poblano",
+            "mrouzia-tagine",
+            "moussaka",
+            "ceviche",
+            "recaito",
+            "chadon-beni-sauce",
+            "som-tam",
+            "flamiche-au-maroilles",
+            "bibimbap",
+            "dal-tadka",
+            "shakshuka",
+            "empanadas",
+            "feijoada",
+            "pastel-de-nata",
+            "cacio-e-pepe",
+            "gazpacho",
+            "shoyu-ramen",
+            "mapo-tofu",
+            "jollof-rice",
+            "doro-wat",
+            "pao-de-queijo",
+            "pao-de-queijo-recheado",
+            "tacos-al-pastor",
+            "hummus",
+            "harira",
+            "tom-kha-kai",
+            "bacalhau-a-bras",
+            "gambas-al-ajillo",
+            "kimchi",
+            "mango-lassi",
+            "ichigo-daifuku",
+            "chili-con-carne",
+            "poisson-cru",
+            "pho-ga",
+            "pho-chay",
+            "pho-cuon",
+            "bun-cha",
+            "laab-moo",
+            "laab-kai",
+            "laab-ped",
+            "laab-pa",
+            "laab-tao-hu",
+            "dam-toi",
+            "pho-bo",
+            "laab-ngua"
+          ],
+          "sheets": []
+        }
+      }
+    },
+    {
+      "sel": { "course": ["main", "soup"] },
+      "expected": {
+        "fr": {
+          "recipes": [
+            "pho-bo",
+            "pho-ga",
+            "pho-chay",
+            "pho-cuon",
+            "bun-cha",
+            "mole-poblano",
+            "mrouzia-tagine",
+            "moussaka",
+            "laab-moo",
+            "laab-kai",
+            "laab-ped",
+            "laab-pa",
+            "laab-tao-hu",
+            "laab-ngua",
+            "flamiche-au-maroilles",
+            "bibimbap",
+            "dal-tadka",
+            "shakshuka",
+            "feijoada",
+            "cacio-e-pepe",
+            "gazpacho",
+            "shoyu-ramen",
+            "mapo-tofu",
+            "jollof-rice",
+            "doro-wat",
+            "tacos-al-pastor",
+            "harira",
+            "tom-kha-kai",
+            "bacalhau-a-bras",
+            "chili-con-carne"
+          ],
+          "sheets": []
+        },
+        "en": {
+          "recipes": [
+            "pho-bo",
+            "pho-ga",
+            "pho-chay",
+            "pho-cuon",
+            "bun-cha",
+            "mole-poblano",
+            "mrouzia-tagine",
+            "moussaka",
+            "laab-moo",
+            "laab-kai",
+            "laab-ped",
+            "laab-pa",
+            "laab-tao-hu",
+            "laab-ngua",
+            "flamiche-au-maroilles",
+            "bibimbap",
+            "dal-tadka",
+            "shakshuka",
+            "feijoada",
+            "cacio-e-pepe",
+            "gazpacho",
+            "shoyu-ramen",
+            "mapo-tofu",
+            "jollof-rice",
+            "doro-wat",
+            "tacos-al-pastor",
+            "harira",
+            "tom-kha-kai",
+            "bacalhau-a-bras",
+            "chili-con-carne"
+          ],
+          "sheets": []
+        }
+      }
+    },
+    {
+      "sel": { "course": ["dessert"], "spirit": ["traditional"] },
+      "expected": {
+        "fr": { "recipes": ["pastel-de-nata", "ichigo-daifuku"], "sheets": [] },
+        "en": { "recipes": ["pastel-de-nata", "ichigo-daifuku"], "sheets": [] }
+      }
+    },
+    {
+      "sel": { "total": ["45"] },
+      "sort": "quick",
+      "expected": {
+        "fr": {
+          "recipes": [
+            "mango-lassi",
+            "chadon-beni-sauce",
+            "dam-toi",
+            "recaito",
+            "hummus",
+            "gambas-al-ajillo",
+            "som-tam",
+            "cacio-e-pepe",
+            "gazpacho",
+            "ceviche",
+            "mapo-tofu",
+            "poisson-cru",
+            "shakshuka",
+            "tom-kha-kai",
+            "pho-cuon",
+            "bun-cha",
+            "pao-de-queijo",
+            "dal-tadka"
+          ],
+          "sheets": []
+        },
+        "en": {
+          "recipes": [
+            "mango-lassi",
+            "chadon-beni-sauce",
+            "dam-toi",
+            "recaito",
+            "hummus",
+            "gambas-al-ajillo",
+            "som-tam",
+            "cacio-e-pepe",
+            "gazpacho",
+            "ceviche",
+            "mapo-tofu",
+            "poisson-cru",
+            "shakshuka",
+            "tom-kha-kai",
+            "pho-cuon",
+            "bun-cha",
+            "pao-de-queijo",
+            "dal-tadka"
+          ],
+          "sheets": []
+        }
+      }
+    },
+    {
+      "sel": { "active": ["20"] },
+      "expected": {
+        "fr": {
+          "recipes": [
+            "recaito",
+            "chadon-beni-sauce",
+            "som-tam",
+            "dam-toi",
+            "dal-tadka",
+            "shakshuka",
+            "cacio-e-pepe",
+            "gazpacho",
+            "pao-de-queijo",
+            "hummus",
+            "tom-kha-kai",
+            "gambas-al-ajillo",
+            "mango-lassi",
+            "poisson-cru"
+          ],
+          "sheets": []
+        },
+        "en": {
+          "recipes": [
+            "recaito",
+            "chadon-beni-sauce",
+            "som-tam",
+            "dam-toi",
+            "dal-tadka",
+            "shakshuka",
+            "cacio-e-pepe",
+            "gazpacho",
+            "pao-de-queijo",
+            "hummus",
+            "tom-kha-kai",
+            "gambas-al-ajillo",
+            "mango-lassi",
+            "poisson-cru"
+          ],
+          "sheets": []
+        }
+      }
+    },
+    {
+      "sel": { "with": ["egg"] },
+      "expected": {
+        "fr": {
+          "recipes": [
+            "flamiche-au-maroilles",
+            "bibimbap",
+            "shakshuka",
+            "empanadas",
+            "pastel-de-nata",
+            "shoyu-ramen",
+            "doro-wat",
+            "pao-de-queijo",
+            "harira",
+            "bacalhau-a-bras"
+          ],
+          "sheets": []
+        },
+        "en": {
+          "recipes": [
+            "flamiche-au-maroilles",
+            "bibimbap",
+            "shakshuka",
+            "empanadas",
+            "pastel-de-nata",
+            "shoyu-ramen",
+            "doro-wat",
+            "pao-de-queijo",
+            "harira",
+            "bacalhau-a-bras"
+          ],
+          "sheets": []
+        }
+      }
+    },
+    {
+      "sel": { "with": ["garlic", "fish-sauce"] },
+      "expected": {
+        "fr": { "recipes": ["pho-cuon", "bun-cha", "som-tam", "kimchi"], "sheets": [] },
+        "en": { "recipes": ["pho-cuon", "bun-cha", "som-tam", "kimchi"], "sheets": [] }
+      }
+    },
+    {
+      "sel": { "without": ["pork-belly", "egg"] },
+      "expected": {
+        "fr": {
+          "recipes": [
+            "pho-bo",
+            "pho-ga",
+            "pho-chay",
+            "pho-cuon",
+            "bun-cha",
+            "mole-poblano",
+            "mrouzia-tagine",
+            "moussaka",
+            "ceviche",
+            "recaito",
+            "chadon-beni-sauce",
+            "laab-moo",
+            "laab-kai",
+            "laab-ped",
+            "laab-pa",
+            "laab-tao-hu",
+            "laab-ngua",
+            "som-tam",
+            "dam-toi",
+            "dal-tadka",
+            "feijoada",
+            "cacio-e-pepe",
+            "gazpacho",
+            "mapo-tofu",
+            "jollof-rice",
+            "pao-de-queijo-recheado",
+            "tacos-al-pastor",
+            "hummus",
+            "tom-kha-kai",
+            "gambas-al-ajillo",
+            "kimchi",
+            "mango-lassi",
+            "ichigo-daifuku",
+            "chili-con-carne",
+            "poisson-cru"
+          ],
+          "sheets": []
+        },
+        "en": {
+          "recipes": [
+            "pho-bo",
+            "pho-ga",
+            "pho-chay",
+            "pho-cuon",
+            "bun-cha",
+            "mole-poblano",
+            "mrouzia-tagine",
+            "moussaka",
+            "ceviche",
+            "recaito",
+            "chadon-beni-sauce",
+            "laab-moo",
+            "laab-kai",
+            "laab-ped",
+            "laab-pa",
+            "laab-tao-hu",
+            "laab-ngua",
+            "som-tam",
+            "dam-toi",
+            "dal-tadka",
+            "feijoada",
+            "cacio-e-pepe",
+            "gazpacho",
+            "mapo-tofu",
+            "jollof-rice",
+            "pao-de-queijo-recheado",
+            "tacos-al-pastor",
+            "hummus",
+            "tom-kha-kai",
+            "gambas-al-ajillo",
+            "kimchi",
+            "mango-lassi",
+            "ichigo-daifuku",
+            "chili-con-carne",
+            "poisson-cru"
+          ],
+          "sheets": []
+        }
+      }
+    },
+    {
+      "sel": { "place": ["z:southeast-asia"] },
+      "expected": {
+        "fr": {
+          "recipes": [
+            "pho-bo",
+            "pho-ga",
+            "pho-chay",
+            "pho-cuon",
+            "bun-cha",
+            "laab-moo",
+            "laab-kai",
+            "laab-ped",
+            "laab-pa",
+            "laab-tao-hu",
+            "laab-ngua",
+            "som-tam",
+            "dam-toi",
+            "tom-kha-kai"
+          ],
+          "sheets": []
+        },
+        "en": {
+          "recipes": [
+            "pho-bo",
+            "pho-ga",
+            "pho-chay",
+            "pho-cuon",
+            "bun-cha",
+            "laab-moo",
+            "laab-kai",
+            "laab-ped",
+            "laab-pa",
+            "laab-tao-hu",
+            "laab-ngua",
+            "som-tam",
+            "dam-toi",
+            "tom-kha-kai"
+          ],
+          "sheets": []
+        }
+      }
+    },
+    {
+      "sel": { "place": ["k:FR"] },
+      "expected": {
+        "fr": { "recipes": ["flamiche-au-maroilles"], "sheets": [] },
+        "en": { "recipes": ["flamiche-au-maroilles"], "sheets": [] }
+      }
+    },
+    {
+      "sel": { "place": ["s:FR-HDF"] },
+      "expected": {
+        "fr": { "recipes": ["flamiche-au-maroilles"], "sheets": [] },
+        "en": { "recipes": ["flamiche-au-maroilles"], "sheets": [] }
+      }
+    },
+    {
+      "sel": { "place": ["s:FR-59"] },
+      "expected": {
+        "fr": { "recipes": ["flamiche-au-maroilles"], "sheets": [] },
+        "en": { "recipes": ["flamiche-au-maroilles"], "sheets": [] }
+      }
+    },
+    {
+      "sel": { "place": ["r:VN|hanoi", "k:MX"] },
+      "expected": {
+        "fr": {
+          "recipes": [
+            "pho-bo",
+            "pho-ga",
+            "pho-cuon",
+            "bun-cha",
+            "mole-poblano",
+            "dam-toi",
+            "tacos-al-pastor"
+          ],
+          "sheets": []
+        },
+        "en": {
+          "recipes": [
+            "pho-bo",
+            "pho-ga",
+            "pho-cuon",
+            "bun-cha",
+            "mole-poblano",
+            "dam-toi",
+            "tacos-al-pastor"
+          ],
+          "sheets": []
+        }
+      }
+    },
+    {
+      "sel": { "place": ["n:KR"] },
+      "expected": {
+        "fr": { "recipes": ["bibimbap"], "sheets": [] },
+        "en": { "recipes": ["bibimbap"], "sheets": [] }
+      }
+    },
+    {
+      "sel": { "ease": ["1", "2"] },
+      "sort": "cheap",
+      "expected": {
+        "fr": {
+          "recipes": [
+            "mango-lassi",
+            "chadon-beni-sauce",
+            "dam-toi",
+            "recaito",
+            "hummus",
+            "som-tam",
+            "gazpacho",
+            "shakshuka",
+            "bun-cha",
+            "dal-tadka",
+            "laab-moo",
+            "laab-tao-hu",
+            "pho-chay",
+            "harira",
+            "chili-con-carne",
+            "poisson-cru",
+            "tom-kha-kai",
+            "pho-cuon",
+            "pao-de-queijo",
+            "pao-de-queijo-recheado",
+            "laab-ped",
+            "pho-ga",
+            "flamiche-au-maroilles",
+            "mrouzia-tagine",
+            "bacalhau-a-bras",
+            "gambas-al-ajillo",
+            "laab-ngua"
+          ],
+          "sheets": []
+        },
+        "en": {
+          "recipes": [
+            "mango-lassi",
+            "chadon-beni-sauce",
+            "dam-toi",
+            "recaito",
+            "hummus",
+            "som-tam",
+            "gazpacho",
+            "shakshuka",
+            "bun-cha",
+            "dal-tadka",
+            "laab-moo",
+            "laab-tao-hu",
+            "pho-chay",
+            "harira",
+            "chili-con-carne",
+            "poisson-cru",
+            "tom-kha-kai",
+            "pho-cuon",
+            "pao-de-queijo",
+            "pao-de-queijo-recheado",
+            "laab-ped",
+            "pho-ga",
+            "flamiche-au-maroilles",
+            "mrouzia-tagine",
+            "bacalhau-a-bras",
+            "gambas-al-ajillo",
+            "laab-ngua"
+          ],
+          "sheets": []
+        }
+      }
+    },
+    {
+      "sel": { "cost": ["1"] },
+      "expected": {
+        "fr": {
+          "recipes": [
+            "pho-chay",
+            "bun-cha",
+            "recaito",
+            "chadon-beni-sauce",
+            "laab-moo",
+            "laab-kai",
+            "laab-tao-hu",
+            "som-tam",
+            "dam-toi",
+            "dal-tadka",
+            "shakshuka",
+            "empanadas",
+            "pastel-de-nata",
+            "cacio-e-pepe",
+            "gazpacho",
+            "mapo-tofu",
+            "jollof-rice",
+            "tacos-al-pastor",
+            "hummus",
+            "harira",
+            "kimchi",
+            "mango-lassi",
+            "chili-con-carne"
+          ],
+          "sheets": []
+        },
+        "en": {
+          "recipes": [
+            "pho-chay",
+            "bun-cha",
+            "recaito",
+            "chadon-beni-sauce",
+            "laab-moo",
+            "laab-kai",
+            "laab-tao-hu",
+            "som-tam",
+            "dam-toi",
+            "dal-tadka",
+            "shakshuka",
+            "empanadas",
+            "pastel-de-nata",
+            "cacio-e-pepe",
+            "gazpacho",
+            "mapo-tofu",
+            "jollof-rice",
+            "tacos-al-pastor",
+            "hummus",
+            "harira",
+            "kimchi",
+            "mango-lassi",
+            "chili-con-carne"
+          ],
+          "sheets": []
+        }
+      }
+    },
+    {
+      "sel": { "protein": ["beef", "poultry"] },
+      "expected": {
+        "fr": {
+          "recipes": [
+            "pho-bo",
+            "pho-ga",
+            "pho-cuon",
+            "mole-poblano",
+            "laab-kai",
+            "laab-ped",
+            "laab-ngua",
+            "bibimbap",
+            "empanadas",
+            "doro-wat",
+            "tom-kha-kai",
+            "chili-con-carne"
+          ],
+          "sheets": []
+        },
+        "en": {
+          "recipes": [
+            "pho-bo",
+            "pho-ga",
+            "pho-cuon",
+            "mole-poblano",
+            "laab-kai",
+            "laab-ped",
+            "laab-ngua",
+            "bibimbap",
+            "empanadas",
+            "doro-wat",
+            "tom-kha-kai",
+            "chili-con-carne"
+          ],
+          "sheets": []
+        }
+      }
+    },
+    {
+      "sel": { "diet": ["vegetarian"] },
+      "expected": {
+        "fr": {
+          "recipes": [
+            "pho-chay",
+            "recaito",
+            "chadon-beni-sauce",
+            "laab-tao-hu",
+            "flamiche-au-maroilles",
+            "dam-toi",
+            "dal-tadka",
+            "shakshuka",
+            "pastel-de-nata",
+            "cacio-e-pepe",
+            "gazpacho",
+            "jollof-rice",
+            "pao-de-queijo",
+            "pao-de-queijo-recheado",
+            "hummus",
+            "mango-lassi",
+            "ichigo-daifuku"
+          ],
+          "sheets": []
+        },
+        "en": {
+          "recipes": [
+            "pho-chay",
+            "recaito",
+            "chadon-beni-sauce",
+            "laab-tao-hu",
+            "flamiche-au-maroilles",
+            "dam-toi",
+            "dal-tadka",
+            "shakshuka",
+            "pastel-de-nata",
+            "cacio-e-pepe",
+            "gazpacho",
+            "jollof-rice",
+            "pao-de-queijo",
+            "pao-de-queijo-recheado",
+            "hummus",
+            "mango-lassi",
+            "ichigo-daifuku"
+          ],
+          "sheets": []
+        }
+      }
+    },
+    {
+      "sel": { "diet": ["vegan", "no-gluten"] },
+      "expected": {
+        "fr": {
+          "recipes": [
+            "recaito",
+            "chadon-beni-sauce",
+            "dam-toi",
+            "jollof-rice",
+            "hummus",
+            "ichigo-daifuku"
+          ],
+          "sheets": []
+        },
+        "en": {
+          "recipes": [
+            "recaito",
+            "chadon-beni-sauce",
+            "dam-toi",
+            "jollof-rice",
+            "hummus",
+            "ichigo-daifuku"
+          ],
+          "sheets": []
+        }
+      }
+    },
+    {
+      "sel": { "diet": ["no-pork", "no-peanut", "no-sesame"] },
+      "expected": {
+        "fr": {
+          "recipes": [
+            "pho-bo",
+            "pho-ga",
+            "pho-chay",
+            "pho-cuon",
+            "mrouzia-tagine",
+            "moussaka",
+            "ceviche",
+            "recaito",
+            "chadon-beni-sauce",
+            "laab-kai",
+            "laab-ped",
+            "laab-pa",
+            "laab-tao-hu",
+            "laab-ngua",
+            "flamiche-au-maroilles",
+            "dam-toi",
+            "dal-tadka",
+            "shakshuka",
+            "empanadas",
+            "pastel-de-nata",
+            "cacio-e-pepe",
+            "gazpacho",
+            "jollof-rice",
+            "doro-wat",
+            "pao-de-queijo",
+            "pao-de-queijo-recheado",
+            "harira",
+            "tom-kha-kai",
+            "bacalhau-a-bras",
+            "gambas-al-ajillo",
+            "kimchi",
+            "mango-lassi",
+            "ichigo-daifuku",
+            "chili-con-carne",
+            "poisson-cru"
+          ],
+          "sheets": []
+        },
+        "en": {
+          "recipes": [
+            "pho-bo",
+            "pho-ga",
+            "pho-chay",
+            "pho-cuon",
+            "mrouzia-tagine",
+            "moussaka",
+            "ceviche",
+            "recaito",
+            "chadon-beni-sauce",
+            "laab-kai",
+            "laab-ped",
+            "laab-pa",
+            "laab-tao-hu",
+            "laab-ngua",
+            "flamiche-au-maroilles",
+            "dam-toi",
+            "dal-tadka",
+            "shakshuka",
+            "empanadas",
+            "pastel-de-nata",
+            "cacio-e-pepe",
+            "gazpacho",
+            "jollof-rice",
+            "doro-wat",
+            "pao-de-queijo",
+            "pao-de-queijo-recheado",
+            "harira",
+            "tom-kha-kai",
+            "bacalhau-a-bras",
+            "gambas-al-ajillo",
+            "kimchi",
+            "mango-lassi",
+            "ichigo-daifuku",
+            "chili-con-carne",
+            "poisson-cru"
+          ],
+          "sheets": []
+        }
+      }
+    },
+    {
+      "sel": { "diet": ["no-mustard", "no-sulphites"] },
+      "expected": {
+        "fr": {
+          "recipes": [
+            "pho-bo",
+            "pho-ga",
+            "pho-chay",
+            "pho-cuon",
+            "bun-cha",
+            "mole-poblano",
+            "moussaka",
+            "ceviche",
+            "recaito",
+            "chadon-beni-sauce",
+            "laab-moo",
+            "laab-kai",
+            "laab-ped",
+            "laab-pa",
+            "laab-tao-hu",
+            "laab-ngua",
+            "som-tam",
+            "flamiche-au-maroilles",
+            "dam-toi",
+            "bibimbap",
+            "dal-tadka",
+            "shakshuka",
+            "empanadas",
+            "feijoada",
+            "pastel-de-nata",
+            "cacio-e-pepe",
+            "shoyu-ramen",
+            "mapo-tofu",
+            "jollof-rice",
+            "doro-wat",
+            "pao-de-queijo",
+            "pao-de-queijo-recheado",
+            "tacos-al-pastor",
+            "hummus",
+            "harira",
+            "tom-kha-kai",
+            "bacalhau-a-bras",
+            "gambas-al-ajillo",
+            "kimchi",
+            "mango-lassi",
+            "ichigo-daifuku",
+            "chili-con-carne",
+            "poisson-cru"
+          ],
+          "sheets": []
+        },
+        "en": {
+          "recipes": [
+            "pho-bo",
+            "pho-ga",
+            "pho-chay",
+            "pho-cuon",
+            "bun-cha",
+            "mole-poblano",
+            "moussaka",
+            "ceviche",
+            "recaito",
+            "chadon-beni-sauce",
+            "laab-moo",
+            "laab-kai",
+            "laab-ped",
+            "laab-pa",
+            "laab-tao-hu",
+            "laab-ngua",
+            "som-tam",
+            "flamiche-au-maroilles",
+            "dam-toi",
+            "bibimbap",
+            "dal-tadka",
+            "shakshuka",
+            "empanadas",
+            "feijoada",
+            "pastel-de-nata",
+            "cacio-e-pepe",
+            "shoyu-ramen",
+            "mapo-tofu",
+            "jollof-rice",
+            "doro-wat",
+            "pao-de-queijo",
+            "pao-de-queijo-recheado",
+            "tacos-al-pastor",
+            "hummus",
+            "harira",
+            "tom-kha-kai",
+            "bacalhau-a-bras",
+            "gambas-al-ajillo",
+            "kimchi",
+            "mango-lassi",
+            "ichigo-daifuku",
+            "chili-con-carne",
+            "poisson-cru"
+          ],
+          "sheets": []
+        }
+      }
+    },
+    {
+      "sel": { "diet": ["no-molluscs", "no-lupin", "no-fish"] },
+      "expected": {
+        "fr": {
+          "recipes": [
+            "pho-chay",
+            "mole-poblano",
+            "mrouzia-tagine",
+            "moussaka",
+            "recaito",
+            "chadon-beni-sauce",
+            "laab-tao-hu",
+            "flamiche-au-maroilles",
+            "dam-toi",
+            "bibimbap",
+            "dal-tadka",
+            "shakshuka",
+            "empanadas",
+            "feijoada",
+            "pastel-de-nata",
+            "cacio-e-pepe",
+            "gazpacho",
+            "shoyu-ramen",
+            "mapo-tofu",
+            "jollof-rice",
+            "doro-wat",
+            "pao-de-queijo",
+            "pao-de-queijo-recheado",
+            "tacos-al-pastor",
+            "hummus",
+            "harira",
+            "gambas-al-ajillo",
+            "mango-lassi",
+            "ichigo-daifuku",
+            "chili-con-carne"
+          ],
+          "sheets": []
+        },
+        "en": {
+          "recipes": [
+            "pho-chay",
+            "mole-poblano",
+            "mrouzia-tagine",
+            "moussaka",
+            "recaito",
+            "chadon-beni-sauce",
+            "laab-tao-hu",
+            "flamiche-au-maroilles",
+            "dam-toi",
+            "bibimbap",
+            "dal-tadka",
+            "shakshuka",
+            "empanadas",
+            "feijoada",
+            "pastel-de-nata",
+            "cacio-e-pepe",
+            "gazpacho",
+            "shoyu-ramen",
+            "mapo-tofu",
+            "jollof-rice",
+            "doro-wat",
+            "pao-de-queijo",
+            "pao-de-queijo-recheado",
+            "tacos-al-pastor",
+            "hummus",
+            "harira",
+            "gambas-al-ajillo",
+            "mango-lassi",
+            "ichigo-daifuku",
+            "chili-con-carne"
+          ],
+          "sheets": []
+        }
+      }
+    },
+    {
+      "sel": { "spice": ["0"] },
+      "expected": {
+        "fr": {
+          "recipes": [
+            "mrouzia-tagine",
+            "moussaka",
+            "recaito",
+            "flamiche-au-maroilles",
+            "feijoada",
+            "pastel-de-nata",
+            "cacio-e-pepe",
+            "gazpacho",
+            "shoyu-ramen",
+            "pao-de-queijo",
+            "pao-de-queijo-recheado",
+            "hummus",
+            "bacalhau-a-bras",
+            "mango-lassi",
+            "ichigo-daifuku",
+            "poisson-cru"
+          ],
+          "sheets": []
+        },
+        "en": {
+          "recipes": [
+            "mrouzia-tagine",
+            "moussaka",
+            "recaito",
+            "flamiche-au-maroilles",
+            "feijoada",
+            "pastel-de-nata",
+            "cacio-e-pepe",
+            "gazpacho",
+            "shoyu-ramen",
+            "pao-de-queijo",
+            "pao-de-queijo-recheado",
+            "hummus",
+            "bacalhau-a-bras",
+            "mango-lassi",
+            "ichigo-daifuku",
+            "poisson-cru"
+          ],
+          "sheets": []
+        }
+      }
+    },
+    {
+      "sel": { "spice": ["1"] },
+      "expected": {
+        "fr": {
+          "recipes": [
+            "pho-bo",
+            "pho-ga",
+            "pho-chay",
+            "pho-cuon",
+            "bun-cha",
+            "mrouzia-tagine",
+            "moussaka",
+            "recaito",
+            "laab-pa",
+            "flamiche-au-maroilles",
+            "bibimbap",
+            "empanadas",
+            "feijoada",
+            "pastel-de-nata",
+            "cacio-e-pepe",
+            "gazpacho",
+            "shoyu-ramen",
+            "pao-de-queijo",
+            "pao-de-queijo-recheado",
+            "hummus",
+            "harira",
+            "bacalhau-a-bras",
+            "gambas-al-ajillo",
+            "mango-lassi",
+            "ichigo-daifuku",
+            "poisson-cru"
+          ],
+          "sheets": []
+        },
+        "en": {
+          "recipes": [
+            "pho-bo",
+            "pho-ga",
+            "pho-chay",
+            "pho-cuon",
+            "bun-cha",
+            "mrouzia-tagine",
+            "moussaka",
+            "recaito",
+            "laab-pa",
+            "flamiche-au-maroilles",
+            "bibimbap",
+            "empanadas",
+            "feijoada",
+            "pastel-de-nata",
+            "cacio-e-pepe",
+            "gazpacho",
+            "shoyu-ramen",
+            "pao-de-queijo",
+            "pao-de-queijo-recheado",
+            "hummus",
+            "harira",
+            "bacalhau-a-bras",
+            "gambas-al-ajillo",
+            "mango-lassi",
+            "ichigo-daifuku",
+            "poisson-cru"
+          ],
+          "sheets": []
+        }
+      }
+    },
+    {
+      "sel": { "cooking": ["steamed", "raw"] },
+      "expected": {
+        "fr": {
+          "recipes": [
+            "ceviche",
+            "recaito",
+            "chadon-beni-sauce",
+            "laab-ngua",
+            "som-tam",
+            "dam-toi",
+            "gazpacho",
+            "hummus",
+            "kimchi",
+            "mango-lassi",
+            "ichigo-daifuku",
+            "poisson-cru"
+          ],
+          "sheets": []
+        },
+        "en": {
+          "recipes": [
+            "ceviche",
+            "recaito",
+            "chadon-beni-sauce",
+            "laab-ngua",
+            "som-tam",
+            "dam-toi",
+            "gazpacho",
+            "hummus",
+            "kimchi",
+            "mango-lassi",
+            "ichigo-daifuku",
+            "poisson-cru"
+          ],
+          "sheets": []
+        }
+      }
+    },
+    {
+      "sel": { "season": ["now"] },
+      "season": "winter",
+      "expected": {
+        "fr": {
+          "recipes": [
+            "pho-bo",
+            "pho-ga",
+            "pho-chay",
+            "mole-poblano",
+            "mrouzia-tagine",
+            "recaito",
+            "chadon-beni-sauce",
+            "laab-moo",
+            "laab-kai",
+            "laab-ped",
+            "laab-pa",
+            "laab-tao-hu",
+            "laab-ngua",
+            "flamiche-au-maroilles",
+            "dam-toi",
+            "bibimbap",
+            "dal-tadka",
+            "empanadas",
+            "feijoada",
+            "pastel-de-nata",
+            "cacio-e-pepe",
+            "shoyu-ramen",
+            "mapo-tofu",
+            "jollof-rice",
+            "doro-wat",
+            "pao-de-queijo",
+            "pao-de-queijo-recheado",
+            "hummus",
+            "harira",
+            "tom-kha-kai",
+            "bacalhau-a-bras",
+            "gambas-al-ajillo",
+            "kimchi",
+            "chili-con-carne"
+          ],
+          "sheets": []
+        },
+        "en": {
+          "recipes": [
+            "pho-bo",
+            "pho-ga",
+            "pho-chay",
+            "mole-poblano",
+            "mrouzia-tagine",
+            "recaito",
+            "chadon-beni-sauce",
+            "laab-moo",
+            "laab-kai",
+            "laab-ped",
+            "laab-pa",
+            "laab-tao-hu",
+            "laab-ngua",
+            "flamiche-au-maroilles",
+            "dam-toi",
+            "bibimbap",
+            "dal-tadka",
+            "empanadas",
+            "feijoada",
+            "pastel-de-nata",
+            "cacio-e-pepe",
+            "shoyu-ramen",
+            "mapo-tofu",
+            "jollof-rice",
+            "doro-wat",
+            "pao-de-queijo",
+            "pao-de-queijo-recheado",
+            "hummus",
+            "harira",
+            "tom-kha-kai",
+            "bacalhau-a-bras",
+            "gambas-al-ajillo",
+            "kimchi",
+            "chili-con-carne"
+          ],
+          "sheets": []
+        }
+      }
+    },
+    {
+      "sel": { "season": ["summer"] },
+      "expected": {
+        "fr": {
+          "recipes": [
+            "pho-bo",
+            "pho-ga",
+            "pho-chay",
+            "pho-cuon",
+            "bun-cha",
+            "moussaka",
+            "ceviche",
+            "recaito",
+            "chadon-beni-sauce",
+            "laab-moo",
+            "laab-kai",
+            "laab-ped",
+            "laab-pa",
+            "laab-tao-hu",
+            "laab-ngua",
+            "som-tam",
+            "flamiche-au-maroilles",
+            "dam-toi",
+            "bibimbap",
+            "shakshuka",
+            "empanadas",
+            "pastel-de-nata",
+            "cacio-e-pepe",
+            "gazpacho",
+            "jollof-rice",
+            "pao-de-queijo",
+            "pao-de-queijo-recheado",
+            "tacos-al-pastor",
+            "hummus",
+            "tom-kha-kai",
+            "bacalhau-a-bras",
+            "gambas-al-ajillo",
+            "mango-lassi",
+            "poisson-cru"
+          ],
+          "sheets": []
+        },
+        "en": {
+          "recipes": [
+            "pho-bo",
+            "pho-ga",
+            "pho-chay",
+            "pho-cuon",
+            "bun-cha",
+            "moussaka",
+            "ceviche",
+            "recaito",
+            "chadon-beni-sauce",
+            "laab-moo",
+            "laab-kai",
+            "laab-ped",
+            "laab-pa",
+            "laab-tao-hu",
+            "laab-ngua",
+            "som-tam",
+            "flamiche-au-maroilles",
+            "dam-toi",
+            "bibimbap",
+            "shakshuka",
+            "empanadas",
+            "pastel-de-nata",
+            "cacio-e-pepe",
+            "gazpacho",
+            "jollof-rice",
+            "pao-de-queijo",
+            "pao-de-queijo-recheado",
+            "tacos-al-pastor",
+            "hummus",
+            "tom-kha-kai",
+            "bacalhau-a-bras",
+            "gambas-al-ajillo",
+            "mango-lassi",
+            "poisson-cru"
+          ],
+          "sheets": []
+        }
+      }
+    },
+    {
+      "sel": { "occasion": ["comfort"] },
+      "expected": {
+        "fr": {
+          "recipes": [
+            "pho-bo",
+            "pho-ga",
+            "pho-chay",
+            "moussaka",
+            "flamiche-au-maroilles",
+            "bibimbap",
+            "dal-tadka",
+            "feijoada",
+            "cacio-e-pepe",
+            "shoyu-ramen",
+            "harira",
+            "tom-kha-kai",
+            "chili-con-carne"
+          ],
+          "sheets": []
+        },
+        "en": {
+          "recipes": [
+            "pho-bo",
+            "pho-ga",
+            "pho-chay",
+            "moussaka",
+            "flamiche-au-maroilles",
+            "bibimbap",
+            "dal-tadka",
+            "feijoada",
+            "cacio-e-pepe",
+            "shoyu-ramen",
+            "harira",
+            "tom-kha-kai",
+            "chili-con-carne"
+          ],
+          "sheets": []
+        }
+      }
+    },
+    {
+      "sel": { "ahead": ["freezes", "keeps"] },
+      "expected": {
+        "fr": {
+          "recipes": [
+            "pho-bo",
+            "pho-ga",
+            "pho-chay",
+            "mole-poblano",
+            "mrouzia-tagine",
+            "moussaka",
+            "recaito",
+            "chadon-beni-sauce",
+            "dam-toi",
+            "dal-tadka",
+            "empanadas",
+            "feijoada",
+            "gazpacho",
+            "shoyu-ramen",
+            "mapo-tofu",
+            "jollof-rice",
+            "doro-wat",
+            "pao-de-queijo",
+            "pao-de-queijo-recheado",
+            "hummus",
+            "harira",
+            "kimchi",
+            "chili-con-carne"
+          ],
+          "sheets": []
+        },
+        "en": {
+          "recipes": [
+            "pho-bo",
+            "pho-ga",
+            "pho-chay",
+            "mole-poblano",
+            "mrouzia-tagine",
+            "moussaka",
+            "recaito",
+            "chadon-beni-sauce",
+            "dam-toi",
+            "dal-tadka",
+            "empanadas",
+            "feijoada",
+            "gazpacho",
+            "shoyu-ramen",
+            "mapo-tofu",
+            "jollof-rice",
+            "doro-wat",
+            "pao-de-queijo",
+            "pao-de-queijo-recheado",
+            "hummus",
+            "harira",
+            "kimchi",
+            "chili-con-carne"
+          ],
+          "sheets": []
+        }
+      }
+    },
+    {
+      "sel": { "journal": ["done"] },
+      "cooked": ["pho-bo", "mapo-tofu"],
+      "expected": {
+        "fr": { "recipes": ["pho-bo", "mapo-tofu"], "sheets": [] },
+        "en": { "recipes": ["pho-bo", "mapo-tofu"], "sheets": [] }
+      }
+    },
+    {
+      "sel": { "journal": ["todo"] },
+      "cooked": ["pho-bo"],
+      "expected": {
+        "fr": {
+          "recipes": [
+            "pho-ga",
+            "pho-chay",
+            "pho-cuon",
+            "bun-cha",
+            "mole-poblano",
+            "mrouzia-tagine",
+            "moussaka",
+            "ceviche",
+            "recaito",
+            "chadon-beni-sauce",
+            "laab-moo",
+            "laab-kai",
+            "laab-ped",
+            "laab-pa",
+            "laab-tao-hu",
+            "laab-ngua",
+            "som-tam",
+            "flamiche-au-maroilles",
+            "dam-toi",
+            "bibimbap",
+            "dal-tadka",
+            "shakshuka",
+            "empanadas",
+            "feijoada",
+            "pastel-de-nata",
+            "cacio-e-pepe",
+            "gazpacho",
+            "shoyu-ramen",
+            "mapo-tofu",
+            "jollof-rice",
+            "doro-wat",
+            "pao-de-queijo",
+            "pao-de-queijo-recheado",
+            "tacos-al-pastor",
+            "hummus",
+            "harira",
+            "tom-kha-kai",
+            "bacalhau-a-bras",
+            "gambas-al-ajillo",
+            "kimchi",
+            "mango-lassi",
+            "ichigo-daifuku",
+            "chili-con-carne",
+            "poisson-cru"
+          ],
+          "sheets": []
+        },
+        "en": {
+          "recipes": [
+            "pho-ga",
+            "pho-chay",
+            "pho-cuon",
+            "bun-cha",
+            "mole-poblano",
+            "mrouzia-tagine",
+            "moussaka",
+            "ceviche",
+            "recaito",
+            "chadon-beni-sauce",
+            "laab-moo",
+            "laab-kai",
+            "laab-ped",
+            "laab-pa",
+            "laab-tao-hu",
+            "laab-ngua",
+            "som-tam",
+            "flamiche-au-maroilles",
+            "dam-toi",
+            "bibimbap",
+            "dal-tadka",
+            "shakshuka",
+            "empanadas",
+            "feijoada",
+            "pastel-de-nata",
+            "cacio-e-pepe",
+            "gazpacho",
+            "shoyu-ramen",
+            "mapo-tofu",
+            "jollof-rice",
+            "doro-wat",
+            "pao-de-queijo",
+            "pao-de-queijo-recheado",
+            "tacos-al-pastor",
+            "hummus",
+            "harira",
+            "tom-kha-kai",
+            "bacalhau-a-bras",
+            "gambas-al-ajillo",
+            "kimchi",
+            "mango-lassi",
+            "ichigo-daifuku",
+            "chili-con-carne",
+            "poisson-cru"
+          ],
+          "sheets": []
+        }
+      }
+    },
+    {
+      "sel": { "journal": ["new"] },
+      "cooked": ["pho-bo"],
+      "expected": {
+        "fr": {
+          "recipes": [
+            "mole-poblano",
+            "mrouzia-tagine",
+            "moussaka",
+            "ceviche",
+            "recaito",
+            "chadon-beni-sauce",
+            "laab-moo",
+            "laab-kai",
+            "laab-ped",
+            "laab-pa",
+            "laab-tao-hu",
+            "laab-ngua",
+            "som-tam",
+            "flamiche-au-maroilles",
+            "bibimbap",
+            "dal-tadka",
+            "shakshuka",
+            "empanadas",
+            "feijoada",
+            "pastel-de-nata",
+            "cacio-e-pepe",
+            "gazpacho",
+            "shoyu-ramen",
+            "mapo-tofu",
+            "jollof-rice",
+            "doro-wat",
+            "pao-de-queijo",
+            "pao-de-queijo-recheado",
+            "tacos-al-pastor",
+            "hummus",
+            "harira",
+            "tom-kha-kai",
+            "bacalhau-a-bras",
+            "gambas-al-ajillo",
+            "kimchi",
+            "mango-lassi",
+            "ichigo-daifuku",
+            "chili-con-carne",
+            "poisson-cru"
+          ],
+          "sheets": []
+        },
+        "en": {
+          "recipes": [
+            "mole-poblano",
+            "mrouzia-tagine",
+            "moussaka",
+            "ceviche",
+            "recaito",
+            "chadon-beni-sauce",
+            "laab-moo",
+            "laab-kai",
+            "laab-ped",
+            "laab-pa",
+            "laab-tao-hu",
+            "laab-ngua",
+            "som-tam",
+            "flamiche-au-maroilles",
+            "bibimbap",
+            "dal-tadka",
+            "shakshuka",
+            "empanadas",
+            "feijoada",
+            "pastel-de-nata",
+            "cacio-e-pepe",
+            "gazpacho",
+            "shoyu-ramen",
+            "mapo-tofu",
+            "jollof-rice",
+            "doro-wat",
+            "pao-de-queijo",
+            "pao-de-queijo-recheado",
+            "tacos-al-pastor",
+            "hummus",
+            "harira",
+            "tom-kha-kai",
+            "bacalhau-a-bras",
+            "gambas-al-ajillo",
+            "kimchi",
+            "mango-lassi",
+            "ichigo-daifuku",
+            "chili-con-carne",
+            "poisson-cru"
+          ],
+          "sheets": []
+        }
+      }
+    },
+    {
+      "q": "pho",
+      "expected": {
+        "fr": {
+          "recipes": ["pho-bo", "pho-ga", "pho-chay", "pho-cuon", "dam-toi"],
+          "sheets": ["noodle-basket"]
+        },
+        "en": {
+          "recipes": ["pho-bo", "pho-ga", "pho-chay", "pho-cuon", "dam-toi"],
+          "sheets": ["noodle-basket"]
+        }
+      }
+    },
+    {
+      "q": "riz",
+      "expected": {
+        "fr": {
+          "recipes": [
+            "pho-bo",
+            "pho-ga",
+            "pho-chay",
+            "pho-cuon",
+            "bun-cha",
+            "laab-moo",
+            "laab-kai",
+            "laab-ped",
+            "laab-pa",
+            "laab-tao-hu",
+            "laab-ngua",
+            "dam-toi",
+            "bibimbap",
+            "jollof-rice",
+            "ichigo-daifuku"
+          ],
+          "sheets": ["sticky-rice-steamer"]
+        },
+        "en": { "recipes": [], "sheets": [] }
+      }
+    },
+    {
+      "q": "rice",
+      "expected": {
+        "fr": { "recipes": ["jollof-rice"], "sheets": [] },
+        "en": {
+          "recipes": [
+            "pho-bo",
+            "pho-ga",
+            "pho-chay",
+            "pho-cuon",
+            "bun-cha",
+            "laab-moo",
+            "laab-kai",
+            "laab-ped",
+            "laab-pa",
+            "laab-tao-hu",
+            "laab-ngua",
+            "dam-toi",
+            "bibimbap",
+            "jollof-rice",
+            "ichigo-daifuku"
+          ],
+          "sheets": ["sticky-rice-steamer"]
+        }
+      }
+    },
+    {
+      "q": "coriandre",
+      "expected": {
+        "fr": {
+          "recipes": [
+            "pho-bo",
+            "pho-ga",
+            "pho-chay",
+            "ceviche",
+            "recaito",
+            "chadon-beni-sauce",
+            "laab-moo",
+            "laab-kai",
+            "laab-ped",
+            "laab-pa",
+            "laab-tao-hu",
+            "laab-ngua",
+            "dal-tadka",
+            "tacos-al-pastor",
+            "harira"
+          ],
+          "sheets": ["culantro", "cilantro"]
+        },
+        "en": {
+          "recipes": [
+            "pho-bo",
+            "ceviche",
+            "laab-moo",
+            "laab-kai",
+            "laab-ped",
+            "laab-pa",
+            "laab-tao-hu",
+            "laab-ngua"
+          ],
+          "sheets": ["cilantro"]
+        }
+      }
+    },
+    {
+      "q": "fromage",
+      "expected": {
+        "fr": { "recipes": ["moussaka", "pao-de-queijo"], "sheets": [] },
+        "en": { "recipes": [], "sheets": [] }
+      }
+    },
+    {
+      "q": "cheese",
+      "expected": {
+        "fr": { "recipes": ["pao-de-queijo-recheado"], "sheets": [] },
+        "en": { "recipes": ["moussaka", "pao-de-queijo", "pao-de-queijo-recheado"], "sheets": [] }
+      }
+    },
+    {
+      "q": "wok",
+      "expected": {
+        "fr": { "recipes": ["laab-pa"], "sheets": [] },
+        "en": { "recipes": ["laab-pa"], "sheets": [] }
+      }
+    },
+    {
+      "q": "mortier",
+      "expected": {
+        "fr": {
+          "recipes": [
+            "mole-poblano",
+            "laab-moo",
+            "laab-kai",
+            "laab-ped",
+            "laab-pa",
+            "laab-tao-hu",
+            "laab-ngua",
+            "som-tam"
+          ],
+          "sheets": ["molcajete", "krok"]
+        },
+        "en": { "recipes": [], "sheets": [] }
+      }
+    },
+    {
+      "q": "mortar",
+      "expected": {
+        "fr": { "recipes": [], "sheets": [] },
+        "en": {
+          "recipes": [
+            "mole-poblano",
+            "laab-moo",
+            "laab-kai",
+            "laab-ped",
+            "laab-pa",
+            "laab-tao-hu",
+            "laab-ngua",
+            "som-tam"
+          ],
+          "sheets": ["molcajete", "krok"]
+        }
+      }
+    },
+    {
+      "q": "maroilles",
+      "expected": {
+        "fr": { "recipes": ["flamiche-au-maroilles"], "sheets": ["maroilles"] },
+        "en": { "recipes": ["flamiche-au-maroilles"], "sheets": ["maroilles"] }
+      }
+    },
+    {
+      "q": "viet",
+      "expected": {
+        "fr": {
+          "recipes": ["pho-bo", "pho-ga", "pho-chay", "pho-cuon", "bun-cha", "dam-toi"],
+          "sheets": []
+        },
+        "en": {
+          "recipes": ["pho-bo", "pho-ga", "pho-chay", "pho-cuon", "bun-cha", "dam-toi"],
+          "sheets": []
+        }
+      }
+    },
+    {
+      "q": "hanoi",
+      "expected": {
+        "fr": { "recipes": ["pho-bo", "pho-ga", "pho-cuon", "bun-cha", "dam-toi"], "sheets": [] },
+        "en": { "recipes": ["pho-bo", "pho-ga", "pho-cuon", "bun-cha", "dam-toi"], "sheets": [] }
+      }
+    },
+    {
+      "q": "laos",
+      "expected": {
+        "fr": {
+          "recipes": ["laab-moo", "laab-kai", "laab-ped", "laab-pa", "laab-tao-hu", "laab-ngua"],
+          "sheets": []
+        },
+        "en": {
+          "recipes": ["laab-moo", "laab-kai", "laab-ped", "laab-pa", "laab-tao-hu", "laab-ngua"],
+          "sheets": []
+        }
+      }
+    },
+    {
+      "q": "citronnelle",
+      "expected": {
+        "fr": { "recipes": ["laab-pa", "tom-kha-kai"], "sheets": [] },
+        "en": { "recipes": [], "sheets": [] }
+      }
+    },
+    {
+      "q": "lemongrass",
+      "expected": {
+        "fr": { "recipes": [], "sheets": [] },
+        "en": { "recipes": ["laab-pa", "tom-kha-kai"], "sheets": [] }
+      }
+    },
+    {
+      "q": "culantro",
+      "expected": {
+        "fr": {
+          "recipes": [
+            "pho-bo",
+            "ceviche",
+            "recaito",
+            "chadon-beni-sauce",
+            "laab-moo",
+            "laab-kai",
+            "laab-ped",
+            "laab-pa",
+            "laab-tao-hu",
+            "laab-ngua"
+          ],
+          "sheets": ["culantro", "cilantro"]
+        },
+        "en": {
+          "recipes": [
+            "pho-bo",
+            "ceviche",
+            "recaito",
+            "chadon-beni-sauce",
+            "laab-moo",
+            "laab-kai",
+            "laab-ped",
+            "laab-pa",
+            "laab-tao-hu",
+            "laab-ngua"
+          ],
+          "sheets": ["culantro", "cilantro"]
+        }
+      }
+    },
+    {
+      "q": "eryngium",
+      "expected": {
+        "fr": {
+          "recipes": [
+            "pho-bo",
+            "recaito",
+            "chadon-beni-sauce",
+            "laab-moo",
+            "laab-kai",
+            "laab-ped",
+            "laab-pa",
+            "laab-tao-hu",
+            "laab-ngua"
+          ],
+          "sheets": ["culantro"]
+        },
+        "en": {
+          "recipes": [
+            "pho-bo",
+            "recaito",
+            "chadon-beni-sauce",
+            "laab-moo",
+            "laab-kai",
+            "laab-ped",
+            "laab-pa",
+            "laab-tao-hu",
+            "laab-ngua"
+          ],
+          "sheets": ["culantro"]
+        }
+      }
+    },
+    {
+      "q": "tofu",
+      "sel": { "course": ["main"] },
+      "sort": "easy",
+      "expected": {
+        "fr": { "recipes": ["pho-chay", "laab-tao-hu", "mapo-tofu"], "sheets": [] },
+        "en": { "recipes": ["pho-chay", "laab-tao-hu", "mapo-tofu"], "sheets": [] }
+      }
+    },
+    {
+      "q": "poulet",
+      "sel": { "place": ["z:east-asia"] },
+      "expected": {
+        "fr": { "recipes": ["shoyu-ramen"], "sheets": [] },
+        "en": { "recipes": [], "sheets": [] }
+      }
+    }
+  ]
+}

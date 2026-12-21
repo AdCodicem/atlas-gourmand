@@ -103,3 +103,16 @@
     left: -18px;
   }
 }
+
+/* ===== The map, read-only on the world, and its foot ===== */
+.homeMap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.homeMapFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}

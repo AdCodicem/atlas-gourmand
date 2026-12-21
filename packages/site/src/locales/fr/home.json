@@ -23,7 +23,8 @@
     "title": "D'où viennent les recettes",
     "note": "déplie la carte",
     "label": "Aperçu de la carte des recettes",
-    "foot": "20 escales déjà tamponnées, et la page est grande.",
+    "foot_one": "{{count}} escale au carnet, et la page est grande.",
+    "foot_other": "{{count}} escales au carnet, et la page est grande.",
     "open": "Ouvrir la carte"
   },
   "resume": {

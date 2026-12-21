@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { searchData } from "./search";
+import { searchContext, searchResults, SEARCH_START } from "../search/engine";
 import { LANGS } from "@atlas-gourmand/ui";
 import { contentOf } from "../content/contentOf";
 import { recipePageStructures } from "../content/recipePages";
@@ -120,5 +122,22 @@ describe("the previews", () => {
     expect(
       citedIn("[[sauce:fish-sauce|nuoc-mâm]] puis [[oven:180]] et [[culantro|ngò gai]]"),
     ).toEqual(["fish-sauce", "culantro"]);
+  });
+});
+
+describe("« Voir les N recettes »", () => {
+  it("leads, for every sheet in both languages, to a search that lists N recipes, « Dans le carnet »'s among them", () => {
+    for (const locale of ["fr", "en"] as const) {
+      const search = searchData(locale);
+      const ctx = searchContext(search.recipes, () => false, "winter");
+      for (const tab of TABS)
+        for (const id of sheetIds(tab)) {
+          const sheet = sheetData(tab, id, locale)!;
+          expect(sheet.seeAll).toBe(sheet.sheet.name);
+          const listed = searchResults(search, { ...SEARCH_START, q: sheet.seeAll }, ctx).found;
+          expect(listed.length, `${locale} ${tab}/${id}`).toBe(sheet.mentionCount);
+          for (const m of sheet.mentions) expect(listed.map((r) => r.id)).toContain(m.id);
+        }
+    }
   });
 });
