@@ -4,7 +4,7 @@ Date: 2026-12-14
 
 ## Status
 
-Accepted.
+Accepted. Amended by [ADR 0019](0019-the-api-holds-the-session.md).
 
 ## Context
 

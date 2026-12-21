@@ -4,7 +4,10 @@ Date: 2026-12-11
 
 ## Status
 
-Accepted. Supersedes the sign-in part of [ADR 0003](0003-csharp-backend-behind-a-bff.md).
+Accepted. Supersedes the sign-in part of [ADR 0003](0003-csharp-backend-behind-a-bff.md). Its
+BFF left open, its previews reaching the API and its Apple sign-in are superseded by
+[ADR 0019](0019-the-api-holds-the-session.md), its emails (Azure Communication Services) by
+[ADR 0021](0021-the-journals-emails-go-through-brevo.md).
 
 ## Context
 
