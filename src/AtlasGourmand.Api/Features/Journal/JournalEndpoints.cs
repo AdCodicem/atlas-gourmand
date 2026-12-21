@@ -34,6 +34,29 @@ internal static class JournalEndpoints
 
     private static ProblemHttpResult Invalid() => Problem("journal-invalid", "This part of the journal breaks its rules.");
 
+    /// <summary>
+    /// A body whose words the journal refuses (#196): a basket line, an amount or a store's layout
+    /// holding a field the journal doesn't know fails to read, which answers <c>journal-invalid</c>
+    /// like any other broken rule, rather than the framework's bare 400.
+    /// </summary>
+    private static async Task<T?> ReadAsync<T>(HttpRequest request, CancellationToken cancellationToken)
+        where T : class
+    {
+        if (!request.HasJsonContentType())
+        {
+            return null;
+        }
+
+        try
+        {
+            return await request.ReadFromJsonAsync<T>(cancellationToken);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
     private static async Task<Results<NoContent, ProblemHttpResult>> Write(Guid? operation, Func<Guid, Task<Done?>> write) =>
         operation is not { } id || id == Guid.Empty ? MissingOperation()
         : await write(id) is null ? Invalid()
@@ -54,6 +77,7 @@ internal static class JournalEndpoints
             .WithSummary("Records a recipe the reader has cooked: its stamp, or one more time.");
 
         journal.MapPost("/merge", MergeAsync)
+            .Accepts<MergeRequest>("application/json")
             .WithMetadata(new RequestSizeLimitAttribute(MergeBodyLimit))
             .WithName("MergeJournal")
             .WithSummary("Joins the journal a device kept while signed out; once per operation id.");
@@ -82,11 +106,13 @@ internal static class JournalEndpoints
         journal.MapPut("/seen-labels", (SeenLabelsRequest request, [FromHeader(Name = JournalWriter.Header)] Guid? operation, UpdateJournalHandler handler, CancellationToken ct) =>
                 Write(operation, id => handler.SeeAsync(request, id, ct)))
             .WithSummary("Marks labels seen.");
-        journal.MapPut("/basket", (BasketRequest request, [FromHeader(Name = JournalWriter.Header)] Guid? operation, UpdateJournalHandler handler, CancellationToken ct) =>
-                Write(operation, id => handler.SetBasketAsync(request, id, ct)))
+        journal.MapPut("/basket", async (HttpRequest http, [FromHeader(Name = JournalWriter.Header)] Guid? operation, UpdateJournalHandler handler, CancellationToken ct) =>
+                await ReadAsync<BasketRequest>(http, ct) is { } request ? await Write(operation, id => handler.SetBasketAsync(request, id, ct)) : Invalid())
+            .Accepts<BasketRequest>("application/json")
             .WithSummary("Says the basket and its checks again, whole.");
-        journal.MapPut("/layouts/{store}", (string store, JsonElement layout, [FromHeader(Name = JournalWriter.Header)] Guid? operation, UpdateJournalHandler handler, CancellationToken ct) =>
-                Write(operation, id => handler.SetLayoutAsync(store, layout, id, ct)))
+        journal.MapPut("/layouts/{store}", async (string store, HttpRequest http, [FromHeader(Name = JournalWriter.Header)] Guid? operation, UpdateJournalHandler handler, CancellationToken ct) =>
+                await ReadAsync<StoreLayout>(http, ct) is { } layout ? await Write(operation, id => handler.SetLayoutAsync(store, layout, id, ct)) : Invalid())
+            .Accepts<StoreLayout>("application/json")
             .WithSummary("Says a store's arrangement again, whole.");
 
         return endpoints;
@@ -112,7 +138,7 @@ internal static class JournalEndpoints
     }
 
     private static async Task<Results<Ok<MergeResponse>, ProblemHttpResult>> MergeAsync(
-        MergeRequest request,
+        HttpRequest http,
         [FromHeader(Name = JournalWriter.Header)] Guid? operation,
         MergeJournalHandler handler,
         CancellationToken cancellationToken)
@@ -122,6 +148,9 @@ internal static class JournalEndpoints
             return MissingOperation();
         }
 
-        return await handler.HandleAsync(request, id, cancellationToken) is { } merged ? TypedResults.Ok(merged) : Invalid();
+        return await ReadAsync<MergeRequest>(http, cancellationToken) is { } request
+            && await handler.HandleAsync(request, id, cancellationToken) is { } merged
+            ? TypedResults.Ok(merged)
+            : Invalid();
     }
 }

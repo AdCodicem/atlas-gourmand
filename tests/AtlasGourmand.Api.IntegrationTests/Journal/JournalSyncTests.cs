@@ -15,6 +15,23 @@ public sealed class JournalSyncTests(ApiFactory api) : IClassFixture<ApiFactory>
     private static readonly string[] s_bookworm = ["bookworm"];
     private static readonly string[] s_lime = ["lime"];
 
+    private static readonly object s_limeLine = new
+    {
+        @ref = "lime",
+        amounts = new[] { new { qty = 2, unit = "" } },
+        notes = new[] { "pho-bo:garnish:lime" },
+    };
+
+    private static readonly object s_layout = new
+    {
+        id = "supermarket",
+        order = new[] { "produce", "world", "frozen" },
+        hidden = new[] { "wine" },
+        moves = new Dictionary<string, string> { ["lime"] = "world" },
+        lineOrder = new Dictionary<string, string[]> { ["produce"] = ["lime", "culantro"] },
+        zoneOrder = new[] { "east-asia", "southeast-asia" },
+    };
+
     private static readonly object s_prefs = new
     {
         regime = "vegetarian",
@@ -85,8 +102,8 @@ public sealed class JournalSyncTests(ApiFactory api) : IClassFixture<ApiFactory>
         await client.PostAsJsonAsync("/journal/history", new { kind = "conversion", system = "us", date = "2026-11-12" }, Ct);
         await client.PutAsJsonAsync("/journal/seen-labels", new { labels = s_firstDeparture }, Ct);
         await client.PutAsJsonAsync("/journal/seen-labels", new { labels = s_bookworm }, Ct);
-        await client.PutAsJsonAsync("/journal/basket", new { basket = new[] { new { @ref = "lime", amounts = new[] { new { qty = 2, unit = "" } }, notes = Array.Empty<string>(), name = "citron vert" } }, @checked = s_lime }, Ct);
-        await client.PutAsJsonAsync("/journal/layouts/supermarket", new { id = "supermarket", kind = "classic" }, Ct);
+        (await client.PutAsJsonAsync("/journal/basket", new { basket = new[] { s_limeLine }, @checked = s_lime }, Ct)).StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await client.PutAsJsonAsync("/journal/layouts/supermarket", s_layout, Ct)).StatusCode.Should().Be(HttpStatusCode.NoContent);
 
         var journal = await client.GetFromJsonAsync<JsonElement>("/journal", Ct);
 
@@ -100,9 +117,15 @@ public sealed class JournalSyncTests(ApiFactory api) : IClassFixture<ApiFactory>
         sheets[0].GetProperty("date").GetString().Should().Be("2026-11-10");
         journal.GetProperty("history").GetProperty("conversions").GetProperty("us").GetString().Should().Be("2026-11-12");
         journal.GetProperty("seenLabels").EnumerateArray().Select(label => label.GetString()).Should().Equal("first-departure", "bookworm");
-        journal.GetProperty("basket")[0].GetProperty("name").GetString().Should().Be("citron vert");
+        var line = journal.GetProperty("basket")[0];
+        line.EnumerateObject().Select(field => field.Name).Should().Equal("ref", "amounts", "notes");
+        line.GetProperty("notes")[0].GetString().Should().Be("pho-bo:garnish:lime");
+        line.GetProperty("amounts")[0].GetProperty("qty").GetDouble().Should().Be(2);
         journal.GetProperty("checked")[0].GetString().Should().Be("lime");
-        journal.GetProperty("layouts").GetProperty("supermarket").GetProperty("kind").GetString().Should().Be("classic");
+        var layout = journal.GetProperty("layouts").GetProperty("supermarket");
+        layout.EnumerateObject().Select(field => field.Name).Should().Equal("id", "order", "hidden", "moves", "lineOrder", "zoneOrder");
+        layout.GetProperty("moves").GetProperty("lime").GetString().Should().Be("world");
+        layout.GetProperty("lineOrder").GetProperty("produce")[0].GetString().Should().Be("lime");
 
         await client.DeleteAsync("/journal/choices/pho-bo", Ct);
         (await client.GetFromJsonAsync<JsonElement>("/journal", Ct)).GetProperty("choices").EnumerateObject().Should().BeEmpty();
@@ -112,6 +135,23 @@ public sealed class JournalSyncTests(ApiFactory api) : IClassFixture<ApiFactory>
     [InlineData("/journal/prefs", "{\"regime\":\"carnivore\",\"avoid\":[],\"allergies\":[],\"servings\":null,\"oven\":\"fan\",\"store\":\"supermarket\",\"measures\":[\"fr\"],\"hemisphere\":\"north\"}")]
     [InlineData("/journal/seen-labels", "{\"labels\":[\"Premier départ\"]}")]
     [InlineData("/journal/layouts/supermarket", "[1,2]")]
+    [InlineData("/journal/basket", "not json")]
+    [InlineData("/journal/basket", "{\"basket\":[{\"ref\":\"lime\",\"amounts\":[],\"notes\":[],\"name\":\"citron vert\"}],\"checked\":[]}")]
+    [InlineData("/journal/basket", "{\"basket\":[{\"ref\":\"lime\",\"amounts\":[],\"notes\":[],\"aisle\":\"produce\"}],\"checked\":[]}")]
+    [InlineData("/journal/basket", "{\"basket\":[{\"ref\":\"lime\",\"amounts\":[],\"notes\":[\"bien mûr\"]}],\"checked\":[]}")]
+    [InlineData("/journal/basket", "{\"basket\":[{\"ref\":\"lime\",\"amounts\":[{\"qty\":2,\"unit\":\"citrons\"}],\"notes\":[]}],\"checked\":[]}")]
+    [InlineData("/journal/basket", "{\"basket\":[{\"ref\":\"lime\",\"amounts\":[{\"qty\":0,\"unit\":\"\"}],\"notes\":[]}],\"checked\":[]}")]
+    [InlineData("/journal/basket", "{\"basket\":[{\"ref\":\"lime\",\"amounts\":[{\"qty\":2,\"unit\":\"\",\"label\":\"2 citrons\"}],\"notes\":[]}],\"checked\":[]}")]
+    [InlineData("/journal/basket", "{\"basket\":[{\"ref\":\"Citron vert\",\"amounts\":[],\"notes\":[]}],\"checked\":[]}")]
+    [InlineData("/journal/basket", "{\"basket\":[],\"checked\":[\"citron vert\"]}")]
+    [InlineData("/journal/layouts/supermarket", "{\"id\":\"supermarket\",\"name\":\"Mon supermarché\"}")]
+    [InlineData("/journal/layouts/supermarket", "{\"id\":\"supermarket\",\"kind\":\"classic\"}")]
+    [InlineData("/journal/layouts/supermarket", "{\"id\":\"market\"}")]
+    [InlineData("/journal/layouts/corner-shop", "{\"id\":\"corner-shop\"}")]
+    [InlineData("/journal/layouts/supermarket", "{\"id\":\"supermarket\",\"order\":[\"produits frais\"]}")]
+    [InlineData("/journal/layouts/supermarket", "{\"id\":\"supermarket\",\"moves\":{\"lime\":\"fruits\"}}")]
+    [InlineData("/journal/layouts/supermarket", "{\"id\":\"supermarket\",\"lineOrder\":{\"produce\":[\"Citron\"]}}")]
+    [InlineData("/journal/layouts/supermarket", "{\"id\":\"supermarket\",\"zoneOrder\":[\"produce\"]}")]
     public async Task A_part_that_breaks_its_rules_should_be_refused_whole(string path, string json)
     {
         var client = await api.SignedInAsync($"invalid-{path.Length}-{json.Length}@example.test", cancellationToken: Ct);
@@ -120,6 +160,45 @@ public sealed class JournalSyncTests(ApiFactory api) : IClassFixture<ApiFactory>
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await CodeOf(response)).Should().Be("journal-invalid");
+    }
+
+    [Fact]
+    public async Task A_merge_bringing_a_word_should_be_refused_whole()
+    {
+        var client = await api.SignedInAsync("merge-words@example.test", cancellationToken: Ct);
+        var device = new
+        {
+            stamps = Array.Empty<object>(),
+            favorites = Array.Empty<string>(),
+            basket = new[] { new { @ref = "lime", amounts = new[] { new { qty = 1, unit = "" } }, notes = Array.Empty<string>(), name = "citron vert" } },
+            layouts = new Dictionary<string, object> { ["supermarket"] = s_layout },
+        };
+
+        var response = await client.PostAsJsonAsync("/journal/merge", device, Ct);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await CodeOf(response)).Should().Be("journal-invalid");
+        (await client.GetFromJsonAsync<JsonElement>("/journal", Ct)).GetProperty("basket").GetArrayLength().Should().Be(0);
+    }
+
+    [Fact]
+    public async Task A_merge_should_join_the_devices_layouts()
+    {
+        var client = await api.SignedInAsync("merge-layouts@example.test", cancellationToken: Ct);
+        var device = new
+        {
+            stamps = Array.Empty<object>(),
+            favorites = Array.Empty<string>(),
+            basket = new[] { s_limeLine },
+            layouts = new Dictionary<string, object> { ["supermarket"] = s_layout },
+        };
+
+        var response = await client.PostAsJsonAsync("/journal/merge", device, Ct);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var journal = await client.GetFromJsonAsync<JsonElement>("/journal", Ct);
+        journal.GetProperty("layouts").GetProperty("supermarket").GetProperty("hidden")[0].GetString().Should().Be("wine");
+        journal.GetProperty("basket")[0].GetProperty("notes")[0].GetString().Should().Be("pho-bo:garnish:lime");
     }
 
     [Fact]
