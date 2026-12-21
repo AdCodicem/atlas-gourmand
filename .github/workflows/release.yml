@@ -29,16 +29,19 @@ jobs:
       id-token: write
 
   # The only job that pushes to main: the release commit (CHANGELOG.md) and its
-  # tag, with the workflow's own token — GitHub Free has no ruleset to bypass.
-  # It never holds `id-token`, and its checkout keeps no credential:
-  # semantic-release pushes with the token it is given. If main moved since the
-  # dispatch, nothing is released and the job fails: dispatch the release again.
+  # tag. The ruleset on main refuses direct pushes, and its bypass list takes
+  # Apps but never the workflow's own token: semantic-release pushes as the
+  # release App, whose key is a secret of the `release` environment (main
+  # only, ADR 0017). It never holds `id-token`, and its checkout keeps no
+  # credential. If main moved since the dispatch, nothing is released and the
+  # job fails: dispatch the release again.
   release:
     name: release
     needs: ci
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-slim
     timeout-minutes: 10
+    environment: release
     permissions:
       contents: write
     outputs:
@@ -80,10 +83,21 @@ jobs:
       # and still succeeds (its trial push is refused, it says HEAD is "behind
       # the remote"): no tag then fails the job, rather than saying there was
       # nothing to release.
+      # Contents to push the release commit and its tag past the ruleset, and to
+      # write the GitHub Release; nothing else (release.config.js comments on
+      # no issue and no pull request).
+      - name: Release token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+
       - name: Release
         id: release
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
           GIT_AUTHOR_NAME: github-actions[bot]
           GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
           GIT_COMMITTER_NAME: github-actions[bot]

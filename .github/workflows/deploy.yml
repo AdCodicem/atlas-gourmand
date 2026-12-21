@@ -8,12 +8,13 @@
 # CI: the tag passed it when it was released, and main's would check code this
 # run doesn't deploy, and could hold a rollback back (ADR 0012).
 #
-# The repository is private on GitHub Free: no `production` environment and no
-# approval. The deploy identity trusts the `main` branch only
-# (repo:AdCodicem/atlas-gourmand:ref:refs/heads/main): the workflow always runs
-# from main, and only the build job checks the tag out, so the OIDC subject never
-# changes. A merge deploys nothing, so an unattended Renovate merge never
-# reaches production (ADR 0006).
+# Every job that holds the deploy identity runs in the `production` environment
+# (ADR 0017): it accepts deployments from `main` only and waits for the
+# maintainer's approval, and the identity trusts that environment
+# (repo:AdCodicem@15627943/atlas-gourmand@1354492590:environment:production).
+# The workflow always runs from main, and only the build job checks the tag
+# out. A merge deploys nothing, so an unattended Renovate merge never reaches
+# production (ADR 0006).
 name: deploy
 
 on:
@@ -95,11 +96,14 @@ jobs:
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "### Deploying $TAG" >> "$GITHUB_STEP_SUMMARY"
 
+  # Waits for the maintainer's approval in `production`, like the site's deploy
+  # job after it.
   infrastructure:
     needs: version
     if: github.ref == 'refs/heads/main' && inputs.infrastructure
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    environment: production
     permissions:
       contents: read
       id-token: write
