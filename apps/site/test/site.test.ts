@@ -525,8 +525,14 @@ describe("the header's search (M05)", () => {
     expect(asked).toEqual([]);
     expect(await loaded(page, "Noto Sans Lao")).toBe(false);
     await page.getByRole("button", { name: "Rechercher" }).click();
+    // The field opened is a GET form to the search page, its words its `q`.
+    const form = page.locator('header [role="search"] form');
+    expect(await form.getAttribute("action")).toBe("/fr/recherche");
+    expect((await form.getAttribute("method"))?.toLowerCase()).toBe("get");
     const field = page.locator('header [role="search"] input');
     await field.fill("laab");
+    // Named once it holds words: an empty field opens the search as it is.
+    expect(await field.getAttribute("name")).toBe("q");
     const recipe = page.locator('header [role="search"] a[href="/fr/recettes/laab-moo"]');
     await expect.poll(() => recipe.count()).toBe(1);
     // A dish's own name, drawn with its script's face, which came with the suggestions.
