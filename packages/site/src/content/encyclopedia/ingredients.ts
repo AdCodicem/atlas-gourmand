@@ -425,7 +425,7 @@ export const ingredientSheetStructures: IngredientSheetStructure[] = [
     ],
     frame: "fit",
     record: { number: "033" },
-    drawing: {},
+    drawing: { src: responsiveImage("drawings/black-cardamom.jpg", 1200, 1600) },
     buy: {
       units: ["", "g"],
       defaultQty: 50,

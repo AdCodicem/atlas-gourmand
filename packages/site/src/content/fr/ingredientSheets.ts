@@ -387,7 +387,9 @@ export const ingredientSheets = {
       title: "L'odeur du feu",
       text: "Dans les montagnes de Lào Cai, autour de Sa Pa, le thảo quả pousse sous la forêt et sèche au-dessus d'un feu de bois : de là vient son odeur de fumée.",
     },
-    drawing: { alt: "" },
+    drawing: {
+      alt: "Gravure coloriée de la cardamome noire : une touffe de tiges feuillées aux longues feuilles lancéolées, dressées sur un gros rhizome noueux et ses racines ; à son pied, un épi de fleurs jaunes et une grappe serrée de fruits rouges ; détails numérotés de 1 à 5 (une fleur grossie au large labelle jaune strié de rouge, un fruit frais coupé en travers montrant ses trois loges pleines de graines brunes, une graine grossie, le fruit séché brun foncé ridé en long avec son court pédoncule, un fruit séché ouvert sur ses graines), légende « Lanxangia tsao-ko (Crevost & Lemarié) M.F.Newman & Škorničk. — Cardamome noire », pl. 33.",
+    },
     buy: {
       where:
         "Épiceries asiatiques, au rayon épices, parfois sous le nom de « cardamome chinoise » ou de « tsaoko ».",

@@ -104,7 +104,6 @@ pnpm + TypeScript monorepo, internal to Atlas Gourmand: the packages are never p
 
 - Tabler icons = substitution; sketch illustrations = placeholders to be replaced by real drawings.
 - Demo photos = public domain (CC0), for the mockup only: `packages/ui` ships no image, the product supplies its own.
-- Black cardamom has no plate yet: its sheet keeps the striped placeholder.
 - Partner shops are fictional and link to `example.com`; the encyclopedia's facts were checked against the sources listed by the content brief, but a real launch needs an editor's pass.
 
 ## Credits

@@ -419,7 +419,9 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       title: "The smell of fire",
       text: "In the mountains of Lào Cai, around Sa Pa, thảo quả grows under the forest and is dried over a wood fire: that is where its smell of smoke comes from.",
     },
-    drawing: { alt: "" },
+    drawing: {
+      alt: "Hand-colored engraving of black cardamom: a clump of leafy stems with long lance-shaped leaves, rising from a thick knotted rhizome and its roots; at its foot, a spike of yellow flowers and a tight cluster of red fruits; details numbered 1 to 5 (an enlarged flower with a broad yellow lip streaked with red, a fresh fruit cut across showing its three chambers packed with brown seeds, an enlarged seed, the dried fruit, dark brown and wrinkled lengthwise, with its short stalk, a dried fruit split open on its seeds), captioned “Lanxangia tsao-ko (Crevost & Lemarié) M.F.Newman & Škorničk. — Cardamome noire” (black cardamom), pl. 33.",
+    },
     buy: {
       where:
         "Asian grocery stores, in the spice aisle, sometimes labeled “Chinese black cardamom” or “tsaoko.”",
