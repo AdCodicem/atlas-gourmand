@@ -23,6 +23,9 @@ const subscribe = (listener: () => void) => {
 };
 const getSnapshot = (): JournalData => getSession().journal ?? getDevice();
 
+/** The journal in force now — for a handler that writes from what is there. */
+export const currentJournal = getSnapshot;
+
 /** One change to the journal in force: the account's (sent to the API), or the device's. */
 export function writeJournal(op: JournalOp): void {
   if (getSession().account) writeAccount(op);

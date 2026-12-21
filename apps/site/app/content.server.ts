@@ -24,6 +24,7 @@ import {
   recipeStructuredData,
   scriptsOf,
   searchData,
+  shoppingData,
   sheetData,
   sheetStructuredData,
   type CookData,
@@ -39,6 +40,7 @@ import {
   type Script,
   type RecipeData,
   type SearchData,
+  type ShoppingData,
   type SheetData,
   type SiteAddresses,
   type TrailStep,
@@ -292,6 +294,20 @@ export interface SearchPageData {
 /** The search in a language, over the published recipes. Its page is the unfiltered search. */
 export function searchPage(lang: Lang): SearchPageData {
   const data = searchData(lang, { published: isPublished });
+  return { data, scripts: data.scripts };
+}
+
+/** The shopping page, as its loader hands it — what the header's drawer reads too. */
+export interface ShoppingPageData {
+  /** The words a basket is dressed with, in its language, and the stores */
+  data: ShoppingData;
+  /** The other scripts it writes, whose faces it links (#62) */
+  scripts: Script[];
+}
+
+/** The shopping page in a language: the criteria and previews kept to the published recipes. */
+export function shoppingPage(lang: Lang): ShoppingPageData {
+  const data = shoppingData(lang, { published: isPublished });
   return { data, scripts: data.scripts };
 }
 

@@ -1205,6 +1205,82 @@ describe("the journal on the device (M06)", () => {
   });
 });
 
+describe("the basket (M07)", () => {
+  /** The header's basket button: its name counts the lines. */
+  const basketButton = (page: Page) =>
+    page.locator('header button[aria-controls="ag-basket-drawer"]');
+  /** The drawer, a modal dialog. */
+  const drawer = (page: Page) => page.locator("dialog#ag-basket-drawer");
+
+  it("pours a recipe, counts it, reads the drawer's words once, and keeps a check through a reload and into English", async () => {
+    const { page, problems, violations } = await open("/fr/recettes/laab-moo");
+    const asked: string[] = [];
+    page.on("request", (r) => {
+      if (r.url().endsWith("/courses.data") || r.url().endsWith("/shopping.data"))
+        asked.push(new URL(r.url()).pathname);
+    });
+    expect(await basketButton(page).getAttribute("aria-label")).toBe("Liste de courses, vide");
+    await page.getByRole("button", { name: /^Mettre ces \d+ ingrédients dans la liste$/ }).click();
+    await expect.poll(() => basketButton(page).getAttribute("aria-label")).toMatch(/lignes$/);
+    await page.getByRole("button", { name: "Dans ta liste de courses ✓" }).waitFor();
+    // The journal keeps refs, amounts and keys — never a word (#196) — and the history the pour.
+    const kept = await journal(page);
+    expect(kept.basket.length).toBeGreaterThan(0);
+    for (const line of kept.basket) {
+      expect(Object.keys(line).sort()).toEqual(["amounts", "notes", "ref"]);
+      for (const note of line.notes) expect(note).toMatch(/^laab-moo:[a-z0-9-]+:[a-z0-9-]+$/);
+    }
+    expect(kept.history.filled).toEqual([{ recipe: "laab-moo", date: expect.any(String) }]);
+    // The drawer reads the shopping page's data on its first opening, and once.
+    await basketButton(page).click();
+    await drawer(page).getByRole("checkbox").first().waitFor({ state: "attached" });
+    await page.getByRole("button", { name: "Fermer la liste" }).click();
+    await basketButton(page).click();
+    expect(asked).toEqual(["/fr/courses.data"]);
+    await drawer(page).locator("li label").first().click();
+    await expect.poll(async () => (await journal(page)).checked).toEqual([kept.basket[0].ref]);
+    // « Faire les courses » leads to the shopping page, the drawer put away.
+    await drawer(page)
+      .getByRole("link", { name: /Faire les courses/ })
+      .click();
+    await page.waitForURL(`${origin}/fr/courses`);
+    expect(await drawer(page).evaluate((d: HTMLDialogElement) => d.open)).toBe(false);
+    // Through a reload, the check stays; in English, the same lines in English words.
+    await page.goto(`${origin}/en/recipes/laab-moo`, { waitUntil: "networkidle" });
+    await settled(page);
+    await basketButton(page).click();
+    const en = drawer(page).getByRole("checkbox").first();
+    await en.waitFor({ state: "attached" });
+    expect(await en.isChecked()).toBe(true);
+    expect(await drawer(page).innerText()).toContain("Shopping list");
+    // The drawer's read, the shopping page's own navigation, then the drawer's English read.
+    expect(asked).toEqual(["/fr/courses.data", "/fr/courses.data", "/en/shopping.data"]);
+    expect(problems).toEqual([]);
+    expect(violations).toEqual([]);
+    await page.context().close();
+  });
+
+  it("adds a foodstuff from a sheet's form, summed with what was there", async () => {
+    const { page, problems } = await open(CULANTRO.fr);
+    await page.getByRole("button", { name: "Ajouter à ta liste" }).click();
+    await page.getByRole("button", { name: "Ajouter à ta liste" }).click();
+    await expect
+      .poll(async () =>
+        (await journal(page))?.basket.find((l: { ref: string }) => l.ref === "culantro"),
+      )
+      .toBeTruthy();
+    const line = (await journal(page)).basket.find((l: { ref: string }) => l.ref === "culantro");
+    expect(line.amounts.length).toBe(1);
+    // Two adds sum; the sheet records nothing in the history.
+    const sheetQty = (await journal(page)).basket[0].amounts[0].qty;
+    expect(sheetQty).toBeGreaterThan(1);
+    expect((await journal(page)).history.filled).toEqual([]);
+    expect(await basketButton(page).getAttribute("aria-label")).toBe("Liste de courses, 1 ligne");
+    expect(problems).toEqual([]);
+    await page.context().close();
+  });
+});
+
 describe("the content security policy", () => {
   it("refuses a script the build didn't hash, and says so", async () => {
     const { page, violations } = await open("/fr");
@@ -1518,6 +1594,32 @@ describe("accounts, against the local API (M06)", () => {
     // The browser says the 401 that told the session ran out: the one problem expected.
     expect(problems.filter((p) => !p.includes("status of 401"))).toEqual([]);
     expect(problems.filter((p) => p.includes("status of 401"))).toHaveLength(1);
+    await page.context().close();
+  });
+
+  it("writes the basket to the account once signed in, and reads it back from the API (M07)", async () => {
+    const email = `noa.${Date.now()}@example.test`;
+    const { page, problems } = await open("/fr/inscription");
+    await page.getByLabel("Ton prénom ou ton pseudo").fill("Noa");
+    await page.getByLabel("Adresse e-mail").fill(email);
+    await page.getByLabel("Mot de passe", { exact: true }).fill(PASSWORD);
+    await page.getByRole("button", { name: "Créer ton carnet" }).click();
+    await page.getByRole("heading", { name: "Regarde ta boîte" }).waitFor();
+    await page.goto(await linkTo(email), { waitUntil: "networkidle" });
+    await page.waitForURL(`${origin}/fr/carnet`);
+    await page.goto(`${origin}/fr/recettes/laab-moo`, { waitUntil: "networkidle" });
+    await settled(page);
+    await page.getByRole("button", { name: /^Mettre ces \d+ ingrédients dans la liste$/ }).click();
+    await expect.poll(async () => (await copy(page))?.journal.basket.length).toBeGreaterThan(0);
+    const poured = (await copy(page)).journal.basket;
+    // Its copy gone, the account's basket comes back from the API, refs and keys as written.
+    await page.evaluate(() => localStorage.removeItem("atlas-gourmand:account"));
+    await page.goto(`${origin}/fr/connexion`, { waitUntil: "networkidle" });
+    await settled(page);
+    await signIn(page, email);
+    await page.waitForURL(`${origin}/fr/carnet`);
+    await expect.poll(async () => (await copy(page))?.journal.basket).toEqual(poured);
+    expect(problems).toEqual([]);
     await page.context().close();
   });
 });

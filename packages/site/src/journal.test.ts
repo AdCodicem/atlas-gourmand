@@ -98,7 +98,15 @@ describe("reviveJournal", () => {
           order: ["produce", "produce", "meat"],
           hidden: [],
           moves: { lime: "world", "Pas une clé": "meat" },
-          lineOrder: { produce: ["lime", "lime"] },
+          lineOrder: { produce: ["lime", "lime"], "not-a-shelf": ["lime"] },
+          zoneOrder: ["east-asia", "produce"],
+        },
+        "corner-shop": { id: "corner-shop", order: ["produce"], hidden: [] },
+        market: {
+          id: "market",
+          order: ["aisle-9", "bakery"],
+          hidden: ["moon"],
+          moves: { lime: "moon" },
         },
       },
     });
@@ -113,6 +121,14 @@ describe("reviveJournal", () => {
         hidden: [],
         moves: { lime: "world" },
         lineOrder: { produce: ["lime"] },
+        zoneOrder: ["east-asia"],
+      },
+      market: {
+        id: "market",
+        order: ["bakery"],
+        hidden: [],
+        moves: {},
+        lineOrder: {},
         zoneOrder: [],
       },
     });

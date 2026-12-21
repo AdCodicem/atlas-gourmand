@@ -10,6 +10,7 @@ import {
   profileCatalogs,
   recipeCatalogs,
   searchCatalogs,
+  shoppingCatalogs,
   siteCatalogs,
 } from "@atlas-gourmand/site/catalogs";
 import { LANGS, langOfPath, type Lang } from "@atlas-gourmand/site/paths";
@@ -122,3 +123,6 @@ export const journalWords = (lang: Lang) => ({
 
 /** A label's public page's own words, the `labels` namespace. */
 export const labelWords = (lang: Lang) => ({ labels: labelsCatalogs[lang] });
+
+/** The shopping page's own words, the `shopping` namespace. */
+export const shoppingWords = (lang: Lang) => ({ shopping: shoppingCatalogs[lang] });

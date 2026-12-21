@@ -17,6 +17,7 @@ import { scriptLinks } from "../scripts";
 import { toggleFavorite, useJournal, useReaderPrefs } from "../journal";
 import { rootData, titled, type PageHandle } from "../page";
 import { useServings } from "../servings";
+import { pourRecipe } from "../basket";
 import { langOfRequest, recipeWords } from "../words.server";
 
 /*
@@ -26,7 +27,7 @@ import { langOfRequest, recipeWords } from "../words.server";
  * included: a line's foodstuff, a utensil, a gesture, a mark whose key has a sheet or a published
  * preparation opens its `Peek`, the others read as their plain words. Its trail runs through
  * Explorer and its places that have a page, its waypoint leads to the map and its kit to the
- * conversions page. Only what the site has: no basket yet (M07) — so no vermilion button. The reader's choice, their stamp
+ * conversions page. « Mettre dans la liste » pours the lines kept into the basket (M07). The reader's choice, their stamp
  * and their favorite are kept on the device (`journal.ts`), and so are the servings, in the
  * recipe's cooking session (`servings.ts`): « Je cuisine » leads to the cooking mode, which cooks
  * both. Once hydrated, the page follows « Tes préférences » (M06): a recipe the reader never chose
@@ -114,6 +115,16 @@ export default function RecipeRoute({ loaderData }: Route.ComponentProps) {
       favorite={{ pressed: journal.favorites.includes(id), onToggle: () => toggleFavorite(id) }}
       ovenWords={prefs ? ovenWords : undefined}
       peekWarning={peekWarning}
+      // The lines kept, at the servings shown — a preparation by whole batches (M07).
+      onAddToBasket={(items, n, base) =>
+        pourRecipe(id, items, {
+          groups: recipe.page.ingredients,
+          pantry: recipe.pantry,
+          batches: recipe.batches,
+          servings: n,
+          baseServings: base,
+        })
+      }
       dietNotes={
         prefs &&
         choice && (

@@ -6,6 +6,7 @@ import {
   focusHeading,
   Footer,
   Header,
+  HeaderBasket,
   HeaderSearch,
   JournalMenu,
   LabelToast,
@@ -37,6 +38,8 @@ import { useLabelsOf, useLabelStates, useLabelToast } from "./labels";
 import { routeId } from "./paths";
 import { scriptLinks } from "./scripts";
 import { readSearch, searchRead, type SearchRead } from "./searchData";
+import { readShopping, shoppingRead, type ShoppingRead } from "./shoppingData";
+import { checkLines, clearBasket, removeLine } from "./basket";
 import s from "./frame.module.css";
 
 /** Where a page's heading is: its `main`. Read in handlers and effects only. */
@@ -44,9 +47,9 @@ const mainOf = () => document.querySelector("main");
 
 /**
  * The frame every page sits in: the skip link, the header (its menu, the language menus, the
- * display's switch, the magnifier and its search field, the journal's menu), the page, the footer,
- * and the toast of a label earned during the visit. No basket yet (M07): the header's tools close
- * up meanwhile. The journal's menu offers no sign-in while the site has no account to open.
+ * display's switch, the magnifier and its search field, the basket and its drawer, the journal's
+ * menu), the page, the footer, and the toast of a label earned during the visit. The journal's
+ * menu offers no sign-in while the site has no account to open.
  *
  * `route` is where the language menus lead; `active`, the menu entry the page stands for — none
  * on an error page, which leads to the other language's home without being it.
@@ -73,6 +76,7 @@ export function Frame({
         display={display}
         onDisplay={setDisplay}
         search={(slot) => <SiteSearch {...slot} />}
+        basket={({ onOpen }) => <SiteBasket onOpen={onOpen} />}
         journal={({ onOpen }) => (
           <SiteJournalMenu current={JOURNAL_SCREENS.has(route.screen)} onOpen={onOpen} />
         )}
@@ -159,6 +163,62 @@ function SiteLabelToast() {
 }
 
 const noop = () => () => {};
+
+/**
+ * The header's basket (M07): its dot counts the journal's lines, read once hydrated; its drawer
+ * dresses them from the shopping page's slice — on the shopping page, the page's own; elsewhere
+ * its data, read on the drawer's first opening, once per language and visit (ADR 0017), the drawer
+ * saying the list is on its way meanwhile, and a retry if it couldn't come. Checking a line,
+ * removing one, emptying the list each write the journal. A change of page puts the drawer away.
+ */
+function SiteBasket({ onOpen }: { onOpen: () => void }) {
+  const { pathname } = useLocation();
+  const lang = langOfPath(pathname);
+  const hrefOf = useHrefOf();
+  const path = hrefOf({ screen: "shopping" }, lang);
+  const own = useRouteLoaderData(routeId("shopping", lang)) as ShoppingRead | undefined;
+  const [, setFetched] = useState<ShoppingRead>();
+  const [failed, setFailed] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [journal] = useJournal();
+  const shown = own ?? shoppingRead(lang);
+  const read = () => {
+    setFailed(false);
+    readShopping(lang, path).then(setFetched, () => setFailed(true));
+  };
+  // A change of page puts the drawer away: a sheet opened from one of its lines is read without it.
+  const [at, setAt] = useState(pathname);
+  if (at !== pathname) {
+    setAt(pathname);
+    setOpen(false);
+  }
+  return (
+    <>
+      {/* The shopping page links its scripts' faces itself, in its head. */}
+      {!own &&
+        shown &&
+        scriptLinks(shown.scripts).map(({ href }) => (
+          <link key={href} rel="stylesheet" href={href} precedence="default" />
+        ))}
+      <HeaderBasket
+        basket={journal.basket}
+        checked={journal.checked}
+        onChecked={checkLines}
+        onRemove={removeLine}
+        onClear={clearBasket}
+        open={open}
+        onOpenChange={(next) => {
+          if (next && !shown) read();
+          setOpen(next);
+        }}
+        data={shown?.data}
+        failed={failed}
+        onRetry={read}
+        onOpen={onOpen}
+      />
+    </>
+  );
+}
 
 /**
  * The header's search field (ADR 0017): its suggestions read from the search page's slice — on

@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, sep } from "node:path";
 import { UNSAFE_decodeViaTurboStream as decodeTurboStream } from "react-router";
 import { describe, expect, it } from "vitest";
-import { mapViewQuery, readMapView, recipeMapView } from "@atlas-gourmand/site";
+import { mapViewQuery, readMapView, recipeMapView, STORE_IDS } from "@atlas-gourmand/site";
 import {
   accountCatalogs,
   conversionsCatalogs,
@@ -13,6 +13,7 @@ import {
   homeCatalogs,
   profileCatalogs,
   recipeCatalogs,
+  shoppingCatalogs,
   siteCatalogs,
 } from "@atlas-gourmand/site/catalogs";
 import {
@@ -27,6 +28,7 @@ import {
   scriptsOf,
   searchData,
   sheetData,
+  shoppingData,
   sheetIds,
   exploreData,
   mapData,
@@ -34,6 +36,7 @@ import {
   placeData,
   placeIds,
   type Script,
+  type ShoppingData,
 } from "@atlas-gourmand/site/content";
 import {
   DEFAULT_LANG,
@@ -101,7 +104,7 @@ const JOURNAL = new Set([
 const API = apiOriginOf(import.meta.env.VITE_API_ORIGIN as string | undefined);
 
 /** What never asks to be indexed: the waiting pages, the journal's, the cooking modes and the search. */
-const NEVER_INDEXED = new Set([...WAITING, ...JOURNAL, "cook", "search"]);
+const NEVER_INDEXED = new Set([...WAITING, ...JOURNAL, "cook", "search", "shopping"]);
 
 /** Every luggage label: each has its public page. */
 const LABELS = labelStructures.map((l) => l.id);
@@ -317,6 +320,13 @@ describe.each(SERVED)("$path", ({ route, lang, path }) => {
     expect(magnifier).toHaveLength(route.screen === "cook" ? 0 : 1);
   });
 
+  it("has the header's basket, empty until hydrated — but the cooking mode (M07)", () => {
+    const basket = doc.querySelectorAll('header button[aria-controls="ag-basket-drawer"]');
+    expect(basket).toHaveLength(route.screen === "cook" ? 0 : 1);
+    // The count is the reader's, read once hydrated: the prerender writes none.
+    for (const b of basket) expect(b.hasAttribute("data-a11y-counter")).toBe(false);
+  });
+
   it("links nowhere with a trailing slash but the root", () => {
     const hrefs = [...doc.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")!);
     expect(hrefs.filter((h) => h.startsWith("/") && h !== "/" && h.endsWith("/"))).toEqual([]);
@@ -520,6 +530,14 @@ describe.each(PUBLISHED.flatMap((id) => LANGS.map((lang) => ({ id, lang }))))(
     const structured = [...doc.querySelectorAll('script[type="application/ld+json"]')].map(
       (s) => JSON.parse(s.textContent ?? "") as Record<string, unknown>,
     );
+
+    it("carries what pouring it needs: its preparations' batches, the foodstuffs it names (M07)", async () => {
+      const data = (await dataAt(path))[routeId("recipe", lang)]?.data?.data as
+        { batches: Record<string, unknown>; pantry: Record<string, unknown> } | undefined;
+      expect(Object.keys(data?.batches ?? {}).sort()).toEqual(Object.keys(recipe.batches).sort());
+      // No pantry beyond what it, its sisters and its batches name.
+      expect(Object.keys(data?.pantry ?? {}).sort()).toEqual(Object.keys(recipe.pantry).sort());
+    });
 
     it("is titled with the dish's name, in the page's language", () => {
       expect(doc.title).toBe(`${recipe.card.title} · Atlas Gourmand`);
@@ -861,14 +879,21 @@ describe.each(LANGS.flatMap((lang) => SHEETS.map((view) => ({ ...view, lang })))
         ).toEqual(recipes.map((r) => `${SITE_URL}${r}`));
     });
 
-    it("draws no partner and no list's form", () => {
+    it("draws no partner, and the list's form on an ingredient alone (M07)", () => {
       const main = doc.querySelector("main")!;
       expect(main.innerHTML).not.toContain("example.com");
-      expect(main.querySelector("form")).toBeNull();
-      // A button: the carousel's arrows alone — « Voir les N recettes » is a link.
+      const forms = [...main.querySelectorAll("form")];
+      expect(forms).toHaveLength(tab === "ingredients" ? 1 : 0);
+      // A button: the carousel's arrows, and the form's own — « Voir les N recettes » is a link.
       const { previous, next } = encyclopediaCatalogs[lang].usedIn;
-      const buttons = [...main.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"));
+      const buttons = [...main.querySelectorAll("button")]
+        .filter((b) => !b.closest("form"))
+        .map((b) => b.getAttribute("aria-label"));
       expect(buttons.filter((label) => label !== previous && label !== next)).toEqual([]);
+      for (const form of forms)
+        expect(form.querySelector('button[type="submit"]')?.textContent).toBe(
+          encyclopediaCatalogs[lang].add.submit,
+        );
     });
 
     it("leads « Voir les N recettes » to the search for its name, once « Dans le carnet » names a recipe", () => {
@@ -937,6 +962,32 @@ describe.each(LANGS.flatMap((lang) => SHEETS.map((view) => ({ ...view, lang })))
     });
   },
 );
+
+describe.each(LANGS)("the shopping page, in %s (M07)", (lang) => {
+  const path = hrefOf({ screen: "shopping" }, lang);
+  const doc = htmlAt(path);
+
+  it("is titled, never indexed, without structured data", () => {
+    expect(doc.title).toBe(`${siteCatalogs[lang].titles.shopping} · Atlas Gourmand`);
+    expect(doc.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe("noindex");
+    expect(doc.querySelector('meta[name="description"]')).toBeNull();
+    expect(doc.querySelectorAll('script[type="application/ld+json"]')).toHaveLength(0);
+  });
+
+  it("carries the words a basket is dressed with — what the header's drawer reads", async () => {
+    const data = (await dataAt(path))[routeId("shopping", lang)]?.data?.data as
+      ShoppingData | undefined;
+    expect(data?.locale).toBe(lang);
+    expect(data?.stores.map((st) => st.layout.id)).toEqual([...STORE_IDS]);
+    // The criteria of the published recipes alone.
+    for (const key of Object.keys(data?.notes ?? {}))
+      expect(PUBLISHED).toContain(key.split(":")[0]);
+  });
+
+  it("is drawn with no basket: the reader's is read once hydrated", () => {
+    expect(doc.querySelector("main h1")?.textContent).toBe(shoppingCatalogs[lang].head.title);
+  });
+});
 
 describe.each(LANGS)("the conversions page, in %s", (lang) => {
   const path = hrefOf({ screen: "convert" }, lang);
@@ -1094,12 +1145,14 @@ describe("the other scripts' faces (#62)", () => {
                         ? scriptsOf(placeData(route.id, lang, { published: isPublished })!)
                         : route.screen === "search"
                           ? searchData(lang, { published: isPublished }).scripts
-                          : route.screen === "profile" || route.screen === "labels"
-                            ? // A shell filled once hydrated: the faces of what a stamp may write.
-                              scriptsOf(journalPageData(lang, { published: isPublished }))
-                            : route.screen === "label"
-                              ? scriptsOf(labelData(route.id, lang, { published: isPublished }))
-                              : [];
+                          : route.screen === "shopping"
+                            ? shoppingData(lang, { published: isPublished }).scripts
+                            : route.screen === "profile" || route.screen === "labels"
+                              ? // A shell filled once hydrated: the faces of what a stamp may write.
+                                scriptsOf(journalPageData(lang, { published: isPublished }))
+                              : route.screen === "label"
+                                ? scriptsOf(labelData(route.id, lang, { published: isPublished }))
+                                : [];
       const linked = stylesheets(htmlAt(path))
         .map((href) => SCRIPTS.find((script) => facesOf(href).has(FACE[script])))
         .filter(Boolean);

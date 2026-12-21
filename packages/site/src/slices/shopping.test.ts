@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { addToBasket, LANGS } from "@atlas-gourmand/ui";
 import { withNoteKeys } from "../content/basketNotes";
+import { storeStructures } from "../content/data";
+import { STORE_IDS } from "../journal";
 import { recipePageStructures } from "../content/recipePages";
 import { conversionsData, MEMO_TABLES } from "./conversions";
 import { sheetData } from "./encyclopedia";
@@ -116,5 +118,11 @@ describe("what pouring needs", () => {
     expect(sheet.sheet.buy.units.length).toBeGreaterThan(0);
     expect(sheet.sheet.buy.units).toContain(sheet.sheet.buy.defaultUnit);
     expect(sheet.food?.name).toBeTruthy();
+  });
+});
+
+describe("the stores", () => {
+  it("are the ones the journal keeps an arrangement for", () => {
+    expect(storeStructures.map((s) => s.id)).toEqual([...STORE_IDS]);
   });
 });
