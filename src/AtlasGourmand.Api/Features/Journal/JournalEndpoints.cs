@@ -8,8 +8,6 @@ namespace AtlasGourmand.Api.Features.Journal;
 /// <summary>The reader's journal: <c>/journal</c>.</summary>
 internal static class JournalEndpoints
 {
-    public const string RateLimitPolicy = "journal";
-
     public static IServiceCollection AddJournal(this IServiceCollection services) => services
         .AddScoped<GetJournalHandler>()
         .AddScoped<RecordStampHandler>();
@@ -18,7 +16,7 @@ internal static class JournalEndpoints
     {
         var journal = endpoints.MapGroup("/journal")
             .WithTags("Journal")
-            .RequireRateLimiting(RateLimitPolicy);
+            .RequireRateLimiting(Security.RateLimits.Reader);
 
         journal.MapGet("/", GetAsync)
             .WithName("GetJournal")

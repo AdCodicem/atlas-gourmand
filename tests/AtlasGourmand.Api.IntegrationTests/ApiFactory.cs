@@ -1,85 +1,114 @@
-using System.Security.Claims;
-using System.Text.Encodings.Web;
+using System.Net.Http.Json;
+using AtlasGourmand.Api.Mail;
 using AtlasGourmand.Infrastructure.Persistence;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Testcontainers.MsSql;
 
 namespace AtlasGourmand.Api.IntegrationTests;
 
 /// <summary>
-/// The API on a real SQL Server 2025 (Testcontainers), the engine Azure SQL runs, migrated once, with a fixed clock and a test
-/// sign-in: a request names its reader in <see cref="TestAuthHandler.UserHeader"/>.
+/// The API on a real SQL Server 2025 (Testcontainers), the engine Azure SQL runs, migrated once,
+/// with a fixed clock and the emails kept in its outbox. Readers sign up and in as the site does:
+/// over HTTPS (the session cookie is <c>__Host-</c>), every state-changing call with <c>X-CSRF</c>.
 /// </summary>
-public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
+public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
+    public const string SiteOrigin = "https://www.example.test";
+    public const string Password = "trois-graines-de-cumin";
+
     private readonly MsSqlContainer _sql = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2025-latest").Build();
 
     public FakeTimeProvider Clock { get; } = new(new DateTimeOffset(2026, 11, 30, 12, 0, 0, TimeSpan.Zero));
 
+    /// <summary>Every email the API sent, oldest first.</summary>
+    public IReadOnlyCollection<JournalMail> Outbox => Services.GetRequiredService<OutboxMailer>().Sent;
+
+    private string ConnectionString => new SqlConnectionStringBuilder(_sql.GetConnectionString()) { InitialCatalog = "atlasdb" }.ConnectionString;
+
     public async ValueTask InitializeAsync()
     {
         await _sql.StartAsync();
-        await using var scope = Services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<AtlasDbContext>().Database.MigrateAsync();
+        // Migrated before the host starts, as the migrations job does before a revision: the host
+        // reads its Data Protection keys from the database as it starts.
+        var options = new DbContextOptionsBuilder<AtlasDbContext>().UseSqlServer(ConnectionString).Options;
+        await using var db = new AtlasDbContext(options);
+        await db.Database.MigrateAsync();
     }
 
     public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();
         await _sql.DisposeAsync();
+        GC.SuppressFinalize(this);
     }
 
-    /// <summary>A client signed in as <paramref name="reader"/>, or anonymous.</summary>
-    public HttpClient ClientFor(string? reader)
+    /// <summary>A client as the site's: HTTPS, its own cookies, <c>X-CSRF</c> on every call.</summary>
+    public HttpClient NewClient()
     {
-        var client = CreateClient();
-        if (reader is not null)
-        {
-            client.DefaultRequestHeaders.Add(TestAuthHandler.UserHeader, reader);
-        }
-
+        var client = CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
+        client.DefaultRequestHeaders.Add("X-CSRF", "1");
         return client;
+    }
+
+    /// <summary>The last email sent to <paramref name="to"/> of that kind.</summary>
+    public JournalMail LastMail(string to, JournalMailKind kind) =>
+        Outbox.Last(mail => mail.Kind == kind && string.Equals(mail.To, to, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>A link's query parameters.</summary>
+    public static Dictionary<string, string> QueryOf(JournalMail mail) =>
+        QueryHelpers.ParseQuery(mail.Link!.Query).ToDictionary(pair => pair.Key, pair => pair.Value.ToString());
+
+    /// <summary>A reader signed up, confirmed from the outbox and signed in: their client holds the session.</summary>
+    public async Task<HttpClient> SignedInAsync(string email, string name = "Lou", CancellationToken cancellationToken = default)
+    {
+        var client = NewClient();
+        var signUp = await client.PostAsJsonAsync("/auth/sign-up", new { name, email, password = Password, language = "fr" }, cancellationToken);
+        signUp.EnsureSuccessStatusCode();
+        var query = QueryOf(LastMail(email, JournalMailKind.ConfirmAddress));
+        var confirm = await client.PostAsJsonAsync("/auth/confirm", new { user = query["user"], code = query["code"] }, cancellationToken);
+        confirm.EnsureSuccessStatusCode();
+        return client;
+    }
+
+    /// <summary>Settings a derived factory changes (the rate limits' test).</summary>
+    protected virtual void Configure(IWebHostBuilder builder)
+    {
+        builder.UseSetting("RateLimits:SignInPerMinute", "10000");
+        builder.UseSetting("RateLimits:SignUpPerHour", "10000");
+        builder.UseSetting("RateLimits:MailPerHour", "10000");
+        builder.UseSetting("RateLimits:MailPerAddressPerHour", "10000");
+        builder.UseSetting("RateLimits:ReaderPerMinute", "10000");
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
-        builder.UseSetting("ConnectionStrings:atlasdb", new SqlConnectionStringBuilder(_sql.GetConnectionString()) { InitialCatalog = "atlasdb" }.ConnectionString);
+        builder.UseSetting("ConnectionStrings:atlasdb", ConnectionString);
+        builder.UseSetting("Accounts:SiteOrigin", SiteOrigin);
+        Configure(builder);
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<TimeProvider>(Clock);
-            services.AddAuthentication(TestAuthHandler.SchemeName)
-                .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, _ => { });
+            // Every request checks the session's security stamp: a session another change ended ends at once.
+            services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero);
         });
     }
 }
 
-/// <summary>Signs the request in as the reader its header names; no header, no reader.</summary>
-internal sealed class TestAuthHandler(
-    IOptionsMonitor<AuthenticationSchemeOptions> options,
-    ILoggerFactory logger,
-    UrlEncoder encoder) : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
+/// <summary>The API with its production rate limits.</summary>
+public sealed class LimitedApiFactory : ApiFactory
 {
-    public const string SchemeName = "Test";
-    public const string UserHeader = "X-Test-User";
-
-    protected override Task<AuthenticateResult> HandleAuthenticateAsync()
+    protected override void Configure(IWebHostBuilder builder)
     {
-        if (Request.Headers[UserHeader].FirstOrDefault() is not { Length: > 0 } sub)
-        {
-            return Task.FromResult(AuthenticateResult.NoResult());
-        }
-
-        var identity = new ClaimsIdentity([new Claim("sub", sub)], SchemeName);
-        return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName)));
+        builder.UseSetting("RateLimits:SignUpPerHour", "2");
+        builder.UseSetting("RateLimits:MailPerAddressPerHour", "1");
     }
 }

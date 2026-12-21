@@ -2,7 +2,6 @@
   <Folder Name="/src/">
     <Project Path="src/AtlasGourmand.Api/AtlasGourmand.Api.csproj" />
     <Project Path="src/AtlasGourmand.AppHost/AtlasGourmand.AppHost.csproj" />
-    <Project Path="src/AtlasGourmand.Bff/AtlasGourmand.Bff.csproj" />
     <Project Path="src/AtlasGourmand.Domain/AtlasGourmand.Domain.csproj" />
     <Project Path="src/AtlasGourmand.Infrastructure/AtlasGourmand.Infrastructure.csproj" />
     <Project Path="src/AtlasGourmand.MigrationService/AtlasGourmand.MigrationService.csproj" />

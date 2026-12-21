@@ -1,45 +1,39 @@
 # Backend architecture
 
 The C# backend of Atlas Gourmand: the readers' accounts and journals, synced across devices, and
-later the content. The site (`apps/site`) is static HTML; it calls the backend through the BFF only.
-
-> **In transition.** This page describes the code as it is. The database is Azure SQL's engine
-> (ADR 0007, M06 slice 1); the sign-in still follows ADR 0003 — an API that validates an external
-> OIDC provider's tokens, a BFF that keeps them —, which ADR 0005 (ASP.NET Core Identity) and ADR
-> 0019 (the API holds the session, the BFF merged into it) replace in M06's next slice. The local
-> stack runs no OIDC provider any more.
+later the content. The site (`apps/site`) is static HTML; the browser calls the API directly, on its
+own subdomain, and the API holds the session (ADRs 0005 and 0019).
 
 ```mermaid
 flowchart LR
-  browser(["Browser"])
-  bff["AtlasGourmand.Bff"]
-  api["AtlasGourmand.Api"]
+  browser(["Browser<br/>www.atlas-gourmand.fr"])
+  api["AtlasGourmand.Api<br/>api.atlas-gourmand.fr"]
   db[("Azure SQL<br/>(SQL Server 2025 locally)")]
-  idp["OIDC provider<br/>(none locally; replaced in M06)"]
+  google["Google<br/>(OAuth consent)"]
+  brevo["Brevo<br/>(emails, ADR 0021)"]
 
-  browser -- "cookie __Host-atlas" --> bff
-  bff -- "Bearer access token" --> api
+  browser -- "fetch, credentials, X-CSRF<br/>cookie __Host-atlas" --> api
+  browser -- "GET /auth/google (navigation)" --> api
+  api -- "challenge, callback" --> google
   api --> db
-  browser -- "OIDC sign-in" --> idp
-  bff -- "OIDC sign-in" --> idp
+  api --> brevo
 ```
 
 Where it runs in production, and how it gets there: `infrastructure.md`.
 
 ## Projects
 
-| Project                                    | Role                                                                                                                                                                                            | May reference                        |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| `src/AtlasGourmand.Domain`                 | Entities and value objects (`Stamp`, `UserId`, `RecipeId`), the journal's rules (a stamp keeps its earliest date)                                                                               | nothing but `AdCodicem.ValueObjects` |
-| `src/AtlasGourmand.Infrastructure`         | `AtlasDbContext` (SQL Server provider, `UseAzureSql`), entity configurations, migrations, the audit interceptor, `AddPersistence()`                                                             | Domain                               |
-| `src/AtlasGourmand.Api`                    | The HTTP API: one folder per use case under `Features/`, the composition root in `Program.cs`                                                                                                   | Infrastructure, ServiceDefaults      |
-| `src/AtlasGourmand.Bff`                    | Signs the reader in (OIDC code + PKCE), keeps the tokens in its session cookie, forwards `/api/**` to the API with the access token; out of the AppHost, removed with the next slice (ADR 0019) | ServiceDefaults                      |
-| `src/AtlasGourmand.MigrationService`       | Applies the migrations once, then exits                                                                                                                                                         | Infrastructure, ServiceDefaults      |
-| `src/AtlasGourmand.ServiceDefaults`        | Serilog exporting over OTLP, OpenTelemetry, health checks, service discovery, resilience                                                                                                        | ASP.NET Core                         |
-| `src/AtlasGourmand.AppHost`                | Aspire 17, local development only: SQL Server 2025, the migrations, the API                                                                                                                     | nothing (services added by path)     |
-| `tests/AtlasGourmand.Domain.UnitTests`     | The domain's rules, the value objects' contracts                                                                                                                                                | Domain                               |
-| `tests/AtlasGourmand.Api.IntegrationTests` | The API over HTTP on a real SQL Server 2025 (Testcontainers), test sign-in, fixed clock                                                                                                         | Api                                  |
-| `tests/AtlasGourmand.ArchitectureTests`    | The dependency rules below, as tests                                                                                                                                                            | Api, Infrastructure                  |
+| Project                                    | Role                                                                                                                                | May reference                        |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `src/AtlasGourmand.Domain`                 | Entities and value objects (`Stamp`, `UserId`, `RecipeId`), the journal's rules (a stamp keeps its earliest date)                   | nothing but `AdCodicem.ValueObjects` |
+| `src/AtlasGourmand.Infrastructure`         | `AtlasDbContext` (SQL Server provider, `UseAzureSql`), entity configurations, migrations, the audit interceptor, `AddPersistence()` | Domain                               |
+| `src/AtlasGourmand.Api`                    | The HTTP API: one folder per use case under `Features/`, the composition root in `Program.cs`                                       | Infrastructure, ServiceDefaults      |
+| `src/AtlasGourmand.MigrationService`       | Applies the migrations once, then exits                                                                                             | Infrastructure, ServiceDefaults      |
+| `src/AtlasGourmand.ServiceDefaults`        | Serilog exporting over OTLP, OpenTelemetry, health checks, service discovery, resilience                                            | ASP.NET Core                         |
+| `src/AtlasGourmand.AppHost`                | Aspire 17, local development only: SQL Server 2025, the migrations, the API                                                         | nothing (services added by path)     |
+| `tests/AtlasGourmand.Domain.UnitTests`     | The domain's rules, the value objects' contracts                                                                                    | Domain                               |
+| `tests/AtlasGourmand.Api.IntegrationTests` | The API over HTTP on a real SQL Server 2025 (Testcontainers), test sign-in, fixed clock                                             | Api                                  |
+| `tests/AtlasGourmand.ArchitectureTests`    | The dependency rules below, as tests                                                                                                | Api, Infrastructure                  |
 
 ## Dependency rules
 
@@ -50,7 +44,6 @@ flowchart BT
   infra["Infrastructure"]
   defaults["ServiceDefaults"]
   api["Api"]
-  bff["Bff"]
   migrations["MigrationService"]
   apphost["AppHost<br/>(local only, services by path)"]
 
@@ -58,7 +51,6 @@ flowchart BT
   infra --> domain
   api --> infra
   api --> defaults
-  bff --> defaults
   migrations --> infra
   migrations --> defaults
   apphost -.-> api
@@ -92,7 +84,8 @@ Enforced by `tests/AtlasGourmand.ArchitectureTests`:
 
 - **Deny by default**: every endpoint needs a signed-in reader (the fallback policy);
   `AllowAnonymous()` only for health and, in development, the OpenAPI document.
-- **The reader is the token's `sub`** (`ICurrentActor`, `UserId`), never a value from the request.
+- **The reader is the session's user id** (Identity's name identifier claim, `ICurrentActor`,
+  `UserId`), never a value from the request.
 - **Time from `TimeProvider`**, instants as `DateTimeOffset` stored in UTC; tests fix the clock.
 - **Audit fields are stamped on save** by the interceptor (`CreatedBy`, `CreatedAt`,
   `ModifiedBy`, `ModifiedAt`), never by a handler.
@@ -102,8 +95,22 @@ Enforced by `tests/AtlasGourmand.ArchitectureTests`:
   API after it completes); the API never calls `Database.Migrate()`.
 - **Errors are problem details** (RFC 9457); a rejected value object answers 400 with its rule.
 - **Logs through `ILogger` with `[LoggerMessage]`**, never interpolated, never a token or a secret.
-- **The BFF**: the site never holds a token; a state-changing call carries `X-CSRF: 1`; a call
-  without a session answers 401, never a redirect.
+- **The session** (ADR 0019): Identity's application cookie `__Host-atlas` (HttpOnly, Secure,
+  SameSite=Strict, thirty days from the sign-in), issued by the API; the browser never holds a token.
+  CORS lets the site's origin alone (`Accounts:SiteOrigin`) call with credentials; a state-changing
+  call carries `X-CSRF: 1` (`Security/CsrfHeader.cs`, 400 without it); a call without a session
+  answers 401, never a redirect.
+- **The accounts never say whether an address has one**: sign-up, the forgotten password and the
+  confirmation's resend answer 202 whatever the address; a wrong address and a wrong password get the
+  same `credentials`; a refusal is a problem details with a `code` the site words
+  (`AccountProblems`). Passwords are judged before the address is looked for.
+- **Links carry their codes to the site** (`AccountMail`): every email links a page of `www` in the
+  reader's language, which posts the code back; a confirmation serves once, for a day (its own token
+  provider, the security stamp renewed), a reset once, for an hour.
+- **Rate limits** (`Security/RateLimits.cs`): by client address on the anonymous endpoints, by
+  reader on the rest, 429 with `Retry-After`; a few emails an hour to one address
+  (`AddressThrottle`), whoever asks. The forwarded headers are trusted only where
+  `Network:TrustForwardedHeaders` says the API runs behind the ingress.
 
 ## Running it
 
@@ -114,15 +121,16 @@ dotnet test                   # every test project (Docker needed for the integr
 ```
 
 The AppHost's SQL Server keeps its data in a volume and outlives `aspire run` (a persistent
-container): the migrations apply what is new at each start. No sign-in runs locally until the API
-holds the session (M06 slice 2); meanwhile the API validates the bearer tokens of whatever OIDC
-provider `Authentication:Schemes:Bearer:Authority` names, and the integration tests sign readers in
-with a test scheme.
+container): the migrations apply what is new at each start. Outside production the emails go to an
+outbox (`Mail/OutboxMailer.cs`), which `GET /dev/outbox` lists: sign up, then follow the link it
+shows. Google's sign-in appears once `Authentication:Google:ClientId` and `ClientSecret` are set
+(user secrets locally); Brevo's sender once `Mail:Brevo:ApiKey` is (production refuses to start
+without it). `DataProtection:KeyVaultKey` wraps the Data Protection keys with a Key Vault key,
+through the managed identity `AZURE_CLIENT_ID` names.
 
 ## Not done yet
 
-- Token refresh in the BFF (the session ends with the access token), and Data Protection keys
-  shared between BFF instances: for `/security:harden`.
 - The rest of the journal (favorites, history, preferences, basket, store layouts) and the merge
-  of a device's journal on sign-in: following slices.
-- The production container images and their deployment (Azure, Bicep): deferred.
+  of a device's journal on sign-in: M06 slice 3.
+- The production container images and their deployment (Azure, Bicep): M06 slice 4; the
+  `/security:harden` pass: slice 8.
