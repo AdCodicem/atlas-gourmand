@@ -1,3 +1,4 @@
+using AtlasGourmand.Api.Security;
 using AtlasGourmand.Infrastructure.Identity;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
@@ -16,7 +17,9 @@ public sealed record SignInRequest(string? Email, string? Password);
 internal sealed class SignInHandler(
     UserManager<AtlasUser> users,
     SignInManager<AtlasUser> signIn,
-    AccountMail mail)
+    AccountMail mail,
+    SecurityLog log,
+    TimeProvider clock)
 {
     public async Task<Results<Ok<AccountResponse>, ProblemHttpResult>> HandleAsync(SignInRequest request, CancellationToken cancellationToken)
     {
@@ -26,20 +29,26 @@ internal sealed class SignInHandler(
         {
             // Spend the time a hash takes, so the answer's delay says nothing of the address either.
             users.PasswordHasher.HashPassword(new AtlasUser(), request.Password ?? "");
+            log.SignInFailed(null);
             return AccountProblems.Of(AccountProblems.Credentials, StatusCodes.Status401Unauthorized);
         }
 
         if (await users.IsLockedOutAsync(user))
         {
-            return Locked(user);
+            return AccountProblems.LockedOut(user);
         }
 
         if (!await users.CheckPasswordAsync(user, request.Password ?? ""))
         {
             await users.AccessFailedAsync(user);
-            return await users.IsLockedOutAsync(user)
-                ? Locked(user)
-                : AccountProblems.Of(AccountProblems.Credentials, StatusCodes.Status401Unauthorized);
+            log.SignInFailed(user.Id);
+            if (await users.IsLockedOutAsync(user))
+            {
+                log.LockedOut(user.Id);
+                return AccountProblems.LockedOut(user);
+            }
+
+            return AccountProblems.Of(AccountProblems.Credentials, StatusCodes.Status401Unauthorized);
         }
 
         if (!user.EmailConfirmed)
@@ -49,16 +58,8 @@ internal sealed class SignInHandler(
         }
 
         await users.ResetAccessFailedCountAsync(user);
-        await signIn.SignInAsync(user, isPersistent: true, authenticationMethod: "pwd");
+        await signIn.SignInReaderAsync(user, "pwd", clock);
+        log.SignedIn(user.Id, "pwd");
         return TypedResults.Ok(await AccountResponse.OfAsync(user, users));
-    }
-
-    private static ProblemHttpResult Locked(AtlasUser user)
-    {
-        // Identity sets and reads the lockout on the system clock, so the minutes are counted on it.
-        var now = TimeProvider.System.GetUtcNow();
-        var left = (user.LockoutEnd ?? now) - now;
-        var minutes = Math.Max(1, (int)Math.Ceiling(left.TotalMinutes));
-        return AccountProblems.Of(AccountProblems.Locked, StatusCodes.Status401Unauthorized, new Dictionary<string, object?> { ["minutes"] = minutes });
     }
 }

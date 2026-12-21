@@ -1,3 +1,4 @@
+using AtlasGourmand.Api.Security;
 using System.Security.Claims;
 using System.Text.Json;
 using AtlasGourmand.Api.Features.Journal.GetJournal;
@@ -10,6 +11,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AtlasGourmand.Api.Features.Accounts.Closing;
 
+/// <summary>The current password, which deleting an account that has one asks for.</summary>
+public sealed record DeleteAccountRequest(string? Current);
+
 /// <summary>Everything the account keeps, to take away: « Ton compte › Tes données ».</summary>
 public sealed record AccountExport(AccountExportAccount Account, JournalResponse Journal);
 
@@ -17,7 +21,7 @@ public sealed record AccountExport(AccountExportAccount Account, JournalResponse
 public sealed record AccountExportAccount(string Name, string Email, string Language, DateTimeOffset Since, bool HasPassword, bool Google, bool HasPhoto);
 
 /// <summary>Unlinking Google, the export, and deleting the account for good.</summary>
-internal sealed class ClosingHandler(UserManager<AtlasUser> users, SignInManager<AtlasUser> signIn, AtlasDbContext db)
+internal sealed class ClosingHandler(UserManager<AtlasUser> users, SignInManager<AtlasUser> signIn, AtlasDbContext db, SecurityLog log, Reauthentication reauthentication)
 {
     public async Task<Results<Ok<AccountResponse>, ProblemHttpResult, UnauthorizedHttpResult>> UnlinkGoogleAsync(ClaimsPrincipal principal)
     {
@@ -39,6 +43,7 @@ internal sealed class ClosingHandler(UserManager<AtlasUser> users, SignInManager
         }
 
         await users.RemoveLoginAsync(user, google.LoginProvider, google.ProviderKey);
+        log.GoogleUnlinked(user.Id);
         return TypedResults.Ok(await AccountResponse.OfAsync(user, users));
     }
 
@@ -56,24 +61,45 @@ internal sealed class ClosingHandler(UserManager<AtlasUser> users, SignInManager
                 logins.Any(login => login.LoginProvider == GoogleSignIn.Scheme), user.Photo is not null),
             journal);
         var bytes = JsonSerializer.SerializeToUtf8Bytes(export, JsonSerializerOptions.Web);
+        log.Exported(user.Id);
         return TypedResults.File(bytes, "application/json", "atlas-gourmand-journal.json");
     }
 
     /// <summary>The account and everything it keeps leave the database, at once and for good.</summary>
-    public async Task<Results<NoContent, UnauthorizedHttpResult>> DeleteAsync(ClaimsPrincipal principal, CancellationToken cancellationToken)
+    public async Task<Results<NoContent, ProblemHttpResult, UnauthorizedHttpResult>> DeleteAsync(DeleteAccountRequest? request, ClaimsPrincipal principal, CancellationToken cancellationToken)
     {
         if (await users.GetUserAsync(principal) is not { } user)
         {
             return TypedResults.Unauthorized();
         }
 
+        // For good: deleting asks who is asking.
+        if (await reauthentication.CheckAsync(user, principal, request?.Current) is { } refused)
+        {
+            return refused;
+        }
+
+        // One transaction: a failure halfway leaves the account whole, never a journal without its
+        // reader or a reader without part of their journal.
         var owner = UserId.Create(user.Id);
-        await db.Stamps.Where(stamp => stamp.Owner == owner).ExecuteDeleteAsync(cancellationToken);
-        await db.Favorites.Where(favorite => favorite.Owner == owner).ExecuteDeleteAsync(cancellationToken);
-        await db.Journals.Where(journal => journal.Owner == owner).ExecuteDeleteAsync(cancellationToken);
-        await db.Operations.Where(operation => operation.Owner == user.Id).ExecuteDeleteAsync(cancellationToken);
-        await users.DeleteAsync(user);
+        var strategy = db.Database.CreateExecutionStrategy();
+        await strategy.ExecuteAsync(async () =>
+        {
+            await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+            await db.Stamps.Where(stamp => stamp.Owner == owner).ExecuteDeleteAsync(cancellationToken);
+            await db.Favorites.Where(favorite => favorite.Owner == owner).ExecuteDeleteAsync(cancellationToken);
+            await db.Journals.Where(journal => journal.Owner == owner).ExecuteDeleteAsync(cancellationToken);
+            await db.Operations.Where(operation => operation.Owner == user.Id).ExecuteDeleteAsync(cancellationToken);
+            var deleted = await users.DeleteAsync(user);
+            if (!deleted.Succeeded)
+            {
+                throw new InvalidOperationException("The account could not be deleted.");
+            }
+
+            await transaction.CommitAsync(cancellationToken);
+        });
         await signIn.SignOutAsync();
+        log.Deleted(user.Id);
         return TypedResults.NoContent();
     }
 }

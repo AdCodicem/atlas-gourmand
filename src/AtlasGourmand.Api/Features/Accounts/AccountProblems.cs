@@ -1,3 +1,4 @@
+using AtlasGourmand.Infrastructure.Identity;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace AtlasGourmand.Api.Features.Accounts;
@@ -29,6 +30,16 @@ internal static class AccountProblems
     public const string PasswordCommon = "password-common";
     public const string PasswordWrong = "password-wrong";
     public const string PhotoInvalid = "photo-invalid";
+
+    /// <summary>The account waits: <c>locked</c>, with the minutes left.</summary>
+    public static ProblemHttpResult LockedOut(AtlasUser user, int status = StatusCodes.Status401Unauthorized)
+    {
+        // Identity sets and reads the lockout on the system clock, so the minutes are counted on it.
+        var now = TimeProvider.System.GetUtcNow();
+        var left = (user.LockoutEnd ?? now) - now;
+        var minutes = Math.Max(1, (int)Math.Ceiling(left.TotalMinutes));
+        return Of(Locked, status, new Dictionary<string, object?> { ["minutes"] = minutes });
+    }
 
     public static ProblemHttpResult Of(string code, int status = StatusCodes.Status400BadRequest, IDictionary<string, object?>? extensions = null)
     {

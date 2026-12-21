@@ -208,7 +208,7 @@ public sealed class JournalSyncTests(ApiFactory api) : IClassFixture<ApiFactory>
         await client.PutAsJsonAsync("/journal/prefs", s_prefs, Ct);
 
         var export = await client.GetFromJsonAsync<JsonElement>("/account/export", Ct);
-        await client.DeleteAsync("/account", Ct);
+        await ApiFactory.DeleteAccountAsync(client, ApiFactory.Password, Ct);
         var back = await api.SignedInAsync("whole@example.test", cancellationToken: Ct);
         var journal = await back.GetFromJsonAsync<JournalResponse>("/journal", Ct);
 
