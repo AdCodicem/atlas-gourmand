@@ -1,9 +1,11 @@
 import {
   DEFAULT_DISPLAY,
   grammarOf,
+  AISLES,
   mergeBaskets,
   PSEUDO,
   storeArrangement,
+  WORLD_ZONES,
   pseudoWords,
   type BasketEntry,
   type DisplayPrefs,
@@ -319,7 +321,6 @@ export function reviveJournal(raw: unknown, base: JournalData = emptyJournal()):
   };
 }
 
-/** A key of the journal: lowercase ASCII letters, digits and hyphens. */
 /** A ref, an id: lowercase words joined by single hyphens — what the API accepts (#206). */
 const KEY = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const isKey = (v: unknown): v is string => typeof v === "string" && v.length <= 64 && KEY.test(v);
@@ -393,34 +394,51 @@ function reviveBasket(raw: unknown[]): BasketEntry[] {
 const keys = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter(isKey))] : []);
 
 /** A record of keys to keys (`moves`) or to lists of keys (`lineOrder`), 300 entries at most. */
-function keyed<T>(v: unknown, value: (x: unknown) => T | undefined): Record<string, T> {
+function keyed<T>(
+  v: unknown,
+  value: (x: unknown) => T | undefined,
+  isKeyOf: (k: string) => boolean = isKey,
+): Record<string, T> {
   const out: Record<string, T> = {};
   if (!isObject(v)) return out;
   for (const [k, x] of Object.entries(v)) {
     if (Object.keys(out).length === MAX_LINES) break;
-    const kept = isKey(k) ? value(x) : undefined;
+    const kept = isKeyOf(k) ? value(x) : undefined;
     if (kept !== undefined) out[k] = kept;
   }
   return out;
 }
 
+/** The stores the content walks the list through — the only ones the API keeps an arrangement for. */
+export const STORE_IDS = ["supermarket", "market", "asian-grocery"] as const;
+
+/** A shelf a store may arrange: one of the site's aisles, or a world zone. */
+const SHELVES: ReadonlySet<string> = new Set<string>([...AISLES, ...WORLD_ZONES]);
+const isShelf = (v: unknown): v is string => typeof v === "string" && SHELVES.has(v);
+const shelves = (v: unknown): string[] => keys(v).filter(isShelf);
+
 /**
  * The stores' arrangements as the journal keeps them: their codes alone, no name nor kind, each
- * list once per key — what the API accepts.
+ * list once per key, only the content's stores and the site's shelves — what the API accepts, so a
+ * stale or tampered device never has its merge refused.
  */
 function reviveLayouts(raw: Record<string, unknown>): Record<string, StoreArrangement> {
   const out: Record<string, StoreArrangement> = {};
   for (const [id, layout] of Object.entries(raw)) {
-    if (!isKey(id) || !isObject(layout)) continue;
+    if (!(STORE_IDS as readonly string[]).includes(id) || !isObject(layout)) continue;
     out[id] = storeArrangement({
       id,
-      order: keys(layout.order) as StoreArrangement["order"],
-      hidden: keys(layout.hidden) as StoreArrangement["hidden"],
-      moves: keyed(layout.moves, (x) => (isKey(x) ? x : undefined)) as StoreArrangement["moves"],
-      lineOrder: keyed(layout.lineOrder, (x) =>
-        Array.isArray(x) ? keys(x) : undefined,
+      order: shelves(layout.order) as StoreArrangement["order"],
+      hidden: shelves(layout.hidden) as StoreArrangement["hidden"],
+      moves: keyed(layout.moves, (x) => (isShelf(x) ? x : undefined)) as StoreArrangement["moves"],
+      lineOrder: keyed(
+        layout.lineOrder,
+        (x) => (Array.isArray(x) ? keys(x) : undefined),
+        isShelf,
       ) as StoreArrangement["lineOrder"],
-      zoneOrder: keys(layout.zoneOrder) as StoreArrangement["zoneOrder"],
+      zoneOrder: keys(layout.zoneOrder).filter((z) =>
+        (WORLD_ZONES as readonly string[]).includes(z),
+      ) as StoreArrangement["zoneOrder"],
     });
   }
   return out;

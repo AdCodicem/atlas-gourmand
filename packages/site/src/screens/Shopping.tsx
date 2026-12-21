@@ -71,7 +71,7 @@ export function Shopping({
   const left = items.filter((l) => !checked.includes(l.ref)).length;
   const arrange = (l: StoreLayout) => onLayout(storeArrangement(l));
   return (
-    <main className={shared.container}>
+    <main id="contenu" className={shared.container}>
       <div className={s.shopLayout}>
         <aside className={s.shopAside}>
           <header>

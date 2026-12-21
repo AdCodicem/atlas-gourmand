@@ -60,6 +60,7 @@ export { AllergyNote, useAllergyWarning, useOvenWords } from "./screens/prefs";
 
 // ---- The journal: what the reader keeps, and the labels it earns -------------------------------
 export * from "./journal";
+export { noteKey, withNoteKeys } from "./basketKeys";
 export * from "./labels";
 
 // ---- The account: what keeps the journal everywhere -------------------------------------------

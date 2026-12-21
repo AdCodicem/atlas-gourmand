@@ -33,6 +33,8 @@ export const PAGES = [
   { route: { screen: "convert" }, file: "routes/conversions.tsx" },
   // The faceted search, never indexed: its filters live in its address's query.
   { route: { screen: "search" }, file: "routes/search.tsx" },
+  // The list walked through a store: reached from the basket's drawer, no menu entry, never indexed.
+  { route: { screen: "shopping" }, file: "routes/shopping.tsx" },
   // Linked from the footer.
   { route: { screen: "legal" }, file: "routes/legal.tsx" },
   { route: { screen: "privacy" }, file: "routes/privacy.tsx" },
