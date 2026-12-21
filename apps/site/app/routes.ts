@@ -6,6 +6,8 @@ import {
   ENCYCLOPEDIA_FILE,
   NOT_FOUND_PATH,
   PAGES,
+  PLACE_FILE,
+  placePath,
   RECIPE_FILE,
   recipePath,
   routeId,
@@ -26,6 +28,8 @@ import { PUBLISHED } from "./published";
  * tab and language (`fr/encyclopedie/gestes`, `encyclopedia-gestures-fr`) and one per tab's sheets
  * (`fr/encyclopedie/gestes/:slug`, `sheet-gestures-fr`), prerendered for every sheet; the
  * encyclopedia itself is no page — the host answers it with its first tab (`staticwebapp.config.json`).
+ * The places are one route per language under the explore page (`fr/explorer/*`, `place-fr`),
+ * prerendered for every place holding a published recipe.
  */
 export default [
   ...PAGES.flatMap(({ route: page, file }) =>
@@ -43,6 +47,8 @@ export default [
     ? LANGS.flatMap((lang) => [
         route(recipePath(lang), RECIPE_FILE, { id: routeId("recipe", lang) }),
         route(cookPath(lang), COOK_FILE, { id: routeId("cook", lang) }),
+        // The places holding a published recipe — the build fails while none does.
+        route(placePath(lang), PLACE_FILE, { id: routeId("place", lang) }),
       ])
     : []),
   route(NOT_FOUND_PATH.slice(1), "routes/not-found.tsx", { id: "not-found" }),

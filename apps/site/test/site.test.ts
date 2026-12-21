@@ -8,7 +8,7 @@ import { hrefOf, LANGS } from "@atlas-gourmand/site/paths";
 import { publishedSlugs, searchPage, sheetPage } from "../app/content.server";
 import { DISPLAY_KEY } from "../app/display";
 import { JOURNAL_KEY } from "../app/journal";
-import { NOT_FOUND_PATH, PAGES, recipeHrefs, sheetHrefs, TABS } from "../app/paths";
+import { NOT_FOUND_PATH, PAGES, placeHrefs, recipeHrefs, sheetHrefs, TABS } from "../app/paths";
 import { PUBLISHED } from "../app/published";
 import { serveBuild } from "./serve";
 
@@ -41,8 +41,8 @@ const ACCESSIBLE = JSON.stringify({
 const DISPLAY_ATTRS = ["data-contrast", "data-textures", "data-motion", "data-hand"];
 
 /**
- * Every page the site serves: the frame's, the encyclopedia's tabs and sheets, then the published
- * recipes' and their cooking modes', in every language.
+ * Every page the site serves: the frame's, the encyclopedia's tabs and sheets, the places holding a
+ * published recipe, then the published recipes' and their cooking modes', in every language.
  */
 const PATHS = [
   ...PAGES.flatMap(({ route }) => LANGS.map((lang) => hrefOf(route, lang))),
@@ -50,6 +50,7 @@ const PATHS = [
     LANGS.map((lang) => hrefOf({ screen: "encyclopedia", view: { tab } }, lang)),
   ),
   ...sheetHrefs(publishedSlugs()),
+  ...placeHrefs(publishedSlugs()),
   ...recipeHrefs(publishedSlugs()),
   ...recipeHrefs(publishedSlugs(), "cook"),
 ];
@@ -180,6 +181,10 @@ async function axeViolations(page: Page, accessible: boolean) {
   // Evaluated, not added as a <script>: the page's policy refuses an inline script it didn't hash.
   await page.evaluate(axe.source);
   return page.evaluate(async (accessible) => {
+    // A counter's digits (« +5 ») are not a label: the name gives the count in words.
+    window.axe.configure({
+      rules: [{ id: "label-content-name-mismatch", selector: "*:not([data-a11y-counter])" }],
+    });
     const { violations } = await window.axe.run(document, {
       rules: accessible
         ? { "color-contrast-enhanced": { enabled: true } }
@@ -244,7 +249,7 @@ describe("the keyboard", () => {
     await page.keyboard.press("Tab");
     expect(await focused(page)).toBe("a:Aller au contenu");
     await page.keyboard.press("Enter");
-    expect(await focused(page)).toBe("h1:Carte");
+    expect(await focused(page)).toBe("h1:La carte du carnet");
     await page.context().close();
   });
 
@@ -280,7 +285,7 @@ describe("the keyboard", () => {
     await page.locator("#ag-nav-drawer").getByRole("link", { name: "English" }).focus();
     await page.keyboard.press("Enter");
     await page.waitForURL(`${origin}/en/explore`);
-    await expect.poll(() => focused(page)).toBe("h1:Explore");
+    await expect.poll(() => focused(page)).toBe("h1:Your stamp book");
     expect(await page.title()).toBe("Explore · Atlas Gourmand");
     expect(await page.locator("#ag-nav-drawer").count()).toBe(0);
     await page.context().close();
@@ -300,9 +305,9 @@ describe("the keyboard", () => {
     await english.focus();
     await page.keyboard.press("Enter");
     await page.waitForURL(`${origin}/en/map`);
-    await expect.poll(() => focused(page)).toBe("h1:Map");
+    await expect.poll(() => focused(page)).toBe("h1:The journal’s map");
     expect(await page.evaluate(() => document.documentElement.lang)).toBe("en");
-    expect(await page.title()).toBe("Map · Atlas Gourmand");
+    expect(await page.title()).toBe("The map · Atlas Gourmand");
     await page.context().close();
   });
 
@@ -331,8 +336,8 @@ describe("a client navigation", () => {
       .getByRole("link", { name: "Carte" })
       .click();
     await page.waitForURL(`${origin}/fr/carte`);
-    await expect.poll(() => focused(page)).toBe("h1:Carte");
-    expect(await page.title()).toBe("Carte · Atlas Gourmand");
+    await expect.poll(() => focused(page)).toBe("h1:La carte du carnet");
+    expect(await page.title()).toBe("La carte · Atlas Gourmand");
     await page.getByRole("link", { name: "Mentions légales" }).click();
     await page.waitForURL(`${origin}/fr/mentions-legales`);
     await expect.poll(() => focused(page)).toBe("h1:Mentions légales");
@@ -936,7 +941,58 @@ describe("a page opened before a release", () => {
       .getByRole("link", { name: "Carte" })
       .click();
     await page.waitForURL(`${origin}/fr/carte`);
-    await expect.poll(() => focused(page)).toBe("h1:Carte");
+    await expect.poll(() => focused(page)).toBe("h1:La carte du carnet");
+    await page.context().close();
+  });
+});
+
+describe("the map and explore (M05)", () => {
+  it("draws its outlines once hydrated, zooms on a pin, picks a recipe's row, and its row leads there", async () => {
+    const { page, problems, violations } = await open("/fr/carte");
+    const asked: string[] = [];
+    page.on("request", (r) => {
+      if (r.url().includes("/assets/world-map-")) asked.push(r.url());
+    });
+    // The page carried none (`pnpm test:build`): the countries come with the shared file.
+    await expect.poll(() => page.locator("main svg path[transform]").count()).toBeGreaterThan(100);
+    const heading = page.locator("main h2").first();
+    expect(await heading.innerText()).toMatch(/recettes au carnet$/);
+    // A country's pin goes one rung down: the list says what the view holds.
+    await page.locator("main button[data-side]", { hasText: "Brésil" }).first().click();
+    await expect.poll(() => heading.innerText()).toMatch(/par ici$/);
+    // Down the rungs until a pin stands for one recipe: it picks its row. Two recipes of one
+    // town lie under one another: the last pin drawn is the one on top.
+    const picked = page.locator("main ul a[data-on]");
+    for (let i = 0; i < 4 && (await picked.count()) === 0; i++)
+      await page.locator("main button[data-side]").last().click();
+    await expect.poll(() => picked.count()).toBe(1);
+    const href = await picked.getAttribute("href");
+    expect(href).toMatch(/^\/fr\/recettes\//);
+    await picked.click();
+    await page.waitForURL(origin + href);
+    expect(asked.length).toBeLessThanOrEqual(1);
+    expect(problems).toEqual([]);
+    expect(violations).toEqual([]);
+    await page.context().close();
+  });
+
+  it("shows a country explored once one of its recipes is stamped", async () => {
+    const { page, problems } = await open("/fr/explorer");
+    // Its name, after its stamp once explored (the stamp is read as the country too).
+    const laos = page.locator("main").getByText("Laos", { exact: true }).last().locator("..");
+    await expect.poll(() => laos.innerText()).toContain("à explorer");
+    await page.evaluate(
+      (key) =>
+        localStorage.setItem(
+          key,
+          JSON.stringify({ cooked: [{ id: "laab-moo", date: "2026-03-08" }] }),
+        ),
+      JOURNAL_KEY,
+    );
+    await page.reload({ waitUntil: "networkidle" });
+    await settled(page);
+    await expect.poll(() => laos.innerText()).toContain("1 recette goûtée");
+    expect(problems).toEqual([]);
     await page.context().close();
   });
 });
@@ -946,14 +1002,17 @@ describe("the requests", () => {
     expect(away).toEqual([]);
   });
 
-  it("ask for the maps' shared files only where a map draws from them: a sheet framed on the world, the search", () => {
+  it("ask for the maps' shared files only where a map draws from them: the map, a sheet framed on the world, the search", () => {
     expect(mapFiles.length).toBeGreaterThan(0);
     // The search's « Pays et région » draws its vignette from them too, once hydrated.
-    const search = LANGS.map((lang) => hrefOf({ screen: "search" }, lang));
-    for (const [path, file] of mapFiles) {
-      if (search.includes(path)) continue;
-      expect(path).toMatch(new RegExp(`^${CULANTRO.fr}$|^${CULANTRO.en}$`));
-      expect(file).toMatch(/^world-map-/);
-    }
+    const allowed = [
+      ...LANGS.flatMap((lang) => [
+        hrefOf({ screen: "map" }, lang),
+        hrefOf({ screen: "search" }, lang),
+      ]),
+      CULANTRO.fr,
+      CULANTRO.en,
+    ];
+    for (const [path] of mapFiles) expect(allowed).toContain(path);
   });
 });

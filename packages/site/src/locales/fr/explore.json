@@ -23,6 +23,8 @@
     "departments": "Ses départements",
     "recipes": "Ses recettes",
     "count_one": "{{count}} recette",
-    "count_other": "{{count}} recettes"
+    "count_other": "{{count}} recettes",
+    "description_one": "{{place}} dans le carnet : {{count}} recette — {{dishes}}.",
+    "description_other": "{{place}} dans le carnet : {{count}} recettes — {{dishes}}."
   }
 }

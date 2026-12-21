@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { CONTENT_SLUGS, recipeData, recipeStructures } from "@atlas-gourmand/site/content";
+import {
+  CONTENT_SLUGS,
+  placeIds,
+  recipeData,
+  recipeStructures,
+} from "@atlas-gourmand/site/content";
 import { LANGS } from "@atlas-gourmand/site/paths";
 import { publishedSlugs } from "./content.server";
 import { recipeHrefs } from "./paths";
@@ -44,9 +49,15 @@ describe("the published recipes", () => {
     expect(new Set(hrefs).size).toBe(hrefs.length);
   });
 
-  it("are the site's recipes in its slug table, in the list's order, beside every sheet", () => {
+  it("are the site's recipes in its slug table, in the list's order, beside every sheet and their places", () => {
     const slugs = publishedSlugs();
-    expect(Object.keys(slugs)).toEqual(["recipe", "ingredients", "utensils", "gestures"]);
+    expect(Object.keys(slugs)).toEqual(["recipe", "ingredients", "utensils", "gestures", "place"]);
+    // The places holding a published recipe, each under its parent, with the content's slugs.
+    expect(slugs.place).toEqual(
+      placeIds({ published: isPublished }).map((id) =>
+        CONTENT_SLUGS.place?.find((p) => p.id === id),
+      ),
+    );
     for (const tab of ["ingredients", "utensils", "gestures"] as const)
       expect(slugs[tab]).toEqual(
         CONTENT_SLUGS[tab]?.map(({ id, slugs: own }) => ({ id, slugs: own })),

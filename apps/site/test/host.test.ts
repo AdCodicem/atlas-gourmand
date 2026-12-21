@@ -161,4 +161,33 @@ describe(`the host at ${ORIGIN}`, () => {
     for (const path of ["/fr", "/fr.data", "/favicon.svg", "/site.webmanifest"])
       expect((await get(path)).headers.get("cache-control") ?? "", path).not.toMatch(/immutable/);
   });
+
+  it("answers a place holding a published recipe, and any other place with the 404 page", async () => {
+    for (const path of ["/fr/explorer/france", "/en/explore/france/hauts-de-france/nord"])
+      expect((await get(path)).status, path).toBe(200);
+    // A department no published recipe comes from has no page.
+    const response = await get("/fr/explorer/france/bretagne/finistere");
+    expect(response.status).toBe(404);
+    expect(await response.text()).toContain(siteCatalogs.fr.notFound.title);
+  });
+
+  it("serves the maps' shared files under /assets/, immutable, by the address the script names", async () => {
+    const html = await (await get(`/${DEFAULT_LANG}`)).text();
+    const scripts = [...new Set(html.match(/\/assets\/[\w.-]+\.js/g) ?? [])];
+    const named = new Set<string>();
+    for (const script of scripts)
+      for (const file of (await (await get(script)).text()).match(
+        /\/assets\/(?:world-map|subdivisions)-[\w-]+\.json/g,
+      ) ?? [])
+        named.add(file);
+    expect([...named].map((f) => f.replace(/-[\w-]+\.json$/, "")).sort()).toEqual([
+      "/assets/subdivisions",
+      "/assets/world-map",
+    ]);
+    for (const file of named) {
+      const response = await get(file);
+      expect(response.status, file).toBe(200);
+      expect(response.headers.get("cache-control"), file).toBe(IMMUTABLE);
+    }
+  });
 });

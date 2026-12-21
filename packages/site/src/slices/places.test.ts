@@ -3,6 +3,7 @@ import { LANGS } from "@atlas-gourmand/ui";
 import { contentOf } from "../content/contentOf";
 import { homeData } from "./home";
 import { exploreData, mapData, placeData, placeIds } from "./places";
+import { placeStructuredData } from "./structuredData";
 import { placeTrail } from "./trail";
 
 const carried = <T>(slice: T): T => JSON.parse(JSON.stringify(slice)) as T;
@@ -92,5 +93,34 @@ describe("the map's, explore's and the places' slices", () => {
     });
     expect(placeData("FR-HDF", "en", { published })!.below?.rung).toBe("departments");
     expect(placeData("XX", "fr")).toBeUndefined();
+  });
+
+  it("describes a place in one sentence that counts its recipes and names them", () => {
+    expect(placeData("FR-59", "fr", { published })!.description).toBe(
+      "Nord dans le carnet : 1 recette — Flamiche au maroilles.",
+    );
+    expect(placeData("FR-59", "en", { published })!.description).toBe(
+      "Nord in the journal: 1 recipe — Flamiche au maroilles.",
+    );
+  });
+
+  it("tells a crawler a place's trail and its recipes", () => {
+    const nord = placeData("FR-59", "fr", { published })!;
+    const at = {
+      absolute: (path: string) => `https://example.test${path}`,
+      hrefOf: (route: { screen: string; id?: string }) => `/${route.screen}/${route.id ?? ""}`,
+    };
+    const [trail, list] = placeStructuredData(nord, at) as Array<Record<string, unknown>>;
+    expect((trail.itemListElement as Array<{ name: string }>).map((s) => s.name)).toEqual(
+      placeTrail(nord).map((s) => s.label),
+    );
+    expect((trail.itemListElement as Array<{ item: string }>).at(-1)?.item).toBe(
+      "https://example.test/place/FR-59",
+    );
+    expect(list).toMatchObject({
+      "@type": "ItemList",
+      name: "Nord",
+      itemListElement: [{ url: "https://example.test/recipe/flamiche-au-maroilles" }],
+    });
   });
 });

@@ -27,9 +27,9 @@ export interface Page {
 /** The pages, each at its address in every language. Grows with each screen the site gains. */
 export const PAGES = [
   { route: { screen: "home" }, file: "routes/home.tsx" },
-  // Waiting pages: the menu's entries, until their milestones replace them.
   { route: { screen: "map" }, file: "routes/map.tsx" },
   { route: { screen: "explore" }, file: "routes/explore.tsx" },
+  // A waiting page: the menu's entry, until its milestone replaces it.
   { route: { screen: "convert" }, file: "routes/conversions.tsx" },
   // The faceted search, never indexed: its filters live in its address's query.
   { route: { screen: "search" }, file: "routes/search.tsx" },
@@ -87,6 +87,29 @@ export const COOK_FILE = "routes/cook.tsx";
 /** A recipe's cooking mode's route in a language, under its page: `fr/recettes/:slug/en-cuisine`. */
 export const cookPath = (lang: Lang) => `${recipePath(lang)}/${PATHS[lang].cook}`;
 
+/** The route module of every place's page, in every language. */
+export const PLACE_FILE = "routes/place.tsx";
+
+/**
+ * The places' route in a language, under the explore page, the rest of the address a splat — a
+ * country, its region, its department, one segment a rung: `fr/explorer/*` (ADR 0016).
+ */
+export const placePath = (lang: Lang) => `${lang}/${PATHS[lang].screens.explore}/*`;
+
+/**
+ * Every place's address in every language — those `slugs` lists, each holding a published recipe
+ * (`publishedSlugs()`) —, written down its parents: a place without its slug in a language fails
+ * the build rather than take its id.
+ */
+export function placeHrefs(slugs: SlugTable): string[] {
+  return (slugs.place ?? []).flatMap(({ id, slugs: own }) =>
+    LANGS.map((lang) => {
+      if (!own[lang]) throw new Error(`The place « ${id} » has no slug in ${lang}.`);
+      return hrefOf({ screen: "place", id }, lang, slugs);
+    }),
+  );
+}
+
 /**
  * The page a static host answers an unknown address with: one page in both languages, since the
  * host serves a single one.
@@ -118,8 +141,8 @@ export function recipeHrefs(slugs: SlugTable, screen: "recipe" | "cook" = "recip
 }
 
 /**
- * Every address rendered at build time: the pages, the encyclopedia's tabs and sheets, the
- * published recipes, their cooking modes, the 404 page.
+ * Every address rendered at build time: the pages, the encyclopedia's tabs and sheets, the places
+ * holding a published recipe, the published recipes, their cooking modes, the 404 page.
  */
 export function prerenderPaths(slugs: SlugTable): string[] {
   return [
@@ -128,6 +151,7 @@ export function prerenderPaths(slugs: SlugTable): string[] {
       LANGS.map((lang) => hrefOf({ screen: "encyclopedia", view: { tab } }, lang)),
     ),
     ...sheetHrefs(slugs),
+    ...placeHrefs(slugs),
     ...recipeHrefs(slugs),
     ...recipeHrefs(slugs, "cook"),
     NOT_FOUND_PATH,

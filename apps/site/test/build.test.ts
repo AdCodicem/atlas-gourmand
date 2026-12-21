@@ -21,6 +21,10 @@ import {
   searchData,
   sheetData,
   sheetIds,
+  exploreData,
+  mapData,
+  placeData,
+  placeIds,
   type Script,
 } from "@atlas-gourmand/site/content";
 import {
@@ -40,7 +44,7 @@ import { INDEXABLE, SITE_URL } from "../app/head";
 import { NOT_FOUND_PATH, PAGES, routeId, TABS } from "../app/paths";
 import { PICTURE } from "../app/pictures.server";
 import { isPublished, PUBLISHED } from "../app/published";
-import { legalCatalogs } from "../app/words.server";
+import { exploreWords, legalCatalogs, mapWords } from "../app/words.server";
 
 /*
  * The built site, as a crawler, a browser and the host read it: `pnpm build` first (CI runs this
@@ -64,7 +68,7 @@ const parse = (html: string) => new DOMParser().parseFromString(html, "text/html
 const htmlAt = (path: string) => parse(read(`${path.replace(/^\//, "")}/index.html`));
 
 /** The pages a milestone hasn't brought yet. */
-const WAITING = new Set(["map", "explore", "convert"]);
+const WAITING = new Set(["convert"]);
 
 /** What never asks to be indexed: the waiting pages, the cooking modes and the search. */
 const NEVER_INDEXED = new Set([...WAITING, "cook", "search"]);
@@ -74,6 +78,9 @@ const SLUGS = publishedSlugs();
 
 /** What the home lists: the published recipes that aren't declinations, newest first. */
 const LATEST = PUBLISHED.filter((id) => !recipeData(id, DEFAULT_LANG).mother).slice(0, 6);
+
+/** The places holding a published recipe — a detailed country, its regions and departments. */
+const PLACES = placeIds({ published: isPublished });
 
 /** Every sheet of the encyclopedia, by its tab: all of them are published. */
 const SHEETS = TABS.flatMap((tab) => sheetIds(tab).map((item) => ({ tab, item })));
@@ -86,6 +93,7 @@ const SERVED = [
   ...PAGES.map(({ route }): Route => route),
   ...TABS.map((tab): Route => ({ screen: "encyclopedia", view: { tab } })),
   ...SHEETS.map((view): Route => ({ screen: "encyclopedia", view })),
+  ...PLACES.map((id): Route => ({ screen: "place", id })),
   ...PUBLISHED.map((id): Route => ({ screen: "recipe", id })),
   ...PUBLISHED.map((id): Route => ({ screen: "cook", id })),
 ].flatMap((route) => LANGS.map((lang) => ({ route, lang, path: hrefOf(route, lang, SLUGS) })));
@@ -180,7 +188,13 @@ describe.each(SERVED)("$path", ({ route, lang, path }) => {
               ? sheetData(route.view.tab, route.view.item, lang)?.sheet.lede
               : route.screen === "encyclopedia" && route.view
                 ? encyclopediaCatalogs[lang].index.descriptions[route.view.tab]
-                : undefined;
+                : route.screen === "map"
+                  ? mapWords(lang).map.head.lead
+                  : route.screen === "explore"
+                    ? exploreWords(lang).explore.head.lead
+                    : route.screen === "place"
+                      ? placeData(route.id, lang, { published: isPublished })?.description
+                      : undefined;
     expect(descriptions).toEqual(lead ? [lead] : []);
   });
 
@@ -239,6 +253,8 @@ describe.each(SERVED)("$path", ({ route, lang, path }) => {
       );
     } else if (route.screen === "encyclopedia")
       expect(data.map((d) => d["@type"])).toEqual(["BreadcrumbList"]);
+    else if (route.screen === "place")
+      expect(data.map((d) => d["@type"])).toEqual(["BreadcrumbList", "ItemList"]);
     else expect(data).toEqual([]);
   });
 
@@ -810,9 +826,15 @@ describe("the other scripts' faces (#62)", () => {
                   )
                 : route.screen === "encyclopedia" && route.view
                   ? scriptsOf(encyclopediaIndexData(route.view.tab, lang))
-                  : route.screen === "search"
-                    ? searchData(lang, { published: isPublished }).scripts
-                    : [];
+                  : route.screen === "map"
+                    ? scriptsOf(mapData(lang, { published: isPublished }))
+                    : route.screen === "explore"
+                      ? scriptsOf(exploreData(lang, { published: isPublished, newest: PUBLISHED }))
+                      : route.screen === "place"
+                        ? scriptsOf(placeData(route.id, lang, { published: isPublished })!)
+                        : route.screen === "search"
+                          ? searchData(lang, { published: isPublished }).scripts
+                          : [];
       const linked = stylesheets(htmlAt(path))
         .map((href) => SCRIPTS.find((script) => facesOf(href).has(FACE[script])))
         .filter(Boolean);
@@ -827,6 +849,74 @@ describe("the other scripts' faces (#62)", () => {
       "lao",
     ]);
     expect(scriptsOf(cookData("laab-moo", "fr"))).toEqual(["lao"]);
+  });
+});
+
+describe("the map, explore and the places (M05)", () => {
+  /** Whether a page's HTML or data holds any country's outline. */
+  const outlined = (path: string) => {
+    const [html, data] = [read(`${path.slice(1)}/index.html`), read(`${path.slice(1)}.data`)];
+    return Object.entries(WORLD_COUNTRIES)
+      .filter(([, c]) => html.includes(c.d) || data.includes(c.d))
+      .map(([cc]) => cc);
+  };
+
+  describe.each(LANGS)("in %s", (lang) => {
+    const recipeHref = (id: string) => hrefOf({ screen: "recipe", id }, lang, SLUGS);
+
+    it("lists every published recipe on the map, each row a link, and carries no outline", () => {
+      const path = hrefOf({ screen: "map" }, lang);
+      const main = htmlAt(path).querySelector("main")!;
+      const rows = [...main.querySelectorAll("ul a[href]")].map((a) => a.getAttribute("href"));
+      expect(rows.sort()).toEqual(PUBLISHED.map(recipeHref).sort());
+      // Its outlines come with the file every page shares, once hydrated (ADR 0017).
+      expect(outlined(path)).toEqual([]);
+    });
+
+    it("holds one badge per country of the published recipes, and its detailed countries' links", () => {
+      const path = hrefOf({ screen: "explore" }, lang);
+      const data = exploreData(lang, { published: isPublished, newest: PUBLISHED });
+      const countries = new Set(PUBLISHED.map((id) => recipeData(id, lang).card.countryCode));
+      expect(data.badges.map((b) => b.countryCode).sort()).toEqual([...countries].sort());
+      const main = htmlAt(path).querySelector("main")!;
+      const places = [...main.querySelectorAll("a[href]")].map((a) => a.getAttribute("href"));
+      expect(places).toEqual(
+        data.detailed.map((c) => hrefOf({ screen: "place", id: c.id }, lang, SLUGS)),
+      );
+    });
+
+    it.each(PLACES)("shows the place %s's trail, its rungs below and its recipes", (id) => {
+      const path = hrefOf({ screen: "place", id }, lang, SLUGS);
+      const place = placeData(id, lang, { published: isPublished })!;
+      const doc = htmlAt(path);
+      expect(doc.title).toBe(
+        `${place.name} · ${siteCatalogs[lang].titles.explore} · Atlas Gourmand`,
+      );
+      const steps = [...doc.querySelectorAll("main nav ol li")].map((li) => li.textContent);
+      const [trail, list] = [...doc.querySelectorAll('script[type="application/ld+json"]')].map(
+        (s) =>
+          JSON.parse(s.textContent ?? "") as { itemListElement: Array<Record<string, string>> },
+      );
+      expect(steps).toEqual(trail!.itemListElement.map((step) => step.name));
+      expect(trail!.itemListElement.at(-1)?.item).toBe(`${SITE_URL}${path}`);
+      expect(list!.itemListElement.map((item) => item.url)).toEqual(
+        place.recipes.map((r) => `${SITE_URL}${recipeHref(r.id)}`),
+      );
+      const links = [...doc.querySelectorAll("main a[href]")].map((a) => a.getAttribute("href"));
+      for (const r of place.recipes) expect(links).toContain(recipeHref(r.id));
+      for (const below of place.below?.places ?? [])
+        expect(links).toContain(hrefOf({ screen: "place", id: below.id }, lang, SLUGS));
+      expect(outlined(path)).toEqual([]);
+    });
+  });
+
+  it("gives an address to the places holding a published recipe, and to no other", () => {
+    expect(PLACES.length).toBeGreaterThan(0);
+    expect(SLUGS.place?.map((p) => p.id)).toEqual(PLACES);
+    for (const id of PLACES)
+      expect(
+        placeData(id, DEFAULT_LANG, { published: isPublished })!.recipes.length,
+      ).toBeGreaterThan(0);
   });
 });
 
