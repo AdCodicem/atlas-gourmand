@@ -433,9 +433,7 @@ export const ingredientSheets = {
       text: "Sur l'île de Phú Quốc, le nước mắm fermente dans de grandes cuves de bois, abritées dans les nhà thùng ; depuis 2012, son nom est une appellation d'origine protégée dans l'Union européenne, la première accordée à un produit vietnamien.",
     },
     drawing: {
-      alt: "Planche de naturaliste montrant deux anchois découpés et collés sur papier ancien : en haut une gravure coloriée avec sa notice imprimée « L'anchois ordinaire… De la Méditerranée », en bas un second anchois annoté à la plume ; en pied, la mention manuscrite « Engraulis encrasicholus L. (Europa in littoribus) ».",
-      credit:
-        "Cuvier, Le Règne animal, Poissons pl. 104 — Iconographia Zoologica, Université d'Amsterdam (domaine public)",
+      alt: "Gravure coloriée de l'anchois cá cơm : un petit poisson élancé vu de profil, le museau arrondi avançant au-dessus de la bouche, la longue mâchoire, l'œil très grand, le dos gris olive, une bande argentée le long du flanc, le ventre rosé garni de petites épines, la queue fourchue jaunâtre ; détails numérotés de 1 à 3 (la tête agrandie, une écaille, le poisson vu de dessus), légende « Stolephorus sp. — Anchois (cá cơm) », pl. 34.",
     },
     buy: {
       where:

@@ -471,9 +471,7 @@ export const ingredientSheets: Record<keyof typeof fr, IngredientSheetText> = {
       text: "On Phú Quốc island, nước mắm ferments in great wooden vats, housed in the nhà thùng; since 2012 its name has been a protected designation of origin in the European Union, the first granted to a Vietnamese product.",
     },
     drawing: {
-      alt: "A naturalist’s plate showing two anchovies cut out and pasted onto old paper: at the top, a hand-colored engraving with its printed note “L’anchois ordinaire… De la Méditerranée,” at the bottom a second anchovy annotated in pen; at the foot, the handwritten line “Engraulis encrasicholus L. (Europa in littoribus).”",
-      credit:
-        "Cuvier, Le Règne animal, Poissons pl. 104 — Iconographia Zoologica, University of Amsterdam (public domain)",
+      alt: "Hand-colored engraving of the cá cơm anchovy: a small slender fish in profile, its rounded snout overhanging the mouth, the long jaw, the very large eye, an olive-gray back, a silver stripe along the flank, a pinkish belly lined with small spines, the yellowish forked tail; details numbered 1 to 3 (the head enlarged, a scale, the fish seen from above), captioned “Stolephorus sp. — Anchois (cá cơm)” (anchovy), pl. 34.",
     },
     buy: {
       where:
