@@ -12,7 +12,12 @@ import {
   type Route,
   type ScreenId,
 } from "@atlas-gourmand/site";
-import { readSearchQuery, SEARCH_START, searchQuery } from "@atlas-gourmand/site/search";
+import {
+  currentSeason,
+  readSearchQuery,
+  SEARCH_START,
+  searchQuery,
+} from "@atlas-gourmand/site/search";
 import { langOfPath } from "@atlas-gourmand/site/paths";
 import { useDisplay } from "./display";
 import { useDeviceJournal } from "./journal";
@@ -79,8 +84,11 @@ function SiteSearch({ onDone, onClose, autoFocus }: HeaderSearchSlot) {
   const navigate = useNavigate();
   const path = hrefOf({ screen: "search" }, lang);
   const own = useRouteLoaderData(routeId("search", lang)) as SearchRead | undefined;
-  const [fetched, setFetched] = useState<SearchRead | undefined>(() => searchRead(lang));
-  const shown = own ?? fetched ?? searchRead(lang);
+  // What this language's read gave, kept outside React (`searchRead`): the state only redraws the
+  // field once it comes — a read of the other language, left over from before a Back across
+  // languages, never stands for this one.
+  const [, setFetched] = useState<SearchRead>();
+  const shown = own ?? searchRead(lang);
   const hydrated = useSyncExternalStore(
     noop,
     () => true,
@@ -100,6 +108,8 @@ function SiteSearch({ onDone, onClose, autoFocus }: HeaderSearchSlot) {
         data={shown?.data}
         sel={own ? current.sel : undefined}
         isCooked={isCooked}
+        // On the search page, the season its « De saison maintenant » counts with.
+        season={own && hydrated ? currentSeason(new Date()) : undefined}
         onFocus={() => {
           if (!shown) readSearch(lang, path).then(setFetched, () => {});
         }}
