@@ -86,11 +86,14 @@ share (the map's outlines, the suggestions) loaded once a page is hydrated (ADR 
 
 ## M06 — Accounts and journal sync
 
-**Goal**: the backend moves to ASP.NET Core Identity and Azure SQL (ADRs 0005 and 0007) and goes
-online on `api.atlas-gourmand.fr`, released with the site; a reader signs in on the site's own
-pages, and their journal — stamps, favorites, history, preferences, display, choices, basket,
-store layouts — lives in the backend, merged with the device's on sign-in; « Ton carnet », the
-preferences and the luggage labels read it from there.
+**Goal**: the backend moves to ASP.NET Core Identity and Azure SQL (ADRs 0005 and 0007), holds the
+session itself (ADR 0019) and goes online on `api.atlas-gourmand.fr`, on Azure Container Apps (ADR
+0020), released with the site; a reader signs up and signs in on the site's own pages, their address
+confirmed by an email (ADR 0021), and their journal — stamps, favorites, history, preferences,
+display, choices, basket, store layouts — lives in the backend, merged with the device's on sign-in;
+« Ton carnet », the preferences and the luggage labels read it from there, and the recipes, the
+sheets, the previews, the search and the cooking mode follow the preferences.
+**Specification**: [M06](milestones/M06.md).
 
 ## M07 — Shopping and conversions
 

@@ -5,7 +5,8 @@ Date: 2026-12-14
 ## Status
 
 Accepted. Amends [ADR 0006](0006-deploy-to-azure-from-github-free.md). Amended by
-[ADR 0012](0012-deploy-a-release-without-ci.md) and [ADR 0018](0018-the-repository-is-public.md).
+[ADR 0012](0012-deploy-a-release-without-ci.md) and [ADR 0018](0018-the-repository-is-public.md)
+and [ADR 0020](0020-the-api-on-azure-container-apps.md).
 
 ## Context
 

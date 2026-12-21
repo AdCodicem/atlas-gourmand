@@ -4,7 +4,8 @@ Date: 2026-12-13
 
 ## Status
 
-Accepted. Amends [ADR 0006](0006-deploy-to-azure-from-github-free.md).
+Accepted. Amends [ADR 0006](0006-deploy-to-azure-from-github-free.md). Amended by
+[ADR 0020](0020-the-api-on-azure-container-apps.md).
 
 ## Context
 
