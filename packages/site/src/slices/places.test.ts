@@ -4,7 +4,8 @@ import { contentOf } from "../content/contentOf";
 import { homeData } from "./home";
 import { exploreData, mapData, placeData, placeIds } from "./places";
 import { placeStructuredData } from "./structuredData";
-import { placeTrail } from "./trail";
+import { recipeData } from "./recipe";
+import { placeTrail, recipeBetween, recipeTrail } from "./trail";
 
 const carried = <T>(slice: T): T => JSON.parse(JSON.stringify(slice)) as T;
 
@@ -122,5 +123,34 @@ describe("the map's, explore's and the places' slices", () => {
       name: "Nord",
       itemListElement: [{ url: "https://example.test/recipe/flamiche-au-maroilles" }],
     });
+  });
+
+  it("runs a recipe's trail through Explorer and its places that have a page", () => {
+    const hasPage = (id: string) => placeIds({ published }).includes(id);
+    const flamiche = recipeData("flamiche-au-maroilles", "fr", { published });
+    expect(recipeTrail(flamiche, recipeBetween(flamiche, hasPage)).map((s) => s.label)).toEqual([
+      "Accueil",
+      "Explorer",
+      "France",
+      "Hauts-de-France",
+      "Nord",
+      "Flamiche au maroilles",
+    ]);
+    expect(
+      recipeBetween(flamiche, hasPage)
+        .slice(1)
+        .map((s) => s.route),
+    ).toEqual([
+      { screen: "place", id: "FR" },
+      { screen: "place", id: "FR-HDF" },
+      { screen: "place", id: "FR-59" },
+    ]);
+    // A country the journal doesn't detail has no page: the trail names none.
+    const laab = recipeData("laab-ngua", "fr", { published });
+    expect(recipeTrail(laab, recipeBetween(laab, hasPage)).map((s) => s.label)).toEqual([
+      "Accueil",
+      "Explorer",
+      laab.card.title,
+    ]);
   });
 });

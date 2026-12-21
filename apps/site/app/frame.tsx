@@ -1,15 +1,24 @@
-import { useEffect, useSyncExternalStore, type ReactNode } from "react";
-import { useLocation } from "react-router";
+import { useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useLocation, useNavigate, useRouteLoaderData } from "react-router";
 import {
   BareHeader,
   focusHeading,
   Footer,
   Header,
+  HeaderSearch,
   SkipLink,
+  useHrefOf,
+  type HeaderSearchSlot,
   type Route,
   type ScreenId,
 } from "@atlas-gourmand/site";
+import { readSearchQuery, SEARCH_START, searchQuery } from "@atlas-gourmand/site/search";
+import { langOfPath } from "@atlas-gourmand/site/paths";
 import { useDisplay } from "./display";
+import { useDeviceJournal } from "./journal";
+import { routeId } from "./paths";
+import { scriptLinks } from "./scripts";
+import { readSearch, searchRead, type SearchRead } from "./searchData";
 import s from "./frame.module.css";
 
 /** Where a page's heading is: its `main`. Read in handlers and effects only. */
@@ -17,8 +26,9 @@ const mainOf = () => document.querySelector("main");
 
 /**
  * The frame every page sits in: the skip link, the header (its menu, the language menus, the
- * display's switch), the page, the footer. No magnifier, no basket, no journal yet: they arrive
- * with their milestones (M05, M07, M06), and the header's tools close up until then.
+ * display's switch, the magnifier and its search field), the page, the footer. No basket, no
+ * journal yet: they arrive with their milestones (M07, M06), and the header's tools close up until
+ * then.
  *
  * `route` is where the language menus lead; `active`, the menu entry the page stands for — none
  * on an error page, which leads to the other language's home without being it.
@@ -44,6 +54,7 @@ export function Frame({
         query={query}
         display={display}
         onDisplay={setDisplay}
+        search={(slot) => <SiteSearch {...slot} />}
       />
       <div className={s.page}>{children}</div>
       <Footer legal />
@@ -52,6 +63,55 @@ export function Frame({
 }
 
 const noop = () => () => {};
+
+/**
+ * The header's search field (ADR 0017): its suggestions read from the search page's slice — on
+ * the search page, the page's own, counted against its selection, a pick added to it; elsewhere
+ * the search page's data, read on the field's first focus, once per language and visit, the list
+ * offering « Recherche avancée » alone until it comes. Enter opens the search with the words
+ * typed, in memory; without a script the form is a GET to the search page. The faces of the
+ * scripts its suggestions write come with them.
+ */
+function SiteSearch({ onDone, onClose, autoFocus }: HeaderSearchSlot) {
+  const { pathname, search } = useLocation();
+  const lang = langOfPath(pathname);
+  const hrefOf = useHrefOf();
+  const navigate = useNavigate();
+  const path = hrefOf({ screen: "search" }, lang);
+  const own = useRouteLoaderData(routeId("search", lang)) as SearchRead | undefined;
+  const [fetched, setFetched] = useState<SearchRead | undefined>(() => searchRead(lang));
+  const shown = own ?? fetched ?? searchRead(lang);
+  const hydrated = useSyncExternalStore(
+    noop,
+    () => true,
+    () => false,
+  );
+  // On the search page, what the address asks — read once hydrated, as the page reads it.
+  const current = own && hydrated ? readSearchQuery(search, own.data) : SEARCH_START;
+  const [journal] = useDeviceJournal();
+  const isCooked = useCallback((id: string) => journal.cooked.some((c) => c.id === id), [journal]);
+  return (
+    <>
+      {shown &&
+        scriptLinks(shown.scripts).map(({ href }) => (
+          <link key={href} rel="stylesheet" href={href} precedence="default" />
+        ))}
+      <HeaderSearch
+        data={shown?.data}
+        sel={own ? current.sel : undefined}
+        isCooked={isCooked}
+        onFocus={() => {
+          if (!shown) readSearch(lang, path).then(setFetched, () => {});
+        }}
+        onSubmit={(next) => navigate(`${path}${searchQuery({ ...current, q: next.q })}`)}
+        onDone={onDone}
+        onClose={onClose}
+        // eslint-disable-next-line jsx-a11y/no-autofocus -- the field opens from a click on the magnifier: the focus goes where the reader asked
+        autoFocus={autoFocus}
+      />
+    </>
+  );
+}
 
 /**
  * The search's query, which the language menus keep — read once hydrated, since the prerendered

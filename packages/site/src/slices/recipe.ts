@@ -1,5 +1,5 @@
 import type { Gender, Lang, Locale, NativeName, Pantry } from "@atlas-gourmand/ui";
-import { recipeCatalogs } from "../catalogs";
+import { exploreCatalogs, recipeCatalogs } from "../catalogs";
 import { SHOWN_DIETS } from "../content/adapt";
 import { contentOf } from "../content/contentOf";
 import type { DemoRecipe, Preparation, RecipeFacets } from "../content/data";
@@ -168,6 +168,14 @@ export interface RecipeData extends CookData {
   category?: string;
   /** The trail's first step, « Accueil » */
   home: string;
+  /** The trail's second, « Explorer » — the explore page, which its places' pages hang from */
+  explore: string;
+  /**
+   * Where it lies, the country first, then its region and its department in a detailed country
+   * (ADR 0016), named in the page's language: the trail's steps between Explorer and the dish, for
+   * those the app gives a page (`recipeBetween`)
+   */
+  places: Array<{ id: string; name: string }>;
   /**
    * The recipe's terroir, when its place is an area (`TERROIRS`): washed in its ink on the
    * waypoint — none for a town
@@ -332,6 +340,8 @@ export function recipeData(
     diet,
     category: courses.length > 0 ? valueLabel("course", courses[0], content) : undefined,
     home: catalogIn(recipeCatalogs, content.locale).trail.home,
+    explore: catalogIn(exploreCatalogs, content.locale).place.explore,
+    places: [{ id: card.countryCode, name: card.country }, ...(card.subdivisions ?? [])],
     ...(terroir && { terroir }),
     peeks: options.previews === false ? {} : peeksOf(citedBy(page), locale, { published }),
   };

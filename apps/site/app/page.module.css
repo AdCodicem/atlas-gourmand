@@ -46,3 +46,8 @@
   font: 16px/1.6 var(--font-body);
   font-style: normal;
 }
+
+/* The home's search: a GET form to the search page, laid out as the hero lays its field and button. */
+.heroForm {
+  display: contents;
+}

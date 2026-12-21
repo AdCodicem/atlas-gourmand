@@ -505,6 +505,110 @@ describe("the encyclopedia", () => {
   });
 });
 
+describe("the header's search (M05)", () => {
+  /** Whether a face of this family has been loaded for the page's text. */
+  const loaded = (page: Page, family: string) =>
+    page.evaluate(
+      (f) =>
+        [...document.fonts].some((face) => face.family.includes(f) && face.status === "loaded"),
+      family,
+    );
+
+  it("reads the search page's data on its first focus, suggests, and a pick opens the search filtered", async () => {
+    const { page, problems, violations } = await open("/fr/mentions-legales");
+    const asked: string[] = [];
+    page.on("request", (r) => {
+      if (r.url().endsWith("/fr/recherche.data")) asked.push(r.url());
+    });
+    // Nothing is asked for until the field is.
+    await page.waitForTimeout(300);
+    expect(asked).toEqual([]);
+    expect(await loaded(page, "Noto Sans Lao")).toBe(false);
+    await page.getByRole("button", { name: "Rechercher" }).click();
+    // The field opened is a GET form to the search page, its words its `q`.
+    const form = page.locator('header [role="search"] form');
+    expect(await form.getAttribute("action")).toBe("/fr/recherche");
+    expect((await form.getAttribute("method"))?.toLowerCase()).toBe("get");
+    const field = page.locator('header [role="search"] input');
+    await field.fill("laab");
+    // Named once it holds words: an empty field opens the search as it is.
+    expect(await field.getAttribute("name")).toBe("q");
+    const recipe = page.locator('header [role="search"] a[href="/fr/recettes/laab-moo"]');
+    await expect.poll(() => recipe.count()).toBe(1);
+    // A dish's own name, drawn with its script's face, which came with the suggestions.
+    await expect.poll(() => loaded(page, "Noto Sans Lao")).toBe(true);
+    expect(asked).toHaveLength(1);
+    // A filter's suggestion is a link to the search with that filter ticked.
+    await field.fill("porc");
+    await page.locator('header [role="search"] a[href="/fr/recherche?with=pork"]').click();
+    await page.waitForURL(`${origin}/fr/recherche?with=pork`);
+    await expect.poll(() => focused(page)).toMatch(/^h1:/);
+    expect(asked).toHaveLength(1);
+    expect(problems).toEqual([]);
+    expect(violations).toEqual([]);
+    await page.context().close();
+  });
+
+  it("opens the search with the words typed on Enter", async () => {
+    const { page, problems } = await open("/fr/carte");
+    await page.getByRole("button", { name: "Rechercher" }).click();
+    const field = page.locator('header [role="search"] input');
+    await field.fill("fromage");
+    await field.press("Enter");
+    await page.waitForURL(`${origin}/fr/recherche?q=fromage`);
+    expect(problems).toEqual([]);
+    await page.context().close();
+  });
+
+  it("has no magnifier on the cooking mode, nor on the 404 page", async () => {
+    for (const path of ["/fr/recettes/laab-moo/en-cuisine", "/fr/nulle-part"]) {
+      const { page } = await open(path);
+      expect(await page.getByRole("button", { name: "Rechercher" }).count(), path).toBe(0);
+      await page.context().close();
+    }
+  });
+});
+
+describe("the home's and a recipe's links (M05)", () => {
+  it("searches from the home's field, and opens the map drawn there", async () => {
+    const { page, problems, violations } = await open("/fr");
+    // Its map draws the shared outlines once hydrated.
+    await expect.poll(() => page.locator("main svg path[transform]").count()).toBeGreaterThan(100);
+    await page.getByRole("searchbox", { name: "Rechercher une recette" }).fill("laab");
+    await page.getByRole("button", { name: "Explorer" }).click();
+    await page.waitForURL(`${origin}/fr/recherche?q=laab`);
+    await page.goBack();
+    await page.waitForURL(`${origin}/fr`);
+    await page.locator('main a[href="/fr/carte"]').click();
+    await page.waitForURL(`${origin}/fr/carte`);
+    expect(problems).toEqual([]);
+    expect(violations).toEqual([]);
+    await page.context().close();
+  });
+
+  it("leads from a recipe's trail to its places, and from its waypoint to the map", async () => {
+    const { page, problems } = await open("/fr/recettes/flamiche-au-maroilles");
+    const crumbs = page.locator("main nav ol a");
+    // Their words, not their small capitals.
+    expect(await crumbs.allTextContents()).toEqual([
+      "Accueil",
+      "Explorer",
+      "France",
+      "Hauts-de-France",
+      "Nord",
+    ]);
+    await crumbs.filter({ hasText: "Nord" }).click();
+    await page.waitForURL(`${origin}/fr/explorer/france/hauts-de-france/nord`);
+    await expect.poll(() => focused(page)).toBe("h1:Nord");
+    await page.goBack();
+    await page.waitForURL(`${origin}/fr/recettes/flamiche-au-maroilles`);
+    await page.locator('main a[href="/fr/carte"]').click();
+    await page.waitForURL(`${origin}/fr/carte`);
+    expect(problems).toEqual([]);
+    await page.context().close();
+  });
+});
+
 describe("the search", () => {
   /** The cards' links: one per family shown. */
   const cards = (page: Page) =>
@@ -1007,6 +1111,7 @@ describe("the requests", () => {
     // The search's « Pays et région » draws its vignette from them too, once hydrated.
     const allowed = [
       ...LANGS.flatMap((lang) => [
+        hrefOf({ screen: "home" }, lang),
         hrefOf({ screen: "map" }, lang),
         hrefOf({ screen: "search" }, lang),
       ]),
