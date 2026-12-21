@@ -56,7 +56,7 @@
       "groupName": "Microsoft.Testing.Platform"
     },
     {
-      "description": "Every Aspire package shares one version (the Keycloak hosting package is a preview of that same line).",
+      "description": "Every Aspire package shares one version.",
       "matchManagers": ["nuget"],
       "matchPackageNames": ["/^Aspire\\./"],
       "groupName": "Aspire"

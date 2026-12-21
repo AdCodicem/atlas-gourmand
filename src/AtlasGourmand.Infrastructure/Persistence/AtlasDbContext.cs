@@ -2,6 +2,7 @@ using AdCodicem.ValueObjects.EntityFrameworkCore;
 using AtlasGourmand.Domain.Auditing;
 using AtlasGourmand.Domain.Journal;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 
 namespace AtlasGourmand.Infrastructure.Persistence;
 
@@ -10,6 +11,14 @@ public sealed class AtlasDbContext(DbContextOptions<AtlasDbContext> options) : D
 {
     /// <summary>The stamps earned, one per reader and recipe.</summary>
     public DbSet<Stamp> Stamps => Set<Stamp>();
+
+    /// <summary>
+    /// The provider's options, shared by the host and the design-time factory: the compatibility
+    /// level of a new Azure SQL database (SQL Server 2025's, which the local container runs too),
+    /// so the journal's JSON columns are the native <c>json</c> type.
+    /// </summary>
+    internal static void ConfigureAzureSql(AzureSqlDbContextOptionsBuilder options) =>
+        options.UseCompatibilityLevel(170);
 
     /// <inheritdoc />
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>

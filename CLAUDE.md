@@ -9,7 +9,7 @@ The monorepo of "Atlas Gourmand," a fictional world-cuisine recipe site (content
 1. **As internal workspace packages** — `@atlas-gourmand/tokens` (CSS custom properties) and `@atlas-gourmand/ui` (React components), both `private`, unversioned and unbuilt: the site that uses them lives in this monorepo (`apps/site`) and depends on them as `workspace:*`, its own bundler compiling their sources. No npm, no registry, no changesets.
 2. **As a Claude Code skill** (see `SKILL.md`) — invoked to generate on-brand HTML mocks or production React code for Atlas Gourmand.
 
-The site (`apps/site`) is React Router 8, every address prerendered to static HTML (ADR 0002), drawing its frame, its addresses and its shared words from `@atlas-gourmand/site` (`packages/site`), which the Storybook mockup draws from too (ADR 0008); the backend (`AtlasGourmand.slnx`, `src/`, `tests/`) is .NET 11 behind a BFF (ADR 0003, `docs/architecture.md`) — moving to ASP.NET Core Identity and Azure SQL in M06 (ADRs 0005 and 0007). The work is planned in `docs/roadmap.md`.
+The site (`apps/site`) is React Router 8, every address prerendered to static HTML (ADR 0002), drawing its frame, its addresses and its shared words from `@atlas-gourmand/site` (`packages/site`), which the Storybook mockup draws from too (ADR 0008); the backend (`AtlasGourmand.slnx`, `src/`, `tests/`) is .NET 11 on Azure SQL (ADR 0007, `docs/architecture.md`), still behind ADR 0003's BFF until M06 moves the session into the API with ASP.NET Core Identity (ADRs 0005 and 0019). The work is planned in `docs/roadmap.md`.
 
 Read `readme.md` first — it's the authoritative brand/design spec (colors, type, motion, content voice).
 
@@ -47,7 +47,7 @@ The backend (.NET SDK from `global.json`; Docker for the integration tests and A
 
 - `dotnet build` / `dotnet test` — the solution, warnings as errors / every test project on Microsoft.Testing.Platform (CI adds `--configuration Release --coverage --coverage-output-format cobertura`)
 - `dotnet format whitespace --folder --verify-no-changes` — what CI checks; style and analyzers are enforced by the build
-- `aspire run` (from `src/AtlasGourmand.AppHost`) — PostgreSQL, Keycloak, the migrations, the API and the BFF, with the dashboard
+- `aspire run` (from `src/AtlasGourmand.AppHost`) — SQL Server 2025 (the engine Azure SQL runs), the migrations and the API, with the dashboard
 - `dotnet ef migrations add <Name> --project src/AtlasGourmand.Infrastructure --startup-project src/AtlasGourmand.Infrastructure --output-dir Persistence/Migrations` — after `dotnet tool restore`
 
 ## Authoring skills

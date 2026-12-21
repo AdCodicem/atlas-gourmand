@@ -5,28 +5,29 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
-using Testcontainers.PostgreSql;
+using Testcontainers.MsSql;
 
 namespace AtlasGourmand.Api.IntegrationTests;
 
 /// <summary>
-/// The API on a real PostgreSQL (Testcontainers), migrated once, with a fixed clock and a test
+/// The API on a real SQL Server 2025 (Testcontainers), the engine Azure SQL runs, migrated once, with a fixed clock and a test
 /// sign-in: a request names its reader in <see cref="TestAuthHandler.UserHeader"/>.
 /// </summary>
 public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:18").Build();
+    private readonly MsSqlContainer _sql = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2025-latest").Build();
 
     public FakeTimeProvider Clock { get; } = new(new DateTimeOffset(2026, 11, 30, 12, 0, 0, TimeSpan.Zero));
 
     public async ValueTask InitializeAsync()
     {
-        await _postgres.StartAsync();
+        await _sql.StartAsync();
         await using var scope = Services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<AtlasDbContext>().Database.MigrateAsync();
     }
@@ -34,7 +35,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();
-        await _postgres.DisposeAsync();
+        await _sql.DisposeAsync();
     }
 
     /// <summary>A client signed in as <paramref name="reader"/>, or anonymous.</summary>
@@ -52,7 +53,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
-        builder.UseSetting("ConnectionStrings:atlasdb", _postgres.GetConnectionString());
+        builder.UseSetting("ConnectionStrings:atlasdb", new SqlConnectionStringBuilder(_sql.GetConnectionString()) { InitialCatalog = "atlasdb" }.ConnectionString);
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<TimeProvider>(Clock);

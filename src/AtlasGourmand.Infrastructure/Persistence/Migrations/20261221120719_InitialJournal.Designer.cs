@@ -3,77 +3,77 @@ using System;
 using AtlasGourmand.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
 namespace AtlasGourmand.Infrastructure.Persistence.Migrations;
 
 [DbContext(typeof(AtlasDbContext))]
-[Migration("20261130210914_InitialJournal")]
-partial class _20261130210914_InitialJournal
+[Migration("20261221120719_InitialJournal")]
+partial class _20261221120719_InitialJournal
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.0")
-            .HasAnnotation("Relational:MaxIdentifierLength", 63);
+            .HasAnnotation("ProductVersion", "11.0.1")
+            .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
-        NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+        SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
         modelBuilder.Entity("AtlasGourmand.Domain.Journal.Stamp", b =>
             {
                 b.Property<string>("Owner")
                     .HasMaxLength(255)
                     .IsUnicode(false)
-                    .HasColumnType("character varying(255)")
+                    .HasColumnType("varchar(255)")
                     .HasColumnName("owner");
 
                 b.Property<string>("Recipe")
                     .HasMaxLength(100)
                     .IsUnicode(false)
-                    .HasColumnType("character varying(100)")
+                    .HasColumnType("varchar(100)")
                     .HasColumnName("recipe_id");
 
                 b.Property<DateTimeOffset>("CreatedAt")
-                    .HasColumnType("timestamp with time zone")
+                    .HasColumnType("datetimeoffset")
                     .HasColumnName("created_at");
 
                 b.Property<string>("CreatedBy")
                     .IsRequired()
                     .HasMaxLength(255)
                     .IsUnicode(false)
-                    .HasColumnType("character varying(255)")
+                    .HasColumnType("varchar(255)")
                     .HasColumnName("created_by");
 
                 b.Property<DateTimeOffset>("FirstStampedAt")
-                    .HasColumnType("timestamp with time zone")
+                    .HasColumnType("datetimeoffset")
                     .HasColumnName("first_stamped_at");
 
                 b.Property<DateTimeOffset>("ModifiedAt")
-                    .HasColumnType("timestamp with time zone")
+                    .HasColumnType("datetimeoffset")
                     .HasColumnName("modified_at");
 
                 b.Property<string>("ModifiedBy")
                     .IsRequired()
                     .HasMaxLength(255)
                     .IsUnicode(false)
-                    .HasColumnType("character varying(255)")
+                    .HasColumnType("varchar(255)")
                     .HasColumnName("modified_by");
 
-                b.Property<int>("Times")
-                    .HasColumnType("integer")
-                    .HasColumnName("times");
-
-                b.Property<uint>("xmin")
+                b.Property<byte[]>("RowVersion")
                     .IsConcurrencyToken()
                     .ValueGeneratedOnAddOrUpdate()
-                    .HasColumnType("xid")
-                    .HasColumnName("xmin");
+                    .HasColumnType("rowversion")
+                    .HasColumnName("row_version");
+
+                b.Property<int>("Times")
+                    .HasColumnType("int")
+                    .HasColumnName("times");
 
                 b.HasKey("Owner", "Recipe");
 

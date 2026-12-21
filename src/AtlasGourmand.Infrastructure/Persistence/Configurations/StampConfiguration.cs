@@ -18,7 +18,7 @@ internal sealed class StampConfiguration : IEntityTypeConfiguration<Stamp>
         builder.Property(stamp => stamp.CreatedAt).HasColumnName("created_at");
         builder.Property(stamp => stamp.ModifiedBy).HasColumnName("modified_by");
         builder.Property(stamp => stamp.ModifiedAt).HasColumnName("modified_at");
-        // PostgreSQL's system column: two devices recording the same stamp at once can't lose a count.
-        builder.Property<uint>("xmin").IsRowVersion();
+        // Two devices recording the same stamp at once can't lose a count.
+        builder.Property<byte[]>("RowVersion").HasColumnName("row_version").IsRowVersion();
     }
 }

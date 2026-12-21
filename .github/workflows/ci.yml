@@ -153,8 +153,8 @@ jobs:
       - name: Test the site
         run: pnpm run test:site
 
-  # Integration tests start PostgreSQL with Testcontainers: Docker, so
-  # ubuntu-latest.
+  # Integration tests start SQL Server 2025 (the engine Azure SQL runs) with
+  # Testcontainers: Docker, so ubuntu-latest.
   dotnet:
     name: dotnet
     runs-on: ubuntu-latest
