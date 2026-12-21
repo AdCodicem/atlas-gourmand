@@ -610,3 +610,7 @@ export function Recipe({
     </main>
   );
 }
+
+// What the reader's profile says of the page: the diet note, and the choice a recipe opens with.
+export { DietNotes } from "./DietNotes";
+export { openingChoice } from "../content/adapt";

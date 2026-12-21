@@ -196,3 +196,22 @@ export function peeksOf(
   }
   return peeks;
 }
+
+/**
+ * The diets each key breaks, what a page needs to say one of its reader's allergens once hydrated
+ * (`useAllergyWarning`): a foodstuff its own `breaks`, a preparation what its batch takes too —
+ * nothing for a key that breaks none. Keys, refs and diet keys only: no word.
+ */
+export function breaksOf(keys: Iterable<string>, locale: Locale): Record<string, string[]> {
+  const { pantry, batches } = contentOf(locale);
+  const of = (ref: string, depth = 0): string[] => [
+    ...(pantry[ref]?.breaks ?? []),
+    ...(depth < 3 ? (batches[ref]?.items ?? []).flatMap((it) => of(it.ref, depth + 1)) : []),
+  ];
+  const out: Record<string, string[]> = {};
+  for (const key of new Set(keys)) {
+    const found = [...new Set(of(key))];
+    if (found.length) out[key] = found;
+  }
+  return out;
+}

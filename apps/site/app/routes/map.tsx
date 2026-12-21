@@ -1,9 +1,11 @@
+import { isoDate } from "@atlas-gourmand/site";
 import { MapScreen } from "@atlas-gourmand/site/map";
 import type { Route } from "./+types/map";
 import { mapPage } from "../content.server";
 import { head } from "../head";
 import { scriptLinks } from "../scripts";
 import { rootData, titled, type PageHandle } from "../page";
+import { recordHistory } from "../journal";
 import { langOfRequest, mapWords } from "../words.server";
 
 /*
@@ -11,7 +13,8 @@ import { langOfRequest, mapWords } from "../words.server";
  * build time and the page carries (ADR 0013) — every published recipe's pin and row, each row a
  * link to its recipe. The page opens on the world; its outlines aren't carried: the map draws them
  * from the file every page shares, fetched once hydrated (the root's `MapDataProvider`, ADR 0017),
- * its paper, its graticule and its pins drawn until then.
+ * its paper, its graticule and its pins drawn until then. Going down to a region counts once in
+ * the reader's journal, for « Cartographe ».
  */
 
 const route = { screen: "map" } as const;
@@ -39,6 +42,9 @@ export const meta: Route.MetaFunction = ({ matches, loaderData }) => {
   ];
 };
 
+/** Going down to a region counts once in the journal, dated: « Cartographe ». */
+const onRegion = () => recordHistory((h) => (h.mapRegion ? h : { ...h, mapRegion: isoDate() }));
+
 export default function MapRoute({ loaderData }: Route.ComponentProps) {
-  return <MapScreen data={loaderData.data} />;
+  return <MapScreen data={loaderData.data} onRegion={onRegion} />;
 }

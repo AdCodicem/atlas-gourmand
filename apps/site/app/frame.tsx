@@ -6,6 +6,8 @@ import {
   Footer,
   Header,
   HeaderSearch,
+  JournalMenu,
+  LabelToast,
   SkipLink,
   useHrefOf,
   type HeaderSearchSlot,
@@ -21,6 +23,7 @@ import {
 import { langOfPath } from "@atlas-gourmand/site/paths";
 import { useDisplay } from "./display";
 import { useDeviceJournal } from "./journal";
+import { useLabelStates, useLabelToast } from "./labels";
 import { routeId } from "./paths";
 import { scriptLinks } from "./scripts";
 import { readSearch, searchRead, type SearchRead } from "./searchData";
@@ -31,9 +34,9 @@ const mainOf = () => document.querySelector("main");
 
 /**
  * The frame every page sits in: the skip link, the header (its menu, the language menus, the
- * display's switch, the magnifier and its search field), the page, the footer. No basket, no
- * journal yet: they arrive with their milestones (M07, M06), and the header's tools close up until
- * then.
+ * display's switch, the magnifier and its search field, the journal's menu), the page, the footer,
+ * and the toast of a label earned during the visit. No basket yet (M07): the header's tools close
+ * up meanwhile. The journal's menu offers no sign-in while the site has no account to open.
  *
  * `route` is where the language menus lead; `active`, the menu entry the page stands for — none
  * on an error page, which leads to the other language's home without being it.
@@ -60,10 +63,42 @@ export function Frame({
         display={display}
         onDisplay={setDisplay}
         search={(slot) => <SiteSearch {...slot} />}
+        journal={({ onOpen }) => (
+          <SiteJournalMenu current={JOURNAL_SCREENS.has(route.screen)} onOpen={onOpen} />
+        )}
       />
       <div className={s.page}>{children}</div>
-      <Footer legal />
+      <Footer legal privacy />
+      <SiteLabelToast />
     </div>
+  );
+}
+
+/** The journal's pages: the header's icon stands filled on them. */
+const JOURNAL_SCREENS = new Set<ScreenId>(["profile", "preferences", "account", "labels"]);
+
+/** The journal's menu, signed out: a dot for a label not seen yet, no sign-in before the account. */
+function SiteJournalMenu({ current, onOpen }: { current: boolean; onOpen: () => void }) {
+  const { unseen } = useLabelStates();
+  return <JournalMenu unseen={unseen} current={current} signIn={false} onOpen={onOpen} />;
+}
+
+/** A label earned during the visit, at the foot of the page; « La voir » opens « Tes étiquettes ». */
+function SiteLabelToast() {
+  const [label, close] = useLabelToast();
+  const navigate = useNavigate();
+  const hrefOf = useHrefOf();
+  const lang = langOfPath(useLocation().pathname);
+  if (!label) return null;
+  return (
+    <LabelToast
+      label={label}
+      onSee={() => {
+        close();
+        navigate(hrefOf({ screen: "labels" }, lang));
+      }}
+      onClose={close}
+    />
   );
 }
 
@@ -153,7 +188,7 @@ export function BareFrame({ children }: { children: ReactNode }) {
       <SkipLink main={mainOf} />
       <BareHeader />
       <div className={s.page}>{children}</div>
-      <Footer legal />
+      <Footer legal privacy />
     </div>
   );
 }

@@ -35,6 +35,12 @@ export const PAGES = [
   { route: { screen: "search" }, file: "routes/search.tsx" },
   // Linked from the footer.
   { route: { screen: "legal" }, file: "routes/legal.tsx" },
+  { route: { screen: "privacy" }, file: "routes/privacy.tsx" },
+  // The journal's pages, prerendered as shells and filled from the device once hydrated: never
+  // indexed.
+  { route: { screen: "profile" }, file: "routes/journal.tsx" },
+  { route: { screen: "preferences" }, file: "routes/preferences.tsx" },
+  { route: { screen: "labels" }, file: "routes/labels.tsx" },
 ] as const satisfies readonly Page[];
 
 /** The encyclopedia's tabs, in their order: each a page, the encyclopedia itself none. */
@@ -110,6 +116,25 @@ export function placeHrefs(slugs: SlugTable): string[] {
   );
 }
 
+/** The route module of every luggage label's public page, in every language. */
+export const LABEL_FILE = "routes/label.tsx";
+
+/** A label's public page's route in a language, its slug a parameter: `fr/etiquettes/:slug`. */
+export const labelPath = (lang: Lang) => `${lang}/${PATHS[lang].label}/:slug`;
+
+/**
+ * Every luggage label's public page in every language — every label has one —, written with its
+ * slugs: a label without its slug in a language fails the build rather than take its id.
+ */
+export function labelHrefs(slugs: SlugTable): string[] {
+  return (slugs.label ?? []).flatMap(({ id, slugs: own }) =>
+    LANGS.map((lang) => {
+      if (!own[lang]) throw new Error(`The label « ${id} » has no slug in ${lang}.`);
+      return hrefOf({ screen: "label", id }, lang, slugs);
+    }),
+  );
+}
+
 /**
  * The page a static host answers an unknown address with: one page in both languages, since the
  * host serves a single one.
@@ -142,7 +167,8 @@ export function recipeHrefs(slugs: SlugTable, screen: "recipe" | "cook" = "recip
 
 /**
  * Every address rendered at build time: the pages, the encyclopedia's tabs and sheets, the places
- * holding a published recipe, the published recipes, their cooking modes, the 404 page.
+ * holding a published recipe, the labels' public pages, the published recipes, their cooking modes,
+ * the 404 page.
  */
 export function prerenderPaths(slugs: SlugTable): string[] {
   return [
@@ -152,6 +178,7 @@ export function prerenderPaths(slugs: SlugTable): string[] {
     ),
     ...sheetHrefs(slugs),
     ...placeHrefs(slugs),
+    ...labelHrefs(slugs),
     ...recipeHrefs(slugs),
     ...recipeHrefs(slugs, "cook"),
     NOT_FOUND_PATH,

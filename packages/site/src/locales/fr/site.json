@@ -38,7 +38,8 @@
   "skipLink": "Aller au contenu",
   "footer": {
     "line": "Chaque recette est un visa pour ailleurs.",
-    "legal": "Mentions légales"
+    "legal": "Mentions légales",
+    "privacy": "Confidentialité"
   },
   "titles": {
     "home": "Carnet de recettes du monde",
@@ -55,7 +56,8 @@
     "forgot": "Mot de passe oublié",
     "reset": "Nouveau mot de passe",
     "signup": "Créer ton carnet",
-    "confirm": "Confirmation"
+    "confirm": "Confirmation",
+    "privacy": "Confidentialité"
   },
   "peek": {
     "ingredientHeading": "Encyclopédie · {{category}}",

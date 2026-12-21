@@ -3,11 +3,11 @@ import { exploreCatalogs, recipeCatalogs } from "../catalogs";
 import { SHOWN_DIETS } from "../content/adapt";
 import { contentOf } from "../content/contentOf";
 import type { DemoRecipe, Preparation, RecipeFacets } from "../content/data";
-import { dishSketch, dishSketchFile, type DishSketch } from "../content/dishSketches";
+import { dishSketch, dishSketchFile, sketchProps, type DishSketch } from "../content/dishSketches";
 import type { RecipePage } from "../content/recipePages";
 import { dietLabel, valueLabel } from "../content/searchModel";
 import { terroirOf } from "../content/subdivisions";
-import { citedIn, peeksOf, type PeekData } from "./peeks";
+import { breaksOf, citedIn, peeksOf, type PeekData } from "./peeks";
 import { catalogIn } from "./words";
 
 /*
@@ -113,6 +113,25 @@ export interface FamilyMember {
 }
 
 /**
+ * A sister of the family, as the page may offer her to a reader its profile doesn't suit (« Pas
+ * adaptable à ton profil »): her card's words and her lines, which the reader's diets are tried
+ * against once hydrated.
+ */
+export interface FamilySister {
+  id: string;
+  title: string;
+  lang?: string;
+  native?: NativeName;
+  country: string;
+  subtitle: string;
+  /** What the placeholder says while she has no sketch */
+  sketch?: string;
+  image?: DishSketch;
+  imageAlt?: string;
+  ingredients: RecipePage["ingredients"];
+}
+
+/**
  * What the cooking mode reads of a recipe's page: its lines, its steps and its cuts, and what the
  * reader's choice follows (`adaptRecipe`) — never the story, the postcard, the place, the lead nor
  * the family, which stay behind on the recipe's page.
@@ -158,6 +177,16 @@ export interface RecipeData extends CookData {
   preparations: Array<Pick<Preparation, "ref" | "the" | "vessel">>;
   /** The diets the page may say the reader's choice now meets, named */
   diets: Record<string, string>;
+  /**
+   * The published sisters of its family, their lines with them — what a reader's profile is tried
+   * against when the recipe itself can't suit it; their foodstuffs join `pantry`
+   */
+  sisters: FamilySister[];
+  /**
+   * The diets what it cites breaks, by key — its lines, their alternatives, its preparations' batches,
+   * what its previews open on —: what says one of its reader's allergens once hydrated
+   */
+  breaks: Record<string, string[]>;
   /** The dish's sketch — none until it exists, and the page keeps the striped placeholder */
   sketch?: DishSketch;
   /** The minutes from the first gesture to the table, and at the stove */
@@ -296,8 +325,25 @@ export function recipeData(
       : [];
 
   const refs = refsOf(page);
+  const sisters: FamilySister[] = members
+    .filter((r) => r.id !== id)
+    .map((r) => ({
+      id: r.id,
+      title: r.title,
+      ...(r.lang && { lang: r.lang }),
+      ...(r.native && { native: r.native }),
+      country: r.country,
+      subtitle: r.subtitle,
+      ...(r.sketch && { sketch: r.sketch }),
+      ...sketchProps(r.id, content.locale),
+      ingredients: content.recipePages[r.id].ingredients,
+    }));
+  const pantryRefs = new Set([
+    ...refs,
+    ...sisters.flatMap((r) => [...refsOf(content.recipePages[r.id])]),
+  ]);
   const pantry: Pantry = Object.fromEntries(
-    [...refs].flatMap((ref) => (content.pantry[ref] ? [[ref, content.pantry[ref]]] : [])),
+    [...pantryRefs].flatMap((ref) => (content.pantry[ref] ? [[ref, content.pantry[ref]]] : [])),
   );
   const techniques = Object.fromEntries(
     [...gesturesOf(page)].flatMap((g) => {
@@ -335,6 +381,8 @@ export function recipeData(
       .filter((p) => refs.has(p.ref))
       .map(({ ref, the, vessel }) => ({ ref, the, vessel })),
     diets: Object.fromEntries(SHOWN_DIETS.map((d) => [d, dietLabel(d, content)])),
+    sisters: options.previews === false ? [] : sisters,
+    breaks: options.previews === false ? {} : breaksOf(citedBy(page), locale),
     sketch: dishSketch(id, content.locale),
     minutes,
     diet,

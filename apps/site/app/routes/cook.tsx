@@ -1,13 +1,14 @@
 import { useMemo } from "react";
 import { data } from "react-router";
 import { defaultChoice } from "@atlas-gourmand/ui";
-import { stampJournal } from "@atlas-gourmand/site";
+import { dietsOf, stampJournal, useOvenWords } from "@atlas-gourmand/site";
 import { CookingMode } from "@atlas-gourmand/site/cook";
+import { openingChoice } from "@atlas-gourmand/site/recipe";
 import type { Route } from "./+types/cook";
 import { cookPage } from "../content.server";
 import { head } from "../head";
 import { scriptLinks } from "../scripts";
-import { useDeviceJournal } from "../journal";
+import { useDeviceJournal, useReaderPrefs } from "../journal";
 import { rootData, titled, type PageHandle } from "../page";
 import { useServings } from "../servings";
 import { cookWords, langOfRequest } from "../words.server";
@@ -24,7 +25,9 @@ import { cookWords, langOfRequest } from "../words.server";
  * choice from the device's journal (`journal.ts`), the servings from the recipe's cooking session
  * (`servings.ts`), which the mode itself keeps — with the lines ready, the steps done, the timers,
  * the text size and the screen kept awake. Its stamp goes into the same journal, so the recipe's
- * page shows it. A conventional oven until « Tes préférences » (M06).
+ * page shows it — once more each time every step of a recipe already stamped is done (#107). Once
+ * hydrated, it follows « Tes préférences »: a recipe never chosen on opens with what suits the
+ * reader's profile, never cooked with their servings, and the temperatures are their oven's.
  */
 
 /** The page is the recipe's cooking mode: the language menus would lead to it in the other language. */
@@ -65,10 +68,19 @@ export const meta: Route.MetaFunction = ({ matches, loaderData }) => {
 export default function CookRoute({ loaderData }: Route.ComponentProps) {
   const { id, data: recipe } = loaderData;
   const [journal, update] = useDeviceJournal();
-  const [servings] = useServings(id, recipe.page.baseServings);
+  const prefs = useReaderPrefs();
+  const [servings] = useServings(id, prefs?.servings ?? recipe.page.baseServings);
   const kept = journal.choices[id];
-  // The recipe as the journal writes it, while the reader left no choice on it.
-  const choice = useMemo(() => kept ?? defaultChoice(recipe.page.ingredients), [kept, recipe]);
+  // What the reader left chosen; never chosen, what suits their profile — the recipe as the
+  // journal writes it while their preferences aren't read yet, or ask for nothing.
+  const choice = useMemo(() => {
+    if (kept) return kept;
+    const diets = prefs ? dietsOf(prefs) : [];
+    return diets.length
+      ? openingChoice(recipe.page, diets, undefined, recipe.pantry).choice
+      : defaultChoice(recipe.page.ingredients);
+  }, [kept, prefs, recipe]);
+  const ovenWords = useOvenWords(prefs?.oven);
   return (
     <CookingMode
       // A sister's cooking mode is another recipe's session.
@@ -80,6 +92,7 @@ export default function CookRoute({ loaderData }: Route.ComponentProps) {
       onStamp={() => update((j) => stampJournal(j, id))}
       // Every step of a recipe already stamped done: cooked once more (#107).
       onCookedAgain={() => update((j) => stampJournal(j, id, { again: true }))}
+      ovenWords={prefs ? ovenWords : undefined}
     />
   );
 }

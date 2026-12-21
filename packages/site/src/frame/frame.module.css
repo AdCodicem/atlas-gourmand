@@ -491,6 +491,7 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.footerLegal + .footerLegal,
 .footerLegal + .footerCopy {
   margin-left: 0;
 }

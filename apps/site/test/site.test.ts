@@ -8,7 +8,15 @@ import { hrefOf, LANGS } from "@atlas-gourmand/site/paths";
 import { publishedSlugs, searchPage, sheetPage } from "../app/content.server";
 import { DISPLAY_KEY } from "../app/display";
 import { JOURNAL_KEY } from "../app/journal";
-import { NOT_FOUND_PATH, PAGES, placeHrefs, recipeHrefs, sheetHrefs, TABS } from "../app/paths";
+import {
+  labelHrefs,
+  NOT_FOUND_PATH,
+  PAGES,
+  placeHrefs,
+  recipeHrefs,
+  sheetHrefs,
+  TABS,
+} from "../app/paths";
 import { PUBLISHED } from "../app/published";
 import { serveBuild } from "./serve";
 
@@ -51,6 +59,7 @@ const PATHS = [
   ),
   ...sheetHrefs(publishedSlugs()),
   ...placeHrefs(publishedSlugs()),
+  ...labelHrefs(publishedSlugs()),
   ...recipeHrefs(publishedSlugs()),
   ...recipeHrefs(publishedSlugs(), "cook"),
 ];
@@ -96,6 +105,7 @@ async function open(
     accessible = false,
     touch = false,
     now,
+    stored,
   }: {
     viewport?: BrowserContextOptions["viewport"];
     accessible?: boolean;
@@ -103,6 +113,8 @@ async function open(
     touch?: boolean;
     /** The day the page believes it is, when a test reads a date */
     now?: string;
+    /** A journal already kept on the device (`JOURNAL_KEY`) */
+    stored?: object;
   } = {},
 ): Promise<Opened> {
   const context = await browser.newContext({
@@ -112,9 +124,10 @@ async function open(
   });
   if (now) await context.clock.setFixedTime(now);
   await context.addInitScript(
-    ([key, value, attrs, violation]) => {
-      if (value && !sessionStorage.getItem("seeded")) {
-        localStorage.setItem(key, value);
+    ([key, value, attrs, violation, journalKey, journal]) => {
+      if (!sessionStorage.getItem("seeded")) {
+        if (value) localStorage.setItem(key, value);
+        if (journal) localStorage.setItem(journalKey, journal);
         sessionStorage.setItem("seeded", "1");
       }
       // What <html> wears when <body> arrives: nothing is painted before it.
@@ -130,7 +143,14 @@ async function open(
         console.error(`${violation} ${e.effectiveDirective} ${e.blockedURI} ${e.sample}`),
       );
     },
-    [DISPLAY_KEY, accessible ? ACCESSIBLE : "", DISPLAY_ATTRS, VIOLATION] as const,
+    [
+      DISPLAY_KEY,
+      accessible ? ACCESSIBLE : "",
+      DISPLAY_ATTRS,
+      VIOLATION,
+      JOURNAL_KEY,
+      stored ? JSON.stringify(stored) : "",
+    ] as const,
   );
   const page = await context.newPage();
   const problems: string[] = [];
@@ -1035,6 +1055,125 @@ describe("the cooking mode", () => {
     expect(await page.getByRole("button", { name: "Tamponner mon carnet" }).count()).toBe(0);
     expect(problems).toEqual([]);
     expect(violations).toEqual([]);
+    await page.context().close();
+  });
+});
+
+describe("the journal on the device (M06)", () => {
+  it("keeps a stamp, a favorite, a preference and a label through a reload, without an account", async () => {
+    const { page, problems, violations } = await open("/fr/recettes/laab-moo", {
+      now: "2026-03-08T12:00:00",
+    });
+    await page.getByRole("button", { name: "Garder en favori" }).first().click();
+    await page.getByRole("button", { name: "Tamponner mon carnet" }).click();
+    // The first stamp earns « Premier départ »: it sticks at the foot of the page.
+    const toast = page.getByRole("status").filter({ hasText: "Nouvelle étiquette" });
+    await expect.poll(() => toast.innerText()).toContain("Premier départ");
+    // The header's icon says a label waits to be seen.
+    expect(
+      await page
+        .locator("header")
+        .getByRole("button", { name: /^Ton carnet, 1 nouvelle étiquette/ })
+        .count(),
+    ).toBe(1);
+    const kept = await journal(page);
+    expect(kept.favorites).toEqual(["laab-moo"]);
+    expect(kept.cooked).toEqual([{ id: "laab-moo", date: "2026-03-08" }]);
+    // « La voir » opens « Tes étiquettes », which marks it seen.
+    await toast.getByRole("button", { name: "La voir" }).click();
+    await page.waitForURL(`${origin}/fr/carnet/etiquettes`);
+    await expect.poll(async () => (await journal(page)).seenLabels).toEqual(["first-departure"]);
+    // A preference, saved as it is touched.
+    await page.goto(`${origin}/fr/carnet/preferences`, { waitUntil: "networkidle" });
+    await settled(page);
+    // The card's label covers its radio: a press anywhere on it picks it.
+    await page
+      .locator("label")
+      .filter({ hasText: /^Végétarien/ })
+      .click();
+    await expect.poll(async () => (await journal(page)).prefs.regime).toBe("vegetarian");
+    await page.reload({ waitUntil: "networkidle" });
+    await settled(page);
+    await expect
+      .poll(() => page.getByRole("radio", { name: /^Végétarien/ }).isChecked())
+      .toBe(true);
+    // The journal's page reads it all back.
+    await page.goto(`${origin}/fr/carnet`, { waitUntil: "networkidle" });
+    await settled(page);
+    await expect.poll(() => main(page)).toContain("Premier départ");
+    expect(await main(page)).toContain("goûtée le 8 mars 2026");
+    expect(await page.locator('main a[href="/fr/recettes/laab-moo"]').count()).toBeGreaterThan(0);
+    expect(problems).toEqual([]);
+    expect(violations).toEqual([]);
+    await page.context().close();
+  });
+
+  it("follows a preference into a recipe, a sheet and the search", async () => {
+    const stored = { prefs: { avoid: ["no-fish"], allergies: ["no-fish"], oven: "fan" } };
+    const { page, problems, violations } = await open("/fr/recettes/laab-moo", { stored });
+    // Never chosen on: it opens with what suits the profile, and says so.
+    await expect.poll(() => main(page)).toContain("Adaptée à ton profil");
+    expect(await main(page)).toContain("sauce soja claire");
+    expect(await main(page)).not.toContain("rectifier d'un trait de padaek");
+    // The way back to the journal's recipe.
+    await page.getByRole("button", { name: "Voir la recette du carnet, sans adaptation" }).click();
+    await expect.poll(() => main(page)).toContain("padaek");
+    // A fan oven reads the temperatures lower.
+    await page.goto(`${origin}/fr/recettes/pao-de-queijo`, { waitUntil: "networkidle" });
+    await settled(page);
+    await expect.poll(() => main(page)).toContain("160 °C, chaleur tournante");
+    // A sheet names the allergen first.
+    await page.goto(`${origin}/fr/encyclopedie/ingredients/padaek`, { waitUntil: "networkidle" });
+    await settled(page);
+    await expect
+      .poll(() => page.getByRole("note").first().innerText())
+      .toContain("Contient un de tes allergènes : poisson.");
+    // Opened: it counts in the journal, for the labels.
+    expect((await journal(page)).history.sheets).toEqual([
+      expect.objectContaining({ tab: "ingredients", id: "padaek" }),
+    ]);
+    // The search ticks the allergy as a filter, in its address.
+    await page.goto(`${origin}/fr/recherche`, { waitUntil: "networkidle" });
+    await settled(page);
+    await expect.poll(() => new URL(page.url()).search).toContain("no-fish");
+    expect(problems).toEqual([]);
+    expect(violations).toEqual([]);
+    await page.context().close();
+  });
+
+  it("counts a recipe cooked again in the cooking mode, and the journal's page says how many times", async () => {
+    const stored = {
+      cooked: [{ id: "laab-moo", date: "2026-03-01" }],
+      cookedTimes: { "laab-moo": 1 },
+    };
+    const { page, problems } = await open("/fr/recettes/laab-moo/en-cuisine", { stored });
+    await page.getByRole("button", { name: "C'est parti" }).click();
+    const finish = page.getByRole("button", { name: "C'est fait" });
+    while ((await finish.count()) > 0) await finish.click();
+    await expect.poll(async () => (await journal(page)).cookedTimes["laab-moo"]).toBe(2);
+    // Its first day kept; a reload of the finished session counts nothing more.
+    expect((await journal(page)).cooked).toEqual([{ id: "laab-moo", date: "2026-03-01" }]);
+    await page.reload({ waitUntil: "networkidle" });
+    await settled(page);
+    expect((await journal(page)).cookedTimes["laab-moo"]).toBe(2);
+    await page.goto(`${origin}/fr/carnet`, { waitUntil: "networkidle" });
+    await settled(page);
+    await expect.poll(() => main(page)).toContain("cuisinée 2 fois");
+    expect(problems).toEqual([]);
+    await page.context().close();
+  });
+
+  it("saves the image of a label shown up close", async () => {
+    const stored = {
+      cooked: [{ id: "laab-moo", date: "2026-03-01" }],
+      cookedTimes: { "laab-moo": 1 },
+    };
+    const { page, problems } = await open("/fr/carnet/etiquettes", { stored });
+    // The label earned is shown up close: its image is saved, never uploaded.
+    const download = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Enregistrer l'image" }).click();
+    expect((await download).suggestedFilename()).toBe("atlas-gourmand-premier-depart.png");
+    expect(problems).toEqual([]);
     await page.context().close();
   });
 });

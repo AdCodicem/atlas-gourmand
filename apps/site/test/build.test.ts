@@ -8,6 +8,7 @@ import {
   cookCatalogs,
   encyclopediaCatalogs,
   homeCatalogs,
+  profileCatalogs,
   recipeCatalogs,
   siteCatalogs,
 } from "@atlas-gourmand/site/catalogs";
@@ -15,6 +16,9 @@ import {
   cookData,
   encyclopediaIndexData,
   homeData,
+  journalPageData,
+  labelData,
+  labelStructures,
   recipeData,
   SCRIPTS,
   scriptsOf,
@@ -44,7 +48,13 @@ import { INDEXABLE, SITE_URL } from "../app/head";
 import { NOT_FOUND_PATH, PAGES, routeId, TABS } from "../app/paths";
 import { PICTURE } from "../app/pictures.server";
 import { isPublished, PUBLISHED } from "../app/published";
-import { exploreWords, legalCatalogs, mapWords } from "../app/words.server";
+import {
+  exploreWords,
+  labelWords,
+  legalCatalogs,
+  mapWords,
+  privacyCatalogs,
+} from "../app/words.server";
 
 /*
  * The built site, as a crawler, a browser and the host read it: `pnpm build` first (CI runs this
@@ -70,8 +80,14 @@ const htmlAt = (path: string) => parse(read(`${path.replace(/^\//, "")}/index.ht
 /** The pages a milestone hasn't brought yet. */
 const WAITING = new Set(["convert"]);
 
-/** What never asks to be indexed: the waiting pages, the cooking modes and the search. */
-const NEVER_INDEXED = new Set([...WAITING, "cook", "search"]);
+/** The journal's pages: the reader's, filled from the device once hydrated. */
+const JOURNAL = new Set(["profile", "preferences", "labels"]);
+
+/** What never asks to be indexed: the waiting pages, the journal's, the cooking modes and the search. */
+const NEVER_INDEXED = new Set([...WAITING, ...JOURNAL, "cook", "search"]);
+
+/** Every luggage label: each has its public page. */
+const LABELS = labelStructures.map((l) => l.id);
 
 /** The published recipes' slugs, as the build read them. */
 const SLUGS = publishedSlugs();
@@ -94,6 +110,7 @@ const SERVED = [
   ...TABS.map((tab): Route => ({ screen: "encyclopedia", view: { tab } })),
   ...SHEETS.map((view): Route => ({ screen: "encyclopedia", view })),
   ...PLACES.map((id): Route => ({ screen: "place", id })),
+  ...LABELS.map((id): Route => ({ screen: "label", id })),
   ...PUBLISHED.map((id): Route => ({ screen: "recipe", id })),
   ...PUBLISHED.map((id): Route => ({ screen: "cook", id })),
 ].flatMap((route) => LANGS.map((lang) => ({ route, lang, path: hrefOf(route, lang, SLUGS) })));
@@ -182,19 +199,23 @@ describe.each(SERVED)("$path", ({ route, lang, path }) => {
         ? siteCatalogs[lang].titles.home
         : route.screen === "legal"
           ? legalCatalogs[lang].lede
-          : route.screen === "recipe"
-            ? recipeData(route.id, lang).page.lead
-            : route.screen === "encyclopedia" && route.view?.item
-              ? sheetData(route.view.tab, route.view.item, lang)?.sheet.lede
-              : route.screen === "encyclopedia" && route.view
-                ? encyclopediaCatalogs[lang].index.descriptions[route.view.tab]
-                : route.screen === "map"
-                  ? mapWords(lang).map.head.lead
-                  : route.screen === "explore"
-                    ? exploreWords(lang).explore.head.lead
-                    : route.screen === "place"
-                      ? placeData(route.id, lang, { published: isPublished })?.description
-                      : undefined;
+          : route.screen === "privacy"
+            ? privacyCatalogs[lang].lede
+            : route.screen === "label"
+              ? labelData(route.id, lang).label.lede
+              : route.screen === "recipe"
+                ? recipeData(route.id, lang).page.lead
+                : route.screen === "encyclopedia" && route.view?.item
+                  ? sheetData(route.view.tab, route.view.item, lang)?.sheet.lede
+                  : route.screen === "encyclopedia" && route.view
+                    ? encyclopediaCatalogs[lang].index.descriptions[route.view.tab]
+                    : route.screen === "map"
+                      ? mapWords(lang).map.head.lead
+                      : route.screen === "explore"
+                        ? exploreWords(lang).explore.head.lead
+                        : route.screen === "place"
+                          ? placeData(route.id, lang, { published: isPublished })?.description
+                          : undefined;
     expect(descriptions).toEqual(lead ? [lead] : []);
   });
 
@@ -316,6 +337,83 @@ describe.each(SERVED)("$path", ({ route, lang, path }) => {
     expect(
       doc.querySelector(`footer a[href="${hrefOf({ screen: "legal" }, lang)}"]`) !== null,
     ).toBe(route.screen !== "cook");
+  });
+
+  it("links the privacy page from its footer too, but in the cooking mode", () => {
+    expect(
+      doc.querySelector(`footer a[href="${hrefOf({ screen: "privacy" }, lang)}"]`) !== null,
+    ).toBe(route.screen !== "cook");
+  });
+
+  it("has the journal's menu beside the header's tools, signed out — but the cooking mode", () => {
+    const menu = doc.querySelectorAll(
+      `header button[aria-label="${siteCatalogs[lang].journalMenu.button}"]`,
+    );
+    expect(menu).toHaveLength(route.screen === "cook" ? 0 : 1);
+    // No account to open yet: the menu offers no sign-in.
+    expect(doc.querySelector(`a[href="${hrefOf({ screen: "signin" }, lang)}"]`)).toBeNull();
+  });
+});
+
+describe.each(LANGS)("the journal in %s (M06)", (lang) => {
+  it("draws its pages as an empty journal draws them, filled from the device once hydrated", () => {
+    const profile = htmlAt(hrefOf({ screen: "profile" }, lang));
+    expect(profile.title).toBe(`${siteCatalogs[lang].titles.profile} · Atlas Gourmand`);
+    expect(profile.querySelector("main h1")?.textContent).toBe(profileCatalogs[lang].head.title);
+    const labels = htmlAt(hrefOf({ screen: "labels" }, lang));
+    // Every label on the trunk, none earned.
+    expect(labels.querySelectorAll("main ul[role=list] > li")).toHaveLength(LABELS.length);
+    const prefs = htmlAt(hrefOf({ screen: "preferences" }, lang));
+    expect(prefs.querySelector("main h1")?.textContent).toBe(profileCatalogs[lang].prefs.title);
+  });
+
+  it("carries the published recipes a stamp may name, and the facts the labels read", async () => {
+    const path = hrefOf({ screen: "profile" }, lang);
+    const data = (await dataAt(path))[routeId("profile", lang)]?.data as
+      { data: ReturnType<typeof journalPageData> } | undefined;
+    expect(data?.data.recipes.map((r) => r.id).sort()).toEqual([...PUBLISHED].sort());
+    expect(Object.keys(data?.data.facts.recipes ?? {}).sort()).toEqual([...PUBLISHED].sort());
+  });
+
+  it("hands every page the labels' words in its language, and their facts", async () => {
+    const root = (await dataAt(hrefOf({ screen: "map" }, lang))).root?.data as
+      { labels: { labels: Array<{ id: string; title: string }>; facts: unknown } } | undefined;
+    expect(root?.labels.labels.map((l) => l.id)).toEqual(LABELS);
+    expect(root?.labels.labels[0]?.title).toBe(labelData(LABELS[0]!, lang).label.title);
+  });
+
+  it.each(LABELS)("titles %s's public page with the label, its description its lede", (id) => {
+    const page = labelData(id, lang, { published: isPublished });
+    const doc = htmlAt(hrefOf({ screen: "label", id }, lang, SLUGS));
+    expect(doc.title).toBe(
+      `${page.label.title} · ${labelWords(lang).labels.public.section} · Atlas Gourmand`,
+    );
+    expect(doc.querySelector("main h1")?.textContent).toBe(page.label.title);
+    expect(doc.querySelectorAll('script[type="application/ld+json"]')).toHaveLength(0);
+    // Its recipes lead to their pages, all published.
+    const recipes = [...doc.querySelectorAll("main a[href]")].map((a) => a.getAttribute("href"));
+    expect(recipes).toEqual(
+      page.recipes.map((r) => hrefOf({ screen: "recipe", id: r.id }, lang, SLUGS)),
+    );
+  });
+
+  it("says on its privacy page what the device keeps and what an account keeps", () => {
+    const doc = htmlAt(hrefOf({ screen: "privacy" }, lang));
+    const headings = [...doc.querySelectorAll("main h2")].map((h) => h.textContent);
+    const words = privacyCatalogs[lang];
+    expect(headings).toEqual([
+      words.none.title,
+      words.device.title,
+      words.account.title,
+      words.where.title,
+      words.duration.title,
+      words.rights.title,
+    ]);
+    // The legal notice points to it.
+    const legal = htmlAt(hrefOf({ screen: "legal" }, lang));
+    expect(
+      legal.querySelector(`main a[href="${hrefOf({ screen: "privacy" }, lang)}"]`),
+    ).not.toBeNull();
   });
 });
 
@@ -897,7 +995,12 @@ describe("the other scripts' faces (#62)", () => {
                         ? scriptsOf(placeData(route.id, lang, { published: isPublished })!)
                         : route.screen === "search"
                           ? searchData(lang, { published: isPublished }).scripts
-                          : [];
+                          : route.screen === "profile" || route.screen === "labels"
+                            ? // A shell filled once hydrated: the faces of what a stamp may write.
+                              scriptsOf(journalPageData(lang, { published: isPublished }))
+                            : route.screen === "label"
+                              ? scriptsOf(labelData(route.id, lang, { published: isPublished }))
+                              : [];
       const linked = stylesheets(htmlAt(path))
         .map((href) => SCRIPTS.find((script) => facesOf(href).has(FACE[script])))
         .filter(Boolean);

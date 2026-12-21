@@ -14,6 +14,6 @@
   "device": {
     "title": "What the site keeps",
     "text": "The site asks you for no personal data, doesn’t measure its audience, sets no cookie and calls no third-party service: even its fonts are served with it.",
-    "kept": "It keeps three things, on your device only (in your browser’s local storage): your accessible display settings; your recipe journal (the dishes you stamped, with their dates, and the choices you made among their ingredients); and, for each recipe you cook, where you are in it (the servings, what’s ready, the steps done, the timers, the text size). It gives them back on your next visit. They never leave your device; to erase them, clear this site’s data in your browser."
+    "kept": "What it keeps on your device, and what an account keeps, is told on the <0>Privacy</0> page."
   }
 }

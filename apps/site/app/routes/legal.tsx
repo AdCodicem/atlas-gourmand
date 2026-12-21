@@ -1,4 +1,6 @@
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
+import { Link } from "@atlas-gourmand/ui";
+import { useHrefOf, useSiteTranslation } from "@atlas-gourmand/site";
 import type { Route } from "./+types/legal";
 import { head } from "../head";
 import { rootData, titled, type PageHandle } from "../page";
@@ -41,6 +43,8 @@ const HOST = {
 
 export default function Legal() {
   const { t } = useTranslation("legal");
+  const { lang } = useSiteTranslation();
+  const hrefOf = useHrefOf();
   return (
     <main id="contenu" className={s.page}>
       <h1 className={s.title}>{t("title")}</h1>
@@ -69,7 +73,13 @@ export default function Legal() {
       <section className={s.section}>
         <h2 className={s.heading}>{t("device.title")}</h2>
         <p className={s.text}>{t("device.text")}</p>
-        <p className={s.text}>{t("device.kept")}</p>
+        <p className={s.text}>
+          <Trans
+            t={t}
+            i18nKey="device.kept"
+            components={[<Link key="privacy" href={hrefOf({ screen: "privacy" }, lang)} />]}
+          />
+        </p>
       </section>
     </main>
   );

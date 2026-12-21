@@ -1,11 +1,14 @@
-import { useMemo, type ReactNode } from "react";
-import { useTranslation } from "react-i18next";
-import { FAN_OFFSET_C, langOf, type Locale, type PeekSheet } from "@atlas-gourmand/ui";
-import { linkedWords, peekSheet } from "@atlas-gourmand/site";
-import { asWritten, peekData, type OvenWords } from "@atlas-gourmand/site/content";
+import { useCallback, useMemo, type ReactNode } from "react";
+import { langOf, type Locale, type PeekSheet } from "@atlas-gourmand/ui";
+import {
+  linkedWords,
+  peekSheet,
+  useAllergyWarning as useAllergyWarning_,
+  useOvenWords as useSiteOvenWords,
+} from "@atlas-gourmand/site";
+import { peekData, type OvenWords } from "@atlas-gourmand/site/content";
 import { useJournal } from "./journalContext";
 import { useContent } from "./content";
-import { useGrammar } from "../i18n";
 import { hrefOf } from "./routes";
 
 /*
@@ -33,46 +36,32 @@ function peekOf(
   return data && peekSheet(data, hrefOf(data.route, langOf(locale)), warn(ref));
 }
 
-/**
- * The reader's oven, in words: a fan oven reads every temperature 20 °C lower, and says so
- * (« 160 °C, chaleur tournante »); a conventional one reads the journal's.
- */
+/** The reader's oven, in words — the package's, with the journal's preference. */
 export function useOvenWords(): OvenWords {
-  const { t } = useTranslation("recipe");
-  const { oven } = useJournal().prefs;
-  return useMemo(
-    () => (oven === "fan" ? (celsius) => t("oven.fan", { c: celsius - FAN_OFFSET_C }) : asWritten),
-    [oven, t],
-  );
+  return useSiteOvenWords(useJournal().prefs.oven);
 }
 
 /**
- * The reader's allergens in what a ref names — a foodstuff, or a preparation by what its batch
- * takes —, as a sentence: « Contient un de tes allergènes : sésame. » Nothing when none is.
+ * The reader's allergens in what a ref names, as a sentence — the package's, the breaks read from
+ * the content the mockup bundles.
  */
 export function useAllergyWarning(): (ref: string) => string | undefined {
-  const { t } = useTranslation("site");
-  const { t: tp } = useTranslation("profile");
   const content = useContent();
   const { allergies } = useJournal().prefs;
-  const grammar = useGrammar();
-  const key = allergies.join("|");
-  return useMemo(() => {
-    const mine = key ? key.split("|") : [];
-    const breaks = (ref: string, depth = 0): string[] => {
-      const own = content.pantry[ref]?.breaks ?? [];
-      const batch = depth < 3 ? content.batches[ref] : undefined;
-      return [...own, ...(batch?.items ?? []).flatMap((it) => breaks(it.ref, depth + 1))];
-    };
-    return (ref) => {
-      const found = [...new Set(breaks(ref).filter((b) => mine.includes(b)))];
-      if (found.length === 0) return undefined;
-      const names = found.map((a) =>
-        tp(`prefs.allergens.${a as "no-sesame"}`).toLocaleLowerCase(content.lang),
-      );
-      return t("peek.allergy", { count: found.length, allergens: grammar.list(names) });
-    };
-  }, [key, content, t, tp, grammar]);
+  const breaksOf = useCallback(
+    (ref: string) => {
+      const of = (r: string, depth = 0): string[] => [
+        ...(content.pantry[r]?.breaks ?? []),
+        ...(depth < 3
+          ? (content.batches[r]?.items ?? []).flatMap((it) => of(it.ref, depth + 1))
+          : []),
+      ];
+      return of(ref);
+    },
+    [content],
+  );
+  const warn = useAllergyWarning_(breaksOf, allergies);
+  return useCallback((ref: string) => warn?.(ref), [warn]);
 }
 
 /**
