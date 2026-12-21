@@ -14,7 +14,8 @@ import { journalWords, langOfRequest } from "../words.server";
  * hydrated from the journal in force; every setting saved as it is touched — on the account signed
  * in, on the device otherwise. The
  * display's four settings are the frame's own key (`display.ts`), which the head's script reads
- * before the first paint. No store and no measures before the shopping list (M07). Never indexed.
+ * before the first paint. The measures the reader reads are the converter's first systems (M07);
+ * no store before the shopping list. Never indexed.
  */
 
 const route = { screen: "preferences" } as const;
@@ -42,6 +43,7 @@ export default function PreferencesRoute() {
       onPrefs={(prefs) => writeJournal({ kind: "prefs", prefs })}
       display={display}
       onDisplay={setDisplay}
+      measures
     />
   );
 }

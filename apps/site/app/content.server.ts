@@ -15,6 +15,7 @@ import {
   labelStructures,
   exploreData,
   mapData,
+  conversionsData,
   placeData,
   placeIds,
   placeStructuredData,
@@ -34,6 +35,7 @@ import {
   type LabelEntry,
   type LabelPageData,
   type MapData,
+  type ConversionsData,
   type PlaceData,
   type Script,
   type RecipeData,
@@ -315,6 +317,11 @@ export interface MapPageData {
   data: MapData;
   /** The other scripts it writes — a dish's own name —, whose faces it links (#62) */
   scripts: Script[];
+}
+
+/** The conversions page in a language: the foodstuffs the converter weighs, the memo's tables. */
+export function conversionsPage(lang: Lang): { data: ConversionsData } {
+  return { data: conversionsData(lang) };
 }
 
 /**
