@@ -146,6 +146,24 @@ describe("the suggestions", () => {
     expect(ingredient.alt?.href).toBe(`/fr/recherche?without=${ingredient.id}`);
   });
 
+  it("adds no place already ticked, nor one under a ticked place", () => {
+    const placeGroup = (q: string, sel: typeof EMPTY) =>
+      suggestionGroups({
+        q,
+        sel,
+        facets: searchResults(data, SEARCH_START, ctx).facets,
+        data,
+        words: { ingredient: "", recipe: "", without: "", withoutLabel: (l) => l },
+        href: { search: (s) => `/fr/recherche${searchQuery({ sel: s })}`, recipe: (id) => id },
+      }).find((g) => g.id === "place")!;
+    const laos = placeGroup("laos", EMPTY).items.find((i) => i.id === "k:LA")!;
+    expect(laos.href).toBe("/fr/recherche?place=k%3ALA");
+    const under = placeGroup("laos", { ...EMPTY, place: ["z:southeast-asia"] }).items.find(
+      (i) => i.id === "k:LA",
+    )!;
+    expect(under.href).toBe("/fr/recherche?place=z%3Asoutheast-asia");
+  });
+
   it("names the ingredients as the pantry does", () => {
     const names = contentOf("fr").pantry;
     for (const item of groups.find((g) => g.id === "ingredient")!.items)
