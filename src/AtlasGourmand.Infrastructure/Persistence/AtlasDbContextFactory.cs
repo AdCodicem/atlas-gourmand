@@ -10,5 +10,7 @@ namespace AtlasGourmand.Infrastructure.Persistence;
 internal sealed class AtlasDbContextFactory : IDesignTimeDbContextFactory<AtlasDbContext>
 {
     public AtlasDbContext CreateDbContext(string[] args) =>
-        new(new DbContextOptionsBuilder<AtlasDbContext>().UseNpgsql("Host=localhost;Database=atlasdb").Options);
+        new(new DbContextOptionsBuilder<AtlasDbContext>()
+            .UseAzureSql("Server=localhost;Database=atlasdb", AtlasDbContext.ConfigureAzureSql)
+            .Options);
 }

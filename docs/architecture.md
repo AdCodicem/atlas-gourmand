@@ -3,18 +3,19 @@
 The C# backend of Atlas Gourmand: the readers' accounts and journals, synced across devices, and
 later the content. The site (`apps/site`) is static HTML; it calls the backend through the BFF only.
 
-> **In transition.** This page describes the code as it is, which still follows ADR 0003: an
-> external OIDC provider (Keycloak in development), a BFF that keeps the tokens, PostgreSQL.
-> ADR 0005 (ASP.NET Core Identity, the API on `api.atlas-gourmand.fr`) and ADR 0007 (Azure SQL)
-> replace them; M06 moves the code and brings the backend online (`docs/roadmap.md`).
+> **In transition.** This page describes the code as it is. The database is Azure SQL's engine
+> (ADR 0007, M06 slice 1); the sign-in still follows ADR 0003 — an API that validates an external
+> OIDC provider's tokens, a BFF that keeps them —, which ADR 0005 (ASP.NET Core Identity) and ADR
+> 0019 (the API holds the session, the BFF merged into it) replace in M06's next slice. The local
+> stack runs no OIDC provider any more.
 
 ```mermaid
 flowchart LR
   browser(["Browser"])
   bff["AtlasGourmand.Bff"]
   api["AtlasGourmand.Api"]
-  db[("PostgreSQL")]
-  idp["OIDC provider<br/>(Keycloak in development)"]
+  db[("Azure SQL<br/>(SQL Server 2025 locally)")]
+  idp["OIDC provider<br/>(none locally; replaced in M06)"]
 
   browser -- "cookie __Host-atlas" --> bff
   bff -- "Bearer access token" --> api
@@ -27,18 +28,18 @@ Where it runs in production, and how it gets there: `infrastructure.md`.
 
 ## Projects
 
-| Project                                    | Role                                                                                                                                | May reference                        |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| `src/AtlasGourmand.Domain`                 | Entities and value objects (`Stamp`, `UserId`, `RecipeId`), the journal's rules (a stamp keeps its earliest date)                   | nothing but `AdCodicem.ValueObjects` |
-| `src/AtlasGourmand.Infrastructure`         | `AtlasDbContext` (Npgsql), entity configurations, migrations, the audit interceptor, `AddPersistence()`                             | Domain                               |
-| `src/AtlasGourmand.Api`                    | The HTTP API: one folder per use case under `Features/`, the composition root in `Program.cs`                                       | Infrastructure, ServiceDefaults      |
-| `src/AtlasGourmand.Bff`                    | Signs the reader in (OIDC code + PKCE), keeps the tokens in its session cookie, forwards `/api/**` to the API with the access token | ServiceDefaults                      |
-| `src/AtlasGourmand.MigrationService`       | Applies the migrations once, then exits                                                                                             | Infrastructure, ServiceDefaults      |
-| `src/AtlasGourmand.ServiceDefaults`        | Serilog exporting over OTLP, OpenTelemetry, health checks, service discovery, resilience                                            | ASP.NET Core                         |
-| `src/AtlasGourmand.AppHost`                | Aspire 17, local development only: PostgreSQL, Keycloak, the migrations, the API, the BFF                                           | nothing (services added by path)     |
-| `tests/AtlasGourmand.Domain.UnitTests`     | The domain's rules, the value objects' contracts                                                                                    | Domain                               |
-| `tests/AtlasGourmand.Api.IntegrationTests` | The API over HTTP on a real PostgreSQL (Testcontainers), test sign-in, fixed clock                                                  | Api                                  |
-| `tests/AtlasGourmand.ArchitectureTests`    | The dependency rules below, as tests                                                                                                | Api, Infrastructure                  |
+| Project                                    | Role                                                                                                                                                                                            | May reference                        |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `src/AtlasGourmand.Domain`                 | Entities and value objects (`Stamp`, `UserId`, `RecipeId`), the journal's rules (a stamp keeps its earliest date)                                                                               | nothing but `AdCodicem.ValueObjects` |
+| `src/AtlasGourmand.Infrastructure`         | `AtlasDbContext` (SQL Server provider, `UseAzureSql`), entity configurations, migrations, the audit interceptor, `AddPersistence()`                                                             | Domain                               |
+| `src/AtlasGourmand.Api`                    | The HTTP API: one folder per use case under `Features/`, the composition root in `Program.cs`                                                                                                   | Infrastructure, ServiceDefaults      |
+| `src/AtlasGourmand.Bff`                    | Signs the reader in (OIDC code + PKCE), keeps the tokens in its session cookie, forwards `/api/**` to the API with the access token; out of the AppHost, removed with the next slice (ADR 0019) | ServiceDefaults                      |
+| `src/AtlasGourmand.MigrationService`       | Applies the migrations once, then exits                                                                                                                                                         | Infrastructure, ServiceDefaults      |
+| `src/AtlasGourmand.ServiceDefaults`        | Serilog exporting over OTLP, OpenTelemetry, health checks, service discovery, resilience                                                                                                        | ASP.NET Core                         |
+| `src/AtlasGourmand.AppHost`                | Aspire 17, local development only: SQL Server 2025, the migrations, the API                                                                                                                     | nothing (services added by path)     |
+| `tests/AtlasGourmand.Domain.UnitTests`     | The domain's rules, the value objects' contracts                                                                                                                                                | Domain                               |
+| `tests/AtlasGourmand.Api.IntegrationTests` | The API over HTTP on a real SQL Server 2025 (Testcontainers), test sign-in, fixed clock                                                                                                         | Api                                  |
+| `tests/AtlasGourmand.ArchitectureTests`    | The dependency rules below, as tests                                                                                                                                                            | Api, Infrastructure                  |
 
 ## Dependency rules
 
@@ -61,7 +62,6 @@ flowchart BT
   migrations --> infra
   migrations --> defaults
   apphost -.-> api
-  apphost -.-> bff
   apphost -.-> migrations
 ```
 
@@ -113,11 +113,11 @@ dotnet build                  # the solution, warnings as errors
 dotnet test                   # every test project (Docker needed for the integration tests)
 ```
 
-Development sign-in: Keycloak on <http://localhost:8080>, realm `atlas-gourmand`, demo reader
-`lou` (password in `src/AtlasGourmand.AppHost/Realms/atlas-gourmand-realm.json`, development
-only). Production reads any OIDC provider from configuration:
-`Authentication:Schemes:Bearer:Authority` for the API,
-`Authentication:Schemes:OpenIdConnect:Authority`, `ClientId` and `ClientSecret` for the BFF.
+The AppHost's SQL Server keeps its data in a volume and outlives `aspire run` (a persistent
+container): the migrations apply what is new at each start. No sign-in runs locally until the API
+holds the session (M06 slice 2); meanwhile the API validates the bearer tokens of whatever OIDC
+provider `Authentication:Schemes:Bearer:Authority` names, and the integration tests sign readers in
+with a test scheme.
 
 ## Not done yet
 

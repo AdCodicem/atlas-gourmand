@@ -13,8 +13,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
 builder.AddPersistence();
 
-// The reader: an access token from the OIDC provider (Keycloak in development), its authority
-// and audience read from Authentication:Schemes:Bearer. The API never issues tokens.
+// The reader: an access token from an OIDC provider, its authority and audience read from
+// Authentication:Schemes:Bearer. The local stack no longer runs one: the API issues its own
+// session with ASP.NET Core Identity next (ADRs 0005 and 0019, M06 slice 2).
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentActor, HttpCurrentActor>();
 builder.Services.AddAuthentication().AddJwtBearer(options =>

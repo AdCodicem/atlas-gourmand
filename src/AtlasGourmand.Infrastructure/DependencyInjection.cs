@@ -1,8 +1,8 @@
 using AtlasGourmand.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Npgsql;
 
 namespace AtlasGourmand.Infrastructure;
 
@@ -13,19 +13,21 @@ public static class DependencyInjection
     public const string DatabaseName = "atlasdb";
 
     /// <summary>
-    /// The PostgreSQL data source (with its health check, traces and metrics) and the
-    /// <see cref="AtlasDbContext"/>, stamping audit fields on save. The host registers an
+    /// The <see cref="AtlasDbContext"/> on Azure SQL (ADR 0007), stamping audit fields on save,
+    /// with its health check, traces and retries on transient faults. The host registers an
     /// <see cref="Domain.Auditing.ICurrentActor"/>.
     /// </summary>
     public static TBuilder AddPersistence<TBuilder>(this TBuilder builder)
         where TBuilder : IHostApplicationBuilder
     {
-        builder.AddNpgsqlDataSource(DatabaseName);
+        var connectionString = builder.Configuration.GetConnectionString(DatabaseName)
+            ?? throw new InvalidOperationException($"The connection string '{DatabaseName}' is missing.");
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddScoped<AuditInterceptor>();
         builder.Services.AddDbContext<AtlasDbContext>((services, options) => options
-            .UseNpgsql(services.GetRequiredService<NpgsqlDataSource>())
+            .UseAzureSql(connectionString, AtlasDbContext.ConfigureAzureSql)
             .AddInterceptors(services.GetRequiredService<AuditInterceptor>()));
+        builder.EnrichSqlServerDbContext<AtlasDbContext>();
         return builder;
     }
 }
