@@ -6,6 +6,12 @@ namespace AtlasGourmand.Domain.Journal;
 /// </summary>
 public static class JournalMerge
 {
+    /// <summary>The most lines a basket holds, and the most checked lines (#227).</summary>
+    public const int MaxBasketLines = 300;
+
+    /// <summary>The most buying criteria' keys a basket line holds (#227).</summary>
+    public const int MaxNotes = 20;
+
     private static DateOnly? Earlier(DateOnly? a, DateOnly? b) => a is null ? b : b is null ? a : a <= b ? a : b;
 
     private static T? FirstOf<T>(T? a, T? b, Func<T, DateOnly> date)
@@ -41,18 +47,24 @@ public static class JournalMerge
     /// <summary>
     /// A device's basket summed into an account's, line by line (<c>mergeBaskets</c>): a ref the
     /// account hasn't comes whole; one it has sums its amounts unit by unit and gathers its notes.
+    /// It keeps to the bounds the API enforces (#227), the account's first: a ref that would be
+    /// the 301st line isn't added, and a line keeps its first 20 notes.
     /// </summary>
     public static (IReadOnlyList<BasketLine> Basket, int Added) Baskets(IReadOnlyList<BasketLine> account, IReadOnlyList<BasketLine> device)
     {
-        var lines = account.ToList();
+        var lines = account.Take(MaxBasketLines).Select(Bounded).ToList();
         var added = 0;
         foreach (var line in device)
         {
             var at = lines.FindIndex(existing => existing.Ref == line.Ref);
             if (at < 0)
             {
-                lines.Add(line);
-                added++;
+                if (lines.Count < MaxBasketLines)
+                {
+                    lines.Add(Bounded(line));
+                    added++;
+                }
+
                 continue;
             }
 
@@ -71,9 +83,22 @@ public static class JournalMerge
                 }
             }
 
-            lines[at] = into with { Amounts = amounts, Notes = Union(into.Notes, line.Notes) };
+            lines[at] = into with { Amounts = amounts, Notes = [.. Union(into.Notes, line.Notes).Take(MaxNotes)] };
         }
 
         return (lines, added);
     }
+
+    /// <summary>
+    /// The checked lines once two baskets are joined (#227): both lists in order, each ref once,
+    /// only the refs the merged basket holds, 300 at most.
+    /// </summary>
+    public static IReadOnlyList<string> Checks(IEnumerable<string> account, IEnumerable<string> device, IReadOnlyList<BasketLine> basket)
+    {
+        var refs = basket.Select(line => line.Ref).ToHashSet(StringComparer.Ordinal);
+        return [.. Union(account, device).Where(refs.Contains).Take(MaxBasketLines)];
+    }
+
+    private static BasketLine Bounded(BasketLine line) =>
+        line.Notes.Count <= MaxNotes ? line : line with { Notes = [.. line.Notes.Take(MaxNotes)] };
 }

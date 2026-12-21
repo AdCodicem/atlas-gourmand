@@ -95,8 +95,8 @@ public sealed class ReaderJournal : IAuditable
 
     /// <summary>
     /// The device's journal joined to this one, at sign-in (<c>mergeJournals</c>): the history
-    /// joined, the labels seen and the checks gathered, the basket summed line by line; this
-    /// journal's preferences and display win — the device's fill them in while never said here —,
+    /// joined, the labels seen gathered, the basket summed line by line and its checks gathered,
+    /// both within the bounds the API enforces (#227); this journal's preferences and display win — the device's fill them in while never said here —,
     /// the device only fills in a choice or an arrangement this journal never made.
     /// </summary>
     /// <returns>How many basket lines the device brought that this journal hadn't.</returns>
@@ -115,7 +115,7 @@ public sealed class ReaderJournal : IAuditable
         SeenLabels = JournalMerge.Union(SeenLabels, device.SeenLabels);
         var (basket, added) = JournalMerge.Baskets(Basket, device.Basket);
         Basket = basket;
-        Checked = JournalMerge.Union(Checked, device.Checked);
+        Checked = JournalMerge.Checks(Checked, device.Checked, basket);
         var layouts = new Dictionary<string, StoreLayout>(device.Layouts);
         foreach (var (store, layout) in Layouts)
         {

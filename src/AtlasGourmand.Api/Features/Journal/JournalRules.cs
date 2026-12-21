@@ -57,7 +57,7 @@ internal static partial class JournalRules
     public const int MaxRecipes = 2000;
     public const int MaxHistory = 5000;
     public const int MaxLabels = 200;
-    public const int MaxBasketLines = 300;
+    public const int MaxBasketLines = JournalMerge.MaxBasketLines;
 
     [GeneratedRegex("^[a-z0-9]+(-[a-z0-9]+)*$", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex KeyPattern { get; }
@@ -113,7 +113,7 @@ internal static partial class JournalRules
             && line.Amounts.Count <= Units.Length
             && line.Amounts.All(amount => amount is { Unit: not null } && Units.Contains(amount.Unit) && double.IsFinite(amount.Qty) && amount.Qty > 0)
             && Distinct([.. line.Amounts.Select(amount => amount.Unit)])
-            && line.Notes.Count <= 20
+            && line.Notes.Count <= JournalMerge.MaxNotes
             && line.Notes.All(IsNoteKey)
             && Distinct(line.Notes))
         && Distinct([.. basket.Select(line => line.Ref)]);
