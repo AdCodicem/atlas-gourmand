@@ -51,8 +51,14 @@ async function fileAt(path: string): Promise<string | undefined> {
   return undefined;
 }
 
-/** Serves `root` on a free local port; resolves with its origin and the server to close. */
-export async function serveBuild(root: string): Promise<{ origin: string; server: Server }> {
+/**
+ * Serves `root` on `port` (a free one when 0); resolves with its origin — on `localhost`, the same
+ * site as a local API's — and the server to close.
+ */
+export async function serveBuild(
+  root: string,
+  port = 0,
+): Promise<{ origin: string; server: Server }> {
   const config = JSON.parse(
     await readFile(join(root, "staticwebapp.config.json"), "utf8"),
   ) as SwaConfig;
@@ -84,7 +90,7 @@ export async function serveBuild(root: string): Promise<{ origin: string; server
       res.end(notFound ? await readFile(join(root, notFound)) : "");
     })();
   });
-  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
-  const { port } = server.address() as AddressInfo;
-  return { origin: `http://127.0.0.1:${port}`, server };
+  await new Promise<void>((done) => server.listen(port, "127.0.0.1", done));
+  const { port: bound } = server.address() as AddressInfo;
+  return { origin: `http://localhost:${bound}`, server };
 }

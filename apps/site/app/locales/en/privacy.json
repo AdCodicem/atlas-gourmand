@@ -18,7 +18,8 @@
   "account": {
     "title": "With an account",
     "text": "An account keeps your journal so you find it on all your devices. It keeps your email address, the first name or nickname you choose, your passport photo if you add one, your password in a form it can’t be read back from, the link to your Google account if you linked it, and your journal, as described above. Where you are in a recipe stays on your device.",
-    "session": "Once you’re signed in, a single cookie keeps you signed in for thirty days: it serves nothing else."
+    "session": "Once you’re signed in, a single cookie keeps you signed in for thirty days: it serves nothing else.",
+    "copy": "Signed in, your device also keeps a copy of your journal, to show it at once, and the changes that haven’t reached your account yet; all of it is erased when you sign out."
   },
   "where": {
     "title": "Where",

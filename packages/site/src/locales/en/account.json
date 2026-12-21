@@ -31,7 +31,8 @@
     "unconfirmed": "Your address isn’t confirmed yet: a new link has just been sent to it. It works once, for 24 hours.",
     "password-common": "This password is one of the most common: choose another, a sentence for instance.",
     "password-wrong": "That isn’t your current password.",
-    "unavailable": "The journal isn’t answering. Try again in a moment."
+    "unavailable": "The journal isn’t answering. Try again in a moment.",
+    "reauthenticate": "For that, your journal needs you to sign in again: go through Google, you’ll come back here."
   },
   "or": "or with your address",
   "continueWith": "Continue with {{provider}}",
@@ -52,7 +53,9 @@
     },
     "keepsNote": "Without an account everything works too — but only on this device.",
     "unavailable": "Signing in isn’t possible here. Your journal still works, on this device.",
-    "waking": "The journal is waking up…"
+    "waking": "The journal is waking up…",
+    "googleFailed": "Google couldn’t open your journal. Try again, or sign in with your email address.",
+    "googleUnavailable": "Signing in with Google isn’t possible right now: sign in with your email address."
   },
   "signUp": {
     "title": "Create your journal",
@@ -117,7 +120,8 @@
       "unlink": "Unlink",
       "note": "There’s always at least one way into your journal left: an account opened through Google alone chooses a password before unlinking Google.",
       "pendingEmail": "Pending: <0>{{email}}</0>. The current address stays valid until it’s confirmed.",
-      "currentPassword": "Current password"
+      "currentPassword": "Current password",
+      "reauthenticate": "Sign in again with Google"
     },
     "data": {
       "title": "Your data",

@@ -16,7 +16,9 @@ export type Notice =
   | { kind: "welcome"; name: string }
   | ({ kind: "merged"; name: string } & MergeReport)
   | { kind: "signedOut" }
-  | { kind: "deleted" };
+  | { kind: "deleted" }
+  /** A change the account's service refused: the journal is back to what the account holds */
+  | { kind: "refused" };
 
 export interface AccountBannersProps {
   account?: Pick<Account, "pendingEmail">;
@@ -63,7 +65,9 @@ export function AccountBanners({
           ? t("banners.signedOut")
           : notice?.kind === "deleted"
             ? t("banners.deleted")
-            : undefined;
+            : notice?.kind === "refused"
+              ? t("banners.refused")
+              : undefined;
   const pending = account?.pendingEmail;
   if (!said && !pending) return null;
   const done = notice?.kind === "merged" || notice?.kind === "welcome";

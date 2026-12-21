@@ -51,6 +51,11 @@ export type AuthError =
   | "link-expired"
   /** The last way into the account can't be removed */
   | "last-method"
+  /**
+   * An account without a password, its session opened too long ago, asks to change its address or
+   * to be deleted: the reader signs in again (with Google) first
+   */
+  | "reauthenticate"
   /** The service didn't answer: offline, or the API still waking after a minute */
   | "unavailable";
 
@@ -103,21 +108,29 @@ export interface AccountService {
   forgot(email: string, lang: Lang): Promise<Done>;
   /** The new password's link followed: sets it, signs in, ends every other session. */
   reset(code: string, password: string): Promise<Opened>;
-  /** How « Continuer avec Google » signs in, coming back to `returnTo` (a path of the site). */
-  google(returnTo: string): GoogleWay;
+  /**
+   * How « Continuer avec Google » signs in, coming back to `returnTo` (a path of the site); `link`,
+   * from « Ton compte », links Google to the account signed in instead.
+   */
+  google(returnTo: string, link?: boolean): GoogleWay;
   signOut(): Promise<void>;
   /** The name, or the passport photo (a data URL; `null` removes it). */
   update(change: { name?: string; photo?: string | null }): Promise<Changed>;
-  /** A new address: confirmed by a link sent to it, the old one told; it stays pending until then. */
-  changeEmail(email: string, lang: Lang): Promise<Changed>;
+  /**
+   * A new address: confirmed by a link sent to it, the old one told; it stays pending until then.
+   * The current password is asked when there is one (« password-wrong » counts toward the lockout);
+   * an account without one, its session opened more than ten minutes ago, is asked to sign in again
+   * (« reauthenticate »).
+   */
+  changeEmail(email: string, current: string | undefined, lang: Lang): Promise<Changed>;
   /** The current password asked when there is one; changing it ends the other sessions. */
   changePassword(current: string | undefined, next: string): Promise<Changed>;
   /** Never down to no way in: « last-method ». */
   unlinkGoogle(): Promise<Changed>;
   /** Everything the account keeps, as one JSON document. */
   exportJournal(): Promise<unknown>;
-  /** Deletes the account, now and for good, and closes its session. */
-  remove(): Promise<Done>;
+  /** Deletes the account, now and for good, and closes its session — asked as `changeEmail` is. */
+  remove(current: string | undefined): Promise<Done>;
   /** The account's journal, whole. */
   journal(): Promise<JournalData>;
   /**

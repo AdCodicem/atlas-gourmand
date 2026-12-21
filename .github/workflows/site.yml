@@ -51,7 +51,8 @@ jobs:
       # (apps/site/.env.production, #75): production's build leaves it alone, so
       # a rollback to a 0.x tag hides the site again. A preview is never indexed,
       # whatever its commit says: an environment variable outranks the file. Nor
-      # has it an API (ADR 0019): its origin is forced empty the same way.
+      # has a preview an API (ADR 0019): its account's pages say signing in is
+      # unavailable there, its journal stays on the device.
       - name: Build
         env:
           VITE_SITE_URL: ${{ vars.SITE_URL }}

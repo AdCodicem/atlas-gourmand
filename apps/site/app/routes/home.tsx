@@ -7,7 +7,7 @@ import type { Route } from "./+types/home";
 import { homePage } from "../content.server";
 import { head } from "../head";
 import { scriptLinks } from "../scripts";
-import { useDeviceJournal, useFavoriteOf } from "../journal";
+import { useJournal, useFavoriteOf } from "../journal";
 import { rootData, titled, type PageHandle } from "../page";
 import s from "../page.module.css";
 import { homeWords, langOfRequest } from "../words.server";
@@ -49,7 +49,7 @@ export const meta: Route.MetaFunction = ({ matches, loaderData }) => {
 };
 
 export default function HomeRoute({ loaderData }: Route.ComponentProps) {
-  const [journal] = useDeviceJournal();
+  const [journal] = useJournal();
   const favoriteOf = useFavoriteOf();
   const { t } = useTranslation("home");
   const hrefOf = useHrefOf();

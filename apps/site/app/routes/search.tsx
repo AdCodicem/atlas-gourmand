@@ -13,7 +13,7 @@ import type { Route } from "./+types/search";
 import { searchPage } from "../content.server";
 import { head } from "../head";
 import { scriptLinks } from "../scripts";
-import { useDeviceJournal, useFavoriteOf, useReaderPrefs } from "../journal";
+import { useJournal, useFavoriteOf, useReaderPrefs } from "../journal";
 import { rootData, titled, type PageHandle } from "../page";
 import { langOfRequest, searchWords } from "../words.server";
 
@@ -89,7 +89,7 @@ export default function SearchRoute({ loaderData }: Route.ComponentProps) {
   const hydrated = useHydrated();
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
-  const [journal] = useDeviceJournal();
+  const [journal] = useJournal();
   const isCooked = useCallback((id: string) => journal.cooked.some((c) => c.id === id), [journal]);
   const prefs = useReaderPrefs();
   const favoriteOf = useFavoriteOf();

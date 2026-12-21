@@ -18,6 +18,7 @@ import {
   TABS,
 } from "../app/paths";
 import { PUBLISHED } from "../app/published";
+import { API_ORIGIN, outbox, SITE_PORT } from "./api";
 import { serveBuild } from "./serve";
 
 /*
@@ -69,11 +70,13 @@ let server: Server;
 let browser: Browser;
 /** Every request that left the site, whatever the test. */
 const away: string[] = [];
+/** The pages that called the local API (`test/api.ts`), whatever the test. */
+const api: string[] = [];
 /** Every request for the maps' shared files (ADR 0017), whatever the test: the page, the file. */
 const mapFiles: Array<[string, string]> = [];
 
 beforeAll(async () => {
-  ({ origin, server } = await serveBuild(BUILD));
+  ({ origin, server } = await serveBuild(BUILD, SITE_PORT));
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 });
 
@@ -164,7 +167,8 @@ async function open(
   page.on("pageerror", (e) => problems.push(e.message));
   const files: string[] = [];
   page.on("request", (r) => {
-    if (!r.url().startsWith(origin) && !r.url().startsWith("data:")) away.push(r.url());
+    if (r.url().startsWith(API_ORIGIN)) api.push(new URL(page.url()).pathname);
+    else if (!r.url().startsWith(origin) && !r.url().startsWith("data:")) away.push(r.url());
     const file = /\/assets\/((world-map|subdivisions)-[\w-]+\.json)$/.exec(r.url())?.[1];
     if (file) {
       mapFiles.push([new URL(page.url()).pathname, file]);
@@ -1325,9 +1329,157 @@ describe("the map and explore (M05)", () => {
   });
 });
 
+describe("accounts, against the local API (M06)", () => {
+  const PASSWORD = "trois-graines-de-cumin";
+  /** The copy of the account's journal the device keeps, signed in. */
+  const copy = (page: Page) =>
+    page.evaluate(() => JSON.parse(localStorage.getItem("atlas-gourmand:account") ?? "null"));
+  /** The last link the API « mailed » to an address (`GET /dev/outbox`). */
+  async function linkTo(email: string): Promise<string> {
+    let link: string | undefined | null;
+    await expect
+      .poll(async () => (link = (await outbox()).filter((m) => m.to === email).pop()?.link))
+      .toBeTruthy();
+    return link!;
+  }
+  async function signIn(page: Page, email: string) {
+    await page.getByLabel("Adresse e-mail").fill(email);
+    await page.getByLabel("Mot de passe", { exact: true }).fill(PASSWORD);
+    await page.getByRole("button", { name: "Se connecter" }).click();
+  }
+
+  it("signs up, follows the outbox's link, lands signed in with the device's journal merged, then signs out and in again", async () => {
+    const email = `lou.${Date.now()}@example.test`;
+    const { page, problems, violations } = await open("/fr/inscription", {
+      stored: {
+        cooked: [{ id: "laab-ngua", date: "2026-12-01" }],
+        cookedTimes: { "laab-ngua": 1 },
+        favorites: ["laab-moo"],
+      },
+    });
+    await page.getByLabel("Ton prénom ou ton pseudo").fill("Lou");
+    await page.getByLabel("Adresse e-mail").fill(email);
+    await page.getByLabel("Mot de passe", { exact: true }).fill(PASSWORD);
+    await page.getByRole("button", { name: "Créer ton carnet" }).click();
+    await page.getByRole("heading", { name: "Regarde ta boîte" }).waitFor();
+    // No session before the address is confirmed: the link waits in the outbox.
+    const link = await linkTo(email);
+    expect(link).toMatch(`${origin}/fr/connexion/confirmation?user=`);
+    await page.goto(link, { waitUntil: "networkidle" });
+    await page.waitForURL(`${origin}/fr/carnet`);
+    // The device's stamp joined the account, the banner says so, the device keeps nothing of its own.
+    await expect
+      .poll(() => page.getByRole("status").filter({ hasText: "Bienvenue, Lou" }).innerText())
+      .toContain("1 tampon");
+    expect(await journal(page)).toBeNull();
+    const kept = await copy(page);
+    expect(kept.account.email).toBe(email);
+    expect(kept.journal.cooked).toEqual([{ id: "laab-ngua", date: "2026-12-01" }]);
+    expect(kept.journal.favorites).toEqual(["laab-moo"]);
+    // The header's journal menu names the reader, and signs out.
+    await page
+      .locator("header")
+      .getByRole("button", { name: /^Ton carnet, Lou/ })
+      .click();
+    await page.getByRole("button", { name: "Se déconnecter" }).click();
+    await expect
+      .poll(() => page.getByRole("status").filter({ hasText: "Session fermée" }).count())
+      .toBe(1);
+    expect(await copy(page)).toBeNull();
+    // Signed out, the device starts an empty journal.
+    await page.goto(`${origin}/fr/carnet`, { waitUntil: "networkidle" });
+    await settled(page);
+    expect(await main(page)).not.toContain("Laab ngua");
+    // Signing in again brings the account's journal back, from the API.
+    await page.goto(`${origin}/fr/connexion`, { waitUntil: "networkidle" });
+    await settled(page);
+    await signIn(page, email);
+    await page.waitForURL(`${origin}/fr/carnet`);
+    await expect.poll(async () => (await copy(page))?.journal.cooked.length).toBe(1);
+    await expect.poll(() => main(page)).toContain("Laab ngua");
+    expect(problems).toEqual([]);
+    expect(violations).toEqual([]);
+    await page.context().close();
+  });
+
+  it("says why a sign-in with Google came back without a session, once, and takes it out of the address", async () => {
+    const { page, problems } = await open("/fr/connexion?error=google&return=%2Ffr%2Fcarnet");
+    const said = page.getByRole("main").getByText("Google n'a pas pu ouvrir ton carnet.");
+    await expect.poll(() => said.count()).toBe(1);
+    // The error leaves the address; where the sign-in goes back to stays.
+    expect(new URL(page.url()).search).toBe("?return=%2Ffr%2Fcarnet");
+    await page.reload({ waitUntil: "networkidle" });
+    await settled(page);
+    expect(await said.count()).toBe(0);
+    // In English, Google not offered here; a value the API never writes says nothing.
+    await page.goto(`${origin}/en/sign-in?error=google-unavailable`, { waitUntil: "networkidle" });
+    await expect
+      .poll(() =>
+        page.getByRole("main").getByText("Signing in with Google isn’t possible right now").count(),
+      )
+      .toBe(1);
+    expect(new URL(page.url()).search).toBe("");
+    await page.goto(`${origin}/en/sign-in?error=whatever`, { waitUntil: "networkidle" });
+    await settled(page);
+    expect(await page.getByRole("main").getByRole("alert").count()).toBe(0);
+    expect(problems).toEqual([]);
+    await page.context().close();
+  });
+
+  it("writes to the account once signed in, and sends a session that ran out to sign in, then back", async () => {
+    const email = `sam.${Date.now()}@example.test`;
+    const { page, problems } = await open("/fr/inscription");
+    await page.getByLabel("Ton prénom ou ton pseudo").fill("Sam");
+    await page.getByLabel("Adresse e-mail").fill(email);
+    await page.getByLabel("Mot de passe", { exact: true }).fill(PASSWORD);
+    await page.getByRole("button", { name: "Créer ton carnet" }).click();
+    await page.getByRole("heading", { name: "Regarde ta boîte" }).waitFor();
+    await page.goto(await linkTo(email), { waitUntil: "networkidle" });
+    await page.waitForURL(`${origin}/fr/carnet`);
+    // A favorite kept signed in goes to the account: read back from the API after a reload.
+    await page.goto(`${origin}/fr/recettes/laab-moo`, { waitUntil: "networkidle" });
+    await settled(page);
+    await page.getByRole("button", { name: "Garder en favori" }).first().click();
+    await expect.poll(async () => (await copy(page)).journal.favorites).toEqual(["laab-moo"]);
+    await page.evaluate(() => localStorage.removeItem("atlas-gourmand:account"));
+    await page.goto(`${origin}/fr/connexion`, { waitUntil: "networkidle" });
+    await settled(page);
+    await signIn(page, email);
+    await page.waitForURL(`${origin}/fr/carnet`);
+    await expect.poll(async () => (await copy(page))?.journal.favorites).toEqual(["laab-moo"]);
+    // The session runs out (its cookie gone): the next page sends the reader to sign in…
+    await page.context().clearCookies();
+    await page.goto(`${origin}/fr/recettes/laab-moo`, { waitUntil: "networkidle" });
+    await page.waitForURL(/\/fr\/connexion\?expired=1&return=/);
+    await expect.poll(() => page.getByText("Ta session a pris fin.").count()).toBe(1);
+    expect(await copy(page)).toBeNull();
+    // …and back where they were.
+    await signIn(page, email);
+    await page.waitForURL(`${origin}/fr/recettes/laab-moo`);
+    // The browser says the 401 that told the session ran out: the one problem expected.
+    expect(problems.filter((p) => !p.includes("status of 401"))).toEqual([]);
+    expect(problems.filter((p) => p.includes("status of 401"))).toHaveLength(1);
+    await page.context().close();
+  });
+});
+
 describe("the requests", () => {
-  it("never leave the site: no Google Fonts, nothing else", () => {
+  it("never leave the site but for the local API: no Google Fonts, nothing else", () => {
     expect(away).toEqual([]);
+  });
+
+  it("call the API only where a reader signs up, in or out: a page signed out asks nothing of it", () => {
+    const accountPages = [
+      "/fr/inscription",
+      "/fr/connexion",
+      "/fr/connexion/confirmation",
+      "/fr/carnet",
+    ];
+    for (const path of api)
+      expect(
+        path.startsWith("/fr/") &&
+          (accountPages.includes(path) || path.startsWith("/fr/recettes/")),
+      ).toBe(true);
   });
 
   it("ask for the maps' shared files only where a map draws from them: the map, a sheet framed on the world, the search", () => {
