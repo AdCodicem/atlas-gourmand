@@ -667,8 +667,25 @@ describe("the home's and a recipe's links (M05)", () => {
     await expect.poll(() => focused(page)).toBe("h1:Nord");
     await page.goBack();
     await page.waitForURL(`${origin}/fr/recettes/flamiche-au-maroilles`);
-    await page.locator('main a[href="/fr/carte"]').click();
+    // The waypoint opens the map on the department: its list holds the flamiche alone, and the
+    // map's canonical stays the bare address.
+    await page.locator('main a[href="/fr/carte?view=s%3AFR-59"]').click();
+    await page.waitForURL(`${origin}/fr/carte?view=s%3AFR-59`);
+    const rows = page.locator("main ul a[href^='/fr/recettes/']");
+    await expect.poll(() => rows.count()).toBe(1);
+    expect(await rows.first().getAttribute("href")).toBe("/fr/recettes/flamiche-au-maroilles");
+    expect(await page.locator('link[rel="canonical"]').getAttribute("href")).toMatch(
+      /\/fr\/carte$/,
+    );
+    // Opened at that address, after a reload, the same.
+    await page.reload({ waitUntil: "networkidle" });
+    await expect.poll(() => rows.count()).toBe(1);
+    // Back to the world in place: the address bare again, no entry in the history.
+    const entries = await page.evaluate(() => window.history.length);
+    await page.getByRole("button", { name: "Revenir au monde" }).click();
     await page.waitForURL(`${origin}/fr/carte`);
+    await expect.poll(() => rows.count()).toBeGreaterThan(1);
+    expect(await page.evaluate(() => window.history.length)).toBe(entries);
     expect(problems).toEqual([]);
     await page.context().close();
   });

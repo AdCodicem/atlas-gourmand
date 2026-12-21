@@ -855,7 +855,7 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
                   onLayout={(l) =>
                     update((j) => ({
                       ...j,
-                      layouts: { ...j.layouts, [l.id]: l },
+                      layouts: { ...j.layouts, [l.id]: storeArrangement(l) },
                       history: j.history.arranged
                         ? j.history
                         : { ...j.history, arranged: isoDate() },

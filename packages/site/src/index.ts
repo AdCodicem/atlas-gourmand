@@ -87,3 +87,11 @@ export {
 
 // ---- Addresses ---------------------------------------------------------------------------------
 export * from "./paths";
+export {
+  MAP_VIEW_PARAM,
+  mapViewKey,
+  mapViewQuery,
+  readMapView,
+  recipeMapView,
+  type RecipePlace,
+} from "./mapView";
