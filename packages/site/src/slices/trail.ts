@@ -12,8 +12,8 @@ export interface TrailStep {
 }
 
 /**
- * A recipe page's trail: home, the steps the app puts between (the mockup's country, until a
- * country has its page), the dish. The breadcrumb shows it, the structured data say it.
+ * A recipe page's trail: home, the steps the app puts between (`recipeBetween`: Explorer and the
+ * places that have a page), the dish. The breadcrumb shows it, the structured data say it.
  */
 export function recipeTrail(data: RecipeData, between: readonly TrailStep[] = []): TrailStep[] {
   return [
@@ -54,5 +54,21 @@ export function placeTrail(data: PlaceData): TrailStep[] {
         ? { label: step.name }
         : { label: step.name, route: { screen: "place", id: step.id } },
     ),
+  ];
+}
+
+/**
+ * The steps of a recipe's trail between home and the dish, as a place page's own trail runs: the
+ * explore page, then its country, its region and its department where each has a page of its own
+ * (`hasPage`: the site's, those holding a published recipe) — « Accueil › Explorer › France ›
+ * Hauts-de-France › Nord › Flamiche au maroilles », « Accueil › Explorer › Laab ngua ». No step
+ * names a place without a page: its name would lead elsewhere.
+ */
+export function recipeBetween(data: RecipeData, hasPage: (place: string) => boolean): TrailStep[] {
+  return [
+    { label: data.explore, route: { screen: "explore" } },
+    ...data.places
+      .filter((place) => hasPage(place.id))
+      .map((place): TrailStep => ({ label: place.name, route: { screen: "place", id: place.id } })),
   ];
 }

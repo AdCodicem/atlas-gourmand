@@ -13,6 +13,7 @@ import {
   placeData,
   placeIds,
   placeStructuredData,
+  recipeBetween,
   recipeData,
   recipeStructuredData,
   scriptsOf,
@@ -30,6 +31,7 @@ import {
   type SearchData,
   type SheetData,
   type SiteAddresses,
+  type TrailStep,
 } from "@atlas-gourmand/site/content";
 import {
   hrefOf,
@@ -129,6 +131,8 @@ export interface RecipePageData {
   data: RecipeData;
   /** Its `Recipe` — the journal's recipe as written — and its trail's `BreadcrumbList` */
   jsonLd: JsonLd[];
+  /** Its trail's steps between home and the dish: Explorer, then its places that have a page */
+  between: TrailStep[];
   /** The other scripts it writes — a native name, a stamp —, whose faces it links (#62) */
   scripts: Script[];
   /** The outlines its waypoint draws: the countries its vignette frames, not the world's */
@@ -146,17 +150,20 @@ const publishedAt = (lang: Lang, slug: string | undefined) =>
 
 /**
  * The published recipe at this slug, read in a language — `undefined` for a slug the site doesn't
- * serve. Its trail is home, then the dish: the country comes with its page (M05).
+ * serve. Its trail runs through Explorer and its places that have a page (`recipeBetween`), as a
+ * place page's own trail runs, its `BreadcrumbList` following.
  */
 export function recipePage(lang: Lang, slug: string | undefined): RecipePageData | undefined {
   const slugs = publishedSlugs();
   const id = publishedAt(lang, slug);
   if (!id) return undefined;
   const data = recipeData(id, lang, { published: isPublished });
-  const jsonLd = recipeStructuredData(data, {
-    absolute: (path) => `${SITE_URL}${path}`,
-    hrefOf: (route, l) => hrefOf(route, l, slugs),
-  });
+  const between = recipeBetween(data, (place) => slugs.place?.some((p) => p.id === place) ?? false);
+  const jsonLd = recipeStructuredData(
+    data,
+    { absolute: (path) => `${SITE_URL}${path}`, hrefOf: (route, l) => hrefOf(route, l, slugs) },
+    between,
+  );
   // As the recipe screen frames its waypoint: the region around the place, at its usual aspect.
   const framing = {
     countryCode: data.card.countryCode,
@@ -166,7 +173,7 @@ export function recipePage(lang: Lang, slug: string | undefined): RecipePageData
   };
   const outlines = waypointOutlines(framing);
   const borders = waypointBorders(framing);
-  return { id, data, jsonLd, scripts: scriptsOf(data), outlines, borders };
+  return { id, data, jsonLd, between, scripts: scriptsOf(data), outlines, borders };
 }
 
 /** A recipe's cooking mode, as its loader hands it: the recipe, and what the mode reads of it. */

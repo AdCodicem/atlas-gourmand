@@ -266,6 +266,13 @@ describe.each(SERVED)("$path", ({ route, lang, path }) => {
     );
   });
 
+  it("has the header's magnifier, the way into the search — but the cooking mode, which has no frame", () => {
+    const magnifier = doc.querySelectorAll(
+      `header button[aria-label="${siteCatalogs[lang].search.open}"]`,
+    );
+    expect(magnifier).toHaveLength(route.screen === "cook" ? 0 : 1);
+  });
+
   it("links nowhere with a trailing slash but the root", () => {
     const hrefs = [...doc.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")!);
     expect(hrefs.filter((h) => h.startsWith("/") && h !== "/" && h.endsWith("/"))).toEqual([]);
@@ -337,6 +344,31 @@ describe.each(LANGS)("the home in %s", (lang) => {
       .filter((href) => recipes.has(href));
     expect([...new Set(linked)]).toEqual(LATEST.map(recipe));
   });
+
+  it("searches from its hero with a GET form to the search page, the words its `q`", () => {
+    const forms = [...doc.querySelectorAll("main form")];
+    expect(forms).toHaveLength(1);
+    const [form] = forms;
+    expect(form.getAttribute("action")).toBe(hrefOf({ screen: "search" }, lang));
+    expect(form.getAttribute("method")).toBe("get");
+    expect([...form.querySelectorAll("input[name]")].map((i) => i.getAttribute("name"))).toEqual([
+      "q",
+    ]);
+    expect(form.querySelector('button[type="submit"]')?.textContent).toBe(words.explore);
+  });
+
+  it("opens the map from its own, drawn from the shared outlines once hydrated", () => {
+    const path = hrefOf({ screen: "home" }, lang);
+    const map = [...doc.querySelectorAll("main a[href]")].filter(
+      (a) => a.getAttribute("href") === hrefOf({ screen: "map" }, lang),
+    );
+    expect(map).toHaveLength(1);
+    const [html, data] = [read(`${path.slice(1)}/index.html`), read(`${path.slice(1)}.data`)];
+    const outlined = Object.values(WORLD_COUNTRIES).filter(
+      (c) => html.includes(c.d) || data.includes(c.d),
+    );
+    expect(outlined).toEqual([]);
+  });
 });
 
 describe.each(PUBLISHED.flatMap((id) => LANGS.map((lang) => ({ id, lang }))))(
@@ -366,21 +398,44 @@ describe.each(PUBLISHED.flatMap((id) => LANGS.map((lang) => ({ id, lang }))))(
       expect((structured[0].recipeInstructions as unknown[]).length).toBeGreaterThan(0);
     });
 
-    it("tells it the trail shown: home, then the dish", () => {
+    it("tells it the trail shown: home, Explorer, its places that have a page, the dish", () => {
+      // As a place page's own trail runs: no step names a place without a page of its own.
+      const places = recipe.places.filter((p) => PLACES.includes(p.id));
+      const steps: Array<[string, string]> = [
+        [recipeCatalogs[lang].trail.home, `/${lang}`],
+        [recipe.explore, hrefOf({ screen: "explore" }, lang)],
+        ...places.map((p): [string, string] => [
+          p.name,
+          hrefOf({ screen: "place", id: p.id }, lang, SLUGS),
+        ]),
+      ];
       expect(structured[1]).toMatchObject({
         "@type": "BreadcrumbList",
         itemListElement: [
-          { position: 1, name: recipeCatalogs[lang].trail.home, item: `${SITE_URL}/${lang}` },
-          { position: 2, name: recipe.card.title, item: url },
+          ...steps.map(([name, href], i) => ({
+            position: i + 1,
+            name,
+            item: `${SITE_URL}${href}`,
+          })),
+          { position: steps.length + 1, name: recipe.card.title, item: url },
         ],
       });
       // The breadcrumb, the page's first navigation.
       const crumbs = [...(doc.querySelector("main nav ol")?.children ?? [])];
       expect(crumbs.map((c) => c.textContent)).toEqual([
-        recipeCatalogs[lang].trail.home,
+        ...steps.map(([name]) => name),
         recipe.card.title,
       ]);
-      expect(crumbs[0].querySelector("a")?.getAttribute("href")).toBe(`/${lang}`);
+      expect(crumbs.slice(0, -1).map((c) => c.querySelector("a")?.getAttribute("href"))).toEqual(
+        steps.map(([, href]) => href),
+      );
+    });
+
+    it("leads from its waypoint to the map", () => {
+      const waypoint = [...doc.querySelectorAll("main a[href]")].filter(
+        (a) => a.getAttribute("href") === hrefOf({ screen: "map" }, lang),
+      );
+      expect(waypoint).toHaveLength(1);
     });
 
     it("shows its pictures from /assets/, the dish's sketch first of all", () => {
@@ -963,6 +1018,10 @@ describe("the content", () => {
 
 describe("the 404 page", () => {
   const doc = htmlAt(NOT_FOUND_PATH);
+
+  it("has no magnifier: it runs no script", () => {
+    expect(doc.querySelectorAll("header button")).toHaveLength(0);
+  });
 
   it("speaks both languages, each with its home's link, and is not indexed", () => {
     expect(doc.title).toBe(

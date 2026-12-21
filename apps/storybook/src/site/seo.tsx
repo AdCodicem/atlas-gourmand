@@ -9,11 +9,12 @@ import {
 } from "@atlas-gourmand/ui";
 import {
   contentOf,
+  recipeBetween as siteBetween,
   type RecipeData,
   type SiteAddresses,
   type TrailStep,
 } from "@atlas-gourmand/site/content";
-import { absolute, hrefOf, type Route } from "./routes";
+import { absolute, hrefOf, SLUGS, type Route } from "./routes";
 
 /*
  * What the mockup's pages tell a search engine. A recipe's and the home page's structured data are
@@ -30,11 +31,11 @@ import { absolute, hrefOf, type Route } from "./routes";
 export const ADDRESSES: SiteAddresses = { absolute, hrefOf };
 
 /**
- * What the mockup's recipe trail puts between home and the dish: its country, which leads to the
- * explorer until a country has its page.
+ * What the mockup's recipe trail puts between home and the dish, by the site's rule: Explorer, then
+ * the recipe's places that have a page — every detailed country's place, in the mockup.
  */
 export function recipeBetween(data: RecipeData): TrailStep[] {
-  return [{ label: data.card.country, route: { screen: "explore" } }];
+  return siteBetween(data, (id) => SLUGS.place?.some((p) => p.id === id) ?? false);
 }
 
 /**
