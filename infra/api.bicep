@@ -157,6 +157,23 @@ resource dataProtectionKey 'Microsoft.KeyVault/vaults/keys@2026-02-01' = {
   }
 }
 
+// Who read a secret or used the key, and who was refused (ASVS V16.2): the vault's audit events
+// in the platform's workspace.
+#disable-next-line use-recent-api-versions
+resource vaultAudit 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = {
+  scope: vault
+  name: 'to-log-analytics'
+  properties: {
+    workspaceId: logAnalyticsWorkspaceId
+    logs: [
+      {
+        categoryGroup: 'audit'
+        enabled: true
+      }
+    ]
+  }
+}
+
 // Consumption only (no workload profile); its logs go to Azure Monitor, then the platform's
 // workspace through the diagnostic setting below — no workspace key in the template.
 resource environment 'Microsoft.App/managedEnvironments@2025-01-01' = {
