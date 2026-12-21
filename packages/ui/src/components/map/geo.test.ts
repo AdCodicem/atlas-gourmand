@@ -7,8 +7,11 @@ import {
   countryLabel,
   lookupCountryCode,
   registerWorldMap,
+  type WorldCountry,
 } from "./geo";
-import { WORLD_COUNTRIES } from "./world-map.generated";
+import outlines from "./world-map.json";
+
+const WORLD_COUNTRIES = outlines as unknown as Record<string, WorldCountry>;
 
 /*
  * The registry is filled halfway through on purpose: the first tests run as an app that never

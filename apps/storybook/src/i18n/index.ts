@@ -17,23 +17,20 @@ import { useTranslation } from "react-i18next";
 import {
   cookCatalogs,
   encyclopediaCatalogs,
+  exploreCatalogs,
   homeCatalogs,
+  mapCatalogs,
   recipeCatalogs,
+  searchCatalogs,
   siteCatalogs,
 } from "@atlas-gourmand/site/catalogs";
 // The design system's words in every locale: the mockup bundles them all.
 import "@atlas-gourmand/ui/catalogs";
-import frMap from "./locales/fr/map.json";
-import frExplore from "./locales/fr/explore.json";
-import frSearch from "./locales/fr/search.json";
 import frConversions from "./locales/fr/conversions.json";
 import frProfile from "./locales/fr/profile.json";
 import frShopping from "./locales/fr/shopping.json";
 import frAccount from "./locales/fr/account.json";
 import frLabels from "./locales/fr/labels.json";
-import enMap from "./locales/en/map.json";
-import enExplore from "./locales/en/explore.json";
-import enSearch from "./locales/en/search.json";
 import enConversions from "./locales/en/conversions.json";
 import enProfile from "./locales/en/profile.json";
 import enShopping from "./locales/en/shopping.json";
@@ -43,7 +40,8 @@ import enLabels from "./locales/en/labels.json";
 /*
  * The site's words: one namespace per screen (`recipe`, `search`…) and `site` for what every page
  * shares (the header, the footer, the titles). `site` and the namespaces of the screens
- * `@atlas-gourmand/site` draws (`home`, `recipe`, `cook`, `encyclopedia`) are its catalogs; the others are the
+ * `@atlas-gourmand/site` draws (`home`, `recipe`, `cook`, `encyclopedia`, `map`, `explore`,
+ * `search`) are its catalogs; the others are the
  * mockup's own. French is the reference — its files type every key — and `en` must say all of it
  * (`catalogs.test.ts`); the pseudo-locale is French, mirrored.
  * The design system's own words come in as the `ui` namespace.
@@ -54,10 +52,10 @@ const fr = {
   home: homeCatalogs.fr,
   recipe: recipeCatalogs.fr,
   cook: cookCatalogs.fr,
-  map: frMap,
-  explore: frExplore,
+  map: mapCatalogs.fr,
+  explore: exploreCatalogs.fr,
   encyclopedia: encyclopediaCatalogs.fr,
-  search: frSearch,
+  search: searchCatalogs.fr,
   conversions: frConversions,
   profile: frProfile,
   shopping: frShopping,
@@ -72,10 +70,10 @@ const en: SiteCatalogs = {
   home: homeCatalogs.en,
   recipe: recipeCatalogs.en,
   cook: cookCatalogs.en,
-  map: enMap,
-  explore: enExplore,
+  map: mapCatalogs.en,
+  explore: exploreCatalogs.en,
   encyclopedia: encyclopediaCatalogs.en,
-  search: enSearch,
+  search: searchCatalogs.en,
   conversions: enConversions,
   profile: enProfile,
   shopping: enShopping,

@@ -210,9 +210,17 @@ export { RangeMap, type RangeMapProps, type RangeMapFrame } from "./components/m
 export { FacetMap, type FacetMapProps, type FacetMapPin } from "./components/map/FacetMap";
 export { type MapArea } from "./components/map/sheet";
 export {
+  MapDataProvider,
+  useSubdivisions,
+  useWorldMap,
+  type MapDataFiles,
+  type MapDataProviderProps,
+} from "./components/map/mapData";
+export {
   allSubdivisions,
   registerSubdivisions,
   subdivisionsOf,
+  subscribeSubdivisions,
   type CountrySubdivisions,
   type Subdivision,
 } from "./components/map/subdivisions";
@@ -225,6 +233,7 @@ export {
   lookupCountry,
   lookupCountryCode,
   registerWorldMap,
+  subscribeWorldMap,
   worldMap,
   type ContinentId,
   type WorldCountry,
@@ -279,6 +288,7 @@ export {
 export { SortMenu, type SortMenuProps, type SortOption } from "./components/explore/SortMenu";
 export {
   SearchSuggestions,
+  SUGGESTION_LINES,
   summarizeSuggestions,
   type SearchSuggestionsProps,
   type Suggestion,
@@ -402,6 +412,6 @@ export {
   type UiKey,
   type UiT,
 } from "./i18n/i18n";
-export { grammarOf, type Grammar } from "./i18n/grammar";
+export { grammarOf, type ArticleForm, type Gender, type Grammar } from "./i18n/grammar";
 export { isPseudo, PSEUDO, pseudoDeep, pseudoLocalize, pseudoWords } from "./i18n/pseudo";
 export { NativeNameText, shownNativeName, type NativeName } from "./components/core/nativeName";

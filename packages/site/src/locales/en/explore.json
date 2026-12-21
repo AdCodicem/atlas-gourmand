@@ -10,10 +10,6 @@
   "passport": {
     "title": "The stamps"
   },
-  "next": {
-    "note": "next recommended stop: Peru — ceviche won’t wait!",
-    "find": "Find a Peruvian recipe"
-  },
   "detailed": {
     "title": "Region by region",
     "country": "{{country}}, region by region"

@@ -115,3 +115,10 @@ empty tag takes the latest GitHub Release.
 
 `.editorconfig`, Prettier, ESLint and the .NET analyzers define the style; the
 format commands apply most of it.
+
+## License
+
+A contribution to the code is published under the [MIT License](LICENSE). A
+contribution to the content (recipes, sheets, journal texts, research records,
+images) follows [CONTENT-RIGHTS](CONTENT-RIGHTS.md): all rights reserved, and
+published as part of Atlas Gourmand.

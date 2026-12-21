@@ -675,13 +675,23 @@ describe.each(LANGS.flatMap((lang) => SHEETS.map((view) => ({ ...view, lang })))
       expect(priority.map((img) => img.getAttribute("alt"))).toEqual(own?.src ? [own.alt] : []);
     });
 
-    it("draws its geography from the outlines it carries alone", async () => {
+    it("draws its geography from the outlines it carries alone — none when framed on the world", async () => {
       if (sheet.tab === "gestures") return;
-      const outlines = (await dataAt(path))[routeId(`sheet-${tab}`, lang)]?.data
-        ?.outlines as object;
-      const expected = rangeMapOutlines(sheet.sheet);
-      expect(outlines).toEqual(expected);
-      expect(Object.keys(outlines).length).toBeGreaterThan(0);
+      const outlines = (await dataAt(path))[routeId(`sheet-${tab}`, lang)]?.data?.outlines as
+        object | undefined;
+      // Framed on the world (the culantro), the map draws the shared outlines once hydrated
+      // (ADR 0017): the page carries none, in its HTML or its data (#126) — its paper, its areas
+      // and its legend are drawn all the same.
+      const world = sheet.sheet.frame === "world";
+      const expected = world ? {} : rangeMapOutlines(sheet.sheet);
+      if (world) {
+        expect(outlines).toBeUndefined();
+        const legend = doc.querySelector("main")?.textContent ?? "";
+        for (const area of sheet.sheet.areas) expect(legend).toContain(area.label);
+      } else {
+        expect(outlines).toEqual(expected);
+        expect(Object.keys(expected).length).toBeGreaterThan(0);
+      }
       const [html, data] = [read(`${path.slice(1)}/index.html`), read(`${path.slice(1)}.data`)];
       const others = Object.entries(WORLD_COUNTRIES).filter(([cc]) => !(cc in expected));
       expect(others.filter(([, c]) => html.includes(c.d) || data.includes(c.d))).toEqual([]);
@@ -1055,6 +1065,29 @@ describe("the browser's bundle", () => {
     // No outline is a part of another, and the shortest is 45 characters: none is there by chance.
     const leaked = Object.entries(WORLD_COUNTRIES).filter(([, c]) => scripts.includes(c.d));
     expect(leaked.map(([cc]) => cc)).toEqual([]);
+    // Nor a boundary between two subdivisions — the long ones, which can't be there by chance.
+    const lines = Object.values(SUBDIVISIONS)
+      .flatMap((c) => c.l.flat())
+      .filter((d) => d.length >= 40);
+    expect(lines.length).toBeGreaterThan(100);
+    expect(lines.filter((d) => scripts.includes(d))).toEqual([]);
+  });
+
+  it("serves the maps' shared data as files under /assets/, by hash, which the script names", () => {
+    const assets = readdirSync(join(BUILD, "assets"));
+    const scripts = bundle();
+    for (const [name, data] of [
+      ["world-map", WORLD_COUNTRIES],
+      ["subdivisions", SUBDIVISIONS],
+    ] as const) {
+      const files = assets.filter(
+        (f) => f.startsWith(`${name}-`) && /^[\w-]{8}\.json$/.test(f.slice(name.length + 1)),
+      );
+      expect(files, name).toHaveLength(1);
+      // The very data the entries register, which a map fetches by the address the root hands it.
+      expect(JSON.parse(read(`assets/${files[0]}`))).toEqual(data);
+      expect(scripts).toContain(`/assets/${files[0]}`);
+    }
   });
 
   it("carries no content: a page brings its slice in its HTML", () => {

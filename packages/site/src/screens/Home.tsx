@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { RecipeCard, Section, Stamp } from "@atlas-gourmand/ui";
+import { AtlasMap, ButtonLink, RecipeCard, Section, Stamp } from "@atlas-gourmand/ui";
 import { IconClock } from "@tabler/icons-react";
 import { Icon } from "../icons";
 import { useHrefOf } from "../frame/Header";
@@ -25,8 +25,12 @@ export interface HomeProps {
   favoriteOf?: (id: string) => { favorite?: boolean; onFavorite?: () => void };
   /** The search under the hero's lead: a field and its button, laid out on one line when they fit */
   search?: ReactNode;
-  /** A section after « Dernières escales » (the mockup's map) */
-  map?: ReactNode;
+  /**
+   * The map's page: given, the published recipes' places (`data.places`) are pinned on a read-only
+   * map of the world after « Dernières escales », its foot counting them, « Ouvrir la carte » a
+   * link there — absent, no map
+   */
+  mapHref?: string;
   /** A section after it (the mockup's journal) */
   journal?: ReactNode;
   /** What the app writes into the page for a crawler, first in its `main` (the mockup's structured data) */
@@ -38,7 +42,7 @@ export function Home({
   isCooked,
   favoriteOf,
   search,
-  map,
+  mapHref,
   journal,
   structuredData,
 }: HomeProps) {
@@ -120,7 +124,33 @@ export function Home({
         </Section>
       </section>
 
-      {map}
+      {mapHref && data.places.length > 0 && (
+        <section className={shared.section}>
+          <div className={shared.sectionHead}>
+            <h2 className={shared.h2}>{t("map.title")}</h2>
+            <span className={shared.hand}>{t("map.note")}</span>
+          </div>
+          <div className={s.homeMap}>
+            {/* Read-only on the whole world: the map's own page is where it unfolds. */}
+            <AtlasMap
+              places={data.places}
+              view={{ level: "world" }}
+              readOnly
+              maxPins={9}
+              seed="home"
+              label={t("map.label")}
+            />
+            <div className={s.homeMapFoot}>
+              <span className={shared.handLg}>
+                {t("map.foot", { count: data.figures.recipes })}
+              </span>
+              <ButtonLink variant="secondary" size="sm" href={mapHref}>
+                {t("map.open")}
+              </ButtonLink>
+            </div>
+          </div>
+        </section>
+      )}
       {journal}
     </main>
   );

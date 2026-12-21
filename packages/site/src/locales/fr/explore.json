@@ -10,10 +10,6 @@
   "passport": {
     "title": "Les tampons"
   },
-  "next": {
-    "note": "prochaine escale conseillée : le Pérou — le ceviche n'attend pas !",
-    "find": "Trouver une recette péruvienne"
-  },
   "detailed": {
     "title": "Région par région",
     "country": "{{country}}, région par région"

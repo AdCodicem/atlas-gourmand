@@ -1,0 +1,96 @@
+import { describe, expect, it } from "vitest";
+import { LANGS } from "@atlas-gourmand/ui";
+import { contentOf } from "../content/contentOf";
+import { homeData } from "./home";
+import { exploreData, mapData, placeData, placeIds } from "./places";
+import { placeTrail } from "./trail";
+
+const carried = <T>(slice: T): T => JSON.parse(JSON.stringify(slice)) as T;
+
+/** What the site publishes since M05 opened: six laabs, two pães de queijo, the flamiche. */
+const PUBLISHED = new Set([
+  "laab-ngua",
+  "laab-moo",
+  "laab-kai",
+  "laab-ped",
+  "laab-pa",
+  "laab-tao-hu",
+  "pao-de-queijo",
+  "pao-de-queijo-recheado",
+  "flamiche-au-maroilles",
+]);
+const published = (id: string) => PUBLISHED.has(id);
+
+describe("the map's, explore's and the places' slices", () => {
+  for (const lang of LANGS)
+    it(`are plain data in ${lang}`, () => {
+      for (const slice of [
+        mapData(lang),
+        mapData(lang, { published }),
+        exploreData(lang, { published }),
+        placeData("FR-59", lang, { published }),
+        placeData("FR", lang),
+        homeData(lang, { published }),
+      ])
+        expect(carried(slice)).toEqual(slice);
+    });
+
+  it("pins the published recipes alone, on the map and the home's", () => {
+    expect(
+      mapData("fr", { published })
+        .places.map((p) => p.id)
+        .sort(),
+    ).toEqual([...PUBLISHED].sort());
+    expect(homeData("fr", { published }).places).toEqual(mapData("fr", { published }).places);
+    const flamiche = mapData("fr", { published }).places.find(
+      (p) => p.id === "flamiche-au-maroilles",
+    );
+    expect(flamiche?.subdivisions?.map((s) => s.id)).toEqual(["FR-HDF", "FR-59"]);
+  });
+
+  it("holds the countries of the published recipes in the passport", () => {
+    const passport = exploreData("fr", { published });
+    expect(passport.badges.map((b) => b.countryCode).sort()).toEqual(["BR", "FR", "LA"]);
+    const laos = passport.badges.find((b) => b.countryCode === "LA")!;
+    expect(laos.recipes.sort()).toEqual(
+      [...PUBLISHED].filter((id) => id.startsWith("laab")).sort(),
+    );
+    expect(laos.stamp?.country).toBeTruthy();
+    expect(passport.detailed).toEqual([{ id: "FR", name: "France" }]);
+    expect(passport.zones.map((z) => z.id)).toEqual(
+      expect.arrayContaining(["southeast-asia", "south-america", "europe"]),
+    );
+  });
+
+  it("wears its newest recipe that isn't a declination on a badge", () => {
+    const content = contentOf("fr");
+    const passport = exploreData("fr", { published, newest: ["laab-pa", "laab-ngua"] });
+    const pa = content.recipes.find((r) => r.id === "laab-pa")!;
+    const laos = passport.badges.find((b) => b.countryCode === "LA")!;
+    if (!pa.mother) expect(laos.ink).toBe(pa.ink);
+  });
+
+  it("gives a page to the places holding a published recipe", () => {
+    expect(placeIds({ published })).toEqual(["FR", "FR-HDF", "FR-59"]);
+    expect(placeIds({ published: () => false })).toEqual([]);
+  });
+
+  it("names a place's trail, its rung below and its recipes", () => {
+    const nord = placeData("FR-59", "fr", { published })!;
+    expect(nord.path.map((p) => p.name)).toEqual(["France", "Hauts-de-France", "Nord"]);
+    expect(placeTrail(nord).map((s) => s.label)).toEqual([
+      "Accueil",
+      "Explorer",
+      "France",
+      "Hauts-de-France",
+      "Nord",
+    ]);
+    expect(nord.recipes.map((r) => r.id)).toEqual(["flamiche-au-maroilles"]);
+    expect(placeData("FR", "fr", { published })!.below).toEqual({
+      rung: "regions",
+      places: [{ id: "FR-HDF", name: "Hauts-de-France", count: 1 }],
+    });
+    expect(placeData("FR-HDF", "en", { published })!.below?.rung).toBe("departments");
+    expect(placeData("XX", "fr")).toBeUndefined();
+  });
+});

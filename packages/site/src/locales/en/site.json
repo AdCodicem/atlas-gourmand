@@ -14,7 +14,16 @@
     "advancedSearch": "Advanced search"
   },
   "search": {
-    "open": "Search"
+    "open": "Search",
+    "label": "Search for a recipe",
+    "placeholder": "A dish, a country, an ingredient…",
+    "close": "Close the search",
+    "suggest": {
+      "ingredient": "Ingredient",
+      "recipe": "Recipe",
+      "without": "without",
+      "withoutLabel": "without {{label}}"
+    }
   },
   "display": {
     "label": "Accessible display",

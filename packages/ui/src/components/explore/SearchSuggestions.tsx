@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { uiT, useUiTranslation, type Locale } from "../../i18n/i18n";
+import { Link } from "../core/link";
 import { around } from "./around";
 import { NativeNameText, type NativeName } from "../core/nativeName";
 import styles from "./SearchSuggestions.module.css";
@@ -21,13 +22,19 @@ export interface Suggestion {
   sub?: ReactNode;
   /** What picking it would show */
   count?: number;
-  onPick: () => void;
   /**
-   * A second way to pick it, as a small red pill — « sans » to rule an ingredient out.
-   * `ariaLabel` begins with `label` (« sans porc »), so a reader piloting by voice says what
-   * they see.
+   * Where picking it leads — the search with that filter ticked, a recipe's page: the line is a
+   * link a crawler and a new tab follow. `onPick` runs first (a host that follows links in memory
+   * calls `preventDefault()`); without `href` the line is a button that only runs `onPick`.
    */
-  alt?: { label: string; ariaLabel: string; onPick: () => void };
+  href?: string;
+  onPick?: () => void;
+  /**
+   * A second way to pick it, as a small red pill — « sans » to rule an ingredient out, a link
+   * with `href` like the line. `ariaLabel` begins with `label` (« sans porc »), so a reader
+   * piloting by voice says what they see.
+   */
+  alt?: { label: string; ariaLabel: string; href?: string; onPick?: () => void };
 }
 
 /** Suggestions of one kind, under a small capitals title. */
@@ -51,15 +58,21 @@ export interface SearchSuggestionsProps {
   /** The words typed — the last line offers to search them as they are */
   query: string;
   /** Searches the words as they are (Enter does it too, on the field) */
-  onFree: () => void;
-  /** A last line to the full search, with its filters — default label « Recherche avancée » (`searchSuggestions.filters`) */
-  filters?: { label?: string; onOpen: () => void };
+  onFree?: () => void;
+  /** Where searching the words as they are leads — the line is then a link, `onFree` run first */
+  freeHref?: string;
+  /**
+   * A last line to the full search, with its filters — default label « Recherche avancée »
+   * (`searchSuggestions.filters`); a link with `href`, `onOpen` run first
+   */
+  filters?: { label?: string; href?: string; onOpen?: () => void };
   /** The list's accessible name — default « Suggestions » (`searchSuggestions.label`) */
   label?: string;
   /**
    * Gives the focus back to the field: ArrowUp from the first line, or Escape. Inside the list
-   * the arrows go from line to line (Home and End to either end); the host's field sends
-   * ArrowDown to the first line and announces `summarizeSuggestions()` in a live region.
+   * the arrows go from line to line (Home and End to either end) — links and buttons alike; the
+   * host's field sends ArrowDown to the first line (`SUGGESTION_LINES` finds it) and announces
+   * `summarizeSuggestions()` in a live region.
    */
   onBack?: () => void;
   id?: string;
@@ -71,6 +84,7 @@ export function SearchSuggestions({
   groups,
   query,
   onFree,
+  freeHref,
   filters,
   label,
   onBack,
@@ -93,8 +107,8 @@ export function SearchSuggestions({
       className={[styles.root, className].filter(Boolean).join(" ")}
       style={style}
       onKeyDown={(e) => {
-        const lines = [...e.currentTarget.querySelectorAll("button")];
-        const at = lines.indexOf(document.activeElement as HTMLButtonElement);
+        const lines = [...e.currentTarget.querySelectorAll<HTMLElement>(SUGGESTION_LINES)];
+        const at = lines.indexOf(document.activeElement as HTMLElement);
         const go = (i: number) => lines[i]?.focus();
         if (e.key === "ArrowDown") go(Math.min(at + 1, lines.length - 1));
         else if (e.key === "ArrowUp") {
@@ -115,7 +129,7 @@ export function SearchSuggestions({
           </div>
           {g.items.map((it) => (
             <div key={it.id} className={styles.line}>
-              <button type="button" className={styles.pick} onClick={it.onPick}>
+              <Line className={styles.pick} href={it.href} onClick={it.onPick}>
                 {it.withPrefix && withBefore && <span className={styles.with}>{withBefore}</span>}
                 <span lang={it.lang} className={it.title ? styles.recipe : undefined}>
                   {it.label}
@@ -128,23 +142,23 @@ export function SearchSuggestions({
                 {it.withPrefix && withAfter && <span className={styles.with}>{withAfter}</span>}
                 {it.sub && <span className={styles.sub}>{it.sub}</span>}
                 {it.count !== undefined && <span className={styles.count}>{it.count}</span>}
-              </button>
+              </Line>
               {it.alt && (
-                <button
-                  type="button"
+                <Line
                   className={styles.alt}
+                  href={it.alt.href}
                   aria-label={it.alt.ariaLabel}
                   onClick={it.alt.onPick}
                 >
                   {it.alt.label}
-                </button>
+                </Line>
               )}
             </div>
           ))}
         </div>
       ))}
       {free && (
-        <button type="button" className={styles.free} onClick={onFree}>
+        <Line className={styles.free} href={freeHref} onClick={onFree}>
           {/* Tabler's search */}
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" />
@@ -154,10 +168,10 @@ export function SearchSuggestions({
           <span className={styles.key} aria-hidden="true">
             {t("searchSuggestions.enter")}
           </span>
-        </button>
+        </Line>
       )}
       {filters && (
-        <button type="button" className={styles.free} onClick={filters.onOpen}>
+        <Line className={styles.free} href={filters.href} onClick={filters.onOpen}>
           {/* Tabler's adjustments-horizontal */}
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
@@ -177,9 +191,37 @@ export function SearchSuggestions({
             <path d="M13 18l6 -6" />
             <path d="M13 6l6 6" />
           </svg>
-        </button>
+        </Line>
       )}
     </div>
+  );
+}
+
+/** What the arrows go through: every line of the list, links and buttons alike. */
+export const SUGGESTION_LINES = "a[href], button";
+
+/** A line: a link where it leads somewhere, a button where it only acts. */
+function Line({
+  href,
+  onClick,
+  className,
+  children,
+  "aria-label": ariaLabel,
+}: {
+  href?: string;
+  onClick?: () => void;
+  className: string;
+  children: ReactNode;
+  "aria-label"?: string;
+}) {
+  return href ? (
+    <Link className={className} href={href} onClick={onClick} aria-label={ariaLabel}>
+      {children}
+    </Link>
+  ) : (
+    <button type="button" className={className} onClick={onClick} aria-label={ariaLabel}>
+      {children}
+    </button>
   );
 }
 

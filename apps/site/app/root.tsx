@@ -2,6 +2,8 @@ import "@atlas-gourmand/tokens/index.css";
 import displayFace from "@fontsource-variable/lora/files/lora-latin-wght-normal.woff2?url";
 import bodyFace from "@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff2?url";
 import bodyFaceMedium from "@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-500-normal.woff2?url";
+import worldMapFile from "@atlas-gourmand/ui/world-map.json?url";
+import subdivisionsFile from "@atlas-gourmand/ui/subdivisions.json?url";
 import type { ReactNode } from "react";
 import { I18nextProvider } from "react-i18next";
 import {
@@ -16,7 +18,7 @@ import {
   useRouteLoaderData,
   type ShouldRevalidateFunction,
 } from "react-router";
-import { LinkProvider } from "@atlas-gourmand/ui";
+import { LinkProvider, MapDataProvider } from "@atlas-gourmand/ui";
 import { SlugsProvider } from "@atlas-gourmand/site";
 import { langOfPath } from "@atlas-gourmand/site/paths";
 import type { Route } from "./+types/root";
@@ -121,22 +123,37 @@ export default function App({ loaderData }: Route.ComponentProps) {
     <I18nextProvider i18n={i18nOf(loaderData.lang, words)}>
       <LinkProvider component={RouterLink}>
         <SlugsProvider slugs={loaderData.slugs}>
-          {scripts === false ? (
-            <BareFrame>
-              <Outlet />
-            </BareFrame>
-          ) : frame === false ? (
-            <Frameless>
-              <Outlet />
-            </Frameless>
-          ) : (
-            <Frame route={route ?? HOME} active={route?.screen}>
-              <Outlet />
-            </Frame>
-          )}
+          <MapData>
+            {scripts === false ? (
+              <BareFrame>
+                <Outlet />
+              </BareFrame>
+            ) : frame === false ? (
+              <Frameless>
+                <Outlet />
+              </Frameless>
+            ) : (
+              <Frame route={route ?? HOME} active={route?.screen}>
+                <Outlet />
+              </Frame>
+            )}
+          </MapData>
         </SlugsProvider>
       </LinkProvider>
     </I18nextProvider>
+  );
+}
+
+/**
+ * What several pages share, loaded once hydrated (ADR 0017): the world's outlines and France's
+ * subdivisions are files the build hashes under `/assets/` — their addresses alone reach the
+ * script —, which the first map drawing from a registry fetches, once per visit.
+ */
+function MapData({ children }: { children: ReactNode }) {
+  return (
+    <MapDataProvider worldMap={worldMapFile} subdivisions={subdivisionsFile}>
+      {children}
+    </MapDataProvider>
   );
 }
 
@@ -155,9 +172,11 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
     <I18nextProvider i18n={i18nOf(data.lang, data.words)}>
       <LinkProvider component={RouterLink}>
         <SlugsProvider slugs={data.slugs}>
-          <Frame route={HOME}>
-            <ErrorPage notFound={notFound} />
-          </Frame>
+          <MapData>
+            <Frame route={HOME}>
+              <ErrorPage notFound={notFound} />
+            </Frame>
+          </MapData>
         </SlugsProvider>
       </LinkProvider>
     </I18nextProvider>

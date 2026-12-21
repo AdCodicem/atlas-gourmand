@@ -1,9 +1,16 @@
-import { countryLabel, type Lang, type Locale, type StampPrint } from "@atlas-gourmand/ui";
+import {
+  countryLabel,
+  type Lang,
+  type Locale,
+  type MapPlace,
+  type StampPrint,
+} from "@atlas-gourmand/ui";
 import { siteCatalogs } from "../catalogs";
 import { contentOf } from "../content/contentOf";
 import { sketchProps, type DishSketch } from "../content/dishSketches";
 import { countryZone, ZONE_CONTINENT } from "../content/data";
 import { stampPrint } from "../content/origins";
+import { mapPlaces } from "./places";
 import { sliceCard, type SliceCard, type SliceOptions } from "./recipe";
 import { catalogIn } from "./words";
 
@@ -45,6 +52,8 @@ export interface HomeData {
   latest: HomeCard[];
   /** What the site is, in the page's language — its structured data's description */
   description: string;
+  /** The published recipes' places, which the home's map pins on the world */
+  places: MapPlace[];
 }
 
 /** The places the hero's stamps print. */
@@ -98,5 +107,6 @@ export function homeData(locale: Locale, options: HomeOptions = {}): HomeData {
       .slice(0, options.latest ?? 3)
       .map((r) => ({ ...sliceCard(r), ...sketchProps(r.id, content.locale) })),
     description: catalogIn(siteCatalogs, content.locale).titles.home,
+    places: mapPlaces(locale, options),
   };
 }

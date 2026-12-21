@@ -1,5 +1,5 @@
 // Traces a place sign — a world zone's or a country's outline on the 24 grid — from the world
-// map's own borders (src/components/map/world-map.generated.ts, Natural Earth 1:50m), and can
+// map's own borders (src/components/map/world-map.json, Natural Earth 1:50m), and can
 // write it into src/components/explore/outlines.ts.
 //
 // Usage:
@@ -39,7 +39,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const MAP = join(root, "src/components/map/world-map.generated.ts");
+const MAP = join(root, "src/components/map/world-map.json");
 const OUTLINES = join(root, "src/components/explore/outlines.ts");
 
 /* ── Arguments ─────────────────────────────────────────────────────────── */
@@ -65,16 +65,12 @@ const writeKey = opt("write");
 
 /* ── The countries' rings, back in world space ─────────────────────────── */
 
-const map = readFileSync(MAP, "utf8");
+const map = JSON.parse(readFileSync(MAP, "utf8"));
 
 /** A country's rings: its path's relative moves, through translate(x y) scale(k). */
 function countryRings(cc) {
-  const m = map.match(
-    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- cc is an ISO code from this script's own arguments, run by hand.
-    new RegExp(`"${cc}": \\{[^\\n]*?x: ([\\d.]+), y: ([\\d.]+), k: ([\\d.]+),[^\\n]*?d: "([^"]+)"`),
-  );
-  if (!m) throw new Error(`No country « ${cc} » in the world map`);
-  const [x, y, k, d] = [Number(m[1]), Number(m[2]), Number(m[3]), m[4]];
+  if (!map[cc]) throw new Error(`No country « ${cc} » in the world map`);
+  const { x, y, k, d } = map[cc];
   const rings = [];
   let cur = [0, 0];
   let start = [0, 0];

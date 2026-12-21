@@ -125,3 +125,7 @@ pnpm + TypeScript monorepo, internal to Atlas Gourmand: the packages are never p
 - The encyclopedia's plates (`packages/site/src/assets/drawings/`), from [Wikimedia Commons](https://commons.wikimedia.org/) unless stated otherwise:
   - `cinnamon-stick.jpg` — _Köhler's Medizinal-Pflanzen_, pl. 77, 1887 (Walther Müller): ["Köhler's Medizinal-Pflanzen (Plate 77)"](<https://commons.wikimedia.org/wiki/File:K%C3%B6hler%27s_Medizinal-Pflanzen_in_naturgetreuen_Abbildungen_mit_kurz_erl%C3%A4uterndem_Texte_(Plate_77)_(6972254926).jpg>) (public domain).
   - `fish-sauce.jpg` — the anchovy, Iconographia Zoologica sheet, Special Collections of the University of Amsterdam (Cuvier, _Le Règne animal_, Poissons pl. 104): ["Engraulis encrasicholus"](https://commons.wikimedia.org/wiki/File:Engraulis_encrasicholus_-_1700-1880_-_Print_-_Iconographia_Zoologica_-_Special_Collections_University_of_Amsterdam_-_UBA01_IZ15100001.tif) (public domain).
+
+## License
+
+The source code is under the [MIT License](LICENSE). The content (recipes, encyclopedia sheets, journal texts, research records, the images made for Atlas Gourmand) and the name and logo are all rights reserved: see [CONTENT-RIGHTS](CONTENT-RIGHTS.md). Third-party material keeps its own terms, listed in the credits above.

@@ -8,6 +8,7 @@ import {
   cutGaugeSize,
   FilterChips,
   grammarOf,
+  langOf,
   Link,
   NativeNameText,
   Peek,
@@ -19,6 +20,7 @@ import {
   StoryCard,
   useBrowserLayoutEffect,
   type ImageSource,
+  type Locale,
   type NativeName,
   type WorldCountry,
 } from "@atlas-gourmand/ui";
@@ -41,7 +43,6 @@ import type {
 } from "../slices/encyclopedia";
 import { sheetTrail } from "../slices/trail";
 import { linkedWords, usePeekOf, type PeekOf, type PeekWarning } from "./peeks";
-import { useMedia } from "./useMedia";
 import shared from "./page.module.css";
 import s from "./encyclopedia.module.css";
 
@@ -306,7 +307,7 @@ function GesturesIndex({ data }: { data: GesturesIndexData }) {
             <span>{family.sheets.length}</span>
           </h2>
           {family.id === "cut" && <CutPlate cuts={family.sheets} href={sheetHref} />}
-          <TechniqueGrid items={family.sheets} href={sheetHref} data={data} />
+          <GestureTiles items={family.sheets} href={sheetHref} locale={data.locale} />
         </section>
       ))}
     </>
@@ -342,20 +343,22 @@ function CutPlate({ cuts, href }: { cuts: GestureTile[]; href: (sheet: GestureTi
 }
 
 /**
- * The tiles of a section. A cut whose gauge doesn't fit one column takes two at the same
- * height — measured, not assumed: the julienne nearly always, the bevel on a phone only.
+ * Gestures' tiles, as their tab draws them — a section's, or those the search's words bring up. A
+ * cut whose gauge doesn't fit one column takes two at the same height — measured, not assumed:
+ * the julienne nearly always, the bevel on a phone only.
  */
-function TechniqueGrid({
+export function GestureTiles({
   items,
   href,
-  data,
+  locale,
 }: {
   items: GestureTile[];
   href: (sheet: GestureTile) => string;
-  data: GesturesIndexData;
+  locale: Locale;
 }) {
   const { t } = useTranslation("encyclopedia");
-  const grammar = grammarOf(data.locale);
+  const grammar = grammarOf(locale);
+  const lang = langOf(locale);
   const ref = useRef<HTMLDivElement>(null);
   const [column, setColumn] = useState(0);
   useBrowserLayoutEffect(() => {
@@ -396,7 +399,7 @@ function TechniqueGrid({
                 <CutGauge {...sheet.gauge} dimensions={false} />
               ) : (
                 <span className={s.encyclopediaPh}>
-                  {t("sketch", { subject: sheet.name.toLocaleLowerCase(data.lang) })}
+                  {t("sketch", { subject: sheet.name.toLocaleLowerCase(lang) })}
                 </span>
               )}
             </span>
@@ -500,19 +503,23 @@ function Geography({
  */
 type UsedInSubject = { of: string } | { which: string };
 
-/** « Dans le carnet »: the recipes that call for it — stacked in a column, a carousel on a phone. */
+/**
+ * « Dans le carnet »: the recipes that call for it — stacked in a column, a carousel on a phone.
+ * Both are drawn and the stylesheet shows the one its width calls for (#130): a prerendered page
+ * has no viewport, so its HTML is right at every width and nothing moves once hydrated. A width
+ * query on the carousel couldn't choose: the column sits in a narrower box than the phone's strip.
+ */
 function UsedIn({
   data,
   subject,
-  onSeeAll,
+  seeAllHref,
 }: {
   data: SheetData;
   subject: UsedInSubject;
-  onSeeAll?: () => void;
+  seeAllHref?: string;
 }) {
   const { t } = useTranslation("encyclopedia");
   const href = useHref(data.lang);
-  const wide = useMedia("(min-width: 768px)");
   const { mentions, mentionCount } = data;
   if (mentions.length === 0) return null;
   // Whole sentences: the thing's words are content, slotted into the language's own sentence.
@@ -524,38 +531,43 @@ function UsedIn({
     "of" in subject
       ? t("usedIn.seeAllWith", { count: mentionCount, of: subject.of })
       : t("usedIn.seeAll", { count: mentionCount, which: subject.which });
+  const cards = mentions.map((m: SheetMention) => (
+    <RecipeMention
+      key={m.id}
+      title={m.title}
+      lang={m.lang}
+      native={m.native}
+      country={m.country}
+      note={m.role}
+      image={m.image}
+      imageAlt={m.imageAlt}
+      imageNote={m.imageNote}
+      href={href({ screen: "recipe", id: m.id })}
+    />
+  ));
   return (
     <section className={s.usedIn} aria-labelledby="used-in">
       <p className={s.usedInLabel} id="used-in">
         {t("usedIn.label")}
       </p>
-      <Carousel
-        label={list}
-        stacked={wide}
-        prevLabel={t("usedIn.previous")}
-        nextLabel={t("usedIn.next")}
-        position={(current, total) => t("usedIn.position", { current, total })}
-      >
-        {mentions.map((m: SheetMention) => (
-          <RecipeMention
-            key={m.id}
-            title={m.title}
-            lang={m.lang}
-            native={m.native}
-            country={m.country}
-            note={m.role}
-            image={m.image}
-            imageAlt={m.imageAlt}
-            imageNote={m.imageNote}
-            href={href({ screen: "recipe", id: m.id })}
-          />
-        ))}
-      </Carousel>
-      {onSeeAll && (
-        <button type="button" className={s.seeAll} onClick={onSeeAll}>
+      {[false, true].map((stacked) => (
+        <div key={String(stacked)} className={stacked ? s.usedInColumn : s.usedInStrip}>
+          <Carousel
+            label={list}
+            stacked={stacked}
+            prevLabel={t("usedIn.previous")}
+            nextLabel={t("usedIn.next")}
+            position={(current, total) => t("usedIn.position", { current, total })}
+          >
+            {cards}
+          </Carousel>
+        </div>
+      ))}
+      {seeAllHref && (
+        <Link className={s.seeAll} href={seeAllHref}>
           {seeAll}
           <Icon icon={IconArrowRight} size={17} />
-        </button>
+        </Link>
       )}
     </section>
   );
@@ -622,8 +634,11 @@ export interface EncyclopediaSheetProps {
   addToList?: ReactNode;
   /** The partners' offers, beside « Où le trouver » */
   addressBook?: ReactNode;
-  /** The search for every recipe that calls for it, after « Dans le carnet » */
-  onSeeAll?: () => void;
+  /**
+   * The search for the sheet's name (`data.seeAll`, `?q=`), after « Dans le carnet »: « Voir les
+   * N recettes », N what that search lists (`data.mentionCount`) — absent, no link
+   */
+  seeAllHref?: string;
   /** What the app writes into the page for a crawler, first in its `main` */
   structuredData?: ReactNode;
   /**
@@ -677,7 +692,7 @@ function IngredientBody({
   warning,
   addToList,
   addressBook,
-  onSeeAll,
+  seeAllHref,
   linked,
 }: SheetBodyProps<IngredientSheetData>) {
   const { t } = useTranslation("encyclopedia");
@@ -783,7 +798,7 @@ function IngredientBody({
       {(sheet.note || data.mentions.length > 0) && (
         <div className={s.sheetRow}>
           {sheet.note && <Note {...sheet.note} seed={sheet.ref} />}
-          <UsedIn data={data} subject={{ of: sheet.of }} onSeeAll={onSeeAll} />
+          <UsedIn data={data} subject={{ of: sheet.of }} seeAllHref={seeAllHref} />
         </div>
       )}
 
@@ -798,7 +813,7 @@ function UtensilBody({
   data,
   outlines,
   addressBook,
-  onSeeAll,
+  seeAllHref,
   linked,
 }: SheetBodyProps<UtensilSheetData>) {
   const { t } = useTranslation("encyclopedia");
@@ -877,7 +892,7 @@ function UtensilBody({
 
       <div className={s.sheetRow}>
         <Note title={t("utensil.fallback")} text={sheet.fallback} seed={sheet.id} />
-        <UsedIn data={data} subject={{ of: sheet.of }} onSeeAll={onSeeAll} />
+        <UsedIn data={data} subject={{ of: sheet.of }} seeAllHref={seeAllHref} />
       </div>
 
       <Buy where={sheet.buy.where} lang={data.lang} offers={addressBook} />
@@ -885,7 +900,7 @@ function UtensilBody({
   );
 }
 
-function TechniqueBody({ data, onSeeAll, peekOf, linked }: SheetBodyProps<TechniqueSheetData>) {
+function TechniqueBody({ data, seeAllHref, peekOf, linked }: SheetBodyProps<TechniqueSheetData>) {
   const { t } = useTranslation("encyclopedia");
   const { sheet } = data;
   return (
@@ -966,7 +981,7 @@ function TechniqueBody({ data, onSeeAll, peekOf, linked }: SheetBodyProps<Techni
       {(sheet.note || data.mentions.length > 0) && (
         <div className={s.sheetRow}>
           {sheet.note && <Note {...sheet.note} seed={sheet.id} />}
-          <UsedIn data={data} subject={{ which: sheet.which }} onSeeAll={onSeeAll} />
+          <UsedIn data={data} subject={{ which: sheet.which }} seeAllHref={seeAllHref} />
         </div>
       )}
     </>

@@ -24,8 +24,9 @@ import {
   type MapInk,
   type MapWear,
 } from "./sheet";
-import { subdivisionsOf, type CountrySubdivisions } from "./subdivisions";
-import { continentView, countryLabel, worldMap, type ContinentId, type WorldCountry } from "./geo";
+import { type CountrySubdivisions } from "./subdivisions";
+import { continentView, countryLabel, type ContinentId, type WorldCountry } from "./geo";
+import { useSubdivisions, useWorldMap } from "./mapData";
 import { boxOfPoints, padBox, project, WORLD_VIEW, type Box } from "./projection";
 import { useUiTranslation } from "../../i18n/i18n";
 
@@ -162,6 +163,12 @@ export interface AtlasMapProps {
   /** Built-in breadcrumb (default true) */
   crumbs?: boolean;
   /**
+   * A map to look at, not to drive: its pins are drawn as marks rather than buttons, its countries
+   * don't answer a click, and it carries no breadcrumb — the home page's map, on the world, beside
+   * a link to the map's own page. `view` still decides what it frames.
+   */
+  readOnly?: boolean;
+  /**
    * Paper wear: true/"light" (default), "heavy" (field map), false (brand
    * new). With light wear, a narrow sheet keeps the grain, the crumple and the
    * yellowing, but drops the folds.
@@ -199,6 +206,10 @@ interface Cluster {
   photo?: string | boolean;
 }
 
+/** What a pin is drawn as: a button to drive the map, a mark on a read-only one. */
+const PIN_BUTTON = "button";
+const PIN_MARK = "span";
+
 /** Dimensions of the photo vignette, in pixels — the clip holds a small one. */
 const PHOTO_W = 54;
 const PHOTO_H = 42;
@@ -218,7 +229,8 @@ export function AtlasMap({
   selected,
   maxPins = 16,
   labels = true,
-  crumbs = true,
+  crumbs: crumbsProp = true,
+  readOnly = false,
   wear = true,
   ratio: ratioProp = 1.7,
   seed,
@@ -229,6 +241,7 @@ export function AtlasMap({
 }: AtlasMapProps) {
   const { t, locale } = useUiTranslation();
   const label = labelProp ?? t("atlasMap.label");
+  const crumbs = crumbsProp && !readOnly;
   const paper = seed ?? labelProp ?? DEFAULT_PAPER;
   const [inner, setInner] = useState<AtlasView>(defaultView ?? { level: "world" });
   const current = view ?? inner;
@@ -259,21 +272,23 @@ export function AtlasMap({
   /* Each recipe is tied once and for all to its country in the dataset: that
      key is what gets used everywhere afterwards — country tint, filtering by
      continent, framing. */
+  const world = useWorldMap();
   const tagged = useMemo(
     () =>
       places.map((place) => {
         const cc = place.countryCode.toLowerCase();
-        return { place, cc, continent: worldMap()[cc]?.c };
+        return { place, cc, continent: world[cc]?.c };
       }),
-    [places],
+    [places, world],
   );
 
   /* The journal's spelling wins: if a recipe names this country, that name is
      the one displayed, not the dataset's. */
   const nameOf = useCallback(
     (cc: string) =>
-      tagged.find((g) => g.cc === cc.toLowerCase())?.place.country ?? countryLabel(cc, locale),
-    [tagged, locale],
+      tagged.find((g) => g.cc === cc.toLowerCase())?.place.country ??
+      countryLabel(cc, locale, world),
+    [tagged, locale, world],
   );
 
   const visited = useMemo(() => {
@@ -283,7 +298,7 @@ export function AtlasMap({
   }, [tagged]);
 
   const focusCode = current.countryCode?.toLowerCase();
-  const focusCountry: WorldCountry | undefined = focusCode ? worldMap()[focusCode] : undefined;
+  const focusCountry: WorldCountry | undefined = focusCode ? world[focusCode] : undefined;
 
   /* The recipes the current level lets you see. */
   const inView = useMemo(
@@ -301,10 +316,11 @@ export function AtlasMap({
   );
 
   /* The detailed country in view, if any: its boundaries are drawn from its own rung down. */
+  const inCountry =
+    Boolean(focusCode) && current.level !== "world" && current.level !== "continent";
+  const subdivisions = useSubdivisions(inCountry);
   const focusSubs: CountrySubdivisions | undefined =
-    focusCode && current.level !== "world" && current.level !== "continent"
-      ? subdivisionsOf(focusCode)
-      : undefined;
+    inCountry && focusCode ? subdivisions[focusCode] : undefined;
 
   /* Framing: the level's raw frame, widened to the sheet's aspect ratio. */
   const camera = useMemo(() => {
@@ -556,7 +572,7 @@ export function AtlasMap({
   };
 
   const onCountry = (cc: string) => {
-    const c = worldMap()[cc];
+    const c = world[cc];
     if (!c) return;
     if (current.level === "world") return go({ level: "continent", continent: c.c });
     go({ level: "country", continent: c.c, countryCode: cc });
@@ -624,7 +640,7 @@ export function AtlasMap({
           degrees={size.w >= 420 ? (camera.viewBox[2] / size.w) * 9 : undefined}
           borders={focusSubs && focusCode ? { [focusCode]: focusSubs } : undefined}
           areas={washes.length ? washes : undefined}
-          onCountry={onCountry}
+          onCountry={readOnly ? undefined : onCountry}
         />
 
         {/* The paper first: the folds and the crumple are in the sheet, the pins
@@ -639,11 +655,13 @@ export function AtlasMap({
             // The photo leans by the same angle as the clip holding it, around
             // the same point: the tip. The two make a single object.
             const angle = first.angle ?? pinAngle(first.id);
+            // Read-only, a pin is a mark on the paper: its label is read as the map's text.
+            const Pin = readOnly ? PIN_MARK : PIN_BUTTON;
             return (
-              <button
+              <Pin
                 key={pin.key}
-                type="button"
-                className={[styles.pin, first.ink && INK_CLASS[first.ink]]
+                type={readOnly ? undefined : "button"}
+                className={[styles.pin, readOnly && styles.mark, first.ink && INK_CLASS[first.ink]]
                   .filter(Boolean)
                   .join(" ")}
                 style={
@@ -657,19 +675,21 @@ export function AtlasMap({
                 data-photo={pin.photo ? "" : undefined}
                 data-dir={pin.dy > 0 ? "up" : pin.dy < 0 ? "down" : undefined}
                 data-on={pin.places.some((p) => p.id === selected) || undefined}
-                onClick={() => onPin(pin)}
+                onClick={readOnly ? undefined : () => onPin(pin)}
                 // Begins with the label written on the map, so a reader piloting by voice says
                 // what they see; « +5 » is a counter, the name gives the count in words.
-                data-a11y-counter={more > 0 || undefined}
+                data-a11y-counter={(!readOnly && more > 0) || undefined}
                 aria-label={
-                  more > 0
-                    ? t("atlasMap.pinRecipes", { label: pin.label, count: pin.places.length })
-                    : pin.label === nameOf(first.countryCode)
-                      ? pin.label
-                      : t("atlasMap.pinInCountry", {
-                          label: pin.label,
-                          country: nameOf(first.countryCode),
-                        })
+                  readOnly
+                    ? undefined
+                    : more > 0
+                      ? t("atlasMap.pinRecipes", { label: pin.label, count: pin.places.length })
+                      : pin.label === nameOf(first.countryCode)
+                        ? pin.label
+                        : t("atlasMap.pinInCountry", {
+                            label: pin.label,
+                            country: nameOf(first.countryCode),
+                          })
                 }
               >
                 {pin.photo && (
@@ -703,7 +723,7 @@ export function AtlasMap({
                     )}
                   </span>
                 )}
-              </button>
+              </Pin>
             );
           })}
         </div>

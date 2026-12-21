@@ -1,25 +1,28 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
   AtlasMap,
+  Link,
   lookupCountry,
   NativeNameText,
+  prefersReducedMotion,
   shownNativeName,
   Tag,
   type AtlasView,
+  type MapPlace,
 } from "@atlas-gourmand/ui";
 import { IconWorld } from "@tabler/icons-react";
 import { Icon } from "../icons";
-import type { DemoPlace } from "@atlas-gourmand/site/content";
-import { useContent } from "./content";
-import shared from "@atlas-gourmand/site/page.module.css";
-import s from "./site.module.css";
+import { useHrefOf } from "../frame/Header";
+import type { MapData } from "../slices/places";
+import shared from "./page.module.css";
+import s from "./map.module.css";
 
 /**
  * The recipes the map's current level lets you see. A region is matched by its id first — the
  * same in every language —, by its name only when the view carries none.
  */
-function atLevel(view: AtlasView, places: DemoPlace[]) {
+function atLevel(view: AtlasView, places: MapPlace[]) {
   return places.filter((p) => {
     if (view.level === "world") return true;
     const geo = lookupCountry(p.countryCode);
@@ -32,25 +35,37 @@ function atLevel(view: AtlasView, places: DemoPlace[]) {
   });
 }
 
-export function MapScreen({
-  openRecipe,
-  onRegion,
-}: {
-  openRecipe: (id?: string) => void;
-  /** The map went down to a region — the journal counts it once (« Cartographe ») */
+export interface MapScreenProps {
+  data: MapData;
+  /**
+   * The map went down to a region — a detailed country's department included: the journal counts
+   * it once (« Cartographe »). Absent, nothing is counted.
+   */
   onRegion?: () => void;
-}) {
+  /** What the app writes into the page for a crawler, first in its `main` */
+  structuredData?: ReactNode;
+}
+
+/**
+ * The map's page: the folded map — world, continent, country, region; a detailed country down its
+ * regions and departments — then the list of what the view holds, each row a link to its recipe.
+ * A pin opens the rung below; at the last rung, a recipe's pin picks its row, which stands out and
+ * comes into view. The view is the page's, for the visit: the page opens on the world.
+ */
+export function MapScreen({ data, onRegion, structuredData }: MapScreenProps) {
   const { t } = useTranslation("map");
-  const { places } = useContent();
+  const hrefOf = useHrefOf();
+  const { places } = data;
   const [view, setView] = useState<AtlasView>({ level: "world" });
   const [picked, setPicked] = useState<string>();
   const list = atLevel(view, places);
 
   return (
-    <main className={shared.container}>
-      <header className={s.pageHead}>
-        <h1 className={s.h1Page}>{t("head.title")}</h1>
-        <p className={s.lead}>{t("head.lead")}</p>
+    <main id="contenu" className={shared.container}>
+      {structuredData}
+      <header className={shared.pageHead}>
+        <h1 className={shared.h1Page}>{t("head.title")}</h1>
+        <p className={shared.lead}>{t("head.lead")}</p>
       </header>
 
       <AtlasMap
@@ -68,7 +83,13 @@ export function MapScreen({
           setPicked(undefined);
         }}
         selected={picked}
-        onSelectPlace={(p) => setPicked(p.id)}
+        onSelectPlace={(p) => {
+          setPicked(p.id);
+          document.getElementById(rowId(p.id))?.scrollIntoView({
+            block: "nearest",
+            behavior: prefersReducedMotion() ? "auto" : "smooth",
+          });
+        }}
         seed="journal-map"
         label={t("map.label")}
       />
@@ -91,14 +112,11 @@ export function MapScreen({
         <ul className={s.mapList}>
           {list.map((p) => (
             <li key={p.id}>
-              <button
-                type="button"
+              <Link
+                id={rowId(p.id)}
                 className={s.mapRow}
                 data-on={p.id === picked || undefined}
-                onClick={() => {
-                  setPicked(p.id);
-                  if (p.id === picked) openRecipe(p.id);
-                }}
+                href={hrefOf({ screen: "recipe", id: p.id }, data.lang)}
               >
                 <span className={s.mapRowName}>
                   {p.label}
@@ -111,13 +129,13 @@ export function MapScreen({
                 <span className={s.mapRowWhere}>
                   {p.region} · {p.country}
                 </span>
-              </button>
+              </Link>
             </li>
           ))}
         </ul>
         {view.level !== "world" && (
           <div className={s.nextStop}>
-            <span className={s.handLg}>{t("next.note")}</span>
+            <span className={shared.handLg}>{t("next.note")}</span>
             <Tag icon={<Icon icon={IconWorld} />} onClick={() => setView({ level: "world" })}>
               {t("next.world")}
             </Tag>
@@ -127,3 +145,6 @@ export function MapScreen({
     </main>
   );
 }
+
+/** A row's anchor, which a recipe's pin brings into view. */
+const rowId = (id: string) => `carte-${id}`;

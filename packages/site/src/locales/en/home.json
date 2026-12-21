@@ -23,7 +23,8 @@
     "title": "Where the recipes come from",
     "note": "unfold the map",
     "label": "Preview of the recipe map",
-    "foot": "20 stops stamped already, and there’s plenty of page left.",
+    "foot_one": "{{count}} stop in the journal, and there’s plenty of page left.",
+    "foot_other": "{{count}} stops in the journal, and there’s plenty of page left.",
     "open": "Open the map"
   },
   "resume": {
