@@ -106,14 +106,20 @@ function SiteSearch({ onDone, onClose, autoFocus }: HeaderSearchSlot) {
         ))}
       <HeaderSearch
         data={shown?.data}
-        sel={own ? current.sel : undefined}
+        state={own ? current : undefined}
         isCooked={isCooked}
         // On the search page, the season its « De saison maintenant » counts with.
         season={own && hydrated ? currentSeason(new Date()) : undefined}
         onFocus={() => {
           if (!shown) readSearch(lang, path).then(setFetched, () => {});
         }}
-        onSubmit={(next) => navigate(`${path}${searchQuery({ ...current, q: next.q })}`)}
+        // On the search page the address is replaced in place, as every change of the search is.
+        onSubmit={(next) =>
+          navigate(
+            `${path}${searchQuery(next)}`,
+            own ? { replace: true, preventScrollReset: true } : {},
+          )
+        }
         onDone={onDone}
         onClose={onClose}
         // eslint-disable-next-line jsx-a11y/no-autofocus -- the field opens from a click on the magnifier: the focus goes where the reader asked

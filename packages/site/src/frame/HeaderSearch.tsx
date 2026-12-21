@@ -5,7 +5,6 @@ import {
   SearchSuggestions,
   SUGGESTION_LINES,
   summarizeSuggestions,
-  type FacetSelection,
 } from "@atlas-gourmand/ui";
 import { IconSearch, IconX } from "@tabler/icons-react";
 import { Icon } from "../icons";
@@ -30,8 +29,12 @@ export interface HeaderSearchProps {
    * only line is « Recherche avancée », and Enter still searches the words
    */
   data?: SearchData;
-  /** The search page's selection, on the search page: a pick adds to it, the counts count against it */
-  sel?: FacetSelection;
+  /**
+   * The search page's state, on the search page: a pick adds to its selection (keeping its sort
+   * and grouping), the counts count against it, the words searched keep it, and Enter on an empty
+   * field opens it as it is
+   */
+  state?: SearchState;
   /** Whether the reader stamped a recipe — « Ton carnet »'s facet counts with it */
   isCooked?: (id: string) => boolean;
   /**
@@ -65,7 +68,7 @@ const NEVER = () => false;
  */
 export function HeaderSearch({
   data,
-  sel = EMPTY,
+  state,
   isCooked = NEVER,
   season = "winter",
   onFocus,
@@ -88,6 +91,10 @@ export function HeaderSearch({
     [data, isCooked, season],
   );
   const searchPath = hrefOf({ screen: "search" }, lang);
+  const sel = state?.sel ?? EMPTY;
+  /** The search this field leads to: the page's own (on the search page) with a change. */
+  const searchHref = (change: Partial<SearchState>) =>
+    searchPath + searchQuery({ ...(state ?? SEARCH_START), ...change });
   const done = () => {
     setText("");
     setListOff(false);
@@ -107,7 +114,8 @@ export function HeaderSearch({
             withoutLabel: (label) => t("search.suggest.withoutLabel", { label }),
           },
           href: {
-            search: (next) => searchPath + searchQuery({ sel: next }),
+            // A pick empties the field, as the search page's own field does.
+            search: (next) => searchHref({ sel: next, q: "" }),
             recipe: (id) => hrefOf({ screen: "recipe", id }, lang),
           },
           pick: done,
@@ -133,7 +141,8 @@ export function HeaderSearch({
       onSubmit={(e) => {
         if (onSubmit) {
           e.preventDefault();
-          onSubmit({ ...SEARCH_START, q: text.trim() });
+          // Nothing typed: the search as it is — on the search page, its own words kept.
+          onSubmit({ ...(state ?? SEARCH_START), q: text.trim() || (state?.q ?? "") });
         }
         done();
       }}
@@ -183,7 +192,7 @@ export function HeaderSearch({
           className={s.headerSuggest}
           groups={groups}
           query={text}
-          freeHref={searchPath + searchQuery({ q: text })}
+          freeHref={searchHref({ q: text.trim() })}
           onFree={done}
           filters={{ href: searchPath, onOpen: done }}
         />

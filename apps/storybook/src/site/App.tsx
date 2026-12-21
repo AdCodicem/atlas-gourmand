@@ -723,7 +723,7 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
                 )}
                 search={({ onDone, onClose, autoFocus }) => (
                   <HeaderSearchField
-                    sel={screen === "search" ? search.sel : undefined}
+                    state={screen === "search" ? search : undefined}
                     isCooked={isCooked}
                     onClose={onClose}
                     // eslint-disable-next-line jsx-a11y/no-autofocus -- the field opens from a click on the magnifier: the focus goes where the reader asked

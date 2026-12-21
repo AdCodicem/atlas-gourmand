@@ -560,6 +560,41 @@ describe("the header's search (M05)", () => {
     await page.context().close();
   });
 
+  it("keeps the search page's sort, grouping and words from the header's field", async () => {
+    // Written as `searchQuery` writes it: the facets, then the words, the sort and the grouping.
+    const at = "/fr/recherche?course=main&q=laab&sort=quick&grouped=no";
+    const { page, problems } = await open(at);
+    // The page has read its address.
+    await expect.poll(() => page.locator("main input[type=search]").inputValue()).toBe("laab");
+    const before = await page.evaluate(() => history.length);
+    await page.getByRole("button", { name: "Rechercher" }).click();
+    const field = page.locator('header [role="search"] input');
+    // Enter on an empty field opens the search as it is, the address replaced in place.
+    await field.press("Enter");
+    await page.waitForTimeout(300);
+    expect(page.url()).toBe(`${origin}${at}`);
+    expect(await page.evaluate(() => history.length)).toBe(before);
+    await expect.poll(() => page.locator("main input[type=search]").inputValue()).toBe("laab");
+    // A pick adds its filter, keeping the sort and the grouping; the field's words go.
+    await page.getByRole("button", { name: "Rechercher" }).click();
+    await field.fill("porc");
+    const pick = page.locator('header [role="search"] a[href*="with=pork"]').first();
+    const href = new URL((await pick.getAttribute("href"))!, origin);
+    expect(href.searchParams.getAll("course")).toEqual(["main"]);
+    expect(href.searchParams.get("sort")).toBe("quick");
+    expect(href.searchParams.get("grouped")).toBe("no");
+    expect(href.searchParams.get("q")).toBeNull();
+    // The words searched as they are keep the selection, as Enter does.
+    const free = new URL(
+      (await page.locator('header [role="search"] a[href*="q=porc"]').last().getAttribute("href"))!,
+      origin,
+    );
+    expect(free.searchParams.getAll("course")).toEqual(["main"]);
+    expect(free.searchParams.get("sort")).toBe("quick");
+    expect(problems).toEqual([]);
+    await page.context().close();
+  });
+
   it("has no magnifier on the cooking mode, nor on the 404 page", async () => {
     for (const path of ["/fr/recettes/laab-moo/en-cuisine", "/fr/nulle-part"]) {
       const { page } = await open(path);

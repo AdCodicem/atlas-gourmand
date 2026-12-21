@@ -563,8 +563,15 @@ export function suggestionGroups({
   const { placeIndex, placeKeys } = searchLists(data);
   const count = (facet: string, values: readonly string[]) =>
     countValues(recipes, facets, sel, facet, values);
+  /** Whether a place, or one of its parents, is already ticked: picking it changes nothing. */
+  const placeTicked = (v: string) => {
+    for (let k: string | undefined = v; k; k = placeIndex.parent.get(k))
+      if ((sel.place ?? []).includes(k)) return true;
+    return false;
+  };
   const choose = (facet: string, v: string) => {
-    const change = addValue(facet, v);
+    const change =
+      facet === "place" && placeTicked(v) ? (cur: FacetSelection) => cur : addValue(facet, v);
     return {
       ...(href && { href: href.search(change(sel)) }),
       ...(pick && { onPick: () => pick(change) }),
