@@ -680,6 +680,10 @@ describe("the home's and a recipe's links (M05)", () => {
     // Opened at that address, after a reload, the same.
     await page.reload({ waitUntil: "networkidle" });
     await expect.poll(() => rows.count()).toBe(1);
+    // The language menus keep the view: the keys are the same in both languages.
+    await expect
+      .poll(() => page.locator('header a[hreflang="en"]').first().getAttribute("href"))
+      .toBe("/en/map?view=s%3AFR-59");
     // Back to the world in place: the address bare again, no entry in the history.
     const entries = await page.evaluate(() => window.history.length);
     await page.getByRole("button", { name: "Revenir au monde" }).click();
@@ -1222,7 +1226,7 @@ describe("the basket (M07)", () => {
     expect(await basketButton(page).getAttribute("aria-label")).toBe("Liste de courses, vide");
     await page.getByRole("button", { name: /^Mettre ces \d+ ingrédients dans la liste$/ }).click();
     await expect.poll(() => basketButton(page).getAttribute("aria-label")).toMatch(/lignes$/);
-    await page.getByRole("button", { name: "Dans ta liste de courses ✓" }).waitFor();
+    await page.getByRole("button", { name: "Dans ta liste de courses" }).waitFor();
     // The journal keeps refs, amounts and keys — never a word (#196) — and the history the pour.
     const kept = await journal(page);
     expect(kept.basket.length).toBeGreaterThan(0);

@@ -323,7 +323,8 @@ export function reviveJournal(raw: unknown, base: JournalData = emptyJournal()):
 }
 
 /** A ref, an id: lowercase words joined by single hyphens — what the API accepts (#206). */
-const KEY = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+export const JOURNAL_KEY = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const KEY = JOURNAL_KEY;
 const isKey = (v: unknown): v is string => typeof v === "string" && v.length <= 64 && KEY.test(v);
 
 /** A buying criterion's key: the recipe line that wrote it, `<recipe>:<group>:<ref>`. */
@@ -354,6 +355,8 @@ const UNITS: Record<Unit, true> = {
   slice: true,
   packet: true,
 };
+/** The units a basket's amount may carry beside none — the API's list must say the same. */
+export const BASKET_UNITS = Object.keys(UNITS) as Unit[];
 const isUnit = (v: unknown): v is BasketEntry["amounts"][number]["unit"] =>
   v === "" || (typeof v === "string" && Object.hasOwn(UNITS, v));
 
@@ -441,7 +444,8 @@ function reviveLayouts(raw: Record<string, unknown>): Record<string, StoreArrang
       moves: keyed(layout.moves, (x) => (isShelf(x) ? x : undefined)) as StoreArrangement["moves"],
       lineOrder: keyed(
         layout.lineOrder,
-        (x) => (Array.isArray(x) ? keys(x) : undefined),
+        // The API takes 300 refs a shelf at most, like the basket's lines.
+        (x) => (Array.isArray(x) ? keys(x).slice(0, MAX_LINES) : undefined),
         isShelf,
       ) as StoreArrangement["lineOrder"],
       zoneOrder: keys(layout.zoneOrder).filter((z) =>

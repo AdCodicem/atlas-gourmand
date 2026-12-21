@@ -29,6 +29,7 @@ import {
   grammarOf,
 } from "@atlas-gourmand/ui";
 import {
+  IconCheck,
   IconChefHat,
   IconClock,
   IconPencil,
@@ -415,7 +416,7 @@ export function Recipe({
               <div className={s.asideCta}>
                 <Button
                   full
-                  icon={<Icon icon={ShoppingBasket} />}
+                  icon={<Icon icon={isAdded ? IconCheck : ShoppingBasket} />}
                   variant={isAdded ? "secondary" : "primary"}
                   onClick={() => {
                     onAddToBasket(picked, n, page.baseServings);

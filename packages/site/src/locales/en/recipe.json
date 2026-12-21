@@ -43,7 +43,7 @@
   "basket": {
     "add_one": "Add this ingredient to the list",
     "add_other": "Add these {{count}} ingredients to the list",
-    "added": "On your shopping list ✓",
+    "added": "On your shopping list",
     "homemade": "{{preparation}} is homemade: your list gets what you need to make {{vessel}}."
   },
   "steps": {
