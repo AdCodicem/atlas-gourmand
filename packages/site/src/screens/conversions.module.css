@@ -1,0 +1,98 @@
+/* Layout of the conversions page — mobile-first; the breakpoints follow --bp-xs/sm/md/lg (480 / 768 / 1024 / 1280),
+   hardcoded because a media query cannot read a custom property. */
+
+/* ===== Conversions screen ========================================= */
+/* The converter, and the journal's tip beside it once there is room. */
+.convertLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+@media (min-width: 1024px) {
+  .convertLayout {
+    grid-template-columns: minmax(0, 1fr) clamp(260px, 28%, 320px);
+    align-items: start;
+    gap: 28px;
+  }
+}
+
+.convertTip {
+  align-self: start;
+}
+
+/* The memo: four printed tables, two by two from the tablet on. */
+.memoGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (min-width: 768px) {
+  .memoGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.memoTitle {
+  margin: 0 0 10px;
+  font: 600 18px var(--font-display);
+}
+
+/* The oven table has five columns: on the narrowest phones it scrolls inside its card
+   rather than pushing the page sideways. */
+.memoScroll {
+  overflow-x: auto;
+}
+
+.memoTable {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--text-body-md) var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.memoTable th,
+.memoTable td {
+  padding: 7px 8px;
+  border-bottom: 1px dashed var(--line-soft);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.memoTable th:first-child,
+.memoTable td:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.memoTable th:last-child,
+.memoTable td:last-child {
+  padding-right: 0;
+}
+
+.memoTable thead th {
+  font: 600 12px var(--font-body);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.memoTable tbody th {
+  font-weight: 500;
+  text-align: left;
+  white-space: normal;
+  color: var(--text-body);
+}
+
+.memoTable tbody tr:last-child > * {
+  border-bottom: none;
+}
+
+.memoNote {
+  margin: 12px 0 0;
+  font: italic var(--text-body-sm) / 1.45 var(--font-display);
+  color: var(--text-muted);
+}

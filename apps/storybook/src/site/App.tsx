@@ -7,12 +7,8 @@ import {
   langOf,
   measureGroupOf,
   readDisplayPrefs,
-  dressBasket,
   storeArrangement,
-  storeLayout,
   type DisplayPrefs,
-  BasketButton,
-  BasketDrawer,
   LinkProvider,
   removeFromBasket,
   useBrowserLayoutEffect,
@@ -21,11 +17,8 @@ import {
   type Lang,
   type Locale,
   type StoreArrangement,
-  type StoreLayout,
 } from "@atlas-gourmand/ui";
-import { ShoppingBasket } from "lucide-react";
 import { createSiteI18n } from "../i18n";
-import { Icon } from "../icons";
 import {
   AccountBanners,
   ALLERGENS,
@@ -36,6 +29,7 @@ import {
   focusHeading,
   hasContent,
   Header,
+  HeaderBasket,
   JournalMenu,
   LabelToast,
   labelStates,
@@ -65,7 +59,7 @@ import {
 } from "./screens";
 import { readSearchQuery, SEARCH_START, type SearchState } from "@atlas-gourmand/site/search";
 import {
-  basketNotes,
+  conversionsData,
   hasPage,
   isoDate,
   journalPageData,
@@ -74,13 +68,14 @@ import {
   recipeStructures,
   searchData,
   searchStructures,
+  shoppingData,
   withNoteKeys,
 } from "@atlas-gourmand/site/content";
 import { useContent } from "./content";
-import { Conversions } from "./Conversions";
+import { Conversions } from "@atlas-gourmand/site/conversions";
 import { Encyclopedia } from "./Encyclopedia";
-import { Shopping } from "./Shopping";
-import { usePeeks } from "./peeks";
+import { Shopping } from "@atlas-gourmand/site/shopping";
+import { useAllergyWarning } from "./peeks";
 import {
   NavigateContext,
   ORIGIN,
@@ -160,9 +155,6 @@ const isTitled = (id: ScreenId): id is (typeof TITLED)[number] =>
 /** The pages of the journal: the header's icon stands filled on them. */
 const JOURNAL_SCREENS: ScreenId[] = ["profile", "preferences", "account", "labels"];
 
-/** The id of the basket's drawer, which the basket button controls. */
-const BASKET_DRAWER_ID = "ag-basket-drawer";
-
 /**
  * A journal whose display keeps what the page already shows (the Storybook toolbar, a setting the
  * page opened with): the display adds, it never takes away. Read in handlers and effects only.
@@ -223,7 +215,7 @@ const screenOf = (route: Route): ScreenId => route.screen;
 
 function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
   const content = useContent();
-  const { peekOf } = usePeeks();
+  const peekWarning = useAllergyWarning();
   const { i18n } = useTranslation();
   const startScreen = start ? screenOf(start) : "home";
   const [screen, setScreen] = useState<ScreenId>(startScreen);
@@ -308,32 +300,14 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
     update((j) => ({ ...j, history: change(j.history) }));
 
   const { cooked, checked, display, prefs, choices } = journal;
-  // The basket and the stores hold no word in the journal (M07, #196): dressed here, in the
-  // language being read — a change of language dresses the same entries again.
-  const basket = useMemo(
-    () =>
-      dressBasket(
-        journal.basket,
-        content.pantry,
-        basketNotes(content.recipePages, content.startingNotes),
-      ),
-    [journal.basket, content],
-  );
-  const layouts = useMemo(
-    (): Record<string, StoreLayout> =>
-      Object.fromEntries(
-        content.stores.map(({ layout }) => [
-          layout.id,
-          storeLayout({
-            ...layout,
-            ...journal.layouts[layout.id],
-            name: layout.name,
-            kind: layout.kind,
-          }),
-        ]),
-      ),
-    [journal.layouts, content.stores],
-  );
+  // The basket and the stores hold no word in the journal (M07, #196): the shopping page and the
+  // drawer dress them from the shopping slice, in the language being read — with the starting
+  // basket's own criteria, which only the mockup has.
+  const shopping = useMemo(() => {
+    const data = shoppingData(content.locale);
+    return { ...data, notes: { ...data.notes, ...content.startingNotes } };
+  }, [content]);
+  const conversions = useMemo(() => conversionsData(content.locale), [content.locale]);
   const storeId = prefs.store;
 
   // ===== The labels: computed from the journal, never stored ===================================
@@ -506,7 +480,8 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
   // date, written in the reader's language only where it shows.
   const stamp = (id: string) => update((j) => stampJournal(j, id));
   const isCooked = (id: string) => cooked.some((e) => e.id === id);
-  const storeName = (id: string) => layouts[id]?.name ?? id;
+  const storeName = (id: string) =>
+    content.stores.find((st) => st.layout.id === id)?.layout.name ?? id;
   // « Ton carnet » and « Tes étiquettes » read the mockup's every recipe and label.
   const journalPage = useMemo(() => journalPageData(content.locale), [content.locale]);
   const setChecked = (next: string[]) =>
@@ -531,16 +506,6 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
         },
       };
     });
-  // Both lists check, remove and clear the same basket. From either, a sheet opens
-  // where its addresses are.
-  const list = {
-    items: basket,
-    checked,
-    onChange: setChecked,
-    onRemove: (ref: string) => update((j) => ({ ...j, basket: removeFromBasket(j.basket, ref) })),
-    onClear: () => update((j) => ({ ...j, basket: [] })),
-    peek: (ref: string) => peekOf(ref, { section: "buy" }),
-  };
   const setDisplay = (d: DisplayPrefs) => update((j) => ({ ...j, display: d }));
   // « Affichage accessible »: four settings, kept in the journal and written on <html>, where the
   // tokens and the components read them.
@@ -660,16 +625,19 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
                 // The encyclopedia remembers its tab, like a book left open.
                 encyclopediaTab={encyclopedia.tab}
                 basket={({ onOpen }) => (
-                  <BasketButton
-                    count={basket.length}
-                    icon={<Icon icon={ShoppingBasket} size={20} />}
-                    aria-haspopup="dialog"
-                    aria-expanded={basketOpen}
-                    aria-controls={BASKET_DRAWER_ID}
-                    onClick={() => {
-                      onOpen();
-                      setBasketOpen((o) => !o);
-                    }}
+                  <HeaderBasket
+                    basket={journal.basket}
+                    checked={checked}
+                    onChecked={setChecked}
+                    onRemove={(ref) =>
+                      update((j) => ({ ...j, basket: removeFromBasket(j.basket, ref) }))
+                    }
+                    onClear={() => update((j) => ({ ...j, basket: [] }))}
+                    open={basketOpen}
+                    onOpenChange={setBasketOpen}
+                    data={shopping}
+                    onOpen={onOpen}
+                    peekWarning={peekWarning}
                   />
                 )}
                 display={display}
@@ -750,6 +718,7 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
               )}
               {screen === "convert" && (
                 <Conversions
+                  data={conversions}
                   fan={prefs.oven === "fan"}
                   measures={prefs.measures}
                   onConvert={(from, to) => {
@@ -878,14 +847,15 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
               )}
               {screen === "shopping" && (
                 <Shopping
-                  items={basket}
+                  data={shopping}
+                  basket={journal.basket}
                   checked={checked}
                   onChecked={setChecked}
-                  layouts={layouts}
+                  layouts={journal.layouts}
                   onLayout={(l) =>
                     update((j) => ({
                       ...j,
-                      layouts: { ...j.layouts, [l.id]: storeArrangement(l) },
+                      layouts: { ...j.layouts, [l.id]: l },
                       history: j.history.arranged
                         ? j.history
                         : { ...j.history, arranged: isoDate() },
@@ -893,17 +863,10 @@ function Site({ storage, start }: Pick<AppProps, "storage" | "start">) {
                   }
                   storeId={storeId}
                   onStore={(id) => setPrefs({ ...prefs, store: id })}
-                  peek={list.peek}
+                  peekWarning={peekWarning}
                 />
               )}
               <Footer />
-              <BasketDrawer
-                id={BASKET_DRAWER_ID}
-                open={basketOpen}
-                onClose={() => setBasketOpen(false)}
-                onShop={() => go("shopping")}
-                {...list}
-              />
               {toast && (
                 <LabelToast
                   label={journalPage.labels.find((l) => l.id === toast)!}

@@ -54,6 +54,33 @@ describe("BasketDrawer", () => {
     expect(onShop).toHaveBeenCalledTimes(1);
   });
 
+  it("leads there by a link when given the page's address, putting itself away first", async () => {
+    const user = userEvent.setup();
+    const onShop = vi.fn();
+    render(
+      <BasketDrawer
+        open
+        onClose={() => {}}
+        shopHref="/fr/courses"
+        onShop={onShop}
+        items={BASKET}
+      />,
+    );
+    const link = screen.getByRole("link", { name: /Faire les courses/, hidden: true });
+    expect(link).toHaveAttribute("href", "/fr/courses");
+    link.addEventListener("click", (e) => e.preventDefault());
+    await user.click(link);
+    expect(onShop).toHaveBeenCalledTimes(1);
+  });
+
+  it("draws what the app says in place of the list while it can't show it", () => {
+    render(
+      <BasketDrawer open onClose={() => {}} items={BASKET} status={<p>Ta liste arrive…</p>} />,
+    );
+    expect(screen.getByText("Ta liste arrive…")).toBeInTheDocument();
+    expect(screen.queryByText("0 / 2 dans le panier")).toBeNull();
+  });
+
   it("closes from its cross, from Escape and from a press outside the paper", async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();

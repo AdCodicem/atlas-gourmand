@@ -2,12 +2,15 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { useTranslation } from "react-i18next";
 import {
   Breadcrumb,
+  Button,
+  Card,
   Carousel,
   CatalogCard,
   CutGauge,
   cutGaugeSize,
   FilterChips,
   grammarOf,
+  Input,
   langOf,
   Link,
   NativeNameText,
@@ -16,15 +19,19 @@ import {
   prefersReducedMotion,
   RangeMap,
   RecipeMention,
+  scaleQty,
+  Select,
   shownNativeName,
   StoryCard,
   useBrowserLayoutEffect,
   type ImageSource,
+  type Ingredient,
   type Locale,
   type NativeName,
+  type Unit,
   type WorldCountry,
 } from "@atlas-gourmand/ui";
-import { IconArrowDown, IconArrowRight, IconPencil } from "@tabler/icons-react";
+import { IconArrowDown, IconArrowRight, IconPencil, IconPlus } from "@tabler/icons-react";
 import { Icon } from "../icons";
 import { useHrefOf } from "../frame/Header";
 import type { OvenWords } from "../content/marks";
@@ -985,5 +992,92 @@ function TechniqueBody({ data, seeAllHref, peekOf, linked }: SheetBodyProps<Tech
         </div>
       )}
     </>
+  );
+}
+
+export interface AddToListProps {
+  /** The ingredient's sheet: its units, the amount it opens on, the foodstuff's words */
+  data: IngredientSheetData;
+  /** The amount picked, as a line to pour at servings 1/1 — it sums with the rest */
+  onAdd: (items: Ingredient[]) => void;
+}
+
+/**
+ * Adding the foodstuff to the shopping list by hand, under « Où le trouver »: the reader picks the
+ * quantity and the unit, agreed as the recipe page writes them (« 1 botte », « 2 bottes »).
+ */
+export function AddToList({ data, onAdd }: AddToListProps) {
+  const { t } = useTranslation("encyclopedia");
+  const grammar = grammarOf(data.locale);
+  const { sheet } = data;
+  const [qty, setQty] = useState(sheet.buy.defaultQty);
+  const [unit, setUnit] = useState<Unit | "">(sheet.buy.defaultUnit);
+  const [done, setDone] = useState<string>();
+  const n = Math.max(1, Math.round(qty) || 1);
+  // The unit agrees with the count; counted by the piece, there is no unit: the option names the
+  // foodstuff instead.
+  const written = (u: Unit | "") => {
+    const scaled = scaleQty(
+      n,
+      u || undefined,
+      1,
+      1,
+      { ...data.food, name: data.food?.name ?? sheet.name },
+      grammar,
+    );
+    return u ? scaled.unit : (scaled.name ?? sheet.name);
+  };
+  const id = `add-${sheet.ref}`;
+  return (
+    <Card>
+      <form
+        className={s.addForm}
+        onSubmit={(e) => {
+          e.preventDefault();
+          onAdd([{ ref: sheet.ref, qty: n, ...(unit ? { unit } : {}) }]);
+          setDone(
+            unit
+              ? t("add.doneUnit", { qty: n, unit: written(unit), name: sheet.name })
+              : t("add.donePieces", { qty: n, name: written("") }),
+          );
+        }}
+      >
+        <h3 className={s.addTitle}>{t("add.title")}</h3>
+        <div className={s.addRow}>
+          <Input
+            id={`${id}-qty`}
+            label={t("add.quantity")}
+            type="number"
+            min={1}
+            step={1}
+            inputMode="numeric"
+            value={qty}
+            onChange={(e) => {
+              setQty(Number(e.target.value));
+              setDone(undefined);
+            }}
+            style={{ flex: "1 1 90px", minWidth: 0 }}
+          />
+          <Select
+            id={`${id}-unit`}
+            label={t("add.unit")}
+            value={unit}
+            onChange={(e) => {
+              setUnit(e.target.value as Unit | "");
+              setDone(undefined);
+            }}
+            options={sheet.buy.units.map((u) => ({ value: u, label: written(u) }))}
+            style={{ flex: "1.4 1 130px", minWidth: 0 }}
+          />
+        </div>
+        <Button type="submit" full icon={<Icon icon={IconPlus} />}>
+          {t("add.submit")}
+        </Button>
+        <p className={s.addHint}>{t("add.hint")}</p>
+        <p className={s.addDone} aria-live="polite">
+          {done}
+        </p>
+      </form>
+    </Card>
   );
 }

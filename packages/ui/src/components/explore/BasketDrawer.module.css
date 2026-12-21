@@ -99,6 +99,7 @@
   background: var(--surface-card);
   color: var(--text-body);
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
   transition: background var(--duration-fast) var(--ease-out);
 }

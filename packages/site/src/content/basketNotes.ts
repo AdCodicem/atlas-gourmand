@@ -55,3 +55,19 @@ export function basketNotes(
     return undefined;
   };
 }
+
+/**
+ * Every buying criterion the recipes write, by key — what a page carries to dress a basket without
+ * the recipes themselves (the shopping page's slice). Read with `basketNotes({}, table)`.
+ */
+export function basketNoteTable(pages: Pages): Record<string, string> {
+  const table: Record<string, string> = {};
+  for (const [recipe, page] of Object.entries(pages))
+    for (const group of page?.ingredients ?? [])
+      for (const line of group.items)
+        for (const it of [line, ...(line.alternatives ?? [])]) {
+          const key = noteKey(recipe, group.id, it.ref);
+          if (it.note && !(key in table)) table[key] = it.note;
+        }
+  return table;
+}
