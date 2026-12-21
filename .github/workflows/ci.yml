@@ -160,7 +160,7 @@ jobs:
       contents: read
     env:
       # renovate: datasource=pypi depName=semgrep
-      SEMGREP_VERSION: 1.189.0
+      SEMGREP_VERSION: 1.190.0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -199,7 +199,7 @@ jobs:
       # The job holds `id-token`: the Bicep CLI it runs is this version, never the
       # latest of the day (the same as deploy.yml's).
       # renovate: datasource=github-releases depName=Azure/bicep extractVersion=^v(?<version>.+)$
-      BICEP_VERSION: 0.49.2
+      BICEP_VERSION: 0.50.24
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
