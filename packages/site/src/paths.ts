@@ -46,7 +46,8 @@ export type ScreenId =
   | "confirm"
   | "signup"
   | "shopping"
-  | "legal";
+  | "legal"
+  | "privacy";
 
 /** The encyclopedia's three catalogs. */
 export type EncyclopediaTab = "ingredients" | "utensils" | "gestures";
@@ -128,6 +129,7 @@ export const PATHS: Readonly<Record<Lang, PathWords>> = {
       signup: "inscription",
       shopping: "courses",
       legal: "mentions-legales",
+      privacy: "confidentialite",
     },
     label: "etiquettes",
     recipes: "recettes",
@@ -154,6 +156,7 @@ export const PATHS: Readonly<Record<Lang, PathWords>> = {
       signup: "sign-up",
       shopping: "shopping",
       legal: "legal-notice",
+      privacy: "privacy",
     },
     label: "labels",
     recipes: "recipes",

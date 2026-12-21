@@ -10,8 +10,9 @@ import {
   type Ingredient,
   type Unit,
 } from "@atlas-gourmand/ui";
-import { IconAlertTriangle, IconExternalLink, IconPlus } from "@tabler/icons-react";
+import { IconExternalLink, IconPlus } from "@tabler/icons-react";
 import { EncyclopediaIndex, EncyclopediaSheet } from "@atlas-gourmand/site/encyclopedia";
+import { AllergyNote } from "@atlas-gourmand/site";
 import {
   encyclopediaIndexData,
   encyclopediaIndexStructuredData,
@@ -86,16 +87,7 @@ export function Encyclopedia({
       peekWarning={warn}
       ovenWords={ovenWords}
       seeAllHref={hrefOf({ screen: "search" }, lang) + searchQuery({ q: sheet.seeAll })}
-      warning={
-        warning && (
-          <div className={`${s.dietNote} ${s.sheetAllergy}`} data-kind="allergy" role="note">
-            <span className={s.dietNoteSign}>
-              <Icon icon={IconAlertTriangle} />
-            </span>
-            <p className={s.dietNoteTitle}>{warning}</p>
-          </div>
-        )
-      }
+      warning={<AllergyNote warning={warning} />}
       addToList={ingredient && <AddToList sheet={ingredient} onAddToBasket={onAddToBasket} />}
       addressBook={
         offers && (

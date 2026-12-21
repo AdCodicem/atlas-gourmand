@@ -38,7 +38,8 @@
   "skipLink": "Skip to content",
   "footer": {
     "line": "Every recipe is a visa to somewhere else.",
-    "legal": "Legal notice"
+    "legal": "Legal notice",
+    "privacy": "Privacy"
   },
   "titles": {
     "home": "A journal of world recipes",
@@ -55,7 +56,8 @@
     "forgot": "Forgot your password",
     "reset": "New password",
     "signup": "Create your journal",
-    "confirm": "Confirm your address"
+    "confirm": "Confirm your address",
+    "privacy": "Privacy"
   },
   "peek": {
     "ingredientHeading": "Encyclopedia · {{category}}",

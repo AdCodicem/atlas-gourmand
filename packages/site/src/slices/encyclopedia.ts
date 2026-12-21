@@ -12,7 +12,7 @@ import type {
 import { techniqueFamilyStructures } from "../content/encyclopedia/techniques";
 import { SHEET_NAMES } from "../content/origins";
 import type { EncyclopediaTab } from "../paths";
-import { citedIn, peeksOf, type PeekData } from "./peeks";
+import { breaksOf, citedIn, peeksOf, type PeekData } from "./peeks";
 import type { SliceOptions } from "./recipe";
 import { omit } from "./omit";
 import { catalogIn } from "./words";
@@ -127,6 +127,11 @@ interface SheetSlice extends EncyclopediaWords {
   seeAll: string;
   /** The previews its texts open (`uses`, `substitute`, the steps, a gesture's tools), by key */
   peeks: Record<string, PeekData>;
+  /**
+   * The diets the sheet's own foodstuff and what its previews open on break, by key: what says one
+   * of its reader's allergens once hydrated
+   */
+  breaks: Record<string, string[]>;
 }
 
 /** An ingredient's sheet: everything but what the mockup alone draws (offers, the list's form). */
@@ -328,7 +333,10 @@ export function sheetData(
     ...(SHEET_NAMES[id] && { native: SHEET_NAMES[id] }),
     ...wordsOf(tab, content.locale),
   };
-  const previews = (keys: string[]) => peeksOf(keys, locale, { published });
+  const previews = (keys: string[]) => {
+    const peeks = peeksOf(keys, locale, { published });
+    return { peeks, breaks: breaksOf([id, ...Object.keys(peeks)], locale) };
+  };
 
   if (tab === "ingredients") {
     const found = content.ingredientSheets.find((i) => i.ref === id);
@@ -339,7 +347,7 @@ export function sheetData(
       sheet: { ...omit(found, "buy", "recipes", "peek"), buy: { where: found.buy.where } },
       category: content.ingredientCategorySingular[found.category],
       ...mentionsOf(found.recipes, found.name, locale, options),
-      peeks: previews(citedIn([found.uses, found.substitute])),
+      ...previews(citedIn([found.uses, found.substitute])),
     };
   }
   if (tab === "utensils") {
@@ -350,7 +358,7 @@ export function sheetData(
       ...base,
       sheet: { ...omit(found, "buy", "recipes", "peek"), buy: { where: found.buy.where } },
       ...mentionsOf(found.recipes, found.name, locale, options),
-      peeks: previews(citedIn(found.steps)),
+      ...previews(citedIn(found.steps)),
     };
   }
   const found = content.techniqueSheets.find((t) => t.id === id);
@@ -361,7 +369,7 @@ export function sheetData(
     sheet: omit(found, "recipes", "peek"),
     family: content.techniqueFamilies[found.family],
     ...mentionsOf(found.recipes, found.name, locale, options),
-    peeks: previews([
+    ...previews([
       ...citedIn(found.steps),
       ...found.tools.flatMap((tool) => (tool.ref ? [tool.ref] : [])),
     ]),

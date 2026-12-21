@@ -17,10 +17,11 @@ const SLUGS: SlugTable = {
   recipe: PUBLISHED.map((id) => ({ id, slugs: { fr: `${id}-fr`, en: `${id}-en` } })),
   ingredients: [{ id: "culantro", slugs: { fr: "coriandre-longue", en: "culantro" } }],
   gestures: [{ id: "skim", slugs: { fr: "ecumer", en: "skimming" } }],
+  label: [{ id: "golden-pestle", slugs: { fr: "pilon-d-or", en: "golden-pestle" } }],
 };
 
 describe("paths", () => {
-  it("prerenders every page in both languages — the search included —, the encyclopedia's tabs and sheets, the published recipes, their cooking modes, and the 404 page", () => {
+  it("prerenders every page in both languages — the search and the journal's included —, the encyclopedia's tabs and sheets, the labels' public pages, the published recipes, their cooking modes, and the 404 page", () => {
     expect(prerenderPaths(SLUGS)).toEqual([
       "/fr",
       "/en",
@@ -34,6 +35,14 @@ describe("paths", () => {
       "/en/search",
       "/fr/mentions-legales",
       "/en/legal-notice",
+      "/fr/confidentialite",
+      "/en/privacy",
+      "/fr/carnet",
+      "/en/journal",
+      "/fr/carnet/preferences",
+      "/en/journal/preferences",
+      "/fr/carnet/etiquettes",
+      "/en/journal/labels",
       "/fr/encyclopedie/ingredients",
       "/en/encyclopedia/ingredients",
       "/fr/encyclopedie/ustensiles",
@@ -44,6 +53,8 @@ describe("paths", () => {
       "/en/encyclopedia/ingredients/culantro",
       "/fr/encyclopedie/gestes/ecumer",
       "/en/encyclopedia/techniques/skimming",
+      "/fr/etiquettes/pilon-d-or",
+      "/en/labels/golden-pestle",
       ...PUBLISHED.flatMap((id) => [`/fr/recettes/${id}-fr`, `/en/recipes/${id}-en`]),
       ...PUBLISHED.flatMap((id) => [
         `/fr/recettes/${id}-fr/en-cuisine`,

@@ -1,11 +1,18 @@
+import { useCallback, useMemo } from "react";
 import { data } from "react-router";
-import { stampJournal, useHrefOf } from "@atlas-gourmand/site";
-import { Recipe } from "@atlas-gourmand/site/recipe";
+import {
+  dietsOf,
+  stampJournal,
+  useAllergyWarning,
+  useHrefOf,
+  useOvenWords,
+} from "@atlas-gourmand/site";
+import { DietNotes, openingChoice, Recipe } from "@atlas-gourmand/site/recipe";
 import type { Route } from "./+types/recipe";
 import { recipePage } from "../content.server";
 import { head } from "../head";
 import { scriptLinks } from "../scripts";
-import { useDeviceJournal } from "../journal";
+import { toggleFavorite, useDeviceJournal, useReaderPrefs } from "../journal";
 import { rootData, titled, type PageHandle } from "../page";
 import { useServings } from "../servings";
 import { langOfRequest, recipeWords } from "../words.server";
@@ -17,10 +24,13 @@ import { langOfRequest, recipeWords } from "../words.server";
  * included: a line's foodstuff, a utensil, a gesture, a mark whose key has a sheet or a published
  * preparation opens its `Peek`, the others read as their plain words. Its trail runs through
  * Explorer and its places that have a page, and its waypoint leads to the map. Only what the site
- * has: no favorite (M06), no basket and no converter (M07), a conventional oven — so no vermilion
- * button. The reader's choice and their stamp are kept on the device
- * (`journal.ts`), and so are the servings, in the recipe's cooking session (`servings.ts`): « Je
- * cuisine » leads to the cooking mode, which cooks both. The waypoint draws the outlines the page
+ * has: no basket and no converter (M07) — so no vermilion button. The reader's choice, their stamp
+ * and their favorite are kept on the device (`journal.ts`), and so are the servings, in the
+ * recipe's cooking session (`servings.ts`): « Je cuisine » leads to the cooking mode, which cooks
+ * both. Once hydrated, the page follows « Tes préférences » (M06): a recipe the reader never chose
+ * on opens with what suits their profile and says so (`DietNotes`), a recipe never cooked opens with
+ * their servings, the oven's temperatures are theirs, a preview names one of their allergens first.
+ * Prerendered, it is the journal's recipe as written, for every reader. The waypoint draws the outlines the page
  * carries — the dozen countries its vignette frames —: the page's script imports no map.
  */
 
@@ -59,7 +69,27 @@ export default function RecipeRoute({ loaderData }: Route.ComponentProps) {
   const { id, data: recipe, between, outlines, borders } = loaderData;
   const hrefOf = useHrefOf();
   const [journal, update] = useDeviceJournal();
-  const [servings, setServings] = useServings(id, recipe.page.baseServings);
+  const prefs = useReaderPrefs();
+  const [servings, setServings] = useServings(id, prefs?.servings ?? recipe.page.baseServings);
+  const diets = useMemo(() => (prefs ? dietsOf(prefs) : []), [prefs]);
+  const kept = journal.choices[id];
+  // What the reader left chosen, or — never chosen — what suits their profile.
+  const choice = useMemo(
+    () =>
+      kept ??
+      (diets.length
+        ? openingChoice(recipe.page, diets, undefined, recipe.pantry).choice
+        : undefined),
+    [kept, diets, recipe],
+  );
+  const onChoice = useCallback(
+    (next: NonNullable<typeof kept>) =>
+      update((j) => ({ ...j, choices: { ...j.choices, [id]: next } })),
+    [id, update],
+  );
+  const ovenWords = useOvenWords(prefs?.oven);
+  const breaksOf = useCallback((ref: string) => recipe.breaks[ref] ?? [], [recipe]);
+  const peekWarning = useAllergyWarning(breaksOf, prefs?.allergies ?? []);
   return (
     <Recipe
       // A sister's page is another recipe: its choice and its servings are its own.
@@ -72,10 +102,25 @@ export default function RecipeRoute({ loaderData }: Route.ComponentProps) {
       mapHref={hrefOf({ screen: "map" }, recipe.lang)}
       stamped={journal.cooked.find((c) => c.id === id)}
       onStamp={() => update((j) => stampJournal(j, id))}
-      choice={journal.choices[id]}
-      onChoice={(choice) => update((j) => ({ ...j, choices: { ...j.choices, [id]: choice } }))}
+      choice={choice}
+      onChoice={onChoice}
       servings={servings}
       onServings={setServings}
+      favorite={{ pressed: journal.favorites.includes(id), onToggle: () => toggleFavorite(id) }}
+      ovenWords={prefs ? ovenWords : undefined}
+      peekWarning={peekWarning}
+      dietNotes={
+        prefs &&
+        choice && (
+          <DietNotes
+            data={recipe}
+            choice={choice}
+            onChoice={onChoice}
+            diets={diets}
+            allergies={prefs.allergies}
+          />
+        )
+      }
     />
   );
 }

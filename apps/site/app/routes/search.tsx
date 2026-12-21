@@ -6,13 +6,14 @@ import {
   Search,
   SEARCH_START,
   searchQuery,
+  searchStructures,
   type SearchState,
 } from "@atlas-gourmand/site/search";
 import type { Route } from "./+types/search";
 import { searchPage } from "../content.server";
 import { head } from "../head";
 import { scriptLinks } from "../scripts";
-import { useDeviceJournal } from "../journal";
+import { useDeviceJournal, useFavoriteOf, useReaderPrefs } from "../journal";
 import { rootData, titled, type PageHandle } from "../page";
 import { langOfRequest, searchWords } from "../words.server";
 
@@ -25,8 +26,24 @@ import { langOfRequest, searchWords } from "../words.server";
  * the history, no data fetched again —, so a reload, a bookmark or a shared link opens the same
  * search. Never indexed, whatever the switch says: its HTML can't follow its query, and a filtered
  * search is no landing page. « Ton carnet » reads the device's journal, « De saison maintenant »
- * today's date in the northern hemisphere (the profile's, with M06), both once hydrated.
+ * today's date in the reader's hemisphere, both once hydrated; the reader's allergies the search
+ * knows are ticked as filters as their preferences are read (the reader can untick them), and its
+ * cards carry the bookmark that keeps a favorite.
  */
+
+/** The allergies and « sans » the search knows as filters — what a reader's profile ticks. */
+const SEARCH_ALLERGIES = new Set<string>([
+  ...searchStructures.values.diet,
+  ...searchStructures.values.allergy,
+]);
+
+/** A search with the reader's allergies it knows ticked too. */
+function withAllergies(state: SearchState, allergies: readonly string[]): SearchState {
+  const known = allergies.filter((a) => SEARCH_ALLERGIES.has(a));
+  const diet = state.sel.diet ?? [];
+  if (known.every((a) => diet.includes(a))) return state;
+  return { ...state, sel: { ...state.sel, diet: [...new Set([...diet, ...known])] } };
+}
 
 const route = { screen: "search" } as const;
 
@@ -74,6 +91,11 @@ export default function SearchRoute({ loaderData }: Route.ComponentProps) {
   const navigate = useNavigate();
   const [journal] = useDeviceJournal();
   const isCooked = useCallback((id: string) => journal.cooked.some((c) => c.id === id), [journal]);
+  const prefs = useReaderPrefs();
+  const favoriteOf = useFavoriteOf();
+  // The allergies already ticked for: a change of them ticks them again, an untick holds.
+  const allergiesKey = prefs?.allergies.join("|");
+  const ticked = useRef<string>(undefined);
 
   // The search shown: the unfiltered one until hydrated, then what the address asks.
   const [state, setState] = useState<SearchState>(SEARCH_START);
@@ -88,8 +110,20 @@ export default function SearchRoute({ loaderData }: Route.ComponentProps) {
       return;
     }
     written.current = [];
-    setState(readSearchQuery(search, data));
-  }, [hydrated, search, data]);
+    const read = readSearchQuery(search, data);
+    let next = read;
+    if (allergiesKey !== undefined && ticked.current !== allergiesKey) {
+      ticked.current = allergiesKey;
+      next = withAllergies(read, prefs?.allergies ?? []);
+    }
+    setState(next);
+    if (next !== read) {
+      const query = searchQuery(next);
+      written.current.push(query);
+      navigate(`${pathname}${query}`, { replace: true, preventScrollReset: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the allergies are read with the address
+  }, [hydrated, search, data, allergiesKey]);
 
   const onState = (change: (cur: SearchState) => SearchState) => {
     const next = change(state);
@@ -106,7 +140,8 @@ export default function SearchRoute({ loaderData }: Route.ComponentProps) {
       state={state}
       onState={onState}
       isCooked={isCooked}
-      season={hydrated ? currentSeason(new Date()) : undefined}
+      season={prefs ? currentSeason(new Date(), prefs.hemisphere) : undefined}
+      favoriteOf={favoriteOf}
     />
   );
 }

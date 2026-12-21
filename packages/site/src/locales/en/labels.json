@@ -29,7 +29,8 @@
   "leadsTo": "The recipes that lead there",
   "public": {
     "eyebrow": "A label from the journal · {{family}}",
-    "cta": "Start your journal"
+    "cta": "Start your journal",
+    "section": "Labels"
   },
   "linkLabel": "The label’s link"
 }

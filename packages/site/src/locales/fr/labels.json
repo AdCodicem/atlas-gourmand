@@ -29,7 +29,8 @@
   "leadsTo": "Les recettes qui y mènent",
   "public": {
     "eyebrow": "Une étiquette du carnet · {{family}}",
-    "cta": "Commence ton carnet"
+    "cta": "Commence ton carnet",
+    "section": "Étiquettes"
   },
   "linkLabel": "Lien de l'étiquette"
 }

@@ -1,0 +1,39 @@
+{
+  "title": "Privacy",
+  "lede": "What the journal keeps, where it keeps it, for how long, and how to take it back.",
+  "none": {
+    "title": "What the site doesn’t do",
+    "text": "The site doesn’t measure its audience, sets no advertising cookie and shows no ads. It calls no third-party service to display itself: even its fonts are served with it."
+  },
+  "device": {
+    "title": "On your device, without an account",
+    "text": "Without an account, everything stays on your device, in your browser’s local storage, and never leaves it:",
+    "items": {
+      "display": "your accessible display settings;",
+      "journal": "your journal: the dishes you stamped, with their date and how many times you cooked them, your favorites, the choices you made among their ingredients, your preferences (diet, what you avoid, your allergies, your servings, your oven, your hemisphere), the entries you opened and the map explored down to a region — what your labels are made of — and the labels already seen;",
+      "cooking": "for each recipe you cook, where you are in it: the servings, what’s ready, the steps done, the timers, the text size."
+    },
+    "erase": "To erase them, clear this site’s data in your browser."
+  },
+  "account": {
+    "title": "With an account",
+    "text": "An account keeps your journal so you find it on all your devices. It keeps your email address, the first name or nickname you choose, your passport photo if you add one, your password in a form it can’t be read back from, the link to your Google account if you linked it, and your journal, as described above. Where you are in a recipe stays on your device.",
+    "session": "Once you’re signed in, a single cookie keeps you signed in for thirty days: it serves nothing else."
+  },
+  "where": {
+    "title": "Where",
+    "items": {
+      "azure": "The account and your journal are kept by Microsoft Azure, in the European Union (France).",
+      "brevo": "The site’s four emails — confirming your address, choosing a new password, warning that someone tried to open a journal with your address, telling your old address that it changed — are sent through Brevo, a service based in France, with no image and no tracking.",
+      "google": "Google only steps in if you choose “Continue with Google”: it then confirms your address to the site."
+    }
+  },
+  "duration": {
+    "title": "For how long",
+    "text": "As long as your account exists. An account never confirmed is erased after seven days. When you delete your account, it is erased right away and for good."
+  },
+  "rights": {
+    "title": "Your rights",
+    "text": "At any time you can see and take away what your account keeps — “Your account”, “Export your journal”, a JSON file —, correct your name, your photo or your address in the same place, and delete your account. If you believe your data isn’t respected, you can lodge a complaint with the CNIL, the French data protection authority."
+  }
+}
