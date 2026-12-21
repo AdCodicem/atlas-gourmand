@@ -65,18 +65,31 @@ export function continentView(id: ContinentId): Box {
 /**
  * Registry of country outlines, filled by importing
  * `@atlas-gourmand/ui/world-map` — opt-in, on the `country-maps` model: the
- * outlines only weigh on the pages that show a map. Without it, `AtlasMap` and
- * `Waypoint` remain functional but show no base map.
+ * outlines only weigh on the pages that show a map — or, on the site, by the
+ * file a map fetches once hydrated (`MapDataProvider`, ADR 0017). Without it,
+ * `AtlasMap` and `Waypoint` remain functional but show no base map.
+ *
+ * Observable: each registration replaces the record and tells the maps that
+ * read it (`useWorldMap`), so a map mounted before its outlines draws them
+ * once they come.
  */
 let registry: Record<string, WorldCountry> = {};
 let index: Map<string, string> | null = null;
+const listeners = new Set<() => void>();
 
-export function registerWorldMap(countries: Record<string, WorldCountry>): void {
+export function registerWorldMap(countries: Readonly<Record<string, WorldCountry>>): void {
   registry = { ...registry, ...countries };
   index = null;
+  for (const listener of [...listeners]) listener();
 }
 
-/** Every registered outline, by ISO 3166-1 alpha-2 code. */
+/** Calls `listener` after each registration; returns what unsubscribes it. */
+export function subscribeWorldMap(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+/** Every registered outline, by ISO 3166-1 alpha-2 code — the same record until a registration. */
 export function worldMap(): Record<string, WorldCountry> {
   return registry;
 }
@@ -188,9 +201,17 @@ export function lookupCountry(country: string): WorldCountry | undefined {
  * « Corée du Sud »), which a dataset doesn't always match. Callers therefore pass
  * their own name first:
  * `place.country ?? countryLabel(place.countryCode, locale)`.
+ *
+ * `world` reads the names from other outlines than the registry's — those a
+ * map draws (`useWorldMap`, empty on a server render), so that its labels and
+ * its hydration agree.
  */
-export function countryLabel(countryCode: string, locale: Locale = "fr"): string {
+export function countryLabel(
+  countryCode: string,
+  locale: Locale = "fr",
+  world: Readonly<Record<string, WorldCountry>> = registry,
+): string {
   const cc = countryCode.toLowerCase();
-  if (langOf(locale) === "en") return COUNTRY_NAMES_EN[cc] ?? registry[cc]?.e ?? countryCode;
-  return registry[cc]?.n ?? countryCode;
+  if (langOf(locale) === "en") return COUNTRY_NAMES_EN[cc] ?? world[cc]?.e ?? countryCode;
+  return world[cc]?.n ?? countryCode;
 }

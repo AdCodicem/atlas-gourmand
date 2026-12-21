@@ -210,9 +210,17 @@ export { RangeMap, type RangeMapProps, type RangeMapFrame } from "./components/m
 export { FacetMap, type FacetMapProps, type FacetMapPin } from "./components/map/FacetMap";
 export { type MapArea } from "./components/map/sheet";
 export {
+  MapDataProvider,
+  useSubdivisions,
+  useWorldMap,
+  type MapDataFiles,
+  type MapDataProviderProps,
+} from "./components/map/mapData";
+export {
   allSubdivisions,
   registerSubdivisions,
   subdivisionsOf,
+  subscribeSubdivisions,
   type CountrySubdivisions,
   type Subdivision,
 } from "./components/map/subdivisions";
@@ -225,6 +233,7 @@ export {
   lookupCountry,
   lookupCountryCode,
   registerWorldMap,
+  subscribeWorldMap,
   worldMap,
   type ContinentId,
   type WorldCountry,

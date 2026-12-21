@@ -4,13 +4,15 @@
 // Importing it registers them with `AtlasMap` and `Waypoint`: without it both still work, and
 // simply draw no inner boundary. A page that shows a waypoint alone needn't ship them:
 // `waypointBorders` picks, where the page is built, the few lines its vignette draws, which the
-// page carries and hands to `Waypoint` (`borders`). Detailing another country is generating its
-// data and registering it below.
+// page carries and hands to `Waypoint` (`borders`). A page whose map walks a detailed country
+// fetches the same file once hydrated (ADR 0017): the app hands its address down
+// (`MapDataProvider`, from `@atlas-gourmand/ui/subdivisions.json?url`). Detailing another country
+// is generating its entry into `subdivisions.json`.
 //
 // Boundaries derived from Natural Earth 1:10m admin-1 states and provinces
 // (naturalearthdata.com), public domain — no attribution required, but it is given in the readme.
 // Regeneration: `node scripts/generate-subdivisions.mjs <ne_10m_admin_1_states_provinces.geojson>`
-import { FR_SUBDIVISIONS } from "./components/map/subdivisions/fr.generated";
+import data from "./components/map/subdivisions.json";
 import {
   bordersInView,
   registerSubdivisions,
@@ -18,11 +20,17 @@ import {
   subdivisionPathAt,
   type CountrySubdivisions,
 } from "./components/map/subdivisions";
-import { WORLD_COUNTRIES } from "./components/map/world-map.generated";
+import type { WorldCountry } from "./components/map/geo";
+import outlines from "./components/map/world-map.json";
 import type { WaypointProps } from "./components/recipe/Waypoint";
 import { waypointCamera } from "./components/recipe/waypointFrame";
 
-export const SUBDIVISIONS: Readonly<Record<string, CountrySubdivisions>> = { fr: FR_SUBDIVISIONS };
+/** Every detailed country's subdivisions, by lowercase ISO 3166-1 alpha-2 code. */
+export const SUBDIVISIONS: Readonly<Record<string, CountrySubdivisions>> =
+  data as unknown as Record<string, CountrySubdivisions>;
+
+/** The world's outlines, read without registering them: this entry frames, the world map draws. */
+const WORLD_COUNTRIES = outlines as unknown as Record<string, WorldCountry>;
 
 registerSubdivisions(SUBDIVISIONS);
 

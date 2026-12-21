@@ -40,13 +40,27 @@ export interface CountrySubdivisions {
 }
 
 let registry: Record<string, CountrySubdivisions> = {};
+const listeners = new Set<() => void>();
 
-/** Registers detailed countries, by ISO 3166-1 alpha-2 code — what the opt-in entry does. */
-export function registerSubdivisions(countries: Record<string, CountrySubdivisions>): void {
+/**
+ * Registers detailed countries, by ISO 3166-1 alpha-2 code — what the opt-in entry does, or the
+ * file a map fetches once hydrated (`MapDataProvider`). Replaces the record and tells the maps
+ * that read it (`useSubdivisions`).
+ */
+export function registerSubdivisions(
+  countries: Readonly<Record<string, CountrySubdivisions>>,
+): void {
   const lower = Object.fromEntries(
     Object.entries(countries).map(([cc, s]) => [cc.toLowerCase(), s]),
   );
   registry = { ...registry, ...lower };
+  for (const listener of [...listeners]) listener();
+}
+
+/** Calls `listener` after each registration; returns what unsubscribes it. */
+export function subscribeSubdivisions(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
 }
 
 /** A registered country's subdivisions, by its ISO 3166-1 code (any case). */
@@ -54,7 +68,7 @@ export function subdivisionsOf(countryCode: string): CountrySubdivisions | undef
   return registry[countryCode.toLowerCase()];
 }
 
-/** Every registered country's subdivisions, by lowercase ISO 3166-1 code. */
+/** Every registered country's subdivisions, by lowercase ISO 3166-1 code — the same record until a registration. */
 export function allSubdivisions(): Readonly<Record<string, CountrySubdivisions>> {
   return registry;
 }

@@ -13,8 +13,9 @@ import {
   type MapInk,
   type MapWear,
 } from "../map/sheet";
-import { subdivisionsOf, type CountrySubdivisions } from "../map/subdivisions";
-import { countryLabel, worldMap, type WorldCountry } from "../map/geo";
+import { type CountrySubdivisions } from "../map/subdivisions";
+import { countryLabel, type WorldCountry } from "../map/geo";
+import { useSubdivisions, useWorldMap } from "../map/mapData";
 import { formatCoords } from "../map/projection";
 import { WAYPOINT_MIN_RATIO, WAYPOINT_RATIO, waypointCamera } from "./waypointFrame";
 import { useUiTranslation } from "../../i18n/i18n";
@@ -137,13 +138,16 @@ export function Waypoint({
 }: WaypointProps) {
   const { t, locale } = useUiTranslation();
   const eyebrow = eyebrowProp ?? t("waypoint.eyebrow");
-  // The country frames the place: from the outlines the page carries, or the registry's.
+  // The country frames the place: from the outlines the page carries, or the registry's — empty on
+  // a server render, the place then framed as if alone until they come.
+  const registered = useWorldMap(!outlines);
+  const world = outlines ?? registered;
   const { cc, geo, at, camera } = waypointCamera(
     { countryCode, lat, lon, frame, ratio, terroir },
-    outlines ?? worldMap(),
+    world,
   );
   // The journal's spelling wins over the dataset's.
-  const country = countryProp ?? countryLabel(countryCode, locale);
+  const country = countryProp ?? countryLabel(countryCode, locale, world);
   // Without a seed, the place and the country as written seed the paper and the pin.
   const paper = seed ?? `${place} ${country}`;
   const lean = angle ?? pinAngle(seed ?? `${place}${country}`);
@@ -154,8 +158,9 @@ export function Waypoint({
   const below = Number(((y - 50) / ratio).toFixed(3));
   const top = below ? `calc(50% ${below < 0 ? "-" : "+"} ${Math.abs(below)}cqi)` : "50%";
 
-  const registered = borders ? undefined : subdivisionsOf(cc);
-  const inner = borders ?? (registered ? { [cc]: registered } : undefined);
+  const subdivisions = useSubdivisions(!borders);
+  const own = borders ? undefined : subdivisions[cc];
+  const inner = borders ?? (own ? { [cc]: own } : undefined);
   const areas: MapArea[] | undefined = terroir
     ? [{ id: "terroir", label: place, ink: ink ?? "red", points: terroir, deep: true }]
     : undefined;

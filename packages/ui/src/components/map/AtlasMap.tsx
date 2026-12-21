@@ -24,8 +24,9 @@ import {
   type MapInk,
   type MapWear,
 } from "./sheet";
-import { subdivisionsOf, type CountrySubdivisions } from "./subdivisions";
-import { continentView, countryLabel, worldMap, type ContinentId, type WorldCountry } from "./geo";
+import { type CountrySubdivisions } from "./subdivisions";
+import { continentView, countryLabel, type ContinentId, type WorldCountry } from "./geo";
+import { useSubdivisions, useWorldMap } from "./mapData";
 import { boxOfPoints, padBox, project, WORLD_VIEW, type Box } from "./projection";
 import { useUiTranslation } from "../../i18n/i18n";
 
@@ -259,21 +260,23 @@ export function AtlasMap({
   /* Each recipe is tied once and for all to its country in the dataset: that
      key is what gets used everywhere afterwards — country tint, filtering by
      continent, framing. */
+  const world = useWorldMap();
   const tagged = useMemo(
     () =>
       places.map((place) => {
         const cc = place.countryCode.toLowerCase();
-        return { place, cc, continent: worldMap()[cc]?.c };
+        return { place, cc, continent: world[cc]?.c };
       }),
-    [places],
+    [places, world],
   );
 
   /* The journal's spelling wins: if a recipe names this country, that name is
      the one displayed, not the dataset's. */
   const nameOf = useCallback(
     (cc: string) =>
-      tagged.find((g) => g.cc === cc.toLowerCase())?.place.country ?? countryLabel(cc, locale),
-    [tagged, locale],
+      tagged.find((g) => g.cc === cc.toLowerCase())?.place.country ??
+      countryLabel(cc, locale, world),
+    [tagged, locale, world],
   );
 
   const visited = useMemo(() => {
@@ -283,7 +286,7 @@ export function AtlasMap({
   }, [tagged]);
 
   const focusCode = current.countryCode?.toLowerCase();
-  const focusCountry: WorldCountry | undefined = focusCode ? worldMap()[focusCode] : undefined;
+  const focusCountry: WorldCountry | undefined = focusCode ? world[focusCode] : undefined;
 
   /* The recipes the current level lets you see. */
   const inView = useMemo(
@@ -301,10 +304,11 @@ export function AtlasMap({
   );
 
   /* The detailed country in view, if any: its boundaries are drawn from its own rung down. */
+  const inCountry =
+    Boolean(focusCode) && current.level !== "world" && current.level !== "continent";
+  const subdivisions = useSubdivisions(inCountry);
   const focusSubs: CountrySubdivisions | undefined =
-    focusCode && current.level !== "world" && current.level !== "continent"
-      ? subdivisionsOf(focusCode)
-      : undefined;
+    inCountry && focusCode ? subdivisions[focusCode] : undefined;
 
   /* Framing: the level's raw frame, widened to the sheet's aspect ratio. */
   const camera = useMemo(() => {
@@ -556,7 +560,7 @@ export function AtlasMap({
   };
 
   const onCountry = (cc: string) => {
-    const c = worldMap()[cc];
+    const c = world[cc];
     if (!c) return;
     if (current.level === "world") return go({ level: "continent", continent: c.c });
     go({ level: "country", continent: c.c, countryCode: cc });

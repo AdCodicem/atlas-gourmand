@@ -58,6 +58,8 @@ let server: Server;
 let browser: Browser;
 /** Every request that left the site, whatever the test. */
 const away: string[] = [];
+/** Every request for the maps' shared files (ADR 0017), whatever the test. */
+const mapFiles: string[] = [];
 
 beforeAll(async () => {
   ({ origin, server } = await serveBuild(BUILD));
@@ -138,6 +140,7 @@ async function open(
   page.on("pageerror", (e) => problems.push(e.message));
   page.on("request", (r) => {
     if (!r.url().startsWith(origin) && !r.url().startsWith("data:")) away.push(r.url());
+    if (/\/assets\/(world-map|subdivisions)-[\w-]+\.json$/.test(r.url())) mapFiles.push(r.url());
   });
   const response = await page.goto(origin + path, { waitUntil: "networkidle" });
   await settled(page);
@@ -795,5 +798,9 @@ describe("a page opened before a release", () => {
 describe("the requests", () => {
   it("never leave the site: no Google Fonts, nothing else", () => {
     expect(away).toEqual([]);
+  });
+
+  it("never ask for the maps' shared files on a page whose maps carry their own outlines", () => {
+    expect(mapFiles).toEqual([]);
   });
 });

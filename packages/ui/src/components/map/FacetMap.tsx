@@ -12,7 +12,7 @@ import {
   type MapInk,
   type MapWear,
 } from "./sheet";
-import { worldMap, hasWorldMap } from "./geo";
+import { useWorldMap } from "./mapData";
 import { boxOfPoints, padBox, project, WORLD_VIEW, type Box } from "./projection";
 
 /** A place the search keeps that is finer than a country — a region, with a pin. */
@@ -77,8 +77,8 @@ export function FacetMap({
 }: FacetMapProps) {
   const codes = useMemo(() => countries.map((c) => c.toLowerCase()), [countries]);
   const paper = seed ?? (codes.join(" ") || "world");
+  const world = useWorldMap();
   const camera = useMemo(() => {
-    const world = hasWorldMap() ? worldMap() : {};
     let frame: Box | null = null;
     for (const cc of codes) if (world[cc]) frame = union(frame, world[cc].b);
     if (pins.length)
@@ -103,7 +103,7 @@ export function FacetMap({
         )
       : WORLD_VIEW;
     return cameraOf(fitBox(WORLD_VIEW, ratio), fitBox(target, ratio));
-  }, [codes, pins, ratio]);
+  }, [codes, pins, ratio, world]);
   const visited = useMemo(() => new Set(codes), [codes]);
 
   return (

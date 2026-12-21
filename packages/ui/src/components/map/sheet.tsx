@@ -1,6 +1,7 @@
 import { useId, useMemo, type CSSProperties, type ReactNode } from "react";
 import styles from "./sheet.module.css";
-import { worldMap, type WorldCountry } from "./geo";
+import { type WorldCountry } from "./geo";
+import { useWorldMap } from "./mapData";
 import { countriesInView, type Camera } from "./camera";
 import type { CountrySubdivisions } from "./subdivisions";
 import { cardinals, latAtY, lonAtX, project } from "./projection";
@@ -266,7 +267,10 @@ export function MapCanvas({
   // The graduations write the reading language's letters: 30°O in French, 30°W in English.
   const { locale } = useUiTranslation();
   const card = useMemo(() => cardinals(locale), [locale]);
-  const world = outlines ?? worldMap();
+  // The registry's outlines when the frame was handed none: empty on a server render, fetched
+  // once hydrated when the app gave their address (ADR 0017).
+  const registered = useWorldMap(!outlines);
+  const world = outlines ?? registered;
   const countries = still ? countriesInView(camera, world, { framed }) : Object.entries(world);
   const grid = useMemo(() => graticule(camera, minRatio), [camera, minRatio]);
   const toVB = (pt: readonly [number, number]) => [pt[0] * scale + tx, pt[1] * scale + ty];
