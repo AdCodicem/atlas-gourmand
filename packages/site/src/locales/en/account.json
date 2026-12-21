@@ -53,7 +53,9 @@
     },
     "keepsNote": "Without an account everything works too — but only on this device.",
     "unavailable": "Signing in isn’t possible here. Your journal still works, on this device.",
-    "waking": "The journal is waking up…"
+    "waking": "The journal is waking up…",
+    "googleFailed": "Google couldn’t open your journal. Try again, or sign in with your email address.",
+    "googleUnavailable": "Signing in with Google isn’t possible right now: sign in with your email address."
   },
   "signUp": {
     "title": "Create your journal",

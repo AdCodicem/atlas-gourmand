@@ -53,7 +53,9 @@
     },
     "keepsNote": "Sans compte, tout marche aussi — mais seulement sur cet appareil.",
     "unavailable": "Se connecter n'est pas possible ici. Ton carnet marche quand même, sur cet appareil.",
-    "waking": "Le carnet se réveille…"
+    "waking": "Le carnet se réveille…",
+    "googleFailed": "Google n'a pas pu ouvrir ton carnet. Réessaie, ou connecte-toi avec ton adresse.",
+    "googleUnavailable": "Se connecter avec Google n'est pas possible pour le moment : connecte-toi avec ton adresse."
   },
   "signUp": {
     "title": "Crée ton carnet",

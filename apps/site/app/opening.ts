@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { useLocation, useNavigate, useRouteLoaderData } from "react-router";
 import { useHrefOf, type Account, type Route } from "@atlas-gourmand/site";
+import type { GoogleError } from "@atlas-gourmand/site/account";
 import { langOfPath, routeOf, type SlugTable } from "@atlas-gourmand/site/paths";
 import { opened } from "./session";
 
@@ -73,4 +74,34 @@ export function useLinkCode(): string | undefined {
       window.history.replaceState(window.history.state, "", pathname + window.location.hash);
   }, [hydrated, pathname]);
   return code;
+}
+
+/** Why a sign-in with Google came back without a session — each visit's, read once. */
+const googleErrors = new Map<string, GoogleError | undefined>();
+
+/**
+ * Why a sign-in with Google came back without a session (`?error=google`, the API's return), read
+ * once hydrated — the prerender knows no query — then taken out of the address, so a reload or a
+ * bookmark doesn't say it again. What the API never answers reads as nothing.
+ */
+export function useGoogleError(): GoogleError | undefined {
+  const hydrated = useHydrated();
+  const { pathname, search, hash, key } = useLocation();
+  if (hydrated && !googleErrors.has(key)) {
+    const error = new URLSearchParams(search).get("error");
+    googleErrors.set(key, error === "google" || error === "google-unavailable" ? error : undefined);
+  }
+  useEffect(() => {
+    if (!hydrated) return;
+    const query = new URLSearchParams(window.location.search);
+    if (!query.has("error")) return;
+    query.delete("error");
+    const rest = query.toString();
+    window.history.replaceState(
+      window.history.state,
+      "",
+      `${pathname}${rest ? `?${rest}` : ""}${hash}`,
+    );
+  }, [hydrated, pathname, hash]);
+  return hydrated ? googleErrors.get(key) : undefined;
 }

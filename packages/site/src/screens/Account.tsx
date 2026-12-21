@@ -306,11 +306,19 @@ function Unavailable() {
   );
 }
 
+/** Why a sign-in with Google came back without a session, as the API's return says it (`?error=`). */
+export type GoogleError = "google" | "google-unavailable";
+
 export interface SignInProps extends AuthScreenProps {
   /** A session ran out: the page says so, and signing in goes back where the reader was */
   expired?: boolean;
   /** The page a sign-in with Google comes back to */
   returnTo?: Route;
+  /**
+   * A sign-in with Google that came back without a session: Google refused or didn't vouch for the
+   * address (`google`), or signing in with Google isn't offered here (`google-unavailable`)
+   */
+  googleError?: GoogleError;
   /** What the mockup adds under the form — it fills in its demo account */
   demo?: (fill: (email: string, password: string) => void) => ReactNode;
 }
@@ -320,7 +328,7 @@ export interface SignInProps extends AuthScreenProps {
  * for a wrong pair, never which of the two; after five failures, the wait. After a session that ran
  * out, a banner says so, and the reader goes back where they were.
  */
-export function SignIn({ service, onOpened, expired, returnTo, demo }: SignInProps) {
+export function SignIn({ service, onOpened, expired, returnTo, googleError, demo }: SignInProps) {
   const { t } = useTranslation("account");
   const { lang } = useSiteTranslation();
   const hrefIn = useHrefOf();
@@ -348,6 +356,11 @@ export function SignIn({ service, onOpened, expired, returnTo, demo }: SignInPro
           <h1 className={shared.h1Page}>{t("signIn.title")}</h1>
           <p className={shared.lead}>{t("signIn.lede")}</p>
         </div>
+        {googleError && (
+          <Banner kind="error" icon={IconAlertTriangle}>
+            {googleError === "google" ? t("signIn.googleFailed") : t("signIn.googleUnavailable")}
+          </Banner>
+        )}
         <GoogleButton
           service={service}
           returnTo={hrefIn(returnTo ?? { screen: "profile" }, lang)}
