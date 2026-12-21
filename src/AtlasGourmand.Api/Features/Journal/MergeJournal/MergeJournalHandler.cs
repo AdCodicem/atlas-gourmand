@@ -1,4 +1,3 @@
-using System.Text.Json;
 using AtlasGourmand.Api.Features.Journal.GetJournal;
 using AtlasGourmand.Domain.Auditing;
 using AtlasGourmand.Domain.Journal;
@@ -25,7 +24,7 @@ public sealed record MergeRequest(
     IReadOnlyList<string>? SeenLabels,
     IReadOnlyList<BasketLine>? Basket,
     IReadOnlyList<string>? Checked,
-    IReadOnlyDictionary<string, JsonElement>? Layouts);
+    IReadOnlyDictionary<string, StoreLayout>? Layouts);
 
 /// <summary>What a merge brought that the account hadn't: what a repeat of the merge answers again.</summary>
 public sealed record MergeCounts(int Stamps, int Lines);
@@ -52,7 +51,7 @@ internal sealed class MergeJournalHandler(AtlasDbContext db, ICurrentActor actor
             request.SeenLabels ?? [],
             request.Basket ?? [],
             request.Checked ?? [],
-            request.Layouts ?? new Dictionary<string, JsonElement>());
+            request.Layouts ?? new Dictionary<string, StoreLayout>());
         var valid = request.Stamps.Count <= JournalRules.MaxRecipes
             && request.Stamps.All(stamp => JournalRules.IsKey(stamp.Recipe) && stamp.Date <= latest && stamp.Times is >= 1 and <= 1000)
             && JournalRules.ValidRecipes(request.Favorites)
@@ -63,8 +62,7 @@ internal sealed class MergeJournalHandler(AtlasDbContext db, ICurrentActor actor
             && JournalRules.ValidLabels(device.SeenLabels)
             && JournalRules.Valid(device.Basket)
             && JournalRules.ValidChecked(device.Checked)
-            && device.Layouts.Count <= JournalRules.MaxStores
-            && device.Layouts.All(layout => JournalRules.IsKey(layout.Key) && JournalRules.ValidLayout(layout.Value));
+            && JournalRules.ValidLayouts(device.Layouts);
         if (!valid)
         {
             return null;

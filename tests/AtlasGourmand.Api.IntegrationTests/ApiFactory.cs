@@ -32,7 +32,11 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     /// <summary>Every email the API sent, oldest first.</summary>
     public IReadOnlyCollection<JournalMail> Outbox => Services.GetRequiredService<OutboxMailer>().Sent;
 
-    private string ConnectionString => new SqlConnectionStringBuilder(_sql.GetConnectionString()) { InitialCatalog = "atlasdb" }.ConnectionString;
+    private string ConnectionString => ConnectionStringFor("atlasdb");
+
+    /// <summary>Another database on the same server: a test of the migrations themselves.</summary>
+    public string ConnectionStringFor(string catalog) =>
+        new SqlConnectionStringBuilder(_sql.GetConnectionString()) { InitialCatalog = catalog }.ConnectionString;
 
     public async ValueTask InitializeAsync()
     {
