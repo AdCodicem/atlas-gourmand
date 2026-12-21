@@ -1,6 +1,14 @@
 import { useCallback, useMemo } from "react";
 import { data } from "react-router";
-import { dietsOf, isoDate, useAllergyWarning, useHrefOf, useOvenWords } from "@atlas-gourmand/site";
+import {
+  dietsOf,
+  isoDate,
+  mapViewQuery,
+  recipeMapView,
+  useAllergyWarning,
+  useHrefOf,
+  useOvenWords,
+} from "@atlas-gourmand/site";
 import { DietNotes, openingChoice, Recipe } from "@atlas-gourmand/site/recipe";
 import type { Route } from "./+types/recipe";
 import { recipePage } from "../content.server";
@@ -91,8 +99,11 @@ export default function RecipeRoute({ loaderData }: Route.ComponentProps) {
       outlines={outlines}
       borders={borders}
       trail={between}
-      // The waypoint leads to the map, which opens on the world.
-      mapHref={hrefOf({ screen: "map" }, recipe.lang)}
+      // The waypoint leads to the map framed on the recipe's place (#187).
+      mapHref={
+        hrefOf({ screen: "map" }, recipe.lang) +
+        mapViewQuery(recipeMapView({ ...recipe.card, places: recipe.places }))
+      }
       stamped={journal.cooked.find((c) => c.id === id)}
       onStamp={() => write({ kind: "stamp", recipe: id, date: isoDate() })}
       choice={choice}

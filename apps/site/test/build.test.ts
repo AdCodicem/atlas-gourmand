@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, sep } from "node:path";
 import { UNSAFE_decodeViaTurboStream as decodeTurboStream } from "react-router";
 import { describe, expect, it } from "vitest";
+import { mapViewQuery, readMapView, recipeMapView } from "@atlas-gourmand/site";
 import {
   accountCatalogs,
   cookCatalogs,
@@ -565,11 +566,18 @@ describe.each(PUBLISHED.flatMap((id) => LANGS.map((lang) => ({ id, lang }))))(
       );
     });
 
-    it("leads from its waypoint to the map", () => {
-      const waypoint = [...doc.querySelectorAll("main a[href]")].filter(
-        (a) => a.getAttribute("href") === hrefOf({ screen: "map" }, lang),
-      );
-      expect(waypoint).toHaveLength(1);
+    it("leads from its waypoint to the map framed on its place (#187)", () => {
+      const map = hrefOf({ screen: "map" }, lang);
+      const links = [...doc.querySelectorAll("main a[href]")]
+        .map((a) => a.getAttribute("href")!)
+        .filter((href) => href.split("?")[0] === map);
+      expect(links).toHaveLength(1);
+      const view = mapViewQuery(recipeMapView({ ...recipe.card, places: recipe.places }));
+      expect(view).not.toBe("");
+      expect(links[0]).toBe(`${map}${view}`);
+      // The map opens on it: its department, its region, or its country.
+      const read = readMapView(view, mapData(lang, { published: isPublished }).places);
+      expect(read.level).not.toBe("world");
     });
 
     it("shows its pictures from /assets/, the dish's sketch first of all", () => {

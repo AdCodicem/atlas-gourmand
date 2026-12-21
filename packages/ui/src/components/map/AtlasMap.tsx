@@ -250,7 +250,7 @@ export function AtlasMap({
   const crumbs = crumbsProp && !readOnly;
   const paper = seed ?? labelProp ?? DEFAULT_PAPER;
   const [inner, setInner] = useState<AtlasView>(defaultView ?? { level: "world" });
-  const current = view ?? inner;
+  const given = view ?? inner;
 
   const go = useCallback(
     (next: AtlasView) => {
@@ -279,6 +279,15 @@ export function AtlasMap({
      key is what gets used everywhere afterwards — country tint, filtering by
      continent, framing. */
   const world = useWorldMap();
+  // A view handed without its continent (one read from an address names its country alone) takes
+  // its country's, once the outlines know it: the breadcrumb climbs through it.
+  const current = useMemo(
+    () =>
+      given.continent || !given.countryCode
+        ? given
+        : { ...given, continent: world[given.countryCode.toLowerCase()]?.c },
+    [given, world],
+  );
   const tagged = useMemo(
     () =>
       places.map((place) => {
