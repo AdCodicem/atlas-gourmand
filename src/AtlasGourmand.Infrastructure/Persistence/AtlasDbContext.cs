@@ -22,6 +22,15 @@ public sealed class AtlasDbContext(DbContextOptions<AtlasDbContext> options)
     /// <summary>The stamps earned, one per reader and recipe.</summary>
     public DbSet<Stamp> Stamps => Set<Stamp>();
 
+    /// <summary>The recipes kept with their bookmark, one per reader and recipe.</summary>
+    public DbSet<Favorite> Favorites => Set<Favorite>();
+
+    /// <summary>The rest of each reader's journal, one row per reader.</summary>
+    public DbSet<ReaderJournal> Journals => Set<ReaderJournal>();
+
+    /// <summary>The journal writes already applied, by operation id.</summary>
+    public DbSet<ProcessedOperation> Operations => Set<ProcessedOperation>();
+
     /// <inheritdoc />
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 

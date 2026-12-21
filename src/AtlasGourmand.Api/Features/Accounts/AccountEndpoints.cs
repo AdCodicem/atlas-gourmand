@@ -74,6 +74,7 @@ internal static class AccountEndpoints
         account.MapPatch("/", (RenameRequest request, ProfileHandler handler, ClaimsPrincipal user) => handler.RenameAsync(request, user))
             .WithSummary("Renames the reader.");
         account.MapPut("/photo", (PhotoRequest request, ProfileHandler handler, ClaimsPrincipal user) => handler.SetPhotoAsync(request, user))
+            .WithMetadata(new Microsoft.AspNetCore.Mvc.RequestSizeLimitAttribute(160 * 1024))
             .WithSummary("Sets the passport photo.");
         account.MapDelete("/photo", (ProfileHandler handler, ClaimsPrincipal user) => handler.RemovePhotoAsync(user))
             .WithSummary("Removes the passport photo.");

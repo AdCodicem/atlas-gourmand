@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using System.Text.Json;
+using AtlasGourmand.Api.Features.Journal.GetJournal;
 using AtlasGourmand.Domain.Auditing;
 using AtlasGourmand.Infrastructure.Identity;
 using AtlasGourmand.Infrastructure.Persistence;
@@ -10,16 +11,10 @@ using Microsoft.EntityFrameworkCore;
 namespace AtlasGourmand.Api.Features.Accounts.Closing;
 
 /// <summary>Everything the account keeps, to take away: « Ton compte › Tes données ».</summary>
-public sealed record AccountExport(AccountExportAccount Account, AccountExportJournal Journal);
+public sealed record AccountExport(AccountExportAccount Account, JournalResponse Journal);
 
 /// <summary>The account's part of an export: never its password nor its security stamp.</summary>
 public sealed record AccountExportAccount(string Name, string Email, string Language, DateTimeOffset Since, bool HasPassword, bool Google, bool HasPhoto);
-
-/// <summary>The journal's part of an export.</summary>
-public sealed record AccountExportJournal(IReadOnlyList<AccountExportStamp> Stamps);
-
-/// <summary>A stamp of the export.</summary>
-public sealed record AccountExportStamp(string RecipeId, DateTimeOffset FirstStampedAt, int Times);
 
 /// <summary>Unlinking Google, the export, and deleting the account for good.</summary>
 internal sealed class ClosingHandler(UserManager<AtlasUser> users, SignInManager<AtlasUser> signIn, AtlasDbContext db)
@@ -54,17 +49,12 @@ internal sealed class ClosingHandler(UserManager<AtlasUser> users, SignInManager
             return TypedResults.Unauthorized();
         }
 
-        var owner = UserId.Create(user.Id);
-        var stamps = await db.Stamps.AsNoTracking()
-            .Where(stamp => stamp.Owner == owner)
-            .OrderBy(stamp => stamp.FirstStampedAt)
-            .Select(stamp => new AccountExportStamp(stamp.Recipe.Value, stamp.FirstStampedAt, stamp.Times))
-            .ToListAsync(cancellationToken);
+        var journal = await GetJournalHandler.ReadAsync(db, UserId.Create(user.Id), cancellationToken);
         var logins = await users.GetLoginsAsync(user);
         var export = new AccountExport(
             new AccountExportAccount(user.Name, user.Email!, user.Language, user.Since, user.PasswordHash is not null,
                 logins.Any(login => login.LoginProvider == GoogleSignIn.Scheme), user.Photo is not null),
-            new AccountExportJournal(stamps));
+            journal);
         var bytes = JsonSerializer.SerializeToUtf8Bytes(export, JsonSerializerOptions.Web);
         return TypedResults.File(bytes, "application/json", "atlas-gourmand-journal.json");
     }
@@ -79,6 +69,9 @@ internal sealed class ClosingHandler(UserManager<AtlasUser> users, SignInManager
 
         var owner = UserId.Create(user.Id);
         await db.Stamps.Where(stamp => stamp.Owner == owner).ExecuteDeleteAsync(cancellationToken);
+        await db.Favorites.Where(favorite => favorite.Owner == owner).ExecuteDeleteAsync(cancellationToken);
+        await db.Journals.Where(journal => journal.Owner == owner).ExecuteDeleteAsync(cancellationToken);
+        await db.Operations.Where(operation => operation.Owner == user.Id).ExecuteDeleteAsync(cancellationToken);
         await users.DeleteAsync(user);
         await signIn.SignOutAsync();
         return TypedResults.NoContent();

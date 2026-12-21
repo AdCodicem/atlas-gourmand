@@ -4,6 +4,7 @@ using AtlasGourmand.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.Mvc.Testing.Handlers;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Data.SqlClient;
@@ -53,7 +54,7 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     /// <summary>A client as the site's: HTTPS, its own cookies, <c>X-CSRF</c> on every call.</summary>
     public HttpClient NewClient()
     {
-        var client = CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
+        var client = CreateDefaultClient(new Uri("https://localhost"), new CookieContainerHandler(), new OperationIdHandler());
         client.DefaultRequestHeaders.Add("X-CSRF", "1");
         return client;
     }
@@ -100,6 +101,32 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             // Every request checks the session's security stamp: a session another change ended ends at once.
             services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero);
         });
+    }
+}
+
+/// <summary>
+/// Draws an operation id for every write that carries none, as the site does; a request that says
+/// <c>Idempotency-Key: keep</c> is sent as it is, without one.
+/// </summary>
+public sealed class OperationIdHandler : DelegatingHandler
+{
+    public const string Header = "Idempotency-Key";
+
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        if (request.Method != HttpMethod.Get && request.Method != HttpMethod.Options)
+        {
+            if (request.Headers.TryGetValues(Header, out var given) && given.Single() == "keep")
+            {
+                request.Headers.Remove(Header);
+            }
+            else if (!request.Headers.Contains(Header))
+            {
+                request.Headers.Add(Header, Guid.NewGuid().ToString());
+            }
+        }
+
+        return base.SendAsync(request, cancellationToken);
     }
 }
 

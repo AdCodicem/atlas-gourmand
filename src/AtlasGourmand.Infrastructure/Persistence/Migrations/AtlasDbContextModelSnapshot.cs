@@ -16,7 +16,7 @@ partial class AtlasDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261221123249_Accounts";
+    public override string LastMigrationId => "20261221130123_Journal";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -26,6 +26,130 @@ partial class AtlasDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+        modelBuilder.Entity("AtlasGourmand.Domain.Journal.Favorite", b =>
+            {
+                b.Property<string>("Owner")
+                    .HasMaxLength(255)
+                    .IsUnicode(false)
+                    .HasColumnType("varchar(255)")
+                    .HasColumnName("owner");
+
+                b.Property<string>("Recipe")
+                    .HasMaxLength(100)
+                    .IsUnicode(false)
+                    .HasColumnType("varchar(100)")
+                    .HasColumnName("recipe_id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("datetimeoffset")
+                    .HasColumnName("created_at");
+
+                b.Property<string>("CreatedBy")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .IsUnicode(false)
+                    .HasColumnType("varchar(255)")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTimeOffset>("KeptAt")
+                    .HasColumnType("datetimeoffset")
+                    .HasColumnName("kept_at");
+
+                b.Property<DateTimeOffset>("ModifiedAt")
+                    .HasColumnType("datetimeoffset")
+                    .HasColumnName("modified_at");
+
+                b.Property<string>("ModifiedBy")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .IsUnicode(false)
+                    .HasColumnType("varchar(255)")
+                    .HasColumnName("modified_by");
+
+                b.HasKey("Owner", "Recipe");
+
+                b.ToTable("favorites", "journal");
+            });
+
+        modelBuilder.Entity("AtlasGourmand.Domain.Journal.ReaderJournal", b =>
+            {
+                b.Property<string>("Owner")
+                    .HasMaxLength(255)
+                    .IsUnicode(false)
+                    .HasColumnType("varchar(255)")
+                    .HasColumnName("owner");
+
+                b.Property<string>("Basket")
+                    .IsRequired()
+                    .HasColumnType("json")
+                    .HasColumnName("basket");
+
+                b.Property<string>("Checked")
+                    .IsRequired()
+                    .HasColumnType("json")
+                    .HasColumnName("checked");
+
+                b.Property<string>("Choices")
+                    .IsRequired()
+                    .HasColumnType("json")
+                    .HasColumnName("choices");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("datetimeoffset")
+                    .HasColumnName("created_at");
+
+                b.Property<string>("CreatedBy")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .IsUnicode(false)
+                    .HasColumnType("varchar(255)")
+                    .HasColumnName("created_by");
+
+                b.Property<string>("Display")
+                    .HasColumnType("json")
+                    .HasColumnName("display");
+
+                b.Property<string>("History")
+                    .IsRequired()
+                    .HasColumnType("json")
+                    .HasColumnName("history");
+
+                b.Property<string>("Layouts")
+                    .IsRequired()
+                    .HasColumnType("json")
+                    .HasColumnName("layouts");
+
+                b.Property<DateTimeOffset>("ModifiedAt")
+                    .HasColumnType("datetimeoffset")
+                    .HasColumnName("modified_at");
+
+                b.Property<string>("ModifiedBy")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .IsUnicode(false)
+                    .HasColumnType("varchar(255)")
+                    .HasColumnName("modified_by");
+
+                b.Property<string>("Prefs")
+                    .HasColumnType("json")
+                    .HasColumnName("prefs");
+
+                b.Property<byte[]>("RowVersion")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("rowversion")
+                    .HasColumnName("row_version");
+
+                b.Property<string>("SeenLabels")
+                    .IsRequired()
+                    .HasColumnType("json")
+                    .HasColumnName("seen_labels");
+
+                b.HasKey("Owner");
+
+                b.ToTable("journals", "journal");
+            });
 
         modelBuilder.Entity("AtlasGourmand.Domain.Journal.Stamp", b =>
             {
@@ -177,6 +301,34 @@ partial class AtlasDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("EmailConfirmed", "Since");
 
                 b.ToTable("AspNetUsers", "identity");
+            });
+
+        modelBuilder.Entity("AtlasGourmand.Infrastructure.Persistence.ProcessedOperation", b =>
+            {
+                b.Property<string>("Owner")
+                    .HasMaxLength(255)
+                    .IsUnicode(false)
+                    .HasColumnType("varchar(255)")
+                    .HasColumnName("owner");
+
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset>("AppliedAt")
+                    .HasColumnType("datetimeoffset")
+                    .HasColumnName("applied_at");
+
+                b.Property<string>("Result")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)")
+                    .HasColumnName("result");
+
+                b.HasKey("Owner", "Id");
+
+                b.HasIndex("AppliedAt");
+
+                b.ToTable("operations", "journal");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>

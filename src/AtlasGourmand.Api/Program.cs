@@ -18,7 +18,12 @@ using Microsoft.AspNetCore.Identity;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.WebHost.ConfigureKestrel(kestrel => kestrel.AddServerHeader = false);
+builder.WebHost.ConfigureKestrel(kestrel =>
+{
+    kestrel.AddServerHeader = false;
+    // A journal's part or a request of the accounts; a merge and a photo say their own (endpoint metadata).
+    kestrel.Limits.MaxRequestBodySize = 64 * 1024;
+});
 
 builder.AddServiceDefaults();
 builder.AddPersistence();
@@ -117,7 +122,7 @@ builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
     .WithOrigins(accounts.SiteOrigin.TrimEnd('/'))
     .AllowCredentials()
     .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE")
-    .WithHeaders("Content-Type", CsrfHeader.Name)
+    .WithHeaders("Content-Type", CsrfHeader.Name, JournalWriter.Header)
     .SetPreflightMaxAge(TimeSpan.FromMinutes(10))));
 
 // Behind the Container Apps ingress, its forwarded headers say the client and the scheme; trusted

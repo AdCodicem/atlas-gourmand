@@ -5,8 +5,8 @@ using Microsoft.Extensions.Options;
 namespace AtlasGourmand.Api.Features.Accounts.Sweep;
 
 /// <summary>
-/// Deletes the accounts never confirmed once their time is up (seven days): a sign-up nobody
-/// confirmed keeps no address. Runs a minute after the API starts, then every six hours while it
+/// Deletes the accounts never confirmed once their time is up (seven days) — a sign-up nobody
+/// confirmed keeps no address —, and the journal's operation ids past their thirty days. Runs a minute after the API starts, then every six hours while it
 /// runs — the API scales to zero, so a sweep may wait for the next visit, which changes nothing.
 /// </summary>
 internal sealed partial class UnconfirmedAccountsSweeper(
@@ -17,6 +17,9 @@ internal sealed partial class UnconfirmedAccountsSweeper(
 {
     private static readonly TimeSpan s_firstDelay = TimeSpan.FromMinutes(1);
     private static readonly TimeSpan s_period = TimeSpan.FromHours(6);
+
+    /// <summary>How long a journal write's operation id is kept, to answer a repeat.</summary>
+    public static readonly TimeSpan OperationLifetime = TimeSpan.FromDays(30);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -57,6 +60,8 @@ internal sealed partial class UnconfirmedAccountsSweeper(
             LogSwept(logger, deleted);
         }
 
+        var operationsBefore = clock.GetUtcNow() - OperationLifetime;
+        await db.Operations.Where(operation => operation.AppliedAt < operationsBefore).ExecuteDeleteAsync(cancellationToken);
         return deleted;
     }
 
