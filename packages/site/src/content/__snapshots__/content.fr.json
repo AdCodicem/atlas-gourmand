@@ -10220,6 +10220,7 @@
      "traditional"
     ]
    },
+   "gender": "m",
    "id": "pho-bo",
    "ink": "red",
    "lang": "vi",
@@ -10300,6 +10301,7 @@
      "traditional"
     ]
    },
+   "gender": "m",
    "id": "pho-ga",
    "ink": "teal",
    "lang": "vi",
@@ -10383,6 +10385,7 @@
      "traditional"
     ]
    },
+   "gender": "m",
    "id": "pho-chay",
    "ink": "green",
    "lang": "vi",
@@ -10461,6 +10464,7 @@
      "street"
     ]
    },
+   "gender": "m",
    "id": "pho-cuon",
    "ink": "rust",
    "lang": "vi",
@@ -11089,6 +11093,7 @@
      "festive"
     ]
    },
+   "gender": "m",
    "id": "laab-moo",
    "ink": "bordeaux",
    "lang": "lo-Latn",
@@ -11166,6 +11171,7 @@
      "traditional"
     ]
    },
+   "gender": "m",
    "id": "laab-kai",
    "ink": "rust",
    "lang": "lo-Latn",
@@ -11243,6 +11249,7 @@
      "festive"
     ]
    },
+   "gender": "m",
    "id": "laab-ped",
    "ink": "teal",
    "lang": "lo-Latn",
@@ -11320,6 +11327,7 @@
      "traditional"
     ]
    },
+   "gender": "m",
    "id": "laab-pa",
    "ink": "blue",
    "lang": "lo-Latn",
@@ -11399,6 +11407,7 @@
      "revisited"
     ]
    },
+   "gender": "m",
    "id": "laab-tao-hu",
    "ink": "green",
    "lang": "lo-Latn",
@@ -11478,6 +11487,7 @@
      "festive"
     ]
    },
+   "gender": "m",
    "id": "laab-ngua",
    "ink": "sepia",
    "lang": "lo-Latn",
@@ -11565,6 +11575,7 @@
      "street"
     ]
    },
+   "gender": "m",
    "id": "som-tam",
    "ink": "purple",
    "lang": "th-Latn",
@@ -11647,6 +11658,7 @@
      "traditional"
     ]
    },
+   "gender": "f",
    "id": "flamiche-au-maroilles",
    "ink": "rust",
    "lang": "fr",
@@ -12687,6 +12699,7 @@
      "traditional"
     ]
    },
+   "gender": "m",
    "id": "pao-de-queijo",
    "ink": "green",
    "lang": "pt",
@@ -12767,6 +12780,7 @@
      "revisited"
     ]
    },
+   "gender": "m",
    "id": "pao-de-queijo-recheado",
    "ink": "rust",
    "lang": "pt",

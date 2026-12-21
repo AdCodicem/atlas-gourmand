@@ -18,7 +18,10 @@ a decision changes.
 
 ## 1. The card — `data.ts` › `recipeStructures` (S) + `<lang>/recipes.ts` › `recipes` (T)
 
-- S: `id` (canonical English, the dish's English name, kebab-case), `slugs: { fr, en }` (lowercase
+- S: `id` (canonical English, the dish's English name, kebab-case), `gender` (`"m" | "f"`, the
+  dish's French gender — « le phở », « la flamiche » —, required on every card with a page: the
+  family's sentences agree with it, « du », « de la », `Grammar.article`; never guessed from the
+  name), `slugs: { fr, en }` (lowercase
   ASCII, **unique per language** — nothing checks it, `routeOf` takes the first), `lang?` (BCP 47
   of the title when it isn't French: `vi`, `es`, `ko-Latn`), `countryCode`, `regionId?` (exactly
   when the text has `region`), `subdivision?` (a detailed country's — France's — department, ISO

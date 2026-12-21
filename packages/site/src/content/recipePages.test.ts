@@ -161,6 +161,13 @@ describe("recipe pages", () => {
     expect(hasPage("bun-cha")).toBe(false);
   });
 
+  it("have a card that says the dish's French gender (#129)", () => {
+    for (const id of IDS) {
+      const card = recipeStructures.find((r) => r.id === id);
+      expect(card?.gender, id).toMatch(/^[mf]$/);
+    }
+  });
+
   it("read a family in a language", () => {
     expect(familyOf("pho-cuon", "en").map((r) => r.id)).toEqual([
       "pho-bo",

@@ -64,6 +64,32 @@ describe("elides — an article or a preposition before a name", () => {
   });
 });
 
+describe("article — the definite article's form before a name", () => {
+  it("follows the name's gender in French: « du phở », « de la flamiche »", () => {
+    expect(fr.article("phở", "m")).toBe("plain");
+    expect(fr.article("Flamiche au maroilles", "f")).toBe("feminine");
+    expect(fr.article("Hamburger", "m")).toBe("plain");
+    expect(fr.article("Harira", "f")).toBe("feminine");
+  });
+
+  it("elides in French before a vowel or a mute h, whatever the gender", () => {
+    expect(fr.article("Ossobuco", "m")).toBe("elided");
+    expect(fr.article("Omelette", "f")).toBe("elided");
+    expect(fr.article("huile pimentée", "f")).toBe("elided");
+  });
+
+  it("has one form in English", () => {
+    expect(en.article("Flamiche au maroilles", "f")).toBe("plain");
+    expect(en.article("Ossobuco", "m")).toBe("plain");
+    expect(en.article("Phở bò", "m")).toBe("plain");
+  });
+
+  it("follows French in the pseudo-locale", () => {
+    expect(pseudo.article("Flamiche", "f")).toBe("feminine");
+    expect(pseudo.article("Ossobuco", "f")).toBe("elided");
+  });
+});
+
 describe("isPluralMeasure — a unit after an amount", () => {
   it("starts the plural at two in French, like any count", () => {
     expect(fr.isPluralMeasure(0)).toBe(false);

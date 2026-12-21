@@ -4,7 +4,7 @@ import { en } from "./en";
 import { fr } from "./fr";
 import type { Grammar } from "./types";
 
-export type { Grammar } from "./types";
+export type { ArticleForm, Gender, Grammar } from "./types";
 
 /**
  * The pseudo-locale's grammar: French rules, French numbers, and the grammar's own words (units,

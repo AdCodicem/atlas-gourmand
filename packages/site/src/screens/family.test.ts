@@ -83,4 +83,43 @@ describe("the family line", () => {
     expect(html).toMatch(/La famille de l'<span[^>]*>ossobuco</);
     expect(html).not.toMatch(/ du <span[^>]*>ossobuco|au <span[^>]*>ossobuco/);
   });
+
+  /** The phở gà's page, its family renamed after a feminine dish: « flamiche ». */
+  const feminine = (lang: Lang) => {
+    const data = recipeData("pho-ga", lang);
+    const renamed = JSON.parse(
+      JSON.stringify(data)
+        .replace(/Phở bò/g, "Flamiche")
+        .replace(/phở/g, "flamiche"),
+    ) as RecipeData;
+    return {
+      ...renamed,
+      familyName: { ...renamed.familyName!, gender: "f" as const },
+      mother: { ...renamed.mother!, gender: "f" as const },
+    };
+  };
+
+  it("agrees every sentence before a feminine family's or mother's name in French (#129)", () => {
+    const html = render(feminine("fr"), "fr");
+    expect(html).toContain('aria-label="La famille de la flamiche"');
+    expect(html).toContain('aria-label="La famille de la flamiche, en vignettes"');
+    expect(html).toMatch(/Une déclinaison de la <a[^>]*>Flamiche</);
+    expect(html).toMatch(/Ce qui change par rapport à la <span[^>]*>flamiche</);
+    expect(html).toMatch(/La famille de la <span[^>]*>flamiche</);
+    expect(html).not.toMatch(/ du <|au <span|famille du /);
+  });
+
+  it("writes the same sentences for a feminine dish in English", () => {
+    const html = render(feminine("en"), "en");
+    expect(html).toContain('aria-label="The flamiche family"');
+    expect(html).toContain('aria-label="The flamiche family, in thumbnails"');
+    expect(html).toMatch(/A variation on <a[^>]*>Flamiche</);
+    expect(html).toMatch(/What changes from <span[^>]*>flamiche</);
+  });
+
+  it("carries the mother's gender in the slice", () => {
+    const data = recipeData("pho-ga", "fr");
+    expect(data.familyName?.gender).toBe("m");
+    expect(data.mother?.gender).toBe("m");
+  });
 });
