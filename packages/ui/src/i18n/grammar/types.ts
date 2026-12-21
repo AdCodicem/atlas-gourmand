@@ -1,12 +1,6 @@
 import type { Unit } from "../../components/recipe/scaling";
 import type { Lang, Locale } from "../i18n";
 
-/**
- * What a language decides when the journal writes a quantity: the number, whether the count takes
- * the plural, how a name and a unit agree with it, the size word of what is sold by caliber, a
- * list. One implementation per language (`grammar/fr.ts`, `grammar/en.ts`); the pure logic
- * (`scaleQty`, the basket, the converter) asks the reader's grammar, never a language's rule.
- */
 /** A name's grammatical gender, where its language has one: masculine or feminine. */
 export type Gender = "m" | "f";
 
@@ -18,6 +12,12 @@ export type Gender = "m" | "f";
  */
 export type ArticleForm = "plain" | "feminine" | "elided";
 
+/**
+ * What a language decides when the journal writes a quantity: the number, whether the count takes
+ * the plural, how a name and a unit agree with it, the size word of what is sold by caliber, a
+ * list. One implementation per language (`grammar/fr.ts`, `grammar/en.ts`); the pure logic
+ * (`scaleQty`, the basket, the converter) asks the reader's grammar, never a language's rule.
+ */
 export interface Grammar {
   lang: Lang;
   /**
