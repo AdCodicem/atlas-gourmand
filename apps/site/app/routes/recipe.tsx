@@ -25,8 +25,8 @@ import { langOfRequest, recipeWords } from "../words.server";
  * loader builds at build time and the page carries (ADR 0013) — the previews of what it cites
  * included: a line's foodstuff, a utensil, a gesture, a mark whose key has a sheet or a published
  * preparation opens its `Peek`, the others read as their plain words. Its trail runs through
- * Explorer and its places that have a page, and its waypoint leads to the map. Only what the site
- * has: no basket and no converter (M07) — so no vermilion button. The reader's choice, their stamp
+ * Explorer and its places that have a page, its waypoint leads to the map and its kit to the
+ * conversions page. Only what the site has: no basket yet (M07) — so no vermilion button. The reader's choice, their stamp
  * and their favorite are kept on the device (`journal.ts`), and so are the servings, in the
  * recipe's cooking session (`servings.ts`): « Je cuisine » leads to the cooking mode, which cooks
  * both. Once hydrated, the page follows « Tes préférences » (M06): a recipe the reader never chose
@@ -104,6 +104,7 @@ export default function RecipeRoute({ loaderData }: Route.ComponentProps) {
         hrefOf({ screen: "map" }, recipe.lang) +
         mapViewQuery(recipeMapView({ ...recipe.card, places: recipe.places }))
       }
+      converterHref={hrefOf({ screen: "convert" }, recipe.lang)}
       stamped={journal.cooked.find((c) => c.id === id)}
       onStamp={() => write({ kind: "stamp", recipe: id, date: isoDate() })}
       choice={choice}
