@@ -28,6 +28,8 @@ export type { Label, LabelText, LabelTexts } from "./labelTexts";
 export * from "./adapt";
 export * from "./marks";
 export * from "./slugs";
+export * from "./basketNotes";
+export { startingNoteKey } from "./dataTexts";
 
 // ---- A page's slice, and its structured data --------------------------------------------------
 export * from "../slices/recipe";

@@ -101,6 +101,27 @@ export interface StoreLayout {
   zoneOrder: WorldZone[];
 }
 
+/**
+ * A store's arrangement as the journal keeps it: its codes alone — aisles and zones by code,
+ * foodstuffs by ref —, never its name nor its kind, which the content gives by `id` (M07, #196).
+ * `storeLayout({ ...arrangement, name, kind })` makes the layout a page draws.
+ */
+export type StoreArrangement = Omit<StoreLayout, "name" | "kind">;
+
+/** What the journal keeps of a layout: the reader's arrangement, without a word. */
+export function storeArrangement(layout: StoreArrangement): StoreArrangement {
+  return {
+    id: layout.id,
+    order: [...layout.order],
+    hidden: [...layout.hidden],
+    moves: { ...layout.moves },
+    lineOrder: Object.fromEntries(
+      Object.entries(layout.lineOrder).map(([shelf, refs]) => [shelf, [...(refs ?? [])]]),
+    ),
+    zoneOrder: [...layout.zoneOrder],
+  };
+}
+
 /** The shelves a kind of store has: a world grocery has zones instead of « produits du monde ». */
 export function shelvesOf(kind: StoreKind): Shelf[] {
   return kind === "classic"

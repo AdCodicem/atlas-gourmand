@@ -14510,69 +14510,61 @@
  },
  "startingBasket": [
   {
-   "aisle": "seafood",
    "amounts": [
     {
      "qty": 600,
      "unit": "g"
     }
    ],
-   "name": "filet de bar",
    "notes": [
-    "extra-frais"
+    "demo:start:sea-bass-fillet"
    ],
    "ref": "sea-bass-fillet"
   },
   {
-   "aisle": "produce",
    "amounts": [
     {
      "qty": 8,
      "unit": ""
     }
    ],
-   "name": "citron vert",
    "notes": [],
    "ref": "lime"
   },
   {
-   "aisle": "produce",
    "amounts": [
     {
      "qty": 1,
      "unit": ""
     }
    ],
-   "name": "oignon rouge",
    "notes": [],
    "ref": "red-onion"
   },
   {
-   "aisle": "produce",
    "amounts": [
     {
      "qty": 1,
      "unit": "bunch"
     }
    ],
-   "name": "coriandre",
    "notes": [],
    "ref": "cilantro"
   },
   {
-   "aisle": "world",
    "amounts": [
     {
      "qty": 150,
      "unit": "g"
     }
    ],
-   "name": "maïs géant",
    "notes": [],
-   "ref": "giant-corn",
-   "zone": "south-america"
+   "ref": "giant-corn"
   }
  ],
+ "startingNotes": {
+  "demo:start:sea-bass-fillet": "extra-frais"
+ },
  "stores": [
   {
    "layout": {
