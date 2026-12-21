@@ -923,6 +923,26 @@ describe("the map, explore and the places (M05)", () => {
       .filter(([, c]) => html.includes(c.d) || data.includes(c.d))
       .map(([cc]) => cc);
   };
+  /** The long boundaries between two subdivisions, which can't be in a page by chance. */
+  const LINES = Object.values(SUBDIVISIONS)
+    .flatMap((c) => c.l.flat())
+    .filter((d) => d.length >= 40);
+  /** The boundaries a page's HTML or data holds: none on a map drawing the shared file. */
+  const bounded = (path: string) => {
+    const [html, data] = [read(`${path.slice(1)}/index.html`), read(`${path.slice(1)}.data`)];
+    return LINES.filter((d) => html.includes(d) || data.includes(d)).length;
+  };
+
+  it("carries no subdivision boundary on the map, nor on a place's page", () => {
+    expect(LINES.length).toBeGreaterThan(100);
+    for (const lang of LANGS) {
+      expect(bounded(hrefOf({ screen: "map" }, lang)), lang).toBe(0);
+      for (const id of PLACES) {
+        const path = hrefOf({ screen: "place", id }, lang, SLUGS);
+        expect(bounded(path), path).toBe(0);
+      }
+    }
+  });
 
   describe.each(LANGS)("in %s", (lang) => {
     const recipeHref = (id: string) => hrefOf({ screen: "recipe", id }, lang, SLUGS);
