@@ -1125,13 +1125,20 @@ describe("the map and explore (M05)", () => {
     const pin = (label: string) =>
       page.locator("main button[data-side]", { hasText: label }).first();
     await expect.poll(() => page.locator("main svg path[transform]").count()).toBeGreaterThan(100);
-    // The world, then Europe: France's pin goes down one rung each time.
-    const boundaries = page.locator("main svg g[clip-path] path");
-    for (let i = 0; i < 3 && (await boundaries.count()) === 0; i++) await pin("France").click();
+    // The world, then Europe: France's pin goes down one rung each time — each click waits for
+    // the rung it opens, so none lands on a pin the map has just taken away.
+    const heading = page.locator("main h2").first();
+    await pin("France").click();
+    await expect.poll(() => heading.innerText()).toMatch(/par ici$/);
+    await pin("France").click();
+    await expect.poll(() => pin("Hauts-de-France").count()).toBe(1);
     // In the country, its regions' and departments' boundaries, from the subdivisions' file.
+    const boundaries = page.locator("main svg g[clip-path] path");
     await expect.poll(() => boundaries.count()).toBeGreaterThan(0);
     await pin("Hauts-de-France").click();
+    await expect.poll(() => pin("Nord").count()).toBe(1);
     await pin("Nord").click();
+    await expect.poll(() => pin("Flamiche").count()).toBe(1);
     // The department's pin is the flamiche's: it picks its row.
     await pin("Flamiche").click();
     const picked = page.locator("main ul a[data-on]");
