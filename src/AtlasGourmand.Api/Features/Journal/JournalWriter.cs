@@ -12,15 +12,17 @@ public sealed record Done;
 /// <summary>
 /// Applies one journal write (M06, « The journal in the backend »): a write carries an operation
 /// id the client drew (<c>Idempotency-Key</c>), kept with the reader for thirty days, so a repeat
-/// is answered as the first was and never applied twice; a write that meets a concurrent one (a
-/// row version, a key taken meanwhile) is applied again on what that one left, never refused.
+/// is answered as the first was and never applied twice. A reader's writes take their turn: each
+/// holds the reader's application lock (<c>sp_getapplock</c>) for its transaction, so one that
+/// arrives during another waits for it and reads what it left — never refused, never lost.
 /// </summary>
 internal sealed class JournalWriter(AtlasDbContext db, ICurrentActor actor, TimeProvider clock)
 {
     /// <summary>The header that carries the operation id.</summary>
     public const string Header = "Idempotency-Key";
 
-    private const int Attempts = 4;
+    /// <summary>How long a write waits for the one ahead of it, in milliseconds.</summary>
+    private const int LockTimeout = 15_000;
 
     /// <summary>The reader's journal row, tracked, opened when it doesn't exist yet.</summary>
     public async Task<ReaderJournal> JournalAsync(CancellationToken cancellationToken)
@@ -40,8 +42,22 @@ internal sealed class JournalWriter(AtlasDbContext db, ICurrentActor actor, Time
     public async Task<T> WriteAsync<T>(Guid operationId, Func<CancellationToken, Task<T>> apply, CancellationToken cancellationToken)
     {
         var owner = actor.Id.Value;
-        for (var attempt = 1; ; attempt++)
+        var resource = $"journal:{owner}";
+
+        // The provider's retrying strategy replays the whole transaction on a transient fault.
+        var strategy = db.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync(async () =>
         {
+            db.ChangeTracker.Clear();
+            await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+            await db.Database.ExecuteSqlAsync(
+                $"""
+                DECLARE @granted int;
+                EXEC @granted = sp_getapplock @Resource = {resource}, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = {LockTimeout};
+                IF @granted < 0 THROW 51000, 'The reader''s journal is held by another write.', 1;
+                """,
+                cancellationToken);
+
             var done = await db.Operations.AsNoTracking()
                 .FirstOrDefaultAsync(operation => operation.Owner == owner && operation.Id == operationId, cancellationToken);
             if (done is not null)
@@ -57,16 +73,9 @@ internal sealed class JournalWriter(AtlasDbContext db, ICurrentActor actor, Time
                 AppliedAt = clock.GetUtcNow(),
                 Result = JsonSerializer.Serialize(result, JsonSerializerOptions.Web),
             });
-            try
-            {
-                await db.SaveChangesAsync(cancellationToken);
-                return result;
-            }
-            catch (DbUpdateException) when (attempt < Attempts)
-            {
-                // Another write got there first: start again from what it left.
-                db.ChangeTracker.Clear();
-            }
-        }
+            await db.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return result;
+        });
     }
 }
