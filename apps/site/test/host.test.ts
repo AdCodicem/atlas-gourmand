@@ -98,6 +98,14 @@ describe(`the host at ${ORIGIN}`, () => {
     }
   });
 
+  it("answers the map's page whatever its view (#187)", async () => {
+    for (const query of ["", "?view=s%3AFR-59", "?view=k%3ALA", "?view=unknown"]) {
+      const response = await get(`/fr/carte${query}`);
+      expect(response.status, query).toBe(200);
+      expect(await response.text()).toContain(siteCatalogs.fr.titles.map);
+    }
+  });
+
   it.runIf(PRODUCTION)("leads the apex to www", async () => {
     const apex = ORIGIN.replace("://www.", "://");
     const response = await get("/", apex);
