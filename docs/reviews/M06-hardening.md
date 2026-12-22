@@ -6,7 +6,9 @@ The pass ADR 0005 owes, before the first release that deploys the API (M06 slice
 infrastructure (`infra/api.bicep`, `infra/main.bicep`, `.github/workflows/deploy.yml`). Every
 finding is fixed in the pull request that carries this report, or accepted below with its reason.
 
-Date: 2026-12-21. Scope: `feat/m06-api-hardening`, on top of slice 4 (#197).
+Date: 2026-12-21, brought up to date on 2026-12-22. Scope: the API as slice 4 (#197) brought it
+online, with the fixes #200 made (the security log, PBKDF2 at 210,000, HSTS, the deletion's
+transaction, the images' diagnostics, re-authentication) and the audits this pull request adds.
 
 ## Context
 
@@ -127,12 +129,12 @@ Commit: `fix(api): turn the .NET diagnostics off in the images`.
 
 ## Verify with /repo:init
 
-| Item                                                       | State                                                                                   | `/repo:init` area |
-| ---------------------------------------------------------- | --------------------------------------------------------------------------------------- | ----------------- |
-| .NET security analyzers as errors (`AnalysisModeSecurity`) | Met: `All`, warnings as errors                                                          | dotnet            |
-| NuGet audit, transitive                                    | Met: `NuGetAudit`, mode `all`, level `low`, failing the build                           | dotnet            |
-| Actions pinned by SHA and locked                           | `actions.lock` lacks `actions/attest`'s entry (#197): run `gh actions-lock --no-narrow` | ci                |
-| CodeQL, dependency review, Scorecard                       | Met (`codeql.yml`, `ci.yml`, `scorecards.yml`)                                          | security          |
+| Item                                                       | State                                                         | `/repo:init` area |
+| ---------------------------------------------------------- | ------------------------------------------------------------- | ----------------- |
+| .NET security analyzers as errors (`AnalysisModeSecurity`) | Met: `All`, warnings as errors                                | dotnet            |
+| NuGet audit, transitive                                    | Met: `NuGetAudit`, mode `all`, level `low`, failing the build | dotnet            |
+| Actions pinned by SHA and locked                           | Met: `actions.lock` holds `actions/attest`'s entry since #197 | ci                |
+| CodeQL, dependency review, Scorecard                       | Met (`codeql.yml`, `ci.yml`, `scorecards.yml`)                | security          |
 
 ## Verification
 
