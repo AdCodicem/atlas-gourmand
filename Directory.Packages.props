@@ -14,7 +14,7 @@
   </PropertyGroup>
   <ItemGroup Label="Tests">
     <!-- xUnit v3 runs on Microsoft.Testing.Platform; no Microsoft.NET.Test.Sdk is needed. -->
-    <PackageVersion Include="AdCodicem.ValueObjects" Version="0.3.0" />
+    <PackageVersion Include="AdCodicem.ValueObjects" Version="1.0.0" />
     <PackageVersion Include="AdCodicem.ValueObjects.AspNetCore.Http" Version="0.3.0" />
     <PackageVersion Include="AdCodicem.ValueObjects.EntityFrameworkCore" Version="0.3.0" />
     <PackageVersion Include="AdCodicem.ValueObjects.OpenApi" Version="0.3.0" />
