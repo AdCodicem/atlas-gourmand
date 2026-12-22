@@ -1,5 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
+  <!-- The image deploy.yml publishes (ADR 0020): `dotnet publish /t:PublishContainer`, no Dockerfile,
+       on a chiseled, non-root base with ICU and time zones (SqlClient and the emails' dates need them). -->
+  <PropertyGroup>
+    <ContainerRepository>adcodicem/atlas-gourmand-api</ContainerRepository>
+    <ContainerFamily>resolute-chiseled-extra</ContainerFamily>
+    <ContainerRuntimeIdentifier>linux-x64</ContainerRuntimeIdentifier>
+  </PropertyGroup>
+
   <ItemGroup>
     <!-- The image's environment (ADR 0020): no diagnostic IPC nor debugger endpoint in production
          (CIS Docker 5, ASVS V13.4). -->

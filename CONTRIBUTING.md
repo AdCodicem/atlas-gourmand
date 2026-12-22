@@ -76,8 +76,8 @@ A breaking change adds `!` after the type (`feat!: drop the old addresses`)
 or a `BREAKING CHANGE:` footer, and releases a major. Scopes name the part of
 the monorepo: `site`, `ui`, `tokens`, `storybook`, `api`. What production
 doesn't contain releases nothing, whatever its type: `storybook` (Storybook
-isn't deployed) and `api` (until M06 deploys the backend). CI checks every pull
-request title.
+isn't deployed). `api` releases like `site`: one release deploys both (ADR
+0020). CI checks every pull request title.
 
 **The site left `0.x` when it opened to search engines.** No commit carried
 `!` or a `BREAKING CHANGE:` footer before M03's pull request that set

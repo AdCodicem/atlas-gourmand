@@ -34,6 +34,15 @@ public sealed class HttpContractTests(ApiFactory api) : IClassFixture<ApiFactory
     }
 
     [Fact]
+    public async Task Health_should_answer_anonymously_with_its_status_alone()
+    {
+        var response = await api.NewClient().GetAsync("/health", Ct);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await response.Content.ReadAsStringAsync(Ct)).Should().Be("Healthy");
+    }
+
+    [Fact]
     public void Hsts_should_last_a_year_and_cover_the_subdomains()
     {
         // Tested by its options: UseHsts writes nothing for localhost, where the test host answers.

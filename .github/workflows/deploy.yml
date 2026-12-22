@@ -1,6 +1,8 @@
-# Deploys a release of Atlas Gourmand to production: the infrastructure (a
-# deployment stack in rg-atlas-gourmand, from main), then the prerendered site
-# built from the release's tag (site.yml), then `pnpm test:host` against it.
+# Deploys a release of Atlas Gourmand to production: the API's images built
+# from the release's tag and published on ghcr.io, the infrastructure (a
+# deployment stack in rg-atlas-gourmand, from main), the API (its migrations,
+# then its revision, ADR 0020), then the prerendered site built from the tag
+# (site.yml), then `pnpm test:host` against both.
 #
 # Called by release.yml with the tag it has just cut (ADR 0011), or dispatched by
 # hand from `main` with a release's tag — the latest by default: deploying an
@@ -12,8 +14,9 @@
 # (ADR 0018): it accepts deployments from `main` only and waits for the
 # maintainer's approval, and the identity trusts that environment
 # (repo:AdCodicem@15627943/atlas-gourmand@1354492590:environment:production).
-# The workflow always runs from main, and only the build job checks the tag
-# out. A merge deploys nothing, so an unattended Renovate merge never reaches
+# The workflow always runs from main, and only the build jobs (the images',
+# the site's) check the tag out, with no Azure identity (ADR 0009). A merge
+# deploys nothing, so an unattended Renovate merge never reaches
 # production (ADR 0006).
 name: deploy
 
@@ -96,11 +99,134 @@ jobs:
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "### Deploying $TAG" >> "$GITHUB_STEP_SUMMARY"
 
+  # The API's and the migrations' images, built from the tag with the .NET SDK's
+  # container support (no Dockerfile) and pushed to ghcr.io, tagged with the
+  # release (ADR 0020): no Azure identity, no OIDC token, `packages: write`
+  # alone. A tag whose API declares no image (older than M06's first release)
+  # has none: the run deploys its site alone. Images the registry already holds
+  # for the tag (a deployment again, a rollback) are kept as they are.
+  images:
+    name: images
+    needs: version
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      api: ${{ steps.find.outputs.api }}
+      api-image: ${{ steps.digests.outputs.api-image }}
+      api-digest: ${{ steps.digests.outputs.api-digest }}
+      migrations-image: ${{ steps.digests.outputs.migrations-image }}
+      migrations-digest: ${{ steps.digests.outputs.migrations-digest }}
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
+      API_REPOSITORY: ghcr.io/adcodicem/atlas-gourmand-api
+      MIGRATIONS_REPOSITORY: ghcr.io/adcodicem/atlas-gourmand-migrations
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.version.outputs.tag }}
+          persist-credentials: false
+
+      - name: Log in to ghcr.io
+        if: hashFiles('src/AtlasGourmand.Api/AtlasGourmand.Api.csproj') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io --username "$ACTOR" --password-stdin
+
+      - name: Find the images
+        id: find
+        run: |
+          if ! grep -q '<ContainerRepository>' src/AtlasGourmand.Api/AtlasGourmand.Api.csproj 2>/dev/null; then
+            echo "api=false" >> "$GITHUB_OUTPUT"
+            echo "$TAG has no API image: its site alone is deployed." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "api=true" >> "$GITHUB_OUTPUT"
+          if docker manifest inspect "$API_REPOSITORY:$TAG" > /dev/null 2>&1 \
+            && docker manifest inspect "$MIGRATIONS_REPOSITORY:$TAG" > /dev/null 2>&1; then
+            echo "pushed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # No cache: a poisoned cache must never reach a deployment.
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        if: steps.find.outputs.api == 'true' && steps.find.outputs.pushed == 'false'
+        with:
+          global-json-file: global.json
+
+      # The commit's date as every layer's: the same tag builds the same digests.
+      - name: Build and push
+        if: steps.find.outputs.api == 'true' && steps.find.outputs.pushed == 'false'
+        env:
+          DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+          DOTNET_NOLOGO: "1"
+        run: |
+          epoch=$(git log -1 --pretty=%ct)
+          for project in src/AtlasGourmand.Api src/AtlasGourmand.MigrationService; do
+            dotnet publish "$project" --configuration Release -t:PublishContainer \
+              -p:ContainerRegistry=ghcr.io -p:ContainerImageTags="$TAG" \
+              -p:ContinuousIntegrationBuild=true -p:SOURCE_DATE_EPOCH="$epoch"
+          done
+
+      - name: Read the digests
+        id: digests
+        if: steps.find.outputs.api == 'true'
+        run: |
+          for image in api migrations; do
+            repository=$([ "$image" = api ] && echo "$API_REPOSITORY" || echo "$MIGRATIONS_REPOSITORY")
+            digest=$(docker buildx imagetools inspect "$repository:$TAG" --format '{{json .Manifest}}' | jq -r .digest)
+            if ! [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+              echo "::error::No digest for $repository:$TAG"
+              exit 1
+            fi
+            echo "$image-image=$repository@$digest" >> "$GITHUB_OUTPUT"
+            echo "$image-digest=$digest" >> "$GITHUB_OUTPUT"
+            echo "- \`$repository@$digest\`" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+  # The images' provenance, attested and pushed beside them (Sigstore, GitHub's
+  # attestations; actions/attest writes SLSA build provenance when handed no
+  # predicate): from a job that checks nothing out and runs nothing of the
+  # repository's. Its OIDC token goes to Sigstore, never to Azure.
+  attest:
+    name: attest
+    needs: images
+    if: github.ref == 'refs/heads/main' && needs.images.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+      attestations: write
+      packages: write
+    steps:
+      - name: Log in to ghcr.io
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io --username "$ACTOR" --password-stdin
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ghcr.io/adcodicem/atlas-gourmand-api
+          subject-digest: ${{ needs.images.outputs.api-digest }}
+          push-to-registry: true
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ghcr.io/adcodicem/atlas-gourmand-migrations
+          subject-digest: ${{ needs.images.outputs.migrations-digest }}
+          push-to-registry: true
+
   # Waits for the maintainer's approval in `production`, like the site's deploy
   # job after it.
   infrastructure:
-    needs: version
-    if: github.ref == 'refs/heads/main' && inputs.infrastructure
+    needs: [version, images]
+    if: >-
+      github.ref == 'refs/heads/main' && inputs.infrastructure
+      && needs.images.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: production
@@ -112,6 +238,14 @@ jobs:
       # version, never the latest of the day (the same as ci.yml's).
       # renovate: datasource=github-releases depName=Azure/bicep extractVersion=^v(?<version>.+)$
       BICEP_VERSION: 0.50.24
+      # What main.bicepparam reads (readEnvironmentVariable): the platform's
+      # outputs, repository variables until they are written there. Without the
+      # API's identity, the stack deploys none of the API (infra/README.md).
+      AZURE_API_IDENTITY_ID: ${{ vars.AZURE_API_IDENTITY_ID }}
+      AZURE_MIGRATIONS_IDENTITY_ID: ${{ vars.AZURE_MIGRATIONS_IDENTITY_ID }}
+      AZURE_LOG_ANALYTICS_WORKSPACE_ID: ${{ vars.AZURE_LOG_ANALYTICS_WORKSPACE_ID }}
+      AZURE_ACTION_GROUP_ID: ${{ vars.AZURE_ACTION_GROUP_ID }}
+      GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
     steps:
       # The infrastructure follows main, not the tag: a change to infra/ goes out
       # with the next deployment, whatever its type. A rollback that must keep
@@ -125,6 +259,26 @@ jobs:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # An update of the infrastructure never moves the API: the app and the job
+      # keep the images they run, which the api job alone changes, after the
+      # migrations. On a first deployment, the release's images.
+      - name: Find the images deployed
+        env:
+          RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          APP: ${{ vars.AZURE_API_APP }}
+          JOB: ${{ vars.AZURE_MIGRATIONS_JOB }}
+          RELEASE_API: ${{ needs.images.outputs.api-image }}
+          RELEASE_MIGRATIONS: ${{ needs.images.outputs.migrations-image }}
+        run: |
+          image() {
+            az resource show --resource-group "$RESOURCE_GROUP" --name "$2" --resource-type "$1" \
+              --query 'properties.template.containers[0].image' --output tsv 2> /dev/null || true
+          }
+          api=$([ -n "$APP" ] && image Microsoft.App/containerApps "$APP")
+          migrations=$([ -n "$JOB" ] && image Microsoft.App/jobs "$JOB")
+          echo "API_IMAGE=${api:-$RELEASE_API}" >> "$GITHUB_ENV"
+          echo "MIGRATIONS_IMAGE=${migrations:-$RELEASE_MIGRATIONS}" >> "$GITHUB_ENV"
 
       - name: What-if
         env:
@@ -158,15 +312,99 @@ jobs:
           deny-settings-mode: none
           bicep-version: ${{ env.BICEP_VERSION }}
 
+  # The release's API (ADR 0020), after the maintainer's approval: the
+  # migrations' job started with its image's digest and awaited, then the
+  # container app moved to the API image's digest — never a tag. It runs only
+  # what Azure runs: no checkout, nothing of the repository's. Skipped for a tag
+  # without the API, or before the platform's identities exist
+  # (AZURE_API_APP unset).
+  api:
+    name: api
+    needs: [version, images, attest, infrastructure]
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main'
+      && needs.images.outputs.api == 'true' && needs.attest.result == 'success'
+      && (needs.infrastructure.result == 'success' || needs.infrastructure.result == 'skipped')
+      && vars.AZURE_API_APP != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    permissions:
+      id-token: write
+    env:
+      RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+      APP: ${{ vars.AZURE_API_APP }}
+      JOB: ${{ vars.AZURE_MIGRATIONS_JOB }}
+      API_IMAGE: ${{ needs.images.outputs.api-image }}
+      MIGRATIONS_IMAGE: ${{ needs.images.outputs.migrations-image }}
+      API_VERSION: "2025-01-01"
+    steps:
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # Azure Resource Manager directly (az rest), so the job installs no CLI
+      # extension once logged in. A resource is read whole, its image changed,
+      # written back whole: nothing else of it moves.
+      - name: Run the migrations
+        run: |
+          base="/subscriptions/$(az account show --query id --output tsv)/resourceGroups/$RESOURCE_GROUP/providers/Microsoft.App"
+          az rest --method get --url "$base/jobs/$JOB?api-version=$API_VERSION" \
+            | jq --arg image "$MIGRATIONS_IMAGE" '{location, tags, identity: (.identity | .userAssignedIdentities |= with_entries(.value = {})), properties: (.properties | {environmentId, configuration, template: (.template | .containers[0].image = $image)})}' \
+            > "$RUNNER_TEMP/job.json"
+          az rest --method put --url "$base/jobs/$JOB?api-version=$API_VERSION" --body "@$RUNNER_TEMP/job.json" --output none
+          execution=$(az rest --method post --url "$base/jobs/$JOB/start?api-version=$API_VERSION" --query name --output tsv)
+          echo "Migrations: $execution ($MIGRATIONS_IMAGE)" >> "$GITHUB_STEP_SUMMARY"
+          for _ in $(seq 1 120); do
+            status=$(az rest --method get --url "$base/jobs/$JOB/executions/$execution?api-version=$API_VERSION" --query properties.status --output tsv)
+            case "$status" in
+              Succeeded) exit 0 ;;
+              Failed | Stopped | Degraded)
+                echo "::error::The migrations ended $status: the API stays on its revision (logs: $execution)"
+                exit 1
+                ;;
+            esac
+            sleep 5
+          done
+          echo "::error::The migrations didn't end within ten minutes"
+          exit 1
+
+      - name: Deploy the API
+        run: |
+          base="/subscriptions/$(az account show --query id --output tsv)/resourceGroups/$RESOURCE_GROUP/providers/Microsoft.App"
+          az rest --method get --url "$base/containerApps/$APP?api-version=$API_VERSION" \
+            | jq --arg image "$API_IMAGE" '{location, tags, identity: (.identity | .userAssignedIdentities |= with_entries(.value = {})), properties: (.properties | {environmentId, configuration, template: (.template | .containers[0].image = $image)})}' \
+            > "$RUNNER_TEMP/app.json"
+          az rest --method put --url "$base/containerApps/$APP?api-version=$API_VERSION" --body "@$RUNNER_TEMP/app.json" --output none
+          for _ in $(seq 1 60); do
+            state=$(az rest --method get --url "$base/containerApps/$APP?api-version=$API_VERSION" --query properties.provisioningState --output tsv)
+            case "$state" in
+              Succeeded)
+                echo "API: $API_IMAGE" >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+                ;;
+              Failed | Canceled)
+                echo "::error::The API's revision failed to deploy ($state)"
+                exit 1
+                ;;
+            esac
+            sleep 5
+          done
+          echo "::error::The API's revision didn't settle within five minutes"
+          exit 1
+
   # The tag built in a job with no identity, deployed from another, then tested
   # against production by a third with none (site.yml, ADR 0009).
   site:
     name: site
-    needs: [version, infrastructure]
+    needs: [version, infrastructure, api]
     if: >-
       !cancelled() && github.ref == 'refs/heads/main'
       && needs.version.result == 'success'
       && (needs.infrastructure.result == 'success' || needs.infrastructure.result == 'skipped')
+      && (needs.api.result == 'success' || needs.api.result == 'skipped')
     uses: ./.github/workflows/site.yml
     with:
       environment: production

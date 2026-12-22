@@ -193,7 +193,8 @@ jobs:
       - name: Test the host
         env:
           # Empty for production: the test then reads the site's own origin,
-          # the one the build wrote.
+          # the one the build wrote, and checks the API the build names
+          # (VITE_API_ORIGIN); a preview names none.
           HOST_ORIGIN: ${{ needs.deploy.outputs.url }}
           HOST_BUILD: ${{ runner.temp }}/site
           VITE_SITE_URL: ${{ vars.SITE_URL }}

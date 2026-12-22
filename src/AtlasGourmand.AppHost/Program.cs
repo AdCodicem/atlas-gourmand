@@ -17,6 +17,6 @@ var migrations = builder.AddDotnetProject("migrations", "../AtlasGourmand.Migrat
 builder.AddDotnetProject("api", "../AtlasGourmand.Api/AtlasGourmand.Api.csproj")
     .WithReference(db)
     .WaitForCompletion(migrations)
-    .WithHttpHealthCheck("/health");
+    .WithHttpHealthCheck("/health/ready");
 
 builder.Build().Run();
