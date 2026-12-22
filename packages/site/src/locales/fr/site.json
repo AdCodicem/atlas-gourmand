@@ -135,5 +135,10 @@
     "see": "La voir",
     "close": "Fermer",
     "announce": "Nouvelle étiquette : {{title}}. {{done}}"
+  },
+  "basket": {
+    "opening": "Ta liste arrive…",
+    "failed": "Ta liste n'a pas pu s'ouvrir.",
+    "retry": "Réessayer"
   }
 }

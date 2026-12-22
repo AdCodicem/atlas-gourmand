@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { App } from "./App";
 import type { AuthState } from "./auth";
+import { storeArrangement } from "@atlas-gourmand/ui";
 import { contentOf } from "@atlas-gourmand/site/content";
 import { demoAuthState } from "./demoAccount";
 
@@ -11,7 +12,9 @@ import { demoAuthState } from "./demoAccount";
  */
 function demoStorage(expires?: string): AuthState {
   const c = contentOf("fr");
-  const layouts = Object.fromEntries(c.stores.map((st) => [st.layout.id, st.layout]));
+  const layouts = Object.fromEntries(
+    c.stores.map((st) => [st.layout.id, storeArrangement(st.layout)]),
+  );
   const state = demoAuthState(c.startingBasket, layouts);
   return expires ? { ...state, session: { accountId: "demo-lou", expires } } : state;
 }

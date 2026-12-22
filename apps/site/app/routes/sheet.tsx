@@ -1,7 +1,7 @@
 import { useCallback, useEffect } from "react";
 import { data } from "react-router";
 import { AllergyNote, isoDate, useAllergyWarning, useOvenWords } from "@atlas-gourmand/site";
-import { EncyclopediaSheet } from "@atlas-gourmand/site/encyclopedia";
+import { AddToList, EncyclopediaSheet } from "@atlas-gourmand/site/encyclopedia";
 import type { Route } from "./+types/sheet";
 import { sheetPage } from "../content.server";
 import { head } from "../head";
@@ -9,6 +9,7 @@ import { scriptLinks } from "../scripts";
 import { rootData, titled, type PageHandle } from "../page";
 import { tabOfPath } from "../paths";
 import { recordHistory, useReaderPrefs } from "../journal";
+import { pourItems } from "../basket";
 import { langOfRequest, sheetWords } from "../words.server";
 
 /*
@@ -16,8 +17,8 @@ import { langOfRequest, sheetWords } from "../words.server";
  * (`/fr/encyclopedie/ingredients/coriandre-longue`): `@atlas-gourmand/site`'s sheet, drawn from
  * its slice, which the loader builds at build time and the page carries (ADR 0013). Only what the
  * site has: « Dans le carnet » names the published recipes alone, then « Voir les N recettes », a
- * link to the search for its name; « Où le trouver » its words alone — no partners' address book
- * (they are fictional), no add-to-list form (M07). Once hydrated, it names one of its reader's
+ * link to the search for its name; « Où le trouver » its words, then, for an ingredient, the form
+ * that adds it to the list by hand (M07) — no partners' address book: they are fictional. Once hydrated, it names one of its reader's
  * allergens first, its previews too, writes its temperatures for their oven, and counts in their
  * journal as opened — the first time —, for the labels (« Rat de bibliothèque », « Herboriste »). Its geography draws
  * the outlines the page carries — the countries its map's frame shows —, or, framed on the world,
@@ -75,6 +76,7 @@ export default function SheetRoute({ loaderData }: Route.ComponentProps) {
       seeAllHref={loaderData.seeAll}
       warning={tab === "ingredients" && <AllergyNote warning={warn?.(id)} />}
       peekWarning={warn}
+      addToList={sheet.tab === "ingredients" && <AddToList data={sheet} onAdd={pourItems} />}
       ovenWords={prefs ? ovenWords : undefined}
     />
   );

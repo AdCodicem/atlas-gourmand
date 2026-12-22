@@ -15,6 +15,7 @@ import {
   labelStructures,
   exploreData,
   mapData,
+  conversionsData,
   placeData,
   placeIds,
   placeStructuredData,
@@ -23,6 +24,7 @@ import {
   recipeStructuredData,
   scriptsOf,
   searchData,
+  shoppingData,
   sheetData,
   sheetStructuredData,
   type CookData,
@@ -33,10 +35,12 @@ import {
   type LabelEntry,
   type LabelPageData,
   type MapData,
+  type ConversionsData,
   type PlaceData,
   type Script,
   type RecipeData,
   type SearchData,
+  type ShoppingData,
   type SheetData,
   type SiteAddresses,
   type TrailStep,
@@ -293,12 +297,31 @@ export function searchPage(lang: Lang): SearchPageData {
   return { data, scripts: data.scripts };
 }
 
+/** The shopping page, as its loader hands it — what the header's drawer reads too. */
+export interface ShoppingPageData {
+  /** The words a basket is dressed with, in its language, and the stores */
+  data: ShoppingData;
+  /** The other scripts it writes, whose faces it links (#62) */
+  scripts: Script[];
+}
+
+/** The shopping page in a language: the criteria and previews kept to the published recipes. */
+export function shoppingPage(lang: Lang): ShoppingPageData {
+  const data = shoppingData(lang, { published: isPublished });
+  return { data, scripts: data.scripts };
+}
+
 /** The map's page, as its loader hands it: the published recipes' places. */
 export interface MapPageData {
   /** What the page shows, in its language: every published recipe's pin and row */
   data: MapData;
   /** The other scripts it writes — a dish's own name —, whose faces it links (#62) */
   scripts: Script[];
+}
+
+/** The conversions page in a language: the foodstuffs the converter weighs, the memo's tables. */
+export function conversionsPage(lang: Lang): { data: ConversionsData } {
+  return { data: conversionsData(lang) };
 }
 
 /**
@@ -369,6 +392,8 @@ export interface JournalPagePayload {
   data: JournalPageData;
   /** The other scripts the published recipes' names write — a stamp's, a card's (#62) */
   scripts: Script[];
+  /** The stores a label may be earned in */
+  stores: StoreName[];
 }
 
 /**
@@ -377,7 +402,23 @@ export interface JournalPagePayload {
  */
 export function journalPage(lang: Lang): JournalPagePayload {
   const data = journalPageData(lang, { published: isPublished });
-  return { data, scripts: scriptsOf(data) };
+  return { data, scripts: scriptsOf(data), stores: storesOf(lang) };
+}
+
+/** A store as the journal's pages name it: « Tes courses »' choices, a label earned there. */
+export interface StoreName {
+  id: string;
+  name: string;
+  note: string;
+}
+
+/** The stores, in a language — their names and notes, without their layouts. */
+export function storesOf(lang: Lang): StoreName[] {
+  return shoppingData(lang).stores.map(({ layout, note }) => ({
+    id: layout.id,
+    name: layout.name,
+    note,
+  }));
 }
 
 /** A label's public page, as its loader hands it. */

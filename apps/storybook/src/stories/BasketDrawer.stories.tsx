@@ -2,7 +2,8 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import {
-  addToBasket,
+  demoBasket,
+  basketEntry,
   BasketDrawer,
   Button,
   BasketButton,
@@ -61,10 +62,16 @@ function Demo({ start }: { start: BasketLine[] }) {
         />
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 12, padding: 16 }}>
-        <Button variant="secondary" onClick={() => setBasket((b) => addToBasket(b, PHO, opts))}>
+        <Button
+          variant="secondary"
+          onClick={() => setBasket((b) => demoBasket(PHO, opts, b.map(basketEntry)))}
+        >
           Ajouter le phở
         </Button>
-        <Button variant="secondary" onClick={() => setBasket((b) => addToBasket(b, CEVICHE, opts))}>
+        <Button
+          variant="secondary"
+          onClick={() => setBasket((b) => demoBasket(CEVICHE, opts, b.map(basketEntry)))}
+        >
           Ajouter le ceviche
         </Button>
       </div>
@@ -104,9 +111,11 @@ const meta: Meta<typeof BasketDrawer> = {
           "closing. Escape, the cross (« Fermer la liste ») or a press anywhere outside close it; Escape first " +
           "puts back a card a line has out. The page stops scrolling while it is open. In the mockup, changing " +
           "page puts it away — a sheet opened from one of its lines is read without the list over it.\n\n" +
-          "**To the shopping page.** With `onShop`, « Faire les courses » sits under the title: the parent puts " +
-          "the drawer away and opens the page that walks the same basket through the visitor's store, aisle by " +
-          "aisle (`AisleRoute`). The drawer itself stays a flat list.",
+          "**To the shopping page.** With `shopHref` (or `onShop` alone), « Faire les courses » sits under the " +
+          "title: a link to the page that walks the same basket through the visitor's store, aisle by aisle " +
+          "(`AisleRoute`), `onShop` putting the drawer away first. The drawer itself stays a flat list.\n\n" +
+          "**While the list can't show.** `status` is drawn in its place — the site's drawer says the list is " +
+          "on its way while its words come, or that they couldn't, with a retry (the frame's `HeaderBasket`).",
       },
     },
   },
@@ -117,7 +126,7 @@ type Story = StoryObj<typeof BasketDrawer>;
 
 export const FromTheBasket: Story = {
   name: "From the basket button",
-  render: () => <Demo start={addToBasket([], PHO, opts)} />,
+  render: () => <Demo start={demoBasket(PHO, opts)} />,
   // Keyboard: the drawer takes the focus and, closed, gives it back to the basket. (Escape is
   // the browser's own on a modal dialog: a scripted key can't press it, the cross stands in.)
   play: async ({ canvasElement }) => {

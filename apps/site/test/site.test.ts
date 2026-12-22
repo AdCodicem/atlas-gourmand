@@ -667,8 +667,29 @@ describe("the home's and a recipe's links (M05)", () => {
     await expect.poll(() => focused(page)).toBe("h1:Nord");
     await page.goBack();
     await page.waitForURL(`${origin}/fr/recettes/flamiche-au-maroilles`);
-    await page.locator('main a[href="/fr/carte"]').click();
+    // The waypoint opens the map on the department: its list holds the flamiche alone, and the
+    // map's canonical stays the bare address.
+    await page.locator('main a[href="/fr/carte?view=s%3AFR-59"]').click();
+    await page.waitForURL(`${origin}/fr/carte?view=s%3AFR-59`);
+    const rows = page.locator("main ul a[href^='/fr/recettes/']");
+    await expect.poll(() => rows.count()).toBe(1);
+    expect(await rows.first().getAttribute("href")).toBe("/fr/recettes/flamiche-au-maroilles");
+    expect(await page.locator('link[rel="canonical"]').getAttribute("href")).toMatch(
+      /\/fr\/carte$/,
+    );
+    // Opened at that address, after a reload, the same.
+    await page.reload({ waitUntil: "networkidle" });
+    await expect.poll(() => rows.count()).toBe(1);
+    // The language menus keep the view: the keys are the same in both languages.
+    await expect
+      .poll(() => page.locator('header a[hreflang="en"]').first().getAttribute("href"))
+      .toBe("/en/map?view=s%3AFR-59");
+    // Back to the world in place: the address bare again, no entry in the history.
+    const entries = await page.evaluate(() => window.history.length);
+    await page.getByRole("button", { name: "Revenir au monde" }).click();
     await page.waitForURL(`${origin}/fr/carte`);
+    await expect.poll(() => rows.count()).toBeGreaterThan(1);
+    expect(await page.evaluate(() => window.history.length)).toBe(entries);
     expect(problems).toEqual([]);
     await page.context().close();
   });
@@ -1188,6 +1209,190 @@ describe("the journal on the device (M06)", () => {
   });
 });
 
+describe("the basket (M07)", () => {
+  /** The header's basket button: its name counts the lines. */
+  const basketButton = (page: Page) =>
+    page.locator('header button[aria-controls="ag-basket-drawer"]');
+  /** The drawer, a modal dialog. */
+  const drawer = (page: Page) => page.locator("dialog#ag-basket-drawer");
+
+  it("pours a recipe, counts it, reads the drawer's words once, and keeps a check through a reload and into English", async () => {
+    const { page, problems, violations } = await open("/fr/recettes/laab-moo");
+    const asked: string[] = [];
+    page.on("request", (r) => {
+      if (r.url().endsWith("/courses.data") || r.url().endsWith("/shopping.data"))
+        asked.push(new URL(r.url()).pathname);
+    });
+    expect(await basketButton(page).getAttribute("aria-label")).toBe("Liste de courses, vide");
+    await page.getByRole("button", { name: /^Mettre ces \d+ ingrédients dans la liste$/ }).click();
+    await expect.poll(() => basketButton(page).getAttribute("aria-label")).toMatch(/lignes$/);
+    await page.getByRole("button", { name: "Dans ta liste de courses" }).waitFor();
+    // The journal keeps refs, amounts and keys — never a word (#196) — and the history the pour.
+    const kept = await journal(page);
+    expect(kept.basket.length).toBeGreaterThan(0);
+    for (const line of kept.basket) {
+      expect(Object.keys(line).sort()).toEqual(["amounts", "notes", "ref"]);
+      for (const note of line.notes) expect(note).toMatch(/^laab-moo:[a-z0-9-]+:[a-z0-9-]+$/);
+    }
+    expect(kept.history.filled).toEqual([{ recipe: "laab-moo", date: expect.any(String) }]);
+    // The drawer reads the shopping page's data on its first opening, and once.
+    await basketButton(page).click();
+    await drawer(page).getByRole("checkbox").first().waitFor({ state: "attached" });
+    await page.getByRole("button", { name: "Fermer la liste" }).click();
+    await basketButton(page).click();
+    expect(asked).toEqual(["/fr/courses.data"]);
+    await drawer(page).locator("li label").first().click();
+    await expect.poll(async () => (await journal(page)).checked).toEqual([kept.basket[0].ref]);
+    // « Faire les courses » leads to the shopping page, the drawer put away.
+    await drawer(page)
+      .getByRole("link", { name: /Faire les courses/ })
+      .click();
+    await page.waitForURL(`${origin}/fr/courses`);
+    expect(await drawer(page).evaluate((d: HTMLDialogElement) => d.open)).toBe(false);
+    // Through a reload, the check stays; in English, the same lines in English words.
+    await page.goto(`${origin}/en/recipes/laab-moo`, { waitUntil: "networkidle" });
+    await settled(page);
+    await basketButton(page).click();
+    const en = drawer(page).getByRole("checkbox").first();
+    await en.waitFor({ state: "attached" });
+    expect(await en.isChecked()).toBe(true);
+    expect(await drawer(page).innerText()).toContain("Shopping list");
+    // The drawer's read, the shopping page's own navigation, then the drawer's English read.
+    expect(asked).toEqual(["/fr/courses.data", "/fr/courses.data", "/en/shopping.data"]);
+    expect(problems).toEqual([]);
+    expect(violations).toEqual([]);
+    await page.context().close();
+  });
+
+  it("unchecks a line a recipe pours into again, holding only what that pour adds (#226)", async () => {
+    const { page, problems } = await open("/fr/recettes/laab-moo", {
+      stored: {
+        basket: [
+          { ref: "pork", amounts: [{ qty: 500, unit: "g" }], notes: [] },
+          { ref: "shallot", amounts: [{ qty: 3, unit: "" }], notes: [] },
+        ],
+        checked: ["pork"],
+      },
+    });
+    await page.getByRole("button", { name: /^Mettre ces \d+ ingrédients dans la liste$/ }).click();
+    await expect.poll(async () => (await journal(page)).checked).toEqual([]);
+    const line = async (ref: string) =>
+      (await journal(page)).basket.find((l: { ref: string }) => l.ref === ref);
+    // The pork bought holds this pour alone, its key with it; the shallots, unchecked, sum.
+    expect(await line("pork")).toEqual({
+      ref: "pork",
+      amounts: [{ qty: 500, unit: "g" }],
+      notes: expect.arrayContaining([expect.stringMatching(/^laab-moo:/)]),
+    });
+    expect((await line("shallot")).amounts).toEqual([{ qty: 6, unit: "" }]);
+    expect(problems).toEqual([]);
+    await page.context().close();
+  });
+
+  it("adds a foodstuff from a sheet's form, summed with what was there", async () => {
+    const { page, problems } = await open(CULANTRO.fr);
+    await page.getByRole("button", { name: "Ajouter à ta liste" }).click();
+    await page.getByRole("button", { name: "Ajouter à ta liste" }).click();
+    await expect
+      .poll(async () =>
+        (await journal(page))?.basket.find((l: { ref: string }) => l.ref === "culantro"),
+      )
+      .toBeTruthy();
+    const line = (await journal(page)).basket.find((l: { ref: string }) => l.ref === "culantro");
+    expect(line.amounts.length).toBe(1);
+    // Two adds sum; the sheet records nothing in the history.
+    const sheetQty = (await journal(page)).basket[0].amounts[0].qty;
+    expect(sheetQty).toBeGreaterThan(1);
+    expect((await journal(page)).history.filled).toEqual([]);
+    expect(await basketButton(page).getAttribute("aria-label")).toBe("Liste de courses, 1 ligne");
+    expect(problems).toEqual([]);
+    await page.context().close();
+  });
+});
+
+describe("the shopping page (M07)", () => {
+  const BASKET = [
+    { ref: "lime", amounts: [{ qty: 8, unit: "" }], notes: [] },
+    { ref: "cilantro", amounts: [{ qty: 1, unit: "bunch" }], notes: [] },
+  ];
+
+  it("opens in the preferences' store, arranges a store through a reload, and checks the list to its end", async () => {
+    const { page, problems, violations } = await open("/fr/courses", {
+      stored: { basket: BASKET, prefs: { store: "market" } },
+    });
+    expect(await page.getByRole("radio", { name: "Le marché du samedi" }).isChecked()).toBe(true);
+    // Arranging the supermarket: produce sent down once, kept through a reload.
+    await page.getByRole("radio", { name: "Mon supermarché" }).check({ force: true });
+    await page.getByRole("button", { name: "Ranger mes rayons" }).click();
+    await page.getByRole("button", { name: "Descendre Fruits et légumes" }).click();
+    await expect
+      .poll(async () => (await journal(page))?.layouts?.supermarket?.order?.slice(0, 2))
+      .toEqual(["bakery", "produce"]);
+    expect((await journal(page)).history.arranged).toEqual(expect.any(String));
+    await page.reload({ waitUntil: "networkidle" });
+    await settled(page);
+    // The picked store held for the visit only: the list opens in the preferences' again.
+    expect(await page.getByRole("radio", { name: "Le marché du samedi" }).isChecked()).toBe(true);
+    expect((await journal(page)).layouts.supermarket.order.slice(0, 2)).toEqual([
+      "bakery",
+      "produce",
+    ]);
+    // Every line checked: the list is done, and « Liste bouclée » comes.
+    // A fully checked aisle folds away: each box left is checked in turn.
+    const left = page.locator('main input[type="checkbox"]:not(:checked)');
+    while ((await left.count()) > 0) await left.first().evaluate((el: HTMLElement) => el.click());
+    await expect.poll(async () => (await journal(page)).history.listsDone.length).toBe(1);
+    expect((await journal(page)).history.listsDone[0].store).toBe("market");
+    await expect.poll(() => page.getByText("Liste bouclée").count()).toBeGreaterThan(0);
+    expect(problems).toEqual([]);
+    expect(violations).toEqual([]);
+    await page.context().close();
+  });
+
+  it("keeps the store picked for the visit, through another page, the drawer's checks recorded under it (#225)", async () => {
+    const { page, problems } = await open("/fr/courses", { stored: { basket: BASKET } });
+    await page.getByRole("radio", { name: "Le marché du samedi" }).check({ force: true });
+    // Another page, reached by a client navigation: the drawer checks the list to its end there.
+    await page.locator('header a[href="/fr"]').first().click();
+    await page.waitForURL(`${origin}/fr`);
+    await page.locator('header button[aria-controls="ag-basket-drawer"]').click();
+    const dialog = page.locator("dialog#ag-basket-drawer");
+    await dialog.getByRole("checkbox").first().waitFor({ state: "attached" });
+    const left = dialog.locator('input[type="checkbox"]:not(:checked)');
+    while ((await left.count()) > 0) await left.first().evaluate((el: HTMLElement) => el.click());
+    await expect.poll(async () => (await journal(page)).history.listsDone.length).toBe(1);
+    expect((await journal(page)).history.listsDone[0].store).toBe("market");
+    // Back on the shopping page, the list is still walked through the market.
+    await dialog.getByRole("link", { name: /Faire les courses/ }).click();
+    await page.waitForURL(`${origin}/fr/courses`);
+    expect(await page.getByRole("radio", { name: "Le marché du samedi" }).isChecked()).toBe(true);
+    expect((await journal(page)).prefs.store).not.toBe("market");
+    expect(problems).toEqual([]);
+    await page.context().close();
+  });
+
+  it("copies what is left where the page has no Web Share, in the store's words", async () => {
+    const { page, problems } = await open("/fr/courses", {
+      stored: { basket: BASKET, checked: ["cilantro"] },
+    });
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin });
+    await page.evaluate(() => {
+      delete (Navigator.prototype as { share?: unknown }).share;
+    });
+    await page.getByRole("button", { name: "Partager la liste" }).click();
+    await expect
+      .poll(() => page.getByRole("status").filter({ hasText: "Liste copiée" }).count())
+      .toBe(1);
+    const text = await page.evaluate(() => navigator.clipboard.readText());
+    expect(text.split("\n")[0]).toBe("Liste de courses · Mon supermarché");
+    expect(text).toContain("8 citrons verts");
+    // A checked line isn't left to buy.
+    expect(text).not.toMatch(/coriandre/i);
+    expect(problems).toEqual([]);
+    await page.context().close();
+  });
+});
+
 describe("the content security policy", () => {
   it("refuses a script the build didn't hash, and says so", async () => {
     const { page, violations } = await open("/fr");
@@ -1230,6 +1435,48 @@ describe("a page opened before a release", () => {
       .click();
     await page.waitForURL(`${origin}/fr/carte`);
     await expect.poll(() => focused(page)).toBe("h1:La carte du carnet");
+    await page.context().close();
+  });
+});
+
+describe("the conversions page (M07)", () => {
+  it("converts, recording the system a conversion went through, and follows the reader's oven", async () => {
+    const { page, problems, violations } = await open("/fr/conversions");
+    // Its tables were prerendered: they are there before anything is typed.
+    expect(await page.locator("main table").count()).toBe(6);
+    expect((await journal(page))?.history?.conversions?.us).toBeUndefined();
+    // Toward a US cup: the result shows, and the journal records the US, once, dated.
+    await page.getByLabel("Vers", { exact: true }).selectOption("us-cup");
+    await expect
+      .poll(async () => (await journal(page))?.history?.conversions?.us)
+      .toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect((await journal(page))?.history?.conversions?.uk).toBeUndefined();
+    // A temperature: the reader's oven decides « chaleur tournante » — a fan oven by default,
+    // a conventional one once the preferences say so.
+    const fan = page.getByRole("checkbox", { name: /chaleur tournante/ });
+    await page.getByLabel("De", { exact: true }).selectOption("celsius");
+    await expect.poll(() => fan.isChecked()).toBe(true);
+    await page.evaluate((key) => {
+      const j = JSON.parse(localStorage.getItem(key) ?? "{}");
+      localStorage.setItem(
+        key,
+        JSON.stringify({ ...j, prefs: { ...j.prefs, oven: "conventional" } }),
+      );
+    }, JOURNAL_KEY);
+    await page.reload({ waitUntil: "networkidle" });
+    await page.getByLabel("De", { exact: true }).selectOption("celsius");
+    await expect.poll(() => fan.isChecked()).toBe(false);
+    expect(problems).toEqual([]);
+    expect(violations).toEqual([]);
+    await page.context().close();
+  });
+
+  it("is where a recipe's kit leads", async () => {
+    const { page, problems } = await open("/fr/recettes/laab-moo");
+    await page.locator('main a[href="/fr/conversions"]').click();
+    await page.waitForURL(`${origin}/fr/conversions`);
+    await expect.poll(() => focused(page)).toMatch(/^h1:/);
+    expect(problems).toEqual([]);
     await page.context().close();
   });
 });
@@ -1461,6 +1708,67 @@ describe("accounts, against the local API (M06)", () => {
     expect(problems.filter((p) => p.includes("status of 401"))).toHaveLength(1);
     await page.context().close();
   });
+
+  it("writes the basket to the account once signed in, and reads it back from the API (M07)", async () => {
+    const email = `noa.${Date.now()}@example.test`;
+    const { page, problems } = await open("/fr/inscription");
+    await page.getByLabel("Ton prénom ou ton pseudo").fill("Noa");
+    await page.getByLabel("Adresse e-mail").fill(email);
+    await page.getByLabel("Mot de passe", { exact: true }).fill(PASSWORD);
+    await page.getByRole("button", { name: "Créer ton carnet" }).click();
+    await page.getByRole("heading", { name: "Regarde ta boîte" }).waitFor();
+    await page.goto(await linkTo(email), { waitUntil: "networkidle" });
+    await page.waitForURL(`${origin}/fr/carnet`);
+    await page.goto(`${origin}/fr/recettes/laab-moo`, { waitUntil: "networkidle" });
+    await settled(page);
+    await page.getByRole("button", { name: /^Mettre ces \d+ ingrédients dans la liste$/ }).click();
+    await expect.poll(async () => (await copy(page))?.journal.basket.length).toBeGreaterThan(0);
+    const poured = (await copy(page)).journal.basket;
+    // Its copy gone, the account's basket comes back from the API, refs and keys as written.
+    await page.evaluate(() => localStorage.removeItem("atlas-gourmand:account"));
+    await page.goto(`${origin}/fr/connexion`, { waitUntil: "networkidle" });
+    await settled(page);
+    await signIn(page, email);
+    await page.waitForURL(`${origin}/fr/carnet`);
+    await expect.poll(async () => (await copy(page))?.journal.basket).toEqual(poured);
+    // A store arranged and a line checked offline reach the account once back online.
+    await page.goto(`${origin}/fr/courses`, { waitUntil: "networkidle" });
+    await settled(page);
+    await page.getByRole("button", { name: "Ranger mes rayons" }).click();
+    await page.getByRole("button", { name: "Descendre Fruits et légumes" }).click();
+    await page.getByRole("button", { name: "Terminé" }).click();
+    await page.context().setOffline(true);
+    await page
+      .locator('main input[type="checkbox"]')
+      .first()
+      .evaluate((el: HTMLElement) => el.click());
+    await expect
+      .poll(() => page.evaluate(() => localStorage.getItem("atlas-gourmand:outbox")))
+      .toBeTruthy();
+    await page.context().setOffline(false);
+    await page.goto(`${origin}/fr/carnet`, { waitUntil: "networkidle" });
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => JSON.parse(localStorage.getItem("atlas-gourmand:outbox") ?? "[]").length,
+        ),
+      )
+      .toBe(0);
+    const checked = (await copy(page)).journal.checked;
+    expect(checked).toHaveLength(1);
+    await page.evaluate(() => localStorage.removeItem("atlas-gourmand:account"));
+    await page.goto(`${origin}/fr/connexion`, { waitUntil: "networkidle" });
+    await settled(page);
+    await signIn(page, email);
+    await page.waitForURL(`${origin}/fr/carnet`);
+    await expect.poll(async () => (await copy(page))?.journal.checked).toEqual(checked);
+    expect((await copy(page)).journal.layouts.supermarket.order.slice(0, 2)).toEqual([
+      "bakery",
+      "produce",
+    ]);
+    expect(problems.filter((p) => !p.includes("net::ERR_INTERNET_DISCONNECTED"))).toEqual([]);
+    await page.context().close();
+  });
 });
 
 describe("the requests", () => {
@@ -1474,6 +1782,8 @@ describe("the requests", () => {
       "/fr/connexion",
       "/fr/connexion/confirmation",
       "/fr/carnet",
+      // Signed in, the shopping page writes its checks and its stores to the account (M07).
+      "/fr/courses",
     ];
     for (const path of api)
       expect(

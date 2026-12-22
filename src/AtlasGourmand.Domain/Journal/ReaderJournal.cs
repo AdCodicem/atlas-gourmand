@@ -1,4 +1,3 @@
-using System.Text.Json;
 using AtlasGourmand.Domain.Auditing;
 
 namespace AtlasGourmand.Domain.Journal;
@@ -37,8 +36,8 @@ public sealed class ReaderJournal : IAuditable
     /// <summary>The basket's checked lines, by ref.</summary>
     public IReadOnlyList<string> Checked { get; private set; } = [];
 
-    /// <summary>Every store as the reader arranged it, by store id, kept as it came.</summary>
-    public IReadOnlyDictionary<string, JsonElement> Layouts { get; private set; } = new Dictionary<string, JsonElement>();
+    /// <summary>Every store as the reader arranged it, by store id.</summary>
+    public IReadOnlyDictionary<string, StoreLayout> Layouts { get; private set; } = new Dictionary<string, StoreLayout>();
 
     /// <inheritdoc />
     public UserId CreatedBy { get; private set; }
@@ -91,13 +90,13 @@ public sealed class ReaderJournal : IAuditable
     }
 
     /// <summary>A store's arrangement, said again whole.</summary>
-    public void SetLayout(string store, JsonElement layout) =>
-        Layouts = new Dictionary<string, JsonElement>(Layouts) { [store] = layout.Clone() };
+    public void SetLayout(StoreLayout layout) =>
+        Layouts = new Dictionary<string, StoreLayout>(Layouts) { [layout.Id] = layout };
 
     /// <summary>
     /// The device's journal joined to this one, at sign-in (<c>mergeJournals</c>): the history
-    /// joined, the labels seen and the checks gathered, the basket summed line by line; this
-    /// journal's preferences and display win — the device's fill them in while never said here —,
+    /// joined, the labels seen gathered, the basket summed line by line and its checks gathered,
+    /// both within the bounds the API enforces (#227); this journal's preferences and display win — the device's fill them in while never said here —,
     /// the device only fills in a choice or an arrangement this journal never made.
     /// </summary>
     /// <returns>How many basket lines the device brought that this journal hadn't.</returns>
@@ -116,8 +115,8 @@ public sealed class ReaderJournal : IAuditable
         SeenLabels = JournalMerge.Union(SeenLabels, device.SeenLabels);
         var (basket, added) = JournalMerge.Baskets(Basket, device.Basket);
         Basket = basket;
-        Checked = JournalMerge.Union(Checked, device.Checked);
-        var layouts = new Dictionary<string, JsonElement>(device.Layouts);
+        Checked = JournalMerge.Checks(Checked, device.Checked, basket);
+        var layouts = new Dictionary<string, StoreLayout>(device.Layouts);
         foreach (var (store, layout) in Layouts)
         {
             layouts[store] = layout;
@@ -137,4 +136,4 @@ public sealed record DeviceJournal(
     IReadOnlyList<string> SeenLabels,
     IReadOnlyList<BasketLine> Basket,
     IReadOnlyList<string> Checked,
-    IReadOnlyDictionary<string, JsonElement> Layouts);
+    IReadOnlyDictionary<string, StoreLayout> Layouts);

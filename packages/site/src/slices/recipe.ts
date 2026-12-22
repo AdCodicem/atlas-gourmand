@@ -1,4 +1,4 @@
-import type { Gender, Lang, Locale, NativeName, Pantry } from "@atlas-gourmand/ui";
+import type { Batch, Gender, Lang, Locale, NativeName, Pantry } from "@atlas-gourmand/ui";
 import { exploreCatalogs, recipeCatalogs } from "../catalogs";
 import { SHOWN_DIETS } from "../content/adapt";
 import { contentOf } from "../content/contentOf";
@@ -175,6 +175,11 @@ export interface RecipeData extends CookData {
   mother?: { id: string; title: string; lang?: string; gender: Gender };
   /** The preparations its lines name: made at home, a batch poured into the basket in their place */
   preparations: Array<Pick<Preparation, "ref" | "the" | "vessel">>;
+  /**
+   * What a batch of each of those preparations takes, by ref — a preparation made of another
+   * brings that one's too: what `addToBasket` pours in their place; their foodstuffs join `pantry`
+   */
+  batches: Record<string, Batch>;
   /** The diets the page may say the reader's choice now meets, named */
   diets: Record<string, string>;
   /**
@@ -338,8 +343,18 @@ export function recipeData(
       ...sketchProps(r.id, content.locale),
       ingredients: content.recipePages[r.id].ingredients,
     }));
+  // The preparations it pours, down to what is bought — a preparation made of another brings its batch.
+  const batches: Record<string, Batch> = {};
+  const pour = (ref: string) => {
+    const batch = content.batches[ref];
+    if (!batch || batches[ref]) return;
+    batches[ref] = batch;
+    batch.items.forEach((it) => pour(it.ref));
+  };
+  refs.forEach(pour);
   const pantryRefs = new Set([
     ...refs,
+    ...Object.values(batches).flatMap((b) => b.items.map((it) => it.ref)),
     ...sisters.flatMap((r) => [...refsOf(content.recipePages[r.id])]),
   ]);
   const pantry: Pantry = Object.fromEntries(
@@ -358,6 +373,7 @@ export function recipeData(
     card: sliceCard(card),
     page,
     pantry,
+    batches,
     techniques,
     family: family.length > 1 ? family : [],
     familyName:

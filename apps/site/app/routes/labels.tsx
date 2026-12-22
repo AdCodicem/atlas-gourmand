@@ -10,9 +10,8 @@ import { journalWords, langOfRequest } from "../words.server";
 /*
  * « Tes étiquettes » (`/fr/carnet/etiquettes`, `/en/journal/labels`): every label of the catalog on
  * the trunk — earned, to earn with how far along, secret —, computed once hydrated from the device's
- * journal. One shown up close can be shared: its public page's link, or its image saved. What the
- * site can't record yet (the shopping labels, « Changeur de mesures ») stays locked, its condition
- * said. Opened, the labels earned are seen. Never indexed.
+ * journal. One shown up close can be shared: its public page's link, or its image saved; one earned
+ * in a store names it. Opened, the labels earned are seen. Never indexed.
  */
 
 const route = { screen: "labels" } as const;
@@ -36,5 +35,12 @@ export const meta: Route.MetaFunction = ({ matches, loaderData }) => {
 export default function LabelsRoute({ loaderData }: Route.ComponentProps) {
   const { states } = useLabelStates();
   useMarkLabelsSeen();
-  return <Labels data={loaderData.data} states={states} origin={SITE_URL} />;
+  return (
+    <Labels
+      data={loaderData.data}
+      states={states}
+      origin={SITE_URL}
+      storeName={(id) => loaderData.stores.find((st) => st.id === id)?.name ?? id}
+    />
+  );
 }

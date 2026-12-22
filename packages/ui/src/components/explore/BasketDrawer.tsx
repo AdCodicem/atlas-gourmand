@@ -1,5 +1,6 @@
-import { useEffect, useRef, type KeyboardEvent, type SyntheticEvent } from "react";
+import { useEffect, useRef, type KeyboardEvent, type ReactNode, type SyntheticEvent } from "react";
 import { useUiTranslation } from "../../i18n/i18n";
+import { Link } from "../core/link";
 import { ShoppingList, type ShoppingListProps } from "./ShoppingList";
 import styles from "./BasketDrawer.module.css";
 
@@ -32,6 +33,16 @@ export interface BasketDrawerProps extends Omit<ShoppingListProps, "style"> {
    * page that walks the list through a store, aisle by aisle.
    */
   onShop?: () => void;
+  /**
+   * The shopping page's address: « Faire les courses » is then a link to it — what a page should
+   * be reached by —, `onShop` still called first, to put the drawer away.
+   */
+  shopHref?: string;
+  /**
+   * Drawn in place of the list while the app can't show it yet — its words still on their way
+   * (« Ta liste arrive… »), or a read that failed and its retry.
+   */
+  status?: ReactNode;
 }
 
 export function BasketDrawer({
@@ -40,6 +51,8 @@ export function BasketDrawer({
   id,
   closeLabel,
   onShop,
+  shopHref,
+  status,
   title: titleProp,
   ...list
 }: BasketDrawerProps) {
@@ -87,6 +100,30 @@ export function BasketDrawer({
     if (!held) onClose();
   };
 
+  // « Faire les courses »: a link to the page when the app gives its address, a button otherwise.
+  const shopContent = (
+    <>
+      <span className={styles.shopText}>
+        <span className={styles.shopTitle}>{t("basketDrawer.shop")}</span>
+        <span className={styles.shopHint}>{t("basketDrawer.shopHint")}</span>
+      </span>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 12l14 0" />
+        <path d="M13 18l6 -6" />
+        <path d="M13 6l6 6" />
+      </svg>
+    </>
+  );
+  const shop = shopHref ? (
+    <Link href={shopHref} className={styles.shop} onClick={onShop}>
+      {shopContent}
+    </Link>
+  ) : onShop ? (
+    <button type="button" className={styles.shop} onClick={onShop}>
+      {shopContent}
+    </button>
+  ) : null;
+
   return (
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- a press on the dialog's backdrop closes it; Escape and the cross do so by keyboard
     <dialog
@@ -121,20 +158,8 @@ export function BasketDrawer({
             </svg>
           </button>
         </div>
-        {open && onShop && (
-          <button type="button" className={styles.shop} onClick={onShop}>
-            <span className={styles.shopText}>
-              <span className={styles.shopTitle}>{t("basketDrawer.shop")}</span>
-              <span className={styles.shopHint}>{t("basketDrawer.shopHint")}</span>
-            </span>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 12l14 0" />
-              <path d="M13 18l6 -6" />
-              <path d="M13 6l6 6" />
-            </svg>
-          </button>
-        )}
-        {open && <ShoppingList {...list} title={title} />}
+        {open && shop}
+        {open && (status ?? <ShoppingList {...list} title={title} />)}
       </div>
     </dialog>
   );

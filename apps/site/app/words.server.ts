@@ -1,5 +1,6 @@
 import {
   accountCatalogs,
+  conversionsCatalogs,
   cookCatalogs,
   encyclopediaCatalogs,
   exploreCatalogs,
@@ -9,6 +10,7 @@ import {
   profileCatalogs,
   recipeCatalogs,
   searchCatalogs,
+  shoppingCatalogs,
   siteCatalogs,
 } from "@atlas-gourmand/site/catalogs";
 import { LANGS, langOfPath, type Lang } from "@atlas-gourmand/site/paths";
@@ -97,6 +99,9 @@ export const searchWords = (lang: Lang) => ({
 /** The map's own words, in a language. */
 export const mapWords = (lang: Lang) => ({ map: mapCatalogs[lang] });
 
+/** The conversions page's own words, in a language. */
+export const conversionsWords = (lang: Lang) => ({ conversions: conversionsCatalogs[lang] });
+
 /** The explore page's and the places' own words, in a language. */
 export const exploreWords = (lang: Lang) => ({ explore: exploreCatalogs[lang] });
 
@@ -118,3 +123,6 @@ export const journalWords = (lang: Lang) => ({
 
 /** A label's public page's own words, the `labels` namespace. */
 export const labelWords = (lang: Lang) => ({ labels: labelsCatalogs[lang] });
+
+/** The shopping page's own words, the `shopping` namespace. */
+export const shoppingWords = (lang: Lang) => ({ shopping: shoppingCatalogs[lang] });

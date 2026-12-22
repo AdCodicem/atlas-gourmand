@@ -135,5 +135,10 @@
     "see": "See it",
     "close": "Close",
     "announce": "New label: {{title}}. {{done}}"
+  },
+  "basket": {
+    "opening": "Your list is on its way…",
+    "failed": "Your list couldn’t open.",
+    "retry": "Try again"
   }
 }

@@ -35,6 +35,7 @@ export {
   type HeaderToolSlot,
 } from "./frame/Header";
 export { Footer, type FooterProps } from "./frame/Footer";
+export { HeaderBasket, type HeaderBasketProps } from "./frame/HeaderBasket";
 export { HeaderSearch, type HeaderSearchProps } from "./frame/HeaderSearch";
 export { JournalMenu, type JournalMenuProps } from "./frame/JournalMenu";
 export {
@@ -49,6 +50,7 @@ export { Icon, type IconComponent, type IconProps } from "./icons";
 
 // ---- Signs: what a tag, a facet, an alternative carries -----------------------------------------
 export * from "./signs/facetIcons";
+export { AISLE_ICONS, shelfIcon } from "./signs/shelfIcons";
 export { DRAWN_SIGNS, type DrawnSignName } from "./signs/facetSigns";
 
 // ---- What the screens share --------------------------------------------------------------------
@@ -58,6 +60,7 @@ export { AllergyNote, useAllergyWarning, useOvenWords } from "./screens/prefs";
 
 // ---- The journal: what the reader keeps, and the labels it earns -------------------------------
 export * from "./journal";
+export { noteKey, withNoteKeys } from "./basketKeys";
 export * from "./labels";
 
 // ---- The account: what keeps the journal everywhere -------------------------------------------
@@ -85,3 +88,11 @@ export {
 
 // ---- Addresses ---------------------------------------------------------------------------------
 export * from "./paths";
+export {
+  MAP_VIEW_PARAM,
+  mapViewKey,
+  mapViewQuery,
+  readMapView,
+  recipeMapView,
+  type RecipePlace,
+} from "./mapView";

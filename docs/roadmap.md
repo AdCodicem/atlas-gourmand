@@ -97,8 +97,11 @@ sheets, the previews, the search and the cooking mode follow the preferences.
 
 ## M07 — Shopping and conversions
 
-**Goal**: the basket, its drawer and the shopping screen walked through the reader's stores,
-arranged and kept in their journal; the conversions screen with its memo tables.
+**Goal**: the basket, its drawer and the shopping screen walked through the reader's three stores,
+arranged and kept in their journal without a word (refs, codes and quantities), checked and shared as
+text; the conversions screen with its memo tables, indexed; the shopping labels unlocked; a recipe's
+waypoint opening the map on its place.
+**Specification**: [M07](milestones/M07.md).
 
 ## Open questions
 
@@ -108,3 +111,4 @@ Neither planned nor excluded; real use is what moves one into a milestone.
 | --- | --- |
 | « App first »: Expo and React Native for Web, `packages/ui` rewritten | A native app becomes a goal, or the web site's gestures need it (ADR 0002) |
 | The content (recipes, sheets) served by the backend instead of text modules | Someone other than the maintainer writes content, or it changes without a deploy |
+| The shopping list opened offline (service worker) | Readers shop where the network fails before they opened the list |

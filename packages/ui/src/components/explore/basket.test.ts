@@ -1,20 +1,34 @@
 import { describe, expect, it } from "vitest";
 import {
-  addToBasket,
+  addToBasket as pour,
+  basketEntry,
+  demoBasket,
+  dressBasket,
   formatLine,
+  MAX_BASKET_LINES,
+  MAX_LINE_NOTES,
   mergeBaskets,
-  relabelBasket,
+  pourIntoBasket,
   removeFromBasket,
   type Batch,
+  type BasketEntry,
   type BasketLine,
+  type BasketOptions,
 } from "./basket";
 import { DEMO_PANTRY, type Ingredient, type Pantry } from "../recipe/scaling";
 import { grammarOf } from "../../i18n/grammar";
 
+/** Pours and dresses at once, each criterion keyed by its words: what a page would show. */
+const addToBasket = (
+  start: readonly BasketEntry[],
+  items: Ingredient[],
+  options: BasketOptions & { pantry: Pantry },
+): BasketLine[] => demoBasket(items, options, start.map(basketEntry));
+
 const opts = { pantry: DEMO_PANTRY };
-/** What gets written on a line, flattened for the assertion. */
-const written = (basket: ReturnType<typeof addToBasket>, ref: string) => {
-  const line = basket.find((l) => l.ref === ref)!;
+/** What gets written on a line, flattened for the assertion — an entry dressed by its keys. */
+const written = (basket: readonly BasketEntry[], ref: string) => {
+  const line = dressBasket(basket, DEMO_PANTRY, (k) => k).find((l) => l.ref === ref)!;
   const { amounts, name } = formatLine(line);
   return {
     qty: amounts.map((a) => (a.unit ? `${a.qty} ${a.unit}` : a.qty)).join(" + "),
@@ -273,16 +287,24 @@ describe("addToBasket — preparations", () => {
     const preparations = {
       starter: { items: [{ ref: "starter", name: "levain", qty: 50, unit: "g" as const }] },
     };
-    const basket = addToBasket([], [{ ref: "starter", qty: 100, unit: "g" }], { preparations });
-    expect(written(basket, "starter")).toMatchObject({ qty: "50 g", name: "levain" });
+    const basket = addToBasket([], [{ ref: "starter", qty: 100, unit: "g" }], {
+      preparations,
+      pantry: {},
+    });
+    // A foodstuff the pantry doesn't know is written by its ref: the basket keeps no word.
+    expect(written(basket, "starter")).toMatchObject({ qty: "50 g", name: "starter" });
   });
 
   it("buys it like any foodstuff when nothing says it is made", () => {
     const basket = addToBasket(
       [],
       [{ ref: "garlic-vinegar", name: "dấm tỏi", qty: 2, unit: "tbsp" }],
+      { pantry: {} },
     );
-    expect(written(basket, "garlic-vinegar")).toMatchObject({ qty: "2 c. à s.", name: "dấm tỏi" });
+    expect(written(basket, "garlic-vinegar")).toMatchObject({
+      qty: "2 c. à s.",
+      name: "garlic-vinegar",
+    });
   });
 });
 
@@ -320,50 +342,72 @@ describe("the basket in another language", () => {
     ]);
   });
 
-  it("relabels every line from the other language's pantry, quantities untouched", () => {
-    const fr = addToBasket(
-      addToBasket(
+  it("dresses the same entries in the other language, quantities untouched", () => {
+    const entries = pour(
+      pour(
         [],
         [
           { ref: "birds-eye-chili", qty: 3 },
-          { ref: "egg", qty: 1.33, note: "bien frais" },
-          { ref: "lime", qty: 2, note: "bien mûr" },
+          { ref: "egg", qty: 1.33, note: "bien frais", noteKey: "pho-bo:garnish:egg" },
+          { ref: "lime", qty: 2, note: "bien mûr", noteKey: "pho-bo:garnish:lime" },
           { ref: "garlic-vinegar", name: "dấm tỏi", qty: 2, unit: "tbsp" },
         ],
         opts,
       ),
-      [{ ref: "lime", qty: 1, note: "très mûr" }],
+      [{ ref: "lime", qty: 1, note: "très mûr", noteKey: "ceviche:garnish:lime" }],
       opts,
     );
-    const notes: Record<string, string> = {
-      "bien frais": "very fresh",
-      "bien mûr": "nice and ripe",
-      "très mûr": "nice and ripe",
+    // The journal keeps no word: refs, amounts, the keys of the lines that brought a criterion.
+    expect(entries.map((e) => Object.keys(e).sort())).toEqual(
+      entries.map(() => ["amounts", "notes", "ref"]),
+    );
+    expect(entries[2].notes).toEqual(["pho-bo:garnish:lime", "ceviche:garnish:lime"]);
+    const fr: Record<string, string> = {
+      "pho-bo:garnish:egg": "bien frais",
+      "pho-bo:garnish:lime": "bien mûr",
+      "ceviche:garnish:lime": "très mûr",
     };
-    const relabeled = relabelBasket(fr, EN_PANTRY, (n) => notes[n] ?? n);
-    expect(relabeled.map(writtenIn)).toEqual([
+    const en: Record<string, string> = {
+      "pho-bo:garnish:egg": "very fresh",
+      "pho-bo:garnish:lime": "nice and ripe",
+      "ceviche:garnish:lime": "nice and ripe",
+    };
+    const inFrench = dressBasket(entries, DEMO_PANTRY, (k) => fr[k]);
+    const inEnglish = dressBasket(entries, EN_PANTRY, (k) => en[k]);
+    expect(inEnglish.map(writtenIn)).toEqual([
       // French spells this plural by hand (« piments oiseau »): English agrees by its own rule
       "3 bird’s eye chilies",
       "1 large egg",
       "3 limes",
-      // a foodstuff the other pantry doesn't know keeps its words
-      "2 tbsp dấm tỏi",
+      // a foodstuff the pantry doesn't know is written by its ref
+      "2 tbsp garlic-vinegar",
+    ]);
+    expect(inFrench.map((l) => l.notes)).toEqual([
+      [],
+      ["bien frais"],
+      ["bien mûr", "très mûr"],
+      [],
     ]);
     // two criteria that read the same in English make one note
-    expect(relabeled.map((l) => l.notes)).toEqual([[], ["very fresh"], ["nice and ripe"], []]);
-    expect(relabeled.map((l) => [l.amounts, l.aisle, l.zone])).toEqual(
-      fr.map((l) => [l.amounts, l.aisle, l.zone]),
+    expect(inEnglish.map((l) => l.notes)).toEqual([[], ["very fresh"], ["nice and ripe"], []]);
+    expect(inEnglish.map((l) => [l.amounts, l.aisle, l.zone])).toEqual(
+      inFrench.map((l) => [l.amounts, l.aisle, l.zone]),
     );
-    // the basket is a value: the French one is left as it was
-    expect(fr[0]).toMatchObject({ name: "piment oiseau", plural: "piments oiseau" });
-    expect(fr[2].notes).toEqual(["bien mûr", "très mûr"]);
   });
 
-  it("comes back to its first words from the first pantry", () => {
-    const fr = addToBasket([], [{ ref: "birds-eye-chili", qty: 3 }], opts);
-    const back = relabelBasket(relabelBasket(fr, EN_PANTRY), DEMO_PANTRY);
-    expect(back).toEqual(fr);
-    expect(written(back, "birds-eye-chili")).toMatchObject({ qty: "3", name: "piments oiseau" });
+  it("keeps a foodstuff one line whatever the recipes, its notes' keys without duplicates", () => {
+    const pho = [{ ref: "lime", qty: 2, note: "bien mûr", noteKey: "pho-bo:garnish:lime" }];
+    const ceviche = [{ ref: "lime", qty: 3, note: "bien mûr", noteKey: "ceviche:marinade:lime" }];
+    const entries = pour(pour(pour([], pho, opts), ceviche, opts), pho, opts);
+    expect(entries).toHaveLength(1);
+    expect(entries[0].amounts).toEqual([{ qty: 7, unit: "" }]);
+    // The same line poured twice keeps its key once; two lines keep theirs.
+    expect(entries[0].notes).toEqual(["pho-bo:garnish:lime", "ceviche:marinade:lime"]);
+    // Two keys that read the same words are written once.
+    expect(dressBasket(entries, DEMO_PANTRY, () => "bien mûr")[0].notes).toEqual(["bien mûr"]);
+    // A key whose recipe or line is gone writes nothing; a line without a key brings none.
+    expect(dressBasket(entries, DEMO_PANTRY, () => undefined)[0].notes).toEqual([]);
+    expect(pour([], [{ ref: "lime", qty: 1, note: "bien mûr" }], opts)[0].notes).toEqual([]);
   });
 });
 
@@ -401,5 +445,99 @@ describe("mergeBaskets", () => {
     mergeBaskets(a, b);
     expect(written(a, "butter").qty).toBe("50 g");
     expect(a).toHaveLength(2);
+  });
+});
+
+describe("pourIntoBasket — a checked line poured into again (#226)", () => {
+  const limes = (qty: number): Ingredient[] => [{ ref: "lime", qty }];
+
+  it("unchecks a bought line it adds to, holding only what this pour brings", () => {
+    const { basket, checked } = pourIntoBasket(pour([], limes(2), opts), ["lime"], limes(2), opts);
+    expect(written(basket, "lime").qty).toBe("2");
+    expect(checked).toEqual([]);
+  });
+
+  it("restarts every unit of the line, and its criteria' keys, from the pour", () => {
+    const start = pour(
+      [],
+      [{ ref: "beef-shank", qty: 300, unit: "g", note: "x", noteKey: "pho-bo:broth:beef-shank" }],
+      opts,
+    );
+    const items: Ingredient[] = [
+      { ref: "beef-shank", qty: 2, unit: "slice", note: "y", noteKey: "bo-kho:meat:beef-shank" },
+    ];
+    const { basket } = pourIntoBasket(start, ["beef-shank"], items, opts);
+    expect(basket.find((l) => l.ref === "beef-shank")).toEqual({
+      ref: "beef-shank",
+      amounts: [{ qty: 2, unit: "slice" }],
+      notes: ["bo-kho:meat:beef-shank"],
+    });
+  });
+
+  it("restarts a checked line a preparation's batch lands on", () => {
+    const made = {
+      ...opts,
+      preparations: {
+        "garlic-vinegar": { items: [{ ref: "garlic", qty: 10, unit: "clove" as const }] },
+      },
+    };
+    const start = pour([], [{ ref: "garlic", qty: 3, unit: "clove" }], opts);
+    const { basket, checked } = pourIntoBasket(
+      start,
+      ["garlic"],
+      [{ ref: "garlic-vinegar", qty: 2, unit: "tbsp" }],
+      made,
+    );
+    expect(written(basket, "garlic").qty).toBe("10 gousses");
+    expect(checked).toEqual([]);
+  });
+
+  it("sums an unchecked line as every add does, and keeps the other checks", () => {
+    const start = pour([], [...limes(2), { ref: "egg", qty: 1 }], opts);
+    const { basket, checked } = pourIntoBasket(start, ["egg"], limes(2), opts);
+    expect(written(basket, "lime").qty).toBe("4");
+    expect(checked).toEqual(["egg"]);
+  });
+
+  it("keeps the checks to the basket's refs, each once", () => {
+    const { checked } = pourIntoBasket(pour([], limes(1), opts), ["egg", "egg", "gone"], [], opts);
+    expect(checked).toEqual([]);
+  });
+});
+
+describe("the bounds the API keeps a basket to (#227)", () => {
+  const many = (n: number, from = 0): Ingredient[] =>
+    Array.from({ length: n }, (_, i) => ({ ref: `food-${from + i}`, qty: 1 }));
+
+  it("adds no foodstuff past 300 lines, and still sums onto one already there", () => {
+    const full = pour([], many(MAX_BASKET_LINES), {});
+    const next = pour(full, [...many(1, MAX_BASKET_LINES), { ref: "food-0", qty: 1 }], {});
+    expect(next).toHaveLength(MAX_BASKET_LINES);
+    expect(next[0]!.amounts).toEqual([{ qty: 2, unit: "" }]);
+  });
+
+  it("keeps a line's criteria' keys to 20", () => {
+    const items: Ingredient[] = Array.from({ length: 25 }, (_, i) => ({
+      ref: "lime",
+      qty: 1,
+      note: "mûr",
+      noteKey: `r${i}:g:lime`,
+    }));
+    expect(pour([], items, {})[0]!.notes).toHaveLength(MAX_LINE_NOTES);
+  });
+
+  it("merges two baskets within the same bounds", () => {
+    const account = pour([], many(MAX_BASKET_LINES), {});
+    const { basket, added } = mergeBaskets(account, pour([], many(2, MAX_BASKET_LINES), {}));
+    expect(basket).toHaveLength(MAX_BASKET_LINES);
+    expect(added).toBe(0);
+    const keys = (n: number, tag: string): BasketEntry => ({
+      ref: "lime",
+      amounts: [],
+      notes: Array.from({ length: n }, (_, i) => `${tag}${i}:g:lime`),
+    });
+    expect(mergeBaskets([keys(15, "a")], [keys(15, "b")]).basket[0]!.notes).toHaveLength(
+      MAX_LINE_NOTES,
+    );
   });
 });

@@ -127,10 +127,13 @@ Enforced by `tests/AtlasGourmand.ArchitectureTests`:
   `JournalWriter` keeps it thirty days with what the write answered, answers a repeat the same,
   and makes a reader's writes take their turn: each holds the reader's application lock
   (`sp_getapplock`, for its transaction), so a concurrent one waits and reads what the first left,
-  never refused, never lost (the row version stays the last guard). A part that breaks `JournalRules` (keys, never words — the basket and the
-  stores aside, M07's — and bounded lists) is refused whole (`journal-invalid`). A sign-in's
-  merge runs here (`POST /journal/merge`, `ReaderJournal.Merge`, `JournalMerge`): a device's
-  stamp adds its count, which holds only what it cooked since its last merge (#107).
+  never refused, never lost (the row version stays the last guard). A part that breaks
+  `JournalRules` (keys, codes, dates and numbers, never a word, and bounded lists) is refused whole
+  (`journal-invalid`): a basket line is its ref, its amounts in `Unit` codes and its notes' keys, a
+  store's layout its codes and refs alone (#196), and a field the journal doesn't know fails to read
+  (`JsonUnmappedMemberHandling.Disallow`), which answers the same. A sign-in's merge runs here
+  (`POST /journal/merge`, `ReaderJournal.Merge`, `JournalMerge`): a device's stamp adds its count,
+  which holds only what it cooked since its last merge (#107).
 - **Rate limits** (`Security/RateLimits.cs`): by client address on the anonymous endpoints, by
   reader on the rest, 429 with `Retry-After`; a few emails an hour to one address
   (`AddressThrottle`), whoever asks. The forwarded headers are trusted only where

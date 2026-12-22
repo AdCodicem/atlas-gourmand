@@ -63,6 +63,83 @@ describe("reviveJournal", () => {
     expect(reviveJournal("nonsense")).toEqual(emptyJournal());
     expect(reviveJournal({ prefs: null, history: [] }).prefs.regime).toBe("omnivore");
   });
+
+  it("drops the words an earlier version kept in the basket and the stores (#196)", () => {
+    const j = reviveJournal({
+      basket: [
+        {
+          ref: "lime",
+          name: "citron vert",
+          aisle: "produce",
+          amounts: [
+            { qty: 2, unit: "" },
+            { qty: 1, unit: "" },
+            { qty: 0, unit: "g" },
+            { qty: 50, unit: "cup" },
+          ],
+          notes: [
+            "bien mûr",
+            "pho-bo:garnish:lime",
+            "pho-bo:garnish:lime",
+            "Pho:x",
+            `pho-bo:${"a".repeat(65)}:lime`,
+          ],
+        },
+        { ref: "lime", amounts: [{ qty: 9, unit: "" }], notes: [] },
+        { ref: "Citron Vert", amounts: [], notes: [] },
+        { name: "sans ref" },
+      ],
+      checked: ["lime", "lime", "Citron vert", "a".repeat(65)],
+      layouts: {
+        supermarket: {
+          id: "supermarket",
+          name: "Supermarché",
+          kind: "classic",
+          order: ["produce", "produce", "meat"],
+          hidden: [],
+          moves: { lime: "world", "Pas une clé": "meat" },
+          lineOrder: { produce: ["lime", "lime"], "not-a-shelf": ["lime"] },
+          zoneOrder: ["east-asia", "produce"],
+        },
+        "corner-shop": { id: "corner-shop", order: ["produce"], hidden: [] },
+        market: {
+          id: "market",
+          order: ["aisle-9", "bakery"],
+          hidden: ["moon"],
+          moves: { lime: "moon" },
+        },
+      },
+    });
+    expect(j.basket).toEqual([
+      { ref: "lime", amounts: [{ qty: 3, unit: "" }], notes: ["pho-bo:garnish:lime"] },
+    ]);
+    expect(j.checked).toEqual(["lime"]);
+    expect(j.layouts).toEqual({
+      supermarket: {
+        id: "supermarket",
+        order: ["produce", "meat"],
+        hidden: [],
+        moves: { lime: "world" },
+        lineOrder: { produce: ["lime"] },
+        zoneOrder: ["east-asia"],
+      },
+      market: {
+        id: "market",
+        order: ["bakery"],
+        hidden: [],
+        moves: {},
+        lineOrder: {},
+        zoneOrder: [],
+      },
+    });
+  });
+  it("keeps no more of a store's shelf than the API takes, so a merge is never refused", () => {
+    const refs = Array.from({ length: 320 }, (_, i) => `food-${i}`);
+    const j = reviveJournal({
+      layouts: { market: { id: "market", lineOrder: { produce: refs } } },
+    });
+    expect(j.layouts.market?.lineOrder.produce).toEqual(refs.slice(0, 300));
+  });
 });
 
 describe("stampJournal", () => {

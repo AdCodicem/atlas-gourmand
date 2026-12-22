@@ -47,9 +47,14 @@ describe("the encyclopedia's slices", () => {
         ).toEqual(sheetIds("gestures").sort());
       });
 
-      it("keep the address book and the list's form out of a sheet", () => {
+      it("keep the address book out of a sheet, and what the list's form needs in it", () => {
         const sheet = sheetData("ingredients", sheetIds("ingredients")[0], lang)!;
-        expect(sheet.tab === "ingredients" && Object.keys(sheet.sheet.buy)).toEqual(["where"]);
+        expect(sheet.tab === "ingredients" && Object.keys(sheet.sheet.buy)).toEqual([
+          "where",
+          "units",
+          "defaultQty",
+          "defaultUnit",
+        ]);
         expect(JSON.stringify(sheet)).not.toContain("example.com");
       });
     });

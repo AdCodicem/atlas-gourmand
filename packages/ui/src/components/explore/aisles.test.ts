@@ -23,11 +23,10 @@ import {
   zoneLabel,
 } from "./aisles";
 import { isPseudo, PSEUDO } from "../../i18n/pseudo";
-import { addToBasket } from "./basket";
+import { demoBasket } from "./basket";
 import { DEMO_PANTRY } from "../recipe/scaling";
 
-const BASKET = addToBasket(
-  [],
+const BASKET = demoBasket(
   [
     { ref: "onion", qty: 2 },
     { ref: "star-anise", qty: 3 },

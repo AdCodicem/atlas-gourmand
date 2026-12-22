@@ -3,9 +3,23 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
 import { BasketDrawer } from "./BasketDrawer";
-import { addToBasket } from "./basket";
+import {
+  basketEntry,
+  demoBasket,
+  type BasketEntry,
+  type BasketLine,
+  type BasketOptions,
+} from "./basket";
+import type { Ingredient, Pantry } from "../recipe/scaling";
 import { DEMO_PANTRY } from "../recipe/scaling";
 import { createUiI18n } from "../../i18n/i18n";
+
+/** Pours and dresses at once: the lines the components draw. */
+const addToBasket = (
+  start: readonly BasketEntry[],
+  items: Ingredient[],
+  options: BasketOptions & { pantry: Pantry },
+): BasketLine[] => demoBasket(items, options, start.map(basketEntry));
 
 const BASKET = addToBasket(
   [],
@@ -38,6 +52,33 @@ describe("BasketDrawer", () => {
     rerender(<BasketDrawer open onClose={() => {}} onShop={onShop} items={BASKET} />);
     await user.click(screen.getByRole("button", { name: /Faire les courses/, hidden: true }));
     expect(onShop).toHaveBeenCalledTimes(1);
+  });
+
+  it("leads there by a link when given the page's address, putting itself away first", async () => {
+    const user = userEvent.setup();
+    const onShop = vi.fn();
+    render(
+      <BasketDrawer
+        open
+        onClose={() => {}}
+        shopHref="/fr/courses"
+        onShop={onShop}
+        items={BASKET}
+      />,
+    );
+    const link = screen.getByRole("link", { name: /Faire les courses/, hidden: true });
+    expect(link).toHaveAttribute("href", "/fr/courses");
+    link.addEventListener("click", (e) => e.preventDefault());
+    await user.click(link);
+    expect(onShop).toHaveBeenCalledTimes(1);
+  });
+
+  it("draws what the app says in place of the list while it can't show it", () => {
+    render(
+      <BasketDrawer open onClose={() => {}} items={BASKET} status={<p>Ta liste arrive…</p>} />,
+    );
+    expect(screen.getByText("Ta liste arrive…")).toBeInTheDocument();
+    expect(screen.queryByText("0 / 2 dans le panier")).toBeNull();
   });
 
   it("closes from its cross, from Escape and from a press outside the paper", async () => {

@@ -1,4 +1,4 @@
-import type { BasketLine, StoreLayout } from "@atlas-gourmand/ui";
+import type { BasketEntry, StoreArrangement } from "@atlas-gourmand/ui";
 import { emptyJournal, type JournalData } from "@atlas-gourmand/site";
 import type { AuthState, StoredAccount } from "./auth";
 
@@ -14,8 +14,8 @@ export const DEMO_PASSWORD = "poivre-du-sichuan";
 
 /** Lou's journal: what the stamps, the favorites and the history say happened. */
 export function demoJournal(
-  basket: BasketLine[],
-  layouts: Record<string, StoreLayout>,
+  basket: BasketEntry[],
+  layouts: Record<string, StoreArrangement>,
 ): JournalData {
   const base = emptyJournal(basket, layouts);
   return {
@@ -85,8 +85,8 @@ export function demoJournal(
 }
 
 export function demoAccount(
-  basket: BasketLine[],
-  layouts: Record<string, StoreLayout>,
+  basket: BasketEntry[],
+  layouts: Record<string, StoreArrangement>,
 ): StoredAccount {
   return {
     id: "demo-lou",
@@ -103,8 +103,8 @@ export function demoAccount(
 
 /** The fake service's first state: the demo account alone, nobody signed in. */
 export function demoAuthState(
-  basket: BasketLine[],
-  layouts: Record<string, StoreLayout>,
+  basket: BasketEntry[],
+  layouts: Record<string, StoreArrangement>,
 ): AuthState {
   return { accounts: [demoAccount(basket, layouts)], links: [] };
 }

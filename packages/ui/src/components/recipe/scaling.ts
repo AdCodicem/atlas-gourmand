@@ -169,6 +169,11 @@ export interface Ingredient extends ScaleOptions {
    */
   note?: string;
   /**
+   * Where `note` is written in the content — a recipe line's key, `<recipe>:<group>:<ref>`: what
+   * the basket keeps of it, never its words (M07, #196). Set by the app that pours the line.
+   */
+  noteKey?: string;
+  /**
    * What the original brings, a few words — written beside it once an alternative has taken
    * its place: « La recette : 3 c. à s. nuoc-mâm – le sel profond du bouillon ».
    */

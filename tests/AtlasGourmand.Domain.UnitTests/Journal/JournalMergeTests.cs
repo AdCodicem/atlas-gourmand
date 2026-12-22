@@ -1,4 +1,3 @@
-using System.Text.Json;
 using AtlasGourmand.Domain.Auditing;
 using AtlasGourmand.Domain.Journal;
 using AwesomeAssertions;
@@ -16,10 +15,10 @@ public sealed class JournalMergeTests
         JournalHistory? history = null,
         IReadOnlyList<BasketLine>? basket = null,
         IReadOnlyDictionary<string, IngredientChoice>? choices = null,
-        IReadOnlyDictionary<string, JsonElement>? layouts = null,
+        IReadOnlyDictionary<string, StoreLayout>? layouts = null,
         IReadOnlyList<string>? seen = null) =>
         new(prefs, null, choices ?? new Dictionary<string, IngredientChoice>(), history ?? JournalHistory.Empty,
-            seen ?? [], basket ?? [], [], layouts ?? new Dictionary<string, JsonElement>());
+            seen ?? [], basket ?? [], [], layouts ?? new Dictionary<string, StoreLayout>());
 
     private static IngredientChoice Pick(int index) =>
         new(new Dictionary<string, int> { ["broth:fish-sauce"] = index }, new Dictionary<string, bool>(), new Dictionary<string, bool>());
@@ -72,6 +71,69 @@ public sealed class JournalMergeTests
         basket[0].Notes.Should().Equal("bien mûr", "bio");
     }
 
+    private static BasketLine Line(string reference, params string[] notes) =>
+        new() { Ref = reference, Amounts = [new BasketAmount(1, "")], Notes = notes };
+
+    private static string[] Notes(string prefix, int count) =>
+        [.. Enumerable.Range(1, count).Select(index => $"{prefix}:group:item-{index}")];
+
+    [Fact]
+    public void Baskets_should_never_add_a_line_past_the_300th_and_count_only_the_lines_added()
+    {
+        var account = Enumerable.Range(1, JournalMerge.MaxBasketLines - 1).Select(index => Line($"account-{index}")).ToList();
+        var device = new List<BasketLine> { Line("account-1"), Line("device-1"), Line("device-2") };
+
+        var (basket, added) = JournalMerge.Baskets(account, device);
+
+        basket.Should().HaveCount(JournalMerge.MaxBasketLines);
+        basket[^1].Ref.Should().Be("device-1");
+        basket[0].Amounts.Should().Equal(new BasketAmount(2, ""));
+        added.Should().Be(1);
+    }
+
+    [Fact]
+    public void Baskets_should_keep_a_lines_first_20_notes_the_accounts_first()
+    {
+        var account = new List<BasketLine> { Line("lime", Notes("pho-bo", 15)) };
+        var device = new List<BasketLine> { Line("lime", [.. Notes("pho-bo", 3), .. Notes("laab-kai", 10)]), Line("culantro", Notes("pho-ga", 25)) };
+
+        var (basket, _) = JournalMerge.Baskets(account, device);
+
+        basket[0].Notes.Should().HaveCount(JournalMerge.MaxNotes);
+        basket[0].Notes.Should().StartWith(Notes("pho-bo", 15));
+        basket[0].Notes.Should().EndWith(Notes("laab-kai", 5));
+        basket[1].Notes.Should().Equal(Notes("pho-ga", JournalMerge.MaxNotes));
+    }
+
+    [Fact]
+    public void Checks_should_keep_the_merged_baskets_refs_once_and_300_at_most()
+    {
+        var basket = Enumerable.Range(1, JournalMerge.MaxBasketLines).Select(index => Line($"item-{index}")).ToList();
+        string[] account = ["item-2", "gone", "item-1"];
+        IEnumerable<string> device = ["item-1", "item-3", .. basket.Select(line => line.Ref)];
+
+        var checks = JournalMerge.Checks(account, device, basket);
+
+        checks.Should().HaveCount(JournalMerge.MaxBasketLines);
+        checks.Take(3).Should().Equal("item-2", "item-1", "item-3");
+        checks.Should().NotContain("gone");
+        checks.Should().OnlyHaveUniqueItems();
+    }
+
+    [Fact]
+    public void Merge_should_leave_a_basket_and_checks_the_api_would_take_back()
+    {
+        var journal = ReaderJournal.Open(UserId.Create("lou"));
+        var full = Enumerable.Range(1, JournalMerge.MaxBasketLines).Select(index => Line($"account-{index}", Notes("pho-bo", 20))).ToList();
+        journal.SetBasket(full, ["account-1"]);
+
+        journal.Merge(Device(basket: [Line("account-1", Notes("laab-kai", 20)), Line("device-1")]) with { Checked = ["device-1", "account-2", "account-1"] });
+
+        journal.Basket.Should().HaveCount(JournalMerge.MaxBasketLines);
+        journal.Basket.Should().OnlyContain(line => line.Notes.Count <= JournalMerge.MaxNotes);
+        journal.Checked.Should().Equal("account-1", "account-2");
+    }
+
     [Fact]
     public void Merge_should_keep_the_accounts_prefs_and_take_the_devices_while_none_were_said()
     {
@@ -93,20 +155,20 @@ public sealed class JournalMergeTests
     {
         var journal = ReaderJournal.Open(UserId.Create("lou"));
         journal.SetChoice("pho-bo", Pick(1));
-        using var layout = JsonDocument.Parse("""{"id":"supermarket","name":"Le mien"}""");
-        using var theirs = JsonDocument.Parse("""{"id":"supermarket","name":"Le leur"}""");
-        using var other = JsonDocument.Parse("""{"id":"asian-grocery"}""");
-        journal.SetLayout("supermarket", layout.RootElement);
+        var layout = new StoreLayout { Id = "supermarket", Hidden = ["wine"] };
+        var theirs = new StoreLayout { Id = "supermarket", Hidden = ["frozen"] };
+        var other = new StoreLayout { Id = "asian-grocery" };
+        journal.SetLayout(layout);
         journal.See(["first-departure"]);
 
         journal.Merge(Device(
             choices: new Dictionary<string, IngredientChoice> { ["pho-bo"] = Pick(2), ["laab-kai"] = Pick(1) },
-            layouts: new Dictionary<string, JsonElement> { ["supermarket"] = theirs.RootElement, ["asian-grocery"] = other.RootElement },
+            layouts: new Dictionary<string, StoreLayout> { ["supermarket"] = theirs, ["asian-grocery"] = other },
             seen: ["first-departure", "bookworm"]));
 
         journal.Choices["pho-bo"].Picks["broth:fish-sauce"].Should().Be(1);
         journal.Choices.Keys.Should().BeEquivalentTo(["pho-bo", "laab-kai"]);
-        journal.Layouts["supermarket"].GetProperty("name").GetString().Should().Be("Le mien");
+        journal.Layouts["supermarket"].Should().BeSameAs(layout);
         journal.Layouts.Keys.Should().BeEquivalentTo(["supermarket", "asian-grocery"]);
         journal.SeenLabels.Should().Equal("first-departure", "bookworm");
     }

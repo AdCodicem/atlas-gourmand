@@ -28,6 +28,8 @@ export type { Label, LabelText, LabelTexts } from "./labelTexts";
 export * from "./adapt";
 export * from "./marks";
 export * from "./slugs";
+export * from "./basketNotes";
+export { startingNoteKey } from "./dataTexts";
 
 // ---- A page's slice, and its structured data --------------------------------------------------
 export * from "../slices/recipe";
@@ -37,6 +39,8 @@ export * from "../slices/encyclopedia";
 export * from "../slices/places";
 export * from "../slices/search";
 export * from "../slices/journal";
+export * from "../slices/shopping";
+export * from "../slices/conversions";
 export type { SearchData, SearchPlaces, SearchRecipe, SearchSheet } from "../search/engine";
 export * from "../slices/trail";
 export * from "../slices/structuredData";

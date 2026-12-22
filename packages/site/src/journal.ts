@@ -1,14 +1,19 @@
 import {
   DEFAULT_DISPLAY,
   grammarOf,
+  AISLES,
   mergeBaskets,
   PSEUDO,
+  storeArrangement,
+  WORLD_ZONES,
   pseudoWords,
-  type BasketLine,
+  type BasketEntry,
   type DisplayPrefs,
   type IngredientChoice,
   type Locale,
-  type StoreLayout,
+  type StoreArrangement,
+  type StoreKind,
+  type Unit,
 } from "@atlas-gourmand/ui";
 
 /*
@@ -260,19 +265,19 @@ export interface JournalData extends RecipeJournal {
   history: History;
   prefs: Prefs;
   display: DisplayPrefs;
-  basket: BasketLine[];
+  basket: BasketEntry[];
   /** The basket's checked lines */
   checked: string[];
   /** Every store as the reader arranged it */
-  layouts: Record<string, StoreLayout>;
+  layouts: Record<string, StoreArrangement>;
   /** The labels already seen — one not seen yet puts a dot on the header's icon */
   seenLabels: string[];
 }
 
 /** A journal nobody wrote in — the basket and the stores' layouts an app starts from, if any. */
 export function emptyJournal(
-  basket: BasketLine[] = [],
-  layouts: Record<string, StoreLayout> = {},
+  basket: BasketEntry[] = [],
+  layouts: Record<string, StoreArrangement> = {},
 ): JournalData {
   return {
     cooked: [],
@@ -311,7 +316,144 @@ export function reviveJournal(raw: unknown, base: JournalData = emptyJournal()):
     },
     prefs: { ...DEFAULT_PREFS, ...(isObject(j.prefs) ? j.prefs : {}) },
     display: { ...DEFAULT_DISPLAY, ...(isObject(j.display) ? j.display : {}) },
+    basket: Array.isArray(j.basket) ? reviveBasket(j.basket) : base.basket,
+    checked: keys(j.checked).slice(0, MAX_LINES),
+    layouts: isObject(j.layouts) ? reviveLayouts(j.layouts) : base.layouts,
   };
+}
+
+/** A ref, an id: lowercase words joined by single hyphens — what the API accepts (#206). */
+export const JOURNAL_KEY = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const KEY = JOURNAL_KEY;
+const isKey = (v: unknown): v is string => typeof v === "string" && v.length <= 64 && KEY.test(v);
+
+/** A buying criterion's key: the recipe line that wrote it, `<recipe>:<group>:<ref>`. */
+export const isNoteKey = (note: unknown): note is string => {
+  if (typeof note !== "string" || note.length > 200) return false;
+  const parts = note.split(":");
+  return parts.length >= 1 && parts.length <= 4 && parts.every(isKey);
+};
+
+/** The units a basket's amount may carry — the recipes' `Unit`, or none. */
+const UNITS: Record<Unit, true> = {
+  g: true,
+  kg: true,
+  ml: true,
+  cl: true,
+  dl: true,
+  l: true,
+  tbsp: true,
+  tsp: true,
+  bunch: true,
+  clove: true,
+  leaf: true,
+  branch: true,
+  stem: true,
+  sprig: true,
+  stick: true,
+  piece: true,
+  slice: true,
+  packet: true,
+};
+/** The units a basket's amount may carry beside none — the API's list must say the same. */
+export const BASKET_UNITS = Object.keys(UNITS) as Unit[];
+const isUnit = (v: unknown): v is BasketEntry["amounts"][number]["unit"] =>
+  v === "" || (typeof v === "string" && Object.hasOwn(UNITS, v));
+
+/** What the API keeps of a basket, and refuses beyond (#206). */
+const MAX_LINES = 300;
+const MAX_NOTES = 20;
+
+/**
+ * The basket as the journal keeps it, whatever an earlier version wrote: refs, amounts and the
+ * keys of the lines that brought a criterion — a catalog name, an aisle, a criterion written in
+ * words are dropped (M07, #196), and so is a line that isn't one. Two amounts in one unit are
+ * summed: the API takes each unit once a line.
+ */
+function reviveBasket(raw: unknown[]): BasketEntry[] {
+  const out: BasketEntry[] = [];
+  for (const line of raw) {
+    if (out.length === MAX_LINES) break;
+    if (!isObject(line) || !isKey(line.ref)) continue;
+    if (out.some((l) => l.ref === line.ref)) continue;
+    const amounts: BasketEntry["amounts"] = [];
+    for (const a of Array.isArray(line.amounts) ? line.amounts : []) {
+      if (!isObject(a) || typeof a.qty !== "number" || !Number.isFinite(a.qty) || a.qty <= 0)
+        continue;
+      const unit = a.unit === undefined ? "" : a.unit;
+      if (!isUnit(unit)) continue;
+      const same = amounts.find((m) => m.unit === unit);
+      if (same) same.qty += a.qty;
+      else amounts.push({ qty: a.qty, unit });
+    }
+    const notes = [
+      ...new Set((Array.isArray(line.notes) ? line.notes : []).filter(isNoteKey)),
+    ].slice(0, MAX_NOTES);
+    out.push({ ref: line.ref, amounts, notes });
+  }
+  return out;
+}
+
+/** A list of keys, each once. */
+const keys = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter(isKey))] : []);
+
+/** A record of keys to keys (`moves`) or to lists of keys (`lineOrder`), 300 entries at most. */
+function keyed<T>(
+  v: unknown,
+  value: (x: unknown) => T | undefined,
+  isKeyOf: (k: string) => boolean = isKey,
+): Record<string, T> {
+  const out: Record<string, T> = {};
+  if (!isObject(v)) return out;
+  for (const [k, x] of Object.entries(v)) {
+    if (Object.keys(out).length === MAX_LINES) break;
+    const kept = isKeyOf(k) ? value(x) : undefined;
+    if (kept !== undefined) out[k] = kept;
+  }
+  return out;
+}
+
+/** The stores the content walks the list through — the only ones the API keeps an arrangement for. */
+export const STORE_IDS = ["supermarket", "market", "asian-grocery"] as const;
+
+/** Each of those stores' kind — what the labels read of a store (« Épicerie du monde »). */
+export const STORE_KINDS: Readonly<Record<(typeof STORE_IDS)[number], StoreKind>> = {
+  supermarket: "classic",
+  market: "classic",
+  "asian-grocery": "world",
+};
+
+/** A shelf a store may arrange: one of the site's aisles, or a world zone. */
+const SHELVES: ReadonlySet<string> = new Set<string>([...AISLES, ...WORLD_ZONES]);
+const isShelf = (v: unknown): v is string => typeof v === "string" && SHELVES.has(v);
+const shelves = (v: unknown): string[] => keys(v).filter(isShelf);
+
+/**
+ * The stores' arrangements as the journal keeps them: their codes alone, no name nor kind, each
+ * list once per key, only the content's stores and the site's shelves — what the API accepts, so a
+ * stale or tampered device never has its merge refused.
+ */
+function reviveLayouts(raw: Record<string, unknown>): Record<string, StoreArrangement> {
+  const out: Record<string, StoreArrangement> = {};
+  for (const [id, layout] of Object.entries(raw)) {
+    if (!(STORE_IDS as readonly string[]).includes(id) || !isObject(layout)) continue;
+    out[id] = storeArrangement({
+      id,
+      order: shelves(layout.order) as StoreArrangement["order"],
+      hidden: shelves(layout.hidden) as StoreArrangement["hidden"],
+      moves: keyed(layout.moves, (x) => (isShelf(x) ? x : undefined)) as StoreArrangement["moves"],
+      lineOrder: keyed(
+        layout.lineOrder,
+        // The API takes 300 refs a shelf at most, like the basket's lines.
+        (x) => (Array.isArray(x) ? keys(x).slice(0, MAX_LINES) : undefined),
+        isShelf,
+      ) as StoreArrangement["lineOrder"],
+      zoneOrder: keys(layout.zoneOrder).filter((z) =>
+        (WORLD_ZONES as readonly string[]).includes(z),
+      ) as StoreArrangement["zoneOrder"],
+    });
+  }
+  return out;
 }
 
 /** The earlier of two ISO dates; a missing one gives way. */
@@ -424,8 +566,8 @@ export type JournalOp =
   | { kind: "choice"; recipe: string; choice: IngredientChoice | null }
   | { kind: "history"; history: Partial<History> }
   | { kind: "seenLabels"; labels: string[] }
-  | { kind: "basket"; basket: BasketLine[]; checked: string[] }
-  | { kind: "layout"; store: string; layout: StoreLayout };
+  | { kind: "basket"; basket: BasketEntry[]; checked: string[] }
+  | { kind: "layout"; store: string; layout: StoreArrangement };
 
 /** A journal with one write applied — what the account's service does with it, and the device too. */
 export function applyJournalOp(j: JournalData, op: JournalOp): JournalData {

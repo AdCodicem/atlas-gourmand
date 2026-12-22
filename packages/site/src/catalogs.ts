@@ -20,6 +20,10 @@ import frAccount from "./locales/fr/account.json";
 import enAccount from "./locales/en/account.json";
 import frLabels from "./locales/fr/labels.json";
 import enLabels from "./locales/en/labels.json";
+import frShopping from "./locales/fr/shopping.json";
+import enShopping from "./locales/en/shopping.json";
+import frConversions from "./locales/fr/conversions.json";
+import enConversions from "./locales/en/conversions.json";
 import type { Lang } from "./paths";
 import type { SiteCatalog } from "./i18n";
 
@@ -27,7 +31,7 @@ import type { SiteCatalog } from "./i18n";
  * The site's words: the `site` namespace — what every page shares: the header, the footer, the
  * titles, the previews, the header's search, the journal's menu, the banners and the label toast — and one namespace per screen this package draws
  * (`home`, `recipe`, `cook`, `encyclopedia`, `map`, `explore`, `search`, `profile`, `account`,
- * `labels`). French is the reference and types every key; English must say all of it.
+ * `labels`, `shopping`, `conversions`). French is the reference and types every key; English must say all of it.
  *
  * An entry of its own, apart from the components: whoever renders the pages decides how the words
  * travel. The mockup bundles them; the real site reads them at build time and hands each page
@@ -107,6 +111,20 @@ export type LabelsCatalog = typeof frLabels;
 export const labelsCatalogs: Readonly<Record<Lang, LabelsCatalog>> = {
   fr: frLabels,
   en: enLabels satisfies LabelsCatalog,
+};
+
+/** The shopping page's namespace, `shopping` — the header's drawer speaks `site`. */
+export type ShoppingCatalog = typeof frShopping;
+export const shoppingCatalogs: Readonly<Record<Lang, ShoppingCatalog>> = {
+  fr: frShopping,
+  en: enShopping satisfies ShoppingCatalog,
+};
+
+/** The conversions page's namespace, `conversions`. */
+export type ConversionsCatalog = typeof frConversions;
+export const conversionsCatalogs: Readonly<Record<Lang, ConversionsCatalog>> = {
+  fr: frConversions,
+  en: enConversions satisfies ConversionsCatalog,
 };
 
 export type { SiteCatalog };

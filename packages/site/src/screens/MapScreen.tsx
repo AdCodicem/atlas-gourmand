@@ -44,19 +44,38 @@ export interface MapScreenProps {
   onRegion?: () => void;
   /** What the app writes into the page for a crawler, first in its `main` */
   structuredData?: ReactNode;
+  /**
+   * The view shown — the site's is its address's (`readMapView`). Absent, the page keeps its own,
+   * for the visit, and opens on the world
+   */
+  view?: AtlasView;
+  /** The map moved: the app writes the new view where it keeps it (the site, in its address) */
+  onView?: (view: AtlasView) => void;
 }
 
 /**
  * The map's page: the folded map — world, continent, country, region; a detailed country down its
  * regions and departments — then the list of what the view holds, each row a link to its recipe.
  * A pin opens the rung below; at the last rung, a recipe's pin picks its row, which stands out and
- * comes into view. The view is the page's, for the visit: the page opens on the world.
+ * comes into view. The view is the app's when it hands one (the site keeps it in the address,
+ * `?view=s:FR-59`), the page's otherwise, for the visit: the page then opens on the world.
  */
-export function MapScreen({ data, onRegion, structuredData }: MapScreenProps) {
+export function MapScreen({
+  data,
+  onRegion,
+  structuredData,
+  view: viewProp,
+  onView,
+}: MapScreenProps) {
   const { t } = useTranslation("map");
   const hrefOf = useHrefOf();
   const { places } = data;
-  const [view, setView] = useState<AtlasView>({ level: "world" });
+  const [own, setOwn] = useState<AtlasView>({ level: "world" });
+  const view = viewProp ?? own;
+  const setView = (next: AtlasView) => {
+    if (viewProp === undefined) setOwn(next);
+    onView?.(next);
+  };
   const [picked, setPicked] = useState<string>();
   const list = atLevel(view, places);
   // A region, or a detailed country's last rung (its department): its pins are recipes.
