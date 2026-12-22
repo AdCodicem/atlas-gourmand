@@ -23,6 +23,12 @@ const RULES = readFileSync(
   "utf8",
 );
 
+/** The journal's merge (`JournalMerge.cs`), which holds the basket's bounds `JournalRules` reads (#227). */
+const MERGE = readFileSync(
+  new URL("../../../src/AtlasGourmand.Domain/Journal/JournalMerge.cs", import.meta.url),
+  "utf8",
+);
+
 /** The strings of one of `JournalRules`' `string[]` lists, in its order. */
 function list(name: string): string[] {
   const found = new RegExp(`string\\[\\] ${name} =\\s*\\[([^\\]]*)\\]`).exec(RULES);
@@ -50,16 +56,17 @@ describe("the API's journal rules", () => {
   });
 });
 
-/** A number the API's rules hold, read from `JournalRules.cs`. */
+/** A number the API's rules hold: `JournalMerge`'s constant, which `JournalRules` reads. */
 function bound(name: string): number {
-  const found = new RegExp(`const int ${name} = (\\d+);`).exec(RULES);
-  if (!found) throw new Error(`JournalRules.${name} not found`);
+  const found = new RegExp(`const int ${name} = (\\d+);`).exec(MERGE);
+  if (!found || !RULES.includes(`JournalMerge.${name}`))
+    throw new Error(`JournalMerge.${name} not found`);
   return Number(found[1]);
 }
 
 describe("the content against the API's bounds", () => {
-  // Neither the live writes nor the server's merge bound the basket (M07 review, F2): what keeps it
-  // under the API's limits is the content itself, so its growth past them fails here first.
+  // The content keeps the basket under the API's limits (M07 review, F2): the server's merge bounds
+  // what it joins (#227), but a content grown past them would have every pour refused.
   const content = contentOf("fr");
 
   it("buys fewer foodstuffs than a basket may hold lines", () => {
@@ -74,6 +81,7 @@ describe("the content against the API's bounds", () => {
         for (const line of group.items)
           for (const it of [line, ...(line.alternatives ?? [])])
             if (it.note) (keys[it.ref] ??= new Set()).add(`${id}:${group.id}`);
-    for (const [ref, set] of Object.entries(keys)) expect(set.size, ref).toBeLessThanOrEqual(20);
+    for (const [ref, set] of Object.entries(keys))
+      expect(set.size, ref).toBeLessThanOrEqual(bound("MaxNotes"));
   });
 });
