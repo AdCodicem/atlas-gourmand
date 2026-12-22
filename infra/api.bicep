@@ -98,6 +98,50 @@ resource sqlAzureServices 'Microsoft.Sql/servers/firewallRules@2025-01-01' = {
   }
 }
 
+// Who connected, who was refused, and every change to the users, roles and schema (ASVS V16.2):
+// the server's audit, sent to the platform's workspace through master's diagnostic setting. No
+// batch is audited: every query would be a line, and a cost.
+resource sqlAudit 'Microsoft.Sql/servers/auditingSettings@2025-01-01' = {
+  parent: sql
+  name: 'default'
+  properties: {
+    state: 'Enabled'
+    isAzureMonitorTargetEnabled: true
+    auditActionsAndGroups: [
+      'SUCCESSFUL_DATABASE_AUTHENTICATION_GROUP'
+      'FAILED_DATABASE_AUTHENTICATION_GROUP'
+      'DATABASE_PRINCIPAL_CHANGE_GROUP'
+      'DATABASE_ROLE_MEMBER_CHANGE_GROUP'
+      'DATABASE_PERMISSION_CHANGE_GROUP'
+      'SCHEMA_OBJECT_CHANGE_GROUP'
+    ]
+  }
+  // Azure Monitor receives the events once master's diagnostic setting exists.
+  dependsOn: [
+    sqlAuditLogs
+  ]
+}
+
+resource master 'Microsoft.Sql/servers/databases@2025-01-01' existing = {
+  parent: sql
+  name: 'master'
+}
+
+#disable-next-line use-recent-api-versions
+resource sqlAuditLogs 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = {
+  scope: master
+  name: 'to-log-analytics'
+  properties: {
+    workspaceId: logAnalyticsWorkspaceId
+    logs: [
+      {
+        category: 'SQLSecurityAuditEvents'
+        enabled: true
+      }
+    ]
+  }
+}
+
 // The free offer (100,000 vCore seconds and 32 GB a month): serverless, paused when idle, and
 // paused until the next month when the allowance runs out — never billed.
 resource database 'Microsoft.Sql/servers/databases@2025-01-01' = {
@@ -153,6 +197,23 @@ resource dataProtectionKey 'Microsoft.KeyVault/vaults/keys@2026-02-01' = {
     keyOps: [
       'wrapKey'
       'unwrapKey'
+    ]
+  }
+}
+
+// Who read a secret or used the key, and who was refused (ASVS V16.2): the vault's audit events
+// in the platform's workspace.
+#disable-next-line use-recent-api-versions
+resource vaultAudit 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = {
+  scope: vault
+  name: 'to-log-analytics'
+  properties: {
+    workspaceId: logAnalyticsWorkspaceId
+    logs: [
+      {
+        categoryGroup: 'audit'
+        enabled: true
+      }
     ]
   }
 }
