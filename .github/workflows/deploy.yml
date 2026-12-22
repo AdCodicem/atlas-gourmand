@@ -275,8 +275,10 @@ jobs:
             az resource show --resource-group "$RESOURCE_GROUP" --name "$2" --resource-type "$1" \
               --query 'properties.template.containers[0].image' --output tsv 2> /dev/null || true
           }
-          api=$([ -n "$APP" ] && image Microsoft.App/containerApps "$APP")
-          migrations=$([ -n "$JOB" ] && image Microsoft.App/jobs "$JOB")
+          # Before the API exists, its variables are empty: the release's images.
+          api="" migrations=""
+          if [ -n "$APP" ]; then api=$(image Microsoft.App/containerApps "$APP"); fi
+          if [ -n "$JOB" ]; then migrations=$(image Microsoft.App/jobs "$JOB"); fi
           echo "API_IMAGE=${api:-$RELEASE_API}" >> "$GITHUB_ENV"
           echo "MIGRATIONS_IMAGE=${migrations:-$RELEASE_MIGRATIONS}" >> "$GITHUB_ENV"
 

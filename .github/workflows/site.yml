@@ -165,11 +165,12 @@ jobs:
   # indexed — never on a preview (`pnpm test:host`, plain HTTP). From the same
   # commit as the build, with no identity. A failure fails the run; nothing
   # rolls back by itself: the maintainer dispatches deploy.yml with the
-  # previous tag.
+  # previous tag. On ubuntu-latest: it installs the workspace, which took half
+  # of its 83 seconds on ubuntu-slim's one vCPU.
   test:
     name: test
     needs: deploy
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
