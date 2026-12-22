@@ -34,12 +34,13 @@ jobs:
   # release App, whose key is a secret of the `release` environment (main
   # only, ADR 0018). It never holds `id-token`, and its checkout keeps no
   # credential. If main moved since the dispatch, nothing is released and the
-  # job fails: dispatch the release again.
+  # job fails: dispatch the release again. On ubuntu-latest, like every job
+  # that installs packages (ADR 0018: where it is fastest).
   release:
     name: release
     needs: ci
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: release
     permissions:
