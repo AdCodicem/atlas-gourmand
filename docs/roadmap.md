@@ -24,10 +24,10 @@ program of work to split into smaller milestones.
 | M01 | Site skeleton | M | M00 | done |
 | M02 | Hosting and releases | M | M01 | done |
 | M03 | Recipes | L | M01 | done |
-| M04 | Encyclopedia | M | M01 | in progress |
-| M05 | Map, explore and search | L | M03 | in progress |
-| M06 | Accounts and journal sync | L | M01, M02 | to do |
-| M07 | Shopping and conversions | M | M03, M06 | to do |
+| M04 | Encyclopedia | M | M01 | done |
+| M05 | Map, explore and search | L | M03 | done |
+| M06 | Accounts and journal sync | L | M01, M02 | in progress |
+| M07 | Shopping and conversions | M | M03, M06 | done |
 
 A row's _Depends on_ names the milestones whose deliverables it builds on. The state is
 `to do`, `in progress` or `done`.
