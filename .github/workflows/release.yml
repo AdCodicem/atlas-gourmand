@@ -133,6 +133,10 @@ jobs:
     with:
       tag: ${{ needs.release.outputs.tag }}
       release: true
+    # The most any of deploy.yml's jobs asks: each still gets only what it
+    # declares (the images' push, their attestations, the deploy identity).
     permissions:
       contents: read
       id-token: write
+      packages: write
+      attestations: write
