@@ -7,6 +7,9 @@ Date: 2026-12-21
 Accepted. Supersedes the emails of [ADR 0005](0005-accounts-with-aspnet-core-identity.md) (Azure
 Communication Services Email).
 
+Amended in place on 2026-12-23, before any email was sent, at the maintainer's request: the emails
+leave from a subdomain, `notifications.atlas-gourmand.fr`, instead of the apex.
+
 ## Context
 
 The accounts send a few emails: the link that confirms an address — at sign-up, and again when the
@@ -24,10 +27,11 @@ personal data.
 
 - **The emails go through Brevo's transactional API**, a French company whose data stays in the
   European Union, on its free plan (300 emails a day).
-- **They are sent from `noreply@atlas-gourmand.fr`**, a sender with no mailbox, on the domain
-  authenticated with Brevo: its verification and DKIM records, a DMARC policy, and Brevo added to
-  the domain's SPF, merged with OVH's into one record, since a domain has one. The records live in
-  the DNS zone (`infra/`), their values read from Brevo's domain page.
+- **They are sent from `noreply@notifications.atlas-gourmand.fr`**, a sender with no mailbox, on a
+  subdomain of their own, authenticated with Brevo: its verification and DKIM records and a DMARC
+  policy, all under that subdomain. The apex keeps OVH's mail alone: its SPF never names Brevo. The
+  records live in the DNS zone (`infra/`), their values read from Brevo's domain page; the
+  subdomain is never delegated to Brevo's name servers.
 - **The API key is a Key Vault secret**, read by the API through its managed identity (ADR 0020); it
   never reaches the repository, a workflow or a log.
 - **The messages are the API's own templates, in both languages**: the reader's language picks them,
@@ -45,10 +49,15 @@ personal data.
 - The free plan caps the day at 300 emails: the API's rate limits on the endpoints that send keep
   far below it, and a refused send is logged, never shown to the reader (whose answer is the same
   whatever happens, so that it says nothing of an account).
-- The SPF record now names two senders; adding a third means merging again.
+- The mailboxes at OVH and the journal's emails have reputations and records of their own: a trouble
+  with one hardly reaches the other, and another kind of email would take another subdomain.
+- A new subdomain starts without a reputation, and the journal's volume builds it slowly: where the
+  first messages land is checked before the accounts open.
 
 ## Rejected alternatives
 
+- **Sending from the apex** (`noreply@atlas-gourmand.fr`, this record's first choice): a shorter
+  address, but Brevo in the SPF of OVH's mailboxes, and one reputation for both.
 - **Azure Communication Services Email**: retiring, and closed to new customers.
 - **SMTP from OVH's mailbox**: a password in the API's settings, the MX Plan's sending limits, and
   no API.

@@ -27,16 +27,19 @@ param bindCustomDomain bool
 @description('Mail records to keep from the previous DNS host.')
 param mxRecords mxType[]
 
-@description('TXT records to keep from the previous DNS host (verifications); the apex\'s SPF and _dmarc are written below.')
+@description('TXT records to keep from the previous DNS host (verifications); the apex\'s SPF and Brevo\'s are written below.')
 param txtRecords txtType[]
 
-@description('What the apex\'s SPF includes besides Brevo\'s (the mail host kept from OVH).')
+@description('What the apex\'s SPF includes (the mail host kept from OVH).')
 param spfIncludes string[]
 
-@description('Brevo\'s domain verification code (its brevo-code TXT record, from the maintainer\'s Brevo step); empty until the domain is authenticated there. Its DKIM records go into cnameRecords.')
+@description('The subdomain the journal\'s emails are sent from, through Brevo (ADR 0021).')
+param mailSubdomain string
+
+@description('Brevo\'s verification code for that subdomain (its brevo-code TXT record, from the maintainer\'s Brevo step); empty until the maintainer has it. Its DKIM records go into cnameRecords.')
 param brevoCode string
 
-@description('The _dmarc policy, written once Brevo sends for the domain.')
+@description('The DMARC policy of that subdomain, written with Brevo\'s code.')
 param dmarcPolicy string
 
 @description('Other CNAME records to keep from the previous DNS host (DKIM).')
@@ -134,30 +137,31 @@ var apiTxts = deployApi
     ]
   : []
 
-// The apex's SPF names every host that sends for the domain: the mail host, then Brevo once it
-// does (ADR 0021), which also asks for its verification and a DMARC policy.
-var brevo = !empty(brevoCode)
-var spf = join(
-  concat(['v=spf1'], map(concat(spfIncludes, brevo ? ['spf.brevo.com'] : []), host => 'include:${host}'), ['-all']),
-  ' '
-)
+// The apex's SPF names the mail host alone: the journal's emails leave from a subdomain of their
+// own (ADR 0021), which holds Brevo's verification and a DMARC policy.
+var spf = join(concat(['v=spf1'], map(spfIncludes, host => 'include:${host}'), ['-all']), ' ')
 var mailTxts = concat(
   [
     {
       name: '@'
       ttl: 3600
-      txtRecords: concat([{ value: [spf] }], brevo ? [{ value: ['brevo-code:${brevoCode}'] }] : [])
+      txtRecords: [{ value: [spf] }]
     }
   ],
-  brevo
-    ? [
+  empty(brevoCode)
+    ? []
+    : [
         {
-          name: '_dmarc'
+          name: mailSubdomain
+          ttl: 3600
+          txtRecords: [{ value: ['brevo-code:${brevoCode}'] }]
+        }
+        {
+          name: '_dmarc.${mailSubdomain}'
           ttl: 3600
           txtRecords: [{ value: [dmarcPolicy] }]
         }
       ]
-    : []
 )
 
 module zone 'br/public:avm/res/network/dns-zone:0.6.2' = {
