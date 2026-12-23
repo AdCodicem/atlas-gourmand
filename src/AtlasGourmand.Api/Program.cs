@@ -159,15 +159,15 @@ builder.Services.AddHsts(options =>
     options.IncludeSubDomains = true;
 });
 
-// The emails (ADR 0021): Brevo where its key is configured, the outbox otherwise — never in production.
-if (!string.IsNullOrEmpty(builder.Configuration[$"{BrevoOptions.Section}:ApiKey"]))
+// The emails (ADR 0021): Scaleway where its key is configured, the outbox otherwise — never in production.
+if (!string.IsNullOrEmpty(builder.Configuration[$"{ScalewayOptions.Section}:SecretKey"]))
 {
-    builder.Services.AddOptions<BrevoOptions>().BindConfiguration(BrevoOptions.Section).ValidateDataAnnotations().ValidateOnStart();
-    builder.Services.AddHttpClient<IJournalMailer, BrevoMailer>();
+    builder.Services.AddOptions<ScalewayOptions>().BindConfiguration(ScalewayOptions.Section).ValidateDataAnnotations().ValidateOnStart();
+    builder.Services.AddHttpClient<IJournalMailer, ScalewayMailer>();
 }
 else if (builder.Environment.IsProduction())
 {
-    throw new InvalidOperationException($"Production sends its emails through Brevo: {BrevoOptions.Section}:ApiKey is missing.");
+    throw new InvalidOperationException($"Production sends its emails through Scaleway: {ScalewayOptions.Section}:SecretKey is missing.");
 }
 else
 {

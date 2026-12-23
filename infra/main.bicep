@@ -27,19 +27,22 @@ param bindCustomDomain bool
 @description('Mail records to keep from the previous DNS host.')
 param mxRecords mxType[]
 
-@description('TXT records to keep from the previous DNS host (verifications); the apex\'s SPF and Brevo\'s are written below.')
+@description('TXT records to keep from the previous DNS host (verifications); the apex\'s SPF and the sending subdomain\'s records are written below.')
 param txtRecords txtType[]
 
 @description('What the apex\'s SPF includes (the mail host kept from OVH).')
 param spfIncludes string[]
 
-@description('The subdomain the journal\'s emails are sent from, through Brevo (ADR 0021).')
+@description('The subdomain the journal\'s emails are sent from, through Scaleway (ADR 0021).')
 param mailSubdomain string
 
-@description('Brevo\'s verification code for that subdomain (its brevo-code TXT record, from the maintainer\'s Brevo step); empty until the maintainer has it. Its DKIM records go into cnameRecords.')
-param brevoCode string
+@description('Id of the Scaleway project that subdomain belongs to (not a secret), which the API sends with.')
+param scalewayProjectId string
 
-@description('The DMARC policy of that subdomain, written with Brevo\'s code.')
+@description('The subdomain\'s DKIM record, as Scaleway\'s domain page gives it (#168): its name relative to the zone, its value whole. While the value is empty, none of the subdomain\'s records is written.')
+param mailDkim { name: string, value: string }
+
+@description('The DMARC policy of that subdomain.')
 param dmarcPolicy string
 
 @description('Other CNAME records to keep from the previous DNS host (DKIM).')
@@ -107,6 +110,7 @@ module api 'api.bicep' = if (deployApi) {
     apiImage: apiImage
     migrationsImage: migrationsImage
     googleClientId: googleClientId
+    scalewayProjectId: scalewayProjectId
     apiSecretsSet: apiSecretsSet
     apiCertificateName: apiCertificateName
     siteOrigin: 'https://www.${domain}'
@@ -138,8 +142,17 @@ var apiTxts = deployApi
   : []
 
 // The apex's SPF names the mail host alone: the journal's emails leave from a subdomain of their
-// own (ADR 0021), which holds Brevo's verification and a DMARC policy.
+// own (ADR 0021), which holds the four records Scaleway checks: its SPF, its DKIM key, a DMARC
+// policy, and an MX on Scaleway's black hole — nobody reads what is sent there, but some receivers
+// doubt a sender whose domain takes no mail.
 var spf = join(concat(['v=spf1'], map(spfIncludes, host => 'include:${host}'), ['-all']), ' ')
+// A TXT record's string holds 255 characters at most: a longer key is written in several, which its
+// readers join.
+var dkimLength = length(mailDkim.value)
+var dkimStrings = map(
+  range(0, (dkimLength + 254) / 255),
+  i => substring(mailDkim.value, i * 255, min(255, dkimLength - i * 255))
+)
 var mailTxts = concat(
   [
     {
@@ -148,13 +161,18 @@ var mailTxts = concat(
       txtRecords: [{ value: [spf] }]
     }
   ],
-  empty(brevoCode)
+  empty(mailDkim.value)
     ? []
     : [
         {
           name: mailSubdomain
           ttl: 3600
-          txtRecords: [{ value: ['brevo-code:${brevoCode}'] }]
+          txtRecords: [{ value: ['v=spf1 include:_spf.tem.scaleway.com -all'] }]
+        }
+        {
+          name: mailDkim.name
+          ttl: 3600
+          txtRecords: [{ value: dkimStrings }]
         }
         {
           name: '_dmarc.${mailSubdomain}'
@@ -163,6 +181,15 @@ var mailTxts = concat(
         }
       ]
 )
+var mailMxs = empty(mailDkim.value)
+  ? []
+  : [
+      {
+        name: mailSubdomain
+        ttl: 3600
+        mxRecords: [{ preference: 10, exchange: 'blackhole.tem.scaleway.com' }]
+      }
+    ]
 
 module zone 'br/public:avm/res/network/dns-zone:0.6.2' = {
   params: {
@@ -189,7 +216,7 @@ module zone 'br/public:avm/res/network/dns-zone:0.6.2' = {
       apiCnames,
       cnameRecords
     )
-    mx: mxRecords
+    mx: concat(mxRecords, mailMxs)
     txt: concat(mailTxts, apiTxts, txtRecords)
   }
 }

@@ -49,7 +49,7 @@ maintainer's approval (ADRs 0009, 0011, 0018). The deploy identity is Contributo
   brought back, work on the newer schema; nothing is migrated down.
 - **The API reaches Azure SQL and Key Vault through a user-assigned managed identity** (ADR 0007):
   Microsoft Entra authentication only, no password in any setting. Its secrets (Google's client
-  secret, Brevo's API key) are Key Vault secrets the container app reads by reference; its Data
+  secret, the emails' key) are Key Vault secrets the container app reads by reference; its Data
   Protection keys are kept in the database and wrapped by a Key Vault key.
 - **The infrastructure is split as ADR 0006 splits it.** `infra/` holds this site's resources: the
   Container Apps environment, the app and its job, the Azure SQL server and its database on the free

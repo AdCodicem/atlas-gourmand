@@ -63,7 +63,7 @@ alone, and every deployment works as before.
    vault is RBAC: the maintainer needs Key Vault Secrets Officer on it first):
 
    ```bash
-   az keyvault secret set --vault-name kv-atlas-gourmand --name brevo-api-key --value '<Brevo key>'
+   az keyvault secret set --vault-name kv-atlas-gourmand --name scaleway-secret-key --value '<Scaleway secret key>'
    az keyvault secret set --vault-name kv-atlas-gourmand --name google-client-secret --value '<Google secret>'
    ```
 
@@ -87,10 +87,12 @@ alone, and every deployment works as before.
    Write that name into `apiCertificateName` (a pull request): the binding is then
    part of the stack.
 
-7. **Brevo's records** (#168) for `notifications.atlas-gourmand.fr`, the subdomain
-   the emails leave from: its verification code into `brevoCode`, its DKIM
-   records into `cnameRecords`; its `_dmarc` is then written. The apex's SPF
-   stays the mail host's alone.
+7. **Scaleway's records** (#168) for `notifications.atlas-gourmand.fr`, the
+   subdomain the emails leave from: the project's id into `scalewayProjectId`,
+   the DKIM record of its domain page into `mailDkim`; its SPF, its MX and its
+   `_dmarc` are then written with it. The apex's SPF stays the mail host's
+   alone. The secret key comes from an IAM application whose policy only sends
+   emails, in that project.
 8. **The images' packages** on `ghcr.io`, after their first push: made public
    and linked to this repository (the package's settings).
 9. The release that sets `VITE_API_ORIGIN=https://api.atlas-gourmand.fr` in

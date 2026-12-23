@@ -75,11 +75,11 @@ Commits: `feat(api): ask the current password, or a recent sign-in, before the a
 
 ### Secrets and cryptography (ASVS V11, V13; A02, A04)
 
-| Status | Severity | Item                                                                                                                            | Requirement    | Evidence                        |
-| ------ | -------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------- | ------------------------------- |
-| [ok]   | —        | Brevo's key and Google's secret are Key Vault references read with the API's identity; no password anywhere (Entra only to SQL) | ASVS 5.0 V13.3 | `infra/api.bicep`               |
-| [ok]   | —        | Data Protection keys in the database, wrapped by a Key Vault key (purge protection on)                                          | ASVS 5.0 V11.2 | `Program.cs`, `infra/api.bicep` |
-| [ok]   | —        | Codes in links from Identity's protected tokens, base64url; one-use, timed                                                      | ASVS 5.0 V11.5 | `AccountMail.cs`                |
+| Status | Severity | Item                                                                                                                              | Requirement    | Evidence                        |
+| ------ | -------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------- | ------------------------------- |
+| [ok]   | —        | The email key and Google's secret are Key Vault references read with the API's identity; no password anywhere (Entra only to SQL) | ASVS 5.0 V13.3 | `infra/api.bicep`               |
+| [ok]   | —        | Data Protection keys in the database, wrapped by a Key Vault key (purge protection on)                                            | ASVS 5.0 V11.2 | `Program.cs`, `infra/api.bicep` |
+| [ok]   | —        | Codes in links from Identity's protected tokens, base64url; one-use, timed                                                        | ASVS 5.0 V11.5 | `AccountMail.cs`                |
 
 ### Error handling and logging (ASVS V16; A09)
 

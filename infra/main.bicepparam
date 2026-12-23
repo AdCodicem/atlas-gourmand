@@ -25,25 +25,18 @@ param mxRecords = [
 // The apex's SPF is written by main.bicep from these hosts.
 param spfIncludes = ['mx.ovh.com']
 param txtRecords = []
-// The journal's emails leave from notifications.atlas-gourmand.fr (ADR 0021): Brevo's DKIM records
-// and its verification code, read from its domain page (#168).
-param cnameRecords = [
-  {
-    name: 'brevo1._domainkey.notifications'
-    ttl: 3600
-    cnameRecord: { cname: 'b1.notifications-atlas-gourmand-fr.dkim.brevo.com' }
-  }
-  {
-    name: 'brevo2._domainkey.notifications'
-    ttl: 3600
-    cnameRecord: { cname: 'b2.notifications-atlas-gourmand-fr.dkim.brevo.com' }
-  }
-]
+param cnameRecords = []
+// The journal's emails leave from notifications.atlas-gourmand.fr (ADR 0021): the project and the
+// DKIM record Scaleway's domain page gives (#168). Until they are here, nothing is written there.
 param mailSubdomain = 'notifications'
-param brevoCode = '3257f2332a80b17f8720fc8709ddeb33'
-// Receivers set apart what fails both SPF and DKIM for the subdomain (Brevo's mail passes DKIM),
-// stricter than the p=none Brevo suggests; their aggregate reports go to Brevo, which asks for them.
-param dmarcPolicy = 'v=DMARC1; p=quarantine; adkim=r; aspf=r; rua=mailto:rua@dmarc.brevo.com'
+param scalewayProjectId = ''
+param mailDkim = {
+  name: ''
+  value: ''
+}
+// Receivers set apart what fails both SPF and DKIM for the subdomain. No aggregate reports: nobody
+// would read them.
+param dmarcPolicy = 'v=DMARC1; p=quarantine; adkim=r; aspf=r'
 
 // The API (ADR 0020). France Central, in the EU, offers Container Apps and the free database.
 param apiLocation = 'francecentral'

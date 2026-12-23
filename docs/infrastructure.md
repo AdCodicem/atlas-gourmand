@@ -16,7 +16,7 @@ flowchart LR
       job["Migrations · caj-atlas-gourmand-migrations<br/>manual job, one run a release"]
     end
     sql[("Azure SQL · atlasdb<br/>free offer, paused when spent<br/>Microsoft Entra only")]
-    kv["Key Vault · kv-atlas-gourmand<br/>Brevo's key, Google's secret,<br/>Data Protection key"]
+    kv["Key Vault · kv-atlas-gourmand<br/>Scaleway's key, Google's secret,<br/>Data Protection key"]
     alert["Alert<br/>80 % of the free month spent"]
   end
   subgraph platform["AdCodicem/infra (platform)"]
@@ -26,14 +26,14 @@ flowchart LR
   end
   ghcr[("ghcr.io<br/>atlas-gourmand-api,<br/>atlas-gourmand-migrations")]
   ovh["OVH MX Plan<br/>mail"]
-  brevo["Brevo<br/>the journal's emails"]
+  scaleway["Scaleway<br/>the journal's emails"]
   google["Google<br/>external sign-in"]
 
   reader -- "atlas-gourmand.fr / www" --> zone
   zone -- "apex: alias A · www: CNAME" --> swa
   zone -- "api: CNAME, asuid.api" --> api
   zone -- "MX, SPF" --> ovh
-  zone -- "notifications: code, DKIM, DMARC" --> brevo
+  zone -- "notifications: SPF, DKIM, DMARC, MX" --> scaleway
   reader -- "HTML, CSS, JS" --> swa
   reader -- "fetch, cookie __Host-atlas" --> api
   ghcr -- "image by digest" --> api
@@ -41,7 +41,7 @@ flowchart LR
   api -- "id API: read, write" --> sql
   job -- "id migrations: administrator" --> sql
   api -- "id API: secrets, key" --> kv
-  api --> brevo
+  api --> scaleway
   api -- "OAuth" --> google
   cae -- "logs" --> law
   sql --> alert --> ag
@@ -56,7 +56,7 @@ flowchart LR
   managed identity, never a password; the migrations run as a job with their own identity, the
   database's administrator, before each release's revision.
 - Its images are public on `ghcr.io`, built from a release's tag, their provenance attested.
-- Mail stays at OVH: its MX and the SPF's include are kept in the Azure zone; Brevo sends the
+- Mail stays at OVH: its MX and the SPF's include are kept in the Azure zone; Scaleway sends the
   journal's four emails from `notifications.atlas-gourmand.fr` (ADR 0021), its records under that
   subdomain once it is authenticated there, the apex's mail untouched.
 

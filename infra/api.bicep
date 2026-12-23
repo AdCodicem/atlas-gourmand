@@ -34,6 +34,9 @@ param migrationsImage string
 @description('Google\'s OAuth client id (not a secret); empty leaves Google\'s sign-in off.')
 param googleClientId string
 
+@description('Id of the Scaleway project the emails are sent with (ADR 0021; not a secret).')
+param scalewayProjectId string
+
 @description('Create the container app. Leave false until the vault holds the secrets it reads (infra/README.md): a reference to a missing secret fails the app\'s deployment.')
 param apiSecretsSet bool
 
@@ -52,7 +55,7 @@ var databaseName = 'atlasdb'
 var apiHost = 'api.${domain}'
 
 // The secrets the app reads from the vault: their values are set by the maintainer, never here.
-var brevoSecret = 'brevo-api-key'
+var mailSecret = 'scaleway-secret-key'
 var googleSecret = 'google-client-secret'
 
 // The identities live in the platform's resource group: read, never changed.
@@ -333,8 +336,8 @@ resource app 'Microsoft.App/containerApps@2025-01-01' = if (apiSecretsSet) {
       }
       secrets: [
         {
-          name: brevoSecret
-          keyVaultUrl: '${vault.properties.vaultUri}secrets/${brevoSecret}'
+          name: mailSecret
+          keyVaultUrl: '${vault.properties.vaultUri}secrets/${mailSecret}'
           identity: apiIdentityId
         }
         {
@@ -363,7 +366,8 @@ resource app 'Microsoft.App/containerApps@2025-01-01' = if (apiSecretsSet) {
             { name: 'Accounts__SiteOrigin', value: siteOrigin }
             // The ingress is the only proxy in front of the API: its forwarded headers say the client.
             { name: 'Network__TrustForwardedHeaders', value: 'true' }
-            { name: 'Mail__Brevo__ApiKey', secretRef: brevoSecret }
+            { name: 'Mail__Scaleway__ProjectId', value: scalewayProjectId }
+            { name: 'Mail__Scaleway__SecretKey', secretRef: mailSecret }
             { name: 'Authentication__Google__ClientId', value: googleClientId }
             { name: 'Authentication__Google__ClientSecret', secretRef: googleSecret }
           ]
