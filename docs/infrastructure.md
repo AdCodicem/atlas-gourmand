@@ -33,7 +33,7 @@ flowchart LR
   zone -- "apex: alias A · www: CNAME" --> swa
   zone -- "api: CNAME, asuid.api" --> api
   zone -- "MX, SPF" --> ovh
-  zone -- "SPF, DKIM, DMARC" --> brevo
+  zone -- "notifications: code, DKIM, DMARC" --> brevo
   reader -- "HTML, CSS, JS" --> swa
   reader -- "fetch, cookie __Host-atlas" --> api
   ghcr -- "image by digest" --> api
@@ -57,7 +57,8 @@ flowchart LR
   database's administrator, before each release's revision.
 - Its images are public on `ghcr.io`, built from a release's tag, their provenance attested.
 - Mail stays at OVH: its MX and the SPF's include are kept in the Azure zone; Brevo sends the
-  journal's four emails (ADR 0021), its records beside them once the domain is authenticated there.
+  journal's four emails from `notifications.atlas-gourmand.fr` (ADR 0021), its records under that
+  subdomain once it is authenticated there, the apex's mail untouched.
 
 ### Watching availability
 

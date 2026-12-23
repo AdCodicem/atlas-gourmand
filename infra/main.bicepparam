@@ -22,15 +22,17 @@ param mxRecords = [
     ]
   }
 ]
-// The apex's SPF is written by main.bicep from these hosts, plus Brevo's once brevoCode is set.
+// The apex's SPF is written by main.bicep from these hosts.
 param spfIncludes = ['mx.ovh.com']
 param txtRecords = []
-// Brevo's DKIM records join here with its verification code, from the maintainer's Brevo step
-// (#168); until then the domain sends nothing through Brevo.
+// The journal's emails leave from notifications.atlas-gourmand.fr (ADR 0021). Brevo's DKIM records
+// join here with its verification code, from the maintainer's Brevo step (#168); until then nothing
+// is sent through Brevo.
 param cnameRecords = []
+param mailSubdomain = 'notifications'
 param brevoCode = ''
 // Reports aren't collected: the policy alone asks receivers to set apart what fails both SPF and
-// DKIM for the domain (OVH's mail passes SPF, Brevo's DKIM).
+// DKIM for the subdomain (Brevo's mail passes DKIM).
 param dmarcPolicy = 'v=DMARC1; p=quarantine; adkim=r; aspf=r'
 
 // The API (ADR 0020). France Central, in the EU, offers Container Apps and the free database.

@@ -87,9 +87,10 @@ alone, and every deployment works as before.
    Write that name into `apiCertificateName` (a pull request): the binding is then
    part of the stack.
 
-7. **Brevo's records** (#168): its verification code into `brevoCode`, its DKIM
-   records into `cnameRecords`; the apex's SPF then includes Brevo, and
-   `_dmarc` is written.
+7. **Brevo's records** (#168) for `notifications.atlas-gourmand.fr`, the subdomain
+   the emails leave from: its verification code into `brevoCode`, its DKIM
+   records into `cnameRecords`; its `_dmarc` is then written. The apex's SPF
+   stays the mail host's alone.
 8. **The images' packages** on `ghcr.io`, after their first push: made public
    and linked to this repository (the package's settings).
 9. The release that sets `VITE_API_ORIGIN=https://api.atlas-gourmand.fr` in

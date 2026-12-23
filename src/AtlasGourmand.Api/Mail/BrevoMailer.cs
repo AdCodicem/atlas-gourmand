@@ -15,9 +15,9 @@ public sealed class BrevoOptions
     [Required]
     public string ApiKey { get; set; } = "";
 
-    /// <summary>The sender, on the domain authenticated with Brevo.</summary>
+    /// <summary>The sender, on the subdomain authenticated with Brevo.</summary>
     [Required, EmailAddress]
-    public string Sender { get; set; } = "noreply@atlas-gourmand.fr";
+    public string Sender { get; set; } = "noreply@notifications.atlas-gourmand.fr";
 
     /// <summary>The sender's name.</summary>
     public string SenderName { get; set; } = "Atlas Gourmand";
