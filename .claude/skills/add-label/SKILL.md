@@ -29,10 +29,17 @@ the public page's recipes), `journal.ts` (`History`), `screens/Journal.tsx` (the
   `LABEL_FAMILIES`, `families.<key>` to both catalogs, and the page's filter follows.
 - **Secret** labels show a « ? », their name and a `hint` until earned — for a surprise worth
   keeping (at most one secret in five).
-- **The picture** is a 1930s–50s luggage label, no word on it: `shape` (`round`, `oval`, `rect`,
-  `tall`), `ink` (a visa ink: `red`, `blue`, `green`, `purple`, `sepia`, `teal`, `rust`, `black`,
-  `bordeaux`), and a one-sentence `brief` of the scene for whoever draws it — a motif, never a
-  word. Vary shape and ink with the labels of its family; reuse no brief's motif.
+- **The picture** is an old printed label in its **family's style** — `cook` an Art Deco travel
+  poster, `gesture` an Art Nouveau lithograph, `explore` an engraved postage stamp, `shop` a grocery
+  chromolithograph (`/generate-images`, `references/series.md`) —, in full color, with no word, no
+  sun and no rays on it: `shape` (its cut), `ink` (a visa ink: `red`, `blue`, `green`, `purple`,
+  `sepia`, `teal`, `rust`, `black`, `bordeaux`), and a one-sentence `brief` of the scene for whoever
+  draws it — a motif, never a word. Vary the ink with the labels of its family; reuse no brief's
+  motif.
+- **The cuts vary.** The first twenty-one are all `round`, `oval`, `rect` or `tall`, and the user
+  finds that too uniform: propose another cut for a new label first — a triangle, a square, a
+  diamond, a shield, a hexagon, a pennant… — whichever suits its motif, and one of the four only
+  when it plainly fits better. The first label of a cut adds it (« A new cut » below).
 - **Sharing shares nothing of the reader**: the public page (`slugs`) shows the label, its condition
   and, for the labels a recipe earns, the recipes that lead there (`leadsTo`).
 
@@ -75,6 +82,15 @@ US spelling. Counts are written in words where a person would (« cinq pays »).
 4. **Branch**: `feat/label-<id>` from `main` (or the recipe's branch when chained). Nothing is
    committed: the user reviews the diff.
 5. **Write it**:
+   - **A new cut** (`triangle`, `square`, `diamond`…), when the label brings one: its name in
+     `LuggageLabelShape` (`packages/ui/src/components/stamps/LuggageLabel.tsx`) and `LabelShape`
+     (`packages/site/src/labels.ts`); its ratio and its outline in `LuggageLabel.module.css` — a
+     `border-radius` draws a square's dashed slot, but a triangle's or a diamond's needs a drawn one
+     (an SVG `polygon`, `stroke-dasharray`), and its condition must fit inside the cut, not its box
+     —; its width on the trunk (`TRUNK_WIDTH`, `screens/Journal.tsx`); its size and its placeholder
+     in the share image (`screens/shareImage.ts`); the ratio asked of Gemini and the one delivered
+     (`SHAPES`, `/generate-images`' script); a story of it earned and locked
+     (`LuggageLabel.stories.tsx`), checked in both displays and under forced colors.
    - `content/labels.ts` — the entry in `labelStructures`, in its family's block; `labels.ts` — its
      id in `LABEL_IDS` at the same place, and the rule in `labelStates`' list, through the existing
      helpers (`counted`, `flag`, `nth`, `firstReaching`, `withGesture`…) — a new helper only when
@@ -99,6 +115,7 @@ US spelling. Counts are written in words where a person would (« cinq pays »).
    changed. In Storybook (`preview_start` `storybook`), « Site/Mockup » → « Ton carnet » → « Tes
    étiquettes »: the new slot, locked with its condition and progress (or « ? » and its hint); then
    earn it (do the thing in the mockup) and see the toast. Share a screenshot.
-9. **Its picture**: offer `/generate-images` for it right away (kind `label`, its shape, its brief;
-   `--chroma magenta` for a green or teal ink). Once finalized, the picture goes in the entry's
-   `picture` (`responsiveImage("labels/<id>.png", w, h)`); the screens do the rest.
+9. **Its picture**: offer `/generate-images` for it right away (kind `label`, its shape, its brief,
+   its family's anchor; `--chroma magenta` for a green or teal ink). Once finalized, the picture goes
+   in the entry's `picture` (`responsiveImage("labels/<id>.webp", w, h)`; `labels.test.ts` asks
+   every label for one); the screens do the rest.

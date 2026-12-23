@@ -29,8 +29,10 @@
  *   sheet --kind K --ids ID[:LETTER],…
  *                                a batch's sheet: each id's latest version (or the one named), under
  *                                its id, into .image-work/<kind>/sheet.png
- *   finalize --kind K --id ID --pick LETTER [--shape S] [--to PATH]
- *                                the version kept, into the assets; prints { path, width, height }
+ *   finalize --kind K --id ID --pick LETTER [--shape S] [--family F] [--to PATH]
+ *                                the version kept, into the assets; prints { path, width, height };
+ *                                `--family` names the series of an `anchor-label`
+ *                                (anchors/label-<family>.jpg)
  *
  * Kinds: dish (the dish's ink-and-wash sketch), postcard, plate, utensil, gesture, label, anchor-<kind> (an anchor is the series'
  * reference image, finalized into the skill's anchors/ folder).
@@ -48,14 +50,16 @@ if ((process.env.HTTPS_PROXY || process.env.https_proxy) && http.setGlobalProxyF
 
 const SKILL = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = resolve(SKILL, "../../..");
-/** The content's pictures are @atlas-gourmand/site's; the luggage labels stay the mockup's. */
+/** The content's pictures are @atlas-gourmand/site's. */
 const ASSETS = "packages/site/src/assets";
-const MOCKUP_ASSETS = "apps/storybook/src/assets";
 const WORK = join(ROOT, ".image-work");
 /** A path from the repo's root, with forward slashes whatever the system. */
 const rel = (f) => relative(ROOT, f).split(sep).join("/");
 
-const DEFAULT_MODEL = process.env.GEMINI_IMAGE_MODEL || "gemini-3-pro-image";
+/** Four times cheaper than `gemini-3-pro-image`, and as good on every series (SKILL.md). */
+const DEFAULT_MODEL = process.env.GEMINI_IMAGE_MODEL || "gemini-nano-banana-3";
+/** About 1200 px on the long side: more than any page draws a picture at. */
+const DEFAULT_SIZE = "1K";
 const API = "https://generativelanguage.googleapis.com";
 /** What one request takes at most: the version retouched, the style and the object references. */
 const MAX_IMAGES = 14;
@@ -63,7 +67,7 @@ const MAX_IMAGES = 14;
 const INGREDIENT_SHEETS = "packages/site/src/content/encyclopedia/ingredients.ts";
 
 /**
- * Each kind's frame, file and home. `long` is the finished file's long side, in px; `variants` the
+ * Each kind's frame, file and home. `long` is the finished file's long side, in px, at most; `variants` the
  * smaller widths written beside it for `srcset` (`<id>-<width>.<ext>`).
  */
 const KINDS = {
@@ -79,8 +83,23 @@ const KINDS = {
   plate: { aspect: "2:3", format: "jpeg", long: 1600, dir: `${ASSETS}/drawings` },
   utensil: { aspect: "1:1", format: "jpeg", long: 1600, dir: `${ASSETS}/sketches` },
   gesture: { aspect: "1:1", format: "jpeg", long: 1600, dir: `${ASSETS}/sketches/gestures` },
-  label: { aspect: "1:1", format: "png", long: 1200, dir: `${MOCKUP_ASSETS}/labels`, keyed: true },
+  // Cut out: WebP keeps the transparency at a tenth of a PNG's weight. Shown 240 px wide at most
+  // (560 in the image it is shared as).
+  label: {
+    aspect: "1:1",
+    format: "webp",
+    long: 800,
+    variants: [240, 480],
+    dir: `${ASSETS}/labels`,
+    keyed: true,
+  },
 };
+
+/** A finished file's extension, by its format. */
+const EXTENSIONS = { jpeg: ".jpg", png: ".png", webp: ".webp" };
+
+/** The luggage labels' series (`LABEL_FAMILIES`), each with a style and an anchor of its own. */
+const LABEL_FAMILIES = ["cook", "gesture", "explore", "shop"];
 
 /** A luggage label's cut (`LuggageLabel.module.css`): the ratio asked of Gemini, the one delivered. */
 const SHAPES = {
@@ -129,8 +148,11 @@ function kindOf(opts, { shapeless = false } = {}) {
   const base = KINDS[anchor ? name.slice(7) : name];
   if (!base) fail(`Unknown kind « ${name} » (${Object.keys(KINDS).join(", ")}, anchor-<kind>)`);
   // An anchor is only a reference: no smaller widths.
-  const kind = { variants: anchor ? [] : [480, 800, 1200], ...base, name, anchor };
-  if (anchor) kind.dir = rel(join(SKILL, "anchors"));
+  const kind = { variants: [480, 800, 1200], ...base, name, anchor };
+  if (anchor) {
+    kind.dir = rel(join(SKILL, "anchors"));
+    kind.variants = [];
+  }
   if (kind.keyed && !shapeless) {
     const shape = SHAPES[opts.shape];
     if (!shape) fail(`A label needs --shape (${Object.keys(SHAPES).join(", ")})`);
@@ -217,7 +239,7 @@ async function listModels() {
     out.push(...(body.models ?? []));
     pageToken = body.nextPageToken ?? "";
   } while (pageToken);
-  const images = out.filter((m) => /image|imagen/i.test(m.name));
+  const images = out.filter((m) => /image|imagen|banana/i.test(m.name));
   for (const m of images) console.log(`${m.name.replace(/^models\//, "")}\t${m.displayName ?? ""}`);
   console.log(`\nDefault: ${DEFAULT_MODEL} (override with --model or GEMINI_IMAGE_MODEL)`);
 }
@@ -333,7 +355,7 @@ async function generate(opts) {
   // One image: the series is calibrated, so a first image is retouched rather than drawn four times.
   // An anchor's first round still compares four directions; its retouches are one image too.
   const n = Math.max(1, Math.min(8, Number(opts.n ?? (kind.anchor && !opts.from ? 4 : 1))));
-  const size = opts.size ?? "2K";
+  const size = opts.size ?? DEFAULT_SIZE;
   const model = opts.model ?? DEFAULT_MODEL;
   mkdirSync(dir, { recursive: true });
 
@@ -379,7 +401,7 @@ async function generate(opts) {
         "No GEMINI_API_KEY: generate by hand in the Gemini app (gemini.google.com, image model) or AI Studio.",
         "",
         `1. Attach, in this order: ${files.map((f) => `\`${rel(f)}\``).join(", ") || "nothing"}.`,
-        `2. Ask for aspect ratio ${kind.aspect}, the highest resolution offered.`,
+        `2. Ask for aspect ratio ${kind.aspect}, at ${size}.`,
         `3. Paste the prompt below; generate ${n === 1 ? "once" : `${n} times`}.`,
         `4. Save ${n === 1 ? "the result" : "the results"} in \`${rel(dir)}\` as ${letters.map((l) => `\`${l}.png\``).join(", ")}, then tell Claude.`,
         "",
@@ -457,10 +479,12 @@ async function withPage(fn) {
   }
   let browser;
   try {
-    browser = await chromium.launch();
+    const executablePath = process.env.CHROMIUM_PATH;
+    browser = await chromium.launch(executablePath ? { executablePath } : {});
   } catch {
     fail(
-      "No Chromium — run: pnpm --filter atlas-gourmand-storybook exec playwright install chromium",
+      "No Chromium — run: pnpm --filter atlas-gourmand-storybook exec playwright install chromium " +
+        "(or name another one in CHROMIUM_PATH)",
     );
   }
   try {
@@ -564,11 +588,18 @@ async function finalize(opts) {
   if (!opts.pick) fail("--pick LETTER is required");
   const pick = versions(dir).find((v) => v.letter === opts.pick.toUpperCase());
   if (!pick) fail(`No version ${opts.pick} in ${rel(dir)}`);
-  const ext = kind.format === "png" ? ".png" : ".jpg";
-  const to = resolve(
-    ROOT,
-    opts.to ?? join(kind.dir, `${kind.anchor ? kind.name.slice(7) : opts.id}${ext}`),
-  );
+  // A label's anchor stays on its flat ground, as Gemini must draw the next one: never cut out.
+  const labelAnchor = kind.anchor && kind.keyed;
+  if (labelAnchor) {
+    if (!LABEL_FAMILIES.includes(opts.family))
+      fail(`A label's anchor needs --family (${LABEL_FAMILIES.join(", ")})`);
+    kind.keyed = false;
+    kind.format = "jpeg";
+    kind.long = 1200;
+  }
+  const series = labelAnchor ? `label-${opts.family}` : kind.name.slice(7);
+  const file = `${kind.anchor ? series : opts.id}${EXTENSIONS[kind.format]}`;
+  const to = resolve(ROOT, opts.to ?? join(kind.dir, file));
 
   const result = await withPage((page) =>
     page.evaluate(
@@ -609,31 +640,69 @@ async function finalize(opts) {
             dist[p] = Math.hypot(d[i] - bg[0], d[i + 1] - bg[1], d[i + 2] - bg[2]);
             clear[p] = dist[p] <= near ? 1 : 0;
           }
-          const rows = new Uint8Array(n);
-          for (let y = 0; y < h; y++)
-            for (let x = 0; x < w; x++) {
-              let hit = 0;
-              for (let k = Math.max(0, x - R); k <= Math.min(w - 1, x + R) && !hit; k++)
-                hit = clear[y * w + k];
-              rows[y * w + x] = hit;
-            }
-          const band = new Uint8Array(n);
-          for (let y = 0; y < h; y++)
-            for (let x = 0; x < w; x++) {
-              const p = y * w + x;
-              if (clear[p]) continue;
-              let hit = 0;
-              for (let k = Math.max(0, y - R); k <= Math.min(h - 1, y + R) && !hit; k++)
-                hit = rows[k * w + x];
-              band[p] = hit;
-            }
-          const reach = 3 * R + 2;
+          // Gemini may still paint the label's shadow on the ground: the ground's own color,
+          // darker. It is cleared too, but only where it touches the ground — a dark green or a
+          // violet inside the label is ink.
+          const bb = bg[0] * bg[0] + bg[1] * bg[1] + bg[2] * bg[2] || 1;
+          const shaded = (p) => {
+            const i = p * 4;
+            const k = (d[i] * bg[0] + d[i + 1] * bg[1] + d[i + 2] * bg[2]) / bb;
+            const off = Math.hypot(d[i] - k * bg[0], d[i + 1] - k * bg[1], d[i + 2] - k * bg[2]);
+            return k > 0.3 && k < 1 && off < 55;
+          };
+          const queue = [];
+          for (let p = 0; p < n; p++) if (clear[p]) queue.push(p);
+          while (queue.length) {
+            const p = queue.pop();
+            const x = p % w;
+            for (const q of [x ? p - 1 : -1, x < w - 1 ? p + 1 : -1, p - w, p + w])
+              if (q >= 0 && q < n && !clear[q] && shaded(q)) {
+                clear[q] = 1;
+                queue.push(q);
+              }
+          }
+          /** The label's pixels within `r` px of the ground. */
+          const along = (r) => {
+            const rows = new Uint8Array(n);
+            for (let y = 0; y < h; y++)
+              for (let x = 0; x < w; x++) {
+                let hit = 0;
+                for (let k = Math.max(0, x - r); k <= Math.min(w - 1, x + r) && !hit; k++)
+                  hit = clear[y * w + k];
+                rows[y * w + x] = hit;
+              }
+            const out = new Uint8Array(n);
+            for (let y = 0; y < h; y++)
+              for (let x = 0; x < w; x++) {
+                const p = y * w + x;
+                if (clear[p]) continue;
+                let hit = 0;
+                for (let k = Math.max(0, y - r); k <= Math.min(h - 1, y + r) && !hit; k++)
+                  hit = rows[k * w + x];
+                out[p] = hit;
+              }
+            return out;
+          };
+          const band = along(R);
+          const greenGround = bg[1] > bg[0] && bg[1] > bg[2];
+          // The ground's tinge on the paper runs deeper than the band: along the rim, a pixel
+          // tinted with it takes the nearest clean pixel's color, as the band does.
+          const rim = 16;
+          const tinged = along(rim);
+          for (let p = 0; p < n; p++) {
+            if (!tinged[p]) continue;
+            const i = p * 4;
+            const spill = greenGround
+              ? d[i + 1] - Math.max(d[i], d[i + 2])
+              : Math.min(d[i], d[i + 2]) - d[i + 1];
+            tinged[p] = spill > 2 ? 1 : 0;
+          }
+          const reach = rim + 4;
           const offsets = [];
           for (let dy = -reach; dy <= reach; dy++)
             for (let dx = -reach; dx <= reach; dx++) offsets.push([dx, dy, dx * dx + dy * dy]);
           offsets.sort((a, b) => a[2] - b[2]);
           const src = new Uint8ClampedArray(d);
-          const greenGround = bg[1] > bg[0] && bg[1] > bg[2];
           for (let y = 0; y < h; y++)
             for (let x = 0; x < w; x++) {
               const p = y * w + x;
@@ -642,20 +711,26 @@ async function finalize(opts) {
                 d[i + 3] = 0;
                 continue;
               }
-              if (!band[p]) continue;
+              if (!band[p] && !tinged[p]) continue;
               let core = -1;
               for (const [dx, dy] of offsets) {
                 const xx = x + dx;
                 const yy = y + dy;
                 if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
                 const q = yy * w + xx;
-                if (!clear[q] && !band[q]) {
+                if (!clear[q] && !band[q] && !tinged[q]) {
                   core = q;
                   break;
                 }
               }
               if (core >= 0) {
                 const j = core * 4;
+                if (!band[p]) {
+                  d[i] = src[j];
+                  d[i + 1] = src[j + 1];
+                  d[i + 2] = src[j + 2];
+                  continue;
+                }
                 const v = [src[j] - bg[0], src[j + 1] - bg[1], src[j + 2] - bg[2]];
                 const o = [src[i] - bg[0], src[i + 1] - bg[1], src[i + 2] - bg[2]];
                 const vv = v[0] * v[0] + v[1] * v[1] + v[2] * v[2] || 1;
@@ -831,7 +906,8 @@ async function finalize(opts) {
         // here by halving down to twice its size, then once at high quality, so lines stay whole.
         const fullScale = Math.min(1, kind.long / Math.max(canvas.width, canvas.height));
         const fullWidth = Math.round(canvas.width * fullScale);
-        const widths = [fullWidth, ...kind.variants.filter((w) => w < fullWidth)];
+        // A smaller width within a tenth of the full one would only repeat it.
+        const widths = [fullWidth, ...kind.variants.filter((w) => w < fullWidth * 0.9)];
         const files = [];
         for (const width of widths) {
           const height = Math.round((canvas.height * width) / canvas.width);
@@ -859,7 +935,7 @@ async function finalize(opts) {
             octx.fillRect(0, 0, width, height);
           }
           octx.drawImage(bitmap, 0, 0);
-          const url = out.toDataURL(kind.format === "png" ? "image/png" : "image/jpeg", 0.86);
+          const url = out.toDataURL(`image/${kind.format}`, 0.86);
           files.push({ url, width, height });
         }
         return files;

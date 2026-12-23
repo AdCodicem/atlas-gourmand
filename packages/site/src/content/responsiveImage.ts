@@ -1,7 +1,7 @@
 /*
  * A picture of the journal with its smaller widths: `finalize` (/generate-images) writes
- * `<name>-480.jpg`, `<name>-800.jpg`, `<name>-1200.jpg` beside `<name>.jpg`, and this gathers them
- * into a `srcSet`, so the browser draws a thumbnail from a file near its size — shrunk four times
+ * `<name>-480.jpg`, `<name>-800.jpg`, `<name>-1200.jpg` beside `<name>.jpg` (240 and 480 for a
+ * label, in WebP), and this gathers them into a `srcSet`, so the browser draws a thumbnail from a file near its size — shrunk four times
  * by the browser instead, thin ink lines break into dashes.
  */
 
@@ -16,10 +16,9 @@ export interface ResponsiveImage {
 /**
  * The finder of a folder of pictures: `files` are its pictures by their path from the caller
  * (`import.meta.glob`, Vite handing back their URLs), `root` that folder's path as `files` writes
- * it. The content's pictures are under this package's `assets/`; the mockup finds its own (the
- * luggage labels) the same way.
+ * it.
  */
-export function pictureFinder(
+function pictureFinder(
   files: Readonly<Record<string, string>>,
   root: string,
 ): (path: string, width: number, height: number) => ResponsiveImage {
@@ -43,6 +42,6 @@ export function pictureFinder(
 
 /** A picture of the content by its path under `assets/` and its full size, with whatever smaller widths exist. */
 export const responsiveImage = pictureFinder(
-  import.meta.glob<string>("../assets/**/*.{jpg,png}", { eager: true, import: "default" }),
+  import.meta.glob<string>("../assets/**/*.{jpg,png,webp}", { eager: true, import: "default" }),
   "../assets/",
 );

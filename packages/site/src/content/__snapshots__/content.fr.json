@@ -2777,7 +2777,7 @@
  ],
  "labels": [
   {
-   "brief": "A liner leaving port at dawn, a plume of smoke, two gulls; a low sun behind.",
+   "brief": "A liner leaving port, its bow to the viewer, a plume of smoke, two gulls; a calm banded sky.",
    "cond": "Tamponne ta première recette.",
    "done": "Tu as tamponné ta première recette.",
    "family": "cook",
@@ -2785,10 +2785,10 @@
    "ink": "red",
    "lede": "Elle se colle sur la malle de qui a tamponné sa première recette du carnet.",
    "picture": {
-    "height": 1200,
-    "src": "/src/assets/labels/first-departure.png",
-    "srcSet": "/src/assets/labels/first-departure-480.png 480w, /src/assets/labels/first-departure-800.png 800w, /src/assets/labels/first-departure.png 1200w",
-    "width": 1200
+    "height": 800,
+    "src": "/src/assets/labels/first-departure.webp",
+    "srcSet": "/src/assets/labels/first-departure-240.webp 240w, /src/assets/labels/first-departure-480.webp 480w, /src/assets/labels/first-departure.webp 800w",
+    "width": 800
    },
    "shape": "round",
    "slugs": {
@@ -2805,6 +2805,12 @@
    "id": "five-ports",
    "ink": "teal",
    "lede": "Elle se colle sur la malle de qui a cuisiné les recettes de cinq pays.",
+   "picture": {
+    "height": 552,
+    "src": "/src/assets/labels/five-ports.webp",
+    "srcSet": "/src/assets/labels/five-ports-240.webp 240w, /src/assets/labels/five-ports-480.webp 480w, /src/assets/labels/five-ports.webp 800w",
+    "width": 800
+   },
    "shape": "oval",
    "slugs": {
     "en": "five-ports",
@@ -2820,6 +2826,12 @@
    "id": "ten-covers",
    "ink": "bordeaux",
    "lede": "Elle se colle sur la malle de qui a tamponné dix recettes du carnet.",
+   "picture": {
+    "height": 533,
+    "src": "/src/assets/labels/ten-covers.webp",
+    "srcSet": "/src/assets/labels/ten-covers-240.webp 240w, /src/assets/labels/ten-covers-480.webp 480w, /src/assets/labels/ten-covers.webp 800w",
+    "width": 800
+   },
    "shape": "rect",
    "slugs": {
     "en": "ten-covers",
@@ -2835,6 +2847,12 @@
    "id": "southeast-asia",
    "ink": "green",
    "lede": "Elle se colle sur la malle de qui a cuisiné trois pays d'Asie du Sud-Est.",
+   "picture": {
+    "height": 800,
+    "src": "/src/assets/labels/southeast-asia.webp",
+    "srcSet": "/src/assets/labels/southeast-asia-240.webp 240w, /src/assets/labels/southeast-asia-480.webp 480w, /src/assets/labels/southeast-asia.webp 624w",
+    "width": 624
+   },
    "shape": "tall",
    "slugs": {
     "en": "southeast-asia-tour",
@@ -2850,6 +2868,12 @@
    "id": "whole-family",
    "ink": "sepia",
    "lede": "Elle se colle sur la malle de qui a cuisiné une recette et toutes ses déclinaisons.",
+   "picture": {
+    "height": 552,
+    "src": "/src/assets/labels/whole-family.webp",
+    "srcSet": "/src/assets/labels/whole-family-240.webp 240w, /src/assets/labels/whole-family-480.webp 480w, /src/assets/labels/whole-family.webp 800w",
+    "width": 800
+   },
    "shape": "oval",
    "slugs": {
     "en": "the-whole-family",
@@ -2866,6 +2890,12 @@
    "id": "grand-tour",
    "ink": "black",
    "lede": "Elle se colle sur la malle de qui a cuisiné sur les cinq continents habités.",
+   "picture": {
+    "height": 800,
+    "src": "/src/assets/labels/grand-tour.webp",
+    "srcSet": "/src/assets/labels/grand-tour-240.webp 240w, /src/assets/labels/grand-tour-480.webp 480w, /src/assets/labels/grand-tour.webp 800w",
+    "width": 800
+   },
    "secret": true,
    "shape": "round",
    "slugs": {
@@ -2875,13 +2905,19 @@
    "title": "Le grand tour"
   },
   {
-   "brief": "A chef's knife and a cleaver crossed on a board, a whetstone throwing three sparks.",
+   "brief": "A chef's knife and a cleaver crossed over a cut carrot, scallion and radish.",
    "cond": "Cuisine trois recettes qui demandent une coupe.",
    "done": "Tu as cuisiné trois recettes qui demandent une coupe.",
    "family": "gesture",
    "id": "sharp-blade",
    "ink": "blue",
    "lede": "Elle se colle sur la malle de qui a cuisiné trois recettes qui demandent une coupe.",
+   "picture": {
+    "height": 533,
+    "src": "/src/assets/labels/sharp-blade.webp",
+    "srcSet": "/src/assets/labels/sharp-blade-240.webp 240w, /src/assets/labels/sharp-blade-480.webp 480w, /src/assets/labels/sharp-blade.webp 800w",
+    "width": 800
+   },
    "shape": "rect",
    "slugs": {
     "en": "sharp-blade",
@@ -2890,13 +2926,19 @@
    "title": "Lame affûtée"
   },
   {
-   "brief": "A stone mortar and its pestle, chiles and garlic around, sun rays behind.",
+   "brief": "A stone mortar and its golden pestle, chiles and garlic around.",
    "cond": "Pile au mortier dans deux recettes.",
    "done": "Tu as pilé au mortier dans deux recettes.",
    "family": "gesture",
    "id": "golden-pestle",
    "ink": "rust",
    "lede": "Elle se colle sur la malle de qui a pilé au mortier dans deux recettes du carnet.",
+   "picture": {
+    "height": 800,
+    "src": "/src/assets/labels/golden-pestle.webp",
+    "srcSet": "/src/assets/labels/golden-pestle-240.webp 240w, /src/assets/labels/golden-pestle-480.webp 480w, /src/assets/labels/golden-pestle.webp 800w",
+    "width": 800
+   },
    "shape": "round",
    "slugs": {
     "en": "golden-pestle",
@@ -2912,6 +2954,12 @@
    "id": "patience",
    "ink": "purple",
    "lede": "Elle se colle sur la malle de qui a cuisiné une recette qui fermente ou se conserve.",
+   "picture": {
+    "height": 800,
+    "src": "/src/assets/labels/patience.webp",
+    "srcSet": "/src/assets/labels/patience-240.webp 240w, /src/assets/labels/patience-480.webp 480w, /src/assets/labels/patience.webp 624w",
+    "width": 624
+   },
    "shape": "tall",
    "slugs": {
     "en": "patience",
@@ -2920,13 +2968,19 @@
    "title": "Patience"
   },
   {
-   "brief": "A whisk in a copper bowl, a ribbon of sauce drawing a figure eight.",
+   "brief": "A whisk in the golden sauce of a copper bowl; an egg, a lemon and tarragon beside it.",
    "cond": "Réussis trois liaisons ou émulsions.",
    "done": "Tu as réussi trois liaisons ou émulsions.",
    "family": "gesture",
    "id": "light-hand",
    "ink": "teal",
    "lede": "Elle se colle sur la malle de qui a réussi trois liaisons ou émulsions.",
+   "picture": {
+    "height": 552,
+    "src": "/src/assets/labels/light-hand.webp",
+    "srcSet": "/src/assets/labels/light-hand-240.webp 240w, /src/assets/labels/light-hand-480.webp 480w, /src/assets/labels/light-hand.webp 800w",
+    "width": 800
+   },
    "shape": "oval",
    "slugs": {
     "en": "light-hand",
@@ -2935,7 +2989,7 @@
    "title": "Main légère"
   },
   {
-   "brief": "Five hands in a star, each holding a tool: knife, ladle, whisk, pestle, jar.",
+   "brief": "Five hands reaching in, each holding a tool: knife, ladle, whisk, pestle, jar.",
    "cond": "Pratique un geste de chacune des cinq familles.",
    "done": "Tu as pratiqué un geste de chacune des cinq familles.",
    "family": "gesture",
@@ -2943,6 +2997,12 @@
    "id": "five-gestures",
    "ink": "black",
    "lede": "Elle se colle sur la malle de qui a pratiqué un geste de chacune des cinq familles.",
+   "picture": {
+    "height": 533,
+    "src": "/src/assets/labels/five-gestures.webp",
+    "srcSet": "/src/assets/labels/five-gestures-240.webp 240w, /src/assets/labels/five-gestures-480.webp 480w, /src/assets/labels/five-gestures.webp 800w",
+    "width": 800
+   },
    "secret": true,
    "shape": "rect",
    "slugs": {
@@ -2959,6 +3019,12 @@
    "id": "bookworm",
    "ink": "blue",
    "lede": "Elle se colle sur la malle de qui a ouvert dix fiches de l'encyclopédie.",
+   "picture": {
+    "height": 533,
+    "src": "/src/assets/labels/bookworm.webp",
+    "srcSet": "/src/assets/labels/bookworm-240.webp 240w, /src/assets/labels/bookworm-480.webp 480w, /src/assets/labels/bookworm.webp 800w",
+    "width": 800
+   },
    "shape": "rect",
    "slugs": {
     "en": "bookworm",
@@ -2967,13 +3033,19 @@
    "title": "Rat de bibliothèque"
   },
   {
-   "brief": "A bunch of herbs tied with string, in the manner of a botanical plate.",
+   "brief": "A bunch of herbs hung head down by its string, in the manner of a botanical plate.",
    "cond": "Ouvre les fiches de cinq plantes.",
    "done": "Tu as ouvert les fiches de cinq plantes.",
    "family": "explore",
    "id": "herbalist",
    "ink": "green",
    "lede": "Elle se colle sur la malle de qui a ouvert les fiches de cinq plantes.",
+   "picture": {
+    "height": 800,
+    "src": "/src/assets/labels/herbalist.webp",
+    "srcSet": "/src/assets/labels/herbalist-240.webp 240w, /src/assets/labels/herbalist-480.webp 480w, /src/assets/labels/herbalist.webp 800w",
+    "width": 800
+   },
    "shape": "round",
    "slugs": {
     "en": "herbalist",
@@ -2982,13 +3054,19 @@
    "title": "Herboriste"
   },
   {
-   "brief": "A compass rose on a map folded in eight, a pushpin planted in it.",
+   "brief": "A compass rose on a folded map of a coast, a dotted route to a pushpin planted in it.",
    "cond": "Descends la carte jusqu'à une région.",
    "done": "Tu as descendu la carte jusqu'à une région.",
    "family": "explore",
    "id": "cartographer",
    "ink": "sepia",
    "lede": "Elle se colle sur la malle de qui a descendu la carte jusqu'à une région.",
+   "picture": {
+    "height": 552,
+    "src": "/src/assets/labels/cartographer.webp",
+    "srcSet": "/src/assets/labels/cartographer-240.webp 240w, /src/assets/labels/cartographer-480.webp 480w, /src/assets/labels/cartographer.webp 800w",
+    "width": 800
+   },
    "shape": "oval",
    "slugs": {
     "en": "cartographer",
@@ -3004,6 +3082,12 @@
    "id": "measure-changer",
    "ink": "rust",
    "lede": "Elle se colle sur la malle de qui a converti des mesures américaines, britanniques et australiennes.",
+   "picture": {
+    "height": 533,
+    "src": "/src/assets/labels/measure-changer.webp",
+    "srcSet": "/src/assets/labels/measure-changer-240.webp 240w, /src/assets/labels/measure-changer-480.webp 480w, /src/assets/labels/measure-changer.webp 800w",
+    "width": 800
+   },
    "shape": "rect",
    "slugs": {
     "en": "measure-changer",
@@ -3012,7 +3096,7 @@
    "title": "Changeur de mesures"
   },
   {
-   "brief": "A cabinet of curiosities' card cabinet, three drawers ajar.",
+   "brief": "A card cabinet, three drawers ajar, one per tab: foodstuffs, utensils, a hand at work.",
    "cond": "Ouvre une fiche d'ingrédient, d'ustensile et de geste le même jour.",
    "done": "Tu as ouvert un ingrédient, un ustensile et un geste le même jour.",
    "family": "explore",
@@ -3020,6 +3104,12 @@
    "id": "three-tabs",
    "ink": "black",
    "lede": "Elle se colle sur la malle de qui a ouvert un ingrédient, un ustensile et un geste le même jour.",
+   "picture": {
+    "height": 800,
+    "src": "/src/assets/labels/three-tabs.webp",
+    "srcSet": "/src/assets/labels/three-tabs-240.webp 240w, /src/assets/labels/three-tabs-480.webp 480w, /src/assets/labels/three-tabs.webp 624w",
+    "width": 624
+   },
    "secret": true,
    "shape": "tall",
    "slugs": {
@@ -3036,6 +3126,12 @@
    "id": "full-basket",
    "ink": "red",
    "lede": "Elle se colle sur la malle de qui a mis trois recettes dans sa liste de courses.",
+   "picture": {
+    "height": 800,
+    "src": "/src/assets/labels/full-basket.webp",
+    "srcSet": "/src/assets/labels/full-basket-240.webp 240w, /src/assets/labels/full-basket-480.webp 480w, /src/assets/labels/full-basket.webp 800w",
+    "width": 800
+   },
    "shape": "round",
    "slugs": {
     "en": "full-basket",
@@ -3044,13 +3140,19 @@
    "title": "Panier plein"
   },
   {
-   "brief": "A pinned sheet, every line ticked, a sharpened pencil across it.",
+   "brief": "A pinned sheet of four vegetables, each ticked, a sharpened pencil across its foot.",
    "cond": "Coche toute une liste.",
    "done": "Tu as coché toute une liste.",
    "family": "shop",
    "id": "list-done",
    "ink": "green",
    "lede": "Elle se colle sur la malle de qui a coché toute une liste de courses.",
+   "picture": {
+    "height": 800,
+    "src": "/src/assets/labels/list-done.webp",
+    "srcSet": "/src/assets/labels/list-done-240.webp 240w, /src/assets/labels/list-done-480.webp 480w, /src/assets/labels/list-done.webp 624w",
+    "width": 624
+   },
    "shape": "tall",
    "slugs": {
     "en": "list-done",
@@ -3059,13 +3161,19 @@
    "title": "Liste bouclée"
   },
   {
-   "brief": "Store aisles in perspective, hanging signs with no text.",
+   "brief": "Store aisles in perspective, hanging signs with no text, a dashed route on the floor.",
    "cond": "Range les rayons d'un magasin.",
    "done": "Tu as rangé les rayons d'un magasin.",
    "family": "shop",
    "id": "your-way",
    "ink": "purple",
    "lede": "Elle se colle sur la malle de qui a rangé les rayons d'un magasin à sa main.",
+   "picture": {
+    "height": 533,
+    "src": "/src/assets/labels/your-way.webp",
+    "srcSet": "/src/assets/labels/your-way-240.webp 240w, /src/assets/labels/your-way-480.webp 480w, /src/assets/labels/your-way.webp 800w",
+    "width": 800
+   },
    "shape": "rect",
    "slugs": {
     "en": "your-way",
@@ -3081,6 +3189,12 @@
    "id": "world-grocery",
    "ink": "teal",
    "lede": "Elle se colle sur la malle de qui a fait ses courses dans une épicerie du monde.",
+   "picture": {
+    "height": 552,
+    "src": "/src/assets/labels/world-grocery.webp",
+    "srcSet": "/src/assets/labels/world-grocery-240.webp 240w, /src/assets/labels/world-grocery-480.webp 480w, /src/assets/labels/world-grocery.webp 800w",
+    "width": 800
+   },
    "shape": "oval",
    "slugs": {
     "en": "world-grocery",
@@ -3097,6 +3211,12 @@
    "id": "made-ahead",
    "ink": "black",
    "lede": "Elle se colle sur la malle de qui a versé une préparation du carnet dans sa liste.",
+   "picture": {
+    "height": 800,
+    "src": "/src/assets/labels/made-ahead.webp",
+    "srcSet": "/src/assets/labels/made-ahead-240.webp 240w, /src/assets/labels/made-ahead-480.webp 480w, /src/assets/labels/made-ahead.webp 800w",
+    "width": 800
+   },
    "secret": true,
    "shape": "round",
    "slugs": {

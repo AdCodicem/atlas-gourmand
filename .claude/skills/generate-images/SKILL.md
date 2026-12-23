@@ -24,8 +24,14 @@ before wiring (where each file goes, which structure imports it, which words it 
 `node .claude/skills/generate-images/scripts/gemini-image.mjs <command>` — Node ≥ 20, no dependency
 beyond the Playwright Chromium the stories' tests install.
 
-- `models` — the image models the key can call (default `gemini-3-pro-image`, the most capable;
-  override with `--model` or `GEMINI_IMAGE_MODEL`).
+- `models` — the image models the key can call. The default is `gemini-nano-banana-3` at 1K: $0.034
+  an image ($0.050 at 2K) where `gemini-3-pro-image` costs $0.134 at either size. Compared on every
+  series in December 2026 (a dish, a postcard, two plates, a utensil, a gesture, a label), it holds
+  the styles, spells every legend and note right at 1K, and 1K is more than a page draws. It strays a
+  little more from the prompt — a numeral, a garnish nobody asked for, an arrow that points beside
+  its mark —, so check what it added. When two retouches don't settle it,
+  `--model gemini-3-pro-image`. `GEMINI_IMAGE_MODEL` sets another default; `--size 2K` only for a
+  picture shown larger than 1200 px.
 - `generate --kind K --id ID --prompt FILE [--ref FILE]… [--object FILE]… [--from LETTER] [--shape S] [--n N]` —
   one image into `.image-work/<kind>/<id>/` (git-ignored), lettered A, then B, C… for the next
   versions; an anchor's first round makes four (A–D). `--ref` is a style reference (the anchor),
@@ -46,7 +52,9 @@ beyond the Playwright Chromium the stories' tests install.
   named), under its id, into `.image-work/<kind>/sheet.png`.
 - `finalize --kind K --id ID --pick LETTER [--shape S] [--to PATH]` — resizes, encodes and (for a
   label) keys out the ground, trims and centers it on its shape's ratio; writes into the assets and
-  prints `{ path, width, height }`.
+  prints `{ path, width, height }`. A label's anchor also takes `--family cook|gesture|explore|shop`.
+  It draws in Playwright's Chromium, or in the one `CHROMIUM_PATH` names (a cloud session's
+  `/opt/pw-browsers/chromium`).
 
 Kinds: `dish`, `postcard`, `plate`, `utensil`, `gesture`, `label` (needs `--shape round|oval|rect|tall`),
 and `anchor-<kind>` for a series' anchor. Ids are the repo's English ids: the recipe id, the pantry
@@ -95,19 +103,22 @@ the fallback. Before writing a prompt for `postcard`:
 
 ## The anchors come first
 
-A series is held together by its anchor: one validated image per kind, kept in
-`.claude/skills/generate-images/anchors/<kind>.(jpg|png)` and passed as `--ref` to every generation
-of that kind. Before the first image of a kind, if its anchor is missing:
+A series is held together by its anchor: one validated image per kind — per **family** for the
+luggage labels, each in a style of its own —, kept in
+`.claude/skills/generate-images/anchors/<kind>.jpg` (`label-<family>.jpg`) and passed as `--ref` to
+every generation of that kind. Before the first image of a kind, if its anchor is missing:
 
 1. Pick the most typical subject of the series (the phở bò for `dish`, Hoàn Kiếm for `postcard`,
    star anise for `plate` — the style of its three subjects, plant, animal and product —, the krok for `utensil`, the scallion being sliced (`slice-thin`) for `gesture`,
-   « Premier départ » for `label`).
+   for `label`, « Premier départ » (`cook`), « Lame affûtée » (`gesture`), « Rat de bibliothèque »
+   (`explore`), « Panier plein » (`shop`)).
 2. Generate it as `--kind anchor-<kind> --id <subject>` from the series' style block alone, no
    reference: four variants, the only time the bench draws more than one. Show the sheet; once the
    user names a direction, iterate on it one image at a time (`--from`, as in « One image » below)
    until they say this is the look.
-3. `finalize --kind anchor-<kind> --id <subject> --pick X` writes `anchors/<kind>.jpg` (`.png` for
-   labels). The version kept also becomes the subject's own image: copy it into
+3. `finalize --kind anchor-<kind> --id <subject> --pick X` writes `anchors/<kind>.jpg` (with
+   `--family F`, `anchors/label-<F>.jpg`, left on its flat ground). The version kept also becomes the
+   subject's own image: copy it into
    `.image-work/<kind>/<id>/A.<ext>` and `finalize --kind <kind> --id <id> --pick A` (the phở bò
    sketch is the dish anchor) — no second generation of the same subject. The anchor file itself is
    a style reference, never wired into the site.
@@ -167,7 +178,8 @@ can be found. Not for a `gesture` (the hand is the series' own, its tool has its
 2. **Write the prompt** into `.image-work/<kind>/<id>/prompt.txt`: the series' style block, then the
    subject paragraph, then the series' « never » line. For a label, the script appends the flat
    chroma ground itself — choose `--chroma magenta` when the label's ink is `green` or `teal`.
-3. **Generate** one image with the anchor (`--ref .claude/skills/generate-images/anchors/<kind>.jpg`)
+3. **Generate** one image with the anchor (`--ref .claude/skills/generate-images/anchors/<kind>.jpg`,
+   a label's family's)
    and, for a plate, a utensil or a dish, its object reference (`--object`, « The object reference »).
    A request takes 14 images at most, the version retouched, the style and the object references
    together.
