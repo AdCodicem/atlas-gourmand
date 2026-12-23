@@ -53,6 +53,17 @@ export const PAGES = [
   { route: { screen: "confirm" }, file: "routes/confirm.tsx" },
 ] as const satisfies readonly Page[];
 
+/**
+ * The pages whose form sends an email, in every language: the check for robots runs there (ADR
+ * 0022), so their policy allows it (`csp.server.ts`) and a link opens them as a new document
+ * (`link.tsx`) — a client navigation would keep the policy of the page left.
+ */
+export const CHECKED_PATHS: ReadonlySet<string> = new Set(
+  (["signup", "forgot", "confirm"] as const).flatMap((screen) =>
+    LANGS.map((lang) => hrefOf({ screen }, lang)),
+  ),
+);
+
 /** The encyclopedia's tabs, in their order: each a page, the encyclopedia itself none. */
 export const TABS: readonly EncyclopediaTab[] = ["ingredients", "utensils", "gestures"];
 

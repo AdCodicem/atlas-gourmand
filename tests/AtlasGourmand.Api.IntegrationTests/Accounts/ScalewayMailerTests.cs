@@ -45,6 +45,18 @@ public sealed class ScalewayMailerTests
         await send.Should().NotThrowAsync();
     }
 
+    [Fact]
+    public async Task SendAsync_should_not_throw_when_Scaleway_answers_too_late()
+    {
+        // What the resilience handler throws is no HttpRequestException: it must not reach the reader.
+        using var handler = new LateHandler();
+        using var http = new HttpClient(handler);
+
+        var send = () => Mailer(http).SendAsync(s_mail, TestContext.Current.CancellationToken);
+
+        await send.Should().NotThrowAsync();
+    }
+
     private static ScalewayMailer Mailer(HttpClient http) =>
         new(http, Options.Create(new ScalewayOptions { SecretKey = "secret", ProjectId = "project" }), NullLogger<ScalewayMailer>.Instance);
 
@@ -63,5 +75,11 @@ public sealed class ScalewayMailerTests
             Body = await request.Content!.ReadAsStringAsync(cancellationToken);
             return new HttpResponseMessage(status);
         }
+    }
+
+    private sealed class LateHandler : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            throw new TimeoutException("The operation didn't complete within the allowed timeout.");
     }
 }

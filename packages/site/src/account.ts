@@ -56,6 +56,10 @@ export type AuthError =
    * to be deleted: the reader signs in again (with Google) first
    */
   | "reauthenticate"
+  /** What sent the form didn't pass the check for robots (ADR 0022) */
+  | "robot"
+  /** The check for robots couldn't run on the page: blocked, or its browser unknown to it */
+  | "robot-unavailable"
   /** The service didn't answer: offline, or the API still waking after a minute */
   | "unavailable";
 

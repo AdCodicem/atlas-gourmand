@@ -3,6 +3,7 @@ import type { Route } from "./+types/forgot";
 import { head } from "../head";
 import { rootData, titled, type PageHandle } from "../page";
 import { accounts } from "../session";
+import { RobotCheck } from "../turnstile";
 import { journalWords, langOfRequest } from "../words.server";
 
 /*
@@ -24,5 +25,5 @@ export const meta: Route.MetaFunction = ({ matches }) => {
 };
 
 export default function ForgotRoute() {
-  return <Forgot service={accounts} />;
+  return <Forgot service={accounts} check={<RobotCheck />} />;
 }

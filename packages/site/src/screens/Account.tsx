@@ -105,6 +105,31 @@ function Banner({
   );
 }
 
+/** The refusals of the check for robots: they belong to the sending, not to a field. */
+const isRobotError = (error: AuthError | undefined) =>
+  error === "robot" || error === "robot-unavailable";
+
+/**
+ * What a form that sends an email holds under its button: the place of the check for robots, when
+ * the app has one, and why the sending failed.
+ */
+function Sending({ check, error }: { check?: ReactNode; error?: AuthError }) {
+  const say = useErrorWords();
+  return (
+    <>
+      {check}
+      <div role="alert">
+        {error && (
+          <p className={a.authError}>
+            <Icon icon={IconAlertTriangle} size={16} />
+            {say({ error })}
+          </p>
+        )}
+      </div>
+    </>
+  );
+}
+
 /** « Continuer avec Google » — a link to the service, or (the mockup) a sign-in run in place. */
 function GoogleButton({
   service,
@@ -419,12 +444,14 @@ export function SignIn({ service, onOpened, expired, returnTo, googleError, demo
 
 export interface ForgotProps {
   service?: AccountService;
+  /** The place of the check for robots, under the button that sends — absent, nothing is drawn */
+  check?: ReactNode;
   /** What the mockup adds once the link is « sent » — it follows it in place */
   demo?: ReactNode;
 }
 
 /** « Mot de passe oublié » — the same answer whatever the address. */
-export function Forgot({ service, demo }: ForgotProps) {
+export function Forgot({ service, check, demo }: ForgotProps) {
   const { t } = useTranslation("account");
   const { lang } = useSiteTranslation();
   const hrefIn = useHrefOf();
@@ -461,9 +488,12 @@ export function Forgot({ service, demo }: ForgotProps) {
             />
           </p>
           <p className={shared.hint}>{t("forgot.resend")}</p>
-          <Button variant="secondary" onClick={() => send()} disabled={pending}>
-            {t("forgot.resendButton")}
-          </Button>
+          <div className={a.authSend}>
+            <Button variant="secondary" onClick={() => send()} disabled={pending}>
+              {t("forgot.resendButton")}
+            </Button>
+            <Sending check={check} error={error} />
+          </div>
           {demo}
         </Card>
       </AuthPage>
@@ -481,11 +511,14 @@ export function Forgot({ service, demo }: ForgotProps) {
             autoComplete="email"
             value={email}
             onChange={setEmail}
-            error={error && say({ error })}
+            error={error && !isRobotError(error) ? say({ error }) : undefined}
           />
-          <Button type="submit" full disabled={pending}>
-            {t("forgot.submit")}
-          </Button>
+          <div className={a.authSend}>
+            <Button type="submit" full disabled={pending}>
+              {t("forgot.submit")}
+            </Button>
+            <Sending check={check} error={isRobotError(error) ? error : undefined} />
+          </div>
         </form>
         <Link className={shared.smallLink} href={hrefIn({ screen: "signin" }, lang)}>
           {t("forgot.back")}
@@ -563,6 +596,8 @@ export interface SignUpProps {
   service?: AccountService;
   /** A sign-up with Google opens a session at once */
   onOpened: (account: Account) => void;
+  /** The place of the check for robots, under the button that sends — absent, nothing is drawn */
+  check?: ReactNode;
   /** The privacy page's address — the sentence under the form links it */
   privacyHref?: string;
   /** What the mockup adds once the link is « sent » — it follows it in place */
@@ -574,7 +609,7 @@ export interface SignUpProps {
  * reader's box, and the journal opens once it is followed, with what the device kept. Errors sit
  * under their field, tied to it; the focus goes to the first field in error.
  */
-export function SignUp({ service, onOpened, privacyHref, demo }: SignUpProps) {
+export function SignUp({ service, onOpened, check, privacyHref, demo }: SignUpProps) {
   const { t } = useTranslation("account");
   const { lang } = useSiteTranslation();
   const hrefIn = useHrefOf();
@@ -591,7 +626,7 @@ export function SignUp({ service, onOpened, privacyHref, demo }: SignUpProps) {
   const { pending, run } = useRequest();
   // The first field in error takes the focus.
   useEffect(() => {
-    if (!error) return;
+    if (!error || isRobotError(error)) return;
     const field =
       error === "name-missing"
         ? nameRef
@@ -618,13 +653,20 @@ export function SignUp({ service, onOpened, privacyHref, demo }: SignUpProps) {
             />
           </p>
           <p className={shared.hint}>{t("signUp.resend")}</p>
-          <Button
-            variant="secondary"
-            disabled={pending}
-            onClick={() => run(() => service.resendConfirmation(sent, lang))}
-          >
-            {t("signUp.resendButton")}
-          </Button>
+          <div className={a.authSend}>
+            <Button
+              variant="secondary"
+              disabled={pending}
+              onClick={async () => {
+                setError(undefined);
+                const r = await run(() => service.resendConfirmation(sent, lang));
+                if (!r.ok) setError(r.error);
+              }}
+            >
+              {t("signUp.resendButton")}
+            </Button>
+            <Sending check={check} error={error} />
+          </div>
           {demo}
         </Card>
       </AuthPage>
@@ -647,6 +689,7 @@ export function SignUp({ service, onOpened, privacyHref, demo }: SignUpProps) {
           noValidate
           onSubmit={async (e) => {
             e.preventDefault();
+            setError(undefined);
             const r = await run(() => service.signUp({ name, email, password }, lang));
             if (r.ok) setSent(email.trim());
             else setError(r.error);
@@ -699,9 +742,12 @@ export function SignUp({ service, onOpened, privacyHref, demo }: SignUpProps) {
               {error === "password-common" ? say({ error }) : hint.text}
             </span>
           </div>
-          <Button type="submit" full disabled={pending}>
-            {t("signUp.submit")}
-          </Button>
+          <div className={a.authSend}>
+            <Button type="submit" full disabled={pending}>
+              {t("signUp.submit")}
+            </Button>
+            <Sending check={check} error={isRobotError(error) ? error : undefined} />
+          </div>
         </form>
         <p className={shared.hint}>
           {privacyHref ? (
@@ -729,6 +775,8 @@ export function SignUp({ service, onOpened, privacyHref, demo }: SignUpProps) {
 export interface ConfirmProps extends AuthScreenProps {
   /** The link's code, read from the page's address — none: the link is no good */
   code?: string;
+  /** The place of the check for robots, under the button that sends — absent, nothing is drawn */
+  check?: ReactNode;
 }
 
 /**
@@ -736,7 +784,7 @@ export interface ConfirmProps extends AuthScreenProps {
  * confirms the address and signs the reader in. A link already used or past its 24 hours offers a
  * new one.
  */
-export function Confirm({ service, onOpened, code }: ConfirmProps) {
+export function Confirm({ service, onOpened, code, check }: ConfirmProps) {
   const { t } = useTranslation("account");
   const { lang } = useSiteTranslation();
   const say = useErrorWords();
@@ -802,11 +850,14 @@ export function Confirm({ service, onOpened, code }: ConfirmProps) {
               autoComplete="email"
               value={email}
               onChange={setEmail}
-              error={error && say({ error })}
+              error={error && !isRobotError(error) ? say({ error }) : undefined}
             />
-            <Button type="submit" variant="secondary" full disabled={pending}>
-              {t("confirm.submit")}
-            </Button>
+            <div className={a.authSend}>
+              <Button type="submit" variant="secondary" full disabled={pending}>
+                {t("confirm.submit")}
+              </Button>
+              <Sending check={check} error={isRobotError(error) ? error : undefined} />
+            </div>
           </form>
         )}
       </Card>

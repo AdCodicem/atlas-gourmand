@@ -10,7 +10,7 @@
     "text": "Sans compte, tout reste sur ton appareil, dans le stockage local de ton navigateur, et ne le quitte jamais :",
     "items": {
       "display": "tes réglages d'affichage accessible ;",
-      "journal": "ton carnet : les plats que tu as tamponnés, avec leur date et le nombre de fois où tu les as cuisinés, tes favoris, les choix faits parmi leurs ingrédients, tes préférences (régime, ce que tu évites, tes allergies, tes portions, ton four, ton hémisphère), les fiches que tu as ouvertes et la carte parcourue jusqu'à une région — ce dont tes étiquettes sont faites — et les étiquettes déjà vues ;",
+      "journal": "ton carnet : les plats que tu as tamponnés, avec leur date et le nombre de fois où tu les as cuisinés, tes favoris, les choix faits parmi leurs ingrédients, tes préférences (régime, ce que tu évites, tes allergies, tes portions, ton four, ton magasin, tes mesures, ton hémisphère), ta liste de courses et le rangement de tes magasins, les fiches que tu as ouvertes et la carte parcourue jusqu'à une région — ce dont tes étiquettes sont faites — et les étiquettes déjà vues ;",
       "cooking": "pour chaque recette que tu cuisines, où tu en es : les portions, ce qui est prêt, les étapes faites, les minuteurs, la taille du texte."
     },
     "erase": "Pour les effacer, efface les données de ce site dans ton navigateur."
@@ -26,6 +26,7 @@
     "items": {
       "azure": "Le compte et ton carnet sont gardés chez Microsoft Azure, dans l'Union européenne (France).",
       "scaleway": "Les quatre e-mails du site — confirmer ton adresse, choisir un nouveau mot de passe, prévenir qu'on a voulu ouvrir un carnet avec ton adresse, prévenir ton ancienne adresse qu'elle a changé — partent par Scaleway, un service français, depuis la France, sans image ni suivi.",
+      "cloudflare": "Quand tu envoies un formulaire qui fait partir un e-mail — créer ton carnet, recevoir à nouveau le lien, choisir un nouveau mot de passe —, Cloudflare vérifie que tu n'es pas un robot. Ce service américain lit alors l'adresse de ta connexion et des détails techniques de ton navigateur, jamais ce que tu as écrit, et s'en sert aussi pour mieux reconnaître les robots.",
       "google": "Google n'intervient que si tu choisis « Continuer avec Google » : il confirme alors ton adresse au site."
     }
   },

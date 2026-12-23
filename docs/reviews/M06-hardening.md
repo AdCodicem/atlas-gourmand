@@ -102,10 +102,11 @@ Commit: `fix(api): delete an account and its journal in one transaction`.
 
 ### Rate limiting and abuse (ASVS V2.4; API4, API6)
 
-| Status | Severity | Item                                                                                                           | Requirement     | Evidence        |
-| ------ | -------- | -------------------------------------------------------------------------------------------------------------- | --------------- | --------------- |
-| [ok]   | —        | Sign-in 10/min, sign-up 5/h, mails 5/h by address and 3/h per address, readers 120/min; 429 with `Retry-After` | ASVS 5.0 V2.4.1 | `RateLimits.cs` |
-| [ok]   | —        | Kestrel's body limit at 64 KB (256 KB for a merge, 160 KB for the photo)                                       | API4:2023       | `Program.cs`    |
+| Status | Severity | Item                                                                                                                       | Requirement                | Evidence        |
+| ------ | -------- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------- | --------------- |
+| [ok]   | —        | Sign-in 10/min, sign-up 5/h, mails 5/h by address and 3/h per address, readers 120/min; 429 with `Retry-After`             | ASVS 5.0 V2.4.1            | `RateLimits.cs` |
+| [add]  | medium   | The forms that send an email, open to a robot spread over many addresses: Cloudflare Turnstile, after this pass (ADR 0022) | ASVS 5.0 V2.4.1; API6:2023 | `RobotCheck.cs` |
+| [ok]   | —        | Kestrel's body limit at 64 KB (256 KB for a merge, 160 KB for the photo)                                                   | API4:2023                  | `Program.cs`    |
 
 ### Containers (CIS Docker 1.9.0; A02)
 

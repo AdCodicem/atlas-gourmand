@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { readdir, readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join, sep } from "node:path";
 
 /*
  * Each page's content security policy, written into the prerendered HTML at build time (ADR 0010).
@@ -58,18 +58,29 @@ export function apiOriginOf(value: string | undefined): string | undefined {
   return url.origin;
 }
 
-/**
- * A page's policy, its inline scripts' hashes listed once each, in their order; `api`, the API's
- * origin, joins `connect-src`.
- */
-export const policyOf = (hashes: readonly string[], api?: string) =>
-  DIRECTIVES.map(([name, value]) =>
-    name === "script-src"
-      ? [name, value, ...new Set(hashes)].join(" ")
-      : name === "connect-src" && api
-        ? `${name} ${value} ${api}`
-        : `${name} ${value}`,
-  ).join("; ");
+/** Where Cloudflare Turnstile's script and its frame come from (ADR 0022). */
+export const TURNSTILE_ORIGIN = "https://challenges.cloudflare.com";
+
+/** What a page may reach beyond the site. */
+export interface Reach {
+  /** The API's origin, which joins `connect-src` */
+  api?: string;
+  /** The page checks its form for robots: Turnstile's origin joins `script-src` and `frame-src` */
+  checked?: boolean;
+}
+
+/** A page's policy, its inline scripts' hashes listed once each, in their order. */
+export function policyOf(hashes: readonly string[], { api, checked }: Reach = {}): string {
+  const extra: Record<string, readonly string[]> = {
+    "script-src": [...(checked ? [TURNSTILE_ORIGIN] : []), ...new Set(hashes)],
+    "connect-src": api ? [api] : [],
+  };
+  const directives = DIRECTIVES.map(([name, value]) =>
+    [name, value, ...(extra[name] ?? [])].join(" "),
+  );
+  if (checked) directives.push(`frame-src ${TURNSTILE_ORIGIN}`);
+  return directives.join("; ");
+}
 
 const SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
 // An attribute's name starts after a blank: `data-type` and `data-src` are other attributes.
@@ -101,27 +112,35 @@ const CHARSET = '<meta charSet="utf-8"/>';
  * The page with its policy: a `<meta>` right after its charset, so before the display's script —
  * the first of the page — and within the bytes a browser reads for the charset.
  */
-export function withPolicy(html: string, api?: string): string {
+export function withPolicy(html: string, reach?: Reach): string {
   if (/http-equiv="Content-Security-Policy"/i.test(html))
     throw new Error("The page already carries a content security policy.");
   const at = html.indexOf(CHARSET);
   const firstScript = html.search(/<script\b/i);
   if (at < 0 || (firstScript >= 0 && firstScript < at))
     throw new Error(`No ${CHARSET} before the page's first script: nowhere to write its policy.`);
-  const policy = policyOf(inlineScripts(html).map(hashOf), api);
+  const policy = policyOf(inlineScripts(html).map(hashOf), reach);
   const meta = `<meta http-equiv="Content-Security-Policy" content="${policy}"/>`;
   const end = at + CHARSET.length;
   return html.slice(0, end) + meta + html.slice(end);
 }
 
-/** Writes its policy into every HTML file under `dir` (the built site); returns how many. */
-export async function writePolicies(dir: string, api?: string): Promise<number> {
+/**
+ * Writes its policy into every HTML file under `dir` (the built site); returns how many. `checked`
+ * holds the addresses whose form is checked for robots, none when the build has no widget.
+ */
+export async function writePolicies(
+  dir: string,
+  { api, checked }: { api?: string; checked: ReadonlySet<string> },
+): Promise<number> {
   const pages = (await readdir(dir, { recursive: true })).filter((f) => f.endsWith(".html"));
   if (pages.length === 0) throw new Error(`No page under ${dir} to write a policy into.`);
   await Promise.all(
     pages.map(async (page) => {
       const path = join(dir, page);
-      await writeFile(path, withPolicy(await readFile(path, "utf8"), api));
+      const address = `/${dirname(page).split(sep).join("/")}`;
+      const reach = { api, checked: checked.has(address) };
+      await writeFile(path, withPolicy(await readFile(path, "utf8"), reach));
     }),
   );
   return pages.length;

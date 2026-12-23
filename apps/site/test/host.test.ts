@@ -23,7 +23,8 @@ import { SITE_URL } from "../app/head";
  * The API (ADR 0020) at `HOST_API_ORIGIN`, or, for production, the origin its build reads
  * (`VITE_API_ORIGIN`, `apps/site/.env.production`, an environment variable outranking it, as for
  * the build): `/health` answers, CORS lets the site's origin alone in with credentials, a call
- * without a session answers 401, a state-changing call without `X-CSRF` is refused, every answer
+ * without a session answers 401, a state-changing call without `X-CSRF` is refused, as is a
+ * form that sends an email without its proof (ADR 0022), every answer
  * carries the API's security headers, and the site's pages may reach it (`connect-src`). Skipped
  * where no API is named: a preview has none (ADR 0019).
  */
@@ -266,6 +267,16 @@ describe.runIf(API)(`the API at ${API}`, () => {
   it("refuses a state-changing call without X-CSRF", async () => {
     const response = await fetch(`${API}/auth/sign-out`, { method: "POST", redirect: "manual" });
     expect(response.status).toBe(400);
+  });
+
+  it("refuses a form that sends an email without a proof that a person sends it (ADR 0022)", async () => {
+    const response = await fetch(`${API}/auth/forgot`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRF": "1" },
+      body: JSON.stringify({ email: "nobody@example.com", language: "fr" }),
+    });
+    expect(response.status).toBe(400);
+    expect(((await response.json()) as { code?: string }).code).toBe("robot");
   });
 
   it.each(["/health", "/journal"])("sends the API's security headers with %s", async (path) => {

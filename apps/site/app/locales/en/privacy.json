@@ -10,7 +10,7 @@
     "text": "Without an account, everything stays on your device, in your browser’s local storage, and never leaves it:",
     "items": {
       "display": "your accessible display settings;",
-      "journal": "your journal: the dishes you stamped, with their date and how many times you cooked them, your favorites, the choices you made among their ingredients, your preferences (diet, what you avoid, your allergies, your servings, your oven, your hemisphere), the entries you opened and the map explored down to a region — what your labels are made of — and the labels already seen;",
+      "journal": "your journal: the dishes you stamped, with their date and how many times you cooked them, your favorites, the choices you made among their ingredients, your preferences (diet, what you avoid, your allergies, your servings, your oven, your store, your measures, your hemisphere), your shopping list and how you arranged your stores, the entries you opened and the map explored down to a region — what your labels are made of — and the labels already seen;",
       "cooking": "for each recipe you cook, where you are in it: the servings, what’s ready, the steps done, the timers, the text size."
     },
     "erase": "To erase them, clear this site’s data in your browser."
@@ -26,6 +26,7 @@
     "items": {
       "azure": "The account and your journal are kept by Microsoft Azure, in the European Union (France).",
       "scaleway": "The site’s four emails — confirming your address, choosing a new password, warning that someone tried to open a journal with your address, telling your old address that it changed — are sent through Scaleway, a French service, from France, with no image and no tracking.",
+      "cloudflare": "When you send a form that triggers an email — creating your journal, getting the link again, choosing a new password —, Cloudflare checks that you’re not a robot. This American service then reads your connection’s address and technical details of your browser, never what you wrote, and also uses them to get better at telling robots apart.",
       "google": "Google only steps in if you choose “Continue with Google”: it then confirms your address to the site."
     }
   },

@@ -66,6 +66,17 @@
   gap: 16px;
 }
 
+/* The button that sends, and under it the check for robots and why a sending failed: both are
+   empty most of the time, so their words bring their own margin rather than a gap. */
+.authSend {
+  display: flex;
+  flex-direction: column;
+}
+
+.authSend p {
+  margin-block: 12px;
+}
+
 .authOr {
   display: flex;
   align-items: center;

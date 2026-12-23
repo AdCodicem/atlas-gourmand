@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using AtlasGourmand.Api.Mail;
+using AtlasGourmand.Api.Security;
 using AtlasGourmand.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
@@ -142,5 +143,22 @@ public sealed class LimitedApiFactory(SqlServer sql) : ApiFactory(sql)
     {
         builder.UseSetting("RateLimits:SignUpPerHour", "2");
         builder.UseSetting("RateLimits:MailPerAddressPerHour", "1");
+    }
+}
+
+/// <summary>The API asking the forms that send an email for a proof, one of them alone good.</summary>
+public sealed class CheckedApiFactory(SqlServer sql) : ApiFactory(sql)
+{
+    public const string Proof = "a-person";
+
+    protected override void Configure(IWebHostBuilder builder)
+    {
+        base.Configure(builder);
+        builder.ConfigureTestServices(services => services.AddSingleton<IRobotCheck, ProofCheck>());
+    }
+
+    private sealed class ProofCheck : IRobotCheck
+    {
+        public Task<bool> PassesAsync(string? proof, CancellationToken cancellationToken) => Task.FromResult(proof == Proof);
     }
 }

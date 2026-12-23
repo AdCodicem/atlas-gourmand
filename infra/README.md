@@ -65,6 +65,7 @@ alone, and every deployment works as before.
    ```bash
    az keyvault secret set --vault-name kv-atlas-gourmand --name scaleway-secret-key --value '<Scaleway secret key>'
    az keyvault secret set --vault-name kv-atlas-gourmand --name google-client-secret --value '<Google secret>'
+   az keyvault secret set --vault-name kv-atlas-gourmand --name turnstile-secret-key --value '<Turnstile secret key>'
    ```
 
 5. Set `apiSecretsSet = true` in `main.bicepparam` (a pull request), and
@@ -95,7 +96,8 @@ alone, and every deployment works as before.
    emails, in that project.
 8. **The images' packages** on `ghcr.io`, after their first push: made public
    and linked to this repository (the package's settings).
-9. The release that sets `VITE_API_ORIGIN=https://api.atlas-gourmand.fr` in
+9. The release that sets `VITE_API_ORIGIN=https://api.atlas-gourmand.fr` and
+   `VITE_TURNSTILE_SITE_KEY` (the widget's site key, public, ADR 0022) in
    `apps/site/.env.production` signs readers in there, and `pnpm test:host`
    checks the API from then on.
 

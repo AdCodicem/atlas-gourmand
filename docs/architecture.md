@@ -11,12 +11,14 @@ flowchart LR
   db[("Azure SQL<br/>(SQL Server 2025 locally)")]
   google["Google<br/>(OAuth consent)"]
   scaleway["Scaleway<br/>(emails, ADR 0021)"]
+  turnstile["Cloudflare Turnstile<br/>(robots, ADR 0022)"]
 
   browser -- "fetch, credentials, X-CSRF<br/>cookie __Host-atlas" --> api
   browser -- "GET /auth/google (navigation)" --> api
   api -- "challenge, callback" --> google
   api --> db
   api --> scaleway
+  api --> turnstile
 ```
 
 Where it runs in production, and how it gets there: `infrastructure.md`.
@@ -138,6 +140,9 @@ Enforced by `tests/AtlasGourmand.ArchitectureTests`:
   reader on the rest, 429 with `Retry-After`; a few emails an hour to one address
   (`AddressThrottle`), whoever asks. The forwarded headers are trusted only where
   `Network:TrustForwardedHeaders` says the API runs behind the ingress.
+- **The check for robots** (`Security/RobotCheck.cs`, ADR 0022): `RequireRobotCheck()` on the three
+  anonymous endpoints that send an email reads the page's proof (`X-Turnstile`) before their
+  handler runs; `TurnstileCheck` asks Cloudflare, and lets the form through, logged, when it can't.
 
 ## Running it
 
@@ -152,7 +157,8 @@ container): the migrations apply what is new at each start. Outside production t
 outbox (`Mail/OutboxMailer.cs`), which `GET /dev/outbox` lists: sign up, then follow the link it
 shows. Google's sign-in appears once `Authentication:Google:ClientId` and `ClientSecret` are set
 (user secrets locally); Scaleway's sender once `Mail:Scaleway:SecretKey` and `ProjectId` are (production
-refuses to start without them). `DataProtection:KeyVaultKey` wraps the Data Protection keys with a Key Vault key,
+refuses to start without them); the check for robots once `Turnstile:SecretKey` is (production
+refuses to start without it either). `DataProtection:KeyVaultKey` wraps the Data Protection keys with a Key Vault key,
 through the managed identity `AZURE_CLIENT_ID` names.
 
 ## Not done yet

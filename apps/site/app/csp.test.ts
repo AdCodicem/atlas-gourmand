@@ -1,6 +1,18 @@
 import { createHash } from "node:crypto";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { loadEnv } from "vite";
 import { describe, expect, it } from "vitest";
-import { apiOriginOf, hashOf, inlineScripts, policyOf, withPolicy } from "./csp.server";
+import {
+  apiOriginOf,
+  hashOf,
+  inlineScripts,
+  policyOf,
+  TURNSTILE_ORIGIN,
+  withPolicy,
+  writePolicies,
+} from "./csp.server";
 
 const sha = (text: string) =>
   `'sha256-${createHash("sha256").update(text, "utf8").digest("base64")}'`;
@@ -43,13 +55,34 @@ describe("the content security policy of a page", () => {
 
   it("lets the page call the API's origin when the build has one, and no other", () => {
     expect(policyOf([])).toContain("connect-src 'self';");
-    expect(policyOf([], "https://api.atlas-gourmand.fr")).toContain(
+    expect(policyOf([], { api: "https://api.atlas-gourmand.fr" })).toContain(
       "connect-src 'self' https://api.atlas-gourmand.fr;",
     );
     expect(apiOriginOf("")).toBeUndefined();
     expect(apiOriginOf(" https://api.atlas-gourmand.fr/ ")).toBe("https://api.atlas-gourmand.fr");
     expect(apiOriginOf("http://localhost:5180")).toBe("http://localhost:5180");
     expect(() => apiOriginOf("https://api.atlas-gourmand.fr/v1")).toThrow(/origin alone/);
+  });
+
+  it("allows Cloudflare's script and its frame where the form is checked for robots, nowhere else", () => {
+    const checked = policyOf([hashOf("a")], { checked: true });
+    expect(checked).toContain(`script-src 'self' ${TURNSTILE_ORIGIN} ${sha("a")};`);
+    expect(checked).toMatch(/; frame-src https:\/\/challenges\.cloudflare\.com$/);
+    expect(policyOf([hashOf("a")])).not.toContain("cloudflare");
+  });
+
+  it("is written page by page: the checked addresses alone allow Cloudflare", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "csp-"));
+    const page = async (path: string) => {
+      await mkdir(join(dir, path), { recursive: true });
+      await writeFile(join(dir, path, "index.html"), PAGE);
+    };
+    await Promise.all(["fr/inscription", "fr"].map(page));
+    expect(await writePolicies(dir, { checked: new Set(["/fr/inscription"]) })).toBe(2);
+    const read = (path: string) => readFile(join(dir, path, "index.html"), "utf8");
+    expect(await read("fr/inscription")).toContain(TURNSTILE_ORIGIN);
+    expect(await read("fr")).not.toContain(TURNSTILE_ORIGIN);
+    await rm(dir, { recursive: true });
   });
 
   it("is written right after the charset, before the page's first script", () => {
@@ -61,6 +94,11 @@ describe("the content security policy of a page", () => {
     expect(page.replace(/<meta http-equiv="Content-Security-Policy" content="[^"]*"\/>/, "")).toBe(
       PAGE,
     );
+  });
+
+  it("goes with a widget once production has an API: its forms would be refused without one", () => {
+    const env = loadEnv("production", join(import.meta.dirname, ".."), "VITE_");
+    expect(!!env.VITE_TURNSTILE_SITE_KEY).toBe(!!env.VITE_API_ORIGIN);
   });
 
   it("refuses a page it can't write it into, or one that has one", () => {

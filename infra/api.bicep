@@ -57,6 +57,7 @@ var apiHost = 'api.${domain}'
 // The secrets the app reads from the vault: their values are set by the maintainer, never here.
 var mailSecret = 'scaleway-secret-key'
 var googleSecret = 'google-client-secret'
+var turnstileSecret = 'turnstile-secret-key'
 
 // The identities live in the platform's resource group: read, never changed.
 resource apiIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2024-11-30' existing = {
@@ -345,6 +346,11 @@ resource app 'Microsoft.App/containerApps@2025-01-01' = if (apiSecretsSet) {
           keyVaultUrl: '${vault.properties.vaultUri}secrets/${googleSecret}'
           identity: apiIdentityId
         }
+        {
+          name: turnstileSecret
+          keyVaultUrl: '${vault.properties.vaultUri}secrets/${turnstileSecret}'
+          identity: apiIdentityId
+        }
       ]
     }
     template: {
@@ -368,6 +374,7 @@ resource app 'Microsoft.App/containerApps@2025-01-01' = if (apiSecretsSet) {
             { name: 'Network__TrustForwardedHeaders', value: 'true' }
             { name: 'Mail__Scaleway__ProjectId', value: scalewayProjectId }
             { name: 'Mail__Scaleway__SecretKey', secretRef: mailSecret }
+            { name: 'Turnstile__SecretKey', secretRef: turnstileSecret }
             { name: 'Authentication__Google__ClientId', value: googleClientId }
             { name: 'Authentication__Google__ClientSecret', secretRef: googleSecret }
           ]
