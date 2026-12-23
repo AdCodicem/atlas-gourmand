@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.2.0](https://github.com/AdCodicem/atlas-gourmand/compare/v1.1.0...v1.2.0) (2026-12-23)
+
+### Features
+
+* **api:** audit the Key Vault and the database into the workspace ([#235](https://github.com/AdCodicem/atlas-gourmand/issues/235)) ([63f0f31](https://github.com/AdCodicem/atlas-gourmand/commit/63f0f31f524c34063f6eb7e3ca96e2e3eeb319c1)), closes [#178](https://github.com/AdCodicem/atlas-gourmand/issues/178), references [#200](https://github.com/AdCodicem/atlas-gourmand/issues/200) [#200](https://github.com/AdCodicem/atlas-gourmand/issues/200) [#197](https://github.com/AdCodicem/atlas-gourmand/issues/197) [#200](https://github.com/AdCodicem/atlas-gourmand/issues/200)
+* **site:** give the 21 luggage labels their pictures ([#241](https://github.com/AdCodicem/atlas-gourmand/issues/241)) ([5b232f1](https://github.com/AdCodicem/atlas-gourmand/commit/5b232f187f2fabacba14401a65bac98ffc814207)), closes [#180](https://github.com/AdCodicem/atlas-gourmand/issues/180)
+
+### Bug Fixes
+
+* **deps:** update dependency @tabler/icons-react to v3.60.0 ([#232](https://github.com/AdCodicem/atlas-gourmand/issues/232)) ([8b8c652](https://github.com/AdCodicem/atlas-gourmand/commit/8b8c652d30104fa10fcb76642c494c570bcc31b0))
+* **deps:** update dependency react-i18next to v18.0.4 ([#240](https://github.com/AdCodicem/atlas-gourmand/issues/240)) ([6ef61fb](https://github.com/AdCodicem/atlas-gourmand/commit/6ef61fb85abb85dc08c5c4672f3e4aeefa802cd4))
+
 ## [1.1.0](https://github.com/AdCodicem/atlas-gourmand/compare/v1.0.0...v1.1.0) (2026-12-22)
 
 ### Features
