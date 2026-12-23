@@ -27,12 +27,12 @@ param spfIncludes = ['mx.ovh.com']
 param txtRecords = []
 param cnameRecords = []
 // The journal's emails leave from notifications.atlas-gourmand.fr (ADR 0021): the project and the
-// DKIM record Scaleway's domain page gives (#168). Until they are here, nothing is written there.
+// DKIM record Scaleway's domain page gives (#168): a public key, named after the project.
 param mailSubdomain = 'notifications'
-param scalewayProjectId = ''
+param scalewayProjectId = '2b86ab26-7452-4ac6-8773-f6923af13bdf'
 param mailDkim = {
-  name: ''
-  value: ''
+  name: '2b86ab26-7452-4ac6-8773-f6923af13bdf._domainkey.notifications'
+  value: 'v=DKIM1; h=sha256; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoFSsq0QTuXiiScuXTLHNEMfakSd/BKOZo9NoD+FtF5gNTtPP2C+C++J2xZmdpBS1w2p4O+imp/A8XICZnZBkuJyRN9SjQI9EUJFWHoWeYnM5rG5JssxAHC5eWLe8UIt7Vcdv3qyZm7FEar6jNzeWXF7EtIB/BjiepbSjWdNmU9Xmf/2YQLzCDI5RJKUzzMP4y15YbNuBYHxP/Bi4HK1+4nzaxKYy+sGIJEVZ0ea7JPInISHAM9QNSrtau1zlNkbqG/BAFTVDNPprDCzEg261su4iBl1jLGfxlEs6JbzMXy6MvLDmlN8g2ZbtRbBccIQzx/ZY0eEvc70JkeoEY3Wr4QIDAQAB'
 }
 // Receivers set apart what fails both SPF and DKIM for the subdomain. No aggregate reports: nobody
 // would read them.
