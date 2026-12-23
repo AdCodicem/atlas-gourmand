@@ -27,9 +27,11 @@ export default {
     const client = join(reactRouterConfig.buildDirectory, "client");
     // Once every page is rendered: each one's content security policy, listing its own inline
     // scripts (ADR 0010).
+    const api = apiOriginOf(viteConfig.env.VITE_API_ORIGIN);
     const pages = await writePolicies(client, {
-      api: apiOriginOf(viteConfig.env.VITE_API_ORIGIN),
-      checked: viteConfig.env.VITE_TURNSTILE_SITE_KEY?.trim() ? CHECKED_PATHS : new Set(),
+      api,
+      // As `CHECKED` says in the pages (`app/turnstile.tsx`): no form is checked without an API.
+      checked: api && viteConfig.env.VITE_TURNSTILE_SITE_KEY?.trim() ? CHECKED_PATHS : new Set(),
     });
     console.info(`Content security policy written into ${pages} pages.`);
     // The content's pictures no page shows: the content finds them all, the site serves its own.

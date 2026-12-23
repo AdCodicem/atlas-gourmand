@@ -40,21 +40,21 @@ internal static class AccountEndpoints
 
         auth.MapPost("/sign-up", (SignUpRequest request, SignUpHandler handler, CancellationToken ct) => handler.HandleAsync(request, ct))
             .RequireRateLimiting(RateLimits.SignUp)
-            .RequireRobotCheck()
+            .RequireRobotCheck(RobotActions.SignUp)
             .WithSummary("Opens an account and sends the link that confirms its address; the same answer for any address.");
         auth.MapPost("/confirm", (ConfirmRequest request, ConfirmHandler handler) => handler.ConfirmAsync(request))
             .RequireRateLimiting(RateLimits.SignIn)
             .WithSummary("Confirms an address from its link, and signs the reader in.");
         auth.MapPost("/resend-confirmation", (ResendConfirmationRequest request, ConfirmHandler handler, CancellationToken ct) => handler.ResendAsync(request, ct))
             .RequireRateLimiting(RateLimits.Mail)
-            .RequireRobotCheck()
+            .RequireRobotCheck(RobotActions.ResendConfirmation)
             .WithSummary("Sends the confirmation link again; the same answer for any address.");
         auth.MapPost("/sign-in", (SignInRequest request, SignInHandler handler, CancellationToken ct) => handler.HandleAsync(request, ct))
             .RequireRateLimiting(RateLimits.SignIn)
             .WithSummary("Signs a reader in with their address and password.");
         auth.MapPost("/forgot", (ForgotPasswordRequest request, PasswordsHandler handler, CancellationToken ct) => handler.ForgotAsync(request, ct))
             .RequireRateLimiting(RateLimits.Mail)
-            .RequireRobotCheck()
+            .RequireRobotCheck(RobotActions.Forgot)
             .WithSummary("Sends the link that chooses a new password to a confirmed address; the same answer for any address.");
         auth.MapPost("/reset", (ResetPasswordRequest request, PasswordsHandler handler) => handler.ResetAsync(request))
             .RequireRateLimiting(RateLimits.SignIn)

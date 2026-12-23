@@ -29,15 +29,18 @@ script in but its own.
 - **The page gets a proof for each call**, sent to the API in the `X-Turnstile` header. The API asks
   Cloudflare about it before it looks at the form, so a refusal (`robot`) says nothing of the
   address.
-- **When the check itself fails, the form goes through**: Cloudflare out of reach or a key it refuses
-  is logged as an error, and the rate limits still hold. No reader is kept out by a third party's
-  outage. A page that couldn't load the check says so instead: a call without a proof is refused.
+- **A proof holds for one form of one site**: the widget is told which form asks (`action`), and the
+  API refuses a proof given for another, or on another host than the site's — the widget also runs
+  on `localhost`.
+- **When the check itself fails, the form is refused**, as Cloudflare advises: Cloudflare out of reach
+  or a key it refuses is logged as an error, and the reader is asked to try later. Letting the form
+  through would help few of them, since the page gets its proof from the same host.
 - **The policy opens on those pages only**: `script-src` and `frame-src` name
   `https://challenges.cloudflare.com` there and nowhere else. A policy belongs to the document, so a
   link to one of those pages opens it as a new document rather than by a client navigation.
 - **Two keys**: the site key, public, in the site's build (`VITE_TURNSTILE_SITE_KEY`); the secret key
   in Key Vault, which production refuses to start without. Without them — a preview, the local stack,
-  the tests — no form is checked.
+  the tests — no form is checked, nor by a site without an API.
 - **The privacy page names Cloudflare** and what it reads: the address of the connection and
   technical details of the browser, never what the form says.
 
@@ -50,6 +53,8 @@ script in but its own.
   Addendum).
 - Its script can't be pinned by a hash: Cloudflare changes it at will. On three pages, among them the
   sign-up where a password is typed, the site trusts what that origin serves.
+- While Cloudflare's check is down, no one signs up with an address nor gets a new password; signing in
+  is untouched.
 - A reader whose browser blocks Cloudflare can't sign up with an address there; Google's sign-in,
   which sends no email, still works.
 - The tests can't use the real widget, which takes a driven browser for the robot it is:
@@ -57,6 +62,8 @@ script in but its own.
 
 ## Rejected alternatives
 
+- **The form let through when the check fails**: no reader kept out by an outage of the API's calls
+  alone, but a wrong key would open the forms to robots without a visible sign.
 - **A trap field** a person never sees: stops the simplest robots alone.
 - **A computation in the browser** (proof of work, hosted here): no third party, but it slows every
   reader's device to slow robots that have more of it.

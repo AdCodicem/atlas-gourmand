@@ -40,12 +40,37 @@ public sealed class RobotCheckTests(CheckedApiFactory api) : IClassFixture<Check
         const string Email = "person@example.test";
         var form = new { name = "Lou", email = Email, password = ApiFactory.Password, language = "fr" };
 
-        var signUp = await PostAsync("/auth/sign-up", form, CheckedApiFactory.Proof);
-        var again = await PostAsync("/auth/resend-confirmation", form, CheckedApiFactory.Proof);
-        var forgot = await PostAsync("/auth/forgot", form, CheckedApiFactory.Proof);
+        var signUp = await PostAsync("/auth/sign-up", form, CheckedApiFactory.Proof("sign-up"));
+        var again = await PostAsync("/auth/resend-confirmation", form, CheckedApiFactory.Proof("resend-confirmation"));
+        var forgot = await PostAsync("/auth/forgot", form, CheckedApiFactory.Proof("forgot"));
 
         new[] { signUp, again, forgot }.Should().OnlyContain(response => response.StatusCode == HttpStatusCode.Accepted);
         api.Outbox.Count(mail => mail.To == Email && mail.Kind == JournalMailKind.ConfirmAddress).Should().Be(2);
+    }
+
+    [Fact]
+    public async Task A_proof_given_for_another_form_should_be_refused()
+    {
+        var response = await PostAsync("/auth/forgot", new { email = "other@example.test", language = "fr" }, CheckedApiFactory.Proof("sign-up"));
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync(Ct));
+        problem.RootElement.GetProperty("code").GetString().Should().Be("robot");
+    }
+
+    [Fact]
+    public async Task A_form_whose_check_failed_should_be_refused_and_send_nothing()
+    {
+        const string Email = "unjudged@example.test";
+        var form = new { name = "Lou", email = Email, password = ApiFactory.Password, language = "fr" };
+
+        var response = await PostAsync("/auth/sign-up", form, CheckedApiFactory.Unjudged);
+
+        // Not a 502, 503 or 504, which the site takes for an API waking up and sends again.
+        response.StatusCode.Should().Be(HttpStatusCode.InternalServerError);
+        using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync(Ct));
+        problem.RootElement.GetProperty("code").GetString().Should().Be("robot-check-failed");
+        api.Outbox.Should().NotContain(mail => mail.To == Email);
     }
 
     [Fact]

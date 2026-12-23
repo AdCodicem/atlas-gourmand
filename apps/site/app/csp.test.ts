@@ -96,9 +96,10 @@ describe("the content security policy of a page", () => {
     );
   });
 
-  it("goes with a widget once production has an API: its forms would be refused without one", () => {
+  it("has production's own widget at hand: the API refuses the forms without its proof", () => {
     const env = loadEnv("production", join(import.meta.dirname, ".."), "VITE_");
-    expect(!!env.VITE_TURNSTILE_SITE_KEY).toBe(!!env.VITE_API_ORIGIN);
+    // Cloudflare's keys for tests, which pass anyone, begin with 1x, 2x or 3x.
+    expect(env.VITE_TURNSTILE_SITE_KEY).toMatch(/^0x[\w-]+$/);
   });
 
   it("refuses a page it can't write it into, or one that has one", () => {

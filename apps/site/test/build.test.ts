@@ -103,8 +103,8 @@ const JOURNAL = new Set([
 /** The API's origin as the build read it (`VITE_API_ORIGIN`): none for a preview. */
 const API = apiOriginOf(import.meta.env.VITE_API_ORIGIN as string | undefined);
 
-/** Whether the build checks its forms for robots (`VITE_TURNSTILE_SITE_KEY`, ADR 0022). */
-const CHECKS = !!(import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined)?.trim();
+/** Whether the build checks its forms for robots (`VITE_TURNSTILE_SITE_KEY`, with an API; ADR 0022). */
+const CHECKS = !!API && !!(import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined)?.trim();
 
 /** What never asks to be indexed: the waiting pages, the journal's, the cooking modes and the search. */
 const NEVER_INDEXED = new Set([...WAITING, ...JOURNAL, "cook", "search", "shopping"]);

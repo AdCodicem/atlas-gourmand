@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
+using AtlasGourmand.Api.Features.Accounts;
 using Microsoft.Extensions.Options;
 
 namespace AtlasGourmand.Api.Security;
@@ -17,11 +18,16 @@ public sealed class TurnstileOptions
 
 /// <summary>
 /// Asks Cloudflare whether the proof its widget gave the page is good: each serves once, for five
-/// minutes. A trouble on our side of the check — Cloudflare out of reach, a key it doesn't know —
-/// lets the form through and is logged: no reader is kept out by it, and the rate limits still hold
-/// (ADR 0022). The reader's address isn't sent: Cloudflare saw it when the widget ran.
+/// minutes, for the form and the site it was given on — the widget also runs on a developer's
+/// machine, whose proofs are worth nothing in production. A trouble on our side of the check —
+/// Cloudflare out of reach, a key it doesn't know — is logged as an error and judges nothing (ADR
+/// 0022). The reader's address isn't sent: Cloudflare saw it when the widget ran.
 /// </summary>
-internal sealed partial class TurnstileCheck(HttpClient http, IOptions<TurnstileOptions> options, ILogger<TurnstileCheck> logger) : IRobotCheck
+internal sealed partial class TurnstileCheck(
+    HttpClient http,
+    IOptions<TurnstileOptions> options,
+    IOptions<AccountOptions> accounts,
+    ILogger<TurnstileCheck> logger) : IRobotCheck
 {
     public static readonly Uri Endpoint = new("https://challenges.cloudflare.com/turnstile/v0/siteverify");
 
@@ -34,11 +40,11 @@ internal sealed partial class TurnstileCheck(HttpClient http, IOptions<Turnstile
     /// <summary>The errors that say nothing of the proof.</summary>
     private static readonly string[] s_ours = ["missing-input-secret", "invalid-input-secret", "internal-error"];
 
-    public async Task<bool> PassesAsync(string? proof, CancellationToken cancellationToken)
+    public async Task<RobotVerdict> JudgeAsync(string? proof, string action, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(proof) || proof.Length > ProofMaxLength)
         {
-            return false;
+            return RobotVerdict.Robot;
         }
 
         using var patience = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -52,22 +58,34 @@ internal sealed partial class TurnstileCheck(HttpClient http, IOptions<Turnstile
             if (answer is null)
             {
                 LogUnusable(logger, "an empty answer");
-                return true;
+                return RobotVerdict.Unknown;
             }
 
             var errors = answer.Errors ?? [];
-            if (!answer.Success && errors.Any(s_ours.Contains))
+            if (!answer.Success)
             {
+                if (!errors.Any(s_ours.Contains))
+                {
+                    return RobotVerdict.Robot;
+                }
+
                 LogUnusable(logger, string.Join(", ", errors));
-                return true;
+                return RobotVerdict.Unknown;
             }
 
-            return answer.Success;
+            var site = new Uri(accounts.Value.SiteOrigin).Host;
+            if (answer.Action == action && string.Equals(answer.Hostname, site, StringComparison.OrdinalIgnoreCase))
+            {
+                return RobotVerdict.Person;
+            }
+
+            LogElsewhere(logger, answer.Action, answer.Hostname, action, site);
+            return RobotVerdict.Robot;
         }
         catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
             LogUnreachable(logger, exception);
-            return true;
+            return RobotVerdict.Unknown;
         }
     }
 
@@ -78,11 +96,16 @@ internal sealed partial class TurnstileCheck(HttpClient http, IOptions<Turnstile
 
     private sealed record Answer(
         [property: JsonPropertyName("success")] bool Success,
-        [property: JsonPropertyName("error-codes")] string[]? Errors);
+        [property: JsonPropertyName("error-codes")] string[]? Errors,
+        [property: JsonPropertyName("action")] string? Action,
+        [property: JsonPropertyName("hostname")] string? Hostname);
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "Turnstile couldn't judge a form, let through: {Errors}")]
+    [LoggerMessage(Level = LogLevel.Error, Message = "Turnstile couldn't judge a form, which was refused: {Errors}")]
     private static partial void LogUnusable(ILogger logger, string errors);
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "Turnstile is out of reach: a form was let through")]
+    [LoggerMessage(Level = LogLevel.Error, Message = "Turnstile is out of reach: a form was refused")]
     private static partial void LogUnreachable(ILogger logger, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "A proof given for {Action} on {Hostname} was sent for {ExpectedAction} on {ExpectedHostname}")]
+    private static partial void LogElsewhere(ILogger logger, string? action, string? hostname, string expectedAction, string expectedHostname);
 }

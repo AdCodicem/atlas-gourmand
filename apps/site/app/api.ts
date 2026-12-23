@@ -17,7 +17,7 @@ import {
   type MergeReport,
   type Opened,
 } from "@atlas-gourmand/site";
-import { robotProof } from "./turnstile";
+import { robotProof, type RobotAction } from "./turnstile";
 
 /*
  * The account over the API (ADR 0019): the API holds the session in its own cookie, the browser
@@ -332,11 +332,11 @@ export class ApiAccounts implements AccountService {
   }
 
   /** A form that sends an email: a proof that a person sends it first (ADR 0022), then the call. */
-  private async mailed(path: string, fields: object, lang: Lang): Promise<Done> {
-    const checked = await robotProof(lang);
+  private async mailed(action: RobotAction, fields: object, lang: Lang): Promise<Done> {
+    const checked = await robotProof(action, lang);
     if ("error" in checked) return { ok: false, error: checked.error };
     try {
-      const answer = await call("POST", path, {
+      const answer = await call("POST", `/auth/${action}`, {
         body: { ...fields, language: lang },
         proof: checked.proof,
       });
@@ -370,7 +370,7 @@ export class ApiAccounts implements AccountService {
   }
 
   signUp(fields: { name: string; email: string; password: string }, lang: Lang): Promise<Done> {
-    return this.mailed("/auth/sign-up", fields, lang);
+    return this.mailed("sign-up", fields, lang);
   }
 
   /**
@@ -389,11 +389,11 @@ export class ApiAccounts implements AccountService {
   }
 
   resendConfirmation(email: string, lang: Lang): Promise<Done> {
-    return this.mailed("/auth/resend-confirmation", { email }, lang);
+    return this.mailed("resend-confirmation", { email }, lang);
   }
 
   forgot(email: string, lang: Lang): Promise<Done> {
-    return this.mailed("/auth/forgot", { email }, lang);
+    return this.mailed("forgot", { email }, lang);
   }
 
   reset(code: string, password: string): Promise<Opened> {

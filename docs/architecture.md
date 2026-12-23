@@ -142,7 +142,9 @@ Enforced by `tests/AtlasGourmand.ArchitectureTests`:
   `Network:TrustForwardedHeaders` says the API runs behind the ingress.
 - **The check for robots** (`Security/RobotCheck.cs`, ADR 0022): `RequireRobotCheck()` on the three
   anonymous endpoints that send an email reads the page's proof (`X-Turnstile`) before their
-  handler runs; `TurnstileCheck` asks Cloudflare, and lets the form through, logged, when it can't.
+  handler runs; `TurnstileCheck` asks Cloudflare, and wants a proof given for that form
+  (`RobotActions`) on the site's host. A check that can't be made refuses the form
+  (`robot-check-failed`, logged as an error).
 
 ## Running it
 

@@ -146,10 +146,14 @@ public sealed class LimitedApiFactory(SqlServer sql) : ApiFactory(sql)
     }
 }
 
-/// <summary>The API asking the forms that send an email for a proof, one of them alone good.</summary>
+/// <summary>The API asking the forms that send an email for a proof: good for one form alone, as Turnstile's.</summary>
 public sealed class CheckedApiFactory(SqlServer sql) : ApiFactory(sql)
 {
-    public const string Proof = "a-person";
+    /// <summary>The proof of a check that failed.</summary>
+    public const string Unjudged = "unjudged";
+
+    /// <summary>The one good proof for a form, by the action its page names.</summary>
+    public static string Proof(string action) => $"a-person:{action}";
 
     protected override void Configure(IWebHostBuilder builder)
     {
@@ -159,6 +163,9 @@ public sealed class CheckedApiFactory(SqlServer sql) : ApiFactory(sql)
 
     private sealed class ProofCheck : IRobotCheck
     {
-        public Task<bool> PassesAsync(string? proof, CancellationToken cancellationToken) => Task.FromResult(proof == Proof);
+        public Task<RobotVerdict> JudgeAsync(string? proof, string action, CancellationToken cancellationToken) =>
+            Task.FromResult(proof == Unjudged ? RobotVerdict.Unknown
+                : proof == Proof(action) ? RobotVerdict.Person
+                : RobotVerdict.Robot);
     }
 }

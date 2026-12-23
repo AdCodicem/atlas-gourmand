@@ -84,7 +84,7 @@ const TURNSTILE = `
   let asked = 0;
   window.turnstile = {
     render(place, options) {
-      const pass = () => options.callback("proof-" + ++asked);
+      const pass = () => options.callback(options.action + "-proof-" + ++asked);
       if (!window.doubt) setTimeout(pass);
       else {
         const box = document.createElement("input");
@@ -1698,7 +1698,7 @@ describe("accounts, against the local API (M06)", () => {
       return request.headerValue("x-turnstile");
     };
     const signUp = () => page.getByRole("button", { name: "Créer ton carnet" }).click();
-    expect(await proofOf("/auth/sign-up", signUp)).toBe("proof-1");
+    expect(await proofOf("/auth/sign-up", signUp)).toBe("sign-up-proof-1");
     await page.getByRole("heading", { name: "Regarde ta boîte" }).waitFor();
     // In doubt, the page asks for a gesture and says so; the call follows on its own.
     await page.evaluate(() => ((window as unknown as { doubt: boolean }).doubt = true));
@@ -1709,7 +1709,7 @@ describe("accounts, against the local API (M06)", () => {
         await page.getByText("Coche la case pour confirmer que tu n'es pas un robot").waitFor();
         await box.check();
       }),
-    ).toBe("proof-2");
+    ).toBe("resend-confirmation-proof-2");
     await expect.poll(() => page.getByText("Coche la case").count()).toBe(0);
     expect(problems).toEqual([]);
     expect(violations).toEqual([]);

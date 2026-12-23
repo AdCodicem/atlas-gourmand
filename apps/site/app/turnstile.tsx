@@ -20,8 +20,15 @@ const PATIENCE_MS = 30_000;
 const SITE_KEY =
   (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined)?.trim() || undefined;
 
-/** Whether the forms are checked: their pages then allow Cloudflare in their policy (`csp.server.ts`). */
-export const CHECKED = SITE_KEY !== undefined;
+/**
+ * Whether the forms are checked, their pages allowing Cloudflare in their policy (`csp.server.ts`):
+ * never without the API, which alone reads a proof (`VITE_API_ORIGIN`) — there is no account then.
+ */
+export const CHECKED =
+  SITE_KEY !== undefined && !!(import.meta.env.VITE_API_ORIGIN as string | undefined)?.trim();
+
+/** The forms, as the API names them (`RobotActions`): it refuses a proof given for another. */
+export type RobotAction = "sign-up" | "resend-confirmation" | "forgot";
 
 /** What the site uses of Turnstile's script. */
 interface Turnstile {
@@ -29,6 +36,7 @@ interface Turnstile {
     place: HTMLElement,
     options: {
       sitekey: string;
+      action: RobotAction;
       language: Lang;
       theme: "light";
       size: "flexible";
@@ -107,12 +115,12 @@ const FAILED = /^(?:300|600|1106)/;
 type Checked = { proof?: string } | { error: "robot" | "robot-unavailable" };
 
 /**
- * A proof for one call — none, and no error, when the build has no widget. Turnstile may not give
+ * A proof for one call — none, and no error, when the build checks no form. Turnstile may not give
  * one: a challenge that failed (`robot`), or its script blocked, a browser it doesn't know, a key
  * it refuses (`robot-unavailable`).
  */
-export async function robotProof(lang: Lang): Promise<Checked> {
-  if (!SITE_KEY) return {};
+export async function robotProof(action: RobotAction, lang: Lang): Promise<Checked> {
+  if (!SITE_KEY || !CHECKED) return {};
   if (!place) return { error: "robot-unavailable" };
   const sitekey = SITE_KEY;
   const { element, setAsking } = place;
@@ -131,6 +139,7 @@ export async function robotProof(lang: Lang): Promise<Checked> {
         turnstile = loaded;
         widget = loaded.render(element, {
           sitekey,
+          action,
           language: lang,
           theme: "light",
           size: "flexible",
