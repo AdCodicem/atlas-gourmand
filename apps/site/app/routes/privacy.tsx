@@ -7,7 +7,7 @@ import s from "../page.module.css";
 
 /*
  * « Confidentialité », linked from the footer beside the legal notice (M06): what the device keeps
- * without an account, what an account keeps and where — Azure in the European Union, Brevo for the
+ * without an account, what an account keeps and where — Azure in the European Union, Scaleway for the
  * emails, Google when the reader links it —, for how long, and the reader's rights and how to use
  * them. The site has no terms of use: the sign-up's sentence names this page alone.
  */
@@ -28,7 +28,7 @@ export const meta: Route.MetaFunction = ({ matches, loaderData }) => {
 };
 
 const DEVICE = ["display", "journal", "cooking"] as const;
-const WHERE = ["azure", "brevo", "google"] as const;
+const WHERE = ["azure", "scaleway", "google"] as const;
 
 export default function Privacy() {
   const { t } = useTranslation("privacy");

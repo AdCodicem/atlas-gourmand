@@ -25,7 +25,7 @@
     "title": "Où",
     "items": {
       "azure": "Le compte et ton carnet sont gardés chez Microsoft Azure, dans l'Union européenne (France).",
-      "brevo": "Les quatre e-mails du site — confirmer ton adresse, choisir un nouveau mot de passe, prévenir qu'on a voulu ouvrir un carnet avec ton adresse, prévenir ton ancienne adresse qu'elle a changé — partent par Brevo, un service établi en France, sans image ni suivi.",
+      "scaleway": "Les quatre e-mails du site — confirmer ton adresse, choisir un nouveau mot de passe, prévenir qu'on a voulu ouvrir un carnet avec ton adresse, prévenir ton ancienne adresse qu'elle a changé — partent par Scaleway, un service français, depuis la France, sans image ni suivi.",
       "google": "Google n'intervient que si tu choisis « Continuer avec Google » : il confirme alors ton adresse au site."
     }
   },

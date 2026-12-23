@@ -10,13 +10,13 @@ flowchart LR
   api["AtlasGourmand.Api<br/>api.atlas-gourmand.fr"]
   db[("Azure SQL<br/>(SQL Server 2025 locally)")]
   google["Google<br/>(OAuth consent)"]
-  brevo["Brevo<br/>(emails, ADR 0021)"]
+  scaleway["Scaleway<br/>(emails, ADR 0021)"]
 
   browser -- "fetch, credentials, X-CSRF<br/>cookie __Host-atlas" --> api
   browser -- "GET /auth/google (navigation)" --> api
   api -- "challenge, callback" --> google
   api --> db
-  api --> brevo
+  api --> scaleway
 ```
 
 Where it runs in production, and how it gets there: `infrastructure.md`.
@@ -151,8 +151,8 @@ The AppHost's SQL Server keeps its data in a volume and outlives `aspire run` (a
 container): the migrations apply what is new at each start. Outside production the emails go to an
 outbox (`Mail/OutboxMailer.cs`), which `GET /dev/outbox` lists: sign up, then follow the link it
 shows. Google's sign-in appears once `Authentication:Google:ClientId` and `ClientSecret` are set
-(user secrets locally); Brevo's sender once `Mail:Brevo:ApiKey` is (production refuses to start
-without it). `DataProtection:KeyVaultKey` wraps the Data Protection keys with a Key Vault key,
+(user secrets locally); Scaleway's sender once `Mail:Scaleway:SecretKey` and `ProjectId` are (production
+refuses to start without them). `DataProtection:KeyVaultKey` wraps the Data Protection keys with a Key Vault key,
 through the managed identity `AZURE_CLIENT_ID` names.
 
 ## Not done yet

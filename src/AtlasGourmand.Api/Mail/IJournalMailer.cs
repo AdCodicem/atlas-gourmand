@@ -23,7 +23,7 @@ public enum JournalMailKind
 /// <param name="Link">The page of the site it leads to, absolute.</param>
 public sealed record JournalMail(string To, string Language, JournalMailKind Kind, Uri? Link);
 
-/// <summary>Sends the journal's emails: Brevo in production, an outbox locally and in the tests.</summary>
+/// <summary>Sends the journal's emails: Scaleway in production, an outbox locally and in the tests.</summary>
 public interface IJournalMailer
 {
     /// <summary>

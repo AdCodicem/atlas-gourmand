@@ -25,7 +25,7 @@
     "title": "Where",
     "items": {
       "azure": "The account and your journal are kept by Microsoft Azure, in the European Union (France).",
-      "brevo": "The site’s four emails — confirming your address, choosing a new password, warning that someone tried to open a journal with your address, telling your old address that it changed — are sent through Brevo, a service based in France, with no image and no tracking.",
+      "scaleway": "The site’s four emails — confirming your address, choosing a new password, warning that someone tried to open a journal with your address, telling your old address that it changed — are sent through Scaleway, a French service, from France, with no image and no tracking.",
       "google": "Google only steps in if you choose “Continue with Google”: it then confirms your address to the site."
     }
   },
