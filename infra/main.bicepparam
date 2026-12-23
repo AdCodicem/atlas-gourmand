@@ -25,15 +25,25 @@ param mxRecords = [
 // The apex's SPF is written by main.bicep from these hosts.
 param spfIncludes = ['mx.ovh.com']
 param txtRecords = []
-// The journal's emails leave from notifications.atlas-gourmand.fr (ADR 0021). Brevo's DKIM records
-// join here with its verification code, from the maintainer's Brevo step (#168); until then nothing
-// is sent through Brevo.
-param cnameRecords = []
+// The journal's emails leave from notifications.atlas-gourmand.fr (ADR 0021): Brevo's DKIM records
+// and its verification code, read from its domain page (#168).
+param cnameRecords = [
+  {
+    name: 'brevo1._domainkey.notifications'
+    ttl: 3600
+    cnameRecord: { cname: 'b1.notifications-atlas-gourmand-fr.dkim.brevo.com' }
+  }
+  {
+    name: 'brevo2._domainkey.notifications'
+    ttl: 3600
+    cnameRecord: { cname: 'b2.notifications-atlas-gourmand-fr.dkim.brevo.com' }
+  }
+]
 param mailSubdomain = 'notifications'
-param brevoCode = ''
-// Reports aren't collected: the policy alone asks receivers to set apart what fails both SPF and
-// DKIM for the subdomain (Brevo's mail passes DKIM).
-param dmarcPolicy = 'v=DMARC1; p=quarantine; adkim=r; aspf=r'
+param brevoCode = '3257f2332a80b17f8720fc8709ddeb33'
+// Receivers set apart what fails both SPF and DKIM for the subdomain (Brevo's mail passes DKIM),
+// stricter than the p=none Brevo suggests; their aggregate reports go to Brevo, which asks for them.
+param dmarcPolicy = 'v=DMARC1; p=quarantine; adkim=r; aspf=r; rua=mailto:rua@dmarc.brevo.com'
 
 // The API (ADR 0020). France Central, in the EU, offers Container Apps and the free database.
 param apiLocation = 'francecentral'
