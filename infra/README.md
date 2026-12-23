@@ -63,8 +63,11 @@ alone, and every deployment works as before.
    vault is RBAC: the maintainer needs Key Vault Secrets Officer on it first):
 
    ```bash
-   az keyvault secret set --vault-name kv-atlas-gourmand --name scaleway-secret-key --value '<Scaleway secret key>'
-   az keyvault secret set --vault-name kv-atlas-gourmand --name google-client-secret --value '<Google secret>'
+   # Each value is pasted at a hidden prompt: never in a command, the shell's history nor the output.
+   for name in scaleway-secret-key google-client-secret turnstile-secret-key; do
+     read -rsp "$name: " value; echo
+     printf '%s' "$value" | az keyvault secret set --vault-name kv-atlas-gourmand --name "$name" --file /dev/stdin --output none
+   done; unset value
    ```
 
 5. Set `apiSecretsSet = true` in `main.bicepparam` (a pull request), and
@@ -96,8 +99,9 @@ alone, and every deployment works as before.
 8. **The images' packages** on `ghcr.io`, after their first push: made public
    and linked to this repository (the package's settings).
 9. The release that sets `VITE_API_ORIGIN=https://api.atlas-gourmand.fr` in
-   `apps/site/.env.production` signs readers in there, and `pnpm test:host`
-   checks the API from then on.
+   `apps/site/.env.production` signs readers in there, the forms that send an
+   email checked by the widget whose site key the file already holds (ADR 0022),
+   and `pnpm test:host` checks the API from then on.
 
 The platform's identities can also be written into `main.bicepparam` once
 stable, in place of the variables.

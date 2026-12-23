@@ -4,6 +4,7 @@ import { head } from "../head";
 import { useLinkCode, useOpened } from "../opening";
 import { rootData, titled, type PageHandle } from "../page";
 import { accounts } from "../session";
+import { RobotCheck } from "../turnstile";
 import { journalWords, langOfRequest } from "../words.server";
 
 /*
@@ -39,6 +40,7 @@ export default function ConfirmRoute() {
       service={accounts}
       onOpened={onOpened}
       code={code ?? WAITING}
+      check={<RobotCheck />}
     />
   );
 }

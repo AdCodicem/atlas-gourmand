@@ -28,7 +28,7 @@ export const meta: Route.MetaFunction = ({ matches, loaderData }) => {
 };
 
 const DEVICE = ["display", "journal", "cooking"] as const;
-const WHERE = ["azure", "scaleway", "google"] as const;
+const WHERE = ["azure", "scaleway", "cloudflare", "google"] as const;
 
 export default function Privacy() {
   const { t } = useTranslation("privacy");

@@ -50,9 +50,9 @@ import { uiResources } from "@atlas-gourmand/ui/catalogs";
 import { rangeMapOutlines, WORLD_COUNTRIES } from "@atlas-gourmand/ui/world-map";
 import { SUBDIVISIONS, waypointBorders } from "@atlas-gourmand/ui/subdivisions";
 import { publishedSlugs } from "../app/content.server";
-import { apiOriginOf, DIRECTIVES } from "../app/csp.server";
+import { apiOriginOf, DIRECTIVES, TURNSTILE_ORIGIN } from "../app/csp.server";
 import { INDEXABLE, SITE_URL } from "../app/head";
-import { NOT_FOUND_PATH, PAGES, routeId, TABS } from "../app/paths";
+import { CHECKED_PATHS, NOT_FOUND_PATH, PAGES, routeId, TABS } from "../app/paths";
 import { PICTURE } from "../app/pictures.server";
 import { isPublished, PUBLISHED } from "../app/published";
 import {
@@ -102,6 +102,9 @@ const JOURNAL = new Set([
 
 /** The API's origin as the build read it (`VITE_API_ORIGIN`): none for a preview. */
 const API = apiOriginOf(import.meta.env.VITE_API_ORIGIN as string | undefined);
+
+/** Whether the build checks its forms for robots (`VITE_TURNSTILE_SITE_KEY`, with an API; ADR 0022). */
+const CHECKS = !!API && !!(import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined)?.trim();
 
 /** What never asks to be indexed: the waiting pages, the journal's, the cooking modes and the search. */
 const NEVER_INDEXED = new Set([...WAITING, ...JOURNAL, "cook", "search", "shopping"]);
@@ -176,9 +179,11 @@ const inlineScriptHashes = (doc: Document) =>
 
 /**
  * One policy in a `<meta>` of the head, before the page's first script; its directives are the
- * site's, and its `script-src` lists the page's inline scripts, each once, and nothing else.
+ * site's, and its `script-src` lists the page's inline scripts, each once, and nothing else — but
+ * Cloudflare's origin, there and in `frame-src`, on a page whose form is checked for robots.
  */
-function expectPolicy(doc: Document) {
+function expectPolicy(doc: Document, path: string) {
+  const checked = CHECKS && CHECKED_PATHS.has(path);
   const metas = [...doc.querySelectorAll('meta[http-equiv="Content-Security-Policy"]')];
   expect(metas).toHaveLength(1);
   const [meta] = metas;
@@ -191,17 +196,18 @@ function expectPolicy(doc: Document) {
       return [name, sources];
     }),
   );
-  expect(others).toEqual(
-    Object.fromEntries(
+  expect(others).toEqual({
+    ...Object.fromEntries(
       DIRECTIVES.filter(([name]) => name !== "script-src").map(([n, v]) => [
         n,
         // The API's origin, where the build has one: the site calls nothing else.
         n === "connect-src" && API ? [...v.split(" "), API] : v.split(" "),
       ]),
     ),
-  );
+    ...(checked && { "frame-src": [TURNSTILE_ORIGIN] }),
+  });
   const hashes = inlineScriptHashes(doc);
-  expect(scriptSrc).toEqual(["'self'", ...new Set(hashes)]);
+  expect(scriptSrc).toEqual(["'self'", ...(checked ? [TURNSTILE_ORIGIN] : []), ...new Set(hashes)]);
   return hashes;
 }
 
@@ -363,7 +369,7 @@ describe.each(SERVED)("$path", ({ route, lang, path }) => {
 
   it("carries a content security policy that lists exactly its inline scripts", () => {
     // The display's, React Router's context, data stream and module bootstrap, at least.
-    expect(expectPolicy(doc).length).toBeGreaterThanOrEqual(4);
+    expect(expectPolicy(doc, path).length).toBeGreaterThanOrEqual(4);
   });
 
   it("links the legal notice from its footer, but in the cooking mode, which has none", () => {
@@ -1339,13 +1345,13 @@ describe("the 404 page", () => {
   });
 
   it("carries its policy, which lets the display's script alone run", () => {
-    expect(expectPolicy(doc)).toHaveLength(1);
+    expect(expectPolicy(doc, NOT_FOUND_PATH)).toHaveLength(1);
   });
 });
 
 describe("React Router's fallback page", () => {
   it("carries its policy like the others, though the host never serves it", () => {
-    expectPolicy(parse(read("index.html")));
+    expectPolicy(parse(read("index.html")), "/");
   });
 });
 

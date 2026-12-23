@@ -24,6 +24,12 @@ internal static class AccountProblems
     /// <summary>The last way into the account can't be removed.</summary>
     public const string LastMethod = "last-method";
 
+    /// <summary>What sent the form didn't pass the check for robots (ADR 0022).</summary>
+    public const string Robot = "robot";
+
+    /// <summary>The check for robots itself failed: the form waits (ADR 0022).</summary>
+    public const string RobotCheckFailed = "robot-check-failed";
+
     public const string NameMissing = "name-missing";
     public const string EmailInvalid = "email-invalid";
     public const string PasswordShort = "password-short";

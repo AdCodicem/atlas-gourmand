@@ -19,7 +19,10 @@
     "passwordLeft_other": "At least {{min}} characters — {{count}} more to go. A sentence works well: “three-cumin-seeds-please”.",
     "passwordOk": "Long enough"
   },
+  "robotCheck": "Tick the box to confirm you’re not a robot: the form is then sent on its own.",
   "errors": {
+    "robot": "The check against robots didn’t go through. Try again.",
+    "robot-unavailable": "The check against robots couldn’t load. Reload the page, or allow challenges.cloudflare.com in your blocker.",
     "credentials": "This address and this password don’t go together. Check them, or get a link to choose another password.",
     "email-invalid": "This doesn’t look like an email address.",
     "name-missing": "Write your first name or a nickname.",

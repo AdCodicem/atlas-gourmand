@@ -19,7 +19,10 @@
     "passwordLeft_other": "Au moins {{min}} caractères — encore {{count}}. Une phrase marche bien : « trois-graines-de-cumin ».",
     "passwordOk": "Assez long"
   },
+  "robotCheck": "Coche la case pour confirmer que tu n'es pas un robot : l'envoi se fera tout seul.",
   "errors": {
+    "robot": "La vérification contre les robots n'a pas abouti. Réessaie.",
+    "robot-unavailable": "La vérification contre les robots n'a pas pu se charger. Recharge la page, ou autorise challenges.cloudflare.com dans ton bloqueur.",
     "credentials": "Cette adresse et ce mot de passe ne vont pas ensemble. Vérifie-les, ou reçois un lien pour en choisir un autre.",
     "email-invalid": "Cette adresse ne ressemble pas à une adresse e-mail.",
     "name-missing": "Écris ton prénom ou un pseudo.",

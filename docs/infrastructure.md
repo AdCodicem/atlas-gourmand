@@ -16,7 +16,7 @@ flowchart LR
       job["Migrations · caj-atlas-gourmand-migrations<br/>manual job, one run a release"]
     end
     sql[("Azure SQL · atlasdb<br/>free offer, paused when spent<br/>Microsoft Entra only")]
-    kv["Key Vault · kv-atlas-gourmand<br/>Scaleway's key, Google's secret,<br/>Data Protection key"]
+    kv["Key Vault · kv-atlas-gourmand<br/>Scaleway's and Turnstile's keys,<br/>Google's secret, Data Protection key"]
     alert["Alert<br/>80 % of the free month spent"]
   end
   subgraph platform["AdCodicem/infra (platform)"]
@@ -28,6 +28,7 @@ flowchart LR
   ovh["OVH MX Plan<br/>mail"]
   scaleway["Scaleway<br/>the journal's emails"]
   google["Google<br/>external sign-in"]
+  turnstile["Cloudflare Turnstile<br/>robots kept off three forms"]
 
   reader -- "atlas-gourmand.fr / www" --> zone
   zone -- "apex: alias A · www: CNAME" --> swa
@@ -43,6 +44,8 @@ flowchart LR
   api -- "id API: secrets, key" --> kv
   api --> scaleway
   api -- "OAuth" --> google
+  reader -- "three forms' check" --> turnstile
+  api -- "is the proof good?" --> turnstile
   cae -- "logs" --> law
   sql --> alert --> ag
   ids -. "assigned to" .-> api

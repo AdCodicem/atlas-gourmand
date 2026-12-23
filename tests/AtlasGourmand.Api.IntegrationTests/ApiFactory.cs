@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using AtlasGourmand.Api.Mail;
+using AtlasGourmand.Api.Security;
 using AtlasGourmand.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
@@ -142,5 +143,29 @@ public sealed class LimitedApiFactory(SqlServer sql) : ApiFactory(sql)
     {
         builder.UseSetting("RateLimits:SignUpPerHour", "2");
         builder.UseSetting("RateLimits:MailPerAddressPerHour", "1");
+    }
+}
+
+/// <summary>The API asking the forms that send an email for a proof: good for one form alone, as Turnstile's.</summary>
+public sealed class CheckedApiFactory(SqlServer sql) : ApiFactory(sql)
+{
+    /// <summary>The proof of a check that failed.</summary>
+    public const string Unjudged = "unjudged";
+
+    /// <summary>The one good proof for a form, by the action its page names.</summary>
+    public static string Proof(string action) => $"a-person:{action}";
+
+    protected override void Configure(IWebHostBuilder builder)
+    {
+        base.Configure(builder);
+        builder.ConfigureTestServices(services => services.AddSingleton<IRobotCheck, ProofCheck>());
+    }
+
+    private sealed class ProofCheck : IRobotCheck
+    {
+        public Task<RobotVerdict> JudgeAsync(string? proof, string action, CancellationToken cancellationToken) =>
+            Task.FromResult(proof == Unjudged ? RobotVerdict.Unknown
+                : proof == Proof(action) ? RobotVerdict.Person
+                : RobotVerdict.Robot);
     }
 }

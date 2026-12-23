@@ -56,7 +56,9 @@ internal sealed partial class ScalewayMailer(HttpClient http, IOptions<ScalewayO
                 LogRefused(logger, mail.Kind, (int)response.StatusCode);
             }
         }
-        catch (HttpRequestException exception)
+        // Whatever keeps it from Scaleway — the network, the resilience handler's timeout or open
+        // circuit — is logged, never shown: an answer that failed would say the address has an account.
+        catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
             LogFailed(logger, mail.Kind, exception);
         }

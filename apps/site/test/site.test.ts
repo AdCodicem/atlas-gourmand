@@ -9,6 +9,7 @@ import { publishedSlugs, searchPage, sheetPage } from "../app/content.server";
 import { DISPLAY_KEY } from "../app/display";
 import { JOURNAL_KEY } from "../app/journal";
 import {
+  CHECKED_PATHS,
   labelHrefs,
   NOT_FOUND_PATH,
   PAGES,
@@ -72,6 +73,31 @@ let browser: Browser;
 const away: string[] = [];
 /** The pages that called the local API (`test/api.ts`), whatever the test. */
 const api: string[] = [];
+/** The pages that asked Cloudflare for its check (ADR 0022), whatever the test. */
+const checks: string[] = [];
+/**
+ * Turnstile, played by the test: nothing leaves the machine, and Cloudflare would take a driven
+ * browser for the robot it is. It gives a proof at once, or asks for a gesture first when the page
+ * says so (`window.doubt`).
+ */
+const TURNSTILE = `
+  let asked = 0;
+  window.turnstile = {
+    render(place, options) {
+      const pass = () => options.callback(options.action + "-proof-" + ++asked);
+      if (!window.doubt) setTimeout(pass);
+      else {
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.setAttribute("aria-label", "Turnstile, " + options.language);
+        box.onchange = pass;
+        place.append(box);
+        options["before-interactive-callback"]();
+      }
+      return "widget";
+    },
+    remove() {},
+  };`;
 /** Every request for the maps' shared files (ADR 0017), whatever the test: the page, the file. */
 const mapFiles: Array<[string, string]> = [];
 
@@ -157,6 +183,9 @@ async function open(
       stored ? JSON.stringify(stored) : "",
     ] as const,
   );
+  await context.route("https://challenges.cloudflare.com/**", (route) =>
+    route.fulfill({ contentType: "text/javascript", body: TURNSTILE }),
+  );
   const page = await context.newPage();
   const problems: string[] = [];
   const violations: string[] = [];
@@ -168,6 +197,8 @@ async function open(
   const files: string[] = [];
   page.on("request", (r) => {
     if (r.url().startsWith(API_ORIGIN)) api.push(new URL(page.url()).pathname);
+    else if (r.url().startsWith("https://challenges.cloudflare.com/"))
+      checks.push(new URL(page.url()).pathname);
     else if (!r.url().startsWith(origin) && !r.url().startsWith("data:")) away.push(r.url());
     const file = /\/assets\/((world-map|subdivisions)-[\w-]+\.json)$/.exec(r.url())?.[1];
     if (file) {
@@ -1649,6 +1680,56 @@ describe("accounts, against the local API (M06)", () => {
     await page.context().close();
   });
 
+  it("checks a form that sends an email for robots, once it is sent: a proof a call, the box only in doubt (ADR 0022)", async () => {
+    const { page, problems, violations } = await open("/fr/connexion");
+    // The sign-up's policy alone allows Cloudflare: a link opens it as a new document.
+    await page.getByRole("link", { name: "Crée le tien" }).click();
+    await page.waitForURL(`${origin}/fr/inscription`);
+    await settled(page);
+    await page.getByLabel("Ton prénom ou ton pseudo").fill("Ana");
+    await page.getByLabel("Adresse e-mail").fill(`ana.${Date.now()}@example.test`);
+    await page.getByLabel("Mot de passe", { exact: true }).fill(PASSWORD);
+    expect(await page.locator('script[src*="cloudflare"]').count()).toBe(0);
+    const proofOf = async (path: string, act: () => Promise<void>) => {
+      const [request] = await Promise.all([
+        page.waitForRequest((r) => r.url().endsWith(path) && r.method() === "POST"),
+        act(),
+      ]);
+      return request.headerValue("x-turnstile");
+    };
+    const signUp = () => page.getByRole("button", { name: "Créer ton carnet" }).click();
+    expect(await proofOf("/auth/sign-up", signUp)).toBe("sign-up-proof-1");
+    await page.getByRole("heading", { name: "Regarde ta boîte" }).waitFor();
+    // In doubt, the page asks for a gesture and says so; the call follows on its own.
+    await page.evaluate(() => ((window as unknown as { doubt: boolean }).doubt = true));
+    const box = page.getByRole("checkbox", { name: "Turnstile, fr" });
+    expect(
+      await proofOf("/auth/resend-confirmation", async () => {
+        await page.getByRole("button", { name: "Renvoyer le lien" }).click();
+        await page.getByText("Coche la case pour confirmer que tu n'es pas un robot").waitFor();
+        await box.check();
+      }),
+    ).toBe("resend-confirmation-proof-2");
+    await expect.poll(() => page.getByText("Coche la case").count()).toBe(0);
+    expect(problems).toEqual([]);
+    expect(violations).toEqual([]);
+    await page.context().close();
+  });
+
+  it("says why a form can't be sent when a blocker keeps the check from loading, and calls nothing", async () => {
+    const { page } = await open("/en/sign-in/password");
+    await page.route("https://challenges.cloudflare.com/**", (route) => route.abort());
+    const called: string[] = [];
+    page.on("request", (r) => {
+      if (r.url().startsWith(API_ORIGIN)) called.push(r.url());
+    });
+    await page.getByLabel("Email address").fill("ana@example.test");
+    await page.getByRole("button", { name: "Get the link" }).click();
+    await page.getByText("The check against robots couldn’t load.").waitFor();
+    expect(called).toEqual([]);
+    await page.context().close();
+  });
+
   it("says why a sign-in with Google came back without a session, once, and takes it out of the address", async () => {
     const { page, problems } = await open("/fr/connexion?error=google&return=%2Ffr%2Fcarnet");
     const said = page.getByRole("main").getByText("Google n'a pas pu ouvrir ton carnet.");
@@ -1772,8 +1853,13 @@ describe("accounts, against the local API (M06)", () => {
 });
 
 describe("the requests", () => {
-  it("never leave the site but for the local API: no Google Fonts, nothing else", () => {
+  it("never leave the site but for the local API and the check for robots: no Google Fonts, nothing else", () => {
     expect(away).toEqual([]);
+  });
+
+  it("ask Cloudflare for its check only where a form that sends an email is sent", () => {
+    expect(checks.length).toBeGreaterThan(0);
+    for (const path of checks) expect([...CHECKED_PATHS]).toContain(path);
   });
 
   it("call the API only where a reader signs up, in or out: a page signed out asks nothing of it", () => {

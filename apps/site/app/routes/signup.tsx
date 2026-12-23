@@ -7,6 +7,7 @@ import { head } from "../head";
 import { useOpened } from "../opening";
 import { rootData, titled, type PageHandle } from "../page";
 import { accounts } from "../session";
+import { RobotCheck } from "../turnstile";
 import { journalWords, langOfRequest } from "../words.server";
 
 /*
@@ -36,6 +37,7 @@ export default function SignUpRoute() {
     <SignUp
       service={accounts}
       onOpened={onOpened}
+      check={<RobotCheck />}
       privacyHref={hrefOf({ screen: "privacy" }, lang)}
     />
   );

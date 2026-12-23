@@ -17,6 +17,7 @@ import {
   type MergeReport,
   type Opened,
 } from "@atlas-gourmand/site";
+import { robotProof, type RobotAction } from "./turnstile";
 
 /*
  * The account over the API (ADR 0019): the API holds the session in its own cookie, the browser
@@ -70,13 +71,14 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 async function call(
   method: string,
   path: string,
-  { body, operation }: { body?: unknown; operation?: string } = {},
+  { body, operation, proof }: { body?: unknown; operation?: string; proof?: string } = {},
 ): Promise<Answer> {
   if (!API_ORIGIN) throw new Unreachable();
   const headers: Record<string, string> = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (method !== "GET") headers["X-CSRF"] = "1";
   if (operation) headers["Idempotency-Key"] = operation;
+  if (proof) headers["X-Turnstile"] = proof;
   const until = Date.now() + WAKE_MS;
   for (let wait = 500; ; wait = Math.min(wait * 2, 5_000)) {
     let response: Response | undefined;
@@ -129,6 +131,7 @@ const AUTH_ERRORS: readonly AuthError[] = [
   "link-expired",
   "last-method",
   "reauthenticate",
+  "robot",
 ];
 
 /** A refusal, in the screens' words: the problem's code, or « unavailable » for anything else. */
@@ -328,9 +331,15 @@ export class ApiAccounts implements AccountService {
     }
   }
 
-  private async done(path: string, body: unknown): Promise<Done> {
+  /** A form that sends an email: a proof that a person sends it first (ADR 0022), then the call. */
+  private async mailed(action: RobotAction, fields: object, lang: Lang): Promise<Done> {
+    const checked = await robotProof(action, lang);
+    if ("error" in checked) return { ok: false, error: checked.error };
     try {
-      const answer = await call("POST", path, { body });
+      const answer = await call("POST", `/auth/${action}`, {
+        body: { ...fields, language: lang },
+        proof: checked.proof,
+      });
       return answer.status < 300 ? { ok: true } : failure(answer);
     } catch {
       return { ok: false, error: "unavailable" };
@@ -361,7 +370,7 @@ export class ApiAccounts implements AccountService {
   }
 
   signUp(fields: { name: string; email: string; password: string }, lang: Lang): Promise<Done> {
-    return this.done("/auth/sign-up", { ...fields, language: lang });
+    return this.mailed("sign-up", fields, lang);
   }
 
   /**
@@ -380,11 +389,11 @@ export class ApiAccounts implements AccountService {
   }
 
   resendConfirmation(email: string, lang: Lang): Promise<Done> {
-    return this.done("/auth/resend-confirmation", { email, language: lang });
+    return this.mailed("resend-confirmation", { email }, lang);
   }
 
   forgot(email: string, lang: Lang): Promise<Done> {
-    return this.done("/auth/forgot", { email, language: lang });
+    return this.mailed("forgot", { email }, lang);
   }
 
   reset(code: string, password: string): Promise<Opened> {

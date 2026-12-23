@@ -30,6 +30,8 @@ internal sealed partial class SecurityLog(ILogger<SecurityLog> logger, IHttpCont
 
     public void Deleted(string user) => LogDeleted(logger, user, Client);
 
+    public void RobotRefused(string path) => LogRobotRefused(logger, path, Client);
+
     [LoggerMessage(EventId = 1001, Level = LogLevel.Information, Message = "Reader {User} signed in ({Method}) from {Client}")]
     private static partial void LogSignedIn(ILogger logger, string user, string method, string client);
 
@@ -59,4 +61,7 @@ internal sealed partial class SecurityLog(ILogger<SecurityLog> logger, IHttpCont
 
     [LoggerMessage(EventId = 1010, Level = LogLevel.Information, Message = "Reader {User} deleted their account, from {Client}")]
     private static partial void LogDeleted(ILogger logger, string user, string client);
+
+    [LoggerMessage(EventId = 1011, Level = LogLevel.Warning, Message = "A form sent to {Path} didn't pass the check for robots, from {Client}")]
+    private static partial void LogRobotRefused(ILogger logger, string path, string client);
 }

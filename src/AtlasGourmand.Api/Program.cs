@@ -134,7 +134,7 @@ builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
     .WithOrigins(accounts.SiteOrigin.TrimEnd('/'))
     .AllowCredentials()
     .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE")
-    .WithHeaders("Content-Type", CsrfHeader.Name, JournalWriter.Header)
+    .WithHeaders("Content-Type", CsrfHeader.Name, JournalWriter.Header, RobotCheckFilter.Header)
     .SetPreflightMaxAge(TimeSpan.FromMinutes(10))));
 
 // Behind the Container Apps ingress, its forwarded headers say the client and the scheme; trusted
@@ -173,6 +173,22 @@ else
 {
     builder.Services.AddSingleton<OutboxMailer>();
     builder.Services.AddSingleton<IJournalMailer>(services => services.GetRequiredService<OutboxMailer>());
+}
+
+// The check that a person sends the forms that send an email (ADR 0022): Turnstile where its key is
+// configured, none otherwise — never in production.
+if (!string.IsNullOrEmpty(builder.Configuration[$"{TurnstileOptions.Section}:SecretKey"]))
+{
+    builder.Services.AddOptions<TurnstileOptions>().BindConfiguration(TurnstileOptions.Section).ValidateDataAnnotations().ValidateOnStart();
+    builder.Services.AddHttpClient<IRobotCheck, TurnstileCheck>();
+}
+else if (builder.Environment.IsProduction())
+{
+    throw new InvalidOperationException($"Production checks its forms with Turnstile: {TurnstileOptions.Section}:SecretKey is missing.");
+}
+else
+{
+    builder.Services.AddSingleton<IRobotCheck, NoRobotCheck>();
 }
 
 builder.Services.AddProblemDetails();

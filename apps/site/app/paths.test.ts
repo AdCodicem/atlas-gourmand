@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { SlugTable } from "@atlas-gourmand/site/paths";
 import {
+  CHECKED_PATHS,
   cookPath,
   prerenderPaths,
   recipeHrefs,
@@ -91,6 +92,19 @@ describe("paths", () => {
   it("writes the encyclopedia's routes, a tab's and its sheets', in each language's words", () => {
     expect(tabPath("utensils", "fr")).toBe("fr/encyclopedie/ustensiles");
     expect(sheetPath("gestures", "en")).toBe("en/encyclopedia/techniques/:slug");
+  });
+
+  it("names the pages whose form sends an email, each prerendered: the check for robots runs there", () => {
+    expect([...CHECKED_PATHS]).toEqual([
+      "/fr/inscription",
+      "/en/sign-up",
+      "/fr/connexion/mot-de-passe",
+      "/en/sign-in/password",
+      "/fr/connexion/confirmation",
+      "/en/sign-in/confirm",
+    ]);
+    const pages = prerenderPaths(SLUGS);
+    for (const path of CHECKED_PATHS) expect(pages).toContain(path);
   });
 
   it("reads the tab a request is for from its address, its data's included", () => {
