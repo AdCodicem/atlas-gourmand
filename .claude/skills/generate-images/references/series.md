@@ -159,3 +159,51 @@ exactly, saying the quotation marks are not written. No place: where a gesture i
 written on its sketch (ADR 0014).
 
 > Never: a face or a whole person, a finished or technical drawing, graph paper, ruled leader lines, a photo, digital gradients, tape or a table around the sheet, more than two notes, misspelled notes, quotation marks around the notes, a place, a date or a signature in the notes.
+
+---
+
+## `label` — a luggage label (`--shape`, WebP 800, cut out)
+
+« Tes étiquettes », the trunk's labels: drawn small (104 to 240 px wide), larger in the image a
+reader shares. Each **family** is a series of its own, consistent within itself and unlike the three
+others: one style block and one anchor per family (`anchors/label-<family>.jpg`, passed as `--ref`).
+A label is in full color, its visa ink the dominant one, never a monochrome print. The user wants
+**no sun, no sunburst and no rays** in any of them, plenty of room for the subject, and cuts that
+vary (`/add-label`, « The picture »).
+
+### `cook` — an Art Deco travel poster
+
+> A luggage label from the golden age of travel, printed like a 1930s Art Deco travel poster, in exactly the style of the reference image (match its manner, palette, border and paper, never its subject): monumental framing, simplified geometric volumes, large flat areas of rich color with crisp hard-edged shadows, bold silhouettes, elegant curves, a calm sky in broad flat horizontal bands. Full color, five or six flat inks. The paper is lightly aged: warm, a little rubbed at the edge, one or two faint creases, matte.
+
+### `gesture` — an Art Nouveau lithograph
+
+> A label in the manner of an Art Nouveau color lithograph of about 1900, in exactly the style of the reference image (match its line, colors, grain, paper and the build of its border, never its subject): sinuous dark contour lines of varying weight, flat muted but rich colors, six or seven flat inks, lithographic grain, lightly aged warm cream paper, matte. Layout: the subject is monumental, a close-up that fills the picture field almost entirely; it is what one sees first at a small size. Around it, a thin edge of cream paper, then an ornamental band about one tenth of the label's width: two interlaced winding green stems with whiplash curves and pointed leaves, and large stylized lily blossoms at regular intervals, symmetrical left and right; then a fine old-gold line around the picture field. Nothing of the border covers the subject. The whole label is complete in the image, with a clear margin of the flat ground on all four sides.
+
+### `explore` — an engraved postage stamp
+
+> A label that is a large engraved postage stamp of the 1950s printed in full color intaglio, in exactly the manner of the reference image (match its engraving, inks, paper, perforations and the build of its border; never its subject nor its outline): the whole image is built from fine engraved lines, cross-hatching and dots, crisp and precise, in five colors of ink on cream paper; real perforated teeth all along the edge, a cream margin inside them, then one narrow engraved band with an old-gold twisted cord on a dark hatched ground, between fine lines. Layout: the subject is monumental, a close-up that fills the picture field almost entirely and reads well at a small size. The whole stamp is complete in the image, with a clear margin of the flat ground on all four sides.
+
+### `shop` — a grocery chromolithograph
+
+> A label in the manner of a French grocery chromolithograph of about 1900 (biscuit tins, chocolate cards), in exactly the style of the reference image (match its stippled color stones, its glossy rich saturated colors, its plump softly modeled objects with fine dark contours, its pale cream stippled background and the build of its border; never its subject nor its outline): a narrow border made of an outer embossed old-gold edge, one stippled ring of a single strong color with small embossed gold scrolls and dots, and a thin inner gold line. Layout: the subject is monumental, a close-up that fills the picture field almost entirely and reads well at a small size. The whole label is complete in the image, with a clear margin of the flat ground on all four sides.
+
+### Every family
+
+Between the style block and the subject, a paragraph gives the **cut and the palette**: the cut in
+plain words, twice (« the label's cut is a wide horizontal oval, an ellipse 1.45 times as wide as it
+is tall »), the border's color — the label's visa ink — and the four or five colors of the picture.
+Then the subject: the label's `brief`, one motif in close-up, what stands beside it named, nothing
+more.
+
+> Never: any text, letter, number, flag or logo; a sun, a sunburst, rays or radiating stripes of any kind; a monochrome or two-color print; photographic shading; a frame, shadow, table or hand around the label; pure white or pure black.
+
+What went wrong, and what fixed it:
+
+- **Gemini copies the anchor's cut and layout**, not only its style: say « never its subject nor its
+  outline », and name the cut you want. An oval that keeps coming out rectangular is retouched from
+  a template: a kept label's border stretched into an ellipse, its field left empty, as `--from`.
+- **Objects leak from the anchor** (its vegetables, its leaves): a retouch that names them out.
+- **Words slip in** on signs, dials, jars and drawers: « blank », said of each one.
+- **The subject touches the border or leaves it**: « the whole tool inside the picture field ».
+- `finalize` clears the ground, the label's painted shadow and the ground's tinge along the edge;
+  look at the result on a dark ground, then on the page's paper, before wiring.

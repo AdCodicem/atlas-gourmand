@@ -12,10 +12,10 @@
 | `plate`    | `assets/drawings/<ref>.jpg`                   | `content/encyclopedia/ingredients.ts` — `drawing: { src }`                                             | `content/<lang>/ingredientSheets.ts` — `drawing: { alt }` (no `credit`)           |
 | `utensil`  | `assets/sketches/<utensil-id>.jpg`            | `content/encyclopedia/utensils.ts` — `sketch: { src }`                                                 | `content/<lang>/utensilSheets.ts` — `sketch: { alt }`                             |
 | `gesture`  | `assets/sketches/gestures/<technique-id>.jpg` | `content/encyclopedia/techniques.ts` — `sketch: { src }`                                               | `content/<lang>/techniqueSheets.ts` — `sketch: { alt }`                           |
-| `label`    | `assets/labels/<label-id>.png`                | `content/labels.ts` — the label's `picture: responsiveImage("labels/<id>.png", w, h)`                  | none: the screens give it `alt=""`, its name is always written beside it          |
+| `label`    | `assets/labels/<label-id>.webp`               | `content/labels.ts` — the label's `picture: responsiveImage("labels/<id>.webp", w, h)`                 | none: the screens give it `alt=""`, its name is always written beside it          |
 
-`width` and `height` come from `finalize`'s output, which also writes the smaller widths (`<name>-480|800|1200.<ext>`) beside the file — never delete them: a thumbnail drawn from the full file breaks its thin lines into dashes. Wire a picture through `responsiveImage(path, width, height)` (`content/responsiveImage.ts`), which finds those widths and builds the `srcSet`, rather than a bare import — the dish row does. Import names are camelCase of the id plus the
-kind (`phoBoSketch`, `starAnisePlate`, `krokSketch`, `firstDeparturePicture`), with the other
+`width` and `height` come from `finalize`'s output, which also writes the smaller widths (`<name>-480|800|1200.<ext>`, a label's `-240|480`) beside the file — never delete them: a thumbnail drawn from the full file breaks its thin lines into dashes. Wire a picture through `responsiveImage(path, width, height)` (`content/responsiveImage.ts`), which finds those widths and builds the `srcSet`, rather than a bare import — the dish row does. Import names are camelCase of the id plus the
+kind (`phoBoSketch`, `starAnisePlate`, `krokSketch`), with the other
 imports at the top of the file, in the order of the entries.
 
 ## The words
@@ -45,7 +45,7 @@ imports at the top of the file, in the order of the entries.
 - `plate`, `utensil`, `gesture` — the sheet's head, the encyclopedia index's tiles, the search's
   sheet results and the `Peek` card.
 - `label` — « Tes étiquettes » (trunk and detail), the journal's labels, the toast when one is
-  earned, the label's public page — only once earned; locked and secret slots never show it.
+  earned, the label's public page, the image it is shared as — only once earned; locked and secret slots never show it.
 
 ## Checks
 

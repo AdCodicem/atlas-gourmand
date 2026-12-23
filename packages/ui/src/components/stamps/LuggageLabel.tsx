@@ -11,9 +11,9 @@ export type LuggageLabelShape = "round" | "oval" | "rect" | "tall";
 
 /**
  * A luggage label — the journal's achievements, pasted on a trunk at every stop like the hotel and
- * shipping-line labels of the 1930s. Earned, it is a picture (an image with nothing written on it),
- * pasted and tilted from its seed, circled in its ink; until the picture exists, the striped
- * « [étiquette : …] » placeholder stands in. Not earned yet, it is a dashed slot of its shape holding
+ * shipping-line labels of old. Earned, it is a picture (an image with nothing written on it),
+ * pasted and tilted from its seed; until the picture exists, the striped « [étiquette : …] »
+ * placeholder stands in, circled in its ink. Not earned yet, it is a dashed slot of its shape holding
  * its condition and how far along it is; a secret one holds a « ? » alone. The date and what earned
  * it are written beside it by the page, never on it.
  * @startingPoint section="Stamps" subtitle="Luggage label, earned or still to earn" viewport="420x260"
@@ -22,11 +22,11 @@ export interface LuggageLabelProps {
   /** The label's name — the placeholder writes it, and it names the picture when `imageAlt` doesn't */
   name: string;
   shape: LuggageLabelShape;
-  /** Its visa ink — the border of the placeholder, the picture's frame */
+  /** Its visa ink — the border of the placeholder, the main ink of its picture */
   ink?: StampInk;
   /** Earned (pasted), locked (a slot with its condition), or secret (a slot with a « ? ») */
   state?: "earned" | "locked" | "secret";
-  /** The picture, once it exists — a cut-out PNG in the label's shape */
+  /** The picture, once it exists — cut out in the label's shape, on a transparent ground */
   image?: ImageSource;
   /** What the picture shows */
   imageAlt?: string;

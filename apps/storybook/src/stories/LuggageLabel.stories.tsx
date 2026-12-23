@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { LuggageLabel } from "@atlas-gourmand/ui";
+import { contentOf } from "@atlas-gourmand/site/content";
 
 const meta: Meta<typeof LuggageLabel> = {
   title: "Stamps/LuggageLabel",
@@ -9,10 +10,10 @@ const meta: Meta<typeof LuggageLabel> = {
       description: {
         component:
           "The journal's achievements — « étiquettes », luggage labels pasted on a trunk at every stop, like the " +
-          "hotel and shipping-line labels of the 1930s. A label is computed from what the journal keeps (the " +
+          "hotel and shipping-line labels of old. A label is computed from what the journal keeps (the " +
           "site's `labels.ts`), never stored, and this component only draws it.\n\n" +
-          "**Earned**, it is a picture — an old lithographic label with nothing written on it, a cut-out PNG in " +
-          "its shape — pasted and tilted from its `seed`. Until the picture exists, the striped placeholder " +
+          "**Earned**, it is a picture — an old printed label with nothing written on it, cut out in its " +
+          "shape — pasted and tilted from its `seed`. Until the picture exists, the striped placeholder " +
           "« [étiquette : …] » stands in, circled in its visa ink with an inner printed rule. **Locked**, it is a " +
           "dashed slot of its shape, standing straight, with its condition and how far along it is (« 2 sur 5 »). " +
           "**Secret**, a « ? » alone: the page writes its hint beside it.\n\n" +
@@ -28,6 +29,25 @@ export default meta;
 type Story = StoryObj<typeof LuggageLabel>;
 
 export const Earned: Story = {};
+export const Pictures: Story = {
+  name: "Earned, with its picture",
+  render: () => (
+    <div style={{ display: "flex", gap: 28, flexWrap: "wrap", alignItems: "center" }}>
+      {contentOf("fr").labels.map((l) => (
+        <LuggageLabel
+          key={l.id}
+          name={l.title}
+          shape={l.shape}
+          ink={l.ink}
+          seed={l.id}
+          image={l.picture}
+          imageAlt=""
+          width={l.shape === "tall" ? 120 : l.shape === "round" ? 140 : 180}
+        />
+      ))}
+    </div>
+  ),
+};
 export const Locked: Story = {
   args: {
     name: "Cinq escales",

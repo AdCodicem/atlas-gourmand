@@ -21,6 +21,16 @@ describe("the labels' structures", () => {
     for (const l of labelStructures) expect(l.slugs.fr && l.slugs.en).toBeTruthy();
   });
 
+  it("have each their picture, cut out at the ratio of their shape", () => {
+    const ratio = { round: 1, oval: 1.45, rect: 1.5, tall: 0.78 };
+    for (const l of labelStructures) {
+      const picture = l.picture as { src: string; width: number; height: number; srcSet: string };
+      expect(picture?.src, l.id).toContain(`labels/${l.id}.webp`);
+      expect(picture.width / picture.height, l.id).toBeCloseTo(ratio[l.shape], 1);
+      expect(picture.srcSet, l.id).toMatch(/-240\.webp 240w, .*-480\.webp 480w, /);
+    }
+  });
+
   it("have their words in both languages, a hint for the secret ones", () => {
     for (const lang of ["fr", "en"] as const)
       for (const l of contentOf(lang).labels) {
