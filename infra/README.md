@@ -53,7 +53,9 @@ alone, and every deployment works as before.
    job, the database server and its free database, the vault
    `kv-atlas-gourmand` and its key `data-protection`, the logs' link, the alert
    and `asuid.api`. The container app waits: its secrets aren't in the vault
-   yet.
+   yet. The subscription's owner first registers the providers it uses for the
+   first time (`az provider register --wait --namespace Microsoft.App`, then
+   `Microsoft.Sql` and `Microsoft.KeyVault`): the deploy identity can't.
 3. **The platform's role assignments** on the vault: a one-line pull request
    in `AdCodicem/infra` sets `keyVaultName: 'kv-atlas-gourmand'` in the site's
    entry, which grants the API's identity Key Vault Secrets User and Key Vault
@@ -71,7 +73,8 @@ alone, and every deployment works as before.
    ```
 
 5. Set `apiSecretsSet = true` in `main.bicepparam` (a pull request), and
-   `AZURE_API_APP` and `AZURE_MIGRATIONS_JOB`; the next deployment creates the
+   `AZURE_API_APP` and `AZURE_MIGRATIONS_JOB`; the next deployment, of a release
+   after `v1.2.0` (the first to read these three secrets), creates the
    container app and the `api` CNAME, then its `api` job runs the migrations
    (which create the API's database user from its client id) and deploys the
    release's revision.

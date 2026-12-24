@@ -51,8 +51,9 @@ param googleClientId = readEnvironmentVariable('GOOGLE_CLIENT_ID', '')
 // and moves them itself after the migrations (an infrastructure update never changes them).
 param apiImage = readEnvironmentVariable('API_IMAGE', '')
 param migrationsImage = readEnvironmentVariable('MIGRATIONS_IMAGE', '')
-// true once the maintainer has set the vault's two secrets (infra/README.md).
-param apiSecretsSet = false
+// The vault holds the API's three secrets, set by the maintainer (infra/README.md): the container app
+// reads them as it starts.
+param apiSecretsSet = true
 // The managed certificate's name once api.atlas-gourmand.fr is bound by hand (infra/README.md).
 param apiCertificateName = ''
 
