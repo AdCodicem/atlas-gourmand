@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.3.0](https://github.com/AdCodicem/atlas-gourmand/compare/v1.2.0...v1.3.0) (2026-12-24)
+
+### Features
+
+* **api:** keep robots off the forms that send an email ([#247](https://github.com/AdCodicem/atlas-gourmand/issues/247)) ([b225688](https://github.com/AdCodicem/atlas-gourmand/commit/b22568843bff39e32664ba54d0d75fb20609dd1d)), closes [#246](https://github.com/AdCodicem/atlas-gourmand/issues/246), references [#179](https://github.com/AdCodicem/atlas-gourmand/issues/179) [#172](https://github.com/AdCodicem/atlas-gourmand/issues/172)
+* **api:** send the emails from notifications.atlas-gourmand.fr ([#243](https://github.com/AdCodicem/atlas-gourmand/issues/243)) ([6f7296c](https://github.com/AdCodicem/atlas-gourmand/commit/6f7296c10c2f0fc467ab6fa3ceaa278ccdb86028)), references [#168](https://github.com/AdCodicem/atlas-gourmand/issues/168)
+* **api:** send the emails through Scaleway ([#244](https://github.com/AdCodicem/atlas-gourmand/issues/244)) ([b56bd02](https://github.com/AdCodicem/atlas-gourmand/commit/b56bd024f03e395fbe522203430dec6995274a58)), references [#168](https://github.com/AdCodicem/atlas-gourmand/issues/168)
+* **api:** start the API with its secrets from Key Vault ([#250](https://github.com/AdCodicem/atlas-gourmand/issues/250)) ([dd91180](https://github.com/AdCodicem/atlas-gourmand/commit/dd911805b217b8e95974be963532a77134102094)), references [#171](https://github.com/AdCodicem/atlas-gourmand/issues/171) [#172](https://github.com/AdCodicem/atlas-gourmand/issues/172)
+
+### Bug Fixes
+
+* **deps:** update dependency i18next to v27.2.16 ([#249](https://github.com/AdCodicem/atlas-gourmand/issues/249)) ([49e98e3](https://github.com/AdCodicem/atlas-gourmand/commit/49e98e39bce7437fe20ce63d6f26f428ced7b20b))
+* **deps:** update dependency lucide-react to v1.94.0 ([#138](https://github.com/AdCodicem/atlas-gourmand/issues/138)) ([9e6fa6d](https://github.com/AdCodicem/atlas-gourmand/commit/9e6fa6d1c0c1355998c61ceec8e38d545dbf8759))
+
 ## [1.2.0](https://github.com/AdCodicem/atlas-gourmand/compare/v1.1.0...v1.2.0) (2026-12-23)
 
 ### Features
