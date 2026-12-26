@@ -54,8 +54,9 @@ param migrationsImage = readEnvironmentVariable('MIGRATIONS_IMAGE', '')
 // The vault holds the API's three secrets, set by the maintainer (infra/README.md): the container app
 // reads them as it starts.
 param apiSecretsSet = true
-// The managed certificate's name once api.atlas-gourmand.fr is bound by hand (infra/README.md).
-param apiCertificateName = ''
+// The managed certificate of api.atlas-gourmand.fr, bound once by hand (infra/README.md): empty, an
+// update of the infrastructure would take the domain off the API.
+param apiCertificateName = 'mc-cae-atlas-gour-api-atlas-gourma-9024'
 
 param tags = {
   site: 'atlas-gourmand'

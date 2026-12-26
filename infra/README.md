@@ -91,14 +91,17 @@ alone, and every deployment works as before.
    ```
 
    Write that name into `apiCertificateName` (a pull request): the binding is then
-   part of the stack.
+   part of the stack. Update the infrastructure only once it is merged: an empty
+   name takes the domain off the API.
 
 7. **Scaleway's records** (#168) for `notifications.atlas-gourmand.fr`, the
    subdomain the emails leave from: the project's id into `scalewayProjectId`,
    the DKIM record of its domain page into `mailDkim`; its SPF, its MX and its
    `_dmarc` are then written with it. The apex's SPF stays the mail host's
    alone. The secret key comes from an IAM application whose policy only sends
-   emails, in that project.
+   emails, in that project. It expires after a year: put the next one into the
+   vault as in step 4 (the API takes it within half an hour, without a
+   deployment), then delete the old one at Scaleway.
 8. **The images' packages** on `ghcr.io`, after their first push: made public
    and linked to this repository (the package's settings).
 9. The release that sets `VITE_API_ORIGIN=https://api.atlas-gourmand.fr` in
