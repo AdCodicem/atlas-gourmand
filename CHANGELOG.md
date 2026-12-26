@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.4.0](https://github.com/AdCodicem/atlas-gourmand/compare/v1.3.0...v1.4.0) (2026-12-26)
+
+### Features
+
+* **site:** open the accounts on the site ([#257](https://github.com/AdCodicem/atlas-gourmand/issues/257)) ([ea17185](https://github.com/AdCodicem/atlas-gourmand/commit/ea171859798b035f90fbcc3a1cb8caacec2fd618)), closes [#173](https://github.com/AdCodicem/atlas-gourmand/issues/173), references [#171](https://github.com/AdCodicem/atlas-gourmand/issues/171) [#179](https://github.com/AdCodicem/atlas-gourmand/issues/179) [#179](https://github.com/AdCodicem/atlas-gourmand/issues/179)
+
+### Bug Fixes
+
+* **deps:** update dependency @tabler/icons-react to v3.61.0 ([#253](https://github.com/AdCodicem/atlas-gourmand/issues/253)) ([b57a5b0](https://github.com/AdCodicem/atlas-gourmand/commit/b57a5b062bfef98d2ee8cfa7bb96fa5085ad7625))
+* **deps:** update dependency lucide-react to v1.95.0 ([#255](https://github.com/AdCodicem/atlas-gourmand/issues/255)) ([5e3d128](https://github.com/AdCodicem/atlas-gourmand/commit/5e3d128c86596b0d187ddf44108613e05394cafe))
+
 ## [1.3.0](https://github.com/AdCodicem/atlas-gourmand/compare/v1.2.0...v1.3.0) (2026-12-24)
 
 ### Features
