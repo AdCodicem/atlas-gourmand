@@ -46,6 +46,8 @@
   display: block;
   width: 96px;
   max-width: 100%;
+  /* The ratio decides, not the `height` an image carries with its size. */
+  height: auto;
   aspect-ratio: 1;
   border-radius: var(--radius-md);
 }

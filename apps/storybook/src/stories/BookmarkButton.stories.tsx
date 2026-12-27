@@ -15,7 +15,7 @@ const meta: Meta<typeof BookmarkButton> = {
           "says whether it is kept, and its name never changes (« Garder en favori »). The ribbon is Tabler's " +
           "`bookmark`, filled in vermilion once kept — never a second vermilion *button*: it stays secondary.\n\n" +
           "On a `RecipeCard`, pass `favorite` and `onFavorite`: the bookmark sits beside the card's link, never " +
-          "inside it (a link can't hold a button).",
+          "inside it (a link can't hold a button), in the top left corner of its picture.",
       },
     },
   },
@@ -58,5 +58,15 @@ export const CardWithBookmark: Story = {
         />
       </div>
     );
+  },
+  // In the picture's top left corner, taking no room of its own: what follows the card touches it.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const card = canvas.getByRole("link").getBoundingClientRect();
+    const button = canvas.getByRole("button", { name: "Garder en favori" });
+    const ribbon = button.getBoundingClientRect();
+    await expect(ribbon.left - card.left).toBeCloseTo(10, 0);
+    await expect(ribbon.top - card.top).toBeCloseTo(10, 0);
+    await expect(button.parentElement!.getBoundingClientRect().height).toBeCloseTo(card.height, 0);
   },
 };

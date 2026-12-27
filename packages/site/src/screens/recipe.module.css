@@ -20,6 +20,8 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+/* Title, lead, family and buttons run the page's full width: nothing stands beside them, so a
+   reading measure would leave the right half empty. */
 .recipeTitleBlock {
   min-width: 0;
 }
@@ -36,7 +38,7 @@
   font: italic 500 19px/1.5 var(--font-display);
   color: var(--text-secondary);
   margin: 10px 0 0;
-  max-width: 52ch;
+  text-wrap: pretty;
 }
 .recipeNote {
   display: inline-block;
@@ -61,7 +63,6 @@
   margin-top: 14px;
   padding-block: 10px;
   border-block: 1px solid var(--line-soft);
-  max-width: 64ch;
   font: var(--text-body-md) / 1.6 var(--font-body);
   color: var(--text-secondary);
 }
@@ -95,7 +96,6 @@
   padding: 14px 18px;
   border-radius: var(--radius-md);
   background: var(--surface-inset);
-  max-width: 64ch;
 }
 .recipeChangesTitle {
   margin: 0;

@@ -40,7 +40,8 @@ const HOI: PeekSheet = {
   name: "Hồi",
   lang: "vi",
   lede: "La badiane. Une étoile à huit branches, cueillie verte dans les montagnes de Lạng Sơn, qui donne au bouillon du phở sa note douce.",
-  image: starAnisePlate,
+  image: { src: starAnisePlate, width: 1073, height: 1599 },
+  imageAlt: "Planche botanique : un rameau de badiane, ses fleurs et ses étoiles",
   rows: [
     { label: "À défaut", value: "anis vert ou fenouil, dans une mousseline" },
     { label: "Où le trouver", value: "épiceries asiatiques, magasins d'épices" },
@@ -347,6 +348,29 @@ export const Cards: StoryObj<typeof PeekCard> = {
       <PeekCard {...ECUMER} />
     </div>
   ),
+};
+
+export const SizedPicture: StoryObj<typeof PeekCard> = {
+  name: "With a picture that carries its size",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "An `image` given as `{ src, width, height }`, as the site does: the thumbnail keeps its 3:4 frame, " +
+          "never the picture's own height.",
+      },
+    },
+  },
+  render: () => (
+    <div style={cards}>
+      <PeekCard {...HOI} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const plate = within(canvasElement).getByRole("img", { name: /badiane/ });
+    await expect(plate.offsetWidth).toBe(76);
+    await expect(plate.offsetHeight).toBe(101);
+  },
 };
 
 export const WithAnAllergen: StoryObj<typeof PeekCard> = {
