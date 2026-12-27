@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, within } from "storybook/test";
 import { RecipeMention } from "@atlas-gourmand/ui";
 import phoBo from "../assets/photos/dishes/pho-bo.jpg";
 
@@ -29,7 +30,8 @@ const meta: Meta<typeof RecipeMention> = {
     lang: "vi",
     country: "Việt Nam",
     note: "Sur le plateau d'herbes, avec le basilic thaï.",
-    image: phoBo,
+    image: { src: phoBo, width: 1280, height: 885 },
+    imageAlt: "Bol de phở fumant, herbes à part",
     href: "#",
   },
 };
@@ -42,6 +44,11 @@ export const Default: Story = {
       <RecipeMention {...args} />
     </div>
   ),
+  // The picture carries its size: the thumbnail stays square all the same.
+  play: async ({ canvasElement }) => {
+    const thumb = within(canvasElement).getByRole("img", { name: /phở fumant/ });
+    await expect(thumb.offsetHeight).toBe(thumb.offsetWidth);
+  },
 };
 
 export const Placeholder: Story = {

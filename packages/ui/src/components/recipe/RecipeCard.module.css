@@ -90,10 +90,12 @@
 .holder > .rcard {
   flex: 1;
 }
-.bookmark {
+/* Two classes, so it wins over the button's own `position: relative` whichever stylesheet the
+   bundler loads last — in the flow, the ribbon would fall under the card. */
+.holder > .bookmark {
   position: absolute;
   top: 10px;
-  right: 10px;
+  left: 10px;
   z-index: 1;
 }
 .stamp {

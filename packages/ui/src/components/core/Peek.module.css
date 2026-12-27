@@ -171,11 +171,13 @@
   align-items: start;
   padding-block: var(--space-3);
 }
-/* A plate is taller than wide; a sketch or a dish is cropped square. */
+/* A plate is taller than wide; a sketch or a dish is cropped square. `height: auto` lets the
+   ratio decide: an image that carries its size would otherwise stand at its full height. */
 .thumb,
 .ph {
   display: block;
   width: 76px;
+  height: auto;
   aspect-ratio: 3 / 4;
 }
 .utensil .thumb,
