@@ -73,7 +73,7 @@ let browser: Browser;
 const away: string[] = [];
 /** The pages that called the local API (`test/api.ts`), whatever the test. */
 const api: string[] = [];
-/** The pages that woke the API (`/health`, a sign-in page's first gesture). */
+/** The pages that woke the API (`POST /wake`, a sign-in page's first gesture). */
 const woken: string[] = [];
 /** The pages that asked Cloudflare for its check (ADR 0022), whatever the test. */
 const checks: string[] = [];
@@ -198,7 +198,7 @@ async function open(
   page.on("pageerror", (e) => problems.push(e.message));
   const files: string[] = [];
   page.on("request", (r) => {
-    if (r.url() === `${API_ORIGIN}/health`) woken.push(new URL(page.url()).pathname);
+    if (r.url() === `${API_ORIGIN}/wake`) woken.push(new URL(page.url()).pathname);
     else if (r.url().startsWith(API_ORIGIN)) api.push(new URL(page.url()).pathname);
     else if (r.url().startsWith("https://challenges.cloudflare.com/"))
       checks.push(new URL(page.url()).pathname);
@@ -1729,7 +1729,7 @@ describe("accounts, against the local API (M06)", () => {
     await page.getByLabel("Email address").fill("ana@example.test");
     await page.getByRole("button", { name: "Get the link" }).click();
     await page.getByText("The check against robots couldn’t load.").waitFor();
-    expect(called).toEqual([`${API_ORIGIN}/health`]);
+    expect(called).toEqual([`${API_ORIGIN}/wake`]);
     await page.context().close();
   });
 

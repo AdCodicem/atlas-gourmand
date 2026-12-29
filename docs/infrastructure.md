@@ -85,7 +85,9 @@ the site is brought back by dispatching `deploy` with the previous tag.
 
 The API has no monitor: a check every five minutes would keep its replica awake all month and spend
 the free grant (ADR 0020). `pnpm test:host` checks it after every deployment, and the database's
-free offer alerts the platform's action group when four-fifths of its month are spent.
+free offer alerts the platform's action group when four-fifths of its month are spent. Once it is
+spent whole, the database stays closed until the first of the next month (UTC): the accounts are
+unavailable, the rest of the site works, and no release deploys, the API's migrations coming first.
 
 ## From a pull request to production
 

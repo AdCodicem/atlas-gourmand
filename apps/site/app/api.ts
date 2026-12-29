@@ -40,7 +40,8 @@ export function googleReturn(path: string): string {
 
 /**
  * How long a call waits for an API that wakes up (ADR 0020): a few seconds for the API, and up to
- * a minute more for its database. `test:host` holds the API in production to it.
+ * a minute more for its database, which a sign-in page wakes first (`POST /wake`). `test:host`
+ * holds the API in production to it.
  */
 const WAKE_MS = 120_000;
 
@@ -323,12 +324,15 @@ export class ApiAccounts implements AccountService {
   /** When a gesture last woke the API, so that the next ones don't. */
   private woken = -Infinity;
 
-  /** `/health` touches no database, but an API that starts wakes its own. */
+  /**
+   * `POST /wake` alone wakes the database: an API that starts leaves it asleep (ADR 0020), so that
+   * nobody but a reader spends its free month.
+   */
   wake() {
     if (!API_ORIGIN || Date.now() - this.woken < AWAKE_MS) return;
     this.woken = Date.now();
-    // Its answer doesn't matter, nor whether the page may read it.
-    fetch(`${API_ORIGIN}/health`, { mode: "no-cors", credentials: "omit" }).catch(() => {});
+    // Its answer doesn't matter: the reader's own call waits for the API all the same.
+    call("POST", "/wake").catch(() => {});
   }
 
   async current(): Promise<{ account?: Account; expired: boolean }> {

@@ -40,6 +40,9 @@ public sealed class RateLimitOptions
     /// <summary>Emails of those kinds one address may receive in an hour.</summary>
     public int MailPerAddressPerHour { get; set; } = 3;
 
+    /// <summary>Times a client address may wake the database in a minute: a page asks once every four.</summary>
+    public int WakePerMinute { get; set; } = 5;
+
     /// <summary>Requests a signed-in reader may send in a minute.</summary>
     public int ReaderPerMinute { get; set; } = 120;
 }

@@ -137,14 +137,14 @@ describe("an API that sleeps when nobody calls it (ADR 0020)", () => {
   });
 
   it("is woken once by the reader's gestures, again when it may have gone back to sleep", async () => {
-    fetched.mockRejectedValue(new TypeError("offline"));
+    fetched.mockResolvedValue(new Response(null, { status: 204 }));
     const accounts = await service();
     accounts.wake();
     accounts.wake();
     expect(fetched).toHaveBeenCalledTimes(1);
     expect(fetched.mock.calls[0]).toEqual([
-      `${API}/health`,
-      { mode: "no-cors", credentials: "omit" },
+      `${API}/wake`,
+      expect.objectContaining({ method: "POST", headers: { "X-CSRF": "1" } }),
     ]);
     vi.advanceTimersByTime(5 * 60_000);
     accounts.wake();

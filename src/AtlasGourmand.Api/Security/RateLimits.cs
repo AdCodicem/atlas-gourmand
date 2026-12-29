@@ -17,6 +17,7 @@ internal static class RateLimits
     public const string SignUp = "sign-up";
     public const string Mail = "mail";
     public const string Reader = "reader";
+    public const string Wake = "wake";
 
     public static IServiceCollection AddAtlasRateLimits(this IServiceCollection services, RateLimitOptions limits) =>
         services.AddRateLimiter(options =>
@@ -35,6 +36,7 @@ internal static class RateLimits
             options.AddPolicy(SignIn, context => ByAddress(context, limits.SignInPerMinute, TimeSpan.FromMinutes(1)));
             options.AddPolicy(SignUp, context => ByAddress(context, limits.SignUpPerHour, TimeSpan.FromHours(1)));
             options.AddPolicy(Mail, context => ByAddress(context, limits.MailPerHour, TimeSpan.FromHours(1)));
+            options.AddPolicy(Wake, context => ByAddress(context, limits.WakePerMinute, TimeSpan.FromMinutes(1)));
             options.AddPolicy(Reader, context => RateLimitPartition.GetFixedWindowLimiter(
                 context.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? Client(context),
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = limits.ReaderPerMinute, Window = TimeSpan.FromMinutes(1) }));

@@ -24,9 +24,10 @@ public static class DependencyInjection
             ?? throw new InvalidOperationException($"The connection string '{DatabaseName}' is missing.");
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddScoped<AuditInterceptor>();
+        builder.Services.AddSingleton<DatabaseUse>();
         builder.Services.AddDbContext<AtlasDbContext>((services, options) => options
             .UseAzureSql(connectionString, AtlasDbContext.ConfigureAzureSql)
-            .AddInterceptors(services.GetRequiredService<AuditInterceptor>()));
+            .AddInterceptors(services.GetRequiredService<AuditInterceptor>(), services.GetRequiredService<DatabaseUse>()));
         builder.EnrichSqlServerDbContext<AtlasDbContext>();
         return builder;
     }

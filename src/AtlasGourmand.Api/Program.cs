@@ -4,6 +4,7 @@ using Azure.Identity;
 using AtlasGourmand.Api.Auth;
 using AtlasGourmand.Api.Features.Accounts;
 using AtlasGourmand.Api.Features.Journal;
+using AtlasGourmand.Api.Features.Wake;
 using AtlasGourmand.Api.Mail;
 using AtlasGourmand.Api.Security;
 using AtlasGourmand.Domain.Auditing;
@@ -121,7 +122,7 @@ builder.Services.AddAuthorizationBuilder()
 var dataProtection = builder.Services.AddDataProtection()
     .SetApplicationName("atlas-gourmand")
     .PersistKeysToDbContext<AtlasDbContext>();
-builder.Services.LoadKeysBesideTheStart();
+builder.Services.LoadKeysAtTheirFirstUse();
 if (builder.Configuration["DataProtection:KeyVaultKey"] is { Length: > 0 } keyVaultKey)
 {
     var clientId = builder.Configuration["AZURE_CLIENT_ID"];
@@ -230,7 +231,7 @@ if (!app.Environment.IsProduction() && app.Services.GetService<OutboxMailer>() i
 }
 
 app.MapDefaultEndpoints();
-app.MapGroup(string.Empty).WithValueObjectProblemDetails().MapAccounts().MapJournal();
+app.MapGroup(string.Empty).WithValueObjectProblemDetails().MapAccounts().MapJournal().MapWake();
 
 app.Run();
 

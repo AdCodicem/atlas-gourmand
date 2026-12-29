@@ -147,7 +147,8 @@ resource sqlAuditLogs 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview'
 }
 
 // The free offer (100,000 vCore seconds and 32 GB a month): serverless, paused when idle, and
-// paused until the next month when the allowance runs out — never billed.
+// paused until the next month when the allowance runs out — never billed. Awake, it spends at
+// least half a vCore a second, fifteen idle minutes included: the shortest delay Azure takes.
 resource database 'Microsoft.Sql/servers/databases@2025-01-01' = {
   parent: sql
   name: databaseName
@@ -162,7 +163,7 @@ resource database 'Microsoft.Sql/servers/databases@2025-01-01' = {
   properties: {
     useFreeLimit: true
     freeLimitExhaustionBehavior: 'AutoPause'
-    autoPauseDelay: 60
+    autoPauseDelay: 15
     minCapacity: json('0.5')
     maxSizeBytes: 34359738368
     zoneRedundant: false
@@ -378,8 +379,8 @@ resource app 'Microsoft.App/containerApps@2025-01-01' = if (apiSecretsSet) {
             { name: 'Authentication__Google__ClientId', value: googleClientId }
             { name: 'Authentication__Google__ClientSecret', secretRef: googleSecret }
           ]
-          // /health never touches the database, and the API listens without waiting for it: a
-          // paused database doesn't fail the probes. The start takes about five seconds on a
+          // /health never touches the database, nor does the API's start: a paused database
+          // neither fails the probes nor is woken by them. The start takes about five seconds on a
           // quarter of a core; the startup probe asks often, since a reader waits, and gives it
           // fifty (ten failures at most, the platform's limit).
           probes: [
