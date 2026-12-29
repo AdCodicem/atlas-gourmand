@@ -76,21 +76,17 @@ export function useLinkCode(): string | undefined {
   return code;
 }
 
-/** Why a sign-in with Google came back without a session — each visit's, read once. */
-const googleErrors = new Map<string, GoogleError | undefined>();
+/** What the API's return said went wrong (`?error=`) — each visit's, read once. */
+const errors = new Map<string, string | null>();
 
 /**
- * Why a sign-in with Google came back without a session (`?error=google`, the API's return), read
- * once hydrated — the prerender knows no query — then taken out of the address, so a reload or a
- * bookmark doesn't say it again. What the API never answers reads as nothing.
+ * What a return from the API says went wrong (`?error=…`), read once hydrated — the prerender knows
+ * no query — then taken out of the address, so a reload or a bookmark doesn't say it again.
  */
-export function useGoogleError(): GoogleError | undefined {
+function useReturnError(): string | null | undefined {
   const hydrated = useHydrated();
   const { pathname, search, hash, key } = useLocation();
-  if (hydrated && !googleErrors.has(key)) {
-    const error = new URLSearchParams(search).get("error");
-    googleErrors.set(key, error === "google" || error === "google-unavailable" ? error : undefined);
-  }
+  if (hydrated && !errors.has(key)) errors.set(key, new URLSearchParams(search).get("error"));
   useEffect(() => {
     if (!hydrated) return;
     const query = new URLSearchParams(window.location.search);
@@ -103,5 +99,17 @@ export function useGoogleError(): GoogleError | undefined {
       `${pathname}${rest ? `?${rest}` : ""}${hash}`,
     );
   }, [hydrated, pathname, hash]);
-  return hydrated ? googleErrors.get(key) : undefined;
+  return hydrated ? errors.get(key) : undefined;
 }
+
+/**
+ * Why a sign-in with Google came back without a session (`?error=google`). What the API never
+ * answers reads as nothing.
+ */
+export function useGoogleError(): GoogleError | undefined {
+  const error = useReturnError();
+  return error === "google" || error === "google-unavailable" ? error : undefined;
+}
+
+/** Whether linking Google was refused, the session opened too long ago (`?error=reauthenticate`). */
+export const useLinkRefused = (): boolean => useReturnError() === "reauthenticate";

@@ -1791,6 +1791,17 @@ describe("accounts, against the local API (M06)", () => {
     await signIn(page, email);
     await page.waitForURL(`${origin}/fr/carnet`);
     await expect.poll(async () => (await copy(page))?.journal.favorites).toEqual(["laab-moo"]);
+    // Linking Google refused, the session too old (the API's return): signing in again, and back.
+    await page.goto(`${origin}/fr/carnet/compte?error=reauthenticate`, {
+      waitUntil: "networkidle",
+    });
+    await settled(page);
+    await page.getByText("Pour lier Google, connecte-toi à nouveau").waitFor();
+    expect(page.url()).toBe(`${origin}/fr/carnet/compte`);
+    await page.getByRole("link", { name: "Se connecter à nouveau" }).click();
+    await signIn(page, email);
+    await page.waitForURL(`${origin}/fr/carnet/compte`);
+    expect(await page.getByText("Pour lier Google").count()).toBe(0);
     // The session runs out (its cookie gone): the next page sends the reader to sign in…
     await page.context().clearCookies();
     await page.goto(`${origin}/fr/recettes/laab-moo`, { waitUntil: "networkidle" });

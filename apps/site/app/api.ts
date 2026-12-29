@@ -451,7 +451,8 @@ export class ApiAccounts implements AccountService {
   }
 
   google(returnTo: string, link = false) {
-    const back = encodeURIComponent(googleReturn(returnTo));
+    // Linking opens no session: the page comes back as it was, its account read again.
+    const back = encodeURIComponent(link ? returnTo : googleReturn(returnTo));
     return { href: `${API_ORIGIN}/auth/google?return=${back}${link ? "&link=true" : ""}` };
   }
 

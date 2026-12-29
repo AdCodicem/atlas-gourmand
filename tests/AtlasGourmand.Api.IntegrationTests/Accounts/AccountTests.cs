@@ -325,6 +325,42 @@ public sealed class AccountTests(ApiFactory api) : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task ChangePassword_should_count_wrong_current_passwords_toward_the_lockout()
+    {
+        var client = await api.SignedInAsync("password-lock@example.test", cancellationToken: Ct);
+        Task<HttpResponseMessage> ChangeAsync(string current) =>
+            client.PostAsJsonAsync("/account/password", new { current, password = "un-nouveau-mot-de-passe" }, Ct);
+        for (var attempt = 0; attempt < 4; attempt++)
+        {
+            await ChangeAsync("not-the-password");
+        }
+
+        var fifth = await ChangeAsync("not-the-password");
+        var right = await ChangeAsync(ApiFactory.Password);
+
+        fifth.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (await CodeOf(fifth)).Should().Be("locked");
+        (await CodeOf(right)).Should().Be("locked");
+    }
+
+    [Fact]
+    public async Task Google_link_should_need_a_recent_session()
+    {
+        const string Link = "/auth/google?link=true&return=/en/journal/account";
+        var client = await api.SignedInAsync("link-stale@example.test", cancellationToken: Ct);
+
+        var fresh = await client.GetAsync(Link, Ct);
+        var signedOut = await api.NewClient().GetAsync(Link, Ct);
+        api.Clock.Advance(Reauthentication.Window + TimeSpan.FromSeconds(1));
+        var stale = await client.GetAsync(Link, Ct);
+
+        // Google isn't configured here: a session recent enough gets that far.
+        fresh.Headers.Location!.AbsoluteUri.Should().EndWith("?error=google-unavailable");
+        signedOut.Headers.Location!.AbsoluteUri.Should().Be($"{ApiFactory.SiteOrigin}/en/journal/account?error=reauthenticate");
+        stale.Headers.Location!.AbsoluteUri.Should().Be($"{ApiFactory.SiteOrigin}/en/journal/account?error=reauthenticate");
+    }
+
+    [Fact]
     public async Task UnlinkGoogle_should_refuse_to_leave_no_way_in()
     {
         await using var scope = api.Services.CreateAsyncScope();

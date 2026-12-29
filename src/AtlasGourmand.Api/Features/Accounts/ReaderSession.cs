@@ -46,10 +46,11 @@ internal static class ReaderSession
 }
 
 /// <summary>
-/// Further authentication before a change that hands the account over or ends it (ASVS 5.0
-/// V6.8.4/V7.5.1, M06 « Re-authentication »): the current password when the account has one —
+/// Further authentication before a change that hands the account over, opens it another way or ends
+/// it (ASVS 5.0 V6.8.4/V7.5.1, M06 « Re-authentication »): the current password when the account has one —
 /// a wrong one counts toward the lockout like a sign-in —, else a session opened less than ten
-/// minutes ago (<c>reauthenticate</c>: the site sends the reader through Google and back).
+/// minutes ago (<c>reauthenticate</c>: the site sends the reader through Google and back). Linking
+/// Google is a navigation, which carries no password: it asks for that recent session either way.
 /// </summary>
 internal sealed class Reauthentication(UserManager<AtlasUser> users, TimeProvider clock, SecurityLog log)
 {
@@ -59,12 +60,16 @@ internal sealed class Reauthentication(UserManager<AtlasUser> users, TimeProvide
     /// <summary>The code of a session too old for a change, on an account without a password.</summary>
     public const string Reauthenticate = "reauthenticate";
 
+    /// <summary>Whether the session was opened recently enough to stand for its reader.</summary>
+    public bool IsRecent(ClaimsPrincipal principal) =>
+        ReaderSession.OpenedAt(principal) is { } opened && clock.GetUtcNow() - opened <= Window;
+
     /// <summary>A refusal, or null when the reader proved who they are.</summary>
     public async Task<ProblemHttpResult?> CheckAsync(AtlasUser user, ClaimsPrincipal principal, string? current)
     {
         if (user.PasswordHash is null)
         {
-            return ReaderSession.OpenedAt(principal) is { } opened && clock.GetUtcNow() - opened <= Window
+            return IsRecent(principal)
                 ? null
                 : AccountProblems.Of(Reauthenticate, StatusCodes.Status403Forbidden);
         }

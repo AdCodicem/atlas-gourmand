@@ -394,12 +394,13 @@ export class FakeAuth implements AccountService {
    * the one at that address, which it links — taking over one never confirmed and dropping its
    * password), or a new one, confirmed and without a password.
    */
-  google(): GoogleWay {
+  google(_returnTo?: string, link = false): GoogleWay {
     const { email, name } = this.options.google ?? { email: "explorer@example.com", name: "Lou" };
     return {
       run: () => {
         const signedIn = this.signedIn();
-        if (signedIn) {
+        if (signedIn && link) {
+          if (!this.recent()) return Promise.resolve(failed("reauthenticate"));
           const linked = { ...signedIn, google: email };
           this.save(linked);
           return Promise.resolve({ ok: true, account: accountView(linked) });
@@ -443,7 +444,7 @@ export class FakeAuth implements AccountService {
   }
 
   /**
-   * What a change of address or a deletion asks first, as the API does: the current password when
+   * What a change of address, a password or a deletion asks first, as the API does: the current password when
    * there is one (a wrong one counts toward the lockout), a session opened less than ten minutes
    * ago otherwise.
    */
@@ -464,9 +465,13 @@ export class FakeAuth implements AccountService {
       });
       return failed("password-wrong");
     }
+    return this.recent() ? undefined : failed("reauthenticate");
+  }
+
+  /** The session opened less than ten minutes ago. */
+  private recent(): boolean {
     const opened = this.state.session?.opened;
-    const fresh = !!opened && this.now().getTime() - Date.parse(opened) < REAUTH_MINUTES * 6e4;
-    return fresh ? undefined : failed("reauthenticate");
+    return !!opened && this.now().getTime() - Date.parse(opened) < REAUTH_MINUTES * 6e4;
   }
 
   changeEmail(email: string, current: string | undefined): Promise<Changed> {
@@ -486,11 +491,10 @@ export class FakeAuth implements AccountService {
   changePassword(current: string | undefined, next: string): Promise<Changed> {
     const short = checkPassword(next);
     if (short) return Promise.resolve(failed(short));
-    return this.change((a) =>
-      a.password && a.password !== current
-        ? failed("password-wrong")
-        : { ...a, password: next, passwordChanged: isoDay(this.now()) },
-    );
+    const account = this.signedIn();
+    const refused = account && this.reauthenticated(account, current);
+    if (refused) return Promise.resolve(refused);
+    return this.change((a) => ({ ...a, password: next, passwordChanged: isoDay(this.now()) }));
   }
 
   unlinkGoogle(): Promise<Changed> {

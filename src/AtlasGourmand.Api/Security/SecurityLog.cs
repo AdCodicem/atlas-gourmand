@@ -26,6 +26,8 @@ internal sealed partial class SecurityLog(ILogger<SecurityLog> logger, IHttpCont
 
     public void GoogleUnlinked(string user) => LogGoogleUnlinked(logger, user, Client);
 
+    public void GoogleLinked(string user) => LogGoogleLinked(logger, user, Client);
+
     public void Exported(string user) => LogExported(logger, user, Client);
 
     public void Deleted(string user) => LogDeleted(logger, user, Client);
@@ -64,4 +66,7 @@ internal sealed partial class SecurityLog(ILogger<SecurityLog> logger, IHttpCont
 
     [LoggerMessage(EventId = 1011, Level = LogLevel.Warning, Message = "A form sent to {Path} didn't pass the check for robots, from {Client}")]
     private static partial void LogRobotRefused(ILogger logger, string path, string client);
+
+    [LoggerMessage(EventId = 1012, Level = LogLevel.Information, Message = "Reader {User} linked Google, from {Client}")]
+    private static partial void LogGoogleLinked(ILogger logger, string user, string client);
 }

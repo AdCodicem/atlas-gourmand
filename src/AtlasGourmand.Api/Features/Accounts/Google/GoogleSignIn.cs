@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using AtlasGourmand.Infrastructure.Identity;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Options;
 
 namespace AtlasGourmand.Api.Features.Accounts;
@@ -11,7 +12,8 @@ namespace AtlasGourmand.Api.Features.Accounts;
 /// <summary>
 /// Google's sign-in (ADR 0019): a top-level navigation to <c>GET /auth/google</c>, Google's consent,
 /// its callback, then back to the page of the site it came from. A link from « Ton compte » links
-/// Google to the account signed in.
+/// Google to the account signed in, once its session is recent enough (<see cref="Reauthentication"/>),
+/// and leaves that session as it is: the link proves nothing of the account's reader.
 /// </summary>
 internal sealed partial class GoogleSignIn(
     UserManager<AtlasUser> users,
@@ -20,6 +22,7 @@ internal sealed partial class GoogleSignIn(
     IOptions<AccountOptions> options,
     TimeProvider clock,
     ILogger<GoogleSignIn> logger,
+    Reauthentication reauthentication,
     SecurityLog log)
 {
     /// <summary>The scheme's name, which is also the login provider's.</summary>
@@ -52,6 +55,11 @@ internal sealed partial class GoogleSignIn(
     public async Task<IResult> ChallengeAsync(string? returnPath, bool link, ClaimsPrincipal principal)
     {
         var back = SafeReturn(returnPath);
+        if (link && !reauthentication.IsRecent(principal))
+        {
+            return TypedResults.Redirect(Site(QueryHelpers.AddQueryString(back, "error", Reauthentication.Reauthenticate)));
+        }
+
         if (await schemes.GetSchemeAsync(Scheme) is null)
         {
             return TypedResults.Redirect(SignInPage(back, "google-unavailable"));
@@ -88,6 +96,12 @@ internal sealed partial class GoogleSignIn(
         if (user is null)
         {
             return TypedResults.Redirect(SignInPage(back, "google"));
+        }
+
+        if (linkTo is not null)
+        {
+            log.GoogleLinked(user.Id);
+            return TypedResults.Redirect(Site(back));
         }
 
         await signIn.SignInReaderAsync(user, Scheme, clock);

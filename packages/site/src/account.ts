@@ -119,7 +119,8 @@ export interface AccountService {
   reset(code: string, password: string): Promise<Opened>;
   /**
    * How « Continuer avec Google » signs in, coming back to `returnTo` (a path of the site); `link`,
-   * from « Ton compte », links Google to the account signed in instead.
+   * from « Ton compte », links Google to the account signed in instead — its session opened less than
+   * ten minutes ago, or « reauthenticate ».
    */
   google(returnTo: string, link?: boolean): GoogleWay;
   signOut(): Promise<void>;

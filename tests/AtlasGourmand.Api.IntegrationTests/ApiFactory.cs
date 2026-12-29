@@ -1,7 +1,10 @@
 using System.Net.Http.Json;
+using System.Text.RegularExpressions;
+using AtlasGourmand.Api.Features.Accounts;
 using AtlasGourmand.Api.Mail;
 using AtlasGourmand.Api.Security;
 using AtlasGourmand.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -55,7 +58,7 @@ public class ApiFactory(SqlServer sql) : WebApplicationFactory<Program>, IAsyncL
     /// <summary>A client as the site's: HTTPS, its own cookies, <c>X-CSRF</c> on every call.</summary>
     public HttpClient NewClient()
     {
-        var client = CreateDefaultClient(new Uri("https://localhost"), new CookieContainerHandler(), new OperationIdHandler());
+        var client = CreateDefaultClient(new Uri("https://localhost"), new CookieContainerHandler(), new KeptCookiesHandler(), new OperationIdHandler());
         client.DefaultRequestHeaders.Add("X-CSRF", "1");
         return client;
     }
@@ -133,6 +136,61 @@ public sealed class OperationIdHandler : DelegatingHandler
         }
 
         return base.SendAsync(request, cancellationToken);
+    }
+}
+
+/// <summary>
+/// Keeps a session's cookie whatever the day the tests run: it ends by the API's fixed clock, and
+/// the client's container would read that date against the real one, dropping it from the thirtieth
+/// day on. A cookie the API takes back (1970) is still dropped.
+/// </summary>
+public sealed partial class KeptCookiesHandler : DelegatingHandler
+{
+    private const string SetCookie = "Set-Cookie";
+
+    [GeneratedRegex("expires=(?!Thu, 01 Jan 1970)[^;]+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
+    private static partial Regex Expiry { get; }
+
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        var response = await base.SendAsync(request, cancellationToken);
+        if (response.Headers.TryGetValues(SetCookie, out var cookies))
+        {
+            var kept = cookies.Select(cookie => Expiry.Replace(cookie, "expires=Fri, 31 Dec 2999 23:59:59 GMT")).ToList();
+            response.Headers.Remove(SetCookie);
+            response.Headers.TryAddWithoutValidation(SetCookie, kept);
+        }
+
+        return response;
+    }
+}
+
+/// <summary>
+/// The API with a Google of its own: every code opens the identity <see cref="Key"/>, at an address
+/// that isn't the reader's.
+/// </summary>
+public sealed class GoogleApiFactory(SqlServer sql) : ApiFactory(sql)
+{
+    public const string Key = "google-of-another-address";
+
+    protected override void Configure(IWebHostBuilder builder)
+    {
+        base.Configure(builder);
+        builder.UseSetting("Authentication:Google:ClientId", "a-client");
+        builder.UseSetting("Authentication:Google:ClientSecret", "a-secret");
+        builder.ConfigureTestServices(services => services.Configure<GoogleOptions>(
+            GoogleSignIn.Scheme, options => options.BackchannelHttpHandler = new Google()));
+    }
+
+    private sealed class Google : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromResult(new HttpResponseMessage
+            {
+                Content = request.Method == HttpMethod.Post
+                    ? JsonContent.Create(new { access_token = "a-token", token_type = "Bearer", expires_in = 3600 })
+                    : JsonContent.Create(new { id = Key, sub = Key, email = "elsewhere@example.test", verified_email = true, email_verified = true, given_name = "Lou" }),
+            });
     }
 }
 

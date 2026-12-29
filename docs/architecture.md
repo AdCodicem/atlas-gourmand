@@ -118,9 +118,10 @@ Enforced by `tests/AtlasGourmand.ArchitectureTests`:
   answers 401, never a redirect. A session is opened through `ReaderSession.SignInReaderAsync`,
   which dates it (`auth_time`, kept when the security stamp's check renews the cookie);
   `Reauthentication` asks the current password, or a sign-in less than ten minutes old for an
-  account without one, before the address changes or the account goes (M06, « The session and the
-  API's contract »). PBKDF2 at 210,000 iterations; HSTS for a year, subdomains included.
-- **Security events are logged by reader id** (`Security/SecurityLog.cs`, event ids 1001–1010): a
+  account without one, before the address or the password changes, a password is chosen or the
+  account goes; linking Google asks for that recent sign-in in every case, and never dates the
+  session anew (M06, « The session and the API's contract »). PBKDF2 at 210,000 iterations; HSTS for a year, subdomains included.
+- **Security events are logged by reader id** (`Security/SecurityLog.cs`, event ids 1001–1012): a
   sign-in, a failure, a lockout, a password reset or change, an address asked for and confirmed,
   Google unlinked, an export, a deletion — never an address, a password, a code or a token.
 - **The accounts never say whether an address has one**: sign-up, the forgotten password and the

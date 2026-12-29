@@ -124,7 +124,9 @@
       "note": "There’s always at least one way into your journal left: an account opened through Google alone chooses a password before unlinking Google.",
       "pendingEmail": "Pending: <0>{{email}}</0>. The current address stays valid until it’s confirmed.",
       "currentPassword": "Current password",
-      "reauthenticate": "Sign in again with Google"
+      "reauthenticate": "Sign in again with Google",
+      "linkRefused": "To link Google, sign in again first: you’ve been signed in for more than ten minutes.",
+      "signInAgain": "Sign in again"
     },
     "data": {
       "title": "Your data",

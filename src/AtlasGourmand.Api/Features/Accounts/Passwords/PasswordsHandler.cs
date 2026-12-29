@@ -25,7 +25,8 @@ internal sealed class PasswordsHandler(
     SignInManager<AtlasUser> signIn,
     AccountMail mail,
     TimeProvider clock,
-    SecurityLog log)
+    SecurityLog log,
+    Reauthentication reauthentication)
 {
     public async Task<Accepted> ForgotAsync(ForgotPasswordRequest request, CancellationToken cancellationToken)
     {
@@ -73,6 +74,12 @@ internal sealed class PasswordsHandler(
             return TypedResults.Unauthorized();
         }
 
+        // A password opens the account from then on: choosing one asks who is asking, as changing it.
+        if (await reauthentication.CheckAsync(user, principal, request.Current) is { } refused)
+        {
+            return refused;
+        }
+
         var result = user.PasswordHash is null
             ? await users.AddPasswordAsync(user, request.Password ?? "")
             : await users.ChangePasswordAsync(user, request.Current ?? "", request.Password ?? "");
@@ -85,7 +92,7 @@ internal sealed class PasswordsHandler(
         await users.UpdateAsync(user);
         // The stamp changed with the password: the other sessions end, this one is issued anew.
         await users.UpdateSecurityStampAsync(user);
-        // The password was just given (or chosen): a new session, dated now.
+        // The reader just proved who they are: a new session, dated now.
         await signIn.SignInReaderAsync(user, "pwd", clock);
         log.PasswordChanged(user.Id);
         return TypedResults.Ok(await AccountResponse.OfAsync(user, users));
