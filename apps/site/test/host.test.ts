@@ -22,7 +22,8 @@ import { SITE_URL } from "../app/head";
  *
  * The API (ADR 0020) at `HOST_API_ORIGIN`, or, for production, the origin its build reads
  * (`VITE_API_ORIGIN`, `apps/site/.env.production`, an environment variable outranking it, as for
- * the build): `/health` answers, CORS lets the site's origin alone in with credentials, a call
+ * the build): it wakes in the time a reader's call waits for it, its database included, `/health`
+ * answers, CORS lets the site's origin alone in with credentials, a call
  * without a session answers 401, a state-changing call without `X-CSRF` is refused, as is a
  * form that sends an email without its proof (ADR 0022), every answer
  * carries the API's security headers, and the site's pages may reach it (`connect-src`). Skipped
@@ -239,6 +240,25 @@ describe.runIf(API)(`the API at ${API}`, () => {
         "Access-Control-Request-Headers": "content-type,x-csrf,idempotency-key",
       },
     });
+
+  /** As long as the site waits for it (`WAKE_MS`, app/api.ts): past it, a reader is refused. */
+  const WAKE_MS = 120_000;
+
+  // First, so that the others find it awake: a sign-in no account answers, which reads the database.
+  it(
+    "answers a sign-in before the site gives up, asleep or not",
+    async () => {
+      const response = await fetch(`${API}/auth/sign-in`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRF": "1" },
+        body: JSON.stringify({ email: "nobody@example.com", password: "no-account-has-this" }),
+        signal: AbortSignal.timeout(WAKE_MS),
+      });
+      expect(response.status).toBe(401);
+      expect(((await response.json()) as { code?: string }).code).toBe("credentials");
+    },
+    WAKE_MS + 5_000,
+  );
 
   it("answers /health, whose answer touches no database", async () => {
     const response = await fetch(`${API}/health`);

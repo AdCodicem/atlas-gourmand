@@ -40,7 +40,12 @@ public sealed class AtlasDbContext(DbContextOptions<AtlasDbContext> options)
     /// so the journal's JSON columns are the native <c>json</c> type.
     /// </summary>
     internal static void ConfigureAzureSql(AzureSqlDbContextOptionsBuilder options) =>
-        options.UseCompatibilityLevel(170);
+        options
+            .UseCompatibilityLevel(170)
+            // A paused database refuses connections for up to a minute while it resumes (ADR 0020).
+            // Asked again every five seconds at most, for a minute and a half: the default doubles
+            // its waits up to thirty seconds, and would see the database back that much too late.
+            .EnableRetryOnFailure(maxRetryCount: 20, maxRetryDelay: TimeSpan.FromSeconds(5), errorNumbersToAdd: null);
 
     /// <inheritdoc />
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>

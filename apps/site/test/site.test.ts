@@ -73,6 +73,8 @@ let browser: Browser;
 const away: string[] = [];
 /** The pages that called the local API (`test/api.ts`), whatever the test. */
 const api: string[] = [];
+/** The pages that woke the API (`/health`, a sign-in page's first gesture). */
+const woken: string[] = [];
 /** The pages that asked Cloudflare for its check (ADR 0022), whatever the test. */
 const checks: string[] = [];
 /**
@@ -196,7 +198,8 @@ async function open(
   page.on("pageerror", (e) => problems.push(e.message));
   const files: string[] = [];
   page.on("request", (r) => {
-    if (r.url().startsWith(API_ORIGIN)) api.push(new URL(page.url()).pathname);
+    if (r.url() === `${API_ORIGIN}/health`) woken.push(new URL(page.url()).pathname);
+    else if (r.url().startsWith(API_ORIGIN)) api.push(new URL(page.url()).pathname);
     else if (r.url().startsWith("https://challenges.cloudflare.com/"))
       checks.push(new URL(page.url()).pathname);
     else if (!r.url().startsWith(origin) && !r.url().startsWith("data:")) away.push(r.url());
@@ -1716,7 +1719,7 @@ describe("accounts, against the local API (M06)", () => {
     await page.context().close();
   });
 
-  it("says why a form can't be sent when a blocker keeps the check from loading, and calls nothing", async () => {
+  it("says why a form can't be sent when a blocker keeps the check from loading, and calls nothing but the API's wake-up", async () => {
     const { page } = await open("/en/sign-in/password");
     await page.route("https://challenges.cloudflare.com/**", (route) => route.abort());
     const called: string[] = [];
@@ -1726,7 +1729,20 @@ describe("accounts, against the local API (M06)", () => {
     await page.getByLabel("Email address").fill("ana@example.test");
     await page.getByRole("button", { name: "Get the link" }).click();
     await page.getByText("The check against robots couldn’t load.").waitFor();
-    expect(called).toEqual([]);
+    expect(called).toEqual([`${API_ORIGIN}/health`]);
+    await page.context().close();
+  });
+
+  it("wakes the API once, at the reader's first gesture on a sign-in page, never at its display (ADR 0020)", async () => {
+    const before = woken.length;
+    const { page, problems } = await open("/fr/connexion");
+    expect(woken).toHaveLength(before);
+    await page.getByLabel("Adresse e-mail").focus();
+    await expect.poll(() => woken.length).toBe(before + 1);
+    await page.getByLabel("Mot de passe", { exact: true }).focus();
+    await settled(page);
+    expect(woken).toHaveLength(before + 1);
+    expect(problems).toEqual([]);
     await page.context().close();
   });
 
@@ -1876,6 +1892,16 @@ describe("the requests", () => {
         path.startsWith("/fr/") &&
           (accountPages.includes(path) || path.startsWith("/fr/recettes/")),
       ).toBe(true);
+  });
+
+  it("wake the API on the sign-in pages alone", () => {
+    const signInPages = LANGS.flatMap((lang) =>
+      (["signin", "signup", "forgot", "reset", "confirm"] as const).map((screen) =>
+        hrefOf({ screen }, lang),
+      ),
+    );
+    expect(woken.length).toBeGreaterThan(0);
+    for (const path of woken) expect(signInPages).toContain(path);
   });
 
   it("ask for the maps' shared files only where a map draws from them: the map, a sheet framed on the world, the search", () => {

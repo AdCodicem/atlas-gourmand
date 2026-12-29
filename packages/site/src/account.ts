@@ -60,7 +60,7 @@ export type AuthError =
   | "robot"
   /** The check for robots couldn't run on the page: blocked, or its browser unknown to it */
   | "robot-unavailable"
-  /** The service didn't answer: offline, or the API still waking after a minute */
+  /** The service didn't answer: offline, or the API still waking after two minutes */
   | "unavailable";
 
 /** A failure, and how long to wait when the account is locked. */
@@ -95,6 +95,11 @@ export type GoogleWay = { href: string } | { run: () => Promise<Opened> };
 
 /** Everything an account does, as the screens ask for it. */
 export interface AccountService {
+  /**
+   * The reader starts on a sign-in page: a service that sleeps when nobody calls it (ADR 0020)
+   * wakes while they type. Answers nothing, never fails, and may be called at every focus.
+   */
+  wake?(): void;
   /** The account signed in, or why there is none: never signed in, or a session that ran out. */
   current(): Promise<{ account?: Account; expired: boolean }>;
   signIn(email: string, password: string): Promise<Opened>;

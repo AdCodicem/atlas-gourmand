@@ -378,15 +378,16 @@ resource app 'Microsoft.App/containerApps@2025-01-01' = if (apiSecretsSet) {
             { name: 'Authentication__Google__ClientId', value: googleClientId }
             { name: 'Authentication__Google__ClientSecret', secretRef: googleSecret }
           ]
-          // /health never touches the database: a paused database doesn't fail the probes. The
-          // start does wait for it (Data Protection reads its keys there), up to a resume's
-          // minute: the startup probe gives it two and a half.
+          // /health never touches the database, and the API listens without waiting for it: a
+          // paused database doesn't fail the probes. The start takes about five seconds on a
+          // quarter of a core; the startup probe asks often, since a reader waits, and gives it
+          // fifty (ten failures at most, the platform's limit).
           probes: [
             {
               type: 'Startup'
               httpGet: { path: '/health', port: 8080 }
-              initialDelaySeconds: 5
-              periodSeconds: 15
+              initialDelaySeconds: 2
+              periodSeconds: 5
               failureThreshold: 10
             }
             {

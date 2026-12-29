@@ -300,10 +300,19 @@ function usePasswordHint(password: string) {
     : { ok: true, text: t("fields.passwordOk") };
 }
 
-/** A sign-in page's frame: its card, and the note of what the journal keeps beside it. */
-function AuthPage({ children }: { children: ReactNode }) {
+/**
+ * A sign-in page's frame: its card, and the note of what the journal keeps beside it. The reader's
+ * first gesture on it (the focus entering it) wakes the service, not its display: a crawler that
+ * only reads the page wakes nothing.
+ */
+function AuthPage({ service, children }: { service?: AccountService; children: ReactNode }) {
   return (
-    <main id="contenu" className={`${shared.container} ${a.authPage}`}>
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the focus going through wakes the service: nothing here to operate
+    <main
+      id="contenu"
+      className={`${shared.container} ${a.authPage}`}
+      onFocus={() => service?.wake?.()}
+    >
       {children}
       <Keeps />
     </main>
@@ -370,7 +379,7 @@ export function SignIn({ service, onOpened, expired, returnTo, googleError, demo
     else setFailure(r);
   };
   return (
-    <AuthPage>
+    <AuthPage service={service}>
       <Card className={a.authCard}>
         {expired && (
           <Banner kind="info" icon={IconClockPause}>
@@ -475,7 +484,7 @@ export function Forgot({ service, check, demo }: ForgotProps) {
   };
   if (sent)
     return (
-      <AuthPage>
+      <AuthPage service={service}>
         <Card className={a.authCard} role="status">
           <Icon icon={IconMailOpened} size={32} />
           <h1 className={shared.h1Page}>{t("forgot.sentTitle")}</h1>
@@ -499,7 +508,7 @@ export function Forgot({ service, check, demo }: ForgotProps) {
       </AuthPage>
     );
   return (
-    <AuthPage>
+    <AuthPage service={service}>
       <Card className={a.authCard}>
         <h1 className={shared.h1Page}>{t("forgot.title")}</h1>
         <p className={shared.lead}>{t("forgot.text")}</p>
@@ -546,7 +555,7 @@ export function Reset({ service, onOpened, code }: ResetProps) {
   if (!service) return <Unavailable />;
   if (!code || failure?.error === "link-expired")
     return (
-      <AuthPage>
+      <AuthPage service={service}>
         <Card className={a.authCard}>
           <h1 className={shared.h1Page}>{t("reset.expiredTitle")}</h1>
           <p>{t("reset.expired")}</p>
@@ -557,7 +566,7 @@ export function Reset({ service, onOpened, code }: ResetProps) {
       </AuthPage>
     );
   return (
-    <AuthPage>
+    <AuthPage service={service}>
       <Card className={a.authCard}>
         <h1 className={shared.h1Page}>{t("reset.title")}</h1>
         <form
@@ -640,7 +649,7 @@ export function SignUp({ service, onOpened, check, privacyHref, demo }: SignUpPr
     error && forThese.includes(error) ? say({ error }) : undefined;
   if (sent)
     return (
-      <AuthPage>
+      <AuthPage service={service}>
         <Card className={a.authCard} role="status">
           <Icon icon={IconMailOpened} size={32} />
           <h1 className={shared.h1Page}>{t("signUp.sentTitle")}</h1>
@@ -672,7 +681,7 @@ export function SignUp({ service, onOpened, check, privacyHref, demo }: SignUpPr
       </AuthPage>
     );
   return (
-    <AuthPage>
+    <AuthPage service={service}>
       <Card className={a.authCard}>
         <div>
           <h1 className={shared.h1Page}>{t("signUp.title")}</h1>
@@ -806,14 +815,14 @@ export function Confirm({ service, onOpened, code, check }: ConfirmProps) {
   if (!service) return <Unavailable />;
   if (!failure)
     return (
-      <AuthPage>
+      <AuthPage service={service}>
         <Card className={a.authCard} role="status">
           <h1 className={shared.h1Page}>{t("confirm.working")}</h1>
         </Card>
       </AuthPage>
     );
   return (
-    <AuthPage>
+    <AuthPage service={service}>
       <Card className={a.authCard}>
         <h1 className={shared.h1Page}>{t("confirm.expiredTitle")}</h1>
         <p>{failure.error === "link-expired" ? t("confirm.expired") : say(failure)}</p>

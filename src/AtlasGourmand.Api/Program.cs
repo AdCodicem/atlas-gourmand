@@ -121,6 +121,7 @@ builder.Services.AddAuthorizationBuilder()
 var dataProtection = builder.Services.AddDataProtection()
     .SetApplicationName("atlas-gourmand")
     .PersistKeysToDbContext<AtlasDbContext>();
+builder.Services.LoadKeysBesideTheStart();
 if (builder.Configuration["DataProtection:KeyVaultKey"] is { Length: > 0 } keyVaultKey)
 {
     var clientId = builder.Configuration["AZURE_CLIENT_ID"];
