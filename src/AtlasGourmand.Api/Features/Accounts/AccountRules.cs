@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace AtlasGourmand.Api.Features.Accounts;
 
-/// <summary>What a field says of itself, before an account is even looked for (the mockup's checks).</summary>
+/// <summary>What a field says of itself, before an account is even looked for.</summary>
 internal static partial class AccountRules
 {
     /// <summary>A password must be at least this long — a sentence works well.</summary>

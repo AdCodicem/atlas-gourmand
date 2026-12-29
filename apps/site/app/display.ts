@@ -10,9 +10,8 @@ import {
 
 /*
  * « Affichage accessible » on the site: the header's switch turns the four settings on or off, the
- * device keeps them, and the page wears them before its first paint. The settings one by one, and
- * keeping them in the journal, arrive with M06 — which must read this key into the journal once,
- * as the mockup reads it (`legacyJournal`), or a reader's setting is lost.
+ * device keeps them, and the page wears them before its first paint. « Tes préférences » sets them one
+ * by one; signed in, a change is the account's too (`session.ts`).
  */
 
 /**

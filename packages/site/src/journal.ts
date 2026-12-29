@@ -538,7 +538,10 @@ export function mergeJournals(
   return { journal, report: { stamps: newStamps, labels, lines: added } };
 }
 
-/** A journal holds something worth keeping — a stamp, a favorite, a line, a step of history. */
+/**
+ * A journal holds something worth keeping: a stamp, a favorite, a store arranged, a step of history.
+ * Its basket is the caller's to weigh: the mockup's starts filled.
+ */
 export function hasContent(j: JournalData): boolean {
   const h = j.history;
   return (
@@ -546,7 +549,13 @@ export function hasContent(j: JournalData): boolean {
     j.favorites.length > 0 ||
     h.sheets.length > 0 ||
     h.filled.length > 0 ||
-    h.listsDone.length > 0
+    h.listsDone.length > 0 ||
+    !!h.mapRegion ||
+    Object.keys(h.conversions).length > 0 ||
+    !!h.preparation ||
+    !!h.arranged ||
+    !!h.worldShop ||
+    Object.keys(j.layouts).length > 0
   );
 }
 

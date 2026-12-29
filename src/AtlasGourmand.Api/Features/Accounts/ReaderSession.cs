@@ -15,6 +15,9 @@ namespace AtlasGourmand.Api.Features.Accounts;
 /// </summary>
 internal static class ReaderSession
 {
+    /// <summary>The cookie that carries the session: <c>__Host-</c>, this host's alone, over HTTPS.</summary>
+    public const string Cookie = "__Host-atlas";
+
     /// <summary>The claim that holds the sign-in's time.</summary>
     public const string AuthTime = "auth_time";
 

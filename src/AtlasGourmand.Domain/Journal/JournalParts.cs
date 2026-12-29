@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace AtlasGourmand.Domain.Journal;
 
 /// <summary>
-/// « Tes préférences » (the mockup's <c>Prefs</c>): a regime, what the reader avoids besides, their
+/// « Tes préférences » (the site's <c>Prefs</c>): a regime, what the reader avoids besides, their
 /// allergies — <c>breaks</c> keys —, the servings a recipe opens with, the oven, the store the list
 /// opens in, the measures read and the hemisphere. Keys only, never a word.
 /// </summary>

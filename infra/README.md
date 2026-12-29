@@ -16,9 +16,10 @@ workspace and the action group come from the private platform repository
 
 ## Deploying
 
-Run **deploy** from the Actions tab, on `main`: CI, then the deployment stack
-`atlas-gourmand` (what-if in the job summary), then the prerendered site. A
-merge deploys nothing.
+Run **deploy** from the Actions tab, on `main`, with a release's tag (without CI,
+ADR 0012): the deployment stack `atlas-gourmand` where its box is ticked (what-if
+in the job summary), then the API, then the prerendered site. A merge deploys
+nothing.
 
 GitHub variables of the repository (identifiers, not secrets), from the
 platform's outputs: `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_CLIENT_ID`,

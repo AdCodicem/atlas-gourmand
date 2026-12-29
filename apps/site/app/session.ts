@@ -1,6 +1,5 @@
 import {
   applyJournalOp,
-  DEFAULT_PREFS,
   emptyJournal,
   hasContent,
   newOperationId,
@@ -12,7 +11,15 @@ import {
   type Notice,
 } from "@atlas-gourmand/site";
 import { DEFAULT_DISPLAY, readDisplayPrefs } from "@atlas-gourmand/ui";
-import { ApiAccounts, API_ORIGIN, GOOGLE_MARK, isUnreachable, Refused, SignedOut } from "./api";
+import {
+  ApiAccounts,
+  API_ORIGIN,
+  GOOGLE_MARK,
+  isUnreachable,
+  prefsSaid,
+  Refused,
+  SignedOut,
+} from "./api";
 import { getDevice, resetDevice } from "./device";
 import { keepDisplayWith, showDisplay } from "./display";
 
@@ -45,7 +52,10 @@ interface Waiting {
 export interface Session {
   /** The account signed in, as last known */
   account?: Account;
-  /** Its journal: the copy, then the API's */
+  /**
+   * Its journal: the copy, then the API's. None while the API hasn't answered it yet: the device's
+   * stays in force, so nothing is written over what the account holds.
+   */
   journal?: JournalData;
   /** What a banner says, once */
   notice?: Notice;
@@ -94,7 +104,7 @@ function read(): Session {
   if (!copy?.account) return SIGNED_OUT;
   return {
     account: copy.account,
-    journal: reviveJournal(copy.journal, emptyJournal()),
+    journal: copy.journal ? reviveJournal(copy.journal, emptyJournal()) : undefined,
     expired: false,
     replaced: 0,
   };
@@ -149,6 +159,10 @@ function boot() {
   if (booted || !accounts || typeof window === "undefined") return;
   booted = true;
   window.addEventListener("online", () => void flush());
+  // Another tab wrote to the account's journal, or signed out: the next write here starts from it.
+  window.addEventListener("storage", (e) => {
+    if (e.key === COPY_KEY) set({ ...read(), notice: getSession().notice }, true);
+  });
   const url = new URL(window.location.href);
   if (url.searchParams.has(GOOGLE_MARK)) {
     url.searchParams.delete(GOOGLE_MARK);
@@ -158,7 +172,7 @@ function boot() {
   }
   const account = getSession().account;
   // A merge that failed (the API asleep) is tried again on the next page.
-  if (account) void (worthMerging(getDevice()) ? opened(account) : refresh());
+  if (account) void (worthMerging(getDevice()) ? opened(account, true) : refresh());
 }
 
 const noop = () => {};
@@ -210,26 +224,28 @@ export function clearExpired() {
   if (getSession().expired) set({ ...getSession(), expired: false });
 }
 
-/** A device's journal holds something of its own: a stamp, a favorite, a choice, a preference. */
+/** A device's journal holds something of its own: a stamp, a line of the list, a choice, a preference. */
 function worthMerging(device: JournalData): boolean {
   return (
     hasContent(device) ||
+    device.basket.length > 0 ||
     Object.keys(device.choices).length > 0 ||
     device.seenLabels.length > 0 ||
-    JSON.stringify(device.prefs) !== JSON.stringify(DEFAULT_PREFS)
+    prefsSaid(device)
   );
 }
 
 /**
  * A session opened — a sign-in, a confirmation, a new password, Google: the device's journal joins
  * the account's (on the server, once: a merge id kept until it succeeds), the banner says what
- * came, the device keeps nothing of its own any more.
+ * came, the device keeps nothing of its own any more. A merge that fails waits (`again`: a page
+ * trying it once more, which greets nobody).
  */
-export async function opened(account: Account): Promise<void> {
+export async function opened(account: Account, again = false): Promise<void> {
   if (!accounts) return;
   const device = getDevice();
-  let journal: JournalData;
-  let notice: Notice = { kind: "welcome", name: account.name };
+  let journal: JournalData | undefined;
+  let notice: Notice | undefined = again ? undefined : { kind: "welcome", name: account.name };
   try {
     if (worthMerging(device)) {
       const before = new Set(labelsOf(await accounts.journal()));
@@ -248,13 +264,21 @@ export async function opened(account: Account): Promise<void> {
     resetDevice();
     // What still waits for this account is shown on what the API answered; `flush` sends it.
     journal = withWaiting(journal, account.id);
-  } catch {
-    // The merge waits: the device keeps its journal, the next page merges it.
-    journal = getSession().journal ?? emptyJournal();
+  } catch (e) {
+    if (e instanceof SignedOut) return expire();
+    // The merge waits: the device keeps its journal, the next page merges it. The account's is shown
+    // meanwhile, never an empty one: the next line of the list would replace the account's.
+    journal = getSession().journal;
+    if (!isUnreachable(e))
+      journal = await accounts.journal().then(
+        (answered) => withWaiting(answered, account.id),
+        () => journal,
+      );
+    if (!again && worthMerging(device)) notice = { kind: "waiting", name: account.name };
   }
   keepCopy(account, journal);
   set({ account, journal, notice, expired: false }, true);
-  showAccountDisplay(journal);
+  if (journal) showAccountDisplay(journal);
   await flush();
 }
 
@@ -265,10 +289,10 @@ export function changed(account: Account) {
   set({ ...now, account });
 }
 
-/** Whether signing out would lose writes the API hasn't taken: the reader is asked first. */
+/** Whether signing out would lose writes, or a device's journal, the account hasn't taken: the reader is asked first. */
 export async function outboxLeft(): Promise<boolean> {
   await flush();
-  return pending().length > 0;
+  return pending().length > 0 || worthMerging(getDevice());
 }
 
 /** Signing out: the copy and the outbox go, the device starts an empty journal, its display kept. */
@@ -276,16 +300,18 @@ export async function signOut(): Promise<void> {
   await accounts?.signOut();
   keepCopy(undefined, undefined);
   save(OUTBOX_KEY, undefined);
+  save(MERGE_KEY, undefined);
   resetDevice();
   set({ notice: { kind: "signedOut" }, expired: false }, true);
 }
 
 /** The account deleted: the device keeps a copy of its journal, or nothing — the reader's choice. */
 export function deleted(keep: boolean) {
-  const journal = getSession().journal;
+  const journal = getSession().journal ?? getDevice();
   keepCopy(undefined, undefined);
   save(OUTBOX_KEY, undefined);
-  resetDevice(keep && journal ? journal : undefined);
+  save(MERGE_KEY, undefined);
+  resetDevice(keep ? journal : undefined);
   set({ notice: { kind: "deleted" }, expired: false }, true);
 }
 
@@ -317,15 +343,19 @@ export function writeAccount(op: JournalOp): void {
   void flush();
 }
 
-/** Sends one write; false when the API couldn't be reached, so it waits. */
+/** Sends one write; false when the API couldn't take it, or the session ended: it waits. */
 async function deliver(waiting: Waiting): Promise<boolean> {
   try {
     await accounts!.write(waiting.op, waiting.id);
     return true;
   } catch (e) {
     if (isUnreachable(e)) return false;
-    if (e instanceof SignedOut) expire();
-    else if (e instanceof Refused) {
+    if (e instanceof SignedOut) {
+      // The next sign-in to this account sends it, and what waits behind it.
+      expire();
+      return false;
+    }
+    if (e instanceof Refused) {
       set({ ...getSession(), notice: { kind: "refused" } });
       void refresh();
     }

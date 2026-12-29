@@ -15,6 +15,8 @@ import s from "./frame.module.css";
 export type Notice =
   | { kind: "welcome"; name: string }
   | ({ kind: "merged"; name: string } & MergeReport)
+  /** Signed in, but the device's journal couldn't join the account's yet: it will */
+  | { kind: "waiting"; name: string }
   | { kind: "signedOut" }
   | { kind: "deleted" }
   /** A change the account's service refused: the journal is back to what the account holds */
@@ -61,13 +63,15 @@ export function AccountBanners({
         })
       : notice?.kind === "welcome"
         ? t("banners.welcome", { name: notice.name })
-        : notice?.kind === "signedOut"
-          ? t("banners.signedOut")
-          : notice?.kind === "deleted"
-            ? t("banners.deleted")
-            : notice?.kind === "refused"
-              ? t("banners.refused")
-              : undefined;
+        : notice?.kind === "waiting"
+          ? t("banners.waiting", { name: notice.name })
+          : notice?.kind === "signedOut"
+            ? t("banners.signedOut")
+            : notice?.kind === "deleted"
+              ? t("banners.deleted")
+              : notice?.kind === "refused"
+                ? t("banners.refused")
+                : undefined;
   const pending = account?.pendingEmail;
   if (!said && !pending) return null;
   const done = notice?.kind === "merged" || notice?.kind === "welcome";

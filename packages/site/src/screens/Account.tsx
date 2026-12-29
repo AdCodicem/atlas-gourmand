@@ -946,6 +946,7 @@ export function AccountPage({
   const signUpWords = ts("journalMenu.signUp");
   const signInWords = ts("journalMenu.signIn");
   const hrefIn = useHrefOf();
+  const [exportFailed, setExportFailed] = useState(false);
   if (!account || !service)
     return (
       <main id="contenu" className={shared.container}>
@@ -983,10 +984,21 @@ export function AccountPage({
             <b>{t("page.data.export")}</b>
             <span className={shared.hint}>{t("page.data.exportHint")}</span>
           </div>
-          <Button variant="secondary" onClick={() => exportJournal(service, account)}>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setExportFailed(false);
+              exportJournal(service, account).catch(() => setExportFailed(true));
+            }}
+          >
             {t("page.data.download")}
           </Button>
         </div>
+        {exportFailed && (
+          <p className={a.authError} role="alert">
+            {t("errors.unavailable")}
+          </p>
+        )}
       </PrefsSection>
       <Delete
         account={account}
@@ -1152,7 +1164,7 @@ function Connect({
   const [value, setValue] = useState("");
   const [current, setCurrent] = useState("");
   const [failure, setFailure] = useState<Failure>();
-  const [googleError, setGoogleError] = useState(false);
+  const [googleError, setGoogleError] = useState<Failure>();
   const { pending, run } = useRequest();
   const open = (what: "email" | "password") => {
     setEditing(what);
@@ -1287,7 +1299,7 @@ function Connect({
               variant="ghost"
               onClick={async () => {
                 const r = await service.unlinkGoogle();
-                setGoogleError(!r.ok);
+                setGoogleError(r.ok ? undefined : r);
                 if (r.ok) onChange(r.account);
               }}
             >
@@ -1313,7 +1325,7 @@ function Connect({
       >
         {googleError && (
           <p className={a.authError} role="alert">
-            {t("errors.last-method")}
+            {say(googleError)}
           </p>
         )}
       </Line>

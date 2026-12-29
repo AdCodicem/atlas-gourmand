@@ -78,7 +78,7 @@ var authentication = builder.Services.AddAuthentication(IdentityConstants.Applic
 authentication.AddIdentityCookies();
 builder.Services.ConfigureApplicationCookie(cookie =>
 {
-    cookie.Cookie.Name = "__Host-atlas";
+    cookie.Cookie.Name = ReaderSession.Cookie;
     cookie.Cookie.HttpOnly = true;
     cookie.Cookie.SecurePolicy = CookieSecurePolicy.Always;
     cookie.Cookie.SameSite = SameSiteMode.Strict;
@@ -214,6 +214,7 @@ if (!app.Environment.IsDevelopment())
 app.UseMiddleware<SecurityHeaders>();
 app.UseCors();
 app.UseMiddleware<CsrfHeader>();
+app.UseMiddleware<SessionKeys>();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();

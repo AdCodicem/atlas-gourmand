@@ -1,6 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { emptyJournal } from "@atlas-gourmand/site";
-import { googleReturn, historyEvents, toAccount, toJournal, toMergeRequest } from "./api";
+import {
+  googleReturn,
+  historyEvents,
+  stampedAt,
+  toAccount,
+  toJournal,
+  toMergeRequest,
+} from "./api";
 
 const ANSWER = {
   stamps: [{ recipeId: "laab-moo", firstStampedAt: "2026-12-01T12:00:00Z", times: 3 }],
@@ -89,6 +96,20 @@ describe("what the site sends", () => {
     expect(toJournal({ ...ANSWER, ...request, stamps: [], favorites: [] }).prefs).toEqual(
       device.prefs,
     );
+  });
+
+  it("leaves out of a merge the preferences and the display nobody said", () => {
+    const request = toMergeRequest(emptyJournal());
+    expect(request.prefs).toBeUndefined();
+    expect(request.display).toBeUndefined();
+  });
+
+  it("never dates a stamp later than now", () => {
+    vi.useFakeTimers({ now: new Date("2026-12-14T11:00:00Z") });
+    expect(stampedAt("2026-12-12")).toBe("2026-12-12T12:00:00.000Z");
+    // Yesterday's date on another device, noon UTC still to come.
+    expect(stampedAt("2026-12-15")).toBe("2026-12-14T11:00:00.000Z");
+    vi.useRealTimers();
   });
 
   it("sends a step of history as the API takes it, one event each", () => {

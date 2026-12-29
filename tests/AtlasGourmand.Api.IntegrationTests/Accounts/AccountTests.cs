@@ -205,11 +205,13 @@ public sealed class AccountTests(ApiFactory api) : IClassFixture<ApiFactory>
         await api.SignedInAsync("held@example.test", cancellationToken: Ct);
 
         var held = await client.PostAsJsonAsync("/account/email", new { email = "held@example.test", current = ApiFactory.Password }, Ct);
+        var afterHeld = await client.GetFromJsonAsync<AccountResponse>("/account", Ct);
         var asked = await client.PostAsJsonAsync("/account/email", new { email = "new@example.test", current = ApiFactory.Password }, Ct);
         var pending = await client.GetFromJsonAsync<AccountResponse>("/account", Ct);
 
         held.StatusCode.Should().Be(HttpStatusCode.Accepted);
         api.LastMail("held@example.test", JournalMailKind.SignUpAttempt).Should().NotBeNull();
+        afterHeld!.PendingEmail.Should().Be("held@example.test", "the account must not say that another one holds it");
         asked.StatusCode.Should().Be(HttpStatusCode.Accepted);
         pending!.Email.Should().Be("old@example.test");
         pending.PendingEmail.Should().Be("new@example.test");

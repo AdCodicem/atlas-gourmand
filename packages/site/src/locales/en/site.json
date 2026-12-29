@@ -124,6 +124,7 @@
     "labels_other": "{{count}} labels",
     "lines_one": "{{count}} line added to your list",
     "lines_other": "{{count}} lines added to your list",
+    "waiting": "Welcome, {{name}}. What you have on this device hasn’t joined your account yet: it will at your next visit, as soon as the journal answers.",
     "signedOut": "Session closed. Your journal is waiting on your account.",
     "refused": "Your journal didn’t take that last change: it’s back to what your account keeps.",
     "outboxLost": "A few changes haven’t reached your account yet: signing out now would lose them. Sign out anyway?",

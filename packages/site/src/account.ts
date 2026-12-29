@@ -136,7 +136,7 @@ export interface AccountService {
   changePassword(current: string | undefined, next: string): Promise<Changed>;
   /** Never down to no way in: « last-method ». */
   unlinkGoogle(): Promise<Changed>;
-  /** Everything the account keeps, as one JSON document. */
+  /** Everything the account keeps, as one JSON document; rejects when the service can't give it. */
   exportJournal(): Promise<unknown>;
   /** Deletes the account, now and for good, and closes its session — asked as `changeEmail` is. */
   remove(current: string | undefined): Promise<Done>;

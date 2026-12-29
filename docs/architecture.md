@@ -85,7 +85,8 @@ Enforced by `tests/AtlasGourmand.ArchitectureTests`:
 ## Rules every change follows
 
 - **Deny by default**: every endpoint needs a signed-in reader (the fallback policy);
-  `AllowAnonymous()` only for health and, in development, the OpenAPI document.
+  `AllowAnonymous()` only for what a reader without a session calls — `/auth/…`, `POST /wake`,
+  `/robots.txt` —, health and, outside production, the outbox and the OpenAPI document.
 - **The reader is the session's user id** (Identity's name identifier claim, `ICurrentActor`,
   `UserId`), never a value from the request.
 - **Time from `TimeProvider`**, instants as `DateTimeOffset` stored in UTC; tests fix the clock.
@@ -168,7 +169,3 @@ shows. Google's sign-in appears once `Authentication:Google:ClientId` and `Clien
 refuses to start without them); the check for robots once `Turnstile:SecretKey` is (production
 refuses to start without it either). `DataProtection:KeyVaultKey` wraps the Data Protection keys with a Key Vault key,
 through the managed identity `AZURE_CLIENT_ID` names.
-
-## Not done yet
-
-- The `/security:harden` pass: M06 slice 8.

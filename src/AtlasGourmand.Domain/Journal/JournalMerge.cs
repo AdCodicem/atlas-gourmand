@@ -1,7 +1,7 @@
 namespace AtlasGourmand.Domain.Journal;
 
 /// <summary>
-/// The journal's rules for joining two of its parts (the mockup's <c>mergeHistory</c>,
+/// The journal's rules for joining two of its parts (the site's <c>mergeHistory</c>,
 /// <c>mergeBaskets</c>): what happened is kept once, at its earliest date; a basket sums.
 /// </summary>
 public static class JournalMerge
