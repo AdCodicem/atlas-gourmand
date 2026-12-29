@@ -6,9 +6,8 @@ internal static class KeyRing
 {
     /// <summary>
     /// Leaves Data Protection's keys to the first call that needs them. The framework reads them
-    /// before the server listens; they are in the database (ADR 0020), so any call that started the
-    /// API — a scanner's, a crawler's — waited for it to resume, then kept it awake and spent its
-    /// free month. A session, a link or <c>POST /wake</c> reads them; the start reads nothing.
+    /// before the server listens; they are in the database (ADR 0020), so the API would start only
+    /// once it answers. A session, a link or <c>POST /wake</c> reads them; the start reads nothing.
     /// </summary>
     public static IServiceCollection LoadKeysAtTheirFirstUse(this IServiceCollection services)
     {

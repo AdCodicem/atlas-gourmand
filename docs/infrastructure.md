@@ -15,9 +15,9 @@ flowchart LR
       api["API · ca-atlas-gourmand-api<br/>0 to 1 replica, api.atlas-gourmand.fr"]
       job["Migrations · caj-atlas-gourmand-migrations<br/>manual job, one run a release"]
     end
-    sql[("Azure SQL · atlasdb<br/>free offer, paused when spent<br/>Microsoft Entra only")]
+    sql[("Azure SQL · atlasdb<br/>Basic tier, 2 GB, always awake<br/>Microsoft Entra only")]
     kv["Key Vault · kv-atlas-gourmand<br/>Scaleway's and Turnstile's keys,<br/>Google's secret, Data Protection key"]
-    alert["Alert<br/>80 % of the free month spent"]
+    alert["Alert<br/>the database 80 % full"]
   end
   subgraph platform["AdCodicem/infra (platform)"]
     ids["Identities<br/>id API, id migrations<br/>role assignments"]
@@ -84,10 +84,10 @@ A monitor that alerts is read against the last deployment's `site / test` run: a
 the site is brought back by dispatching `deploy` with the previous tag.
 
 The API has no monitor: a check every five minutes would keep its replica awake all month and spend
-the free grant (ADR 0020). `pnpm test:host` checks it after every deployment, and the database's
-free offer alerts the platform's action group when four-fifths of its month are spent. Once it is
-spent whole, the database stays closed until the first of the next month (UTC): the accounts are
-unavailable, the rest of the site works, and no release deploys, the API's migrations coming first.
+the free grant (ADR 0020). `pnpm test:host` checks it after every deployment, and the database
+alerts the platform's action group when its 2 GB are four-fifths full: a full database refuses every
+write. When it can't be reached, the accounts are unavailable, the rest of the site works, and no
+release deploys, the API's migrations coming first.
 
 ## From a pull request to production
 

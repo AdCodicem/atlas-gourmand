@@ -50,7 +50,7 @@ alone, and every deployment works as before.
    administrator's and the API's user's SIDs: a service principal is named by
    its client id in Azure SQL, never its object id).
 2. **Deploy** (a release since M06 slice 4, whose tag carries the images): the stack creates the environment, the migrations'
-   job, the database server and its free database, the vault
+   job, the database server and its database, the vault
    `kv-atlas-gourmand` and its key `data-protection`, the logs' link, the alert
    and `asuid.api`. The container app waits: its secrets aren't in the vault
    yet. The subscription's owner first registers the providers it uses for the
@@ -111,6 +111,29 @@ alone, and every deployment works as before.
 
 The platform's identities can also be written into `main.bicepparam` once
 stable, in place of the variables.
+
+## Leaving the free offer (once)
+
+The database was created on Azure SQL's free offer and moves to the Basic tier
+(ADR 0007, amended). By hand and **before the next deployment of the
+infrastructure**, which declares the Basic tier: Azure takes the two updates one
+after the other, never together, and the database keeps its data. In the portal,
+`atlasdb` › **Compute + storage**, as an owner:
+
+1. Remove the **Free tier** and apply (not « Continue using database for
+   additional charges », which keeps the offer and has no ceiling). It is for
+   good. Wait for the update to complete: until the next step, the database is
+   billed by the second while it is awake.
+2. Choose the service tier **Basic** (5 DTU, 2 GB), check the price, and apply.
+
+Then check that a sign-in answers, and delete the alert the stack no longer
+declares, which it leaves behind:
+
+```bash
+az sql db show -g rg-atlas-gourmand -s sql-atlas-gourmand -n atlasdb \
+  --query "{tier:currentServiceObjectiveName, free:useFreeLimit, status:status}"
+az monitor metrics alert delete -g rg-atlas-gourmand -n alert-atlas-gourmand-free-offer
+```
 
 ## Moving the domain from OVH (once)
 

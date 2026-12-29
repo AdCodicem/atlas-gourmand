@@ -7,9 +7,9 @@ using Microsoft.EntityFrameworkCore;
 namespace AtlasGourmand.Api.Features.Wake;
 
 /// <summary>
-/// What a sleeping API answers to (ADR 0020). <c>POST /wake</c> is the one call that wakes the
-/// database ahead of its use: a sign-in page sends it at the reader's first gesture, so the resume
-/// runs while they type. Nothing else does it for them, since each wake spends the free month.
+/// What a sleeping API answers to (ADR 0020). <c>POST /wake</c> starts it and loads what a sign-in
+/// needs of the database ahead of its use: a sign-in page sends it at the reader's first gesture,
+/// so that it runs while they type.
 /// </summary>
 internal static class WakeEndpoints
 {
@@ -19,7 +19,7 @@ internal static class WakeEndpoints
             .AllowAnonymous()
             .RequireRateLimiting(RateLimits.Wake)
             .WithTags("Wake")
-            .WithSummary("Wakes the database and loads the keys, ahead of a sign-in; answers once they are there.");
+            .WithSummary("Wakes the API and loads the keys, ahead of a sign-in; answers once they are there.");
 
         // No page here: a crawler that asks starts the API, and goes no further.
         endpoints.MapGet("/robots.txt", () => TypedResults.Text("User-agent: *\nDisallow: /\n"))

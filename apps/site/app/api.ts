@@ -325,8 +325,8 @@ export class ApiAccounts implements AccountService {
   private woken = -Infinity;
 
   /**
-   * `POST /wake` alone wakes the database: an API that starts leaves it asleep (ADR 0020), so that
-   * nobody but a reader spends its free month.
+   * `POST /wake` starts the API and has it load what a sign-in needs, while the reader types: a
+   * start alone reads nothing from the database (ADR 0020).
    */
   wake() {
     if (!API_ORIGIN || Date.now() - this.woken < AWAKE_MS) return;

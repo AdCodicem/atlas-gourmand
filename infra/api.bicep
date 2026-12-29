@@ -1,8 +1,8 @@
 // The API's resources (ADR 0020), deployed by main.bicep once the platform's two workload
 // identities exist: the Container Apps environment (consumption only), the API's container app
-// and the migrations' job, the Azure SQL server and its database on the free offer, the Key Vault
+// and the migrations' job, the Azure SQL server and its database on the Basic tier, the Key Vault
 // and its Data Protection key, the environment's logs sent to the platform's workspace, and the
-// alert on the free offer. The identities and every role assignment come from the platform
+// alert on the database's size. The identities and every role assignment come from the platform
 // repository (AdCodicem/infra): the deploy identity may assign the identities to the app and the
 // job (Managed Identity Operator), never act as them.
 targetScope = 'resourceGroup'
@@ -22,7 +22,7 @@ param migrationsIdentityId string
 @description('Resource id of the platform\'s Log Analytics workspace.')
 param logAnalyticsWorkspaceId string
 
-@description('Resource id of the platform\'s action group the free offer\'s alert notifies.')
+@description('Resource id of the platform\'s action group the database\'s alert notifies.')
 param actionGroupId string
 
 @description('The API\'s image the app runs, by digest. A deployment of the infrastructure keeps the one deployed; deploy.yml\'s api job moves it.')
@@ -146,26 +146,20 @@ resource sqlAuditLogs 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview'
   }
 }
 
-// The free offer (100,000 vCore seconds and 32 GB a month): serverless, paused when idle, and
-// paused until the next month when the allowance runs out — never billed. Awake, it spends at
-// least half a vCore a second, fifteen idle minutes included: the shortest delay Azure takes.
+// The Basic tier (ADR 0007): 5 DTU and 2 GB at a fixed price, always awake. The database left the
+// free offer by hand (README, « Leaving the free offer »), which Azure never gives back to it.
 resource database 'Microsoft.Sql/servers/databases@2025-01-01' = {
   parent: sql
   name: databaseName
   location: location
   tags: tags
   sku: {
-    name: 'GP_S_Gen5'
-    tier: 'GeneralPurpose'
-    family: 'Gen5'
-    capacity: 2
+    name: 'Basic'
+    tier: 'Basic'
+    capacity: 5
   }
   properties: {
-    useFreeLimit: true
-    freeLimitExhaustionBehavior: 'AutoPause'
-    autoPauseDelay: 15
-    minCapacity: json('0.5')
-    maxSizeBytes: 34359738368
+    maxSizeBytes: 2147483648
     zoneRedundant: false
     requestedBackupStorageRedundancy: 'Local'
   }
@@ -422,14 +416,14 @@ resource app 'Microsoft.App/containerApps@2025-01-01' = if (apiSecretsSet) {
   }
 }
 
-// The budget never sees a pause, which costs nothing: this says when the month's allowance is
-// four-fifths spent (80,000 of 100,000 vCore seconds).
-resource freeOfferAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = {
-  name: 'alert-atlas-gourmand-free-offer'
+// The tier's one ceiling: a full database refuses every write. This says when its 2 GB are
+// four-fifths full, while there is time to move to Standard.
+resource databaseSizeAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = {
+  name: 'alert-atlas-gourmand-database-size'
   location: 'global'
   tags: tags
   properties: {
-    description: 'The API\'s database has spent 80 % of its free monthly vCore seconds; it pauses until the next month when they run out.'
+    description: 'The API\'s database is 80 % full; it refuses every write once its 2 GB are.'
     severity: 2
     enabled: true
     scopes: [
@@ -442,11 +436,11 @@ resource freeOfferAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = {
       allOf: [
         {
           criterionType: 'StaticThresholdCriterion'
-          name: 'free-amount-consumed'
+          name: 'storage-percent'
           metricNamespace: 'Microsoft.Sql/servers/databases'
-          metricName: 'free_amount_consumed'
+          metricName: 'storage_percent'
           operator: 'GreaterThan'
-          threshold: 80000
+          threshold: 80
           timeAggregation: 'Maximum'
         }
       ]

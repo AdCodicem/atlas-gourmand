@@ -100,14 +100,14 @@ Enforced by `tests/AtlasGourmand.ArchitectureTests`:
   client id, reading and writing alone); a failed migration exits 1, so the deployment stops. A
   migration is additive for one release: what it removes or renames goes in the next.
 - **`/health` touches no dependency**, in every environment: the platform's probes call it, and a
-  paused database must neither fail them nor be woken by them; `/health/ready`, in development,
+  database out of reach must not fail them; `/health/ready`, in development,
   runs every check.
-- **The start reads nothing from the database** (ADR 0020), and nothing wakes it but a reader: each
-  wake spends the free month. Data Protection's keys are read at their first use (`KeyRing`), the
+- **The start reads nothing from the database** (ADR 0020): the API starts, and answers its probes,
+  whether or not the database does. Data Protection's keys are read at their first use (`KeyRing`), the
   sweep of the accounts never confirmed follows a use of the database (`DatabaseUse`, a connection
   interceptor), never a clock alone, and `/robots.txt` turns crawlers away. `POST /wake`
-  (`Features/Wake`) is the one call that wakes it ahead of its use: a sign-in page sends it at the
-  reader's first gesture. `StartTests` holds the API to it, on a server that never answers.
+  (`Features/Wake`) starts the API and loads the keys ahead of their use: a sign-in page sends it at
+  the reader's first gesture. `StartTests` holds the API to it, on a server that never answers.
 - **Errors are problem details** (RFC 9457); a rejected value object answers 400 with its rule.
 - **Logs through `ILogger` with `[LoggerMessage]`**, never interpolated, never a token or a secret.
 - **The session** (ADR 0019): Identity's application cookie `__Host-atlas` (HttpOnly, Secure,

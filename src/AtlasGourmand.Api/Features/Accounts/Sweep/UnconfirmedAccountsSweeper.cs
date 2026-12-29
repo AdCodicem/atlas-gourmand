@@ -8,7 +8,7 @@ namespace AtlasGourmand.Api.Features.Accounts.Sweep;
 /// Deletes the accounts never confirmed once their time is up (seven days) — a sign-up nobody
 /// confirmed keeps no address —, and the journal's operation ids past their thirty days. Runs a
 /// minute after the API first uses its database, then at the first use past six hours: a sweep
-/// never wakes the database (ADR 0020), it may wait for the next reader, which changes nothing.
+/// never comes first (ADR 0020), it may wait for the next reader, which changes nothing.
 /// </summary>
 internal sealed partial class UnconfirmedAccountsSweeper(
     IServiceScopeFactory scopes,
@@ -30,7 +30,7 @@ internal sealed partial class UnconfirmedAccountsSweeper(
             while (true)
             {
                 await database.NextAsync(stoppingToken);
-                // The reader who used it is served first; it stays awake far longer than that.
+                // The reader who used it is served first.
                 await Task.Delay(s_delay, clock, stoppingToken);
                 try
                 {

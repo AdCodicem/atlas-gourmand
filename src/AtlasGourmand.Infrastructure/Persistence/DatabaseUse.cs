@@ -5,7 +5,7 @@ namespace AtlasGourmand.Infrastructure.Persistence;
 
 /// <summary>
 /// Says when the database is used, so that what can wait — the sweep of the accounts never
-/// confirmed — runs while it is awake and never wakes it on its own (ADR 0020).
+/// confirmed — follows a use that worked and never comes first (ADR 0020).
 /// </summary>
 public sealed class DatabaseUse : DbConnectionInterceptor
 {

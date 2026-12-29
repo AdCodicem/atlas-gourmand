@@ -60,7 +60,7 @@ param migrationsIdentityId string
 @description('Resource id of the platform\'s Log Analytics workspace.')
 param logAnalyticsWorkspaceId string
 
-@description('Resource id of the platform\'s action group the free offer\'s alert notifies.')
+@description('Resource id of the platform\'s action group the database\'s alert notifies.')
 param actionGroupId string
 
 @description('The API\'s image by digest: the one deployed (deploy.yml reads it), or the release\'s on a first deployment.')
