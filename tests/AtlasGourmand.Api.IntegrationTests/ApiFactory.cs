@@ -40,8 +40,7 @@ public class ApiFactory(SqlServer sql) : WebApplicationFactory<Program>, IAsyncL
 
     public async ValueTask InitializeAsync()
     {
-        // Migrated before the host starts, as the migrations job does before a revision: the host
-        // reads its Data Protection keys from the database as it starts.
+        // Migrated before the host starts, as the migrations job does before a revision.
         var options = new DbContextOptionsBuilder<AtlasDbContext>().UseSqlServer(ConnectionString).Options;
         await using var db = new AtlasDbContext(options);
         await db.Database.MigrateAsync();
@@ -92,6 +91,7 @@ public class ApiFactory(SqlServer sql) : WebApplicationFactory<Program>, IAsyncL
         builder.UseSetting("RateLimits:SignUpPerHour", "10000");
         builder.UseSetting("RateLimits:MailPerHour", "10000");
         builder.UseSetting("RateLimits:MailPerAddressPerHour", "10000");
+        builder.UseSetting("RateLimits:WakePerMinute", "10000");
         builder.UseSetting("RateLimits:ReaderPerMinute", "10000");
     }
 

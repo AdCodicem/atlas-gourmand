@@ -244,15 +244,23 @@ describe.runIf(API)(`the API at ${API}`, () => {
   /** As long as the site waits for it (`WAKE_MS`, app/api.ts): past it, a reader is refused. */
   const WAKE_MS = 120_000;
 
-  // First, so that the others find it awake: a sign-in no account answers, which reads the database.
+  // First, so that the others find it awake: woken as a sign-in page wakes it, then a sign-in no
+  // account answers, which reads the database.
   it(
     "answers a sign-in before the site gives up, asleep or not",
     async () => {
+      const signal = AbortSignal.timeout(WAKE_MS);
+      const woken = await fetch(`${API}/wake`, {
+        method: "POST",
+        headers: { "X-CSRF": "1" },
+        signal,
+      });
+      expect(woken.status).toBe(204);
       const response = await fetch(`${API}/auth/sign-in`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-CSRF": "1" },
         body: JSON.stringify({ email: "nobody@example.com", password: "no-account-has-this" }),
-        signal: AbortSignal.timeout(WAKE_MS),
+        signal,
       });
       expect(response.status).toBe(401);
       expect(((await response.json()) as { code?: string }).code).toBe("credentials");

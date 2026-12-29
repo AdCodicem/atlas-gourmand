@@ -389,4 +389,24 @@ public sealed class AccountTests(ApiFactory api) : IClassFixture<ApiFactory>
         (await users.FindByEmailAsync("forgotten@example.test")).Should().BeNull();
         (await users.FindByEmailAsync("kept@example.test")).Should().NotBeNull();
     }
+
+    [Fact]
+    public async Task Sweep_should_run_on_its_own_while_the_database_is_used()
+    {
+        await api.NewClient().PostAsJsonAsync("/auth/sign-up", SignUp("left@example.test"), Ct);
+        api.Clock.Advance(TimeSpan.FromDays(8));
+
+        // Each look at the database is a use; the sweep follows one by a minute.
+        var swept = false;
+        for (var look = 0; look < 200 && !swept; look++)
+        {
+            await using var scope = api.Services.CreateAsyncScope();
+            var users = scope.ServiceProvider.GetRequiredService<UserManager<AtlasUser>>();
+            swept = await users.FindByEmailAsync("left@example.test") is null;
+            await Task.Delay(50, Ct);
+            api.Clock.Advance(TimeSpan.FromMinutes(1));
+        }
+
+        swept.Should().BeTrue();
+    }
 }

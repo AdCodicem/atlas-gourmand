@@ -109,6 +109,7 @@ export async function setup() {
     RateLimits__SignUpPerHour: "1000",
     RateLimits__MailPerHour: "1000",
     RateLimits__MailPerAddressPerHour: "1000",
+    RateLimits__WakePerMinute: "1000",
     RateLimits__ReaderPerMinute: "10000",
   });
   api = started.child;

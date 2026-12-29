@@ -70,6 +70,24 @@ public sealed class HttpContractTests(ApiFactory api) : IClassFixture<ApiFactory
     }
 
     [Fact]
+    public async Task Wake_should_answer_anyone_from_the_site_once_the_database_is_there()
+    {
+        var response = await api.NewClient().PostAsync("/wake", null, Ct);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+    }
+
+    [Fact]
+    public async Task Wake_should_need_the_csrf_header()
+    {
+        var client = api.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
+
+        var response = await client.PostAsync("/wake", null, Ct);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
     public async Task A_call_without_a_session_should_answer_401_never_a_redirect()
     {
         var client = api.CreateClient(new() { AllowAutoRedirect = false, BaseAddress = new Uri("https://localhost") });

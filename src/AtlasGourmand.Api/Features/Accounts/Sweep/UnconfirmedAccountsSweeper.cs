@@ -6,16 +6,18 @@ namespace AtlasGourmand.Api.Features.Accounts.Sweep;
 
 /// <summary>
 /// Deletes the accounts never confirmed once their time is up (seven days) — a sign-up nobody
-/// confirmed keeps no address —, and the journal's operation ids past their thirty days. Runs a minute after the API starts, then every six hours while it
-/// runs — the API scales to zero, so a sweep may wait for the next visit, which changes nothing.
+/// confirmed keeps no address —, and the journal's operation ids past their thirty days. Runs a
+/// minute after the API first uses its database, then at the first use past six hours: a sweep
+/// never wakes the database (ADR 0020), it may wait for the next reader, which changes nothing.
 /// </summary>
 internal sealed partial class UnconfirmedAccountsSweeper(
     IServiceScopeFactory scopes,
+    DatabaseUse database,
     TimeProvider clock,
     IOptions<AccountOptions> options,
     ILogger<UnconfirmedAccountsSweeper> logger) : BackgroundService
 {
-    private static readonly TimeSpan s_firstDelay = TimeSpan.FromMinutes(1);
+    private static readonly TimeSpan s_delay = TimeSpan.FromMinutes(1);
     private static readonly TimeSpan s_period = TimeSpan.FromHours(6);
 
     /// <summary>How long a journal write's operation id is kept, to answer a repeat.</summary>
@@ -25,10 +27,11 @@ internal sealed partial class UnconfirmedAccountsSweeper(
     {
         try
         {
-            await Task.Delay(s_firstDelay, clock, stoppingToken);
-            using var timer = new PeriodicTimer(s_period, clock);
-            do
+            while (true)
             {
+                await database.NextAsync(stoppingToken);
+                // The reader who used it is served first; it stays awake far longer than that.
+                await Task.Delay(s_delay, clock, stoppingToken);
                 try
                 {
                     await SweepAsync(stoppingToken);
@@ -37,8 +40,9 @@ internal sealed partial class UnconfirmedAccountsSweeper(
                 {
                     LogFailed(logger, exception);
                 }
+
+                await Task.Delay(s_period, clock, stoppingToken);
             }
-            while (await timer.WaitForNextTickAsync(stoppingToken));
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
         {
