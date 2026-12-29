@@ -17,9 +17,10 @@ public sealed record DeleteAccountRequest(string? Current);
 /// <summary>Everything the account keeps, to take away: « Ton compte › Tes données ».</summary>
 public sealed record AccountExport(AccountExportAccount Account, JournalResponse Journal);
 
-/// <summary>The account's part of an export: never its password nor its security stamp.</summary>
-/// <param name="PendingEmail">A new address waiting for its link.</param>
-/// <param name="Photo">The passport photo, as a <c>data:</c> URL.</param>
+/// <summary>
+/// The account's part of an export, a new address waiting for its link and the passport photo (a
+/// <c>data:</c> URL) included: never its password nor its security stamp.
+/// </summary>
 public sealed record AccountExportAccount(
     string Name,
     string Email,
