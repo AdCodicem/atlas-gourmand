@@ -596,7 +596,7 @@ describe("the header's search (M05)", () => {
     const field = page.locator('header [role="search"] input');
     await field.fill("laab");
     // Named once it holds words: an empty field opens the search as it is.
-    expect(await field.getAttribute("name")).toBe("q");
+    await expect.poll(() => field.getAttribute("name")).toBe("q");
     const recipe = page.locator('header [role="search"] a[href="/fr/recettes/laab-moo"]');
     await expect.poll(() => recipe.count()).toBe(1);
     // A dish's own name, drawn with its script's face, which came with the suggestions.
@@ -1895,6 +1895,7 @@ describe("the requests", () => {
       "/fr/connexion",
       "/fr/connexion/confirmation",
       "/fr/carnet",
+      "/fr/carnet/compte",
       // Signed in, the shopping page writes its checks and its stores to the account (M07).
       "/fr/courses",
     ];
