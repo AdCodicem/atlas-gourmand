@@ -124,7 +124,9 @@
       "note": "Il reste toujours au moins un moyen d'ouvrir ton carnet : un compte entré par Google seul choisit d'abord un mot de passe avant de délier Google.",
       "pendingEmail": "En attente : <0>{{email}}</0>. L'adresse actuelle reste valable jusqu'à sa confirmation.",
       "currentPassword": "Mot de passe actuel",
-      "reauthenticate": "Se reconnecter avec Google"
+      "reauthenticate": "Se reconnecter avec Google",
+      "linkRefused": "Pour lier Google, connecte-toi à nouveau : ta session est ouverte depuis plus de dix minutes.",
+      "signInAgain": "Se connecter à nouveau"
     },
     "data": {
       "title": "Tes données",

@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AtlasGourmand.Api.Features.Journal.GetJournal;
 
-/// <summary>A reader's journal, as the site reads it (the mockup's <c>JournalData</c>).</summary>
+/// <summary>A reader's journal, as the site reads it (the site's <c>JournalData</c>).</summary>
 /// <param name="Stamps">The stamps earned, most recent first.</param>
 /// <param name="Favorites">The recipes kept, most recently kept first.</param>
 /// <param name="Prefs">« Tes préférences »: the defaults while never said.</param>

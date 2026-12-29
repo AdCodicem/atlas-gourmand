@@ -119,7 +119,8 @@ export interface AccountService {
   reset(code: string, password: string): Promise<Opened>;
   /**
    * How « Continuer avec Google » signs in, coming back to `returnTo` (a path of the site); `link`,
-   * from « Ton compte », links Google to the account signed in instead.
+   * from « Ton compte », links Google to the account signed in instead — its session opened less than
+   * ten minutes ago, or « reauthenticate ».
    */
   google(returnTo: string, link?: boolean): GoogleWay;
   signOut(): Promise<void>;
@@ -136,7 +137,7 @@ export interface AccountService {
   changePassword(current: string | undefined, next: string): Promise<Changed>;
   /** Never down to no way in: « last-method ». */
   unlinkGoogle(): Promise<Changed>;
-  /** Everything the account keeps, as one JSON document. */
+  /** Everything the account keeps, as one JSON document; rejects when the service can't give it. */
   exportJournal(): Promise<unknown>;
   /** Deletes the account, now and for good, and closes its session — asked as `changeEmail` is. */
   remove(current: string | undefined): Promise<Done>;

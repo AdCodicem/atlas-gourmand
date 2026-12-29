@@ -2,7 +2,6 @@ using AtlasGourmand.Api.Security;
 using AtlasGourmand.Infrastructure.Persistence;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.EntityFrameworkCore;
 
 namespace AtlasGourmand.Api.Features.Wake;
 
@@ -30,11 +29,7 @@ internal static class WakeEndpoints
 
     private static async Task<NoContent> WakeAsync(AtlasDbContext db, IDataProtectionProvider protection, CancellationToken ct)
     {
-        // Asked first, and asynchronously: the provider tries again until the database is back,
-        // where the key ring's own read would hold a thread for as long.
-        await db.DataProtectionKeys.AnyAsync(ct);
-        // Protecting anything loads the key ring.
-        protection.CreateProtector(nameof(WakeEndpoints)).Protect([]);
+        await KeyRing.LoadAsync(db, protection, ct);
         return TypedResults.NoContent();
     }
 }

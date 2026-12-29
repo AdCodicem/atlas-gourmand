@@ -26,9 +26,12 @@ const getSnapshot = (): JournalData => getSession().journal ?? getDevice();
 /** The journal in force now — for a handler that writes from what is there. */
 export const currentJournal = getSnapshot;
 
-/** One change to the journal in force: the account's (sent to the API), or the device's. */
+/**
+ * One change to the journal in force: the account's (sent to the API), or the device's — signed in
+ * too, until the API has answered the account's: the merge that waits brings it.
+ */
 export function writeJournal(op: JournalOp): void {
-  if (getSession().account) writeAccount(op);
+  if (getSession().journal) writeAccount(op);
   else updateDevice((j) => applyJournalOp(j, op));
 }
 

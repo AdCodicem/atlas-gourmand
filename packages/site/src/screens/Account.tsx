@@ -922,6 +922,8 @@ export interface AccountPageProps {
   journal: JournalData;
   /** How many labels the journal has earned */
   earned: number;
+  /** Google wasn't linked, the session opened too long ago: the reader signs in again first */
+  linkRefused?: boolean;
   /** The account as it now is — a name, a photo, an address, a password changed */
   onChange: (account: Account) => void;
   /** The account is gone — with a copy of the journal kept on the device, or nothing */
@@ -938,6 +940,7 @@ export function AccountPage({
   account,
   journal,
   earned,
+  linkRefused,
   onChange,
   onDeleted,
 }: AccountPageProps) {
@@ -946,6 +949,7 @@ export function AccountPage({
   const signUpWords = ts("journalMenu.signUp");
   const signInWords = ts("journalMenu.signIn");
   const hrefIn = useHrefOf();
+  const [exportFailed, setExportFailed] = useState(false);
   if (!account || !service)
     return (
       <main id="contenu" className={shared.container}>
@@ -975,7 +979,7 @@ export function AccountPage({
       </header>
       <JournalTabs current="account" />
       <Who account={account} service={service} onChange={onChange} />
-      <Connect account={account} service={service} onChange={onChange} />
+      <Connect account={account} service={service} linkRefused={linkRefused} onChange={onChange} />
       <PrefsSection id="data" title={t("page.data.title")} why={t("page.data.why")}>
         <div className={a.accountLine}>
           <Icon icon={IconDownload} size={20} />
@@ -983,10 +987,21 @@ export function AccountPage({
             <b>{t("page.data.export")}</b>
             <span className={shared.hint}>{t("page.data.exportHint")}</span>
           </div>
-          <Button variant="secondary" onClick={() => exportJournal(service, account)}>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setExportFailed(false);
+              exportJournal(service, account).catch(() => setExportFailed(true));
+            }}
+          >
             {t("page.data.download")}
           </Button>
         </div>
+        {exportFailed && (
+          <p className={a.authError} role="alert">
+            {t("errors.unavailable")}
+          </p>
+        )}
       </PrefsSection>
       <Delete
         account={account}
@@ -1137,10 +1152,12 @@ function Line({
 function Connect({
   account,
   service,
+  linkRefused,
   onChange,
 }: {
   account: Account;
   service: AccountService;
+  linkRefused?: boolean;
   onChange: (account: Account) => void;
 }) {
   const { t } = useTranslation("account");
@@ -1152,7 +1169,7 @@ function Connect({
   const [value, setValue] = useState("");
   const [current, setCurrent] = useState("");
   const [failure, setFailure] = useState<Failure>();
-  const [googleError, setGoogleError] = useState(false);
+  const [googleError, setGoogleError] = useState<Failure>();
   const { pending, run } = useRequest();
   const open = (what: "email" | "password") => {
     setEditing(what);
@@ -1226,7 +1243,9 @@ function Connect({
     );
   const emailEditor = editor("email");
   const passwordEditor = editor("password");
-  const google = service.google(hrefIn({ screen: "account" }, lang), true);
+  const here = hrefIn({ screen: "account" }, lang);
+  const google = service.google(here, true);
+  const signInAgain = linkRefused || googleError?.error === "reauthenticate";
   const linkIcon = <Icon icon={IconLink} />;
   return (
     <PrefsSection id="connect" title={t("page.connect.title")} why={t("page.connect.why")}>
@@ -1287,7 +1306,7 @@ function Connect({
               variant="ghost"
               onClick={async () => {
                 const r = await service.unlinkGoogle();
-                setGoogleError(!r.ok);
+                setGoogleError(r.ok ? undefined : r);
                 if (r.ok) onChange(r.account);
               }}
             >
@@ -1303,6 +1322,7 @@ function Connect({
               icon={linkIcon}
               onClick={async () => {
                 const r = await google.run();
+                setGoogleError(r.ok ? undefined : r);
                 if (r.ok) onChange(r.account);
               }}
             >
@@ -1311,10 +1331,27 @@ function Connect({
           )
         }
       >
-        {googleError && (
-          <p className={a.authError} role="alert">
-            {t("errors.last-method")}
-          </p>
+        {signInAgain ? (
+          <div className={a.accountEditor}>
+            <p className={a.authError} role="alert">
+              {t("page.connect.linkRefused")}
+            </p>
+            <div className={a.accountEditorActions}>
+              <ButtonLink
+                variant="secondary"
+                size="sm"
+                href={`${hrefIn({ screen: "signin" }, lang)}?return=${encodeURIComponent(here)}`}
+              >
+                {t("page.connect.signInAgain")}
+              </ButtonLink>
+            </div>
+          </div>
+        ) : (
+          googleError && (
+            <p className={a.authError} role="alert">
+              {say(googleError)}
+            </p>
+          )
         )}
       </Line>
       <p className={shared.hint}>{t("page.connect.note")}</p>
@@ -1323,8 +1360,8 @@ function Connect({
 }
 
 /**
- * Signing in again with Google, asked by a change of address or a deletion on an account without
- * a password whose session opened too long ago: back on « Ton compte » afterwards.
+ * Signing in again with Google, asked by a change of address, a password chosen or a deletion on an
+ * account without a password whose session opened too long ago: back on « Ton compte » afterwards.
  */
 function Reauthenticate({ service }: { service: AccountService }) {
   const { t } = useTranslation("account");

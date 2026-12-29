@@ -5,14 +5,14 @@ using AdCodicem.ValueObjects.Annotations;
 namespace AtlasGourmand.Domain.Auditing;
 
 /// <summary>
-/// A reader, or the system: the OIDC subject (<c>sub</c>) of the signed-in user, opaque and
-/// case-sensitive, at most 255 ASCII characters. Never parsed as a <see cref="Guid"/>, even when
-/// the provider issues GUIDs.
+/// A reader, or the system: the signed-in user's id in ASP.NET Core Identity (ADR 0019), opaque
+/// and case-sensitive, at most 255 ASCII characters. Never parsed as a <see cref="Guid"/>, even
+/// though Identity issues GUIDs.
 /// </summary>
 [ValueObject<string>(MaxLength = 255, Unicode = false)]
 public readonly partial struct UserId : IValueObjectPatternValidator
 {
-    /// <summary>Printable ASCII, no space: what an OIDC subject is made of.</summary>
+    /// <summary>Printable ASCII, no space: what a user id is made of.</summary>
     [GeneratedRegex("^[!-~]+$", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     public static partial Regex Pattern { get; }
 

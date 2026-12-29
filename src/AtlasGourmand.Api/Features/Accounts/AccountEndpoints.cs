@@ -67,7 +67,7 @@ internal static class AccountEndpoints
             .WithSummary("Ends the session.");
         auth.MapGet("/google", (string? @return, bool? link, GoogleSignIn google, ClaimsPrincipal user) => google.ChallengeAsync(@return, link == true, user))
             .RequireRateLimiting(RateLimits.SignIn)
-            .WithSummary("Google's sign-in, or its link to the account signed in: a navigation, never a fetch.");
+            .WithSummary("Google's sign-in, or its link to the account signed in, whose session must be recent: a navigation, never a fetch.");
         auth.MapGet("/google/done", (string? @return, GoogleSignIn google, HttpContext context) => google.DoneAsync(context, @return))
             .ExcludeFromDescription();
         auth.MapPost("/email/confirm", (ConfirmEmailChangeRequest request, ChangeEmailHandler handler, CancellationToken ct) => handler.ConfirmAsync(request, ct))
@@ -89,7 +89,7 @@ internal static class AccountEndpoints
             .RequireRateLimiting(RateLimits.Mail)
             .WithSummary("Asks for a new address, which a link sent to it confirms, once the reader re-authenticated.");
         account.MapPost("/password", (ChangePasswordRequest request, PasswordsHandler handler, ClaimsPrincipal user) => handler.ChangeAsync(request, user))
-            .WithSummary("Changes the password, or chooses one, and ends the other sessions.");
+            .WithSummary("Changes the password, or chooses one, once the reader re-authenticated, and ends the other sessions.");
         account.MapDelete("/logins/google", (ClosingHandler handler, ClaimsPrincipal user) => handler.UnlinkGoogleAsync(user))
             .WithSummary("Unlinks Google, never down to no way in.");
         account.MapGet("/export", (ClosingHandler handler, ClaimsPrincipal user, CancellationToken ct) => handler.ExportAsync(user, ct))

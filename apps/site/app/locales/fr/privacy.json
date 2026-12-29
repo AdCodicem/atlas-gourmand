@@ -19,12 +19,12 @@
     "title": "Avec un compte",
     "text": "Un compte garde ton carnet pour le retrouver sur tous tes appareils. Il garde ton adresse e-mail, le prénom ou le pseudo que tu choisis, ta photo d'identité si tu en ajoutes une, ton mot de passe sous une forme qui ne permet pas de le retrouver, le lien vers ton compte Google si tu l'as lié, et ton carnet, tel que décrit ci-dessus. Où tu en es d'une recette reste sur ton appareil.",
     "session": "Une fois connecté, un seul cookie te garde connecté pendant trente jours : il ne sert à rien d'autre.",
-    "copy": "Connecté, ton appareil garde aussi une copie de ton carnet, pour l'afficher tout de suite, et les changements qui n'ont pas encore rejoint ton compte ; tout cela s'efface quand tu te déconnectes."
+    "copy": "Connecté, ton appareil garde aussi une copie de ton carnet, pour l'afficher tout de suite, et les changements qui n'ont pas encore rejoint ton compte, qui restent si ta session expire ; tout cela s'efface quand tu te déconnectes."
   },
   "where": {
     "title": "Où",
     "items": {
-      "azure": "Le compte et ton carnet sont gardés chez Microsoft Azure, dans l'Union européenne (France).",
+      "azure": "Le compte et ton carnet sont gardés chez Microsoft Azure, dans l'Union européenne (France). Pour la sécurité des comptes, un journal y note aussi les connexions, les tentatives refusées, les exports, et les mots de passe, adresses ou comptes changés ou supprimés : avec l'adresse de ta connexion et le numéro de ton compte, jamais ton adresse e-mail.",
       "scaleway": "Les quatre e-mails du site — confirmer ton adresse, choisir un nouveau mot de passe, prévenir qu'on a voulu ouvrir un carnet avec ton adresse, prévenir ton ancienne adresse qu'elle a changé — partent par Scaleway, un service français, depuis la France, sans image ni suivi.",
       "cloudflare": "Quand tu envoies un formulaire qui fait partir un e-mail — créer ton carnet, recevoir à nouveau le lien, choisir un nouveau mot de passe —, Cloudflare vérifie que tu n'es pas un robot. Ce service américain lit alors l'adresse de ta connexion et des détails techniques de ton navigateur, jamais ce que tu as écrit, et s'en sert aussi pour mieux reconnaître les robots.",
       "google": "Google n'intervient que si tu choisis « Continuer avec Google » : il confirme alors ton adresse au site."
@@ -32,7 +32,7 @@
   },
   "duration": {
     "title": "Combien de temps",
-    "text": "Tant que ton compte existe. Un compte jamais confirmé est effacé au bout de sept jours. Quand tu supprimes ton compte, il est effacé tout de suite et pour de bon."
+    "text": "Tant que ton compte existe. Un compte jamais confirmé est effacé une fois sept jours passés, à la prochaine utilisation du carnet. Quand tu supprimes ton compte, il est effacé tout de suite ; les sauvegardes automatiques de la base peuvent encore le contenir sept jours au plus, et le journal de sécurité garde ses lignes trente jours."
   },
   "rights": {
     "title": "Tes droits",

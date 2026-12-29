@@ -49,14 +49,17 @@ internal sealed class ChangeEmailHandler(UserManager<AtlasUser> users, SignInMan
             return TypedResults.Accepted((string?)null);
         }
 
+        // Waiting for its link whether another account holds it or not: the account's own page must
+        // not say which. No link is sent for one that is held, so nothing ever confirms it.
+        user.PendingEmail = email;
+        await users.UpdateAsync(user);
+
         if (await users.FindByEmailAsync(email) is { } other && other.Id != user.Id)
         {
             await mail.SendAttemptAsync(other.Email!, user.Language, cancellationToken);
             return TypedResults.Accepted((string?)null);
         }
 
-        user.PendingEmail = email;
-        await users.UpdateAsync(user);
         await mail.SendChangeConfirmationAsync(user, email, cancellationToken);
         return TypedResults.Accepted((string?)null);
     }

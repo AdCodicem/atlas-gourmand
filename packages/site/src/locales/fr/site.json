@@ -124,6 +124,7 @@
     "labels_other": "{{count}} étiquettes",
     "lines_one": "{{count}} ligne ajoutée à ta liste",
     "lines_other": "{{count}} lignes ajoutées à ta liste",
+    "waiting": "Bienvenue, {{name}}. Ce que tu as sur cet appareil n'a pas encore rejoint ton compte : il y sera ajouté quand tu rouvriras ou rechargeras le site, si le carnet répond.",
     "signedOut": "Session fermée. Ton carnet t'attend sur ton compte.",
     "deleted": "Ton compte est supprimé.",
     "refused": "Ton carnet n'a pas pris ce dernier changement : il est revenu à ce que garde ton compte.",

@@ -5,7 +5,7 @@ namespace AtlasGourmand.Api.Features.Accounts;
 
 /// <summary>
 /// The accounts' refusals, as problem details carrying a <c>code</c> the site turns into its words
-/// (the mockup's <c>AuthError</c>). None says whether an address has an account.
+/// (the site's <c>AuthError</c>). None says whether an address has an account.
 /// </summary>
 internal static class AccountProblems
 {

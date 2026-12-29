@@ -1,5 +1,6 @@
 import {
   applyJournalOp,
+  DEFAULT_PREFS,
   emptyJournal,
   isoDate,
   newOperationId,
@@ -17,6 +18,7 @@ import {
   type MergeReport,
   type Opened,
 } from "@atlas-gourmand/site";
+import { DEFAULT_DISPLAY } from "@atlas-gourmand/ui";
 import { robotProof, type RobotAction } from "./turnstile";
 
 /*
@@ -56,7 +58,7 @@ interface Answer {
   retryAfter?: number;
 }
 
-/** The API couldn't be reached in time: offline, or still asleep. */
+/** The API couldn't be reached in time, or couldn't answer: offline, still asleep, its database closed. */
 export class Unreachable extends Error {
   constructor() {
     super("The API didn't answer");
@@ -109,6 +111,12 @@ async function call(
     await sleep(wait);
   }
 }
+
+/**
+ * An answer that says nothing of the call itself: the API failed (its database closed answers 500)
+ * or asks to wait. What was asked still stands, and is asked again later.
+ */
+const unanswered = ({ status }: Answer) => status >= 500 || status === 429;
 
 async function read(response: Response): Promise<Answer> {
   const text = await response.text();
@@ -171,7 +179,7 @@ export function toAccount(a: AccountAnswer): Account {
     email: a.email,
     pendingEmail: a.pendingEmail ?? undefined,
     since: a.since.slice(0, 10),
-    // The API says whether Google opens the account, not with which address: its own, as Google gave it.
+    // The API says whether Google opens the account, not with which address: the account's stands in.
     google: a.google ? a.email : undefined,
     hasPassword: a.hasPassword,
     passwordChanged: a.passwordChangedAt?.slice(0, 10) ?? undefined,
@@ -206,7 +214,15 @@ export function toJournal(answer: JournalAnswer): JournalData {
   );
 }
 
-/** The device's journal as a merge sends it (`MergeRequest`). */
+/** The device's reader said a preference: anything but the defaults. */
+export const prefsSaid = (device: JournalData) =>
+  JSON.stringify(device.prefs) !== JSON.stringify(DEFAULT_PREFS);
+
+/**
+ * The device's journal as a merge sends it (`MergeRequest`). The preferences and the display are
+ * left out while the reader said none: the account would keep the defaults as theirs, and ignore
+ * what another device says next — their allergies.
+ */
 export function toMergeRequest(device: JournalData) {
   return {
     stamps: device.cooked.map((c) => ({
@@ -215,8 +231,11 @@ export function toMergeRequest(device: JournalData) {
       times: device.cookedTimes[c.id] ?? 1,
     })),
     favorites: device.favorites,
-    prefs: device.prefs,
-    display: device.display,
+    prefs: prefsSaid(device) ? device.prefs : undefined,
+    display:
+      JSON.stringify(device.display) === JSON.stringify(DEFAULT_DISPLAY)
+        ? undefined
+        : device.display,
     choices: device.choices,
     history: device.history,
     seenLabels: device.seenLabels,
@@ -245,11 +264,13 @@ export function historyEvents(history: Partial<History>): Array<Record<string, s
 }
 
 /**
- * When a stamp was struck, as the API takes it: now when it was today (the API refuses a time to
- * come), the day's noon otherwise.
+ * When a stamp was struck, as the API takes it: now when it was today, the day's noon otherwise —
+ * never later than now, which the API refuses: noon UTC of yesterday is still to come far east.
  */
-function stampedAt(date: string): string {
-  return date === isoDate() ? new Date().toISOString() : `${date}T12:00:00Z`;
+export function stampedAt(date: string): string {
+  const now = new Date().toISOString();
+  const noon = `${date}T12:00:00.000Z`;
+  return date === isoDate() || noon > now ? now : noon;
 }
 
 /** A write refused by the API: the copy goes back to what the API holds. */
@@ -301,14 +322,15 @@ async function send(op: JournalOp, operation: string): Promise<void> {
       calls.push(["PUT", `/journal/layouts/${id(op.store)}`, op.layout]);
       break;
   }
-  // A write of several steps (a history's) sends each under its own id but the first: a step of
-  // history is a union, so a repeat changes nothing.
+  // A write of several steps (a history's) sends each under its own id but the first. Only `filled`
+  // and `listsDone` add up when repeated, and they come first in what the site writes.
   for (const [index, [method, path, body]] of calls.entries()) {
     const answer = await call(method, path, {
       body,
       operation: index === 0 ? operation : newOperationId(),
     });
     if (answer.status === 401) throw new SignedOut();
+    if (unanswered(answer)) throw new Unreachable();
     if (answer.status >= 400) throw new Refused(answer.status);
   }
 }
@@ -335,10 +357,12 @@ export class ApiAccounts implements AccountService {
     call("POST", "/wake").catch(() => {});
   }
 
+  /** The account signed in, none when the API says so (401); throws when it can't say. */
   async current(): Promise<{ account?: Account; expired: boolean }> {
     const answer = await call("GET", "/account");
     if (answer.status === 200)
       return { account: toAccount(answer.body as AccountAnswer), expired: false };
+    if (answer.status !== 401) throw new Unreachable();
     return { expired: false };
   }
 
@@ -427,7 +451,8 @@ export class ApiAccounts implements AccountService {
   }
 
   google(returnTo: string, link = false) {
-    const back = encodeURIComponent(googleReturn(returnTo));
+    // Linking opens no session: the page comes back as it was, its account read again.
+    const back = encodeURIComponent(link ? returnTo : googleReturn(returnTo));
     return { href: `${API_ORIGIN}/auth/google?return=${back}${link ? "&link=true" : ""}` };
   }
 
@@ -464,7 +489,9 @@ export class ApiAccounts implements AccountService {
   }
 
   async exportJournal(): Promise<unknown> {
-    return (await call("GET", "/account/export")).body;
+    const answer = await call("GET", "/account/export");
+    if (answer.status !== 200) throw new Unreachable();
+    return answer.body;
   }
 
   async remove(current: string | undefined): Promise<Done> {

@@ -1,14 +1,26 @@
+using System.Data.Common;
 using System.Net;
 using System.Net.Sockets;
+using AtlasGourmand.Api.Features.Accounts;
+using AtlasGourmand.Infrastructure.Persistence;
 using AwesomeAssertions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Time.Testing;
 
 namespace AtlasGourmand.Api.IntegrationTests;
+
+/// <summary>A database whose free month is spent: every connection is refused, at once and for good.</summary>
+internal sealed class ClosedDatabase : DbConnectionInterceptor
+{
+    public override ValueTask<InterceptionResult> ConnectionOpeningAsync(DbConnection connection, ConnectionEventData eventData, InterceptionResult result, CancellationToken cancellationToken = default) =>
+        throw new InvalidOperationException("The database is closed until next month.");
+}
 
 /// <summary>
 /// The API while its database is paused (ADR 0020): a server that takes the connections and never
@@ -73,6 +85,20 @@ public sealed class StartTests : IAsyncLifetime
 
         response.StatusCode.Should().Be(expected);
         _paused.Pending().Should().BeFalse("nobody asked for the database");
+    }
+
+    [Fact]
+    public async Task Call_with_a_session_should_answer_503_when_the_keys_cannot_be_read()
+    {
+        await using var closed = _api!.WithWebHostBuilder(builder => builder.ConfigureTestServices(services => services
+            .AddDbContext<AtlasDbContext>(options => options.AddInterceptors(new ClosedDatabase()))));
+        var client = closed.CreateClient();
+        client.DefaultRequestHeaders.Add("Cookie", $"{ReaderSession.Cookie}=a-session");
+
+        var response = await client.GetAsync("/account", Ct);
+
+        // Never 401: the site would take the session for ended.
+        response.StatusCode.Should().Be(HttpStatusCode.ServiceUnavailable);
     }
 
     [Fact]

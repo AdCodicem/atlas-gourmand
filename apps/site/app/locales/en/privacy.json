@@ -19,12 +19,12 @@
     "title": "With an account",
     "text": "An account keeps your journal so you find it on all your devices. It keeps your email address, the first name or nickname you choose, your passport photo if you add one, your password in a form it can’t be read back from, the link to your Google account if you linked it, and your journal, as described above. Where you are in a recipe stays on your device.",
     "session": "Once you’re signed in, a single cookie keeps you signed in for thirty days: it serves nothing else.",
-    "copy": "Signed in, your device also keeps a copy of your journal, to show it at once, and the changes that haven’t reached your account yet; all of it is erased when you sign out."
+    "copy": "Signed in, your device also keeps a copy of your journal, to show it at once, and the changes that haven’t reached your account yet, which stay if your session runs out; all of it is erased when you sign out."
   },
   "where": {
     "title": "Where",
     "items": {
-      "azure": "The account and your journal are kept by Microsoft Azure, in the European Union (France).",
+      "azure": "The account and your journal are kept by Microsoft Azure, in the European Union (France). For the accounts’ security, a log there also notes sign-ins, attempts refused, exports, and passwords, addresses or accounts changed or deleted: with your connection’s address and your account’s number, never your email address.",
       "scaleway": "The site’s four emails — confirming your address, choosing a new password, warning that someone tried to open a journal with your address, telling your old address that it changed — are sent through Scaleway, a French service, from France, with no image and no tracking.",
       "cloudflare": "When you send a form that triggers an email — creating your journal, getting the link again, choosing a new password —, Cloudflare checks that you’re not a robot. This American service then reads your connection’s address and technical details of your browser, never what you wrote, and also uses them to get better at telling robots apart.",
       "google": "Google only steps in if you choose “Continue with Google”: it then confirms your address to the site."
@@ -32,7 +32,7 @@
   },
   "duration": {
     "title": "For how long",
-    "text": "As long as your account exists. An account never confirmed is erased after seven days. When you delete your account, it is erased right away and for good."
+    "text": "As long as your account exists. An account never confirmed is erased once seven days have passed, the next time the journal is used. When you delete your account, it is erased right away; the database’s automatic backups may still hold it for up to seven days, and the security log keeps its lines for thirty days."
   },
   "rights": {
     "title": "Your rights",

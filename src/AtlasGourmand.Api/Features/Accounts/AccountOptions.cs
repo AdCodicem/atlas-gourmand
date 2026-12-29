@@ -15,7 +15,7 @@ public sealed class AccountOptions
     [Required, Url]
     public string SiteOrigin { get; set; } = "https://www.atlas-gourmand.fr";
 
-    /// <summary>How long a session lasts from its sign-in (the mockup's thirty days).</summary>
+    /// <summary>How long a session lasts from its sign-in.</summary>
     public TimeSpan SessionLength { get; set; } = TimeSpan.FromDays(30);
 
     /// <summary>How long an account never confirmed is kept.</summary>

@@ -4,8 +4,9 @@ using AtlasGourmand.Domain.Journal;
 namespace AtlasGourmand.Api.Features.Journal;
 
 /// <summary>
-/// What a journal part may hold (the mockup's <c>journal.ts</c>): keys, codes, dates and numbers,
-/// never a word (M07, #196), and lists of a bounded length.
+/// What a journal part may hold (<c>packages/site</c>'s <c>journal.ts</c>): keys, codes, dates and numbers,
+/// never a word (M07, #196), and lists of a bounded length. A body's part may be null whatever its
+/// type says: that breaks the rules too, and answers <c>journal-invalid</c>.
 /// </summary>
 internal static partial class JournalRules
 {
@@ -78,8 +79,9 @@ internal static partial class JournalRules
     private static bool AllIn(IReadOnlyCollection<string> values, string[] allowed) =>
         values.All(allowed.Contains) && Distinct(values);
 
-    public static bool Valid(JournalPrefs prefs) =>
-        Regimes.Contains(prefs.Regime)
+    public static bool Valid(JournalPrefs? prefs) =>
+        prefs is { Avoid: not null, Allergies: not null, Measures: not null }
+        && Regimes.Contains(prefs.Regime)
         && AllIn(prefs.Avoid, Avoids)
         && AllIn(prefs.Allergies, Allergens)
         && prefs.Servings is null or (>= 1 and <= 12)
@@ -88,18 +90,20 @@ internal static partial class JournalRules
         && AllIn(prefs.Measures, MeasureSystems)
         && prefs.Hemisphere is "north" or "south";
 
-    public static bool Valid(IngredientChoice choice) =>
-        choice.Picks.Count + choice.Off.Count + choice.GroupsOff.Count <= 200
+    public static bool Valid(IngredientChoice? choice) =>
+        choice is { Picks: not null, Off: not null, GroupsOff: not null }
+        && choice.Picks.Count + choice.Off.Count + choice.GroupsOff.Count <= 200
         && choice.Picks.All(pick => IsLineKey(pick.Key) && pick.Value is >= 0 and <= 20)
         && choice.Off.Keys.All(IsLineKey)
         && choice.GroupsOff.Keys.All(IsKey);
 
-    public static bool Valid(JournalHistory history, DateOnly latest) =>
-        history.Sheets.Count + history.Filled.Count + history.ListsDone.Count <= MaxHistory
-        && history.Sheets.All(sheet => Tabs.Contains(sheet.Tab) && IsKey(sheet.Id) && sheet.Date <= latest)
+    public static bool Valid(JournalHistory? history, DateOnly latest) =>
+        history is { Sheets: not null, Conversions: not null, Filled: not null, ListsDone: not null }
+        && history.Sheets.Count + history.Filled.Count + history.ListsDone.Count <= MaxHistory
+        && history.Sheets.All(sheet => sheet is not null && Tabs.Contains(sheet.Tab) && IsKey(sheet.Id) && sheet.Date <= latest)
         && history.Conversions.All(conversion => Conversions.Contains(conversion.Key) && conversion.Value <= latest)
-        && history.Filled.All(day => IsKey(day.Recipe) && day.Date <= latest)
-        && history.ListsDone.All(day => IsKey(day.Store) && day.Date <= latest)
+        && history.Filled.All(day => day is not null && IsKey(day.Recipe) && day.Date <= latest)
+        && history.ListsDone.All(day => day is not null && IsKey(day.Store) && day.Date <= latest)
         && (history.Preparation is null || IsKey(history.Preparation.Recipe) && history.Preparation.Date <= latest)
         && (history.WorldShop is null || IsKey(history.WorldShop.Store) && history.WorldShop.Date <= latest)
         && (history.MapRegion is null || history.MapRegion <= latest)
@@ -118,9 +122,9 @@ internal static partial class JournalRules
             && Distinct(line.Notes))
         && Distinct([.. basket.Select(line => line.Ref)]);
 
-    public static bool ValidLabels(IReadOnlyCollection<string> labels) => labels.Count <= MaxLabels && labels.All(IsKey);
+    public static bool ValidLabels(IReadOnlyCollection<string>? labels) => labels is not null && labels.Count <= MaxLabels && labels.All(IsKey);
 
-    public static bool ValidRecipes(IReadOnlyCollection<string> recipes) => recipes.Count <= MaxRecipes && recipes.All(IsKey);
+    public static bool ValidRecipes(IReadOnlyCollection<string>? recipes) => recipes is not null && recipes.Count <= MaxRecipes && recipes.All(IsKey);
 
     public static bool ValidChecked(IReadOnlyCollection<string> refs) => refs is not null && refs.Count <= MaxBasketLines && refs.All(IsKey);
 

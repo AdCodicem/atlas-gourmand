@@ -42,6 +42,12 @@ internal sealed class MergeJournalHandler(AtlasDbContext db, ICurrentActor actor
 {
     public async Task<MergeResponse?> HandleAsync(MergeRequest request, Guid operation, CancellationToken cancellationToken)
     {
+        // A body may leave out what its type says is there.
+        if (request.Stamps is null)
+        {
+            return null;
+        }
+
         var latest = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime.AddDays(1));
         var device = new DeviceJournal(
             request.Prefs,
@@ -53,7 +59,7 @@ internal sealed class MergeJournalHandler(AtlasDbContext db, ICurrentActor actor
             request.Checked ?? [],
             request.Layouts ?? new Dictionary<string, StoreLayout>());
         var valid = request.Stamps.Count <= JournalRules.MaxRecipes
-            && request.Stamps.All(stamp => JournalRules.IsKey(stamp.Recipe) && stamp.Date <= latest && stamp.Times is >= 1 and <= 1000)
+            && request.Stamps.All(stamp => stamp is not null && JournalRules.IsKey(stamp.Recipe) && stamp.Date <= latest && stamp.Times is >= 1 and <= 1000)
             && JournalRules.ValidRecipes(request.Favorites)
             && (device.Prefs is null || JournalRules.Valid(device.Prefs))
             && device.Choices.Count <= JournalRules.MaxRecipes

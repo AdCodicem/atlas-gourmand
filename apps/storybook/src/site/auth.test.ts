@@ -151,10 +151,12 @@ describe("the fake account service", () => {
     ).toMatchObject({
       ok: true,
     });
-    expect(await at("2026-11-22T10:20:00Z").remove(undefined)).toEqual({
-      ok: false,
-      error: "reauthenticate",
-    });
+    const late = at("2026-11-22T10:20:00Z");
+    const refused = { ok: false, error: "reauthenticate" };
+    expect(await late.remove(undefined)).toEqual(refused);
+    expect(await late.changePassword(undefined, "une-phrase-assez-longue")).toEqual(refused);
+    const link = late.google("/fr/carnet/compte", true);
+    expect("run" in link && (await link.run())).toEqual(refused);
   });
 
   it("never unlinks the last way in", async () => {

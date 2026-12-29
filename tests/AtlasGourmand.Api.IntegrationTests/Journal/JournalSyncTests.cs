@@ -134,6 +134,9 @@ public sealed class JournalSyncTests(ApiFactory api) : IClassFixture<ApiFactory>
     [Theory]
     [InlineData("/journal/prefs", "{\"regime\":\"carnivore\",\"avoid\":[],\"allergies\":[],\"servings\":null,\"oven\":\"fan\",\"store\":\"supermarket\",\"measures\":[\"fr\"],\"hemisphere\":\"north\"}")]
     [InlineData("/journal/seen-labels", "{\"labels\":[\"Premier départ\"]}")]
+    [InlineData("/journal/seen-labels", "{}")]
+    [InlineData("/journal/prefs", "{\"regime\":\"vegan\",\"avoid\":null,\"allergies\":[],\"servings\":null,\"oven\":\"fan\",\"store\":\"supermarket\",\"measures\":[\"fr\"],\"hemisphere\":\"north\"}")]
+    [InlineData("/journal/choices/pho-bo", "{}")]
     [InlineData("/journal/layouts/supermarket", "[1,2]")]
     [InlineData("/journal/basket", "not json")]
     [InlineData("/journal/basket", "{\"basket\":[{\"ref\":\"lime\",\"amounts\":[],\"notes\":[],\"name\":\"citron vert\"}],\"checked\":[]}")]
@@ -157,6 +160,22 @@ public sealed class JournalSyncTests(ApiFactory api) : IClassFixture<ApiFactory>
         var client = await api.SignedInAsync($"invalid-{path.Length}-{json.Length}@example.test", cancellationToken: Ct);
 
         var response = await client.PutAsync(path, new StringContent(json, System.Text.Encoding.UTF8, "application/json"), Ct);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await CodeOf(response)).Should().Be("journal-invalid");
+    }
+
+    [Theory]
+    [InlineData("{\"favorites\":[]}")]
+    [InlineData("{\"stamps\":[null],\"favorites\":[]}")]
+    [InlineData("{\"stamps\":[],\"favorites\":null}")]
+    [InlineData("{\"stamps\":[],\"favorites\":[],\"history\":{}}")]
+    [InlineData("{\"stamps\":[],\"favorites\":[],\"choices\":{\"pho-bo\":null}}")]
+    public async Task A_merge_missing_a_part_should_be_refused(string json)
+    {
+        var client = await api.SignedInAsync($"merge-null-{json.Length}@example.test", cancellationToken: Ct);
+
+        var response = await client.PostAsync("/journal/merge", new StringContent(json, System.Text.Encoding.UTF8, "application/json"), Ct);
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await CodeOf(response)).Should().Be("journal-invalid");

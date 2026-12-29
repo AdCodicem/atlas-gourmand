@@ -205,11 +205,13 @@ public sealed class AccountTests(ApiFactory api) : IClassFixture<ApiFactory>
         await api.SignedInAsync("held@example.test", cancellationToken: Ct);
 
         var held = await client.PostAsJsonAsync("/account/email", new { email = "held@example.test", current = ApiFactory.Password }, Ct);
+        var afterHeld = await client.GetFromJsonAsync<AccountResponse>("/account", Ct);
         var asked = await client.PostAsJsonAsync("/account/email", new { email = "new@example.test", current = ApiFactory.Password }, Ct);
         var pending = await client.GetFromJsonAsync<AccountResponse>("/account", Ct);
 
         held.StatusCode.Should().Be(HttpStatusCode.Accepted);
         api.LastMail("held@example.test", JournalMailKind.SignUpAttempt).Should().NotBeNull();
+        afterHeld!.PendingEmail.Should().Be("held@example.test", "the account must not say that another one holds it");
         asked.StatusCode.Should().Be(HttpStatusCode.Accepted);
         pending!.Email.Should().Be("old@example.test");
         pending.PendingEmail.Should().Be("new@example.test");
@@ -244,6 +246,9 @@ public sealed class AccountTests(ApiFactory api) : IClassFixture<ApiFactory>
     {
         var client = await api.SignedInAsync("leaving@example.test", cancellationToken: Ct);
         await client.PostAsJsonAsync("/journal/stamps", new { recipeId = "pho-bo" }, Ct);
+        var photo = "data:image/jpeg;base64," + Convert.ToBase64String([0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10]);
+        await client.PutAsJsonAsync("/account/photo", new { photo }, Ct);
+        await client.PostAsJsonAsync("/account/email", new { email = "leaving-soon@example.test", current = ApiFactory.Password }, Ct);
 
         var export = await client.GetAsync("/account/export", Ct);
         var json = await export.Content.ReadFromJsonAsync<JsonElement>(Ct);
@@ -251,6 +256,8 @@ public sealed class AccountTests(ApiFactory api) : IClassFixture<ApiFactory>
 
         export.Content.Headers.ContentDisposition!.FileName.Should().Contain("atlas-gourmand-journal.json");
         json.GetProperty("account").GetProperty("email").GetString().Should().Be("leaving@example.test");
+        json.GetProperty("account").GetProperty("pendingEmail").GetString().Should().Be("leaving-soon@example.test");
+        json.GetProperty("account").GetProperty("photo").GetString().Should().Be(photo);
         json.GetProperty("journal").GetProperty("stamps")[0].GetProperty("recipeId").GetString().Should().Be("pho-bo");
         deleted.StatusCode.Should().Be(HttpStatusCode.NoContent);
         (await client.GetAsync("/account", Ct)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
@@ -315,6 +322,42 @@ public sealed class AccountTests(ApiFactory api) : IClassFixture<ApiFactory>
         stale!.StatusCode.Should().Be(StatusCodes.Status403Forbidden);
         stale.ProblemDetails.Extensions["code"].Should().Be("reauthenticate");
         none!.ProblemDetails.Extensions["code"].Should().Be("reauthenticate");
+    }
+
+    [Fact]
+    public async Task ChangePassword_should_count_wrong_current_passwords_toward_the_lockout()
+    {
+        var client = await api.SignedInAsync("password-lock@example.test", cancellationToken: Ct);
+        Task<HttpResponseMessage> ChangeAsync(string current) =>
+            client.PostAsJsonAsync("/account/password", new { current, password = "un-nouveau-mot-de-passe" }, Ct);
+        for (var attempt = 0; attempt < 4; attempt++)
+        {
+            await ChangeAsync("not-the-password");
+        }
+
+        var fifth = await ChangeAsync("not-the-password");
+        var right = await ChangeAsync(ApiFactory.Password);
+
+        fifth.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (await CodeOf(fifth)).Should().Be("locked");
+        (await CodeOf(right)).Should().Be("locked");
+    }
+
+    [Fact]
+    public async Task Google_link_should_need_a_recent_session()
+    {
+        const string Link = "/auth/google?link=true&return=/en/journal/account";
+        var client = await api.SignedInAsync("link-stale@example.test", cancellationToken: Ct);
+
+        var fresh = await client.GetAsync(Link, Ct);
+        var signedOut = await api.NewClient().GetAsync(Link, Ct);
+        api.Clock.Advance(Reauthentication.Window + TimeSpan.FromSeconds(1));
+        var stale = await client.GetAsync(Link, Ct);
+
+        // Google isn't configured here: a session recent enough gets that far.
+        fresh.Headers.Location!.AbsoluteUri.Should().EndWith("?error=google-unavailable");
+        signedOut.Headers.Location!.AbsoluteUri.Should().Be($"{ApiFactory.SiteOrigin}/en/journal/account?error=reauthenticate");
+        stale.Headers.Location!.AbsoluteUri.Should().Be($"{ApiFactory.SiteOrigin}/en/journal/account?error=reauthenticate");
     }
 
     [Fact]

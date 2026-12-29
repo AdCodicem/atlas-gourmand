@@ -85,7 +85,8 @@ Enforced by `tests/AtlasGourmand.ArchitectureTests`:
 ## Rules every change follows
 
 - **Deny by default**: every endpoint needs a signed-in reader (the fallback policy);
-  `AllowAnonymous()` only for health and, in development, the OpenAPI document.
+  `AllowAnonymous()` only for what a reader without a session calls — `/auth/…`, `POST /wake`,
+  `/robots.txt` —, health and, outside production, the outbox and the OpenAPI document.
 - **The reader is the session's user id** (Identity's name identifier claim, `ICurrentActor`,
   `UserId`), never a value from the request.
 - **Time from `TimeProvider`**, instants as `DateTimeOffset` stored in UTC; tests fix the clock.
@@ -117,9 +118,10 @@ Enforced by `tests/AtlasGourmand.ArchitectureTests`:
   answers 401, never a redirect. A session is opened through `ReaderSession.SignInReaderAsync`,
   which dates it (`auth_time`, kept when the security stamp's check renews the cookie);
   `Reauthentication` asks the current password, or a sign-in less than ten minutes old for an
-  account without one, before the address changes or the account goes (M06, « The session and the
-  API's contract »). PBKDF2 at 210,000 iterations; HSTS for a year, subdomains included.
-- **Security events are logged by reader id** (`Security/SecurityLog.cs`, event ids 1001–1010): a
+  account without one, before the address or the password changes, a password is chosen or the
+  account goes; linking Google asks for that recent sign-in in every case, and never dates the
+  session anew (M06, « The session and the API's contract »). PBKDF2 at 210,000 iterations; HSTS for a year, subdomains included.
+- **Security events are logged by reader id** (`Security/SecurityLog.cs`, event ids 1001–1012): a
   sign-in, a failure, a lockout, a password reset or change, an address asked for and confirmed,
   Google unlinked, an export, a deletion — never an address, a password, a code or a token.
 - **The accounts never say whether an address has one**: sign-up, the forgotten password and the
@@ -168,7 +170,3 @@ shows. Google's sign-in appears once `Authentication:Google:ClientId` and `Clien
 refuses to start without them); the check for robots once `Turnstile:SecretKey` is (production
 refuses to start without it either). `DataProtection:KeyVaultKey` wraps the Data Protection keys with a Key Vault key,
 through the managed identity `AZURE_CLIENT_ID` names.
-
-## Not done yet
-
-- The `/security:harden` pass: M06 slice 8.
