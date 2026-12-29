@@ -22,7 +22,8 @@ import { robotProof, type RobotAction } from "./turnstile";
 /*
  * The account over the API (ADR 0019): the API holds the session in its own cookie, the browser
  * never holds a token, and every state-changing call carries `X-CSRF: 1`. The API may be asleep
- * (ADR 0020): a call waits for it, a minute at most, and is said « unavailable » past that.
+ * (ADR 0020): a call waits for it, two minutes at most, and is said « unavailable » past that; a
+ * sign-in page wakes it at the reader's first gesture.
  */
 
 /** The API's origin, from the build (`VITE_API_ORIGIN`): none — a preview — and there is no account. */
@@ -37,8 +38,14 @@ export function googleReturn(path: string): string {
   return `${path}${path.includes("?") ? "&" : "?"}${GOOGLE_MARK}=google`;
 }
 
-/** How long a call waits for an API that wakes up (ADR 0020). */
-const WAKE_MS = 60_000;
+/**
+ * How long a call waits for an API that wakes up (ADR 0020): a few seconds for the API, and up to
+ * a minute more for its database. `test:host` holds the API in production to it.
+ */
+const WAKE_MS = 120_000;
+
+/** How long the API stays awake once called: Container Apps keeps a replica five minutes. */
+const AWAKE_MS = 4 * 60_000;
 
 /** An answer the API gave, read: its status, its body, the problem's code when it refused. */
 interface Answer {
@@ -48,7 +55,7 @@ interface Answer {
   retryAfter?: number;
 }
 
-/** The API couldn't be reached within the minute: offline, or still asleep. */
+/** The API couldn't be reached in time: offline, or still asleep. */
 export class Unreachable extends Error {
   constructor() {
     super("The API didn't answer");
@@ -66,7 +73,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
  * One call to the API, waiting while it wakes: a network failure or the ingress's 502/503/504
- * is tried again until the minute is up. Never throws for a refusal: the answer says it.
+ * is tried again until the time is up. Never throws for a refusal: the answer says it.
  */
 async function call(
   method: string,
@@ -312,6 +319,17 @@ export const isUnreachable = (e: unknown) => e instanceof Unreachable;
 export class ApiAccounts implements AccountService {
   /** The journal the API last answered, a write applied to it — what `write` answers. */
   private last: JournalData = emptyJournal();
+
+  /** When a gesture last woke the API, so that the next ones don't. */
+  private woken = -Infinity;
+
+  /** `/health` touches no database, but an API that starts wakes its own. */
+  wake() {
+    if (!API_ORIGIN || Date.now() - this.woken < AWAKE_MS) return;
+    this.woken = Date.now();
+    // Its answer doesn't matter, nor whether the page may read it.
+    fetch(`${API_ORIGIN}/health`, { mode: "no-cors", credentials: "omit" }).catch(() => {});
+  }
 
   async current(): Promise<{ account?: Account; expired: boolean }> {
     const answer = await call("GET", "/account");
