@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.4.1](https://github.com/AdCodicem/atlas-gourmand/compare/v1.4.0...v1.4.1) (2026-12-29)
+
+### Bug Fixes
+
+* **api:** wake up before a reader gives up ([#267](https://github.com/AdCodicem/atlas-gourmand/issues/267)) ([8bebe8c](https://github.com/AdCodicem/atlas-gourmand/commit/8bebe8c8084a4389a9ed9be8886ab38f4c3bf851)), references [#171](https://github.com/AdCodicem/atlas-gourmand/issues/171) [#179](https://github.com/AdCodicem/atlas-gourmand/issues/179)
+* **deps:** update dependency isbot to v5.2.7 ([#260](https://github.com/AdCodicem/atlas-gourmand/issues/260)) ([54f1f4e](https://github.com/AdCodicem/atlas-gourmand/commit/54f1f4efb199da2f63e804f21676ee8ae288d074))
+* **deps:** update dependency isbot to v5.2.8 ([#264](https://github.com/AdCodicem/atlas-gourmand/issues/264)) ([6782cf3](https://github.com/AdCodicem/atlas-gourmand/commit/6782cf37c6f56a3de55f0cfea71af822415b0d09))
+* **deps:** update dependency lucide-react to v1.96.0 ([#256](https://github.com/AdCodicem/atlas-gourmand/issues/256)) ([d427913](https://github.com/AdCodicem/atlas-gourmand/commit/d427913a8a68847dcf23230ba5434bc5daf6c0ab))
+* **site:** repair the recipe cards, the peek card and the recipe's head ([#258](https://github.com/AdCodicem/atlas-gourmand/issues/258)) ([ecc254d](https://github.com/AdCodicem/atlas-gourmand/commit/ecc254d3ac6f474007c0458ca86e50c4e93804d6))
+
 ## [1.4.0](https://github.com/AdCodicem/atlas-gourmand/compare/v1.3.0...v1.4.0) (2026-12-26)
 
 ### Features
