@@ -266,7 +266,7 @@ export async function opened(account: Account, again = false): Promise<void> {
     journal = withWaiting(journal, account.id);
   } catch (e) {
     if (e instanceof SignedOut) return expire();
-    // The merge waits: the device keeps its journal, the next page merges it. The account's is shown
+    // The merge waits: the device keeps its journal, the next page loaded merges it. The account's is shown
     // meanwhile, never an empty one: the next line of the list would replace the account's.
     journal = getSession().journal;
     if (!isUnreachable(e))
