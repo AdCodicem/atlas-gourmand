@@ -18,7 +18,18 @@ public sealed record DeleteAccountRequest(string? Current);
 public sealed record AccountExport(AccountExportAccount Account, JournalResponse Journal);
 
 /// <summary>The account's part of an export: never its password nor its security stamp.</summary>
-public sealed record AccountExportAccount(string Name, string Email, string Language, DateTimeOffset Since, bool HasPassword, bool Google, bool HasPhoto);
+/// <param name="PendingEmail">A new address waiting for its link.</param>
+/// <param name="Photo">The passport photo, as a <c>data:</c> URL.</param>
+public sealed record AccountExportAccount(
+    string Name,
+    string Email,
+    string? PendingEmail,
+    string Language,
+    DateTimeOffset Since,
+    bool HasPassword,
+    bool Google,
+    bool HasPhoto,
+    string? Photo);
 
 /// <summary>Unlinking Google, the export, and deleting the account for good.</summary>
 internal sealed class ClosingHandler(UserManager<AtlasUser> users, SignInManager<AtlasUser> signIn, AtlasDbContext db, SecurityLog log, Reauthentication reauthentication)
@@ -55,10 +66,10 @@ internal sealed class ClosingHandler(UserManager<AtlasUser> users, SignInManager
         }
 
         var journal = await GetJournalHandler.ReadAsync(db, UserId.Create(user.Id), cancellationToken);
-        var logins = await users.GetLoginsAsync(user);
+        var account = await AccountResponse.OfAsync(user, users);
         var export = new AccountExport(
-            new AccountExportAccount(user.Name, user.Email!, user.Language, user.Since, user.PasswordHash is not null,
-                logins.Any(login => login.LoginProvider == GoogleSignIn.Scheme), user.Photo is not null),
+            new AccountExportAccount(account.Name, account.Email, account.PendingEmail, account.Language, account.Since,
+                account.HasPassword, account.Google, account.Photo is not null, account.Photo),
             journal);
         var bytes = JsonSerializer.SerializeToUtf8Bytes(export, JsonSerializerOptions.Web);
         log.Exported(user.Id);

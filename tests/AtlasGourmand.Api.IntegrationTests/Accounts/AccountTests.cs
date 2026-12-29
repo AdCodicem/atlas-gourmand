@@ -246,6 +246,9 @@ public sealed class AccountTests(ApiFactory api) : IClassFixture<ApiFactory>
     {
         var client = await api.SignedInAsync("leaving@example.test", cancellationToken: Ct);
         await client.PostAsJsonAsync("/journal/stamps", new { recipeId = "pho-bo" }, Ct);
+        var photo = "data:image/jpeg;base64," + Convert.ToBase64String([0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10]);
+        await client.PutAsJsonAsync("/account/photo", new { photo }, Ct);
+        await client.PostAsJsonAsync("/account/email", new { email = "leaving-soon@example.test", current = ApiFactory.Password }, Ct);
 
         var export = await client.GetAsync("/account/export", Ct);
         var json = await export.Content.ReadFromJsonAsync<JsonElement>(Ct);
@@ -253,6 +256,8 @@ public sealed class AccountTests(ApiFactory api) : IClassFixture<ApiFactory>
 
         export.Content.Headers.ContentDisposition!.FileName.Should().Contain("atlas-gourmand-journal.json");
         json.GetProperty("account").GetProperty("email").GetString().Should().Be("leaving@example.test");
+        json.GetProperty("account").GetProperty("pendingEmail").GetString().Should().Be("leaving-soon@example.test");
+        json.GetProperty("account").GetProperty("photo").GetString().Should().Be(photo);
         json.GetProperty("journal").GetProperty("stamps")[0].GetProperty("recipeId").GetString().Should().Be("pho-bo");
         deleted.StatusCode.Should().Be(HttpStatusCode.NoContent);
         (await client.GetAsync("/account", Ct)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
