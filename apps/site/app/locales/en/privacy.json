@@ -32,7 +32,7 @@
   },
   "duration": {
     "title": "For how long",
-    "text": "As long as your account exists. An account never confirmed is erased once seven days have passed, the next time the journal is used. When you delete your account, it is erased right away; the database’s automatic backups may still hold it for up to seven days, and the security log keeps its lines for a while."
+    "text": "As long as your account exists. An account never confirmed is erased once seven days have passed, the next time the journal is used. When you delete your account, it is erased right away; the database’s automatic backups may still hold it for up to seven days, and the security log keeps its lines for thirty days."
   },
   "rights": {
     "title": "Your rights",

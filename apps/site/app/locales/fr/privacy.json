@@ -32,7 +32,7 @@
   },
   "duration": {
     "title": "Combien de temps",
-    "text": "Tant que ton compte existe. Un compte jamais confirmé est effacé une fois sept jours passés, à la prochaine utilisation du carnet. Quand tu supprimes ton compte, il est effacé tout de suite ; les sauvegardes automatiques de la base peuvent encore le contenir sept jours au plus, et le journal de sécurité garde ses lignes quelque temps."
+    "text": "Tant que ton compte existe. Un compte jamais confirmé est effacé une fois sept jours passés, à la prochaine utilisation du carnet. Quand tu supprimes ton compte, il est effacé tout de suite ; les sauvegardes automatiques de la base peuvent encore le contenir sept jours au plus, et le journal de sécurité garde ses lignes trente jours."
   },
   "rights": {
     "title": "Tes droits",
