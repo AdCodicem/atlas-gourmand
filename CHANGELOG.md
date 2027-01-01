@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.4.2](https://github.com/AdCodicem/atlas-gourmand/compare/v1.4.1...v1.4.2) (2027-01-01)
+
+### Bug Fixes
+
+* **api:** wake the database for a reader alone ([#268](https://github.com/AdCodicem/atlas-gourmand/issues/268)) ([547c7ef](https://github.com/AdCodicem/atlas-gourmand/commit/547c7ef7f318c67fcf6cf2763123deb6e66d53cc)), references [#267](https://github.com/AdCodicem/atlas-gourmand/issues/267) [#171](https://github.com/AdCodicem/atlas-gourmand/issues/171) [#179](https://github.com/AdCodicem/atlas-gourmand/issues/179)
+* **deps:** update dependency @tabler/icons-react to v3.62.0 ([#261](https://github.com/AdCodicem/atlas-gourmand/issues/261)) ([3c8dbc9](https://github.com/AdCodicem/atlas-gourmand/commit/3c8dbc960720adac0eb2fa063e4851be05250a04))
+* **deps:** update dependency @tabler/icons-react to v3.63.0 ([#273](https://github.com/AdCodicem/atlas-gourmand/issues/273)) ([48fa781](https://github.com/AdCodicem/atlas-gourmand/commit/48fa7818fbff780f92d014db545bab9070ee0121))
+* **deps:** update dependency isbot to v5.2.10 ([#271](https://github.com/AdCodicem/atlas-gourmand/issues/271)) ([dec2960](https://github.com/AdCodicem/atlas-gourmand/commit/dec29608f1baa5629e57a63468bc45c35b59021b))
+* **deps:** update i18next ([#265](https://github.com/AdCodicem/atlas-gourmand/issues/265)) ([18d6238](https://github.com/AdCodicem/atlas-gourmand/commit/18d6238fcaff042454d6cb61d6bcc2e493a6b54a))
+* **site:** keep the reader's journal through an API that fails ([#269](https://github.com/AdCodicem/atlas-gourmand/issues/269)) ([7b20422](https://github.com/AdCodicem/atlas-gourmand/commit/7b204226ffd11112ca58478f39168e893de2a46e)), references [#181](https://github.com/AdCodicem/atlas-gourmand/issues/181)
+
 ## [1.4.1](https://github.com/AdCodicem/atlas-gourmand/compare/v1.4.0...v1.4.1) (2026-12-29)
 
 ### Bug Fixes
