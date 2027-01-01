@@ -148,7 +148,9 @@ resource sqlAuditLogs 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview'
 
 // The free offer (100,000 vCore seconds and 32 GB a month): serverless, paused when idle, and
 // paused until the next month when the allowance runs out — never billed. Awake, it spends at
-// least half a vCore a second, fifteen idle minutes included: the shortest delay Azure takes.
+// least half a vCore a second (0.68 billed, its memory's floor), the idle minutes before the pause
+// included. Azure sets that delay itself on the free offer: it refuses any value but the default
+// (« Only default value for auto pause delay is allowed »), which a what-if doesn't say.
 resource database 'Microsoft.Sql/servers/databases@2025-01-01' = {
   parent: sql
   name: databaseName
@@ -163,7 +165,7 @@ resource database 'Microsoft.Sql/servers/databases@2025-01-01' = {
   properties: {
     useFreeLimit: true
     freeLimitExhaustionBehavior: 'AutoPause'
-    autoPauseDelay: 15
+    autoPauseDelay: 60
     minCapacity: json('0.5')
     maxSizeBytes: 34359738368
     zoneRedundant: false

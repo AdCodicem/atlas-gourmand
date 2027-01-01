@@ -19,7 +19,7 @@ const ANSWER = { ...ACCOUNT, google: false };
 const JOURNAL = { ...emptyJournal(), stamps: [], favorites: [] };
 
 /** What the API answers, by « METHOD /path ». */
-let answers: Record<string, () => Response>;
+let answers: Record<string, () => Response | Promise<Response>>;
 let calls: string[];
 let items: Map<string, string>;
 
@@ -135,6 +135,72 @@ describe("a write the API didn't take", () => {
     ]);
     expect(kept("atlas-gourmand:outbox")).toBeNull();
   });
+});
+
+describe("the journal read again while a write goes", () => {
+  const egg = { ref: "egg", amounts: [{ unit: "", qty: 2 }], notes: [] };
+  const checkedOffline = {
+    op: { kind: "basket", basket: [egg], checked: ["egg"] },
+    id: "op-checked",
+    account: "reader-1",
+  } as const;
+
+  /** An API that keeps what it takes, its journal read at the call and answered once told to. */
+  function slowJournal() {
+    let checked: string[] = [];
+    let answer = () => {};
+    const told = new Promise<void>((resolve) => (answer = resolve));
+    answers["PUT /journal/basket"] = () => {
+      checked = ["egg"];
+      return json(204)();
+    };
+    answers["GET /journal"] = () => {
+      const read = json(200, { ...JOURNAL, basket: [egg], checked });
+      return told.then(read);
+    };
+    return async () => {
+      // Time for a write to go and be answered first, if it went.
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      answer();
+    };
+  }
+
+  it("keeps a line checked offline, sent by the page that opens", async () => {
+    const answer = slowJournal();
+    const { refresh, writeAccount, getSession } = await open({
+      ...COPY,
+      "atlas-gourmand:outbox": [checkedOffline],
+    });
+    const refreshed = refresh();
+    await vi.waitFor(() => expect(calls).toContain("GET /journal"));
+    // « Ton carnet » marks its labels seen as it opens: a write, which sends all that waits.
+    writeAccount({ kind: "seenLabels", labels: ["first-departure"] });
+    await answer();
+    await refreshed;
+    await vi.waitFor(() => expect(kept("atlas-gourmand:outbox")).toBeNull());
+    expect(getSession().journal?.checked).toEqual(["egg"]);
+    expect(getSession().journal?.seenLabels).toEqual(["first-departure"]);
+    expect(kept("atlas-gourmand:account")).toMatchObject({ journal: { checked: ["egg"] } });
+  });
+
+  it.each(["refresh", "opened"] as const)(
+    "sends nothing between %s's question and its answer, then what was written meanwhile",
+    async (how) => {
+      const answer = slowJournal();
+      const { refresh, opened, writeAccount, getSession } = await open(COPY);
+      const done = how === "refresh" ? refresh() : opened(ACCOUNT);
+      await vi.waitFor(() => expect(calls).toContain("GET /journal"));
+      writeAccount(favorite("pho-bo"));
+      expect(getSession().journal?.favorites).toEqual(["pho-bo"]);
+      await answer();
+      expect(calls.at(-1)).toBe("GET /journal");
+      await done;
+      await vi.waitFor(() => expect(kept("atlas-gourmand:outbox")).toBeNull());
+      expect(calls.at(-1)).toBe("PUT /journal/favorites/pho-bo");
+      expect(calls.filter((c) => c.startsWith("PUT"))).toHaveLength(1);
+      expect(getSession().journal?.favorites).toEqual(["pho-bo"]);
+    },
+  );
 });
 
 describe("a device's journal at sign-in", () => {

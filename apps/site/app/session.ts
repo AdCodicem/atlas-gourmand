@@ -177,24 +177,33 @@ function boot() {
 
 const noop = () => {};
 
-/**
- * The writes made while the API's journal was on its way: applied again on what it answers, which
- * was read before them.
- */
-let meanwhile: Waiting[] | undefined;
+let turn: Promise<unknown> = Promise.resolve();
 
-/** A journal the API answered, with what it hasn't taken yet: waiting in the outbox, or written meanwhile. */
-function withWaiting(journal: JournalData, account: string): JournalData {
-  const waiting = new Map<string, Waiting>();
-  for (const w of [...(meanwhile ?? []), ...pending()])
-    if (w.account === account) waiting.set(w.id, w);
-  return [...waiting.values()].reduce((j, w) => applyJournalOp(j, w.op), journal);
+/**
+ * Reading the account's journal and sending the outbox take turns. A write sent while the journal
+ * is on its way may be missing from the answer, and is out of the outbox when it comes: the page
+ * would lose it, and the next write would take it from the account. Never awaited from a turn.
+ */
+function inTurn<T>(task: () => Promise<T>): Promise<T> {
+  const mine = turn.then(task);
+  turn = mine.catch(noop);
+  return mine;
 }
+
+/** A journal the API answered, with what it hasn't taken yet: all that waits in the outbox. */
+const withWaiting = (journal: JournalData, account: string): JournalData =>
+  pending()
+    .filter((w) => w.account === account)
+    .reduce((j, w) => applyJournalOp(j, w.op), journal);
 
 /** The account and its journal read again from the API; a session that ran out ends here. */
 export async function refresh(): Promise<void> {
+  await inTurn(readAgain);
+  await flush();
+}
+
+async function readAgain(): Promise<void> {
   if (!accounts) return;
-  meanwhile = [];
   try {
     const { account } = await accounts.current();
     if (!account) return expire();
@@ -204,12 +213,9 @@ export async function refresh(): Promise<void> {
     keepCopy(account, journal);
     set({ ...now, account, journal }, true);
     showAccountDisplay(journal);
-    await flush();
   } catch (e) {
     if (e instanceof SignedOut) expire();
     // The API asleep or the device offline: the copy holds, the next page asks again.
-  } finally {
-    meanwhile = undefined;
   }
 }
 
@@ -242,6 +248,11 @@ function worthMerging(device: JournalData): boolean {
  * trying it once more, which greets nobody).
  */
 export async function opened(account: Account, again = false): Promise<void> {
+  await inTurn(() => openWith(account, again));
+  await flush();
+}
+
+async function openWith(account: Account, again: boolean): Promise<void> {
   if (!accounts) return;
   const device = getDevice();
   let journal: JournalData | undefined;
@@ -272,14 +283,13 @@ export async function opened(account: Account, again = false): Promise<void> {
     if (!isUnreachable(e))
       journal = await accounts.journal().then(
         (answered) => withWaiting(answered, account.id),
-        () => journal,
+        () => getSession().journal,
       );
     if (!again && worthMerging(device)) notice = { kind: "waiting", name: account.name };
   }
   keepCopy(account, journal);
   set({ account, journal, notice, expired: false }, true);
   if (journal) showAccountDisplay(journal);
-  await flush();
 }
 
 /** The account changed — a name, a photo, an address: the copy follows. */
@@ -338,7 +348,6 @@ export function writeAccount(op: JournalOp): void {
   // Into the outbox first, out once the API took it: a page left while the write is on its way
   // (a link followed at once) leaves it there for the next page, which sends it with its id.
   const waiting: Waiting = { op, id: newOperationId(), account: now.account.id };
-  meanwhile?.push(waiting);
   save(OUTBOX_KEY, [...pending(), waiting]);
   void flush();
 }
@@ -365,9 +374,9 @@ async function deliver(waiting: Waiting): Promise<boolean> {
 
 let flushing: Promise<void> | undefined;
 
-/** Sends what waits in the outbox, in its order, until the API can't be reached again. */
+/** Sends what waits in the outbox, in its order and in its turn, until the API can't be reached again. */
 function flush(): Promise<void> {
-  flushing ??= (async () => {
+  flushing ??= inTurn(async () => {
     const account = getSession().account?.id;
     for (;;) {
       const [first] = pending();
@@ -377,6 +386,6 @@ function flush(): Promise<void> {
       const rest = pending().filter((w) => w.id !== first.id);
       save(OUTBOX_KEY, rest.length ? rest : undefined);
     }
-  })().finally(() => (flushing = undefined));
+  }).finally(() => (flushing = undefined));
   return flushing;
 }
